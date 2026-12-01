@@ -938,6 +938,18 @@ try {
                                       'first_login','first_product','first_sale','inactive','backup_problem') NOT NULL");
         say('  · superadmin_notifications.type ENUM expanded (backup_problem added)');
     }
+    // Website Contact-form messages (core/website_enquiries.php). Re-read: the step above may just have changed it.
+    $snType = $admin->query("
+        SELECT COLUMN_TYPE FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = " . $admin->quote($controlDb) . "
+          AND TABLE_NAME = 'superadmin_notifications' AND COLUMN_NAME = 'type'
+    ")->fetchColumn();
+    if ($snType !== false && strpos((string)$snType, 'website_enquiry') === false) {
+        $admin->exec("ALTER TABLE `{$controlDb}`.`superadmin_notifications`
+            MODIFY COLUMN `type` ENUM('trial_expired','subscription_expired','trial_grace_started','subscription_grace_started','bms_request',
+                                      'first_login','first_product','first_sale','inactive','backup_problem','website_enquiry') NOT NULL");
+        say('  · superadmin_notifications.type ENUM expanded (website_enquiry added)');
+    }
     // One row per company + alert already sent, so each rings once.
     $admin->exec("
         CREATE TABLE IF NOT EXISTS `{$controlDb}`.`tenant_activity_alerts` (
@@ -1062,6 +1074,12 @@ try {
     // Scheduled backups (backup_plan.md) — one row per backup attempt per database.
     require_once __DIR__ . '/../core/tenant_backups.php';
     foreach (bmsBackupLogSchema($admin, $controlDb) as $t) {
+        say("  · table {$t} ready");
+    }
+
+    // Messages from the public website's Contact page (core/website_enquiries.php).
+    require_once __DIR__ . '/../core/website_enquiries.php';
+    foreach (websiteEnquiriesSchema($admin, $controlDb) as $t) {
         say("  · table {$t} ready");
     }
 } catch (PDOException $e) {

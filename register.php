@@ -71,7 +71,7 @@ $T = $sw ? [
     'from'           => 'Kuanzia',
     'per_month'      => '/ mwezi',
     'not_sure'       => 'Huna uhakika? Wasiliana nasi tukusaidie kuchagua.',
-    'back_login'     => '← Rudi kwenye login',
+    'back_login'     => '← Nina akaunti tayari: ingia',
     'plan_h'         => 'Chagua mpango wa %s',
     'plan_sub'       => 'Majaribio yako ya bure yanaanza kwenye mpango huu. Unaweza kubadilisha mpango wakati wowote.',
     'popular'        => 'Maarufu zaidi',
@@ -174,6 +174,17 @@ $T = $sw ? [
     'welcome_sub'    => 'Akaunti yako iko tayari. Ingia uanze.',
     'example'        => 'Mfano',
     'live'           => 'Moja kwa moja',
+    // "Sign in" opens this window: find the company by its address, then its own sign-in page
+    'find_title'     => 'Ingia kwenye kampuni yako',
+    'find_sub'       => 'Andika anwani ya kampuni yako.',
+    'find_ph'        => 'jina-la-kampuni',
+    'find_find'      => 'Endelea',
+    'find_go'        => 'Endelea kuingia →',
+    'find_none'      => 'Hatukupata kampuni yenye anwani hiyo.',
+    'find_bad'       => 'Andika herufi ndogo, namba na kistari tu.',
+    'find_busy'      => 'Hatukuweza kukagua sasa. Jaribu tena.',
+    'find_hint'      => 'Kila kampuni inaingia kwenye anwani yake. Umesahau? Iko kwenye email ya kukaribisha.',
+    'close'          => 'Funga',
 ] : [
     'title'          => 'Create your company account',
     'have_account'   => 'Already have an account?',
@@ -198,7 +209,7 @@ $T = $sw ? [
     'from'           => 'From',
     'per_month'      => '/ month',
     'not_sure'       => 'Not sure which one? Contact us and we will help you choose.',
-    'back_login'     => '← Back to login',
+    'back_login'     => '← I already have an account: sign in',
     'plan_h'         => 'Choose your %s plan',
     'plan_sub'       => 'Your free trial starts on this plan. You can change plan any time.',
     'popular'        => 'Most popular',
@@ -301,6 +312,17 @@ $T = $sw ? [
     'welcome_sub'    => 'Your account is ready. Sign in to start.',
     'example'        => 'Example',
     'live'           => 'Live',
+    // "Sign in" opens this window: find the company by its address, then its own sign-in page
+    'find_title'     => 'Sign in to your company',
+    'find_sub'       => "Type your company's address.",
+    'find_ph'        => 'your-company',
+    'find_find'      => 'Continue',
+    'find_go'        => 'Continue to sign in →',
+    'find_none'      => 'We could not find a company with that address.',
+    'find_bad'       => 'Use lowercase letters, numbers and hyphens only.',
+    'find_busy'      => 'We could not check right now. Please try again.',
+    'find_hint'      => 'Every company signs in on its own address. Forgot it? It is in your welcome email.',
+    'close'          => 'Close',
 ];
 
 // What each product really delivers — one source shared with the landing page (core/product_copy.php).
@@ -541,6 +563,22 @@ $icons = [
     .drow strong { text-align: right; word-break: break-all; }
     .hp-field { position: absolute; left: -9999px; top: -9999px; height: 0; overflow: hidden; }
     .d-none-i { display: none !important; }
+    /* "Sign in to your company" window */
+    .find-dlg { width: min(440px, calc(100vw - 32px)); border: 0; border-radius: 20px; padding: 26px 26px 22px; box-shadow: 0 24px 60px rgba(15,23,42,.25); }
+    .find-dlg::backdrop { background: rgba(15,23,42,.45); }
+    .find-h { font-size: 22px; font-weight: 800; color: var(--ink); margin: 0; }
+    .find-sub { color: var(--muted); font-size: 15px; margin: 6px 0 16px; }
+    .find-x { background: none; border: 0; font-size: 26px; line-height: 1; color: var(--muted); cursor: pointer; padding: 0 4px; }
+    .find-addr { display: flex; align-items: stretch; border: 1px solid var(--field); border-radius: 14px; overflow: hidden; }
+    .find-addr:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(29,78,216,.15); }
+    .find-addr input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 13px 14px; font: inherit; font-size: 16px; }
+    .find-addr span { display: flex; align-items: center; padding: 0 12px; background: #f1f5f9; color: var(--muted); font-size: 14px; white-space: nowrap; max-width: 55%; overflow: hidden; text-overflow: ellipsis; }
+    .find-err { color: #b91c1c; font-size: 14px; min-height: 20px; margin: 8px 0 6px; }
+    .find-found { display: flex; gap: 12px; align-items: center; padding: 12px; border: 1px solid #c7d7fb; background: var(--tint); border-radius: 14px; margin-bottom: 12px; }
+    .find-found img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; background: #fff; }
+    .find-found strong { display: block; color: var(--ink); }
+    .find-found span span { font-size: 13px; color: var(--muted); }
+    .find-hint { text-align: center; color: var(--muted); font-size: 13px; margin: 14px 0 0; }
     @media (max-width: 991.98px) {
         .shell { display: block; }
         .aside { display: none; }
@@ -626,7 +664,7 @@ $icons = [
             <p class="sub-p"><?= htmlspecialchars($T['product_sub']) ?></p>
             <div class="pgrid" id="productCards"></div>
             <p class="mt-4 mb-3" style="font-size:14px;color:var(--muted)"><?= htmlspecialchars($T['not_sure']) ?></p>
-            <a href="/login" class="btn btn-line"><?= htmlspecialchars($T['back_login']) ?></a>
+            <button type="button" class="btn btn-line" data-open-find><?= htmlspecialchars($T['back_login']) ?></button>
         </section>
 
         <!-- Step: plan -->
@@ -829,7 +867,7 @@ $icons = [
                     <div class="drow d-none-i" id="donePlanRow"><span><?= htmlspecialchars($T['plan_label']) ?></span><strong id="donePlan"></strong></div>
                 </div>
                 <p class="text-center mt-3 mb-3" style="font-size:13px;color:var(--muted)" id="doneSent"></p>
-                <a class="btn btn-blue w-100" id="doneSignIn" href="/login"><?= htmlspecialchars($T['sign_in_now']) ?></a>
+                <a class="btn btn-blue w-100" id="doneSignIn" href="#"><?= htmlspecialchars($T['sign_in_now']) ?></a>
             </div>
         </section>
 
@@ -843,13 +881,33 @@ $icons = [
                     <div class="drow"><span><?= htmlspecialchars($T['wa_label']) ?></span><strong id="pendAddr"></strong></div>
                     <div class="drow"><span><?= htmlspecialchars($T['username']) ?></span><strong id="pendUser"></strong></div>
                 </div>
-                <a class="btn btn-blue w-100" href="/login"><?= htmlspecialchars($T['pending_ok']) ?></a>
+                <?php /* waiting for approval: nothing to sign in to yet — back to the website, not the platform's own sign-in */ ?>
+                <a class="btn btn-blue w-100" href="<?= htmlspecialchars('/?lang=' . $pageLang) ?>"><?= htmlspecialchars($T['pending_ok']) ?></a>
             </div>
         </section>
 <?php endif; ?>
-        <p class="signin-line" id="signinLine"><?= htmlspecialchars($T['have_account']) ?> <a href="/login"><?= htmlspecialchars($T['sign_in']) ?></a></p>
+        <p class="signin-line" id="signinLine"><?= htmlspecialchars($T['have_account']) ?> <a href="#" role="button" data-open-find><?= htmlspecialchars($T['sign_in']) ?></a></p>
     </main>
 </div>
+
+<!-- "Sign in": find the company by its address, then its own sign-in page (same as the website's Log in window).
+     The platform's own /login is never offered here. -->
+<dialog class="find-dlg" id="findDlg" aria-labelledby="findTitle">
+    <form id="findForm" novalidate>
+        <div class="d-flex justify-content-between align-items-start gap-3">
+            <div>
+                <h2 class="find-h" id="findTitle"><?= htmlspecialchars($T['find_title']) ?></h2>
+                <p class="find-sub"><?= htmlspecialchars($T['find_sub']) ?></p>
+            </div>
+            <button type="button" class="find-x" data-close-find aria-label="<?= htmlspecialchars($T['close']) ?>">×</button>
+        </div>
+        <div class="find-addr"><input id="findSub" aria-label="<?= htmlspecialchars($T['find_title']) ?>" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" maxlength="63" placeholder="<?= htmlspecialchars($T['find_ph']) ?>"><span>.<?= htmlspecialchars($baseDom) ?></span></div>
+        <p class="find-err" id="findErr" role="alert"></p>
+        <div class="find-found d-none-i" id="findFound"><img id="findLogo" alt="" class="d-none-i"><span><strong id="findName"></strong><span id="findUrl"></span></span></div>
+        <button class="btn btn-blue w-100" type="submit" id="findGo"><?= htmlspecialchars($T['find_find']) ?></button>
+        <p class="find-hint"><?= htmlspecialchars($T['find_hint']) ?></p>
+    </form>
+</dialog>
 
 <script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"></script>
 <script>
@@ -1005,6 +1063,46 @@ $icons = [
         m.toggleClass('open');
     });
     $(document).on('click', () => $('.lang-menu').removeClass('open'));
+
+    // ── "Sign in": find the company by its address (same lookup as the website's Log in window) ──
+    (function () {
+        const dlg = document.getElementById('findDlg'), form = document.getElementById('findForm');
+        const inp = document.getElementById('findSub'), err = document.getElementById('findErr'), go = document.getElementById('findGo');
+        const box = document.getElementById('findFound');
+        let found = null;
+        const reset = () => { found = null; box.classList.add('d-none-i'); go.textContent = T.find_find; err.textContent = ''; };
+        const open = e => {
+            e.preventDefault();
+            reset();
+            if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', '');
+            inp.focus();
+        };
+        const close = () => { if (dlg.close) dlg.close(); else dlg.removeAttribute('open'); };
+        document.querySelectorAll('[data-open-find]').forEach(b => b.addEventListener('click', open));
+        document.querySelectorAll('[data-close-find]').forEach(b => b.addEventListener('click', close));
+        dlg.addEventListener('click', e => { if (e.target === dlg) close(); });   // click on the dimmed backdrop
+        inp.addEventListener('input', reset);
+        form.addEventListener('submit', e => {
+            e.preventDefault();
+            if (found) { window.location.href = found; return; }
+            const v = inp.value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\..*$/, '');
+            if (!/^[a-z0-9][a-z0-9-]{0,37}[a-z0-9]$|^[a-z0-9]{1,2}$/.test(v)) { err.textContent = T.find_bad; return; }
+            go.disabled = true; err.textContent = '';
+            fetch('/api/mobile/tenant_info.php?subdomain=' + encodeURIComponent(v), { credentials: 'omit' })
+                .then(r => r.json())
+                .then(d => {
+                    if (!d || !d.success) { err.textContent = (d && d.message) ? T.find_none : T.find_busy; return; }
+                    found = String(d.tenant_url).replace(/\/+$/, '') + '/login';
+                    document.getElementById('findName').textContent = d.company_name;
+                    document.getElementById('findUrl').textContent = String(d.tenant_url).replace(/^https?:\/\//, '');
+                    const img = document.getElementById('findLogo');
+                    if (d.logo_url) { img.src = d.logo_url; img.classList.remove('d-none-i'); } else { img.classList.add('d-none-i'); }
+                    box.classList.remove('d-none-i'); go.textContent = T.find_go;
+                })
+                .catch(() => { err.textContent = T.find_busy; })
+                .then(() => { go.disabled = false; });
+        });
+    })();
 
     function renderProducts() {
         $('#productCards').html(PRODUCTS.map(p => {
