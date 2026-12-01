@@ -195,9 +195,9 @@ foreach (['en', 'sw'] as $l) {
     ok(strpos($b, 'id="burger"') !== false && preg_match('#id="sheet" hidden>.*?/smart-pos/retail.*?/smart-pos/restaurant.*?/smart-bms.*?/pricing.*?data-open-login#s', $b) === 1,
        "[$l] phone menu: products, pages, Log in and Start free trial");
     preg_match('#<footer class="ftr">(.*?)</footer>#s', $b, $ft);
-    $staff = landingCopy($l === 'sw', 0)['staff_login'];
-    ok(isset($ft[1]) && strpos($ft[1], $staff) === false && strpos($ft[1], 'href="/login"') === false, "[$l] footer has no staff sign-in link");
-    ok(substr_count($b, $staff) === 1 && preg_match('#id="loginDlg".*' . preg_quote(htmlspecialchars($staff, ENT_QUOTES), '#') . '#s', $b) === 1, "[$l] staff sign-in stays inside the Log in window only");
+    ok(isset($ft[1]) && strpos($ft[1], 'href="/login"') === false, "[$l] footer has no staff sign-in link");
+    // 2026-12-01: the platform's own sign-in is no longer offered anywhere on the website, not even in the Log in window.
+    ok(strpos($b, 'href="/login"') === false && !preg_match('/BJP staff|Wafanyakazi wa BJP/', $b), "[$l] no staff sign-in link anywhere (Log in window included)");
     ok(isset($ft[1]) && strpos($ft[1], htmlspecialchars(landingCopy($l === 'sw', 0)['foot_about'], ENT_QUOTES)) !== false
        && strpos($ft[1], '/smart-pos/retail') !== false && strpos($ft[1], '/smart-pos/restaurant') !== false && strpos($ft[1], '/smart-bms') !== false,
        "[$l] footer: the business line (with accounting) and product links");

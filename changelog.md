@@ -1,5 +1,20 @@
 # BMS Changelog
 
+## 2026-12-01 — fix(website, sign-up): Contact messages reach BJP (Superadmin › Enquiries, bell, e-mail); no platform sign-in links; English switches back
+
+**Changed:** `landing.php`, `core/landing_content.php`, `register.php`, `core/website_enquiries.php` (new), `actions/website_enquiry.php` (new), `app/superadmin/enquiries.php` (new), `actions/superadmin_enquiries.php` (new), `core/superadmin_auth.php`, `core/superadmin_ui.php`, `scripts/setup_control_db.php`, `tests/test_website_enquiries_cli.php` (new), `tests/test_landing_cli.php`
+
+Built the same way as the LMS website (its Contact form + Superadmin Enquiries page).
+
+- **Problem 1 (Contact):** the "Send us a message" form only opened WhatsApp with the text ready. Nothing reached BJP unless the visitor also pressed Send in WhatsApp; nothing was saved, no notification, no e-mail, and the form did not even ask for a phone number.
+- **Fix 1:** the form now posts to `actions/website_enquiry.php`: name, phone and/or email (one required), type of business, message. Each message is saved in the control database (`website_enquiries`), listed in **Superadmin › Enquiries** (new menu item with the number still to answer; Mark answered / Move back to open; call, WhatsApp and email reply links), rings the Superadmin bell (new type `website_enquiry`, opens Enquiries) and is e-mailed to the support address (Superadmin › Support) and every superadmin, with Reply-To the visitor. The visitor is answered before the e-mail goes out. Works without script too (plain post, result shown once). WhatsApp stays on the page as the quick channel.
+- **Protection:** platform address only (404 on a company's address and on Superadmin), CSRF token, hidden honeypot, form timer (under 3 seconds = bot), 5 messages an hour per address and 60 for the platform; refused messages are not stored; all text escaped on the page and in the e-mail.
+- **Problem 2:** the website's Log in window offered "BJP staff: sign in here" (→ the platform's own `/login`), and the sign-up page's "Already have an account? Sign in", "← Back to login" and the Smart BMS "OK" all went to that same `/login`.
+- **Fix 2:** no public page links to `/login` any more. The Log in window reads "Sign in to your company / Type your company's address."; the sign-up page's "Sign in" links open the same window (find the company by address → its own sign-in page). "OK" after a Smart BMS request goes back to the website.
+- **Problem 3:** on the website, after choosing Kiswahili, the menu's "English" link (`/page` with no language) let the remembered Kiswahili cookie win, so the page stayed in Kiswahili. **Fix 3:** the English link carries `?lang=en`.
+- **Deploy:** the new table and bell type are created by `scripts/setup_control_db.php`, which deploy.yml already runs. No server step.
+- **Checked:** `tests/test_website_enquiries_cli.php` 91/91 (real pages, real session, real save, bell, captured e-mail, every guard, Enquiries page and actions, sign-in links, language on all 8 pages), `test_landing_cli` 166/166, `test_register_redesign_cli` 42/42, `test_register_field_errors_cli` 43/43, `test_superadmin_urls_cli` 102/102, `test_superadmin_activity_alerts_cli` 31/31, `test_tenant_superadmin_auth_cli` 55/55. Clicked through in Chrome on a local copy: Kiswahili message sent and thanked, English switch, both sign-in windows (found / not found). `test_tenant_registration_cli` (5) and `test_tenant_resource_audit_cli` (3) fail the same way without this change.
+
 ## 2026-11-19 — fix(pos): add-ons chosen at the till were never recorded; add-on forms no longer close after each add
 
 **Changed:** `app/bms/pos/pos_scripts_new.php`, `app/bms/restaurant/modifier_group.php`

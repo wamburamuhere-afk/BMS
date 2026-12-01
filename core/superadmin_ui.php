@@ -140,6 +140,16 @@ if (!function_exists('renderSuperadminHeader')) {
                                 </a>
                             </li>
                             <?php
+                            require_once __DIR__ . '/website_enquiries.php';
+                            $openEnquiries = websiteEnquiryOpenCount();   // never throws; 0 on any error
+                            ?>
+                            <li class="nav-item">
+                                <a class="nav-link<?= $active === 'enquiries' ? ' active' : '' ?>" href="<?= saUrl('enquiries') ?>">
+                                    <i class="bi bi-envelope-paper me-1"></i>Enquiries
+                                    <?php if ($openEnquiries > 0): ?><span class="badge rounded-pill bg-danger ms-1"><?= $openEnquiries ?></span><?php endif; ?>
+                                </a>
+                            </li>
+                            <?php
                             $navItem('ai',        saUrl('ai'),       'bi-stars',        'AI');
                             $navItem('backups',   saUrl('backup-health'), 'bi-hdd-stack', 'Backups');
                             $navItem('settings',  saUrl('settings'), 'bi-gear-wide-connected', 'Settings');
@@ -191,6 +201,7 @@ if (!function_exists('renderSuperadminHeader')) {
                                                    . '&from=notif&notif_type=' . urlencode($nType);
                                         // Platform-wide, not one company's: goes to the Backups page.
                                         if ($nType === 'backup_problem') { $tenantUrl = saUrl('backup-health'); $iconBi = 'bi-hdd-stack'; }
+                                        if ($nType === 'website_enquiry') { $tenantUrl = saUrl('enquiries'); $iconBi = 'bi-envelope-paper'; }
                                     ?>
                                     <a href="<?= htmlspecialchars($tenantUrl, ENT_QUOTES) ?>"
                                        class="d-flex align-items-start gap-2 text-decoration-none text-dark sa-notif-item<?= $isUnread ? ' unread' : '' ?>">

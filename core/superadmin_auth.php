@@ -418,6 +418,8 @@ if (!function_exists('superadminRouteMap')) {
             'plans'        => $d . 'plans.php',
             'broadcast'    => $d . 'broadcast.php',
             'module-requests' => $d . 'module_requests.php',
+            // Messages from the public website's Contact page (core/website_enquiries.php).
+            'enquiries'    => $d . 'enquiries.php',
             'support'      => $d . 'support.php',
             'support/article' => $d . 'support_article.php',
             'support/request' => $d . 'support_request.php',
