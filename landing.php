@@ -20,6 +20,8 @@ require_once __DIR__ . '/core/tenant_registration.php';   // listPublicOffers, t
 require_once __DIR__ . '/core/product_copy.php';
 require_once __DIR__ . '/core/public_site.php';
 require_once __DIR__ . '/core/landing_content.php';
+require_once __DIR__ . '/core/website_enquiries.php';   // Contact form: choices + messages (saved by actions/website_enquiry.php)
+require_once __DIR__ . '/helpers.php';                   // csrf_token()
 
 if (!publicSiteIsPlatformRoot()) {
     http_response_code(404);
@@ -363,6 +365,13 @@ details.q p{margin:0 0 18px;color:var(--muted);font-size:16px}
 label.f{display:block;margin-top:14px;font-size:14px;font-weight:700}
 .in{width:100%;min-height:48px;margin-top:6px;padding:0 16px;border:1px solid #94a3b8;border-radius:999px;font:inherit;background:#fff}
 textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.hint{margin:6px 0 0;font-size:13px;color:var(--muted)}
+.hp{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
+.okmsg{margin-top:16px;padding:20px;border:1px solid #bbf7d0;background:#f0fdf4;border-radius:16px;display:flex;flex-direction:column;gap:12px;align-items:flex-start;color:#14532d}
+.okmsg[hidden]{display:none}
+#msgForm .btn[disabled]{opacity:.65;cursor:wait}
 /* footer */
 .ftr{background:var(--navy);color:#94a3b8;font-size:14.5px}
 .ftr-in{max-width:1180px;margin:0 auto;padding:52px 24px 34px;display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:32px}
@@ -439,7 +448,8 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
       <div class="lang">
         <button type="button" class="lang-btn" id="langBtn" aria-expanded="false" aria-controls="langMenu" aria-label="<?= $h($T['language']) ?>: <?= $sw ? 'Kiswahili' : 'English' ?>"><?= $icon('globe', 17) ?><?= $sw ? 'SW' : 'EN' ?><?= $icon('chev', 13, 'caret') ?></button>
         <div class="pop" id="langMenu" hidden>
-          <a href="<?= $h($url($path, 'en')) ?>" hreflang="en" lang="en"<?= !$sw ? ' aria-current="true"' : '' ?>>English<?= !$sw ? $icon('check', 16, 'tick') : '' ?></a>
+          <?php /* ?lang=en on purpose: a plain link would let a remembered Kiswahili choice (cookie) win */ ?>
+          <a href="<?= $h('/' . $path . '?lang=en') ?>" hreflang="en" lang="en"<?= !$sw ? ' aria-current="true"' : '' ?>>English<?= !$sw ? $icon('check', 16, 'tick') : '' ?></a>
           <a href="<?= $h($url($path, 'sw')) ?>" hreflang="sw" lang="sw"<?= $sw ? ' aria-current="true"' : '' ?>>Kiswahili<?= $sw ? $icon('check', 16, 'tick') : '' ?></a>
         </div>
       </div>
@@ -760,7 +770,11 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
   </section>
 
 <?php elseif ($path === 'contact'): /* ═════════════ CONTACT ═════════════ */
-  $hasAny = $site['whatsapp'] !== '' || $site['phone'] !== '' || $site['email'] !== '';
+  // Result of a form sent without script (actions/website_enquiry.php redirects back here once).
+  $flash = $_SESSION['website_enquiry_flash'] ?? null;
+  unset($_SESSION['website_enquiry_flash']);
+  $sent = is_array($flash) && !empty($flash['ok']);
+  $waLink = $site['whatsapp'] !== '' ? 'https://wa.me/' . ltrim($tel($site['whatsapp']), '+') : '';
 ?>
   <section class="sec">
     <div class="wrap">
@@ -775,23 +789,31 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
           <p style="margin:28px 0 0;font-size:14px;color:#94a3b8"><?= $h($site['legal_name']) ?><?= $site['address'] !== '' ? ' · ' . $h($site['address']) : '' ?></p>
         </div>
         <div class="split-r">
-          <?php if ($site['whatsapp'] !== '' || $site['email'] !== ''): ?>
           <h2 style="font-size:22px;font-weight:800"><?= $h($T['form_title']) ?></h2>
-          <p class="lead" style="font-size:15px;margin:6px 0 0"><?= $h($site['whatsapp'] !== '' ? $T['form_sub_wa'] : $T['form_sub_mail']) ?></p>
-          <form id="msgForm" data-wa="<?= $h(ltrim($tel($site['whatsapp']), '+')) ?>" data-mail="<?= $h($site['email']) ?>" novalidate>
-            <label class="f" for="m-name"><?= $h($T['f_name']) ?></label><input class="in" id="m-name" autocomplete="name" required>
+          <!-- Saved in the system (Superadmin › Enquiries), rings the bell and is e-mailed to BJP — core/website_enquiries.php -->
+          <div class="okmsg" id="m-ok" role="status"<?= $sent ? '' : ' hidden' ?>>
+            <strong id="m-ok-text"><?= $h($sent ? $flash['message'] : websiteEnquiryMessages($sw)['thanks']) ?></strong>
+            <?php if ($waLink !== ''): ?><a class="plain" href="<?= $h($waLink) ?>" target="_blank" rel="noopener"><?= $h($T['wa_faster']) ?><?= $icon('arrow', 18) ?></a><?php endif; ?>
+            <button type="button" class="linkbtn" id="m-again"><?= $h($T['send_again']) ?></button>
+          </div>
+          <form id="msgForm" method="post" action="/actions/website_enquiry.php" novalidate<?= $sent ? ' hidden' : '' ?>>
+            <p class="lead" style="font-size:15px;margin:6px 0 0"><?= $h($T['form_sub']) ?></p>
+            <input type="hidden" name="_csrf" value="<?= $h(csrf_token()) ?>">
+            <input type="hidden" name="lang" value="<?= $h($lang) ?>">
+            <input type="hidden" name="t" value="<?= time() ?>">
+            <label class="f" for="m-name"><?= $h($T['f_name']) ?></label><input class="in" id="m-name" name="name" maxlength="100" autocomplete="name" required>
+            <div class="two">
+              <div><label class="f" for="m-phone"><?= $h($T['f_phone']) ?></label><input class="in" id="m-phone" name="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
+              <div><label class="f" for="m-email"><?= $h($T['f_email']) ?></label><input class="in" id="m-email" name="email" type="email" maxlength="120" autocomplete="email"></div>
+            </div>
+            <p class="hint"><?= $h($T['f_either']) ?></p>
             <label class="f" for="m-biz"><?= $h($T['f_biz']) ?></label>
-            <select class="in" id="m-biz"><?php foreach ($T['biz_opts'] as $o): ?><option><?= $h($o) ?></option><?php endforeach; ?></select>
-            <label class="f" for="m-msg"><?= $h($T['f_msg']) ?></label><textarea class="in" id="m-msg" required></textarea>
-            <p class="err" id="m-err" role="alert"></p>
-            <button class="btn btn-blue" type="submit"><?= $h($site['whatsapp'] !== '' ? $T['send_wa'] : $T['send_mail']) ?> →</button>
+            <select class="in" id="m-biz" name="business"><option value=""><?= $h($T['f_biz_pick']) ?></option><?php foreach (websiteEnquiryBusinessTypes($sw) as $k => $o): ?><option value="<?= $h($k) ?>"><?= $h($o) ?></option><?php endforeach; ?></select>
+            <label class="f" for="m-msg"><?= $h($T['f_msg']) ?></label><textarea class="in" id="m-msg" name="message" maxlength="2000" required></textarea>
+            <div class="hp" aria-hidden="true"><label for="m-web">Website</label><input id="m-web" name="website" tabindex="-1" autocomplete="off"></div>
+            <p class="err" id="m-err" role="alert"><?= is_array($flash) && empty($flash['ok']) ? $h($flash['message']) : '' ?></p>
+            <button class="btn btn-blue" type="submit" id="m-send"><?= $h($T['send']) ?> →</button>
           </form>
-          <?php elseif (!$hasAny): ?>
-          <h2 style="font-size:22px;font-weight:800"><?= $h($T['no_contacts']) ?></h2>
-          <?php if ($canTrial): ?><a class="btn btn-blue" style="margin-top:14px" href="<?= $h($reg()) ?>"><?= $h($T['trial_long']) ?></a><?php endif; ?>
-          <?php else: ?>
-          <h2 style="font-size:22px;font-weight:800"><?= $h($T['call_us']) ?></h2>
-          <?php endif; ?>
         </div>
       </div>
     </div>
@@ -843,26 +865,26 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
 <div class="dlg" id="loginDlg" hidden>
   <div class="dlg-box" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
     <div style="display:flex;justify-content:space-between;align-items:center">
-      <h2 id="loginTitle" style="font-size:22px;font-weight:800"><?= $h($T['login']) ?></h2>
+      <h2 id="loginTitle" style="font-size:22px;font-weight:800"><?= $h($T['co_title']) ?></h2>
       <button type="button" class="x" data-close-login aria-label="<?= $h($T['close']) ?>">×</button>
     </div>
+    <p class="lead" style="font-size:15px;margin:4px 0 0"><?= $h($T['co_sub']) ?></p>
     <?php if ($data['base_domain'] !== ''): ?>
     <form id="findCo" novalidate>
-      <label class="f" for="co-sub"><?= $h($T['co_addr']) ?></label>
-      <div class="addr"><input id="co-sub" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" placeholder="<?= $h($T['co_ph']) ?>"><span>.<?= $h($data['base_domain']) ?></span></div>
+      <div class="addr" style="margin-top:14px"><input id="co-sub" aria-label="<?= $h($T['co_addr']) ?>" autocomplete="off" autocapitalize="none" spellcheck="false" inputmode="url" placeholder="<?= $h($T['co_ph']) ?>"><span>.<?= $h($data['base_domain']) ?></span></div>
       <p class="err" id="co-err" role="alert"></p>
       <div class="found" id="co-found"><img id="co-logo" alt="" hidden><span style="flex:1"><strong id="co-name" style="display:block"></strong><span style="font-size:13px;color:var(--muted)" id="co-url"></span></span></div>
       <button class="btn btn-blue" type="submit" id="co-go" style="width:100%;margin-top:14px"><?= $h($T['co_find']) ?></button>
     </form>
     <p class="lead" style="font-size:14px;margin:16px 0 0;text-align:center"><?= $h($T['co_hint']) ?></p>
     <?php endif; ?>
-    <p style="margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line);text-align:center;font-size:14px"><a href="/login"><?= $h($T['staff_login']) ?></a></p>
   </div>
 </div>
 
 <script>
 (function () {
-  var L = <?= json_encode(['notFound' => $T['co_not_found'], 'bad' => $T['co_bad'], 'busy' => $T['co_busy'], 'go' => $T['co_go'], 'find' => $T['co_find'], 'need' => $T['m_need'], 'feed' => $T['feed']], JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;
+  var L = <?= json_encode(['notFound' => $T['co_not_found'], 'bad' => $T['co_bad'], 'busy' => $T['co_busy'], 'go' => $T['co_go'], 'find' => $T['co_find'], 'feed' => $T['feed'],
+                           'send' => $T['send'] . ' →', 'sending' => $T['sending'], 'offline' => $T['m_offline']] + websiteEnquiryMessages($sw), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?>;
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var fmt = function (n) { return Math.round(n).toLocaleString('en-US'); };
 
@@ -948,7 +970,8 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
 
   // ── Log in window ──
   var dlg = document.getElementById('loginDlg');
-  function openLogin() { closeAll(); dlg.hidden = false; var i = document.getElementById('co-sub'); if (i) i.focus(); }
+  function openLogin() { if (!document.getElementById('findCo')) { window.location.href = '/login'; return; }   // single-company install: no company addresses
+    closeAll(); dlg.hidden = false; var i = document.getElementById('co-sub'); if (i) i.focus(); }
   function closeLogin() { dlg.hidden = true; }
   document.querySelectorAll('[data-open-login]').forEach(function (b) { b.addEventListener('click', function (e) { e.stopPropagation(); openLogin(); }); });
   document.querySelectorAll('[data-close-login]').forEach(function (b) { b.addEventListener('click', closeLogin); });
@@ -978,17 +1001,41 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
         .then(function () { go.disabled = false; });
     });
   }
-  // ── Contact: the message opens WhatsApp (or email) with the text ready — nothing is stored on this site ──
+  // ── Contact: saved in the system (Superadmin › Enquiries), bell + e-mail to BJP — actions/website_enquiry.php ──
   var m = document.getElementById('msgForm');
-  if (m) m.addEventListener('submit', function (e) {
-    e.preventDefault();
-    var name = document.getElementById('m-name').value.trim(), msg = document.getElementById('m-msg').value.trim(), biz = document.getElementById('m-biz').value;
-    if (!name || !msg) { document.getElementById('m-err').textContent = L.need; return; }
-    var text = name + ' (' + biz + '):\n' + msg;
-    var wa = m.getAttribute('data-wa'), mail = m.getAttribute('data-mail');
-    if (wa) window.open('https://wa.me/' + wa + '?text=' + encodeURIComponent(text), '_blank', 'noopener');
-    else window.location.href = 'mailto:' + mail + '?subject=' + encodeURIComponent('Smart BMS — ' + name) + '&body=' + encodeURIComponent(text);
-  });
+  if (m) {
+    var mErr = document.getElementById('m-err'), mBtn = document.getElementById('m-send'), mOk = document.getElementById('m-ok');
+    var val = function (id) { return document.getElementById(id).value.trim(); };
+    m.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var name = val('m-name'), msg = val('m-msg'), phone = val('m-phone'), email = val('m-email');
+      var bad = !name || !msg ? [L.need, !name ? 'm-name' : 'm-msg']
+              : (!phone && !email) ? [L.either, 'm-phone']
+              : (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ? [L.email_bad, 'm-email']
+              : (phone && (!/^\+?[0-9 ()-]{7,40}$/.test(phone) || phone.replace(/\D/g, '').length < 7)) ? [L.phone_bad, 'm-phone'] : null;
+      if (bad) { mErr.textContent = bad[0]; document.getElementById(bad[1]).focus(); return; }
+      mErr.textContent = ''; mBtn.disabled = true; mBtn.textContent = L.sending;
+      fetch(m.action, { method: 'POST', body: new FormData(m), credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (d && d.success) {
+            document.getElementById('m-ok-text').textContent = d.message;
+            var keep = { csrf: m.querySelector('[name=_csrf]').value, t: m.querySelector('[name=t]').value };
+            m.reset();   // hidden fields keep their values, but restore them in case a browser clears them
+            m.querySelector('[name=_csrf]').value = keep.csrf; m.querySelector('[name=t]').value = keep.t;
+            m.hidden = true; mOk.hidden = false; mOk.setAttribute('tabindex', '-1'); mOk.focus();
+          } else {
+            mErr.textContent = (d && d.message) || L.failed;
+          }
+        })
+        .catch(function () { mErr.textContent = L.offline; })
+        .then(function () { mBtn.disabled = false; mBtn.textContent = L.send; });
+    });
+    // A second message: the same form again (its page time stays the server's — a visitor's clock may be wrong).
+    document.getElementById('m-again').addEventListener('click', function () {
+      mOk.hidden = true; m.hidden = false; mErr.textContent = ''; document.getElementById('m-name').focus();
+    });
+  }
 })();
 </script>
 </body>
