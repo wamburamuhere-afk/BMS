@@ -16,23 +16,23 @@ includeHeader();
 <div class="container py-4" style="max-width: 720px;">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('assets') ?>">Assets</a></li>
-            <li class="breadcrumb-item active">Verify</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('assets') ?>"><?= t('Assets') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Verify') ?></li>
         </ol>
     </nav>
 
-    <h2 class="fw-bold text-primary mb-1"><i class="bi bi-qr-code-scan me-2"></i> Physical Verification</h2>
-    <p class="text-muted">Scan a tag with your camera or type the asset code to confirm it is present.</p>
+    <h2 class="fw-bold text-primary mb-1"><i class="bi bi-qr-code-scan me-2"></i> <?= t('Physical Verification') ?></h2>
+    <p class="text-muted"><?= t('Scan a tag with your camera or type the asset code to confirm it is present.') ?></p>
 
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-body">
             <div class="input-group input-group-lg mb-3">
                 <span class="input-group-text"><i class="bi bi-upc-scan"></i></span>
                 <input type="text" class="form-control" id="codeInput" placeholder="<?= t('Asset code, e.g. COMP-0001') ?>" autofocus>
-                <button class="btn btn-primary" onclick="verifyCode()"><i class="bi bi-search me-1"></i> Verify</button>
+                <button class="btn btn-primary" onclick="verifyCode()"><i class="bi bi-search me-1"></i> <?= t('Verify') ?></button>
             </div>
             <div class="d-flex gap-2">
-                <button class="btn btn-outline-secondary btn-sm" id="scanToggle" onclick="toggleScanner()"><i class="bi bi-camera-video me-1"></i> Scan with camera</button>
+                <button class="btn btn-outline-secondary btn-sm" id="scanToggle" onclick="toggleScanner()"><i class="bi bi-camera-video me-1"></i> <?= t('Scan with camera') ?></button>
             </div>
             <div id="reader" class="mt-3" style="display:none;"></div>
         </div>

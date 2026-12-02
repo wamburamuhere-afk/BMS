@@ -17,12 +17,12 @@ includeHeader();
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h2 class="mb-1 fw-bold text-primary"><i class="bi bi-tools"></i> Maintenance Logs</h2>
-                            <p class="mb-0 text-muted">Track asset repairs, routine services, and inspections</p>
+                            <h2 class="mb-1 fw-bold text-primary"><i class="bi bi-tools"></i> <?= t('Maintenance Logs') ?></h2>
+                            <p class="mb-0 text-muted"><?= t('Track asset repairs, routine services, and inspections') ?></p>
                         </div>
                         <div>
                             <button type="button" class="btn btn-primary shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#maintenanceModal">
-                                <i class="bi bi-plus-circle me-1"></i> Log Maintenance
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Log Maintenance') ?>
                             </button>
                         </div>
                     </div>
@@ -39,7 +39,7 @@ includeHeader();
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0" id="stat-pending">0</h4>
-                            <p class="small mb-0">Pending Tasks</p>
+                            <p class="small mb-0"><?= t('Pending Tasks') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
@@ -54,7 +54,7 @@ includeHeader();
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0" id="stat-progress">0</h4>
-                            <p class="small mb-0">In Progress</p>
+                            <p class="small mb-0"><?= t('In Progress') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-gear-fill" style="font-size: 2rem;"></i>
@@ -69,7 +69,7 @@ includeHeader();
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0" id="stat-completed">0</h4>
-                            <p class="small mb-0">Completed</p>
+                            <p class="small mb-0"><?= t('Completed') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-check-circle-fill" style="font-size: 2rem;"></i>
@@ -84,7 +84,7 @@ includeHeader();
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0" id="stat-paid">0</h4>
-                            <p class="small mb-0">Paid</p>
+                            <p class="small mb-0"><?= t('Paid') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-cash-coin" style="font-size: 2rem;"></i>
@@ -99,7 +99,7 @@ includeHeader();
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0" id="stat-total-cost">0</h4>
-                            <p class="small mb-0">Total Costs</p>
+                            <p class="small mb-0"><?= t('Total Costs') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-cash-stack" style="font-size: 2rem;"></i>
@@ -115,18 +115,18 @@ includeHeader();
         <div class="card-body p-3">
             <div class="row g-3 align-items-center">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted mb-1">Status Filter</label>
+                    <label class="form-label small fw-bold text-muted mb-1"><?= t('Status Filter') ?></label>
                     <select class="form-select bg-light border-0" id="statusFilter" style="border-radius: 8px;">
-                        <option value="">All Status</option>
-                        <option value="pending">Pending</option>
-                        <option value="in_progress">In Progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="paid">Paid</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value=""><?= t('All Status') ?></option>
+                        <option value="pending"><?= t('Pending') ?></option>
+                        <option value="in_progress"><?= t('In Progress') ?></option>
+                        <option value="completed"><?= t('Completed') ?></option>
+                        <option value="paid"><?= t('Paid') ?></option>
+                        <option value="cancelled"><?= t('Cancelled') ?></option>
                     </select>
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold text-muted mb-1">Search</label>
+                    <label class="form-label small fw-bold text-muted mb-1"><?= t('Search') ?></label>
                     <div class="input-group shadow-sm" style="border-radius: 8px; overflow: hidden; border: 1px solid #eee;">
                         <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
                         <input type="text" id="searchFilter" class="form-control border-0 p-2" placeholder="Search maintenance logs...">
@@ -134,10 +134,10 @@ includeHeader();
                 </div>
                 <div class="col-md-5 d-flex align-items-end gap-2">
                     <button type="button" class="btn btn-primary px-4 shadow-sm" onclick="refreshTable()" style="border-radius: 8px; height: 38px;">
-                        <i class="bi bi-funnel"></i> Filter
+                        <i class="bi bi-funnel"></i> <?= t('Filter') ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary px-4" onclick="clearFilters()" style="border-radius: 8px; height: 38px;">
-                        <i class="bi bi-x-circle"></i> Clear
+                        <i class="bi bi-x-circle"></i> <?= t('Clear') ?>
                     </button>
                 </div>
             </div>
@@ -149,22 +149,22 @@ includeHeader();
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printLogs()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportLogs()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-excel text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-excel text-success me-1"></i> <?= t('Excel') ?>
                 </button>
             </div>
             
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#maintenanceTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
-                    <option value="-1">All</option>
+                    <option value="-1"><?= t('All') ?></option>
                 </select>
             </div>
         </div>
@@ -178,14 +178,14 @@ includeHeader();
                 <table id="maintenanceTable" class="table table-hover align-middle mb-0" style="width:100%">
                     <thead class="bg-light text-muted small text-uppercase">
                         <tr>
-                            <th class="ps-4" style="width: 50px;">S/NO</th>
-                            <th>Asset</th>
-                            <th>Date</th>
-                            <th>Type</th>
-                            <th>Performed By</th>
-                            <th>Cost</th>
-                            <th>Status</th>
-                            <th class="text-end pe-4">Actions</th>
+                            <th class="ps-4" style="width: 50px;"><?= t('S/NO') ?></th>
+                            <th><?= t('Asset') ?></th>
+                            <th><?= t('Date') ?></th>
+                            <th><?= t('Type') ?></th>
+                            <th><?= t('Performed By') ?></th>
+                            <th><?= t('Cost') ?></th>
+                            <th><?= t('Status') ?></th>
+                            <th class="text-end pe-4"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -201,7 +201,7 @@ includeHeader();
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white p-4">
                 <h5 class="modal-title" id="maintenanceModalLabel">
-                    <i class="bi bi-tools me-2"></i>Log Maintenance Task
+                    <i class="bi bi-tools me-2"></i><?= t('Log Maintenance Task') ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -210,37 +210,37 @@ includeHeader();
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-12">
-                            <label class="form-label fw-semibold">Asset <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Asset') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="asset_id" id="assetSelect" required>
                                 <option value="">Select Asset</option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Maintenance Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Maintenance Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="maintenance_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Type') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="maintenance_type" required>
-                                <option value="routine">Routine Service</option>
-                                <option value="repair">Repair</option>
-                                <option value="upgrade">Upgrade</option>
-                                <option value="inspection">Inspection</option>
+                                <option value="routine"><?= t('Routine Service') ?></option>
+                                <option value="repair"><?= t('Repair') ?></option>
+                                <option value="upgrade"><?= t('Upgrade') ?></option>
+                                <option value="inspection"><?= t('Inspection') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Performed By</label>
-                            <input type="text" class="form-control" name="performed_by" placeholder="Person or Company name">
+                            <label class="form-label fw-semibold"><?= t('Performed By') ?></label>
+                            <input type="text" class="form-control" name="performed_by" placeholder="<?= t('Person or Company name') ?>">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Cost (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</label>
+                            <label class="form-label fw-semibold"><?= t('Cost') ?> (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</label>
                             <div class="input-group">
                                 <span class="input-group-text font-monospace"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 <input type="number" class="form-control" name="cost" step="0.01" value="0.00">
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Expense Account <span class="text-danger gl-account-required d-none">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Expense Account') ?> <span class="text-danger gl-account-required d-none">*</span></label>
                             <select class="form-select select2-static" name="expense_account_id" id="expenseAccountSelect">
                                 <option value="">— Select account (required when Completed/Paid) —</option>
                                 <?php
@@ -252,17 +252,17 @@ includeHeader();
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Status</label>
+                            <label class="form-label fw-semibold"><?= t('Status') ?></label>
                             <select class="form-select" name="status" id="maintenanceStatus">
-                                <option value="pending">Pending</option>
-                                <option value="in_progress">In Progress</option>
-                                <option value="completed">Completed</option>
-                                <option value="paid">Paid</option>
-                                <option value="cancelled">Cancelled</option>
+                                <option value="pending"><?= t('Pending') ?></option>
+                                <option value="in_progress"><?= t('In Progress') ?></option>
+                                <option value="completed"><?= t('Completed') ?></option>
+                                <option value="paid"><?= t('Paid') ?></option>
+                                <option value="cancelled"><?= t('Cancelled') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6 d-none" id="paidFromBlock">
-                            <label class="form-label fw-semibold">Paid From Account <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Paid From Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="paid_from_account_id" id="paidFromAccountSelect">
                                 <option value="">— Select the account money left from —</option>
                                 <?php foreach (cashBankAccounts($pdo) as $acc): ?>
@@ -271,27 +271,27 @@ includeHeader();
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Completion Date</label>
+                            <label class="form-label fw-semibold"><?= t('Completion Date') ?></label>
                             <input type="date" class="form-control" name="completion_date">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Next Due Date</label>
+                            <label class="form-label fw-semibold"><?= t('Next Due Date') ?></label>
                             <input type="date" class="form-control" name="next_due_date">
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Maintenance Description <span class="text-danger">*</span></label>
-                            <textarea class="form-control" name="description" rows="3" required placeholder="What was done?"></textarea>
+                            <label class="form-label fw-semibold"><?= t('Maintenance Description') ?> <span class="text-danger">*</span></label>
+                            <textarea class="form-control" name="description" rows="3" required placeholder="<?= t('What was done?') ?>"></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-semibold">Additional Notes</label>
+                            <label class="form-label fw-semibold"><?= t('Additional Notes') ?></label>
                             <textarea class="form-control" name="notes" rows="2" placeholder="Parts replaced, warranties, etc."></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-4">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-dark px-4">
-                        <i class="bi bi-check-lg me-1"></i> <span id="btnSaveText">Save Log</span>
+                        <i class="bi bi-check-lg me-1"></i> <span id="btnSaveText"><?= t('Save Log') ?></span>
                     </button>
                 </div>
             </form>
@@ -304,14 +304,14 @@ includeHeader();
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-light p-4">
-                <h5 class="modal-title fw-bold">Maintenance Details</h5>
+                <h5 class="modal-title fw-bold"><?= t('Maintenance Details') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4" id="viewDetailsContent">
                 <!-- Data loaded via JS -->
             </div>
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Close') ?></button>
             </div>
         </div>
     </div>

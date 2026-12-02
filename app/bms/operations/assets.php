@@ -52,19 +52,19 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h2 class="mb-1 fw-bold text-dark"><i class="bi bi-box-seam text-primary"></i> Assets Management</h2>
-                            <p class="mb-0 text-muted">Track and manage business physical assets, maintenance, and disposal</p>
+                            <h2 class="mb-1 fw-bold text-dark"><i class="bi bi-box-seam text-primary"></i> <?= t('Assets Management') ?></h2>
+                            <p class="mb-0 text-muted"><?= t('Track and manage business physical assets, maintenance, and disposal') ?></p>
                         </div>
                         <div>
                             <a href="<?= getUrl('asset_dashboard') ?>" class="btn btn-outline-primary shadow-sm me-2">
-                                <i class="bi bi-speedometer2 me-1"></i> Dashboard
+                                <i class="bi bi-speedometer2 me-1"></i> <?= t('Dashboard') ?>
                             </a>
                             <a href="<?= getUrl('asset_schedule') ?>" class="btn btn-outline-primary shadow-sm me-2">
-                                <i class="bi bi-table me-1"></i> PPE Schedule
+                                <i class="bi bi-table me-1"></i> <?= t('PPE Schedule') ?>
                             </a>
                             <?php if (canCreate('assets')): ?>
                             <button type="button" class="btn btn-primary shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#assetModal">
-                                <i class="bi bi-plus-circle me-1"></i> Add / Record Asset
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add / Record Asset') ?>
                             </button>
                             <?php endif; ?>
                         </div>
@@ -82,7 +82,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-total-assets">0</h4>
-                            <p class="mb-0">Total Assets</p>
+                            <p class="mb-0"><?= t('Total Assets') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-box-seam" style="font-size: 2rem;"></i>
@@ -97,7 +97,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-total-cost">0.00</h4>
-                            <p class="mb-0">Total Cost Value</p>
+                            <p class="mb-0"><?= t('Total Cost Value') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-currency-dollar" style="font-size: 2rem;"></i>
@@ -112,7 +112,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-maintenance-count">0</h4>
-                            <p class="mb-0">In Maintenance</p>
+                            <p class="mb-0"><?= t('In Maintenance') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-tools" style="font-size: 2rem;"></i>
@@ -127,7 +127,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-categories-count">0</h4>
-                            <p class="mb-0">Categories</p>
+                            <p class="mb-0"><?= t('Categories') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-tags" style="font-size: 2rem;"></i>
@@ -141,24 +141,24 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
     <!-- Filters Card -->
     <div class="card mb-4">
         <div class="card-header bg-light">
-            <h6 class="mb-0"><i class="bi bi-funnel"></i> Filters</h6>
+            <h6 class="mb-0"><i class="bi bi-funnel"></i> <?= t('Filters') ?></h6>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-3">
                     <label class="form-label"><?= t('Category') ?></label>
                     <select class="form-select" id="categoryFilter">
-                        <option value="">All Categories</option>
+                        <option value=""><?= t('All Categories') ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
                     <label class="form-label"><?= t('Status') ?></label>
                     <select class="form-select" id="statusFilter">
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="maintenance">Maintenance</option>
-                        <option value="disposed">Disposed</option>
-                        <option value="written_off">Written Off</option>
+                        <option value=""><?= t('All Status') ?></option>
+                        <option value="active"><?= t('Active') ?></option>
+                        <option value="maintenance"><?= t('Maintenance') ?></option>
+                        <option value="disposed"><?= t('Disposed') ?></option>
+                        <option value="written_off"><?= t('Written Off') ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -167,10 +167,10 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <button type="button" class="btn btn-primary w-100" onclick="refreshTable()">
-                        <i class="bi bi-filter"></i> Apply
+                        <i class="bi bi-filter"></i> <?= t('Apply') ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary ms-2" onclick="clearFilters()">
-                        <i class="bi bi-arrow-clockwise"></i> Clear
+                        <i class="bi bi-arrow-clockwise"></i> <?= t('Clear') ?>
                     </button>
                 </div>
             </div>
@@ -182,17 +182,17 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printAssets()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportAssets()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-excel text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-excel text-success me-1"></i> <?= t('Excel') ?>
                 </button>
             </div>
 
             <?php if (canEdit('assets')): ?>
             <button type="button" class="btn btn-outline-primary btn-sm shadow-sm" onclick="runDepreciation()">
-                <i class="bi bi-calculator me-1"></i> Run Depreciation
+                <i class="bi bi-calculator me-1"></i> <?= t('Run Depreciation') ?>
             </button>
             <?php endif; ?>
 
@@ -203,7 +203,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
-                    <option value="-1">All</option>
+                    <option value="-1"><?= t('All') ?></option>
                 </select>
             </div>
 
@@ -258,7 +258,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white p-4">
                 <h5 class="modal-title" id="assetModalLabel">
-                    <i class="bi bi-plus-circle me-2"></i>Add / Record Asset
+                    <i class="bi bi-plus-circle me-2"></i><?= t('Add / Record Asset') ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
@@ -269,10 +269,10 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                 <div class="modal-body p-4">
 
                     <!-- §3.1 Identification -->
-                    <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-tag me-1"></i> Identification</h6>
+                    <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-tag me-1"></i> <?= t('Identification') ?></h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Asset Name <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Asset Name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="asset_name" required placeholder="e.g. MacBook Pro M3">
                         </div>
                         <div class="col-md-6">
@@ -289,7 +289,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                             <input type="date" class="form-control" name="warranty_expiry" id="warranty_expiry">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Category <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Category') ?> <span class="text-danger">*</span></label>
                             <select class="form-select shadow-sm" id="categorySelect" style="border-radius: 8px;" onchange="onCategoryChange()">
                                 <option value="">Select Category</option>
                             </select>
@@ -314,7 +314,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     </div>
 
                     <!-- §3.4/§3.5 Acquisition -->
-                    <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-cart-check me-1"></i> Acquisition</h6>
+                    <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-cart-check me-1"></i> <?= t('Acquisition') ?></h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">
                             <label class="form-label fw-semibold">Cost (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
@@ -353,16 +353,16 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                         <div class="col-md-4">
                             <label class="form-label fw-semibold"><?= t('Status') ?></label>
                             <select class="form-select" name="status" required>
-                                <option value="active">Active</option>
-                                <option value="maintenance">Maintenance</option>
-                                <option value="disposed">Disposed</option>
-                                <option value="written_off">Written Off</option>
+                                <option value="active"><?= t('Active') ?></option>
+                                <option value="maintenance"><?= t('Maintenance') ?></option>
+                                <option value="disposed"><?= t('Disposed') ?></option>
+                                <option value="written_off"><?= t('Written Off') ?></option>
                             </select>
                         </div>
                     </div>
 
                     <!-- §3.4 Assignment -->
-                    <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-geo-alt me-1"></i> Assignment</h6>
+                    <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-geo-alt me-1"></i> <?= t('Assignment') ?></h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Location') ?></label>
@@ -378,12 +378,12 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
 
                     <!-- §3.6 Depreciation areas (hidden for non-depreciable categories) -->
                     <div id="depreciationAreas">
-                        <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-calculator me-1"></i> Depreciation Areas</h6>
+                        <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-calculator me-1"></i> <?= t('Depreciation Areas') ?></h6>
                         <div class="row g-3 mb-2">
                             <!-- Book area -->
                             <div class="col-lg-6">
                                 <div class="border rounded p-3 h-100 bg-light">
-                                    <div class="fw-bold mb-2"><i class="bi bi-journal-text me-1 text-primary"></i> Book Area <span class="text-muted small">(financial statements)</span></div>
+                                    <div class="fw-bold mb-2"><i class="bi bi-journal-text me-1 text-primary"></i> <?= t('Book Area (financial statements)') ?></div>
                                     <div class="row g-2">
                                         <div class="col-6">
                                             <label class="form-label small fw-semibold mb-0"><?= t('Method') ?></label>
@@ -419,7 +419,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                             <!-- Tax area -->
                             <div class="col-lg-6">
                                 <div class="border rounded p-3 h-100 bg-light">
-                                    <div class="fw-bold mb-2"><i class="bi bi-bank me-1 text-success"></i> Tax Area <span class="text-muted small">(capital allowances)</span></div>
+                                    <div class="fw-bold mb-2"><i class="bi bi-bank me-1 text-success"></i> <?= t('Tax Area (capital allowances)') ?></div>
                                     <div class="row g-2">
                                         <div class="col-6">
                                             <label class="form-label small fw-semibold mb-0"><?= t('Method') ?></label>
@@ -445,7 +445,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
 
                     <!-- §3.3 GL determination (read-only display from category) -->
                     <div id="glDetermination" class="d-none">
-                        <h6 class="text-uppercase small fw-bold text-muted mb-2 mt-3"><i class="bi bi-diagram-3 me-1"></i> GL Determination <span class="text-muted">(from category)</span></h6>
+                        <h6 class="text-uppercase small fw-bold text-muted mb-2 mt-3"><i class="bi bi-diagram-3 me-1"></i> <?= t('GL Determination') ?> <span class="text-muted">(from category)</span></h6>
                         <div class="row g-3 mb-2">
                             <div class="col-md-4"><span class="text-muted small d-block">Asset Account</span><span id="gl_asset" class="fw-semibold">—</span></div>
                             <div class="col-md-4"><span class="text-muted small d-block">Accum. Dep. Account</span><span id="gl_accum" class="fw-semibold">—</span></div>
@@ -459,9 +459,9 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-4">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-check-lg me-1"></i> <span id="btnSaveText">Save Asset</span>
+                        <i class="bi bi-check-lg me-1"></i> <span id="btnSaveText"><?= t('Save Asset') ?></span>
                     </button>
                 </div>
             </form>
@@ -474,7 +474,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-calculator me-2"></i> Run Depreciation — Proposal</h5>
+                <h5 class="modal-title"><i class="bi bi-calculator me-2"></i> <?= t('Run Depreciation') ?> — Proposal</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">

@@ -271,8 +271,8 @@ $wf = [
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= t('Print Document') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= t('Close Tab') ?></button>
     </div>
 
 
@@ -314,20 +314,20 @@ $wf = [
         </div>
 
         <div class="doc-title-box">
-            <h2>Interim Payment Certificate</h2>
-            <p><strong>IPC No:</strong> <?= htmlspecialchars($ipc['ipc_number'] ?? '—') ?></p>
-            <p><strong>Date:</strong> <?= $ipc['ipc_date'] ? date('d M Y', strtotime($ipc['ipc_date'])) : '—' ?></p>
+            <h2><?= t('Interim Payment Certificate') ?></h2>
+            <p><strong><?= t('IPC No:') ?></strong> <?= htmlspecialchars($ipc['ipc_number'] ?? '—') ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= $ipc['ipc_date'] ? date('d M Y', strtotime($ipc['ipc_date'])) : '—' ?></p>
             <?php if (!empty($ipc['period_from']) || !empty($ipc['period_to'])): ?>
-            <p><strong>Period:</strong> <?= $ipc['period_from'] ? date('d M Y', strtotime($ipc['period_from'])) : '—' ?> &mdash; <?= $ipc['period_to'] ? date('d M Y', strtotime($ipc['period_to'])) : '—' ?></p>
+            <p><strong><?= t('Period:') ?></strong> <?= $ipc['period_from'] ? date('d M Y', strtotime($ipc['period_from'])) : '—' ?> &mdash; <?= $ipc['period_to'] ? date('d M Y', strtotime($ipc['period_to'])) : '—' ?></p>
             <?php endif; ?>
-            <p><strong>Status:</strong> <?= strtoupper($ipc['status'] ?? 'DRAFT') ?></p>
+            <p><strong><?= t('Status:') ?></strong> <?= strtoupper($ipc['status'] ?? 'DRAFT') ?></p>
         </div>
     </div>
 
     <!-- CLIENT + PROJECT INFO -->
     <div class="details-grid">
         <div class="box">
-            <h3>Client</h3>
+            <h3><?= t('Client') ?></h3>
             <p><strong><?= htmlspecialchars($ipc['customer_name'] ?? '—') ?></strong></p>
             <?php if (!empty($ipc['company_name'])): ?>
             <p><?= htmlspecialchars($ipc['company_name']) ?></p>
@@ -353,18 +353,18 @@ $wf = [
             <?php endif; ?>
         </div>
         <div class="box">
-            <h3>Project Information</h3>
-            <p><strong>Project:</strong> <?= htmlspecialchars($ipc['project_name'] ?? '—') ?></p>
+            <h3><?= t('Project Information') ?></h3>
+            <p><strong><?= t('Project:') ?></strong> <?= htmlspecialchars($ipc['project_name'] ?? '—') ?></p>
             <?php if (!empty($ipc['contract_number'])): ?>
-            <p><strong>Contract No:</strong> <?= htmlspecialchars($ipc['contract_number']) ?></p>
+            <p><strong><?= t('Contract No:') ?></strong> <?= htmlspecialchars($ipc['contract_number']) ?></p>
             <?php endif; ?>
             <?php if (!empty($ipc['order_number'])): ?>
-            <p><strong>Sales Order:</strong> <?= htmlspecialchars($ipc['order_number']) ?></p>
+            <p><strong><?= t('Sales Order:') ?></strong> <?= htmlspecialchars($ipc['order_number']) ?></p>
             <?php endif; ?>
             <?php if (!empty($ipc['invoice_number'])): ?>
-            <p><strong>Invoice:</strong> <?= htmlspecialchars($ipc['invoice_number']) ?></p>
+            <p><strong><?= t('Invoice:') ?></strong> <?= htmlspecialchars($ipc['invoice_number']) ?></p>
             <?php endif; ?>
-            <p><strong>Prepared By:</strong> <?= htmlspecialchars(trim(($ipc['creator_first'] ?? '') . ' ' . ($ipc['creator_last'] ?? '')) ?: 'System') ?></p>
+            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars(trim(($ipc['creator_first'] ?? '') . ' ' . ($ipc['creator_last'] ?? '')) ?: 'System') ?></p>
         </div>
     </div>
 
@@ -372,18 +372,18 @@ $wf = [
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th>Item / Description</th>
-                <th class="text-center" style="width:70px;">Qty</th>
-                <th class="text-center" style="width:60px;">Unit</th>
-                <th class="text-right" style="width:120px;">Unit Price</th>
-                <th class="text-center" style="width:65px;">Tax %</th>
-                <th class="text-right" style="width:130px;">Total (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
+                <th class="text-center" style="width:38px;"><?= t('S/NO') ?></th>
+                <th><?= t('Item / Description') ?></th>
+                <th class="text-center" style="width:70px;"><?= t('Qty') ?></th>
+                <th class="text-center" style="width:60px;"><?= t('Unit') ?></th>
+                <th class="text-right" style="width:120px;"><?= t('Unit Price') ?></th>
+                <th class="text-center" style="width:65px;"><?= t('Tax %') ?></th>
+                <th class="text-right" style="width:130px;"><?= t('Total') ?> (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
             </tr>
         </thead>
         <tbody>
             <?php if (empty($items)): ?>
-            <tr><td colspan="7" style="text-align:center; color:#888; padding:16px;">No items recorded.</td></tr>
+            <tr><td colspan="7" style="text-align:center; color:#888; padding:16px;"><?= t('No items recorded.') ?></td></tr>
             <?php else: ?>
             <?php foreach ($items as $i => $item):
                 $line_sub = floatval($item['quantity'] ?? 0) * floatval($item['unit_price'] ?? 0);
@@ -405,17 +405,17 @@ $wf = [
     <!-- TOTALS -->
     <div class="totals">
         <div class="totals-row">
-            <span>Subtotal:</span>
+            <span><?= t('Subtotal') ?>:</span>
             <span><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($subtotal, 2) ?></span>
         </div>
         <?php if ($tax_sum > 0): ?>
         <div class="totals-row">
-            <span>Tax:</span>
+            <span><?= t('Tax') ?>:</span>
             <span><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($tax_sum, 2) ?></span>
         </div>
         <?php endif; ?>
         <div class="totals-row grand-total">
-            <span>NET PAYABLE:</span>
+            <span><?= t('NET PAYABLE:') ?></span>
             <span><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($net_payable, 2) ?></span>
         </div>
     </div>
@@ -424,7 +424,7 @@ $wf = [
     <?php if (!empty($ipc['notes'])): ?>
     <div class="notes-section">
         <div>
-            <strong>Notes:</strong>
+            <strong><?= t('Notes') ?>:</strong>
             <p><?= nl2br(htmlspecialchars($ipc['notes'])) ?></p>
         </div>
     </div>
