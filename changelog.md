@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-02 — i18n(sw): owner-approved common words and all missing phrases
+
+- **lang/sw.php**: applied the owner's answers for 367 common words (50 corrected, 53 added); updated longer phrases to use the same word for the same English term (Stoki, Mauzo, Idadi, Kundi, Namba, Ununuzi); added Swahili for 849 phrases that pages already requested through t() but had none; removed a conflicting duplicate.
+- **tests/test_pos_detail_pages_cli.php**, **tests/test_restaurant_focus_cli.php**: expect the approved wording.
+- Still English: text written directly into pages without t() (next phases, area by area).
+
 ## 2026-12-02 — feat(payroll): Run Payroll preview shows every amount — NSSF, PAYE, SDL, other deductions, company cost — and always equals what is saved
 
 **Changed:** `core/payroll_calc.php` (new), `api/process_payroll.php`, `api/preview_payroll.php`, `app/bms/pos/payroll.php`, `tests/test_payroll_preview_cli.php` (new), `tests/test_attendance_payroll_cli.php`, `tests/test_leave_balance_cli.php`, `tests/test_salary_components_cli.php`
