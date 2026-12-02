@@ -41,6 +41,11 @@ $default_settings = [
     'company_physical_address' => '',
     // Equity setting used by the Balance Sheet report.
     'share_capital_paid_in' => '0',
+    // Appearance (core/nav_layout.php): side menu by default; the rest sits under "More".
+    'nav_layout' => 'side',
+    'nav_start_folded' => '0',
+    'nav_show_counts' => '1',
+    'nav_allow_pins' => '1',
 ];
 
 // Handle Form Submission
@@ -54,11 +59,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'company_tin', 'company_vrn', 'company_code_prefix',
             'company_postal_address', 'company_physical_address',
             'share_capital_paid_in',
+            'nav_layout', 'nav_start_folded', 'nav_show_counts', 'nav_allow_pins',
         ];
 
         foreach ($allowed_fields as $field) {
             if (isset($_POST[$field])) {
                 $value = trim($_POST[$field]);
+
+                // Appearance: only the known values are stored.
+                if ($field === 'nav_layout') $value = $value === 'top' ? 'top' : 'side';
+                if (in_array($field, ['nav_start_folded', 'nav_show_counts', 'nav_allow_pins'], true)) $value = $value === '1' ? '1' : '0';
 
                 // Currency: one of the supported operating currencies, or the company's
                 // current one (a legacy code re-saves unchanged). Anything else keeps the
@@ -314,6 +324,76 @@ try {
                     </form>
                 </div>
             </div>
+
+            <!-- Appearance: the menu layout for everyone (core/nav_layout.php). Two choices; the rest under "More". -->
+            <?php $navLayout = $current_settings['nav_layout'] === 'top' ? 'top' : 'side'; ?>
+            <div class="card border-0 shadow-sm rounded-4 mt-4" id="appearance">
+                <div class="card-header bg-white p-4 border-0 pb-0">
+                    <h5 class="mb-1 fw-bold"><i class="bi bi-layout-sidebar me-2 text-primary"></i><?= t('Appearance') ?></h5>
+                    <p class="text-muted small mb-0"><?= t('How the menu looks for everyone in the company. Smart POS keeps its own menu.') ?></p>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST">
+                        <input type="hidden" name="nav_appearance" value="1">
+                        <div class="row g-3">
+                            <div class="col-sm-6">
+                                <label class="cp-layout <?= $navLayout === 'side' ? 'is-on' : '' ?>">
+                                    <span class="cp-mini cp-mini-side" aria-hidden="true"><span class="m-side"></span><span class="m-top"></span></span>
+                                    <span class="d-flex align-items-center gap-2"><input class="form-check-input m-0" type="radio" name="nav_layout" value="side" <?= $navLayout === 'side' ? 'checked' : '' ?>> <b><?= t('Side menu') ?></b></span>
+                                    <small class="text-muted"><?= t('Menu on the left, slim bar on top. Recommended.') ?></small>
+                                </label>
+                            </div>
+                            <div class="col-sm-6">
+                                <label class="cp-layout <?= $navLayout === 'top' ? 'is-on' : '' ?>">
+                                    <span class="cp-mini cp-mini-top" aria-hidden="true"><span class="m-bar"></span><span class="m-bar2"></span></span>
+                                    <span class="d-flex align-items-center gap-2"><input class="form-check-input m-0" type="radio" name="nav_layout" value="top" <?= $navLayout === 'top' ? 'checked' : '' ?>> <b><?= t('Top bar') ?></b></span>
+                                    <small class="text-muted"><?= t('The menu across the top, as before.') ?></small>
+                                </label>
+                            </div>
+                        </div>
+
+                        <a class="d-inline-flex align-items-center gap-1 mt-3 small fw-semibold text-decoration-none" data-bs-toggle="collapse" href="#cpNavMore" role="button" aria-expanded="false" aria-controls="cpNavMore">
+                            <i class="bi bi-chevron-down"></i> <?= t('More') ?>
+                        </a>
+                        <div class="collapse" id="cpNavMore">
+                            <div class="border rounded-3 p-3 mt-2">
+                                <div class="small text-muted mb-2"><?= t('For the side menu. Each person can still fold the menu and pin pages for themselves.') ?></div>
+                                <input type="hidden" name="nav_start_folded" value="0">
+                                <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="nav_start_folded" name="nav_start_folded" value="1" <?= $current_settings['nav_start_folded'] === '1' ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="nav_start_folded"><?= t('Start with the menu folded to icons') ?></label></div>
+                                <input type="hidden" name="nav_show_counts" value="0">
+                                <div class="form-check mb-2"><input class="form-check-input" type="checkbox" id="nav_show_counts" name="nav_show_counts" value="1" <?= $current_settings['nav_show_counts'] !== '0' ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="nav_show_counts"><?= t('Show counts of what is waiting (e.g. leave requests)') ?></label></div>
+                                <input type="hidden" name="nav_allow_pins" value="0">
+                                <div class="form-check"><input class="form-check-input" type="checkbox" id="nav_allow_pins" name="nav_allow_pins" value="1" <?= $current_settings['nav_allow_pins'] !== '0' ? 'checked' : '' ?>>
+                                    <label class="form-check-label" for="nav_allow_pins"><?= t('Let each person pin pages to the top of the menu') ?></label></div>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <button type="submit" class="btn btn-primary px-4 py-2"><i class="bi bi-save me-2"></i><?= t('Save') ?></button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+            <style>
+                .cp-layout { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid #dee2e6; border-radius: 12px; cursor: pointer; height: 100%; }
+                .cp-layout:hover { border-color: #86b7fe; }
+                .cp-layout.is-on { border-color: #0d6efd; box-shadow: 0 0 0 .2rem rgba(13, 110, 253, .15); }
+                .cp-mini { position: relative; display: block; height: 70px; border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden; background: #f6f8fb; }
+                .cp-mini > span { position: absolute; display: block; }
+                .cp-mini-side .m-side { top: 0; left: 0; bottom: 0; width: 34px; background: #fff; border-right: 1px solid #dee2e6; box-shadow: inset 0 22px 0 -16px #e7f0ff; }
+                .cp-mini-side .m-top { top: 0; left: 34px; right: 0; height: 11px; background: #fff; border-bottom: 1px solid #dee2e6; }
+                .cp-mini-top .m-bar { top: 0; left: 0; right: 0; height: 10px; background: #0b5ed7; }
+                .cp-mini-top .m-bar2 { top: 10px; left: 0; right: 0; height: 9px; background: #0d6efd; }
+            </style>
+            <script>
+            document.querySelectorAll('.cp-layout input[name="nav_layout"]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    document.querySelectorAll('.cp-layout').forEach(function (l) { l.classList.toggle('is-on', l.contains(document.querySelector('.cp-layout input[name="nav_layout"]:checked'))); });
+                });
+            });
+            </script>
         </div>
 
         <div class="col-lg-4">
