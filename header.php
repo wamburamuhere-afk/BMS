@@ -945,13 +945,34 @@ window.BMS_PRICE_CHECK_T = <?= json_encode([
 window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/price_check.php'; echo json_encode(($GLOBALS['pdo'] ?? null) instanceof PDO && priceBuyingGuardActive($GLOBALS['pdo'])); ?>;
 </script>
 <script src="<?= getUrl('assets/js/bms-price-check.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-price-check.js') ?>"></script>
+<?php
+// Menu layout (Company Profile › Appearance): full BMS gets the side menu by default; Smart POS
+// always keeps its own menu (core/nav_layout.php). The side menu re-lays out the SAME markup below.
+require_once __DIR__ . '/core/nav_layout.php';
+$__bms_side = bmsNavLayout() === 'side';
+$GLOBALS['__bms_nav_side'] = $__bms_side;
+$__bms_nav_prefs = $__bms_side ? bmsNavPrefs() : [];
+if ($__bms_side): ?>
+<link rel="stylesheet" href="<?= getUrl('assets/css/bms-sidebar.css') ?>?v=<?= @filemtime(__DIR__ . '/assets/css/bms-sidebar.css') ?>">
+<?php endif; ?>
 </head>
-<body>
+<body<?= $__bms_side ? ' class="bms-layout-side"' : '' ?>>
+<?php if ($__bms_side): ?>
+<script>
+// Folded to icons: each person's own choice (this browser), else the company's default.
+try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_id'] ?? 0) ?>');
+      if (__f === null ? <?= !empty($__bms_nav_prefs['start_folded']) ? 'true' : 'false' ?> : __f === '1') document.body.classList.add('bms-side-folded'); } catch (e) {}
+</script>
+<?php endif; ?>
     <div class="header-wrapper">
 
         <!-- TOP BRANDING BAR -->
         <div class="top-header">
             <div class="container-fluid px-4 d-flex align-items-center">
+                <?php if ($__bms_side): ?>
+                <button type="button" class="bms-sb-burger" data-bms-drawer="open" aria-controls="navbarNav" aria-expanded="false" aria-label="<?= htmlspecialchars(t('Open menu')) ?>"><i class="bi bi-list"></i></button>
+                <nav class="bms-sb-crumb" aria-label="<?= htmlspecialchars(t('You are here')) ?>"></nav>
+                <?php endif; ?>
 
                 <!-- Logo + company name (desktop) -->
                 <a class="d-flex align-items-center text-white text-decoration-none me-3" href="<?= getUrl('dashboard') ?>">
@@ -1112,6 +1133,27 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
                 <!-- Bottom Row: Navigation Modules -->
                 <div class="header-nav-bar w-100">
                 <div class="collapse navbar-collapse" id="navbarNav">
+                    <?php if ($__bms_side):
+                        $__sb_logo = get_setting('company_logo');
+                        $__sb_name = (string)get_setting('company_name', 'BMS');
+                        $__sb_ini = '';
+                        foreach (preg_split('/\s+/', trim($__sb_name)) as $__w) { if ($__w !== '' && mb_strlen($__sb_ini) < 2 && ctype_alpha(mb_substr($__w, 0, 1))) $__sb_ini .= mb_strtoupper(mb_substr($__w, 0, 1)); } ?>
+                    <!-- Side menu head (assets/css/bms-sidebar.css): company, fold button, menu search, pinned pages. -->
+                    <div class="bms-sb-head">
+                        <a class="bms-sb-brand" href="<?= getUrl('dashboard') ?>">
+                            <?php if ($__sb_logo): ?><img src="<?= getUrl($__sb_logo) ?>" alt="" class="bms-sb-logo"><?php else: ?><span class="bms-sb-logo bms-sb-logo-ini"><?= htmlspecialchars($__sb_ini ?: 'B') ?></span><?php endif; ?>
+                            <span class="bms-sb-brand-text"><span class="bms-sb-brand-name"><?= htmlspecialchars($__sb_name) ?></span><span class="bms-sb-brand-sub"><?= htmlspecialchars($company_location ?: t('Business Management')) ?></span></span>
+                        </a>
+                        <button type="button" class="bms-sb-fold" aria-label="<?= htmlspecialchars(t('Fold menu to icons')) ?>" title="<?= htmlspecialchars(t('Fold menu to icons')) ?>"><i class="bi bi-layout-sidebar-inset"></i></button>
+                        <button type="button" class="bms-sb-close" data-bms-drawer="close" aria-label="<?= htmlspecialchars(t('Close menu')) ?>"><i class="bi bi-x-lg"></i></button>
+                    </div>
+                    <div class="bms-sb-search">
+                        <i class="bi bi-search" aria-hidden="true"></i>
+                        <input type="search" class="bms-sb-q" placeholder="<?= htmlspecialchars(t('Search menu…')) ?>" aria-label="<?= htmlspecialchars(t('Search menu')) ?>" autocomplete="off">
+                        <kbd class="bms-sb-kbd">Ctrl K</kbd>
+                    </div>
+                    <div class="bms-sb-results" hidden></div>
+                    <?php endif; ?>
                     <?php
                     // Restaurant focus pass (2026-11-02) — $__rf is true ONLY for a restaurant-only Smart POS company:
                     // Smart POS on, Restaurant POS on, and EVERY active shop set to Restaurant. Anything else (full BMS,
@@ -1438,14 +1480,14 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
                             </ul>
                         <?php $__sales_shown = bmsNavMenu(ob_get_clean(), 'salesDropdown', '<i class="bi bi-cart"></i> ' . t('Sales'), $salesModuleOpen); ?>
                         <?php if(!$__sales_shown && canView('pos') && !$__rf): ?>
-                        <li class="nav-item">
+                        <li class="nav-item"<?= bmsNavGroupAttr('pos') ?>>
                             <a class="nav-link" href="<?= getUrl('pos') ?>">
                                 <i class="bi bi-cart-check"></i> <?= htmlspecialchars(wLabel('POS', 'Sell')) ?>
                             </a>
                         </li>
                         <?php endif; ?>
                         <?php if (!$__sales_shown && $__rs_nav): ?>
-                        <li class="nav-item">
+                        <li class="nav-item"<?= bmsNavGroupAttr('pos') ?>>
                             <a class="nav-link" href="<?= getUrl('shop_online_orders') ?>"><i class="bi bi-bag-check"></i> <?= t('Online orders') ?></a>
                         </li>
                         <?php endif; ?>
@@ -1457,7 +1499,7 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
                             $__cookRep = $__rest_on && !empty($__ra['cookrep']); // same rule as the page (core/restaurant_access.php) ?>
                         <?php if ($__rf): // restaurant focus: Orders / Menu / Purchases above replace this dropdown ?>
                         <?php elseif ($__rest_on): ?>
-                        <li class="nav-item dropdown">
+                        <li class="nav-item dropdown"<?= bmsNavGroupAttr('restaurantDropdown') ?>>
                             <a class="nav-link dropdown-toggle" href="#" id="restaurantDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-cup-hot"></i> <?= t('Restaurant') ?>
                             </a>
@@ -1473,7 +1515,7 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
                             </ul>
                         </li>
                         <?php else: ?>
-                        <li class="nav-item">
+                        <li class="nav-item"<?= bmsNavGroupAttr('restaurantDropdown') ?>>
                             <a class="nav-link" href="<?= getUrl('restaurant') ?>">
                                 <i class="bi bi-cup-hot"></i> <?= t('Restaurant') ?>
                             </a>
@@ -1675,7 +1717,7 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
                         
                         <!-- Projects -->
                         <?php if (get_setting('enable_projects') == '1' && canView('projects')): ?>
-                        <li class="nav-item">
+                        <li class="nav-item"<?= bmsNavGroupAttr('projects') ?>>
                             <a class="nav-link" href="<?= getUrl('projects') ?>">
                                 <i class="bi bi-kanban"></i> <?= t('Projects') ?>
                             </a>
@@ -1744,7 +1786,7 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
 
                         <!-- Customer Visits (marketing) — module 'field_reports', off by default -->
                         <?php if(canView('field_visits')): ?>
-                        <li class="nav-item">
+                        <li class="nav-item"<?= bmsNavGroupAttr('field_visits') ?>>
                             <a class="nav-link" href="<?= getUrl('field_reports') ?>"><i class="bi bi-geo-alt"></i> <?= t('Customer Visits') ?></a>
                         </li>
                         <?php endif; ?>
@@ -1847,13 +1889,13 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
                         $_billing_visible = isAdmin() && function_exists('bmsCurrentTenantId') && bmsCurrentTenantId() !== null;
                         ?>
                         <?php if ($_billing_visible): ?>
-                        <li class="nav-item">
+                        <li class="nav-item"<?= bmsNavGroupAttr('subscription') ?>>
                             <a class="nav-link" href="<?= getUrl('subscription') ?>"><i class="bi bi-credit-card-2-front"></i> <?= t('Subscription') ?>
                                 <span class="badge rounded-pill d-none bms-billing-badge" style="background:#0d6efd;color:#fff">0</span></a>
                         </li>
                         <?php endif; ?>
                         <?php if ($_set_sys_visible): ?>
-                        <li class="nav-item dropdown">
+                        <li class="nav-item dropdown"<?= bmsNavGroupAttr('adminDropdown') ?>>
                             <a class="nav-link dropdown-toggle" href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 <i class="bi bi-sliders"></i> <?= t('Settings') ?>
                             </a>
@@ -1873,7 +1915,7 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
                     </ul>
 
                     <!-- User Account (right side of bottom nav — matches Vikundi) -->
-                    <ul class="navbar-nav align-items-center flex-row">
+                    <ul class="navbar-nav align-items-center flex-row<?= $__bms_side ? ' bms-nav-account' : '' ?>">
                         <?php if ($__bell_on): ?><li class="nav-item me-2 d-none d-lg-flex align-items-center"><?php $__bell('rdBell'); ?></li><?php endif; ?>
                         <li class="nav-item me-1 d-none d-lg-flex align-items-center"><?php helpPanelButton('desktop'); ?></li>
                         <!-- Language toggle pill — switches between EN and SW instantly -->
@@ -2298,6 +2340,33 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
             }).catch(function () {});
     });
     </script>
+    <?php endif; ?>
+
+    <?php if ($__bms_side): ?>
+    <script>
+    window.BMS_SIDE = <?= json_encode([
+        'uid'     => (int)($_SESSION['user_id'] ?? 0),
+        'tenant'  => function_exists('bmsCurrentTenantId') ? (string)bmsCurrentTenantId() : '',
+        'pins'    => !empty($__bms_nav_prefs['allow_pins']),
+        'counts'  => !empty($__bms_nav_prefs['show_counts']) ? bmsNavCounts($pdo) : (object)[],
+        'home'    => getUrl('dashboard'),
+        'sections' => [
+            ['title' => t('Overview'),      'groups' => ['coreDropdown']],
+            ['title' => t('Sell'),          'groups' => ['salesDropdown', 'pos', 'crmDropdown', 'field_visits', 'restaurantDropdown']],
+            ['title' => t('Buy & stock'),   'groups' => ['purchasesDropdown', 'inventoryDropdown']],
+            ['title' => t('Money'),         'groups' => ['financeDropdown']],
+            ['title' => t('People & work'), 'groups' => ['operationsDropdown', 'projects', 'communicationDropdown', 'documentsDropdown']],
+            ['title' => t('Insights'),      'groups' => ['reportsDropdown']],
+            ['title' => t('System'),        'groups' => ['subscription', 'adminDropdown']],
+        ],
+        'i18n' => [
+            'pinned' => t('Pinned'), 'more' => t('More'), 'pin' => t('Pin to the top'), 'unpin' => t('Unpin'),
+            'results' => t('results'), 'none' => t('No page matches.'), 'fold' => t('Fold menu to icons'), 'unfold' => t('Open the menu'),
+            'pinHint' => t('Hover a page and tap ☆ to pin it here.'), 'open' => t('Open them'),
+        ],
+    ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+    </script>
+    <script src="<?= getUrl('assets/js/bms-sidebar.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-sidebar.js') ?>" defer></script>
     <?php endif; ?>
 
     <script>

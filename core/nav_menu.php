@@ -44,7 +44,7 @@ if (!function_exists('bmsNavMenu')) {
                 return false;
             }
             if (count($links) === 1) {
-                echo '<li class="nav-item"><a class="nav-link" href="' . $links[0]['href'] . '">'
+                echo '<li class="nav-item"' . bmsNavGroupAttr($id) . '><a class="nav-link" href="' . $links[0]['href'] . '">'
                     . $links[0]['inner'] . '</a></li>';
                 return true;
             }
@@ -53,10 +53,20 @@ if (!function_exists('bmsNavMenu')) {
             return false;
         }
 
-        echo '<li class="' . $liClass . '">'
+        echo '<li class="' . $liClass . '"' . bmsNavGroupAttr($id) . '>'
             . '<a class="nav-link dropdown-toggle" href="#" id="' . $id . '" role="button" data-bs-toggle="dropdown" aria-expanded="false">'
             . $toggleInner . '</a>' . $menuHtml . '</li>';
         return true;
+    }
+
+    /**
+     * ' data-nav-group="…"' while the side menu is on (header.php sets $GLOBALS['__bms_nav_side']),
+     * so assets/js/bms-sidebar.js can file each group under its section; '' otherwise, which keeps
+     * the top bar's markup — and Smart POS's — exactly as before.
+     */
+    function bmsNavGroupAttr(string $id): string
+    {
+        return !empty($GLOBALS['__bms_nav_side']) ? ' data-nav-group="' . htmlspecialchars($id) . '"' : '';
     }
 
     /**
