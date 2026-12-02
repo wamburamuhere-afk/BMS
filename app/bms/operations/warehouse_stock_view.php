@@ -252,11 +252,11 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
         <img src="<?= getUrl($company_logo) ?>" alt="Logo">
     <?php endif; ?>
     <h1><?= htmlspecialchars($company_name) ?></h1>
-    <h2 id="printSectionHeading">Stock Summary</h2>
+    <h2 id="printSectionHeading"><?= t('Stock Summary') ?></h2>
     <div class="wh-divider"></div>
     <p class="wh-project"><?= htmlspecialchars($project_name) ?></p>
     <?php if (!empty($contract_no)): ?>
-    <p class="wh-contract">Contract No: <?= htmlspecialchars($contract_no) ?></p>
+    <p class="wh-contract"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></p>
     <?php endif; ?>
     <small><?= htmlspecialchars($warehouse['warehouse_name']) ?></small>
 </div>
@@ -269,8 +269,8 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
         <div class="col">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0" style="font-size:0.75rem;">
-                    <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="<?= getUrl('projects') ?>">Projects</a></li>
+                    <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+                    <li class="breadcrumb-item"><a href="<?= getUrl('projects') ?>"><?= t('Projects') ?></a></li>
                     <li class="breadcrumb-item">
                         <a href="<?= getUrl('project_view') ?>?id=<?= $project_id ?>&tab=inventory">
                             <?= htmlspecialchars($project_name) ?>
@@ -286,10 +286,10 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
         </div>
         <div class="col-auto d-flex gap-2">
             <a href="<?= getUrl('project_view') ?>?id=<?= $project_id ?>&tab=inventory" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left me-1"></i> Back to Project
+                <i class="bi bi-arrow-left me-1"></i> <?= t('Back to Project') ?>
             </a>
             <button onclick="doPrint()" class="btn btn-primary btn-sm">
-                <i class="bi bi-printer me-1"></i> Print
+                <i class="bi bi-printer me-1"></i> <?= t('Print') ?>
             </button>
         </div>
     </div>
@@ -297,34 +297,34 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
     <!-- Section navigation buttons -->
     <div class="d-flex flex-wrap gap-2 mb-4 no-print wh-nav-bar">
         <button class="wh-nav-btn active" data-panel="sec-stock-summary">
-            <i class="bi bi-boxes"></i> Stock Summary
+            <i class="bi bi-boxes"></i> <?= t('Stock Summary') ?>
             <span class="badge"><?= count($stock_summary) ?></span>
         </button>
         <button class="wh-nav-btn" data-panel="sec-received">
-            <i class="bi bi-truck"></i> Materials Received
+            <i class="bi bi-truck"></i> <?= t('Materials Received') ?>
             <span class="badge"><?= count($received) ?></span>
         </button>
         <button class="wh-nav-btn" data-panel="sec-issued">
-            <i class="bi bi-truck-flatbed"></i> Materials Issued
+            <i class="bi bi-truck-flatbed"></i> <?= t('Materials Issued') ?>
             <span class="badge"><?= count($issued) ?></span>
         </button>
         <button class="wh-nav-btn" data-panel="sec-adjustments">
-            <i class="bi bi-arrow-left-right"></i> Adjustments
+            <i class="bi bi-arrow-left-right"></i> <?= t('Adjustments') ?>
             <span class="badge"><?= count($adjustments) ?></span>
         </button>
         <button class="wh-nav-btn" data-panel="sec-movements">
-            <i class="bi bi-clock-history"></i> Movement History
+            <i class="bi bi-clock-history"></i> <?= t('Movement History') ?>
             <span class="badge"><?= count($movements) ?></span>
         </button>
     </div>
 
     <!-- ─── SECTION 1: Stock Summary ───────────────────────────────── -->
     <div class="section-panel active" id="sec-stock-summary">
-        <div class="section-heading d-none d-print-block">1. Stock Summary</div>
+        <div class="section-heading d-none d-print-block">1. <?= t('Stock Summary') ?></div>
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 no-print">
                 <h6 class="mb-0 fw-bold">
-                    <i class="bi bi-boxes text-primary me-2"></i>Stock Summary
+                    <i class="bi bi-boxes text-primary me-2"></i><?= t('Stock Summary') ?>
                     <span class="badge bg-success ms-2"><?= count($stock_summary) ?></span>
                 </h6>
             </div>
@@ -373,11 +373,11 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
 
     <!-- ─── SECTION 2: Materials Received ──────────────────────────── -->
     <div class="section-panel" id="sec-received">
-        <div class="section-heading d-none d-print-block">2. Materials Received</div>
+        <div class="section-heading d-none d-print-block">2. <?= t('Materials Received') ?></div>
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 no-print">
                 <h6 class="mb-0 fw-bold">
-                    <i class="bi bi-truck text-success me-2"></i>Materials Received
+                    <i class="bi bi-truck text-success me-2"></i><?= t('Materials Received') ?>
                     <span class="badge bg-secondary ms-2"><?= count($received) ?></span>
                 </h6>
             </div>
@@ -431,11 +431,11 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
 
     <!-- ─── SECTION 3: Materials Issued ────────────────────────────── -->
     <div class="section-panel" id="sec-issued">
-        <div class="section-heading d-none d-print-block">3. Materials Issued</div>
+        <div class="section-heading d-none d-print-block">3. <?= t('Materials Issued') ?></div>
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 no-print">
                 <h6 class="mb-0 fw-bold">
-                    <i class="bi bi-truck-flatbed text-danger me-2"></i>Materials Issued
+                    <i class="bi bi-truck-flatbed text-danger me-2"></i><?= t('Materials Issued') ?>
                     <span class="badge bg-secondary ms-2"><?= count($issued) ?></span>
                 </h6>
             </div>
@@ -489,11 +489,11 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
 
     <!-- ─── SECTION 4: Adjustments ─────────────────────────────────── -->
     <div class="section-panel" id="sec-adjustments">
-        <div class="section-heading d-none d-print-block">4. Adjustments</div>
+        <div class="section-heading d-none d-print-block">4. <?= t('Adjustments') ?></div>
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 no-print">
                 <h6 class="mb-0 fw-bold">
-                    <i class="bi bi-arrow-left-right text-warning me-2"></i>Adjustments
+                    <i class="bi bi-arrow-left-right text-warning me-2"></i><?= t('Adjustments') ?>
                     <span class="badge bg-secondary ms-2"><?= count($adjustments) ?></span>
                 </h6>
             </div>
@@ -549,11 +549,11 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
 
     <!-- ─── SECTION 5: Movement History ────────────────────────────── -->
     <div class="section-panel" id="sec-movements">
-        <div class="section-heading d-none d-print-block">5. Movement History</div>
+        <div class="section-heading d-none d-print-block">5. <?= t('Movement History') ?></div>
         <div class="card shadow-sm border-0">
             <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 no-print">
                 <h6 class="mb-0 fw-bold">
-                    <i class="bi bi-clock-history text-info me-2"></i>Movement History
+                    <i class="bi bi-clock-history text-info me-2"></i><?= t('Movement History') ?>
                     <span class="badge bg-secondary ms-2"><?= count($movements) ?></span>
                 </h6>
             </div>
@@ -608,11 +608,11 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
 
 <script>
 var sectionNames = {
-    'sec-stock-summary': 'Stock Summary',
-    'sec-received':      'Materials Received',
-    'sec-issued':        'Materials Issued',
-    'sec-adjustments':   'Adjustments',
-    'sec-movements':     'Movement History'
+    'sec-stock-summary': '<?= t('Stock Summary') ?>',
+    'sec-received':      '<?= t('Materials Received') ?>',
+    'sec-issued':        '<?= t('Materials Issued') ?>',
+    'sec-adjustments':   '<?= t('Adjustments') ?>',
+    'sec-movements':     '<?= t('Movement History') ?>'
 };
 
 var tableMap = {
@@ -676,7 +676,7 @@ $(document).ready(function () {
 function doPrint() {
     var activeBtn = document.querySelector('.wh-nav-btn.active');
     var panelId   = activeBtn ? activeBtn.dataset.panel : 'sec-stock-summary';
-    document.getElementById('printSectionHeading').textContent = sectionNames[panelId] || 'Stock Summary';
+    document.getElementById('printSectionHeading').textContent = sectionNames[panelId] || '<?= t('Stock Summary') ?>';
 
     var hdr = document.getElementById('whPrintHeader');
     hdr.style.display = 'block';

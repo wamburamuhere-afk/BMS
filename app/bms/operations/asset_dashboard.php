@@ -123,37 +123,37 @@ $viewUrl = getUrl('asset_view');
 <div class="container-fluid py-4">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('assets') ?>">Assets</a></li>
-            <li class="breadcrumb-item active">Intelligence Dashboard</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('assets') ?>"><?= t('Assets') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Asset Intelligence') ?></li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h2 class="fw-bold text-primary mb-0"><i class="bi bi-speedometer2 me-2"></i> Asset Intelligence</h2>
+        <h2 class="fw-bold text-primary mb-0"><i class="bi bi-speedometer2 me-2"></i> <?= t('Asset Intelligence') ?></h2>
         <div>
-            <a href="<?= getUrl('asset_schedule') ?>" class="btn btn-outline-primary"><i class="bi bi-table me-1"></i> PPE Schedule</a>
-            <a href="<?= getUrl('asset_verify') ?>" class="btn btn-outline-secondary"><i class="bi bi-qr-code-scan me-1"></i> Verify</a>
-            <a href="<?= getUrl('assets') ?>" class="btn btn-outline-secondary"><i class="bi bi-list me-1"></i> Register</a>
+            <a href="<?= getUrl('asset_schedule') ?>" class="btn btn-outline-primary"><i class="bi bi-table me-1"></i> <?= t('PPE Schedule') ?></a>
+            <a href="<?= getUrl('asset_verify') ?>" class="btn btn-outline-secondary"><i class="bi bi-qr-code-scan me-1"></i> <?= t('Verify') ?></a>
+            <a href="<?= getUrl('assets') ?>" class="btn btn-outline-secondary"><i class="bi bi-list me-1"></i> <?= t('Register') ?></a>
         </div>
     </div>
 
     <!-- KPI cards -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-primary"><?= tzs0($totalNbv) ?></div><div class="small text-muted">Total NBV (Book)</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-success"><?= tzs0($currentFyCharge) ?></div><div class="small text-muted">Dep. Charge FY <?= $fy ?></div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-dark"><?= (int)$activeCount ?></div><div class="small text-muted">Active Assets</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-warning"><?= (int)$nearingEol ?></div><div class="small text-muted">Nearing End of Life</div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-primary"><?= tzs0($totalNbv) ?></div><div class="small text-muted"><?= t('Total NBV (Book)') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-success"><?= tzs0($currentFyCharge) ?></div><div class="small text-muted"><?= str_replace('{year}', $fy, t('Dep. Charge FY {year}')) ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-dark"><?= (int)$activeCount ?></div><div class="small text-muted"><?= t('Active Assets') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-warning"><?= (int)$nearingEol ?></div><div class="small text-muted"><?= t('Nearing End of Life') ?></div></div></div>
     </div>
 
     <div class="row g-4">
         <!-- NBV by category -->
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-bar-chart me-1"></i> Net Book Value by Category</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-bar-chart me-1"></i> <?= t('Net Book Value by Category') ?></div>
                 <div class="card-body">
                     <?php if (!$nbvByCategory): ?>
-                        <div class="text-muted small">No active assets.</div>
+                        <div class="text-muted small"><?= t('No active assets.') ?></div>
                     <?php else: foreach ($nbvByCategory as $cat => $v): $w = $maxCatNbv > 0 ? round($v / $maxCatNbv * 100) : 0; ?>
                         <div class="mb-2">
                             <div class="d-flex justify-content-between small"><span><?= caseFormat($cat) ?></span><span class="fw-semibold"><?= tzs0($v) ?></span></div>
@@ -167,14 +167,14 @@ $viewUrl = getUrl('asset_view');
         <!-- Alerts -->
         <div class="col-lg-6">
             <div class="card border-0 shadow-sm h-100">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-bell me-1"></i> Alerts</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-bell me-1"></i> <?= t('Alerts') ?></div>
                 <div class="card-body">
                     <?php
                     $alertBlocks = [
-                        ['Maintenance overdue', 'danger', 'bi-tools', $maintenanceOverdue, 'next_due'],
-                        ['Warranty expiring',   'warning', 'bi-shield-exclamation', $alerts['warranty'], 'warranty_expiry'],
-                        ['Nearing end of life', 'warning', 'bi-hourglass-bottom', $alerts['nearing_eol'], null],
-                        ['Fully depreciated',   'secondary', 'bi-check2-circle', $alerts['fully_depreciated'], null],
+                        [t('Maintenance overdue'), 'danger', 'bi-tools', $maintenanceOverdue, 'next_due'],
+                        [t('Warranty expiring'),   'warning', 'bi-shield-exclamation', $alerts['warranty'], 'warranty_expiry'],
+                        [t('Nearing end of life'), 'warning', 'bi-hourglass-bottom', $alerts['nearing_eol'], null],
+                        [t('Fully depreciated'),   'secondary', 'bi-check2-circle', $alerts['fully_depreciated'], null],
                     ];
                     $anyAlert = false;
                     foreach ($alertBlocks as [$label,$color,$icon,$list,$dateKey]):

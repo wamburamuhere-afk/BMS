@@ -189,7 +189,7 @@ try {
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h1>
-        <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT FINANCIAL ANALYSIS</h3>
+        <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT FINANCIAL ANALYSIS') ?></h3>
         <div class="mx-auto bg-primary mb-3" style="width: 60px; height: 3px; border-radius: 2px;"></div>
         
         <div class="d-flex justify-content-center gap-4 mt-3">
@@ -198,7 +198,7 @@ try {
                 <div class="small text-muted">Project ID: #<?= $project['project_id'] ?></div>
             </div>
             <div class="text-end border-start ps-4">
-                <div class="small text-muted text-uppercase fw-bold">Generated</div>
+                <div class="small text-muted text-uppercase fw-bold"><?= t('Generated') ?></div>
                 <div class="fw-bold"><?= date('M d, Y H:i') ?></div>
             </div>
         </div>
@@ -207,31 +207,31 @@ try {
     <div class="row g-3">
         <div class="col-3">
             <div class="stat-card">
-                <div class="stat-label">Total Revenue</div>
+                <div class="stat-label"><?= t('Total Revenue') ?></div>
                 <div class="stat-value"><?= format_currency($total_revenue) ?> <?= htmlspecialchars(bmsCompanyCurrency()) ?></div>
             </div>
         </div>
         <div class="col-3">
             <div class="stat-card">
-                <div class="stat-label">Total Expenses</div>
+                <div class="stat-label"><?= t('Total Expenses') ?></div>
                 <div class="stat-value"><?= format_currency($total_expense) ?> <?= htmlspecialchars(bmsCompanyCurrency()) ?></div>
             </div>
         </div>
         <div class="col-3">
             <div class="stat-card">
-                <div class="stat-label">Net Profit</div>
+                <div class="stat-label"><?= t('Net Profit') ?></div>
                 <div class="stat-value"><?= format_currency($profit) ?> <?= htmlspecialchars(bmsCompanyCurrency()) ?></div>
             </div>
         </div>
         <div class="col-3">
             <div class="stat-card">
-                <div class="stat-label">Profit Margin</div>
+                <div class="stat-label"><?= t('Profit Margin') ?></div>
                 <div class="stat-value"><?= $profit_margin ?>%</div>
             </div>
         </div>
     </div>
 
-    <div class="section-header">REVENUE DETAILS (INVOICES)</div>
+    <div class="section-header"><?= t('REVENUE DETAILS (INVOICES)') ?></div>
     <table class="table table-striped table-hover">
         <thead class="table-light">
             <tr>
@@ -245,7 +245,7 @@ try {
         </thead>
         <tbody>
             <?php if (empty($invoices)): ?>
-                <tr><td colspan="6" class="text-center text-muted">No invoices found for this project.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted"><?= t('No invoices found for this project.') ?></td></tr>
             <?php else: ?>
                 <?php $i = 1; foreach ($invoices as $inv): ?>
                     <tr>
@@ -267,7 +267,7 @@ try {
         </tfoot>
     </table>
 
-    <div class="section-header">EXPENSE DETAILS (VOUCHERS & EXPENSES)</div>
+    <div class="section-header"><?= t('EXPENSE DETAILS (VOUCHERS & EXPENSES)') ?></div>
     <table class="table table-striped table-hover">
         <thead class="table-light">
             <tr>
@@ -288,7 +288,7 @@ try {
             usort($all_expenses, function($a, $b){ return strtotime($b['date']) - strtotime($a['date']); });
             
             if (empty($all_expenses)): ?>
-                <tr><td colspan="6" class="text-center text-muted">No expense records found.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted"><?= t('No expense records found.') ?></td></tr>
             <?php else: ?>
                 <?php $i = 1; foreach ($all_expenses as $exp): ?>
                     <tr>
@@ -310,7 +310,7 @@ try {
         </tfoot>
     </table>
 
-    <div class="section-header">PURCHASE ORDERS & COMMITTED COSTS</div>
+    <div class="section-header"><?= t('PURCHASE ORDERS & COMMITTED COSTS') ?></div>
     <table class="table table-striped table-hover">
         <thead class="table-light">
             <tr>
@@ -324,7 +324,7 @@ try {
         </thead>
         <tbody>
             <?php if (empty($purchase_orders)): ?>
-                <tr><td colspan="6" class="text-center text-muted">No purchase orders found for this project.</td></tr>
+                <tr><td colspan="6" class="text-center text-muted"><?= t('No purchase orders found for this project.') ?></td></tr>
             <?php else: ?>
                 <?php $i = 1; $total_po = 0; foreach ($purchase_orders as $po): $total_po += $po['grand_total']; ?>
                     <tr>

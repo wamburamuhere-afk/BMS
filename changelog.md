@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-02 — i18n(sw): Area 3 — Operations module
+
+- **app/bms/operations/warehouse_stock_view.php**: section headings (Materials Received/Issued, Adjustments, Movement History, Stock Summary) and JS sectionNames object wrapped in t().
+- **app/bms/operations/project_budget_report.php**: Budget Variance Analysis report labels (Analysis Date, Total Budget, Actual Spent, Overall Variance, Utilization, Category-wise Performance, Summary Findings, Action Items, CRITICAL/WARNING/HEALTHY badges, Uncategorized fallback).
+- **app/bms/operations/project_financial_report.php**: PROJECT FINANCIAL ANALYSIS report labels (Generated, Total Revenue/Expenses, Net Profit, Profit Margin, section headers for revenue/expense/PO sections, empty-row messages).
+- **app/bms/operations/project_progress_report.php**: PROJECT PROGRESS REPORT labels (Generated, CURRENT STATUS, Complete, Financial Completion, Time Elapsed, Budget Utilization, Project Schedule, Days Left/Overdue/Due Today, Deadline, Budget Efficiency, Progress per Shilling spent, Current Priority, Urgency, EXECUTIVE SUMMARY, PROJECT MANAGER, VERIFIED BY, Operations Department).
+- **app/bms/operations/print_ipc.php**: Interim Payment Certificate headings, table headers (S/NO, Item/Description, Qty, Unit, Unit Price, Tax %, Total), Project Information labels, Print Document/Close Tab buttons, NET PAYABLE, Subtotal, Notes.
+- **app/bms/operations/project_view.php**: breadcrumb Details, Back/Edit/Print buttons, Actions dropdown labels, all tab labels (Overview, Scope, Planning, Sales, Procurements, Finance, Inspections, Notes, HR, Docs, Reports) and all dropdown sub-items; Project Activities Summary card header.
+- **lang/sw.php**: ~75 new Swahili keys added for all Operations strings.
+
 ## 2026-12-02 — i18n(sw): Sales, Invoices and Customers sentences with names or numbers
 
 - **app/bms/sales/**, **invoice/**, **customer/**: labels before values, messages built in scripts, either/or headings and page subtitles are translated.

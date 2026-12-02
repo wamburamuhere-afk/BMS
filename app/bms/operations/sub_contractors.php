@@ -350,7 +350,7 @@ function sc_status_label($status) {
                         <table id="scTable" data-bms-toggle="off" class="table table-striped table-hover mb-0">
                             <thead>
                                 <tr>
-                                    <th class="text-center">S/NO</th>
+                                    <th class="text-center"><?= t('S/NO') ?></th>
                                     <th><?= t('Code') ?></th>
                                     <th><?= t('Name') ?></th>
                                     <th><?= t('Contact Info') ?></th>

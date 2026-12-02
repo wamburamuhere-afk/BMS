@@ -100,8 +100,8 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
 <div class="container-fluid py-4">
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('assets') ?>">Assets</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('assets') ?>"><?= t('Assets') ?></a></li>
             <li class="breadcrumb-item active"><?= caseFormat($asset['asset_code']) ?></li>
         </ol>
     </nav>
@@ -119,20 +119,20 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                         <?php if ($asset['condition']): ?>
                         <span class="badge bg-<?= $condColors[$asset['condition']] ?? 'secondary' ?>-subtle text-<?= $condColors[$asset['condition']] ?? 'secondary' ?>-emphasis border ms-1"><?= ucfirst($asset['condition']) ?></span>
                         <?php endif; ?>
-                        <span class="badge bg-light text-dark border ms-1"><?= $asset['acquisition_type'] === 'existing' ? 'Take-on' : 'New acquisition' ?></span>
+                        <span class="badge bg-light text-dark border ms-1"><?= $asset['acquisition_type'] === 'existing' ? t('Take-on') : t('New acquisition') ?></span>
                     </div>
                 </div>
                 <div class="text-end d-print-none">
                     <?php if ($can_edit): ?>
                         <?php if (!$is_disposed): ?>
-                        <a href="<?= getUrl('assets') ?>?dep_asset=<?= $asset_id ?>" class="btn btn-outline-primary"><i class="bi bi-calculator me-1"></i> Run Depreciation</a>
+                        <a href="<?= getUrl('assets') ?>?dep_asset=<?= $asset_id ?>" class="btn btn-outline-primary"><i class="bi bi-calculator me-1"></i> <?= t('Run Depreciation') ?></a>
                         <?php endif; ?>
-                        <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#maintenanceModal"><i class="bi bi-tools me-1"></i> Log Maintenance</button>
+                        <button class="btn btn-outline-warning" data-bs-toggle="modal" data-bs-target="#maintenanceModal"><i class="bi bi-tools me-1"></i> <?= t('Log Maintenance') ?></button>
                         <?php if (!$is_disposed): ?>
-                        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#disposeModal"><i class="bi bi-box-arrow-right me-1"></i> Dispose</button>
+                        <button class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#disposeModal"><i class="bi bi-box-arrow-right me-1"></i> <?= t('Dispose') ?></button>
                         <?php endif; ?>
                     <?php endif; ?>
-                    <a href="<?= getUrl('assets') ?>" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+                    <a href="<?= getUrl('assets') ?>" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?></a>
                 </div>
             </div>
         </div>
@@ -141,14 +141,14 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
     <?php if ($disposal): ?>
     <div class="card border-0 shadow-sm mb-4 border-start border-danger border-4">
         <div class="card-body">
-            <h6 class="fw-bold text-danger mb-3"><i class="bi bi-box-arrow-right me-1"></i> Disposed (<?= ucfirst(str_replace('_',' ',$disposal['method'])) ?>) on <?= caseFormat($disposal['disposal_date']) ?></h6>
+            <h6 class="fw-bold text-danger mb-3"><i class="bi bi-box-arrow-right me-1"></i> <?= t('Disposed') ?> (<?= ucfirst(str_replace('_',' ',$disposal['method'])) ?>) on <?= caseFormat($disposal['disposal_date']) ?></h6>
             <div class="row g-3 text-center">
-                <div class="col-6 col-md-2"><div class="small text-muted">Original Cost</div><div class="fw-bold"><?= tzs($disposal['original_cost']) ?></div></div>
-                <div class="col-6 col-md-2"><div class="small text-muted">Accum Dep (Book)</div><div class="fw-bold"><?= tzs($disposal['accum_dep_book_at_disposal']) ?></div></div>
-                <div class="col-6 col-md-2"><div class="small text-muted">NBV at Disposal</div><div class="fw-bold"><?= tzs($disposal['nbv_at_disposal']) ?></div></div>
-                <div class="col-6 col-md-2"><div class="small text-muted">Proceeds</div><div class="fw-bold"><?= tzs($disposal['proceeds']) ?></div></div>
-                <div class="col-6 col-md-2"><div class="small text-muted">Gain / (Loss)</div><div class="fw-bold <?= $disposal['gain_loss'] >= 0 ? 'text-success' : 'text-danger' ?>"><?= tzs($disposal['gain_loss']) ?></div></div>
-                <div class="col-6 col-md-2"><div class="small text-muted">Accum Dep (Tax)</div><div class="fw-bold"><?= tzs($disposal['accum_dep_tax_at_disposal']) ?></div></div>
+                <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Original Cost') ?></div><div class="fw-bold"><?= tzs($disposal['original_cost']) ?></div></div>
+                <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Accum Dep (Book)') ?></div><div class="fw-bold"><?= tzs($disposal['accum_dep_book_at_disposal']) ?></div></div>
+                <div class="col-6 col-md-2"><div class="small text-muted"><?= t('NBV at Disposal') ?></div><div class="fw-bold"><?= tzs($disposal['nbv_at_disposal']) ?></div></div>
+                <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Proceeds') ?></div><div class="fw-bold"><?= tzs($disposal['proceeds']) ?></div></div>
+                <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Gain / (Loss)') ?></div><div class="fw-bold <?= $disposal['gain_loss'] >= 0 ? 'text-success' : 'text-danger' ?>"><?= tzs($disposal['gain_loss']) ?></div></div>
+                <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Accum Dep (Tax)') ?></div><div class="fw-bold"><?= tzs($disposal['accum_dep_tax_at_disposal']) ?></div></div>
             </div>
             <?php if ($disposal['notes']): ?><div class="small text-muted mt-2"><i class="bi bi-sticky me-1"></i><?= caseFormat($disposal['notes']) ?></div><?php endif; ?>
             <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i> Gain/loss is recognised in the P&amp;L and is <strong>not</strong> part of the PPE movement schedule.</div>
@@ -160,20 +160,20 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
         <!-- Left: identification + assignment + photo/QR -->
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-info-circle me-1"></i> Details</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-info-circle me-1"></i> <?= t('Details') ?></div>
                 <div class="card-body">
                     <table class="table table-sm mb-0">
-                        <tr><th class="text-muted">Serial No.</th><td><?= caseFormat($asset['serial_number'], '—') ?></td></tr>
-                        <tr><th class="text-muted">Location</th><td><?= caseFormat($asset['location'], '—') ?></td></tr>
-                        <tr><th class="text-muted">Custodian</th><td><?= caseFormat(trim($asset['custodian_name']) ?: $asset['custodian_username'], '—') ?></td></tr>
-                        <tr><th class="text-muted">Supplier</th><td><?= caseFormat($asset['supplier_name'], '—') ?></td></tr>
-                        <tr><th class="text-muted">Invoice Ref</th><td><?= caseFormat($asset['invoice_ref'], '—') ?></td></tr>
-                        <tr><th class="text-muted">Purchase Date</th><td><?= caseFormat($asset['purchase_date'], '—') ?></td></tr>
-                        <tr><th class="text-muted">Capitalization</th><td><?= caseFormat($asset['capitalization_date'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Serial No.') ?></th><td><?= caseFormat($asset['serial_number'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Location') ?></th><td><?= caseFormat($asset['location'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Custodian') ?></th><td><?= caseFormat(trim($asset['custodian_name']) ?: $asset['custodian_username'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Supplier') ?></th><td><?= caseFormat($asset['supplier_name'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Invoice Ref') ?></th><td><?= caseFormat($asset['invoice_ref'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Purchase Date') ?></th><td><?= caseFormat($asset['purchase_date'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Capitalization') ?></th><td><?= caseFormat($asset['capitalization_date'], '—') ?></td></tr>
                         <?php if ($asset['acquisition_type'] === 'existing'): ?>
-                        <tr><th class="text-muted">Take-on Date</th><td><?= caseFormat($asset['take_on_date'], '—') ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Take-on Date') ?></th><td><?= caseFormat($asset['take_on_date'], '—') ?></td></tr>
                         <?php endif; ?>
-                        <tr><th class="text-muted">Cost</th><td class="fw-bold"><?= tzs($cost) ?></td></tr>
+                        <tr><th class="text-muted"><?= t('Cost') ?></th><td class="fw-bold"><?= tzs($cost) ?></td></tr>
                     </table>
                     <?php if ($asset['description']): ?>
                     <hr><div class="small text-muted"><?= nl2br(caseFormat($asset['description'], '')) ?></div>
@@ -182,14 +182,14 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
             </div>
 
             <div class="card border-0 shadow-sm mb-4">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-qr-code me-1"></i> Tag &amp; Photo</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-qr-code me-1"></i> <?= t('Tag & Photo') ?></div>
                 <div class="card-body text-center">
                     <div id="qrcode" class="d-inline-block mb-2"></div>
                     <div class="small text-muted mb-3"><?= caseFormat($asset['asset_code']) ?></div>
                     <?php if ($asset['photo_path']): ?>
                         <img src="<?= getUrl($asset['photo_path']) ?>" alt="Asset photo" class="img-fluid rounded border">
                     <?php else: ?>
-                        <div class="text-muted small"><i class="bi bi-image me-1"></i> No photo uploaded</div>
+                        <div class="text-muted small"><i class="bi bi-image me-1"></i> <?= t('No photo uploaded') ?></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -198,7 +198,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
         <!-- Right: depreciation areas + maintenance + audit -->
         <div class="col-lg-8">
             <div class="row g-4 mb-1">
-                <?php foreach (['book' => 'Book Area (financial statements)', 'tax' => 'Tax Area (capital allowances)'] as $area => $title):
+                <?php foreach (['book' => t('Book Area (financial statements)'), 'tax' => t('Tax Area (capital allowances)')] as $area => $title):
                     $a = $areaRows[$area] ?? null; $lc = $liveCalc[$area] ?? null; ?>
                 <div class="col-md-6">
                     <div class="card border-0 shadow-sm h-100">
@@ -248,14 +248,14 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
 
             <!-- Maintenance history -->
             <div class="card border-0 shadow-sm mb-4 mt-1">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-tools me-1"></i> Maintenance History</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-tools me-1"></i> <?= t('Maintenance History') ?></div>
                 <div class="card-body p-0">
                     <?php if (!$maintenance): ?>
-                        <div class="p-3 text-muted small">No maintenance recorded.</div>
+                        <div class="p-3 text-muted small"><?= t('No maintenance recorded.') ?></div>
                     <?php else: ?>
                     <div class="table-responsive">
                         <table class="table table-sm mb-0">
-                            <thead class="table-light"><tr><th class="ps-3">Date</th><th>Description</th><th class="text-end">Cost</th><th>By</th><th>Status</th><th>Next Due</th></tr></thead>
+                            <thead class="table-light"><tr><th class="ps-3"><?= t('Date') ?></th><th><?= t('Description') ?></th><th class="text-end"><?= t('Cost') ?></th><th><?= t('By') ?></th><th><?= t('Status') ?></th><th><?= t('Next Due') ?></th></tr></thead>
                             <tbody>
                             <?php
                             $mStatusCls = ['completed' => 'success', 'paid' => 'dark', 'in_progress' => 'primary', 'pending' => 'warning text-dark', 'cancelled' => 'danger'];
@@ -280,14 +280,14 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
 
             <!-- Audit log -->
             <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-clock-history me-1"></i> Change History</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-clock-history me-1"></i> <?= t('Change History') ?></div>
                 <div class="card-body p-0">
                     <?php if (!$auditLog): ?>
-                        <div class="p-3 text-muted small">No changes logged.</div>
+                        <div class="p-3 text-muted small"><?= t('No changes logged.') ?></div>
                     <?php else: ?>
                     <div class="table-responsive">
                         <table class="table table-sm mb-0">
-                            <thead class="table-light"><tr><th class="ps-3">When</th><th>Action</th><th>Field</th><th>Old → New</th><th>By</th></tr></thead>
+                            <thead class="table-light"><tr><th class="ps-3"><?= t('When') ?></th><th><?= t('Action') ?></th><th><?= t('Field') ?></th><th><?= t('Old → New') ?></th><th><?= t('By') ?></th></tr></thead>
                             <tbody>
                             <?php foreach ($auditLog as $l): ?>
                                 <tr>
@@ -313,7 +313,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
 <div class="modal fade" id="maintenanceModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header bg-warning"><h5 class="modal-title"><i class="bi bi-tools me-1"></i> Log Maintenance</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header bg-warning"><h5 class="modal-title"><i class="bi bi-tools me-1"></i> <?= t('Log Maintenance') ?></h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
             <form id="maintenanceForm">
                 <div class="modal-body">
                     <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
@@ -325,13 +325,13 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                          pending/in-progress workflow, or to later mark this Paid. -->
                     <input type="hidden" name="status" value="completed">
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label fw-semibold">Date <span class="text-danger">*</span></label><input type="date" name="maintenance_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Cost (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</label><input type="number" name="cost" id="qmCost" class="form-control" step="0.01" min="0" value="0"></div>
-                        <div class="col-12"><label class="form-label fw-semibold">Description <span class="text-danger">*</span></label><textarea name="description" class="form-control" rows="2" placeholder="What was done" required></textarea></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Performed By</label><input type="text" name="performed_by" class="form-control" placeholder="Vendor / technician"></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Next Due Date</label><input type="date" name="next_due_date" class="form-control"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Date') ?> <span class="text-danger">*</span></label><input type="date" name="maintenance_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Cost') ?> (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</label><input type="number" name="cost" id="qmCost" class="form-control" step="0.01" min="0" value="0"></div>
+                        <div class="col-12"><label class="form-label fw-semibold"><?= t('Description') ?> <span class="text-danger">*</span></label><textarea name="description" class="form-control" rows="2" placeholder="<?= t('What was done') ?>" required></textarea></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Performed By') ?></label><input type="text" name="performed_by" class="form-control" placeholder="<?= t('Vendor / technician') ?>"></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Next Due Date') ?></label><input type="date" name="next_due_date" class="form-control"></div>
                         <div class="col-12" id="qmExpenseAccountBlock">
-                            <label class="form-label fw-semibold">Expense Account <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Expense Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="expense_account_id" id="qmExpenseAccountSelect">
                                 <option value="">— Select account (required when there's a cost) —</option>
                                 <?php
@@ -345,7 +345,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-warning"><i class="bi bi-check-lg me-1"></i> Save</button></div>
+                <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button><button type="submit" class="btn btn-warning"><i class="bi bi-check-lg me-1"></i> <?= t('Save') ?></button></div>
             </form>
         </div>
     </div>
@@ -356,27 +356,27 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
 <div class="modal fade" id="disposeModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
-            <div class="modal-header bg-danger text-white"><h5 class="modal-title"><i class="bi bi-box-arrow-right me-1"></i> Dispose Asset</h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
+            <div class="modal-header bg-danger text-white"><h5 class="modal-title"><i class="bi bi-box-arrow-right me-1"></i> <?= t('Dispose Asset') ?></h5><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button></div>
             <form id="disposeForm">
                 <div class="modal-body">
                     <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                     <input type="hidden" name="asset_id" value="<?= (int)$asset_id ?>">
                     <div class="alert alert-light small">Accumulated depreciation is snapshotted as at the disposal date; gain/(loss) = proceeds − NBV at disposal.</div>
                     <div class="row g-3">
-                        <div class="col-md-6"><label class="form-label fw-semibold">Disposal Date <span class="text-danger">*</span></label><input type="date" name="disposal_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Method <span class="text-danger">*</span></label>
+                        <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Disposal Date') ?> <span class="text-danger">*</span></label><input type="date" name="disposal_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Method') ?> <span class="text-danger">*</span></label>
                             <select name="method" class="form-select" required>
-                                <option value="sold">Sold</option>
-                                <option value="scrapped">Scrapped</option>
-                                <option value="donated">Donated</option>
-                                <option value="written_off">Written Off</option>
+                                <option value="sold"><?= t('Sold') ?></option>
+                                <option value="scrapped"><?= t('Scrapped') ?></option>
+                                <option value="donated"><?= t('Donated') ?></option>
+                                <option value="written_off"><?= t('Written Off') ?></option>
                             </select>
                         </div>
-                        <div class="col-md-6"><label class="form-label fw-semibold">Proceeds (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</label><input type="number" name="proceeds" class="form-control" step="0.01" min="0" value="0"></div>
-                        <div class="col-12"><label class="form-label fw-semibold">Notes</label><textarea name="notes" class="form-control" rows="2"></textarea></div>
+                        <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Proceeds') ?> (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</label><input type="number" name="proceeds" class="form-control" step="0.01" min="0" value="0"></div>
+                        <div class="col-12"><label class="form-label fw-semibold"><?= t('Notes') ?></label><textarea name="notes" class="form-control" rows="2"></textarea></div>
                     </div>
                 </div>
-                <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-danger"><i class="bi bi-box-arrow-right me-1"></i> Dispose</button></div>
+                <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button><button type="submit" class="btn btn-danger"><i class="bi bi-box-arrow-right me-1"></i> <?= t('Dispose') ?></button></div>
             </form>
         </div>
     </div>

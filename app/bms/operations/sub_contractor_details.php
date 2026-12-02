@@ -195,13 +195,13 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
             <?php if ($from_project && $back_project): ?>
-            <li class="breadcrumb-item"><a href="<?= getUrl('project_view') ?>?id=<?= $back_project_id ?>">Projects</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('project_view') ?>?id=<?= $back_project_id ?>"><?= t('Projects') ?></a></li>
             <li class="breadcrumb-item"><a href="<?= $back_url ?>"><?= htmlspecialchars($back_project['project_name']) ?></a></li>
-            <li class="breadcrumb-item">Sub-Contractors</li>
+            <li class="breadcrumb-item"><?= t('Sub-Contractors') ?></li>
             <?php else: ?>
-            <li class="breadcrumb-item"><a href="<?= getUrl('sub_contractors') ?>">Sub-Contractors</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('sub_contractors') ?>"><?= t('Sub-Contractors') ?></a></li>
             <?php endif; ?>
             <li class="breadcrumb-item active"><?= caseFormat($sc['supplier_name']) ?></li>
         </ol>
@@ -212,28 +212,28 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-start flex-nowrap gap-2">
                 <div>
-                    <h2 class="mb-0 fs-4 fs-md-2 fw-bold"><i class="bi bi-person-workspace text-info"></i> Sub-Contractor View</h2>
+                    <h2 class="mb-0 fs-4 fs-md-2 fw-bold"><i class="bi bi-person-workspace text-info"></i> <?= t('Sub-Contractor View') ?></h2>
                     <p class="text-muted mb-0 small mt-1 header-desc">
-                        Detailed information about <?= caseFormat($sc['supplier_name']) ?> 
+                        <?= t('Detailed information about') ?> <?= caseFormat($sc['supplier_name']) ?> 
                         <?php if($sc['company_name']): ?> • <?= caseFormat($sc['company_name']) ?><?php endif; ?>
-                        • Code: <code><?= htmlspecialchars($sc['supplier_code']) ?></code>
+                        • <?= t('Code:') ?> <code><?= htmlspecialchars($sc['supplier_code']) ?></code>
                     </p>
                 </div>
                 <!-- Desktop buttons -->
                 <div class="d-none d-sm-flex gap-2 ms-auto pt-2 flex-shrink-0">
-                    <a href="<?= $back_url ?>" class="btn btn-secondary btn-sm px-2 shadow-sm" title="<?= $from_project ? 'Back to Project' : 'Back to list' ?>">
+                    <a href="<?= $back_url ?>" class="btn btn-secondary btn-sm px-2 shadow-sm" title="<?= $from_project ? t('Back to Project') : t('Back to list') ?>">
                         <i class="bi bi-arrow-left text-white"></i>
                     </a>
-                    <button onclick="printScDetails()" class="btn btn-info btn-sm px-2 text-white shadow-sm" title="Print details">
+                    <button onclick="printScDetails()" class="btn btn-info btn-sm px-2 text-white shadow-sm" title="<?= t('Print details') ?>">
                         <i class="bi bi-printer"></i>
                     </button>
                     <?php if ($can_create): ?>
-                    <button onclick="openRiScModal()" class="btn btn-primary btn-sm px-2 shadow-sm" title="Record received invoice">
-                        <i class="bi bi-receipt me-1"></i><span class="d-none d-lg-inline">Record Invoice</span>
+                    <button onclick="openRiScModal()" class="btn btn-primary btn-sm px-2 shadow-sm" title="<?= t('Record received invoice') ?>">
+                        <i class="bi bi-receipt me-1"></i><span class="d-none d-lg-inline"><?= t('Record Invoice') ?></span>
                     </button>
                     <?php endif; ?>
                     <?php if ($can_edit): ?>
-                    <button onclick="editSC(<?= $sc['supplier_id'] ?>)" class="btn btn-primary btn-sm px-2 shadow-sm" title="Edit sub-contractor">
+                    <button onclick="editSC(<?= $sc['supplier_id'] ?>)" class="btn btn-primary btn-sm px-2 shadow-sm" title="<?= t('Edit sub-contractor') ?>">
                         <i class="bi bi-pencil"></i>
                     </button>
                     <?php endif; ?>
@@ -242,18 +242,18 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                 <div class="d-flex d-sm-none ms-auto pt-2">
                     <div class="dropdown">
                         <button class="btn btn-primary btn-sm dropdown-toggle shadow-sm px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                            <i class="bi bi-gear-fill me-1"></i> Actions
+                            <i class="bi bi-gear-fill me-1"></i> <?= t('Actions') ?>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                             <?php if ($can_create): ?>
-                            <li><button class="dropdown-item py-2" onclick="openRiScModal()"><i class="bi bi-receipt me-2 text-primary"></i> Record Invoice</button></li>
+                            <li><button class="dropdown-item py-2" onclick="openRiScModal()"><i class="bi bi-receipt me-2 text-primary"></i> <?= t('Record Invoice') ?></button></li>
                             <?php endif; ?>
                             <?php if ($can_edit): ?>
-                            <li><button class="dropdown-item py-2" onclick="editSC(<?= $sc['supplier_id'] ?>)"><i class="bi bi-pencil me-2 text-primary"></i> Edit</button></li>
+                            <li><button class="dropdown-item py-2" onclick="editSC(<?= $sc['supplier_id'] ?>)"><i class="bi bi-pencil me-2 text-primary"></i> <?= t('Edit') ?></button></li>
                             <?php endif; ?>
-                            <li><button class="dropdown-item py-2" onclick="printScDetails()"><i class="bi bi-printer me-2 text-info"></i> Print</button></li>
+                            <li><button class="dropdown-item py-2" onclick="printScDetails()"><i class="bi bi-printer me-2 text-info"></i> <?= t('Print') ?></button></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2" href="<?= $back_url ?>"><i class="bi bi-arrow-left me-2"></i> <?= $from_project ? 'Back to Project' : 'Back to List' ?></a></li>
+                            <li><a class="dropdown-item py-2" href="<?= $back_url ?>"><i class="bi bi-arrow-left me-2"></i> <?= $from_project ? t('Back to Project') : t('Back to List') ?></a></li>
                         </ul>
                     </div>
                 </div>
@@ -267,7 +267,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <div class="card h-100 stat-card-green">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 fw-bold"><?= $total_projects ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold">Total Projects</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold"><?= t('Total Projects') ?></p>
                 </div>
             </div>
         </div>
@@ -275,7 +275,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <div class="card h-100 stat-card-green">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 fw-bold"><?= format_currency($contract_value) ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold">Contract Value</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold"><?= t('Contract Value') ?></p>
                 </div>
             </div>
         </div>
@@ -283,7 +283,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <div class="card h-100 stat-card-green">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 fw-bold"><?= $milestones_count ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold">Milestones</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold"><?= t('Milestones') ?></p>
                 </div>
             </div>
         </div>
@@ -291,7 +291,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <div class="card h-100 stat-card-green">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 fw-bold"><?= format_currency($paid_amount) ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold">Paid Amount</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold"><?= t('Paid Amount') ?></p>
                 </div>
             </div>
         </div>
@@ -303,18 +303,18 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <!-- Basic Information -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle"></i> Basic Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle"></i> <?= t('Basic Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm border-0">
-                        <tr><td class="text-muted border-0">Status:</td><td class="border-0"><span class="badge bg-<?= get_status_badge($sc['status']) ?>"><?= ucfirst($sc['status']) ?></span></td></tr>
-                        <tr><td class="text-muted border-0">Type:</td><td class="border-0"><?= !empty($sc['supplier_type']) ? caseFormat($sc['supplier_type']) : 'N/A' ?></td></tr>
-                        <tr><td class="text-muted border-0">Category:</td><td class="border-0"><?= !empty($sc['category_name']) ? caseFormat($sc['category_name']) : 'General' ?></td></tr>
-                        <tr><td class="text-muted border-0">Year:</td><td class="border-0"><?= htmlspecialchars($sc['year'] ?? 'N/A') ?></td></tr>
-                        <tr><td class="text-muted border-0">Projects:</td><td class="border-0"><span class="badge bg-primary"><?= $total_projects ?></span> <?= $total_projects == 1 ? 'project' : 'projects' ?></td></tr>
-                        <tr><td class="text-muted border-0">TIN:</td><td class="border-0"><?= htmlspecialchars($sc['tax_id'] ?? 'N/A') ?></td></tr>
-                        <tr><td class="text-muted border-0">VAT:</td><td class="border-0"><?= htmlspecialchars($sc['vat_number'] ?? 'N/A') ?></td></tr>
-                        <tr><td class="text-muted border-0">Credit Limit:</td><td class="border-0"><?= format_currency($sc['credit_limit'] ?? 0) ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Status:') ?></td><td class="border-0"><span class="badge bg-<?= get_status_badge($sc['status']) ?>"><?= ucfirst($sc['status']) ?></span></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Type:') ?></td><td class="border-0"><?= !empty($sc['supplier_type']) ? caseFormat($sc['supplier_type']) : 'N/A' ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Category:') ?></td><td class="border-0"><?= !empty($sc['category_name']) ? caseFormat($sc['category_name']) : 'General' ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Year:') ?></td><td class="border-0"><?= htmlspecialchars($sc['year'] ?? 'N/A') ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Projects:') ?></td><td class="border-0"><span class="badge bg-primary"><?= $total_projects ?></span> <?= $total_projects == 1 ? t('project') : t('projects') ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('TIN:') ?></td><td class="border-0"><?= htmlspecialchars($sc['tax_id'] ?? 'N/A') ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('VAT:') ?></td><td class="border-0"><?= htmlspecialchars($sc['vat_number'] ?? 'N/A') ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Credit Limit:') ?></td><td class="border-0"><?= format_currency($sc['credit_limit'] ?? 0) ?></td></tr>
                     </table>
                 </div>
             </div>
@@ -322,17 +322,17 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <!-- Bank Information -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-bank"></i> Bank Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-bank"></i> <?= t('Bank Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm border-0">
-                        <tr><td class="text-muted border-0">Bank Name:</td><td class="border-0"><?= !empty($sc['bank_name']) ? caseFormat($sc['bank_name']) : 'N/A' ?></td></tr>
-                        <tr><td class="text-muted border-0">Account:</td><td class="border-0"><code><?= htmlspecialchars($sc['bank_account'] ?: 'N/A') ?></code></td></tr>
-                        <tr><td class="text-muted border-0">Currency:</td><td class="border-0"><?= htmlspecialchars($sc['currency'] ?: bmsCompanyCurrency()) ?></td></tr>
-                        <tr><td class="text-muted border-0">Payment Terms:</td><td class="border-0"><?= htmlspecialchars($sc['payment_terms'] ?: 'N/A') ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Bank Name:') ?></td><td class="border-0"><?= !empty($sc['bank_name']) ? caseFormat($sc['bank_name']) : 'N/A' ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Account:') ?></td><td class="border-0"><code><?= htmlspecialchars($sc['bank_account'] ?: 'N/A') ?></code></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Currency:') ?></td><td class="border-0"><?= htmlspecialchars($sc['currency'] ?: bmsCompanyCurrency()) ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Payment Terms:') ?></td><td class="border-0"><?= htmlspecialchars($sc['payment_terms'] ?: 'N/A') ?></td></tr>
                     </table>
                     <?php if($sc['bank_address']): ?>
-                    <p class="mb-0 small text-muted mt-2"><strong>Bank Address:</strong><br><?= nl2br(caseFormat($sc['bank_address'])) ?></p>
+                    <p class="mb-0 small text-muted mt-2"><strong><?= t('Bank Address:') ?></strong><br><?= nl2br(caseFormat($sc['bank_address'])) ?></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -343,16 +343,16 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <!-- Contact Details -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-lines-fill"></i> Contact Details</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-lines-fill"></i> <?= t('Contact Details') ?></h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm border-0">
-                        <tr><td class="text-muted border-0">Contact Person:</td><td class="border-0"><?= !empty($sc['contact_person']) ? caseFormat($sc['contact_person']) : 'N/A' ?></td></tr>
-                        <tr><td class="text-muted border-0">Title:</td><td class="border-0"><?= !empty($sc['contact_title']) ? caseFormat($sc['contact_title']) : 'N/A' ?></td></tr>
-                        <tr><td class="text-muted border-0">Email:</td><td class="border-0"><a href="mailto:<?= htmlspecialchars($sc['email']) ?>"><?= htmlspecialchars($sc['email'] ?: 'N/A') ?></a></td></tr>
-                        <tr><td class="text-muted border-0">Phone:</td><td class="border-0"><?= htmlspecialchars($sc['phone'] ?: 'N/A') ?></td></tr>
-                        <tr><td class="text-muted border-0">Mobile:</td><td class="border-0"><?= htmlspecialchars($sc['mobile'] ?: 'N/A') ?></td></tr>
-                        <tr><td class="text-muted border-0">Website:</td><td class="border-0"><a href="<?= htmlspecialchars($sc['website']) ?>" target="_blank"><?= htmlspecialchars($sc['website'] ?: 'N/A') ?></a></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Contact Person:') ?></td><td class="border-0"><?= !empty($sc['contact_person']) ? caseFormat($sc['contact_person']) : 'N/A' ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Title:') ?></td><td class="border-0"><?= !empty($sc['contact_title']) ? caseFormat($sc['contact_title']) : 'N/A' ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Email:') ?></td><td class="border-0"><a href="mailto:<?= htmlspecialchars($sc['email']) ?>"><?= htmlspecialchars($sc['email'] ?: 'N/A') ?></a></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Phone:') ?></td><td class="border-0"><?= htmlspecialchars($sc['phone'] ?: 'N/A') ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Mobile:') ?></td><td class="border-0"><?= htmlspecialchars($sc['mobile'] ?: 'N/A') ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Website:') ?></td><td class="border-0"><a href="<?= htmlspecialchars($sc['website']) ?>" target="_blank"><?= htmlspecialchars($sc['website'] ?: 'N/A') ?></a></td></tr>
                     </table>
                 </div>
             </div>
@@ -360,10 +360,10 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <!-- Description -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-justify-left"></i> Description & Notes</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-justify-left"></i> <?= t('Description & Notes') ?></h6>
                 </div>
                 <div class="card-body">
-                    <p class="mb-0 text-muted"><?= !empty($sc['description']) ? nl2br(caseFormat($sc['description'])) : 'No additional notes provided.' ?></p>
+                    <p class="mb-0 text-muted"><?= !empty($sc['description']) ? nl2br(caseFormat($sc['description'])) : t('No additional notes provided.') ?></p>
                 </div>
             </div>
         </div>
@@ -372,25 +372,25 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
         <div class="col-md-4">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt"></i> Address Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt"></i> <?= t('Address Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <p class="mb-1 text-muted small fw-bold uppercase">Physical Address</p>
+                        <p class="mb-1 text-muted small fw-bold uppercase"><?= t('Physical Address') ?></p>
                         <p class="mb-0"><?= !empty($sc['address']) ? nl2br(caseFormat($sc['address'])) : 'N/A' ?></p>
                     </div>
                     <div class="mb-3">
-                        <p class="mb-1 text-muted small fw-bold uppercase">Postal Address</p>
+                        <p class="mb-1 text-muted small fw-bold uppercase"><?= t('Postal Address') ?></p>
                         <p class="mb-0"><?= !empty($sc['postal_address']) ? caseFormat($sc['postal_address']) : 'N/A' ?></p>
                     </div>
                     <hr class="opacity-10">
                     <div class="row g-2">
-                        <div class="col-6"><p class="mb-0 text-muted small"><strong>District:</strong> <?= !empty($sc['city']) ? caseFormat($sc['city']) : 'N/A' ?></p></div>
-                        <div class="col-6"><p class="mb-0 text-muted small"><strong>Region:</strong> <?= !empty($sc['state']) ? caseFormat($sc['state']) : 'N/A' ?></p></div>
-                        <div class="col-6"><p class="mb-0 text-muted small"><strong>Ward:</strong> <?= !empty($sc['ward']) ? caseFormat($sc['ward']) : 'N/A' ?></p></div>
-                        <div class="col-6"><p class="mb-0 text-muted small"><strong>Street/Village:</strong> <?= !empty($sc['village']) ? caseFormat($sc['village']) : 'N/A' ?></p></div>
-                        <div class="col-6"><p class="mb-0 text-muted small"><strong>Zip:</strong> <?= htmlspecialchars($sc['postal_code'] ?: 'N/A') ?></p></div>
-                        <div class="col-12"><p class="mb-0 text-muted small"><strong>Country:</strong> <?= !empty($sc['country']) ? caseFormat($sc['country']) : 'Tanzania' ?></p></div>
+                        <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('District:') ?></strong> <?= !empty($sc['city']) ? caseFormat($sc['city']) : 'N/A' ?></p></div>
+                        <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('Region:') ?></strong> <?= !empty($sc['state']) ? caseFormat($sc['state']) : 'N/A' ?></p></div>
+                        <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('Ward:') ?></strong> <?= !empty($sc['ward']) ? caseFormat($sc['ward']) : 'N/A' ?></p></div>
+                        <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('Street/Village:') ?></strong> <?= !empty($sc['village']) ? caseFormat($sc['village']) : 'N/A' ?></p></div>
+                        <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('Zip:') ?></strong> <?= htmlspecialchars($sc['postal_code'] ?: 'N/A') ?></p></div>
+                        <div class="col-12"><p class="mb-0 text-muted small"><strong><?= t('Country:') ?></strong> <?= !empty($sc['country']) ? caseFormat($sc['country']) : 'Tanzania' ?></p></div>
                     </div>
                 </div>
             </div>
@@ -402,15 +402,15 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
         <div class="col-12 mb-3">
             <div class="d-flex gap-2 flex-wrap">
                 <button id="btn-tab-projects" class="btn btn-primary btn-sm sc-tab-btn" onclick="switchScTab('projects')">
-                    <i class="bi bi-diagram-3 me-1"></i> Projects Involved
+                    <i class="bi bi-diagram-3 me-1"></i> <?= t('Projects Involved') ?>
                     <span class="badge bg-light text-dark border ms-1"><?= $total_projects ?></span>
                 </button>
                 <button id="btn-tab-invoices" class="btn btn-outline-primary btn-sm sc-tab-btn" onclick="switchScTab('invoices')">
-                    <i class="bi bi-receipt me-1"></i> Bills
+                    <i class="bi bi-receipt me-1"></i> <?= t('Bills') ?>
                     <span class="badge bg-light text-dark border ms-1" id="ri-sc-badge"><?= $received_invoices_count ?></span>
                 </button>
                 <button id="btn-tab-payments" class="btn btn-outline-primary btn-sm sc-tab-btn" onclick="switchScTab('payments')">
-                    <i class="bi bi-cash-stack me-1"></i> Recent Payments
+                    <i class="bi bi-cash-stack me-1"></i> <?= t('Recent Payments') ?>
                     <span class="badge bg-light text-dark border ms-1"><?= count($payments) ?></span>
                 </button>
             </div>
@@ -423,10 +423,10 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
             <div class="col-12 mb-4">
                 <div class="card border-0 shadow-sm<?= empty($sc_projects) ? ' d-print-none' : '' ?>">
                     <div class="card-header bg-white py-3 d-flex align-items-center">
-                        <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-diagram-3 text-primary me-2"></i> Projects Involved <span class="badge bg-primary ms-1"><?= $total_projects ?></span></h6>
+                        <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-diagram-3 text-primary me-2"></i> <?= t('Projects Involved') ?> <span class="badge bg-primary ms-1"><?= $total_projects ?></span></h6>
                         <?php if ($can_edit && projectsModuleActive()): ?>
-                        <button class="btn btn-sm btn-primary shadow-sm ms-auto" onclick="openAssignProjectModal()" title="Assign to a project">
-                            <i class="bi bi-plus-circle me-1"></i> Assign Project
+                        <button class="btn btn-sm btn-primary shadow-sm ms-auto" onclick="openAssignProjectModal()" title="<?= t('Assign to a project') ?>">
+                            <i class="bi bi-plus-circle me-1"></i> <?= t('Assign Project') ?>
                         </button>
                         <?php endif; ?>
                     </div>
@@ -454,7 +454,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                                     <?= htmlspecialchars($proj['project_name']) ?>
                                                 </a>
                                                 <?php if (!empty($proj['is_primary'])): ?>
-                                                    <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" title="Linked when this sub-contractor was created">Primary</span>
+                                                    <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" title="<?= t('Linked when this sub-contractor was created') ?>"><?= t('Primary') ?></span>
                                                 <?php endif; ?>
                                             </td>
                                             <td><?= format_currency($proj['contract_sum'] ?? 0) ?></td>
@@ -479,14 +479,14 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded" href="<?= getUrl('project_view') ?>?id=<?= $proj['project_id'] ?>&sc_id=<?= $supplier_id ?>">
-                                                                <i class="bi bi-eye text-info me-2"></i> View Project
+                                                                <i class="bi bi-eye text-info me-2"></i> <?= t('View Project') ?>
                                                             </a>
                                                         </li>
                                                         <?php if ($can_edit && empty($proj['is_primary'])): ?>
                                                         <li><hr class="dropdown-divider"></li>
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded text-danger" href="#" onclick="removeFromProject(<?= $proj['project_id'] ?>, '<?= htmlspecialchars(addslashes($proj['project_name'])) ?>'); return false;">
-                                                                <i class="bi bi-x-circle text-danger me-2"></i> Remove from Project
+                                                                <i class="bi bi-x-circle text-danger me-2"></i> <?= t('Remove from Project') ?>
                                                             </a>
                                                         </li>
                                                         <?php endif; ?>
@@ -514,11 +514,11 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     <div class="card-header bg-white py-3 d-flex align-items-center">
                         <h6 class="mb-0 fw-bold text-dark">
                             <i class="bi bi-receipt text-primary me-2"></i>
-                            Bills
+                            <?= t('Bills') ?>
                         </h6>
                         <?php if ($can_create): ?>
-                        <button class="btn btn-sm btn-primary shadow-sm ms-auto" onclick="openRiScModal()" title="Record a received invoice">
-                            <i class="bi bi-plus-circle me-1"></i> Record Invoice
+                        <button class="btn btn-sm btn-primary shadow-sm ms-auto" onclick="openRiScModal()" title="<?= t('Record a received invoice') ?>">
+                            <i class="bi bi-plus-circle me-1"></i> <?= t('Record Invoice') ?>
                         </button>
                         <?php endif; ?>
                     </div>
@@ -557,10 +557,10 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                 <div class="card border-0 shadow-sm<?= empty($payments) ? ' d-print-none' : '' ?>">
                     <div class="card-header bg-white py-3">
                         <div class="d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-cash-stack"></i> Recent Payments</h6>
+                            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-cash-stack"></i> <?= t('Recent Payments') ?></h6>
                             <?php if ($can_create): ?>
                             <button type="button" class="btn btn-primary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#scRecordPaymentModal">
-                                <i class="bi bi-plus-circle me-1"></i> Record Payment
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Record Payment') ?>
                             </button>
                             <?php endif; ?>
                         </div>
@@ -598,7 +598,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                                         <li><hr class="dropdown-divider"></li>
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deletePayment(<?= $pay['payment_id'] ?>, '<?= htmlspecialchars(addslashes($pay['reference_number'] ?? '')) ?>'); return false;">
-                                                                <i class="bi bi-trash text-danger me-2"></i> Delete
+                                                                <i class="bi bi-trash text-danger me-2"></i> <?= t('Delete') ?>
                                                             </a>
                                                         </li>
                                                     </ul>
@@ -637,14 +637,14 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     <div id="risc-message" class="mb-2"></div>
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Invoice Reference <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Invoice Reference') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="text" class="form-control" name="invoice_ref" id="risc_invoice_ref" placeholder="<?= t('Auto-generating...') ?>" required>
                                 <button type="button" class="btn btn-outline-secondary" id="riScBtnRefresh" onclick="generateRiScRef()" title="Regenerate reference"><i class="bi bi-arrow-clockwise"></i></button>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Project <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Project') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="project_id" id="risc_project_id" required>
                                 <option value="">-- Select Project --</option>
                                 <?php foreach ($sc_projects as $proj): ?>
@@ -653,13 +653,13 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Invoice Basis <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Invoice Basis') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="sc_invoice_basis" id="risc_basis" required>
-                                <option value="">-- Select Basis --</option>
-                                <option value="IPC">IPC (Interim Payment Certificate)</option>
-                                <option value="Milestone">Milestone</option>
-                                <option value="Scope">Scope Completion</option>
-                                <option value="Final">Final Invoice</option>
+                                <option value="">-- <?= t('Select Basis') ?> --</option>
+                                <option value="IPC"><?= t('IPC (Interim Payment Certificate)') ?></option>
+                                <option value="Milestone"><?= t('Milestone') ?></option>
+                                <option value="Scope"><?= t('Scope Completion') ?></option>
+                                <option value="Final"><?= t('Final Invoice') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -667,15 +667,15 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                             <input type="text" class="form-control" name="sc_basis_ref" id="risc_basis_ref" placeholder="e.g. IPC-03, Milestone-2">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Date Raised <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Date Raised') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date_raised" id="risc_date_raised" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Date Recorded <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Date Recorded') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date_recorded" id="risc_date_recorded" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Amount <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" name="amount" id="risc_amount" step="0.01" min="0" placeholder="0.00" required>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -690,8 +690,8 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="riScSaveBtn"><i class="bi bi-check-circle me-1"></i> Save Invoice</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary" id="riScSaveBtn"><i class="bi bi-check-circle me-1"></i> <?= t('Save Invoice') ?></button>
                 </div>
             </form>
         </div>
@@ -713,7 +713,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                 <input type="hidden" id="scRpSupplierId" value="<?= (int)$supplier_id ?>">
                 <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Project <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Project') ?> <span class="text-danger">*</span></label>
                         <select class="form-select select2-static" id="scRpProject">
                             <option value="">-- Select Project --</option>
                             <?php foreach ($sc_projects as $proj): ?>
@@ -725,11 +725,11 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                         <?php endif; ?>
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Payment Date <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="scRpDate" value="<?= date('Y-m-d') ?>">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small">Amount <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="scRpAmount" step="0.01" min="0.01" placeholder="0.00">
                     </div>
                     <div class="col-md-6">
@@ -737,32 +737,32 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                         <input type="text" class="form-control" id="scRpCurrency" value="<?= htmlspecialchars($sc['currency'] ?: bmsCompanyCurrency()) ?>">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small">Payment Method <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Method') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="scRpMethod">
-                            <option value="">Select...</option>
-                            <option value="cash">Cash</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="cheque">Cheque</option>
-                            <option value="mobile_money">Mobile Money</option>
-                            <option value="other">Other</option>
+                            <option value=""><?= t('Select...') ?></option>
+                            <option value="cash"><?= t('Cash') ?></option>
+                            <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                            <option value="cheque"><?= t('Cheque') ?></option>
+                            <option value="mobile_money"><?= t('Mobile Money') ?></option>
+                            <option value="other"><?= t('Other') ?></option>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small">Paid From <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Paid From') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="scRpAccount">
-                            <option value="">Select account…</option>
+                            <option value=""><?= t('Select account…') ?></option>
                             <?php foreach ($bank_accounts as $acc): ?>
                             <option value="<?= (int)$acc['account_id'] ?>"><?= caseFormat($acc['account_name'] . ($acc['account_code'] ? ' (' . $acc['account_code'] . ')' : '')) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">Cash/bank account the money is paid from.</small>
+                        <small class="text-muted"><?= t('Cash/bank account the money is paid from.') ?></small>
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold small"><?= t('Reference Number') ?></label>
                         <input type="text" class="form-control" id="scRpRef" placeholder="e.g. bank ref, cheque no...">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small">Receipt Number <span class="text-muted small fw-normal">(from SC)</span></label>
+                        <label class="form-label fw-bold small"><?= t('Receipt Number') ?> <span class="text-muted small fw-normal">(from SC)</span></label>
                         <input type="text" class="form-control" id="scRpReceipt" placeholder="<?= t('Receipt no. provided by SC') ?>">
                     </div>
                     <div class="col-12">
@@ -772,9 +772,9 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-primary fw-bold px-4" id="scRpSaveBtn" onclick="saveScRecordPayment()">
-                    <i class="bi bi-check-circle me-1"></i> Save Payment
+                    <i class="bi bi-check-circle me-1"></i> <?= t('Save Payment') ?>
                 </button>
             </div>
         </div>
@@ -811,7 +811,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="editSCModalLabel"><i class="bi bi-pencil"></i> Edit Sub-Contractor</h5>
+                <h5 class="modal-title" id="editSCModalLabel"><i class="bi bi-pencil"></i> <?= t('Edit Sub-Contractor') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form id="editSCForm" method="POST" enctype="multipart/form-data">
@@ -819,16 +819,16 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                 <div class="modal-body">
                     <div id="edit-sc-message" class="mb-3"></div>
                     <ul class="nav nav-tabs mb-3" id="editSCTabs" role="tablist">
-                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-edit-basic" type="button"><i class="bi bi-info-circle me-1"></i>Basic Info</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-edit-contact" type="button"><i class="bi bi-person-lines-fill me-1"></i>Contact Details</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-edit-address" type="button"><i class="bi bi-geo-alt me-1"></i>Address</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-edit-financial" type="button"><i class="bi bi-wallet2 me-1"></i>Financial</button></li>
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tab-edit-basic" type="button"><i class="bi bi-info-circle me-1"></i><?= t('Basic Info') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-edit-contact" type="button"><i class="bi bi-person-lines-fill me-1"></i><?= t('Contact Details') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-edit-address" type="button"><i class="bi bi-geo-alt me-1"></i><?= t('Address') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tab-edit-financial" type="button"><i class="bi bi-wallet2 me-1"></i><?= t('Financial') ?></button></li>
                     </ul>
                     <div class="tab-content">
                         <!-- Basic Info -->
                         <div class="tab-pane fade show active" id="tab-edit-basic">
                             <div class="row">
-                                <div class="col-6 mb-3"><label class="form-label">Sub-Contractor Name <span class="text-danger">*</span></label><input type="text" class="form-control" id="edit_sc_name" name="supplier_name" required></div>
+                                <div class="col-6 mb-3"><label class="form-label"><?= t('Sub-Contractor Name') ?> <span class="text-danger">*</span></label><input type="text" class="form-control" id="edit_sc_name" name="supplier_name" required></div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Company Name') ?></label><input type="text" class="form-control" id="edit_company_name" name="company_name"></div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Acronym') ?></label><input type="text" class="form-control" id="edit_acronym" name="acronym"></div>
                                 <div class="col-6 mb-3">
@@ -839,19 +839,19 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Sub-Contractor Type') ?></label>
                                     <select class="form-select" id="edit_sc_type" name="supplier_type">
-                                        <option value="">Select Type</option>
-                                        <option value="Manufacturer">Manufacturer</option>
-                                        <option value="Distributor">Distributor</option>
-                                        <option value="Wholesaler">Wholesaler</option>
-                                        <option value="Retailer">Retailer</option>
-                                        <option value="Service Provider">Service Provider</option>
-                                        <option value="Contractor">Contractor</option>
-                                        <option value="Consultant">Consultant</option>
-                                        <option value="Other">Other</option>
+                                        <option value=""><?= t('Select Type') ?></option>
+                                        <option value="Manufacturer"><?= t('Manufacturer') ?></option>
+                                        <option value="Distributor"><?= t('Distributor') ?></option>
+                                        <option value="Wholesaler"><?= t('Wholesaler') ?></option>
+                                        <option value="Retailer"><?= t('Retailer') ?></option>
+                                        <option value="Service Provider"><?= t('Service Provider') ?></option>
+                                        <option value="Contractor"><?= t('Contractor') ?></option>
+                                        <option value="Consultant"><?= t('Consultant') ?></option>
+                                        <option value="Other"><?= t('Other') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
-                                    <label class="form-label">Year <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= t('Year') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select" id="edit_sc_year" name="year" required>
                                         <option value="">Select Year</option>
                                         <?php $cy = date('Y'); for ($y = $cy; $y >= $cy - 10; $y--) echo "<option value='$y'>$y</option>"; ?>
@@ -871,10 +871,10 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Status') ?></label>
                                     <select class="form-select" id="edit_status" name="status">
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="suspended">Suspended</option>
-                                        <option value="blacklisted">Blacklisted</option>
+                                        <option value="active"><?= t('Active') ?></option>
+                                        <option value="inactive"><?= t('Inactive') ?></option>
+                                        <option value="suspended"><?= t('Suspended') ?></option>
+                                        <option value="blacklisted"><?= t('Blacklisted') ?></option>
                                     </select>
                                 </div>
                                 <?php if (projectsModuleActive()): ?>
@@ -961,8 +961,8 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Update Sub-Contractor</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Update Sub-Contractor') ?></button>
                 </div>
             </form>
         </div>

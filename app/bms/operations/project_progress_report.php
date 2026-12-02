@@ -227,7 +227,7 @@ function getProgressColor($p) {
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h1>
-        <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT PROGRESS REPORT</h3>
+        <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT PROGRESS REPORT') ?></h3>
         <div class="mx-auto bg-primary mb-3" style="width: 60px; height: 3px; border-radius: 2px;"></div>
         
         <div class="d-flex justify-content-center gap-4 mt-3">
@@ -236,7 +236,7 @@ function getProgressColor($p) {
                 <div class="small text-muted">Project ID: #<?= $project['project_id'] ?></div>
             </div>
             <div class="text-end border-start ps-4">
-                <div class="small text-muted text-uppercase fw-bold">Generated</div>
+                <div class="small text-muted text-uppercase fw-bold"><?= t('Generated') ?></div>
                 <div class="fw-bold"><?= date('M d, Y') ?></div>
             </div>
         </div>
@@ -244,7 +244,7 @@ function getProgressColor($p) {
 
     <!-- Status Banner -->
     <div class="status-banner bg-<?= $status_color ?> text-white text-uppercase">
-        CURRENT STATUS: <?= $status_label ?>
+        <?= t('CURRENT STATUS:') ?> <?= $status_label ?>
     </div>
 
     <div class="row align-items-center mb-5">
@@ -256,7 +256,7 @@ function getProgressColor($p) {
                 </svg>
                 <div class="progress-circle-text">
                     <h2 style="color: <?= getProgressColor($display_progress) ?>;"><?= round($display_progress) ?>%</h2>
-                    <div class="small fw-bold text-muted text-uppercase">Complete</div>
+                    <div class="small fw-bold text-muted text-uppercase"><?= t('Complete') ?></div>
                 </div>
             </div>
         </div>
@@ -271,7 +271,7 @@ function getProgressColor($p) {
                 
                 <div class="mb-3">
                     <div class="d-flex justify-content-between small fw-bold mb-1">
-                        <span>Financial Completion</span>
+                        <span><?= t('Financial Completion') ?></span>
                         <span><?= round($financial_progress) ?>%</span>
                     </div>
                     <div class="progress-line-container">
@@ -281,7 +281,7 @@ function getProgressColor($p) {
 
                 <div class="mb-3">
                     <div class="d-flex justify-content-between small fw-bold mb-1">
-                        <span>Time Elapsed</span>
+                        <span><?= t('Time Elapsed') ?></span>
                         <span><?= round($timeline_progress) ?>%</span>
                     </div>
                     <div class="progress-line-container">
@@ -291,7 +291,7 @@ function getProgressColor($p) {
 
                 <div class="mb-0">
                     <div class="d-flex justify-content-between small fw-bold mb-1">
-                        <span>Budget Utilization</span>
+                        <span><?= t('Budget Utilization') ?></span>
                         <span><?= round($budget_progress) ?>%</span>
                     </div>
                     <div class="progress-line-container">
@@ -305,31 +305,31 @@ function getProgressColor($p) {
     <div class="row g-4 mb-5">
         <div class="col-md-4">
             <div class="metric-card border-primary">
-                <div class="metric-title">Project Schedule</div>
-                <div class="metric-value"><?= $days_remaining > 0 ? $days_remaining . " Days Left" : ($days_remaining < 0 ? abs($days_remaining) . " Days Overdue" : "Due Today") ?></div>
-                <div class="small text-muted mt-2">Deadline: <?= $project['deadline'] ? date('M d, Y', strtotime($project['deadline'])) : 'Open' ?></div>
+                <div class="metric-title"><?= t('Project Schedule') ?></div>
+                <div class="metric-value"><?= $days_remaining > 0 ? $days_remaining . ' ' . t('Days Left') : ($days_remaining < 0 ? abs($days_remaining) . ' ' . t('Days Overdue') : t('Due Today')) ?></div>
+                <div class="small text-muted mt-2"><?= t('Deadline') ?>: <?= $project['deadline'] ? date('M d, Y', strtotime($project['deadline'])) : t('Open') ?></div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="metric-card border-success">
-                <div class="metric-title">Budget Efficiency</div>
+                <div class="metric-title"><?= t('Budget Efficiency') ?></div>
                 <?php 
                     $eff = ($display_progress > 0) ? round(($display_progress / ($budget_progress ?: 1)) * 100) : 0;
                 ?>
-                <div class="metric-value"><?= $eff ?>% Rating</div>
-                <div class="small text-muted mt-2">Progress per Shilling spent</div>
+                <div class="metric-value"><?= $eff ?>% <?= t('Rating') ?></div>
+                <div class="small text-muted mt-2"><?= t('Progress per Shilling spent') ?></div>
             </div>
         </div>
         <div class="col-md-4">
             <div class="metric-card border-info">
-                <div class="metric-title">Current Priority</div>
+                <div class="metric-title"><?= t('Current Priority') ?></div>
                 <div class="metric-value text-uppercase"><?= $project['priority'] ?></div>
-                <div class="small text-muted mt-2">Urgency assigned to project</div>
+                <div class="small text-muted mt-2"><?= t('Urgency assigned to project') ?></div>
             </div>
         </div>
     </div>
 
-    <div class="section-title"><i class="bi bi-card-text"></i> EXECUTIVE SUMMARY</div>
+    <div class="section-title"><i class="bi bi-card-text"></i> <?= t('EXECUTIVE SUMMARY') ?></div>
     <div class="p-4 bg-light rounded-3 mb-4">
         <h6 class="fw-bold small mb-2 text-uppercase"><?= t('Description / Scope') ?></h6>
         <p class="small text-muted mb-4"><?= nl2br(htmlspecialchars($project['description'] ?: 'No description provided.')) ?></p>
@@ -352,13 +352,13 @@ function getProgressColor($p) {
         <div class="row g-3">
             <div class="col-6">
                 <div class="border-bottom pb-4" style="width: 200px;"></div>
-                <div class="small fw-bold mt-2">PROJECT MANAGER</div>
+                <div class="small fw-bold mt-2"><?= t('PROJECT MANAGER') ?></div>
                 <div class="small text-muted"><?= htmlspecialchars($project['project_manager'] ?: 'Not Assigned') ?></div>
             </div>
             <div class="col-6 text-end">
                 <div class="border-bottom pb-4 ms-auto" style="width: 200px;"></div>
-                <div class="small fw-bold mt-2">VERIFIED BY</div>
-                <div class="small text-muted">Operations Department</div>
+                <div class="small fw-bold mt-2"><?= t('VERIFIED BY') ?></div>
+                <div class="small text-muted"><?= t('Operations Department') ?></div>
             </div>
         </div>
         
