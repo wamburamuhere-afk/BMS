@@ -1514,7 +1514,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <li><a class="dropdown-item" href="<?= getUrl('restaurant') ?>"><i class="bi bi-cup-hot"></i> <?= t('All restaurant pages') ?></a></li>
                             </ul>
                         </li>
-                        <?php else: ?>
+                        <?php elseif (posSimpleModeEnabled()): // full BMS: the restaurant runs only in Smart POS, so no menu here ?>
                         <li class="nav-item"<?= bmsNavGroupAttr('restaurantDropdown') ?>>
                             <a class="nav-link" href="<?= getUrl('restaurant') ?>">
                                 <i class="bi bi-cup-hot"></i> <?= t('Restaurant') ?>
