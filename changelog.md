@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-02 — fix: Mobile Money leftovers removed; no Restaurant menu in full BMS
+
+**Changed:** `core/mm_account_cleanup.php` (new), `migrations/tenant/2026_12_02_remove_mm_leftover_accounts.php` (new), `migrations/2026_12_02_remove_mm_leftover_accounts_legacy_db.php` (new), `core/feature_registry.php`, `core/tenant_migration_runner.php`, `header.php`, `tests/test_full_bms_cleanup_cli.php` (new)
+
+- **Chart of Accounts:** the 9 GL accounts the old Mobile Money setup created (MM-1000 Mobile Money Float, MM-1001…1005 E-Float per network, MM-1050, MM-4100, MM-5100) are removed from every company. Never-used ones are deleted; any with postings or sub-accounts are only set inactive. Matched on code and exact original name. The `mm_gl_*` settings go too.
+- **Superadmin › Modules:** the retired `mobile_money` module is removed from the catalogue, company grants, plan lists and pending requests on the next deploy (`bmsRetiredFeatureKeys()`).
+- **Full BMS menu:** no Restaurant link any more, since the restaurant runs only in Smart POS. Smart POS retail and restaurant menus are unchanged.
+- Customer payments by mobile money (M-Pesa etc.) are untouched.
+
 ## 2026-12-02 — fix(nav): icon tooltip on hover, fly panel overflow, new-tenant top bar default
 
 **Changed:** `assets/js/bms-sidebar.js`, `core/nav_layout.php`
