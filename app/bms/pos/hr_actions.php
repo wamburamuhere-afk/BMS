@@ -120,7 +120,15 @@ $stats = $pdo->query($stats_sql)->fetch(PDO::FETCH_ASSOC) ?: [];
                         <option value="cancelled">Cancelled</option>
                     </select>
                 </div>
-                <div class="col-12 col-md-3">
+                <div class="col-6 col-md-1">
+                    <label class="form-label small mb-1">Acknowledged</label>
+                    <select class="form-select form-select-sm" id="f_ack">
+                        <option value="">Any</option>
+                        <option value="no">Not yet</option>
+                        <option value="yes">Yes</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-2">
                     <label class="form-label small mb-1">Employee</label>
                     <select class="form-select form-select-sm" id="f_employee">
                         <option value="">All employees</option>
@@ -285,7 +293,7 @@ function actionButtons(r) {
 
 function loadData() {
     const params = {
-        event_type: $('#f_type').val(), status: $('#f_status').val(),
+        event_type: $('#f_type').val(), status: $('#f_status').val(), ack: $('#f_ack').val(),
         employee_id: $('#f_employee').val() || '', date_from: $('#f_from').val(), date_to: $('#f_to').val()
     };
     $.getJSON('<?= buildUrl('api/get_lifecycle_events.php') ?>', params, function (res) {
@@ -334,10 +342,10 @@ $(document).ready(function () {
         }
     });
 
-    $('#f_type, #f_status, #f_employee').on('change', loadData);
+    $('#f_type, #f_status, #f_ack, #f_employee').on('change', loadData);
     $('#f_from, #f_to').on('change', loadData);
     $('#f_reset').on('click', function () {
-        $('#f_type, #f_status').val('');
+        $('#f_type, #f_status, #f_ack').val('');
         $('#f_employee').val(null).trigger('change.select2');
         $('#f_from, #f_to').val('');
         loadData();
@@ -355,10 +363,10 @@ $(document).ready(function () {
     applyView();
     $(window).on('resize', applyView);
 
-    // Deep link (e.g. from the HR Dashboard): ?type=warning&status=approved&from=2026-01-01&to=2026-12-31.
-    // Only values the filters offer are applied; anything else is ignored.
+    // Deep link (e.g. from the HR Dashboard): ?type=warning&status=approved&ack=no&from=2026-01-01&to=2026-12-31.
+    // Only values the filters offer are applied; anything else is ignored. ?action=new opens the create form (creators only).
     const qs = new URLSearchParams(window.location.search);
-    ['type', 'status'].forEach(function (k) {
+    ['type', 'status', 'ack'].forEach(function (k) {
         const v = qs.get(k), sel = $('#f_' + k);
         if (v && sel.find('option').filter(function () { return this.value === v; }).length) sel.val(v);
     });
@@ -366,6 +374,11 @@ $(document).ready(function () {
         const v = qs.get(k);
         if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) $('#f_' + k).val(v);
     });
+<?php if ($can_create): ?>
+    if (qs.get('action') === 'new' && document.getElementById('lifecycleModal')) {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('lifecycleModal')).show();
+    }
+<?php endif; ?>
 
     loadData();
 });
