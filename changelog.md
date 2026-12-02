@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-01 — fix(ui): one table/card switch per page on desktop
+
+**Changed:** `assets/js/bms-mobile-cards.js`, `app/bms/operations/projects.php`, `app/bms/operations/sub_contractors.php`, `app/bms/purchase/purchase_returns.php`, `includes/tables/purchase_returns_table.php`, `app/constant/accounts/payment_vouchers.php`, `app/constant/accounts/petty_cash.php`, `app/constant/document/document_library.php`, `app/constant/settings/login_history.php`, `tests/test_single_view_toggle_cli.php` (new)
+
+- **Problem:** these 7 pages showed two table/card switches: their own, plus one added automatically by the shared script.
+- **Fix:** their tables carry `data-bms-toggle="off"`, so only the page's own switch remains. A "card" choice saved by the removed buttons is ignored. Table view stays the desktop default; phone view is unchanged. Supplier Details keeps its switch.
+- **Checked:** new test; in Chrome on all 7 pages: one switch, both buttons work, phone view the same before and after. Users, Leads, Warehouses and Assets still get the automatic switch.
+
 ## 2026-12-02 — feat(hr): HR Dashboard redesign — shows what needs a decision, every number links to its exact list
 
 **Changed:** `app/bms/pos/hr_dashboard.php`, `app/bms/pos/hr_actions.php`, `api/get_lifecycle_events.php`, `tests/test_hr_dashboard_cli.php`

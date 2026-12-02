@@ -145,7 +145,7 @@ $currency = get_setting('currency', 'TZS');
 
     <!-- Desktop table §UI-2 -->
     <div id="pvTableView" class="card border-0 shadow-sm">
-        <table id="vouchersTable" class="table table-hover align-middle mb-0 w-100">
+        <table id="vouchersTable" data-bms-toggle="off" class="table table-hover align-middle mb-0 w-100">
             <thead class="table-light">
                 <tr>
                     <th class="ps-3" style="width:50px;"><?= t('S/No') ?></th>
