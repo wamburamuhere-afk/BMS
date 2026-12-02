@@ -4,6 +4,7 @@ require_once __DIR__ . '/../core/salary_structure.php';     // Plan H1 — compo
 require_once __DIR__ . '/../core/attendance_payroll.php';   // Plan H2 — attendance-driven payroll
 require_once __DIR__ . '/../core/leave_balance.php';        // Plan H3 — unpaid-leave deduction
 require_once __DIR__ . '/../core/payroll_tax.php';          // Statutory engine — PAYE (on gross−NSSF), NSSF, SDL
+require_once __DIR__ . '/../core/payroll_calc.php';         // ONE calculation shared with the Run Payroll preview
 require_once __DIR__ . '/../core/payment_source.php';       // Accrual + SDL posting helpers
 
 header('Content-Type: application/json');
@@ -94,82 +95,19 @@ try {
         }
     }
 
-    // Build query to get employees
-    $scopeFilter = function_exists('scopeFilterSqlNullable') ? scopeFilterSqlNullable('project', 'e') : '';
-    $employee_query = "
-        SELECT
-            e.employee_id,
-            e.employee_number,
-            e.first_name,
-            e.last_name,
-            e.basic_salary,
-            e.department_id,
-            e.employment_status,
-            e.payment_method,
-            e.bank_account
-        FROM employees e
-        WHERE e.status = 'active' $scopeFilter
-    ";
-
-    $params = [];
-
-    if (!empty($specific_employee_ids)) {
-        // Filter by specific IDs
-        $placeholders = str_repeat('?,', count($specific_employee_ids) - 1) . '?';
-        $employee_query .= " AND e.employee_id IN ($placeholders)";
-        $params = array_merge($params, $specific_employee_ids);
-    } else {
-        // Standard filters if not selecting specific employees
-        if ($department_id) {
-            $employee_query .= " AND e.department_id = ?";
-            $params[] = $department_id;
-        }
-
-        if ($employment_status) {
-            $employee_query .= " AND e.employment_status = ?";
-            $params[] = $employment_status;
-        }
-    }
-
-    $employee_query .= " ORDER BY e.first_name, e.last_name";
-
-    $employee_stmt = $pdo->prepare($employee_query);
-    $employee_stmt->execute($params);
-    $employees = $employee_stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    if (count($employees) == 0) {
+    // Employees for this run — the same selection the preview shows (core/payroll_calc.php).
+    // Anyone who already has a non-voided payroll for the period is left out (no duplicates).
+    $selection = payrollRunEmployees($pdo, $payroll_period, [
+        'employee_ids'      => $specific_employee_ids,
+        'department_id'     => $department_id,
+        'employment_status' => $employment_status,
+    ]);
+    $employees = $selection['employees'];
+    if (!$employees && !$selection['skipped']) {
         throw new Exception('No employees found matching the criteria');
     }
-
-    // Check for existing payroll records FOR THESE EMPLOYEES in this period
-    // We only want to prevent duplicates, not block partial processing
-    $employee_ids_to_process = array_column($employees, 'employee_id');
-
-    if (!empty($employee_ids_to_process)) {
-        $placeholders = str_repeat('?,', count($employee_ids_to_process) - 1) . '?';
-        $check_query = "
-            SELECT employee_id
-            FROM payroll
-            WHERE payroll_period = ?
-            AND employee_id IN ($placeholders)
-            AND payment_status != 'voided'
-        ";
-
-        $check_params = array_merge([$payroll_period], $employee_ids_to_process);
-        $check_stmt = $pdo->prepare($check_query);
-        $check_stmt->execute($check_params);
-        $existing_records = $check_stmt->fetchAll(PDO::FETCH_COLUMN);
-
-        if (!empty($existing_records)) {
-            // Filter out employees who already have payroll
-            $employees = array_filter($employees, function($emp) use ($existing_records) {
-                return !in_array($emp['employee_id'], $existing_records);
-            });
-
-            if (empty($employees)) {
-                 throw new Exception('All selected employees already have payroll records for this period.');
-            }
-        }
+    if (!$employees) {
+        throw new Exception('All selected employees already have payroll records for this period.');
     }
 
     $pdo->beginTransaction();
@@ -180,152 +118,25 @@ try {
     $total_amount = 0;
     $errors = [];
 
-    // ── Loop-invariant lookups, resolved once for the whole run ──────────────
-    // None of these depend on the employee being processed, so re-reading them
-    // per iteration was firing the same queries N times per payroll run. Values
-    // are identical to what the in-loop calls returned; only the query count
-    // changes.
-    $att_mode = attendancePayrollMode($pdo);
-
-    // Standard working days per month — only consulted in attendance mode, but
-    // resolved unconditionally here so the value is a plain scalar in the loop.
-    $work_days_setting = (float)($pdo->query(
-        "SELECT setting_value FROM payroll_settings WHERE setting_key = 'working_days_per_month'"
-    )->fetchColumn() ?: 22);
-
-    // Employer NSSF rate — a company-level rate, the same for every employee.
-    $nssf_employer_rate = nssfEmployerRate($pdo);
+    // Values that are the same for every employee, resolved once for the whole run.
+    $calc_ctx  = payrollRunContext($pdo);
+    $calc_opts = ['include_allowances' => $include_allowances, 'include_deductions' => $include_deductions, 'include_attendance' => $include_attendance];
 
     foreach ($employees as $employee) {
         try {
             $total_processed++;
 
-            $basic_salary = floatval($employee['basic_salary'] ?? 0);
-            $allowances = 0;
-            $deductions = 0;
-            $tax_amount = 0;
-
-            // Calculate allowances if enabled
-            if ($include_allowances) {
-                // Get employee allowances
-                $allowance_stmt = $pdo->prepare("
-                    SELECT SUM(amount) as total
-                    FROM employee_allowances
-                    WHERE employee_id = ? AND status = 'active'
-                ");
-                $allowance_stmt->execute([$employee['employee_id']]);
-                $allowance_result = $allowance_stmt->fetch(PDO::FETCH_ASSOC);
-                $allowances = floatval($allowance_result['total'] ?? 0);
-            }
-            
-
-            // Plan H2 — attendance-driven mode (feature-flagged; default 'off' = legacy).
-            // $att_mode is resolved once before the loop.
-            $att_overtime = 0.0; $att_deduction = 0.0; $att_summary = null;
-
-            // Consider attendance if enabled
-            if ($include_attendance) {
-                if ($att_mode === 'on') {
-                    // Derive per-day deductions (absent + half-day) + overtime from attendance.
-                    // Basic stays whole; the absent/half deduction is applied as a deduction
-                    // line, and overtime is added to earnings, so the payslip is itemised.
-                    $att_summary = payrollAttendanceSummary($pdo, (int)$employee['employee_id'], $payroll_period);
-                    $work_days = $work_days_setting;
-                    if ($work_days <= 0) $work_days = 22;
-                    $per_day = $basic_salary / $work_days;
-                    $att_deduction = round($per_day * ($att_summary['absent_days'] + 0.5 * $att_summary['half_days']), 2);
-                    // Plan H3 — approved UNPAID-leave days in the period also deduct per-day.
-                    $unpaid_leave_days = unpaidLeaveDaysInPeriod($pdo, (int)$employee['employee_id'], $payroll_period);
-                    $att_deduction = round($per_day * ($att_summary['absent_days'] + 0.5 * $att_summary['half_days'] + $unpaid_leave_days), 2);
-                    $att_overtime  = round($att_summary['overtime_amount'], 2);
-                } else {
-                    // Legacy behaviour — unchanged.
-                    $attendance_stmt = $pdo->prepare("
-                        SELECT COUNT(*) as present_days
-                        FROM attendance
-                        WHERE employee_id = ?
-                        AND DATE_FORMAT(attendance_date, '%Y-%m') = ?
-                        AND status IN ('present', 'late')
-                    ");
-                    $attendance_stmt->execute([$employee['employee_id'], $payroll_period]);
-                    $attendance_result = $attendance_stmt->fetch(PDO::FETCH_ASSOC);
-                    $present_days = intval($attendance_result['present_days'] ?? 0);
-
-                    if ($present_days < 22) {
-                        $daily_rate = $basic_salary / 22;
-                        $basic_salary = $daily_rate * $present_days;
-                    }
-                }
-            }
-
-            // Plan H1 — component-based salary structure. If this employee has assigned
-            // salary components, they are the source of truth for allowances & deductions
-            // (and produce an itemised payslip). Employees with NO components fall through
-            // to the existing legacy employee_allowances / employee_deductions path,
-            // byte-for-byte unchanged.
-            $payroll_items_breakdown = [];
-            $comp = resolveEmployeeSalaryComponents($pdo, (int)$employee['employee_id'], $basic_salary);
-            $use_components = $comp['has_components'];
-            if ($use_components) {
-                $allowances = $comp['allowances'];
-                $deductions = $comp['deductions'];
-                $payroll_items_breakdown = $comp['items'];
-            }
-
-            // Plan H2 — when attendance mode is on, overtime adds to earnings and the
-            // absent/half-day shortfall is a deduction; both become itemised payslip lines.
-            if ($att_mode === 'on' && $include_attendance) {
-                if ($att_overtime > 0) {
-                    $allowances += $att_overtime;
-                    $payroll_items_breakdown[] = ['item_type' => 'allowance', 'item_name' => 'Overtime', 'amount' => $att_overtime, 'tax_applicable' => 0];
-                }
-                if ($att_deduction > 0) {
-                    $deductions += $att_deduction;
-                    $payroll_items_breakdown[] = ['item_type' => 'deduction', 'item_name' => 'Attendance shortfall (absent / half-day)', 'amount' => $att_deduction, 'tax_applicable' => 0];
-                }
-            }
-
-            // Calculate tax using progressive tax brackets
-            // Gross is always basic + allowances (earnings).
-            $gross_salary = $basic_salary + $allowances;
-
-            // Non-statutory custom deductions from employee_deductions table.
-            // Gated by $include_deductions (user checkbox) and skipped when the
-            // component structure already supplies a deduction breakdown.
-            $nssf_employee = 0.0;
-            if ($include_deductions && !$use_components) {
-                $deduction_stmt = $pdo->prepare("
-                    SELECT SUM(amount) as total
-                    FROM employee_deductions
-                    WHERE employee_id = ? AND status = 'active'
-                ");
-                $deduction_stmt->execute([$employee['employee_id']]);
-                $deduction_result = $deduction_stmt->fetch(PDO::FETCH_ASSOC);
-                $deductions = floatval($deduction_result['total'] ?? 0);
-            }
-
-            // STATUTORY deductions — NSSF and PAYE are legal obligations; they are
-            // always computed regardless of the include_deductions UI checkbox.
-            // Resolved AS-OF the payroll period so a re-run of an old month uses the
-            // bracket table that applied then. Single engine (core/payroll_tax.php).
-            $stat = computeEmployeeStatutory($pdo, $gross_salary, $payroll_period . '-01');
-            $nssf_employee = $stat['nssf_employee'];
-            $tax_amount    = $stat['paye'];
-            // Employer NSSF — separate company cost, not deducted from staff net pay.
-            $nssf_employer = round($gross_salary * $nssf_employer_rate / 100, 2);
-            if ($nssf_employee > 0) {
-                $payroll_items_breakdown[] = ['item_type' => 'deduction',     'item_name' => 'NSSF (employee)',  'amount' => $nssf_employee, 'tax_applicable' => 0];
-            }
-            if ($nssf_employer > 0) {
-                $payroll_items_breakdown[] = ['item_type' => 'employer_cost', 'item_name' => 'NSSF (employer)',  'amount' => $nssf_employer, 'tax_applicable' => 0];
-            }
-            if ($tax_amount > 0) {
-                $payroll_items_breakdown[] = ['item_type' => 'deduction',     'item_name' => 'PAYE',             'amount' => $tax_amount,    'tax_applicable' => 0];
-            }
-
-            // Net = gross − (other deductions + NSSF + PAYE).
-            $total_deductions = $deductions + $nssf_employee + $tax_amount;
-            $net_salary = $gross_salary - $total_deductions;
+            // The one shared calculation (also used by the Run Payroll preview).
+            $calc = payrollComputeEmployee($pdo, $employee, $payroll_period, $calc_opts, $calc_ctx);
+            $basic_salary  = $calc['basic_salary'];
+            $allowances    = $calc['allowances'];
+            $deductions    = $calc['deductions'];
+            $gross_salary  = $calc['gross_salary'];
+            $tax_amount    = $calc['paye'];
+            $nssf_employee = $calc['nssf_employee'];
+            $nssf_employer = $calc['nssf_employer'];
+            $net_salary    = $calc['net_salary'];
+            $payroll_items_breakdown = $calc['items'];
 
             // Generate payroll number
             $payroll_number = 'PAY-' . date('Ym', strtotime($payroll_period . '-01')) . '-' . str_pad($employee['employee_id'], 4, '0', STR_PAD_LEFT);
