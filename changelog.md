@@ -8,6 +8,20 @@
 - **Fix:** their tables carry `data-bms-toggle="off"`, so only the page's own switch remains. A "card" choice saved by the removed buttons is ignored. Table view stays the desktop default; phone view is unchanged. Supplier Details keeps its switch.
 - **Checked:** new test; in Chrome on all 7 pages: one switch, both buttons work, phone view the same before and after. Users, Leads, Warehouses and Assets still get the automatic switch.
 
+## 2026-12-02 — feat(hr): HR Dashboard redesign — shows what needs a decision, every number links to its exact list
+
+**Changed:** `app/bms/pos/hr_dashboard.php`, `app/bms/pos/hr_actions.php`, `api/get_lifecycle_events.php`, `tests/test_hr_dashboard_cli.php`
+
+Layout approved from the before/after artifact (Nexus-style layout ideas, BMS colours from `ui-constants.md`; Nexus itself is Tailwind and was not used).
+
+- **New layout:** Active Employees headline (hires, exits, inactive, Permanent/Contract/Probation mix, headcount sparkline, gender split) beside a blue Payroll Paid card; five action cards; the Employees vs Payroll chart beside a **Needs Attention** list; departments; recruitment; **Attendance Today**; **Coming Up** (birthdays in 30 days, work anniversaries this month); HR actions per type; **Recent HR Activity**; HR modules. Green `#d1e7dd` cards replaced by the standard blue. Works on phones (cards stack, no sideways scroll).
+- **Problems the old page hid, now shown:** pending leave requests were never shown; probations that already ended without a decision were missed (the old query only looked forward, so it said "Nothing expiring"); probation with no end date; 11 active employees with no department were dropped from the department list; approved "leadership" HR actions were counted nowhere.
+- **Chart and card now agree:** the chart's current month is the live Active count (it ended at 33 while the card said 31, because 2 inactive employees have no exit recorded); a note under the chart says how many and links to record exits.
+- **Every link opens exactly what the number counts:** pending leave → Leaves filtered to pending with a date range holding every request (Leaves defaults to this month); each leave row → its Leave Details; each person → Employee Details; each HR-action tile → HR Actions filtered by type, Approved and this year; HR Actions Pending → filtered to pending; unacknowledged warnings/complaints → filtered by type.
+- **HR Actions** (`hr_actions.php`) now reads `?type`, `?status`, `?from`, `?to` from the address (the old dashboard's `?status=pending` / `?type=warning` links were ignored). Only values its filters offer are applied.
+- **Bug fixed (existing):** `api/get_lifecycle_events.php` did not accept `leadership`, so choosing "Department Leadership" in the HR Actions Type filter silently showed every type.
+- **Checked:** `test_hr_dashboard_cli` 44/44 (every figure against a direct query; 58 links each a real route, a real record and a filter the target page reads; the test now renders with a host, fixing its 2 old HTTP_HOST failures). Clicked through in Chrome on a local copy: pending leave card → 16 pending requests; a leave row → that request; Leadership tile (2) → 2 rows, Terminations (1) → 1 row, pending (0) → 0; nonsense filter values ignored; phone width 390px. `test_lifecycle_acknowledgment_cli` 21/21, `test_hr_lifecycle_foundation_cli` 31/31. `test_hr_actions_page_cli`, `test_hr_lifecycle_apis_cli` (duplicate empty `employee_number` in local data) and `test_sno_and_page_fixes_cli` (2, other files) fail the same way without this change.
+
 ## 2026-12-01 — fix(website, sign-up): Contact messages reach BJP (Superadmin › Enquiries, bell, e-mail); no platform sign-in links; English switches back
 
 **Changed:** `landing.php`, `core/landing_content.php`, `register.php`, `core/website_enquiries.php` (new), `actions/website_enquiry.php` (new), `app/superadmin/enquiries.php` (new), `actions/superadmin_enquiries.php` (new), `core/superadmin_auth.php`, `core/superadmin_ui.php`, `scripts/setup_control_db.php`, `tests/test_website_enquiries_cli.php` (new), `tests/test_landing_cli.php`
