@@ -574,6 +574,14 @@ if (!function_exists('bmsFeatureRegistry')) {
     }
 }
 
+if (!function_exists('bmsRetiredFeatureKeys')) {
+    /** Modules removed from BMS; syncFeatureCatalogue() takes them out of the superadmin catalogue. */
+    function bmsRetiredFeatureKeys(): array
+    {
+        return ['mobile_money'];   // moved to LMS 2026-10-13
+    }
+}
+
 if (!function_exists('allFeatureKeys')) {
     /** Every feature key in the catalogue. */
     function allFeatureKeys(): array
@@ -1202,7 +1210,25 @@ if (!function_exists('syncFeatureCatalogue')) {
             foreach (bmsFeatureRegistry() as $key => $def) {
                 foreach ($def['previous_labels'] ?? [] as $old) $rename->execute([$def['label'], $key, $old]);
             }
-            return ['ran' => true, 'reason' => null, 'added' => $added];
+            // A module taken out of BMS: INSERT IGNORE never removes its catalogue row, so
+            // superadmin kept listing it. Drop it with its grants and still-pending requests
+            // (decided requests stay as history).
+            $removed = 0;
+            foreach (bmsRetiredFeatureKeys() as $key) {
+                if (array_key_exists($key, bmsFeatureRegistry())) continue;
+                foreach (['tenant_features', 'plan_features'] as $tbl) {
+                    try { $pdo->prepare("DELETE FROM `$tbl` WHERE feature_key = ?")->execute([$key]); } catch (Throwable $e) { /* table not set up on this host */ }
+                }
+                try { $pdo->prepare("DELETE FROM feature_upgrade_requests WHERE feature_key = ? AND status = 'pending'")->execute([$key]); } catch (Throwable $e) { /* not set up */ }
+                try {
+                    $del = $pdo->prepare("DELETE FROM features WHERE feature_key = ?");
+                    $del->execute([$key]);
+                    $removed += $del->rowCount();
+                } catch (Throwable $e) {
+                    error_log("syncFeatureCatalogue: could not remove retired module $key — " . $e->getMessage());
+                }
+            }
+            return ['ran' => true, 'reason' => null, 'added' => $added, 'removed' => $removed];
         } catch (Throwable $e) {
             error_log('syncFeatureCatalogue: ' . $e->getMessage());
             return ['ran' => false, 'reason' => $e->getMessage(), 'added' => 0];
