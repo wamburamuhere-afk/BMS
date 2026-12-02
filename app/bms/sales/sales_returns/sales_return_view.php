@@ -115,10 +115,10 @@ $can_create_cn = canCreate('credit_notes');
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Return #<?= caseFormat($return['return_number']) ?></h1>
+            <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Return #')) ?><?= caseFormat($return['return_number']) ?></h1>
             <div class="mt-2">
                 <span class="badge bg-<?= $status_color ?> fs-6"><?= ucfirst($return['status']) ?></span>
-                <span class="text-muted ms-2">Created on <?= date('d M, Y', strtotime($return['return_date'])) ?></span>
+                <span class="text-muted ms-2"><?= htmlspecialchars(t('Created on')) ?> <?= date('d M, Y', strtotime($return['return_date'])) ?></span>
             </div>
         </div>
         <div>
@@ -135,7 +135,7 @@ $can_create_cn = canCreate('credit_notes');
             <?php if ($return['status'] == 'approved'): ?>
                 <?php if ($existing_cn): ?>
                     <a href="<?= getUrl('credit_note_view') ?>?id=<?= (int)$existing_cn['credit_note_id'] ?>" class="btn btn-primary me-2">
-                        <i class="bi bi-receipt"></i> View Credit Note <?= caseFormat($existing_cn['credit_note_number']) ?>
+                        <i class="bi bi-receipt"></i> <?= htmlspecialchars(t('View Credit Note')) ?> <?= caseFormat($existing_cn['credit_note_number']) ?>
                     </a>
                 <?php else: ?>
                     <?php if ($can_create_cn): ?>

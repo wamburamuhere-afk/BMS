@@ -171,10 +171,10 @@ $is_quote = ($sales_order['is_quote'] == 1);
             <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
             <?php if ($is_quote): ?>
             <li class="breadcrumb-item"><a href="<?= getUrl('quotations') ?>"><?= htmlspecialchars(t('Quotations')) ?></a></li>
-            <li class="breadcrumb-item active"><?= $sales_order ? 'Edit Quotation' : 'Create Quotation' ?></li>
+            <li class="breadcrumb-item active"><?= $sales_order ? t('Edit Quotation') : t('Create Quotation') ?></li>
             <?php else: ?>
             <li class="breadcrumb-item"><a href="<?= getUrl('sales_orders') ?>"><?= htmlspecialchars(t('Sales Orders')) ?></a></li>
-            <li class="breadcrumb-item active"><?= $sales_order ? 'Edit Sales Order' : 'Create Sales Order' ?></li>
+            <li class="breadcrumb-item active"><?= $sales_order ? t('Edit Sales Order') : t('Create Sales Order') ?></li>
             <?php endif; ?>
         </ol>
     </nav>
@@ -184,8 +184,8 @@ $is_quote = ($sales_order['is_quote'] == 1);
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-pencil-square text-primary"></i> <?= $is_quote ? 'Edit Quotation' : 'Edit Sales Order' ?></h2>
-                    <p class="text-muted mb-0">Update existing <?= $is_quote ? 'quotation' : 'sales order' ?> details</p>
+                    <h2><i class="bi bi-pencil-square text-primary"></i> <?= $is_quote ? t('Edit Quotation') : t('Edit Sales Order') ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Update existing')) ?> <?= $is_quote ? 'quotation' : 'sales order' ?> details</p>
                 </div>
                 <div class="d-flex gap-2">
                     <?php 
@@ -196,7 +196,7 @@ $is_quote = ($sales_order['is_quote'] == 1);
                     </a>
                     <?php endif; ?>
                     <a href="<?= $is_quote ? getUrl('quotations') : getUrl('sales_orders') ?>" class="btn btn-primary">
-                        <i class="bi bi-arrow-left"></i> <?= $is_quote ? 'Back to Quotations' : 'Back to Orders' ?>
+                        <i class="bi bi-arrow-left"></i> <?= $is_quote ? t('Back to Quotations') : t('Back to Orders') ?>
                     </a>
                     <?php if ($is_quote): ?>
                     <a href="<?= getUrl('sales_order_create') ?>" class="btn btn-primary">
@@ -215,7 +215,7 @@ $is_quote = ($sales_order['is_quote'] == 1);
     <!-- Main Form -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-light border-bottom">
-            <h5 class="mb-0 text-dark"><i class="bi bi-file-text"></i> <?= $is_quote ? 'Quotation Details' : 'Order Details' ?></h5>
+            <h5 class="mb-0 text-dark"><i class="bi bi-file-text"></i> <?= $is_quote ? t('Quotation Details') : t('Order Details') ?></h5>
         </div>
         <div class="card-body">
             <div id="form-message" class="mb-3"></div>
@@ -230,7 +230,7 @@ $is_quote = ($sales_order['is_quote'] == 1);
                     </div>
                     
                     <div class="col-md-4 mb-3">
-                        <label for="order_date" class="form-label"><?= $is_quote ? 'Quotation Date' : 'Order Date' ?> <span class="text-danger">*</span></label>
+                        <label for="order_date" class="form-label"><?= $is_quote ? t('Quotation Date') : t('Order Date') ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="order_date" name="order_date" 
                                value="<?= $sales_order ? $sales_order['order_date'] : date('Y-m-d') ?>" required>
                     </div>
@@ -1261,16 +1261,16 @@ function loadCustomerInfo(isInitialLoad = false) {
                     <div class="row">
                         <div class="col-md-6">
                             <p><strong>${customer.customer_name}</strong></p>
-                            ${customer.company_name ? `<p>Company: ${customer.company_name}</p>` : ''}
-                            ${customer.phone ? `<p>Phone: ${customer.phone}</p>` : ''}
-                            ${customer.email ? `<p>Email: ${customer.email}</p>` : ''}
+                            ${customer.company_name ? `<p><?= htmlspecialchars(t('Company:')) ?> ${customer.company_name}</p>` : ''}
+                            ${customer.phone ? `<p><?= htmlspecialchars(t('Phone:')) ?> ${customer.phone}</p>` : ''}
+                            ${customer.email ? `<p><?= htmlspecialchars(t('Email:')) ?> ${customer.email}</p>` : ''}
                         </div>
                         <div class="col-md-6">
-                            ${customer.address ? `<p>Address: ${customer.address}</p>` : ''}
-                            ${customer.city ? `<p>City: ${customer.city}</p>` : ''}
-                            ${customer.country ? `<p>Country: ${customer.country}</p>` : ''}
-                            <p>Credit Limit: ${formatCurrency(customer.credit_limit || 0)}</p>
-                            <p>Current Balance: ${formatCurrency(customer.current_balance || 0)}</p>
+                            ${customer.address ? `<p><?= htmlspecialchars(t('Address:')) ?> ${customer.address}</p>` : ''}
+                            ${customer.city ? `<p><?= htmlspecialchars(t('City:')) ?> ${customer.city}</p>` : ''}
+                            ${customer.country ? `<p><?= htmlspecialchars(t('Country:')) ?> ${customer.country}</p>` : ''}
+                            <p><?= htmlspecialchars(t('Credit Limit:')) ?> ${formatCurrency(customer.credit_limit || 0)}</p>
+                            <p><?= htmlspecialchars(t('Current Balance:')) ?> ${formatCurrency(customer.current_balance || 0)}</p>
                         </div>
                     </div>
                 `;
@@ -1286,7 +1286,7 @@ function loadCustomerInfo(isInitialLoad = false) {
                     Swal.fire({
                         icon: 'warning',
                         title: <?= tj('Credit Limit Warning') ?>,
-                        text: `Order amount exceeds customer's credit limit. Credit Limit: ${formatCurrency(creditLimit)}, Current Balance: ${formatCurrency(currentBalance)}, Order Total: ${formatCurrency(grandTotal)}`,
+                        text: <?= tj('Order amount exceeds customer\'s credit limit. Credit Limit: {0}, Current Balance: {1}, Order Total: {2}') ?>.replace('{0}', formatCurrency(creditLimit)).replace('{1}', formatCurrency(currentBalance)).replace('{2}', formatCurrency(grandTotal)),
                         confirmButtonText: <?= tj('Continue Anyway') ?>,
                         showCancelButton: true
                     });
@@ -1333,7 +1333,7 @@ function handleBarcodeInput(barcode) {
         $('#barcodeResult').removeClass('d-none').html(`
             <div class="alert alert-success">
                 <strong><?= htmlspecialchars(t('Product Found:')) ?></strong> ${product.product_name}<br>
-                <small>SKU: ${product.sku || 'N/A'} | Price: ${formatCurrency(product.selling_price || 0)}</small>
+                <small><?= htmlspecialchars(t('SKU:')) ?> ${product.sku || 'N/A'} | <?= htmlspecialchars(t('Price:')) ?> ${formatCurrency(product.selling_price || 0)}</small>
             </div>
         `);
         
@@ -1350,7 +1350,7 @@ function handleBarcodeInput(barcode) {
         $('#barcodeResult').removeClass('d-none').html(`
             <div class="alert alert-warning">
                 <strong><?= htmlspecialchars(t('Product Not Found')) ?></strong><br>
-                <small>Barcode "${barcode}" not found in database.</small>
+                <small>${<?= tj('Barcode "{0}" not found in database.') ?>.replace('{0}', barcode)}</small>
             </div>
         `);
     }
@@ -1533,7 +1533,7 @@ function validateForm(isDraft = false) {
         if (!overDiscount && BmsLineDiscount.overLimit($(this), gross)) overDiscount = $(this).find('.item-name').val() || 'a line';
     });
     if (overDiscount) {
-        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: `The discount on "${overDiscount}" is more than the line amount.` });
+        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: <?= tj('The discount on "{0}" is more than the line amount.') ?>.replace('{0}', overDiscount) });
         return false;
     }
     // Check if at least one item is added
@@ -1575,7 +1575,7 @@ function validateForm(isDraft = false) {
             Swal.fire({
                 icon: 'warning',
                 title: <?= tj('Missing Information') ?>,
-                text: `Please fill in the ${field.replace('_', ' ')} field.`
+                text: <?= tj('Please fill in the {0} field.') ?>.replace('{0}', field.replace('_', ' '))
             });
             $(`#${field}`).focus();
             return false;

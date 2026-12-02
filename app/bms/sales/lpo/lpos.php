@@ -442,7 +442,7 @@ function printLposTable() {
 function reviewLpo(id, lpoNumber) {
     Swal.fire({
         title: <?= tj('Mark as Reviewed?') ?>,
-        text: 'LPO ' + lpoNumber + ' will move to "Reviewed" and become approvable.',
+        text: <?= tj('LPO {0} will move to "Reviewed" and become approvable.') ?>.replace('{0}', lpoNumber),
         icon: 'question', showCancelButton: true,
         confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Yes, mark reviewed') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
@@ -461,7 +461,7 @@ function reviewLpo(id, lpoNumber) {
 function approveLpo(id, lpoNumber) {
     Swal.fire({
         title: <?= tj('Approve LPO?') ?>,
-        text: 'Are you sure you want to approve LPO ' + lpoNumber + '?',
+        text: <?= tj('Are you sure you want to approve LPO') ?> + ' ' + lpoNumber + '?',
         icon: 'question', showCancelButton: true,
         confirmButtonColor: '#198754', confirmButtonText: <?= tj('Yes, approve it!') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {

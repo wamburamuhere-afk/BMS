@@ -122,7 +122,7 @@ $wf = [
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>CREDIT NOTE #<?= htmlspecialchars($cn['credit_note_number']) ?></title>
+    <title><?= htmlspecialchars(t('CREDIT NOTE #')) ?><?= htmlspecialchars($cn['credit_note_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px; color: #1a252f; line-height: 1.5; padding: 20px 20px 0 20px; background: #fff; }
@@ -177,10 +177,10 @@ $wf = [
                 <?php if (!empty($comp['logo'])): ?><img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>"><?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['phone'])): ?><p>Phone: <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['website'])): ?><p>Web: <?= htmlspecialchars($comp['website']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['email'])): ?><p>Email: <?= htmlspecialchars($comp['email']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['phone'])): ?><p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['website'])): ?><p><?= htmlspecialchars(t('Web:')) ?> <?= htmlspecialchars($comp['website']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['email'])): ?><p><?= htmlspecialchars(t('Email:')) ?> <?= htmlspecialchars($comp['email']) ?></p><?php endif; ?>
                     <?php $tv = [];
                         if (!empty($comp['tin'])) $tv[] = 'TIN: ' . htmlspecialchars($comp['tin']);
                         if (!empty($comp['vrn'])) $tv[] = 'VRN: ' . htmlspecialchars($comp['vrn']);
@@ -203,7 +203,7 @@ $wf = [
             <h3><?= htmlspecialchars(t('Credit To')) ?></h3>
             <p><strong><?= caseFormat($cn['customer_name']) ?></strong></p>
             <?php if (!empty($cn['company_name'])): ?><p><?= caseFormat($cn['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($cn['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($cn['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_address'])): ?><p><?= htmlspecialchars($cn['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_phone'])): ?><p><?= htmlspecialchars($cn['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_email'])): ?><p><?= htmlspecialchars($cn['c_email']) ?></p><?php endif; ?>
@@ -214,7 +214,7 @@ $wf = [
         </div>
         <div class="box">
             <h3><?= htmlspecialchars(t('Credit Note Information')) ?></h3>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: t('System')) ?></p>
             <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
             <?php if (!empty($cn['reason'])): ?><p><strong><?= htmlspecialchars(t('Reason:')) ?></strong> <?= htmlspecialchars($cn['reason']) ?></p><?php endif; ?>
         </div>
@@ -229,7 +229,7 @@ $wf = [
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:100px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:60px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

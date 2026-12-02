@@ -76,7 +76,7 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h2 class="fw-bold"><i class="bi bi-cash-coin text-success"></i> <?= htmlspecialchars(t('Record Payment')) ?></h2>
-                    <p class="text-muted mb-0">Add payment for Invoice #<?= caseFormat($invoice['invoice_number']) ?></p>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Add payment for Invoice #')) ?><?= caseFormat($invoice['invoice_number']) ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>" class="btn btn-outline-secondary btn-sm shadow-sm">
@@ -307,7 +307,7 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                         <span class="small">
                             <?= $pc_due_ts ? date('M d, Y', $pc_due_ts) : 'N/A' ?>
                             <?php if ($pc_overdue): ?>
-                            <span class="badge bg-danger ms-1" style="font-size:0.58rem;">Overdue <?= $pc_over_days ?>d</span>
+                            <span class="badge bg-danger ms-1" style="font-size:0.58rem;"><?= htmlspecialchars(t('Overdue')) ?> <?= $pc_over_days ?>d</span>
                             <?php endif; ?>
                         </span>
                     </div>

@@ -113,7 +113,7 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Invoice <?= htmlspecialchars($inv['invoice_ref']) ?></title>
+    <title><?= htmlspecialchars(t('Invoice')) ?> <?= htmlspecialchars($inv['invoice_ref']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px; color: #1a252f; line-height: 1.5; padding: 20px 20px 0 20px; background: #fff; }
@@ -172,7 +172,7 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?><p><?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['phone'])): ?><p>Phone: <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['phone'])): ?><p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
                     <?php
                     $we = [];
                     if (!empty($comp['website'])) $we[] = 'Web: '   . htmlspecialchars($comp['website']);
@@ -196,7 +196,7 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
 
     <div class="details-grid">
         <div class="box">
-            <h3><?= $inv['invoice_type'] === 'sub_contractor' ? 'Sub-Contractor' : 'Supplier' ?></h3>
+            <h3><?= $inv['invoice_type'] === 'sub_contractor' ? t('Sub-Contractor') : t('Supplier') ?></h3>
             <p><strong><?= htmlspecialchars($inv['party_name'] ?? '') ?></strong></p>
             <?php if (!empty($inv['party_address'])): ?><p><?= htmlspecialchars($inv['party_address']) ?></p><?php endif; ?>
             <?php if (!empty($inv['party_phone'])): ?><p><?= htmlspecialchars($inv['party_phone']) ?></p><?php endif; ?>
@@ -212,7 +212,7 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
             <?php if (!empty($inv['po_number'])): ?><p><strong><?= htmlspecialchars(t('PO Reference:')) ?></strong> <?= htmlspecialchars($inv['po_number']) ?></p><?php endif; ?>
             <?php if (!empty($inv['project_name'])): ?><p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($inv['project_name']) ?></p><?php endif; ?>
             <?php if (!empty($inv['payment_terms'])): ?><p><strong><?= htmlspecialchars(t('Payment Terms:')) ?></strong> <?= htmlspecialchars(rpi_format_terms($inv['payment_terms'])) ?></p><?php endif; ?>
-            <p><strong><?= htmlspecialchars(t('Due Date:')) ?></strong> <?= !empty($inv['due_date']) ? date('d M Y', strtotime($inv['due_date'])) : 'Not specified' ?></p>
+            <p><strong><?= htmlspecialchars(t('Due Date:')) ?></strong> <?= !empty($inv['due_date']) ? date('d M Y', strtotime($inv['due_date'])) : t('Not specified') ?></p>
             <p><strong><?= htmlspecialchars(t('Recorded By:')) ?></strong> <?= htmlspecialchars($inv['recorded_by_name'] ?? 'N/A') ?></p>
         </div>
     </div>
@@ -225,7 +225,7 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
                 <th class="text-right" style="width:80px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Tax')) ?></th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

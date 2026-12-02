@@ -140,7 +140,7 @@ includeHeader();
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
             <li class="breadcrumb-item"><a href="<?= getUrl('quotations') ?>"><?= htmlspecialchars(t('Quotations')) ?></a></li>
-            <li class="breadcrumb-item active"><?= $is_edit ? 'Edit Quotation' : 'Create Quotation' ?></li>
+            <li class="breadcrumb-item active"><?= $is_edit ? t('Edit Quotation') : t('Create Quotation') ?></li>
         </ol>
     </nav>
 
@@ -149,8 +149,8 @@ includeHeader();
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-file-earmark-text text-primary"></i> <?= $is_edit ? 'Edit Quotation' : 'Create Quotation' ?></h2>
-                    <p class="text-muted mb-0"><?= $is_edit ? 'Update existing quotation details' : 'Create a quotation for customer approval' ?></p>
+                    <h2><i class="bi bi-file-earmark-text text-primary"></i> <?= $is_edit ? t('Edit Quotation') : t('Create Quotation') ?></h2>
+                    <p class="text-muted mb-0"><?= $is_edit ? t('Update existing quotation details') : t('Create a quotation for customer approval') ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <?php if ($enable_projects && $back_project_id > 0): ?>
@@ -864,7 +864,7 @@ function searchProducts(term = '') {
                 });
                 if (isService) { $('#productSearchResults .inv-col').hide(); }
             } else {
-                tbody.append(`<tr><td colspan="${isService ? '3' : '5'}" class="text-center text-danger p-3">No ${isService ? 'services' : 'products'} matching "${term}"</td></tr>`);
+                tbody.append(`<tr><td colspan="${isService ? '3' : '5'}" class="text-center text-danger p-3">${isService ? <?= tj('No services matching') ?> : <?= tj('No products matching') ?>} "${term}"</td></tr>`);
             }
         },
         error: function() {
@@ -985,14 +985,14 @@ function loadCustomerInfo(isInitialLoad = false) {
                     <div class="row">
                         <div class="col-md-6">
                             <p><strong>${customer.customer_name}</strong></p>
-                            ${customer.company_name ? `<p>Company: ${customer.company_name}</p>` : ''}
-                            ${customer.phone ? `<p>Phone: ${customer.phone}</p>` : ''}
-                            ${customer.email ? `<p>Email: ${customer.email}</p>` : ''}
+                            ${customer.company_name ? `<p><?= htmlspecialchars(t('Company:')) ?> ${customer.company_name}</p>` : ''}
+                            ${customer.phone ? `<p><?= htmlspecialchars(t('Phone:')) ?> ${customer.phone}</p>` : ''}
+                            ${customer.email ? `<p><?= htmlspecialchars(t('Email:')) ?> ${customer.email}</p>` : ''}
                         </div>
                         <div class="col-md-6">
-                            ${customer.address ? `<p>Address: ${customer.address}</p>` : ''}
-                            ${customer.city ? `<p>City: ${customer.city}</p>` : ''}
-                            ${customer.country ? `<p>Country: ${customer.country}</p>` : ''}
+                            ${customer.address ? `<p><?= htmlspecialchars(t('Address:')) ?> ${customer.address}</p>` : ''}
+                            ${customer.city ? `<p><?= htmlspecialchars(t('City:')) ?> ${customer.city}</p>` : ''}
+                            ${customer.country ? `<p><?= htmlspecialchars(t('Country:')) ?> ${customer.country}</p>` : ''}
                         </div>
                     </div>
                 `);
@@ -1026,7 +1026,7 @@ function handleBarcodeInput(barcode) {
         $('#barcodeResult').removeClass('d-none').html(`
             <div class="alert alert-success">
                 <strong><?= htmlspecialchars(t('Product Found:')) ?></strong> ${product.product_name}<br>
-                <small>SKU: ${product.sku || 'N/A'} | Price: ${formatCurrency(product.selling_price || 0)}</small>
+                <small><?= htmlspecialchars(t('SKU:')) ?> ${product.sku || 'N/A'} | <?= htmlspecialchars(t('Price:')) ?> ${formatCurrency(product.selling_price || 0)}</small>
             </div>`);
         const index = addItemRow(product);
         $('#barcodeScannerModal').modal('hide');
@@ -1035,7 +1035,7 @@ function handleBarcodeInput(barcode) {
         $('#barcodeResult').removeClass('d-none').html(`
             <div class="alert alert-warning">
                 <strong><?= htmlspecialchars(t('Product Not Found')) ?></strong><br>
-                <small>Barcode "${barcode}" not found in database.</small>
+                <small>${<?= tj('Barcode "{0}" not found in database.') ?>.replace('{0}', barcode)}</small>
             </div>`);
     }
     $('#barcodeInput').val('');
@@ -1161,7 +1161,7 @@ function validateForm(isDraft = false) {
         if (!overDiscount && BmsLineDiscount.overLimit($(this), gross)) overDiscount = $(this).find('.item-name').val() || 'a line';
     });
     if (overDiscount) {
-        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: `The discount on "${overDiscount}" is more than the line amount.` });
+        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: <?= tj('The discount on "{0}" is more than the line amount.') ?>.replace('{0}', overDiscount) });
         return false;
     }
 
@@ -1180,7 +1180,7 @@ function validateForm(isDraft = false) {
     const requiredFields = ['order_number', 'order_date', 'customer_id'];
     for (const field of requiredFields) {
         if (!$(`#${field}`).val() && !isDraft) {
-            Swal.fire({ icon: 'warning', title: <?= tj('Missing Information') ?>, text: `Please fill in the ${field.replace('_', ' ')} field.` });
+            Swal.fire({ icon: 'warning', title: <?= tj('Missing Information') ?>, text: <?= tj('Please fill in the {0} field.') ?>.replace('{0}', field.replace('_', ' ')) });
             $(`#${field}`).focus();
             return false;
         }

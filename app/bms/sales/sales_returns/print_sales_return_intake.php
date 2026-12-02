@@ -139,7 +139,7 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES RETURN #<?= htmlspecialchars($return['return_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES RETURN #')) ?><?= htmlspecialchars($return['return_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -250,7 +250,7 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
         <?php if (!empty($return['warehouse_name'])): ?><div class="field-line"><span class="flabel"><?= wLabel('Warehouse:', 'Shop:') ?></span> <?= caseFormat($return['warehouse_name']) ?></div><?php endif; ?>
         <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Status:')) ?></span> <?= strtoupper($return['status']) ?></div>
         <?php if ($refund_status): ?><div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Refund:')) ?></span> <?= htmlspecialchars($refund_status) ?></div><?php endif; ?>
-        <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Prepared By:')) ?></span> <?= caseFormat($creator_name ?: 'System') ?></div>
+        <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Prepared By:')) ?></span> <?= caseFormat($creator_name ?: t('System')) ?></div>
         <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Currency:')) ?></span> <?= htmlspecialchars($currency) ?></div>
     </div>
 
@@ -264,7 +264,7 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
                 <th class="text-right" style="width:60px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:90px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:50px;">VAT</th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -295,10 +295,10 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
         <div class="section-title"><?= htmlspecialchars(t('Acknowledgment')) ?></div>
         <div class="ack-row">
             <div class="ack-col">
-                <div class="ack-label">Returned By: <?= caseFormat($return['customer_name']) ?></div>
+                <div class="ack-label"><?= htmlspecialchars(t('Returned By:')) ?> <?= caseFormat($return['customer_name']) ?></div>
             </div>
             <div class="ack-col">
-                <div class="ack-label">Received By: <?= caseFormat($creator_name ?: 'Staff') ?></div>
+                <div class="ack-label"><?= htmlspecialchars(t('Received By:')) ?> <?= caseFormat($creator_name ?: t('Staff')) ?></div>
             </div>
         </div>
     </div>

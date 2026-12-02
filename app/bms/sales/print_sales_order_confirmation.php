@@ -121,7 +121,7 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES ORDER #<?= htmlspecialchars($order['order_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES ORDER #')) ?><?= htmlspecialchars($order['order_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -225,8 +225,8 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="contact">
                 <?php if (!empty($comp['address'])): ?><span><?= htmlspecialchars($comp['address']) ?></span><?php endif; ?>
-                <?php if (!empty($comp['phone'])): ?><span>Tel: <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
-                <?php if (!empty($comp['email'])): ?><span>Email: <?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
+                <?php if (!empty($comp['phone'])): ?><span><?= htmlspecialchars(t('Tel:')) ?> <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
+                <?php if (!empty($comp['email'])): ?><span><?= htmlspecialchars(t('Email:')) ?> <?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
             </div>
             <?php
             $tv = [];
@@ -244,7 +244,7 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
         <p><strong><?= htmlspecialchars(t('To:')) ?></strong></p>
         <p><?= caseFormat($order['customer_name']) ?></p>
         <?php if (!empty($order['company_name'])): ?><p><?= caseFormat($order['company_name']) ?></p><?php endif; ?>
-        <?php if (!empty($order['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($order['c_postal_address']) ?></p><?php endif; ?>
+        <?php if (!empty($order['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($order['c_postal_address']) ?></p><?php endif; ?>
         <?php if (!empty($order['c_address'])): ?><p><?= htmlspecialchars($order['c_address']) ?></p><?php endif; ?>
         <?php if (!empty($order['c_phone'])): ?><p><?= htmlspecialchars($order['c_phone']) ?></p><?php endif; ?>
         <?php if (!empty($order['c_email'])): ?><p><?= htmlspecialchars($order['c_email']) ?></p><?php endif; ?>
@@ -257,10 +257,10 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
         <?php endif; ?>
     </div>
 
-    <div class="subject-line">Subject: Confirmation of Sales Order No. <?= htmlspecialchars($order['order_number']) ?></div>
+    <div class="subject-line"><?= htmlspecialchars(t('Subject: Confirmation of Sales Order No.')) ?> <?= htmlspecialchars($order['order_number']) ?></div>
 
     <div class="body-para">
-        Dear <?= caseFormat($order['customer_name']) ?>,<br><br>
+        <?= htmlspecialchars(t('Dear')) ?> <?= caseFormat($order['customer_name']) ?>,<br><br>
         <?= htmlspecialchars(t('We are pleased to confirm the details of your Sales Order below. Please review the items and terms, and contact us should you have any questions.')) ?>
     </div>
 
@@ -272,7 +272,7 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
         <?php if (!empty($order['project_name'])): ?><div><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($order['project_name']) ?></div><?php endif; ?>
         <?php if (!empty($order['warehouse_name'])): ?><div><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($order['warehouse_name']) ?></div><?php endif; ?>
         <div><strong><?= htmlspecialchars(t('Salesperson:')) ?></strong> <?= !empty($order['salesperson_name']) ? caseFormat($order['salesperson_name']) : 'N/A' ?></div>
-        <div><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></div>
+        <div><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: t('System')) ?></div>
     </div>
 
     <table>
@@ -288,7 +288,7 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

@@ -204,8 +204,8 @@ try {
         <div class="mt-2 text-center">
             <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 3px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('TRIAL BALANCE REPORT')) ?></h2>
             <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Verification report ensuring all debits and credits are accurately balanced across accounts.')) ?></p>
-            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">As of: <?= date('d M Y', strtotime($as_of_date)) ?></p>
-            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('As of:')) ?> <?= date('d M Y', strtotime($as_of_date)) ?></p>
+            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Generated At:')) ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 8px; margin-bottom: 10px;"></div>
     </div>
@@ -238,7 +238,7 @@ try {
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
             <h1 class="h3 mb-0 text-primary fw-bold" style="text-transform:uppercase;"><i class="bi bi-calculator me-2"></i><?= htmlspecialchars(t('TRIAL BALANCE')) ?></h1>
-            <p class="text-muted mb-0 font-monospace small">Verification of financial position as of <?= date('F j, Y', strtotime($as_of_date)) ?></p>
+            <p class="text-muted mb-0 font-monospace small"><?= htmlspecialchars(t('Verification of financial position as of')) ?> <?= date('F j, Y', strtotime($as_of_date)) ?></p>
         </div>
         <div class="col-md-6 text-end">
             <button class="btn btn-primary shadow-sm px-4" onclick="window.print()" style="border-radius:8px;font-weight:700;">
@@ -292,11 +292,11 @@ try {
                         <div>
                             <div class="text-muted small text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Status')) ?></div>
                             <h3 class="fw-bold <?= $is_balanced ? 'text-success' : 'text-danger' ?> mb-0">
-                                <?= $is_balanced ? 'Balanced' : 'Unbalanced' ?>
+                                <?= $is_balanced ? t('Balanced') : t('Unbalanced') ?>
                             </h3>
                         </div>
                         <?php if (!$is_balanced): ?>
-                            <small class="text-danger fw-bold">Diff: <?= format_currency(abs($difference)) ?></small>
+                            <small class="text-danger fw-bold"><?= htmlspecialchars(t('Diff:')) ?> <?= format_currency(abs($difference)) ?></small>
                         <?php else: ?>
                             <i class="bi bi-check-circle-fill text-success fs-1 opacity-25"></i>
                         <?php endif; ?>
@@ -314,7 +314,7 @@ try {
             <div>
                 <strong><?= htmlspecialchars(t('TRIAL BALANCE DOES NOT BALANCE.')) ?></strong>
                 Difference = <span class="font-monospace fw-bold"><?= format_currency(abs($difference)) ?></span>
-                (<?= $difference > 0 ? 'Debits exceed Credits' : 'Credits exceed Debits' ?>).
+                (<?= $difference > 0 ? t('Debits exceed Credits') : t('Credits exceed Debits') ?>).
                 Investigate journal entries before relying on the Income Statement, Balance Sheet, or Cash Flow.
             </div>
         </div>
@@ -340,7 +340,7 @@ try {
     <div class="card border-0 shadow-lg" id="report-content">
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-bold text-uppercase ls-1"><?= t('Account Balances by Category') ?></h5>
-            <small class="text-muted">As of <?= htmlspecialchars(date('d M Y', strtotime($as_of_date))) ?></small>
+            <small class="text-muted"><?= htmlspecialchars(t('As of')) ?> <?= htmlspecialchars(date('d M Y', strtotime($as_of_date))) ?></small>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -439,7 +439,7 @@ try {
     </div>
 
     <div class="text-center mt-4 text-muted small d-print-none">
-        <p>Report generated on <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
+        <p><?= htmlspecialchars(t('Report generated on')) ?> <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
     </div>
 </div>
 

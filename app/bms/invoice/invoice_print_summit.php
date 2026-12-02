@@ -149,7 +149,7 @@ $accent = getSetting('print_template_color_inv_summit', '#12b5c9');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Tax Invoice #<?= htmlspecialchars($invoice['invoice_number']) ?></title>
+    <title><?= htmlspecialchars(t('Tax Invoice #')) ?><?= htmlspecialchars($invoice['invoice_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -334,7 +334,7 @@ $accent = getSetting('print_template_color_inv_summit', '#12b5c9');
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -354,7 +354,7 @@ $accent = getSetting('print_template_color_inv_summit', '#12b5c9');
                 <?php else: ?>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
                 <td>
-                    <?= $item['product_name'] ? caseFormat($item['product_name']) : 'Unknown Product' ?>
+                    <?= $item['product_name'] ? caseFormat($item['product_name']) : t('Unknown Product') ?>
                     <?php if (!empty($item['description'])): ?>
                     <br><small style="color:#6c757d; font-size:10px;"><?= htmlspecialchars($item['description']) ?></small>
                     <?php endif; ?>

@@ -147,7 +147,7 @@ function formatCustomerName($customer) {
         <div class="col-md-3">
             <div class="card custom-stat-card text-white"><div class="card-body text-center">
                     <h4 class="mb-0">
-                        <?= $group['group_type'] === 'static' ? 'Manual' : 'Auto' ?>
+                        <?= $group['group_type'] === 'static' ? t('Manual') : 'Auto' ?>
                     </h4>
                     <p class="mb-0"><?= htmlspecialchars(t('Group Type')) ?></p>
                 </div>
@@ -190,7 +190,7 @@ function formatCustomerName($customer) {
             <div class="d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">
                     <i class="bi bi-people-fill"></i> 
-                    Group Members (<?= count($members) ?>)
+                    <?= htmlspecialchars(t('Group Members (')) ?><?= count($members) ?>)
                 </h5>
                 <div class="d-flex">
                     <input type="text" id="searchMembers" class="form-control form-control-sm me-2" placeholder="<?= htmlspecialchars(t('Search members...')) ?>" style="width: 200px;">
@@ -242,7 +242,7 @@ function formatCustomerName($customer) {
                                             </strong>
                                             <br>
                                             <span class="badge bg-<?= $member['entity_type'] === 'company' ? 'info' : 'primary' ?>">
-                                                <?= $member['entity_type'] === 'company' ? 'Company' : 'Individual' ?>
+                                                <?= $member['entity_type'] === 'company' ? t('Company') : t('Individual') ?>
                                             </span>
                                         </div>
                                     </div>
@@ -554,7 +554,7 @@ function clearSearch() {
 }
 
 function removeMember(customerId, customerName) {
-    if (!confirm('Remove ' + customerName + ' from this group?')) {
+    if (!confirm(<?= tj('Remove {0} from this group?') ?>.replace('{0}', customerName))) {
         return;
     }
 
@@ -571,7 +571,7 @@ function removeMember(customerId, customerName) {
                 alert(response.message);
                 location.reload();
             } else {
-                alert('Error removing member: ' + response.message);
+                alert(<?= tj('Error removing member:') ?> + ' ' + response.message);
             }
         },
         error: function() {
@@ -595,7 +595,7 @@ function refreshDynamicGroup() {
                 alert(response.message);
                 location.reload();
             } else {
-                alert('Error refreshing group: ' + response.message);
+                alert(<?= tj('Error refreshing group:') ?> + ' ' + response.message);
             }
         },
         error: function() {

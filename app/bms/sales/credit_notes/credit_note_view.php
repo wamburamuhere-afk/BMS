@@ -225,14 +225,14 @@ $badge = [
                     <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Created')) ?></span><span><?= caseFormat($cn['created_by_name'] ?: '—') ?><?= $cn['created_at'] ? ' · ' . date('d M', strtotime($cn['created_at'])) : '' ?></span></div>
                     <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Reviewed')) ?></span><span><?= $cn['reviewed_by'] ? caseFormat($cn['reviewer_name']) . ($cn['reviewed_at'] ? ' · ' . date('d M', strtotime($cn['reviewed_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
                     <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Approved')) ?></span><span><?= $cn['approved_by'] ? caseFormat($cn['approver_name']) . ($cn['approved_at'] ? ' · ' . date('d M', strtotime($cn['approved_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
-                    <div class="d-flex justify-content-between"><span class="text-muted"><?= htmlspecialchars(t('Refunded')) ?></span><span><?php if ($status === 'paid'): ?><?= caseFormat($cn['paid_from_name'] ?: 'Paid') ?><?= $cn['paid_at'] ? ' · ' . date('d M', strtotime($cn['paid_at'])) : '' ?><?php else: ?><span class="text-muted">—</span><?php endif; ?></span></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted"><?= htmlspecialchars(t('Refunded')) ?></span><span><?php if ($status === 'paid'): ?><?= caseFormat($cn['paid_from_name'] ?: t('Paid')) ?><?= $cn['paid_at'] ? ' · ' . date('d M', strtotime($cn['paid_at'])) : '' ?><?php else: ?><span class="text-muted">—</span><?php endif; ?></span></div>
                 </div>
             </div>
 
             <?php if ($status === 'paid'): ?>
             <div class="alert" style="background:#052c65;color:#fff;border:0;">
                 <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Refund of')) ?> <strong><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($cn['grand_total'], 2) ?></strong> <?= htmlspecialchars(t('paid from')) ?> <strong><?= caseFormat($cn['paid_from_name'] ?: 'account') ?></strong>.
-                <?php if (!empty($cn['payment_reference'])): ?><div class="small mt-1">Ref: <?= caseFormat($cn['payment_reference']) ?></div><?php endif; ?>
+                <?php if (!empty($cn['payment_reference'])): ?><div class="small mt-1"><?= htmlspecialchars(t('Ref:')) ?> <?= caseFormat($cn['payment_reference']) ?></div><?php endif; ?>
             </div>
             <?php endif; ?>
         </div>

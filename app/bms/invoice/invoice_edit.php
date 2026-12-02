@@ -132,7 +132,7 @@ $warehouses = warehousesForSelect($pdo);
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h2 class="fw-bold"><i class="bi bi-pencil-square text-primary"></i> <?= htmlspecialchars(t('Edit Invoice')) ?></h2>
-                    <p class="text-muted mb-0">Modify invoice #<?= caseFormat($invoice['invoice_number']) ?></p>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Modify invoice #')) ?><?= caseFormat($invoice['invoice_number']) ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <?php if ($enable_projects && !empty($invoice['project_id'])): ?>
@@ -494,7 +494,7 @@ function saveInvoice(status) {
         if (!overDiscount && BmsLineDiscount.overLimit($(this), gross)) overDiscount = $(this).find('.item-name').val() || 'a line';
     });
     if (overDiscount) {
-        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: `The discount on "${overDiscount}" is more than the line amount.` });
+        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: <?= tj('The discount on "{0}" is more than the line amount.') ?>.replace('{0}', overDiscount) });
         return;
     }
     const data = $('#invoiceForm').serialize() + '&status=' + status;

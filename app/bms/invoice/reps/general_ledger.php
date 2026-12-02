@@ -104,10 +104,10 @@ if (!function_exists('gl_fmt')) {
     <h2 style="margin:0; font-size: 18pt;"><?= caseFormat($c_name) ?></h2>
     <h3 style="margin-top: 10px; font-size: 13pt; text-transform: uppercase; letter-spacing: 2px;"><?= htmlspecialchars(t('General Ledger')) ?></h3>
     <?php if ($ok): ?>
-        <p style="margin:0; font-size: 10pt;">Account: <?= caseFormat($gl['data']['account']['account_name']) ?>
+        <p style="margin:0; font-size: 10pt;"><?= htmlspecialchars(t('Account:')) ?> <?= caseFormat($gl['data']['account']['account_name']) ?>
             <small>(<?= caseFormat($gl['data']['account']['account_code']) ?>)</small></p>
         <p style="margin:0; font-size: 9pt;">
-            Period <?= date('d M Y', strtotime($start_date)) ?> – <?= date('d M Y', strtotime($end_date)) ?>
+            <?= htmlspecialchars(t('Period')) ?> <?= date('d M Y', strtotime($start_date)) ?> – <?= date('d M Y', strtotime($end_date)) ?>
         </p>
     <?php endif; ?>
 </div>
@@ -156,7 +156,7 @@ if (!function_exists('gl_fmt')) {
             <div class="col-md-3">
                 <label class="form-label small fw-bold"><?= t('Project') ?></label>
                 <select class="form-select form-select-sm" name="project_id">
-                    <option value=""><?= ($ok && empty($gl['data']['meta']['is_admin'])) ? 'All My Projects' : 'All Projects (Consolidated)' ?></option>
+                    <option value=""><?= ($ok && empty($gl['data']['meta']['is_admin'])) ? t('All My Projects') : 'All Projects (Consolidated)' ?></option>
                     <?php foreach ($projects_list as $p): ?>
                         <option value="<?= (int)$p['project_id'] ?>" <?= $project_id === (int)$p['project_id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($p['project_name']) ?>
@@ -197,7 +197,7 @@ if (!function_exists('gl_fmt')) {
     <?php if (isset($meta['is_admin']) && $meta['is_admin'] === false): ?>
         <div class="alert alert-secondary border-0 mx-3 mt-3 py-2 d-print-none" style="font-size: 0.85rem;">
             <i class="bi bi-shield-lock me-2"></i>
-            Showing your scoped view: <?= count($meta['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide entries.
+            <?= htmlspecialchars(t('Showing your scoped view:')) ?> <?= count($meta['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide entries.
         </div>
     <?php endif; ?>
 
@@ -211,7 +211,7 @@ if (!function_exists('gl_fmt')) {
                 <div class="small text-muted">
                     <?= strtoupper(htmlspecialchars($account['statement'])) ?> /
                     <?= htmlspecialchars(ucfirst($account['category'])) ?> /
-                    <?= htmlspecialchars($normal === 'debit' ? 'Debit-natural' : 'Credit-natural') ?>
+                    <?= htmlspecialchars($normal === 'debit' ? t('Debit-natural') : t('Credit-natural')) ?>
                 </div>
             </div>
             <div class="col-md-5 text-md-end small">

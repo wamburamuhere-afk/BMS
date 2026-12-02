@@ -360,7 +360,7 @@ $(document).ready(function() {
         } else {
             // Generate generic headers
             const firstRow = rows[0].split(',');
-            headers = firstRow.map((_, index) => `Column ${index + 1}`);
+            headers = firstRow.map((_, index) => <?= tj('Column {0}') ?>.replace('{0}', index + 1));
             dataRows = rows.slice(0, 5); // Show up to 5 data rows
         }
 
@@ -374,7 +374,7 @@ $(document).ready(function() {
         });
 
         // Show preview info
-        $info.text(`Showing ${dataRows.length} of ${rows.length - (hasHeaders ? 1 : 0)} rows`);
+        $info.text(<?= tj('Showing {0} of {1} rows') ?>.replace('{0}', dataRows.length).replace('{1}', rows.length - (hasHeaders ? 1 : 0)));
         $preview.removeClass('d-none');
     }
 
@@ -422,7 +422,7 @@ $(document).ready(function() {
                     if (evt.lengthComputable) {
                         const percentComplete = (evt.loaded / evt.total) * 100;
                         $('#import-progress').css('width', percentComplete + '%');
-                        $('#progress-text').text('Uploading file: ' + Math.round(percentComplete) + '%');
+                        $('#progress-text').text(<?= tj('Uploading file:') ?> + ' ' + Math.round(percentComplete) + '%');
                     }
                 }, false);
 
@@ -431,7 +431,7 @@ $(document).ready(function() {
                     if (evt.lengthComputable) {
                         const percentComplete = (evt.loaded / evt.total) * 100;
                         $('#import-progress').css('width', percentComplete + '%');
-                        $('#progress-text').text('Processing data: ' + Math.round(percentComplete) + '%');
+                        $('#progress-text').text(<?= tj('Processing data:') ?> + ' ' + Math.round(percentComplete) + '%');
                     }
                 }, false);
 

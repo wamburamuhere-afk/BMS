@@ -108,7 +108,7 @@ if ($order_id) {
                 <div class="card shadow mb-4">
                     <div class="card-header bg-white py-3 d-flex justify-content-between">
                         <h6 class="m-0 font-weight-bold text-primary"><?= htmlspecialchars(t('2. Select Items to Return')) ?></h6>
-                        <span class="badge bg-info">Order #<?= caseFormat($order_data['order_number']) ?></span>
+                        <span class="badge bg-info"><?= htmlspecialchars(t('Order #')) ?><?= caseFormat($order_data['order_number']) ?></span>
                     </div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
@@ -210,7 +210,7 @@ if ($order_id) {
     </form>
     <?php elseif ($order_id): ?>
         <div class="alert alert-warning">
-            Sales Order #<?= caseFormat($_GET['order_id']) ?> not found or not in 'Approved/Completed' status.
+            <?= htmlspecialchars(t('Sales Order #')) ?><?= caseFormat($_GET['order_id']) ?> not found or not in 'Approved/Completed' status.
         </div>
     <?php endif; ?>
 

@@ -107,7 +107,7 @@ $back_url = getUrl('lpos');
         <ol class="breadcrumb">
             <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
             <li class="breadcrumb-item"><a href="<?= getUrl('lpos') ?>"><?= htmlspecialchars(t('Customer LPOs')) ?></a></li>
-            <li class="breadcrumb-item active"><?= $is_edit ? 'Edit LPO' : 'New LPO' ?></li>
+            <li class="breadcrumb-item active"><?= $is_edit ? t('Edit LPO') : t('New LPO') ?></li>
         </ol>
     </nav>
 
@@ -117,9 +117,9 @@ $back_url = getUrl('lpos');
                 <div>
                     <h2 class="fw-bold">
                         <i class="bi <?= $is_edit ? 'bi-pencil-square' : 'bi-file-earmark-plus' ?> text-primary"></i>
-                        <?= $is_edit ? 'Edit Customer LPO' : 'Create Customer LPO' ?>
+                        <?= $is_edit ? t('Edit Customer LPO') : t('Create Customer LPO') ?>
                     </h2>
-                    <p class="text-muted mb-0"><?= $is_edit ? 'Update an existing customer LPO' : 'Record a Local Purchase Order received from a customer' ?></p>
+                    <p class="text-muted mb-0"><?= $is_edit ? t('Update an existing customer LPO') : t('Record a Local Purchase Order received from a customer') ?></p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                     <a href="<?= htmlspecialchars($back_url) ?>" class="btn btn-outline-secondary">
@@ -382,10 +382,10 @@ $back_url = getUrl('lpos');
 
                     <div class="d-grid gap-2 mt-4">
                         <button type="submit" class="btn btn-success btn-lg shadow-sm">
-                            <i class="bi bi-check2-all me-2"></i> <?= $is_edit ? 'Update LPO' : 'Create LPO' ?>
+                            <i class="bi bi-check2-all me-2"></i> <?= $is_edit ? t('Update LPO') : t('Create LPO') ?>
                         </button>
                         <a href="<?= htmlspecialchars($back_url) ?>" class="btn btn-link text-decoration-none text-muted">
-                            Cancel and return
+                            <?= htmlspecialchars(t('Cancel and return')) ?>
                         </a>
                     </div>
                 </div>

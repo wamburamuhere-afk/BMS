@@ -261,7 +261,7 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                         <div class="riv-value <?= $is_overdue ? 'text-danger' : '' ?>">
                             <?= caseFormat($inv['due_date']) ?>
                             <?php if ($is_overdue): ?>
-                            <span class="badge bg-danger ms-1" style="font-size:.7rem">Overdue <?= $days_overdue ?>d</span>
+                            <span class="badge bg-danger ms-1" style="font-size:.7rem"><?= htmlspecialchars(t('Overdue')) ?> <?= $days_overdue ?>d</span>
                             <?php endif; ?>
                         </div>
                     </div>

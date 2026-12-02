@@ -149,7 +149,7 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Tax Invoice #<?= htmlspecialchars($invoice['invoice_number']) ?></title>
+    <title><?= htmlspecialchars(t('Tax Invoice #')) ?><?= htmlspecialchars($invoice['invoice_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -251,10 +251,10 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
         <div class="top-row">
             <div class="doc-title"><?= htmlspecialchars(t('INVOICE')) ?></div>
             <div class="doc-no">
-                NO: <?= htmlspecialchars($invoice['invoice_number']) ?><br>
-                Date: <?= date('d M Y', strtotime($invoice['invoice_date'])) ?><br>
-                Due: <?= date('d M Y', strtotime($invoice['due_date'])) ?><br>
-                Status: <?= strtoupper($invoice['status']) ?>
+                <?= htmlspecialchars(t('NO:')) ?> <?= htmlspecialchars($invoice['invoice_number']) ?><br>
+                <?= htmlspecialchars(t('Date:')) ?> <?= date('d M Y', strtotime($invoice['invoice_date'])) ?><br>
+                <?= htmlspecialchars(t('Due:')) ?> <?= date('d M Y', strtotime($invoice['due_date'])) ?><br>
+                <?= htmlspecialchars(t('Status:')) ?> <?= strtoupper($invoice['status']) ?>
             </div>
         </div>
         <div class="company-block">
@@ -322,7 +322,7 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

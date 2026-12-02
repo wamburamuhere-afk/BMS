@@ -452,7 +452,7 @@ function editGroup(groupId) {
         dataType: 'json',
         success: function(response) {
             if (!response.success) {
-                Swal.fire({ icon: 'error', title: <?= tj('Load Error') ?>, text: 'Error loading group data: ' + response.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Load Error') ?>, text: <?= tj('Error loading group data:') ?> + ' ' + response.message });
                 return;
             }
             const g = response.data;

@@ -102,7 +102,7 @@ $operator_display = [
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h2><i class="bi bi-people-fill"></i> <?= htmlspecialchars(t('Group Details')) ?></h2>
-                    <p class="text-muted mb-0">Detailed information about <?= caseFormat($group['group_name']) ?> group</p>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Detailed information about')) ?> <?= caseFormat($group['group_name']) ?> group</p>
                 </div>
                 <div>
                     <a href="<?= getUrl('customers/groups') ?>" class="btn btn-outline-secondary btn-sm">
@@ -289,7 +289,7 @@ $operator_display = [
                                 </div>
                             </div>
                             <div class="text-muted small mt-1">
-                                <?= $group['customer_count'] ?> out of <?= $total_customers ?> total customers
+                                <?= htmlspecialchars(sprintf(t('%d out of %d total customers'), $group['customer_count'], $total_customers)) ?>
                             </div>
                         </div>
                     </div>
@@ -336,7 +336,7 @@ $operator_display = [
                                                     <strong><?= $customer_name ?></strong>
                                                     <br>
                                                     <small class="text-muted">
-                                                        <?= $member['entity_type'] === 'company' ? 'Company' : 'Individual' ?>
+                                                        <?= $member['entity_type'] === 'company' ? t('Company') : t('Individual') ?>
                                                     </small>
                                                 </div>
                                             </div>
@@ -380,7 +380,7 @@ $operator_display = [
                         <?php if ($group['customer_count'] > 10): ?>
                         <div class="text-center mt-3">
                             <a href="<?= getUrl('customers/group_members') ?>?id=<?= $group_id ?>" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-list-ul"></i> View All <?= $group['customer_count'] ?> Members
+                                <i class="bi bi-list-ul"></i> <?= htmlspecialchars(t('View All')) ?> <?= $group['customer_count'] ?> Members
                             </a>
                         </div>
                         <?php endif; ?>
@@ -469,7 +469,7 @@ function refreshDynamicGroup(groupId) {
                             confirmButtonColor: '#0d6efd'
                         }).then(() => { location.reload(); });
                     } else {
-                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: 'Error refreshing group: ' + response.message });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error refreshing group:') ?> + ' ' + response.message });
                     }
                 },
                 error: function() {
@@ -488,7 +488,7 @@ function exportGroupMembers(groupId) {
 function removeMember(groupId, customerId, customerName) {
     Swal.fire({
         title: <?= tj('Remove Member?') ?>,
-        text: 'Remove ' + customerName + ' from this group?',
+        text: <?= tj('Remove {0} from this group?') ?>.replace('{0}', customerName),
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
@@ -514,7 +514,7 @@ function removeMember(groupId, customerId, customerName) {
                             confirmButtonColor: '#0d6efd'
                         }).then(() => { location.reload(); });
                     } else {
-                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: 'Error removing member: ' + response.message });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error removing member:') ?> + ' ' + response.message });
                     }
                 },
                 error: function() {
@@ -551,7 +551,7 @@ function confirmDelete(groupId) {
                             confirmButtonColor: '#0d6efd'
                         }).then(() => { window.location.href = '<?= getUrl('customers/groups') ?>'; });
                     } else {
-                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: 'Error deleting group: ' + response.message });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error deleting group:') ?> + ' ' + response.message });
                     }
                 },
                 error: function() {

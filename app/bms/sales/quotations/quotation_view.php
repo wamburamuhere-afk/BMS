@@ -112,7 +112,7 @@ includeHeader();
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
             <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Quotation Details')) ?></h1>
-            <p class="text-muted mb-0">View details for Quotation #<?= caseFormat($quote['order_number']) ?></p>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('View details for Quotation #')) ?><?= caseFormat($quote['order_number']) ?></p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <?php if ($enable_projects && !empty($quote['project_id'])): ?>
@@ -148,7 +148,7 @@ includeHeader();
             </button>
             <?php elseif ($is_converted && $linked_so): ?>
             <a href="<?= getUrl('sales_order_view') ?>?id=<?= $linked_so['sales_order_id'] ?>" class="btn btn-outline-success">
-                <i class="bi bi-box-arrow-up-right me-1"></i> View Sales Order #<?= safe_output($linked_so['order_number']) ?>
+                <i class="bi bi-box-arrow-up-right me-1"></i> <?= htmlspecialchars(t('View Sales Order #')) ?><?= safe_output($linked_so['order_number']) ?>
             </a>
             <?php endif; ?>
             <?php if (!in_array($status, ['approved','cancelled'])): ?>
@@ -231,7 +231,7 @@ includeHeader();
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-box me-1"></i><?= count($items) ?> item<?= count($items) !== 1 ? 's' : '' ?></span>
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-layers me-1"></i><?= number_format(array_sum(array_column($items, 'quantity')), 0) ?> units</span>
                         <?php if ((float)($quote['tax_amount'] ?? 0) > 0): ?>
-                        <span class="badge bg-warning bg-opacity-10 text-warning border px-2 py-1"><i class="bi bi-percent me-1"></i>Tax <?= caseFormat($quote['currency']) ?> <?= number_format($quote['tax_amount'], 2) ?></span>
+                        <span class="badge bg-warning bg-opacity-10 text-warning border px-2 py-1"><i class="bi bi-percent me-1"></i><?= htmlspecialchars(t('Tax')) ?> <?= caseFormat($quote['currency']) ?> <?= number_format($quote['tax_amount'], 2) ?></span>
                         <?php endif; ?>
                         <span class="badge bg-primary bg-opacity-10 text-primary border px-2 py-1 fw-semibold"><i class="bi bi-cash me-1"></i><?= caseFormat($quote['currency']) ?> <?= number_format($quote['grand_total'], 2) ?></span>
                     </div>

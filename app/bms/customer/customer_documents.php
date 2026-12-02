@@ -343,7 +343,7 @@ function checkExpiredDocuments($pdo, $customer_id) {
             <div class="card mb-4">
                 <div class="card-header d-flex justify-content-between align-items-center">
                     <h5 class="card-title mb-0">
-                        Customer: <?= htmlspecialchars($customer['full_name']) ?>
+                        <?= htmlspecialchars(t('Customer:')) ?> <?= htmlspecialchars($customer['full_name']) ?>
                     </h5>
                     <div>
                         <a href="<?= getUrl('customers/details') ?>?id=<?= $customer_id ?>" class="btn btn-sm btn-outline-primary">
@@ -467,7 +467,7 @@ function checkExpiredDocuments($pdo, $customer_id) {
             <!-- Documents List -->
             <div class="card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0">Customer Documents (<?= count($documents) ?>)</h5>
+                    <h5 class="card-title mb-0"><?= htmlspecialchars(t('Customer Documents (')) ?><?= count($documents) ?>)</h5>
                     <div>
                         <button type="button" class="btn btn-sm btn-success" onclick="exportDocumentList()">
                             <i class="bi bi-download"></i> <?= htmlspecialchars(t('Export List')) ?>

@@ -121,7 +121,7 @@ $accent = getSetting('print_template_color_so_studio', '#2b2b2b');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES ORDER #<?= htmlspecialchars($order['order_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES ORDER #')) ?><?= htmlspecialchars($order['order_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -257,7 +257,7 @@ $accent = getSetting('print_template_color_so_studio', '#2b2b2b');
         <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('WAREHOUSE:')) ?></span><span class="fvalue"><?= caseFormat($order['warehouse_name']) ?></span></div>
         <?php endif; ?>
         <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('SALESPERSON:')) ?></span><span class="fvalue"><?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></span></div>
-        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('PREPARED BY:')) ?></span><span class="fvalue"><?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('PREPARED BY:')) ?></span><span class="fvalue"><?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: t('System')) ?></span></div>
     </div>
 
     <div class="section-label"><?= htmlspecialchars(t('Items')) ?></div>
@@ -274,7 +274,7 @@ $accent = getSetting('print_template_color_so_studio', '#2b2b2b');
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

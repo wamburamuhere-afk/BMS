@@ -402,16 +402,16 @@ if ($cust_address !== '') {
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['website'])): ?>
-                    <p>Web: <?= htmlspecialchars($comp['website']) ?></p>
+                    <p><?= htmlspecialchars(t('Web:')) ?> <?= htmlspecialchars($comp['website']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['email'])): ?>
-                    <p>Email: <?= htmlspecialchars($comp['email']) ?></p>
+                    <p><?= htmlspecialchars(t('Email:')) ?> <?= htmlspecialchars($comp['email']) ?></p>
                     <?php endif; ?>
                     <?php
                     $tv = [];
@@ -487,7 +487,7 @@ if ($cust_address !== '') {
                 <?php endif; ?>
                 <th class="text-right" style="width:<?= $svcLayout ? 70 : 80 ?>px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:<?= $svcLayout ? 100 : 105 ?>px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

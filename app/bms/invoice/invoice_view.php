@@ -174,7 +174,7 @@ includeHeader();
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Invoice Details')) ?></h1>
-            <p class="text-muted mb-0">View details for Invoice #<?= caseFormat($invoice['invoice_number']) ?></p>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('View details for Invoice #')) ?><?= caseFormat($invoice['invoice_number']) ?></p>
         </div>
         <div class="d-flex gap-2">
             <a href="<?= getUrl('invoices') ?>" class="btn btn-outline-primary">
@@ -332,11 +332,11 @@ includeHeader();
                             <span class="badge bg-secondary bg-opacity-10 text-secondary border" style="font-size:0.68rem;"><?= $kpi_count ?> item<?= $kpi_count != 1 ? 's' : '' ?></span>
                             <span class="badge bg-info bg-opacity-10 text-info border" style="font-size:0.68rem;"><?= number_format($kpi_units, 0) ?> units</span>
                             <?php if (floatval($invoice['tax_amount']) > 0): ?>
-                            <span class="badge bg-warning bg-opacity-10 text-warning border font-monospace" style="font-size:0.68rem;">Tax <?= number_format($invoice['tax_amount'], 2) ?></span>
+                            <span class="badge bg-warning bg-opacity-10 text-warning border font-monospace" style="font-size:0.68rem;"><?= htmlspecialchars(t('Tax')) ?> <?= number_format($invoice['tax_amount'], 2) ?></span>
                             <?php endif; ?>
                             <span class="badge bg-success bg-opacity-10 text-success border font-monospace" style="font-size:0.68rem;"><?= caseFormat($invoice['currency']) ?> <?= number_format($invoice['grand_total'], 2) ?></span>
                         </div>
-                        <span class="text-muted small">Issued: <?= date('M d, Y', strtotime($invoice['invoice_date'])) ?></span>
+                        <span class="text-muted small"><?= htmlspecialchars(t('Issued:')) ?> <?= date('M d, Y', strtotime($invoice['invoice_date'])) ?></span>
                     </div>
                 </div>
                 <div class="card-body p-0">
@@ -579,7 +579,7 @@ includeHeader();
                         <span>
                             <span class="fw-medium <?= $inv_overdue ? 'text-danger' : '' ?>"><?= date('M d, Y', $due_ts) ?></span>
                             <?php if ($inv_overdue): ?>
-                            <span class="badge bg-danger ms-1" style="font-size:0.6rem;">Overdue <?= $overdue_days ?>d</span>
+                            <span class="badge bg-danger ms-1" style="font-size:0.6rem;"><?= htmlspecialchars(t('Overdue')) ?> <?= $overdue_days ?>d</span>
                             <?php endif; ?>
                         </span>
                     </div>
@@ -588,7 +588,7 @@ includeHeader();
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
                         <span class="text-muted"><?= htmlspecialchars(t('Sales Order:')) ?></span>
                         <a href="<?= getUrl('sales_order_view') ?>?id=<?= $invoice['order_id'] ?>" class="text-decoration-none fw-medium">
-                            <?= caseFormat($so_order_number ?: 'View Order') ?> <i class="bi bi-box-arrow-up-right small"></i>
+                            <?= caseFormat($so_order_number ?: t('View Order')) ?> <i class="bi bi-box-arrow-up-right small"></i>
                         </a>
                     </div>
                     <?php endif; ?>
@@ -597,7 +597,7 @@ includeHeader();
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
                         <span class="text-muted"><?= htmlspecialchars(t('DN Ref:')) ?></span>
                         <a href="<?= getUrl('dn_view') ?>?id=<?= $invoice['delivery_id'] ?>" class="text-decoration-none fw-medium">
-                            <?= caseFormat($dn_reference_number ?: 'View DN') ?> <i class="bi bi-box-arrow-up-right small"></i>
+                            <?= caseFormat($dn_reference_number ?: t('View DN')) ?> <i class="bi bi-box-arrow-up-right small"></i>
                         </a>
                     </div>
                     <?php endif; ?>
@@ -606,7 +606,7 @@ includeHeader();
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
                         <span class="text-muted"><?= htmlspecialchars(t('LPO Ref:')) ?></span>
                         <a href="<?= getUrl('lpo_view') ?>?id=<?= $invoice['customer_lpo_id'] ?>" class="text-decoration-none fw-medium">
-                            <?= caseFormat($lpo_reference_number ?: 'View LPO') ?> <i class="bi bi-box-arrow-up-right small"></i>
+                            <?= caseFormat($lpo_reference_number ?: t('View LPO')) ?> <i class="bi bi-box-arrow-up-right small"></i>
                         </a>
                     </div>
                     <?php endif; ?>
@@ -672,7 +672,7 @@ includeHeader();
                                     <i class="bi bi-file-earmark-pdf me-1"></i> 
                                     <span class="fw-bold small"><?= caseFormat($att['file_name']) ?></span>
                                     <div class="text-muted" style="font-size: 0.7rem;">
-                                        Ref: <?= caseFormat($att['reference_number'] ?: date('d/m/Y', strtotime($att['payment_date']))) ?>
+                                        <?= htmlspecialchars(t('Ref:')) ?> <?= caseFormat($att['reference_number'] ?: date('d/m/Y', strtotime($att['payment_date']))) ?>
                                     </div>
                                 </div>
                                 <i class="bi bi-eye"></i>

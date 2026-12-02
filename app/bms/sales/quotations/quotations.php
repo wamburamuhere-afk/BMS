@@ -206,7 +206,7 @@ $can_approve = canApprove('sales_orders');
 
         <div class="mt-3">
             <h3 class="text-uppercase text-dark fw-bold mb-1"><?= htmlspecialchars(t('QUOTATIONS REPORT')) ?></h3>
-            <p class="text-dark">Printed on <?= date('F j, Y h:i A') ?></p>
+            <p class="text-dark"><?= htmlspecialchars(t('Printed on')) ?> <?= date('F j, Y h:i A') ?></p>
         </div>
         <hr>
     </div>
@@ -331,7 +331,7 @@ $can_approve = canApprove('sales_orders');
                         <h4 class="mb-0 fw-bold"><?= $stats['pending'] ?></h4>
                         <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Pending')) ?></small>
                         <?php if ($stats['expiring_soon'] > 0): ?>
-                        <div style="font-size:0.7rem;margin-top:2px;color:#856404;"><i class="bi bi-exclamation-triangle-fill me-1"></i><?= $stats['expiring_soon'] ?> expiring soon</div>
+                        <div style="font-size:0.7rem;margin-top:2px;color:#856404;"><i class="bi bi-exclamation-triangle-fill me-1"></i><?= htmlspecialchars(sprintf(t('%d expiring soon'), $stats['expiring_soon'])) ?></div>
                         <?php endif; ?>
                     </div>
                 </div>

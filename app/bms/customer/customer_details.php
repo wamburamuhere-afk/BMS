@@ -510,7 +510,7 @@ global $company_name, $company_logo;
                         <img src="<?= getUrl($customer['photo_path']) ?>" 
                              class="img-fluid rounded" 
                              style="max-height: 300px; width: auto;" 
-                             alt="<?= $isCompany ? 'Company' : 'Customer' ?> Photo">
+                             alt="<?= $isCompany ? t('Company') : t('Customer') ?> Photo">
                     <?php else: ?>
                         <div class="text-muted py-4">
                             <i class="bi bi-<?= $isCompany ? 'building' : 'person-circle' ?>" style="font-size: 4rem;"></i>
@@ -546,7 +546,7 @@ global $company_name, $company_logo;
                             <td><strong><?= htmlspecialchars(t('Type:')) ?></strong></td>
                             <td>
                                 <span class="badge bg-<?= $isCompany ? 'info' : 'primary' ?>">
-                                    <?= $isCompany ? 'Company' : 'Individual' ?>
+                                    <?= $isCompany ? t('Company') : t('Individual') ?>
                                 </span>
                             </td>
                         </tr>
@@ -562,7 +562,7 @@ global $company_name, $company_logo;
                         </tr>
                         <tr>
                             <td><strong><?= htmlspecialchars(t('Category:')) ?></strong></td>
-                            <td><?= !empty($customer['category_name']) ? caseFormat($customer['category_name']) : 'Uncategorized' ?></td>
+                            <td><?= !empty($customer['category_name']) ? caseFormat($customer['category_name']) : t('Uncategorized') ?></td>
                         </tr>
                         <tr>
                             <td><strong><?= htmlspecialchars(t('Year:')) ?></strong></td>
@@ -772,7 +772,7 @@ global $company_name, $company_logo;
                                     <span class="text-muted small fw-semibold"><?= htmlspecialchars(t('Total Billed')) ?></span>
                                 </div>
                                 <h5 class="mb-0 fw-bold text-dark"><?= number_format($fin_total_billed) ?></h5>
-                                <small class="text-muted"><?= $fin_invoice_count ?> Invoice<?= $fin_invoice_count != 1 ? 's' : '' ?></small>
+                                <small class="text-muted"><?= $fin_invoice_count ?> <?= htmlspecialchars($fin_invoice_count != 1 ? t('Invoices') : t('Invoice')) ?></small>
                             </div>
                         </div>
                     </div>
@@ -800,7 +800,7 @@ global $company_name, $company_logo;
                                     <span class="text-muted small fw-semibold"><?= htmlspecialchars(t('Balance Due')) ?></span>
                                 </div>
                                 <h5 class="mb-0 fw-bold <?= $fin_balance_due > 0 ? 'text-danger' : 'text-success' ?>"><?= number_format($fin_balance_due) ?></h5>
-                                <small class="text-muted"><?= $fin_balance_due > 0 ? 'Outstanding amount' : 'Fully settled' ?></small>
+                                <small class="text-muted"><?= $fin_balance_due > 0 ? t('Outstanding amount') : t('Fully settled') ?></small>
                             </div>
                         </div>
                     </div>
@@ -2852,7 +2852,7 @@ $('#customerDetailTabs button[data-bs-toggle="pill"]').on('shown.bs.tab', functi
 function deleteLpo(lpoId, lpoNumber) {
     Swal.fire({
         title: <?= tj('Delete LPO?') ?>,
-        text: 'Remove LPO "' + (lpoNumber || lpoId) + '"? This cannot be undone.',
+        text: <?= tj('Remove LPO "') ?> + (lpoNumber || lpoId) + '"? This cannot be undone.',
         icon: 'warning',
         showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {

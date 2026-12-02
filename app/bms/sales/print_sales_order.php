@@ -367,10 +367,10 @@ try {
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -410,7 +410,7 @@ try {
             <p><?= caseFormat($order['company_name']) ?></p>
             <?php endif; ?>
             <?php if (!empty($order['c_postal_address'])): ?>
-            <p>P.O. Box <?= htmlspecialchars($order['c_postal_address']) ?></p>
+            <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($order['c_postal_address']) ?></p>
             <?php endif; ?>
             <?php if (!empty($order['c_address'])): ?>
             <p><?= htmlspecialchars($order['c_address']) ?></p>
@@ -441,7 +441,7 @@ try {
             <p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($order['warehouse_name']) ?></p>
             <?php endif; ?>
             <p><strong><?= htmlspecialchars(t('Salesperson:')) ?></strong> <?= !empty($order['salesperson_name']) ? caseFormat($order['salesperson_name']) : 'N/A' ?></p>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: t('System')) ?></p>
         </div>
     </div>
 
@@ -459,7 +459,7 @@ try {
                 <?php endif; ?>
                 <th class="text-right" style="width:<?= $svcLayout ? 70 : 80 ?>px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:<?= $svcLayout ? 100 : 105 ?>px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

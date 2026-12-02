@@ -64,12 +64,12 @@ logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Open Credit Note Form',
                             <div class="col-md-6">
                                 <label class="form-label"><?= htmlspecialchars(t('Customer')) ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" name="customer_id" id="f_customer" required style="width:100%"></select>
-                                <div class="form-text">Only customers with an approved return awaiting a credit note.</div>
+                                <div class="form-text"><?= htmlspecialchars(t('Only customers with an approved return awaiting a credit note.')) ?></div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?= htmlspecialchars(t('Approved Sales Return')) ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" id="f_link_return" required style="width:100%"></select>
-                                <div class="form-text">Required — the credit note is raised from this return.</div>
+                                <div class="form-text"><?= htmlspecialchars(t('Required — the credit note is raised from this return.')) ?></div>
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label"><?= htmlspecialchars(t('Reason')) ?></label>

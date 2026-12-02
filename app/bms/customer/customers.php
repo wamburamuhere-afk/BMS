@@ -136,7 +136,7 @@ $simpleCustomerForm = posSimpleModeEnabled() && !advancedCustomerEnabled();
         <div style="text-align:center; padding: 20px 0; border-bottom: 3px solid #0d6efd; margin-bottom: 20px;">
             
             <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('Official Customers Report')) ?></h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated on: <?= date('d/m/Y H:i') ?></p>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('d/m/Y H:i') ?></p>
         </div>
     </div>
 

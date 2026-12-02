@@ -119,7 +119,7 @@ try {
 
     <div class="mt-3">
         <h3 class="fw-bold text-success text-uppercase" style="color: #198754 !important;"><?= htmlspecialchars(t('SALES BY CUSTOMER REPORT')) ?></h3>
-        <h6 class="text-muted">Period: <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></h6>
+        <h6 class="text-muted"><?= htmlspecialchars(t('Period:')) ?> <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></h6>
         <div class="mt-2" style="border-top: 2px solid #198754; width: 100px; margin: 0 auto;"></div>
     </div>
 </div>

@@ -136,7 +136,7 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES RETURN #<?= htmlspecialchars($return['return_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES RETURN #')) ?><?= htmlspecialchars($return['return_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -206,7 +206,7 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
 
     <div class="contact-strip">
         <?php if (!empty($comp['address'])): ?><span><?= htmlspecialchars($comp['address']) ?></span><?php endif; ?>
-        <?php if (!empty($comp['phone'])): ?><span>Tel: <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
+        <?php if (!empty($comp['phone'])): ?><span><?= htmlspecialchars(t('Tel:')) ?> <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
         <?php if (!empty($comp['email'])): ?><span><?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
         <?php if (!empty($comp['tin'])): ?><span>TIN: <?= htmlspecialchars($comp['tin']) ?></span><?php endif; ?>
         <?php if (!empty($comp['vrn'])): ?><span>VRN: <?= htmlspecialchars($comp['vrn']) ?></span><?php endif; ?>
@@ -219,7 +219,7 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
             <h3><?= htmlspecialchars(t('Returned By')) ?></h3>
             <p><strong><?= caseFormat($return['customer_name']) ?></strong></p>
             <?php if (!empty($return['company_name'])): ?><p><?= caseFormat($return['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($return['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($return['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($return['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($return['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_address'])): ?><p><?= htmlspecialchars($return['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_phone'])): ?><p><?= htmlspecialchars($return['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_email'])): ?><p><?= htmlspecialchars($return['c_email']) ?></p><?php endif; ?>
@@ -233,7 +233,7 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
             <?php if (!empty($return['order_number'])): ?><p><strong><?= htmlspecialchars(t('Ref Order:')) ?></strong> <?= htmlspecialchars($return['order_number']) ?></p><?php endif; ?>
             <?php if (!empty($return['invoice_number'])): ?><p><strong><?= htmlspecialchars(t('Ref Invoice:')) ?></strong> <?= htmlspecialchars($return['invoice_number']) ?></p><?php endif; ?>
             <?php if (!empty($return['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($return['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: t('System')) ?></p>
             <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
         </div>
     </div>
@@ -247,7 +247,7 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:55px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

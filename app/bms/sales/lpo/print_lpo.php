@@ -95,7 +95,7 @@ try {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Customer LPO #<?= htmlspecialchars($lpo['lpo_number']) ?></title>
+    <title><?= htmlspecialchars(t('Customer LPO #')) ?><?= htmlspecialchars($lpo['lpo_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px; color: #1a252f; line-height: 1.5; padding: 20px 20px 0 20px; background: #fff; }
@@ -154,7 +154,7 @@ try {
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?><p><?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['phone'])): ?><p>Phone: <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['phone'])): ?><p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
                     <?php
                     $we = [];
                     if (!empty($comp['website'])) $we[] = 'Web: '   . htmlspecialchars($comp['website']);
@@ -191,7 +191,7 @@ try {
         </div>
         <div class="box">
             <h3><?= htmlspecialchars(t('LPO Information')) ?></h3>
-            <p><strong><?= htmlspecialchars(t('Expiry Date:')) ?></strong> <?= !empty($lpo['expiry_date']) ? date('d M Y', strtotime($lpo['expiry_date'])) : 'Not specified' ?></p>
+            <p><strong><?= htmlspecialchars(t('Expiry Date:')) ?></strong> <?= !empty($lpo['expiry_date']) ? date('d M Y', strtotime($lpo['expiry_date'])) : t('Not specified') ?></p>
             <?php if (!empty($lpo['project_name'])): ?><p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($lpo['project_name']) ?></p><?php endif; ?>
             <?php if (!empty($lpo['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($lpo['warehouse_name']) ?></p><?php endif; ?>
             <?php if (!empty($lpo['description'])): ?><p><strong><?= htmlspecialchars(t('Description:')) ?></strong> <?= htmlspecialchars($lpo['description']) ?></p><?php endif; ?>
@@ -207,7 +207,7 @@ try {
                 <th class="text-right" style="width:80px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Tax')) ?></th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

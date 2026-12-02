@@ -83,7 +83,7 @@ if (empty($items)) {
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Edit Sales Return #<?= caseFormat($return['return_number']) ?></h1>
+            <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Edit Sales Return #')) ?><?= caseFormat($return['return_number']) ?></h1>
             <p class="text-muted mb-0"><?= htmlspecialchars(t('Original Order:')) ?> <span class="fw-bold">#<?= caseFormat($return['order_number']) ?></span> <?= htmlspecialchars(t('| Customer:')) ?> <span class="fw-bold"><?= caseFormat($return['customer_name']) ?></span></p>
         </div>
         <a href="<?= getUrl('sales_returns') ?>" class="btn btn-outline-secondary">
@@ -103,7 +103,7 @@ if (empty($items)) {
                 <div class="card shadow mb-4">
                     <div class="card-header bg-white py-3 d-flex justify-content-between">
                         <h6 class="m-0 font-weight-bold text-primary"><?= htmlspecialchars(t('Return Items')) ?></h6>
-                        <span class="badge bg-primary">Editing #<?= caseFormat($return['return_number']) ?></span>
+                        <span class="badge bg-primary"><?= htmlspecialchars(t('Editing #')) ?><?= caseFormat($return['return_number']) ?></span>
                     </div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">

@@ -158,7 +158,7 @@ if (isset($_GET['ajax'])) {
         <div id="ajax-pagination">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="small text-muted">
-                    Showing <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
+                    <?= htmlspecialchars(t('Showing')) ?> <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
                 </div>
                 <?php if ($limit !== 'all' && $total_pages > 1): ?>
                     <nav>
@@ -338,7 +338,7 @@ if (isset($_GET['ajax'])) {
         <div class="card-footer bg-white py-3 pagination-area d-print-none" id="pagination-footer">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="small text-muted">
-                    Showing <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
+                    <?= htmlspecialchars(t('Showing')) ?> <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
                 </div>
                 <?php if ($limit !== 'all' && $total_pages > 1): ?>
                     <nav>

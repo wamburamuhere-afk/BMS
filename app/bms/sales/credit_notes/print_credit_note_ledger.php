@@ -126,7 +126,7 @@ $accent = getSetting('print_template_color_cn_ledger', '#2F5D50');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>CREDIT NOTE #<?= htmlspecialchars($cn['credit_note_number']) ?></title>
+    <title><?= htmlspecialchars(t('CREDIT NOTE #')) ?><?= htmlspecialchars($cn['credit_note_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -227,7 +227,7 @@ $accent = getSetting('print_template_color_cn_ledger', '#2F5D50');
             <h3><?= htmlspecialchars(t('Credit To')) ?></h3>
             <p><strong><?= caseFormat($cn['customer_name']) ?></strong></p>
             <?php if (!empty($cn['company_name'])): ?><p><?= caseFormat($cn['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($cn['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($cn['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_address'])): ?><p><?= htmlspecialchars($cn['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_phone'])): ?><p><?= htmlspecialchars($cn['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_email'])): ?><p><?= htmlspecialchars($cn['c_email']) ?></p><?php endif; ?>
@@ -238,7 +238,7 @@ $accent = getSetting('print_template_color_cn_ledger', '#2F5D50');
         </div>
         <div class="panel">
             <h3><?= htmlspecialchars(t('Credit Note Information')) ?></h3>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: t('System')) ?></p>
             <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
             <?php if (!empty($cn['reason'])): ?><p><strong><?= htmlspecialchars(t('Reason:')) ?></strong> <?= htmlspecialchars($cn['reason']) ?></p><?php endif; ?>
         </div>
@@ -253,7 +253,7 @@ $accent = getSetting('print_template_color_cn_ledger', '#2F5D50');
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:100px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:60px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

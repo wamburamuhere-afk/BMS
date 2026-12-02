@@ -145,7 +145,7 @@ $accent = getSetting('print_template_color_qt_noir', '#111111');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>QUOTATION #<?= htmlspecialchars($order['order_number']) ?></title>
+    <title><?= htmlspecialchars(t('QUOTATION #')) ?><?= htmlspecialchars($order['order_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -257,12 +257,12 @@ $accent = getSetting('print_template_color_qt_noir', '#111111');
         </div>
         <div class="title-block">
             <h2><?= htmlspecialchars(t('QUOTATION')) ?></h2>
-            <p>Quote #: <?= htmlspecialchars($order['order_number']) ?></p>
-            <p>Quote Date: <?= date('d M Y', strtotime($order['order_date'])) ?></p>
+            <p><?= htmlspecialchars(t('Quote #:')) ?> <?= htmlspecialchars($order['order_number']) ?></p>
+            <p><?= htmlspecialchars(t('Quote Date:')) ?> <?= date('d M Y', strtotime($order['order_date'])) ?></p>
             <?php if (!empty($order['quote_valid_until'])): ?>
-            <p>Valid Until: <?= date('d M Y', strtotime($order['quote_valid_until'])) ?></p>
+            <p><?= htmlspecialchars(t('Valid Until:')) ?> <?= date('d M Y', strtotime($order['quote_valid_until'])) ?></p>
             <?php endif; ?>
-            <p>Status: <?= strtoupper($order['status']) ?></p>
+            <p><?= htmlspecialchars(t('Status:')) ?> <?= strtoupper($order['status']) ?></p>
         </div>
     </div>
 
@@ -306,7 +306,7 @@ $accent = getSetting('print_template_color_qt_noir', '#111111');
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

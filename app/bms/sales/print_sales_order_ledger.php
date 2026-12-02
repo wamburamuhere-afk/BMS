@@ -128,7 +128,7 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES ORDER #<?= htmlspecialchars($order['order_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES ORDER #')) ?><?= htmlspecialchars($order['order_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -261,15 +261,15 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
         </div>
         <div class="title-block">
             <h2><?= htmlspecialchars(t('SALES ORDER')) ?></h2>
-            <p>SO #: <?= htmlspecialchars($order['order_number']) ?></p>
-            <p>Order Date: <?= date('d M Y', strtotime($order['order_date'])) ?></p>
+            <p><?= htmlspecialchars(t('SO #:')) ?> <?= htmlspecialchars($order['order_number']) ?></p>
+            <p><?= htmlspecialchars(t('Order Date:')) ?> <?= date('d M Y', strtotime($order['order_date'])) ?></p>
         </div>
     </div>
 
     <div class="contact-strip">
         <?php if (!empty($comp['address'])): ?><span><?= htmlspecialchars($comp['address']) ?></span><?php endif; ?>
-        <?php if (!empty($comp['phone'])): ?><span>Tel: <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
-        <?php if (!empty($comp['email'])): ?><span>Email: <?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
+        <?php if (!empty($comp['phone'])): ?><span><?= htmlspecialchars(t('Tel:')) ?> <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
+        <?php if (!empty($comp['email'])): ?><span><?= htmlspecialchars(t('Email:')) ?> <?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
         <?php
         $tv = [];
         if (!empty($comp['tin'])) $tv[] = 'TIN: ' . htmlspecialchars($comp['tin']);
@@ -279,14 +279,14 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
         <?php endif; ?>
     </div>
 
-    <div class="status-strip">STATUS: <?= htmlspecialchars($status_display) ?></div>
+    <div class="status-strip"><?= htmlspecialchars(t('STATUS:')) ?> <?= htmlspecialchars($status_display) ?></div>
 
     <div class="panel-row">
         <div class="panel">
             <h3><?= htmlspecialchars(t('Customer')) ?></h3>
             <p><strong><?= caseFormat($order['customer_name']) ?></strong></p>
             <?php if (!empty($order['company_name'])): ?><p><?= caseFormat($order['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($order['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($order['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($order['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($order['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($order['c_address'])): ?><p><?= htmlspecialchars($order['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($order['c_phone'])): ?><p><?= htmlspecialchars($order['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($order['c_email'])): ?><p><?= htmlspecialchars($order['c_email']) ?></p><?php endif; ?>
@@ -304,7 +304,7 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
             <?php if (!empty($order['project_name'])): ?><p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($order['project_name']) ?></p><?php endif; ?>
             <?php if (!empty($order['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($order['warehouse_name']) ?></p><?php endif; ?>
             <p><strong><?= htmlspecialchars(t('Salesperson:')) ?></strong> <?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></p>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: t('System')) ?></p>
         </div>
     </div>
 
@@ -321,7 +321,7 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

@@ -97,7 +97,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm stat-card text-center p-3">
                 <div class="fs-4 fw-bold text-primary" id="stat-amount">0</div>
-                <div class="small text-muted">Total Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Total Amount (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
@@ -458,7 +458,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                         <input type="text" class="form-control" id="pay-balance" readonly>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Amount to Pay (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold"><?= htmlspecialchars(t('Amount to Pay (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" name="payment_amount" id="pay-amount-input"
                                min="0.01" step="0.01" required>
                         <small class="text-muted" id="pay-amount-hint"><?= htmlspecialchars(t('Enter the amount you are paying now. Can be less than the full balance.')) ?></small>
@@ -884,7 +884,7 @@ function loadInvoices(callback) {
     }).fail(function (xhr) {
         $('#list-message').html(
             '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>' +
-            'Could not load invoices — HTTP ' + xhr.status + ': ' +
+            <?= tj('Could not load invoices') ?> + ' — HTTP ' + xhr.status + ': ' +
             (xhr.responseText ? xhr.responseText.substring(0, 300) : 'no response') +
             '</div>'
         );
@@ -948,7 +948,7 @@ function editRow(id) {
         $('#f-amount').val(d.amount);
         $('#f-notes').val(d.notes);
         if (d.attachment) {
-            $('#current-attachment').removeClass('d-none').text('Current: ' + d.attachment.split('/').pop());
+            $('#current-attachment').removeClass('d-none').text(<?= tj('Current:') ?> + ' ' + d.attachment.split('/').pop());
         }
         setTypeMode(d.invoice_type);
         $('[name=invoice_type][value=' + d.invoice_type + ']').prop('checked', true);
@@ -993,7 +993,7 @@ function editRow(id) {
 function confirmDelete(id, ref) {
     Swal.fire({
         title: <?= tj('Delete Invoice?') ?>,
-        text: 'Invoice "' + ref + '" will be deleted. This cannot be undone.',
+        text: <?= tj('Invoice "') ?> + ref + '" will be deleted. This cannot be undone.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
@@ -1081,7 +1081,7 @@ function viewRow(id) {
                     ${typeBadge}
                 </div>
                 <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('From')) ?></div><div class="fw-bold">${safeOutput(d.party_name)}</div></div>
-                <div class="col-md-6"><div class="text-muted small">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div><div class="fw-bold text-primary fs-5"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${formatCurrency(d.amount)}</div></div>
+                <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Amount (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div><div class="fw-bold text-primary fs-5"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${formatCurrency(d.amount)}</div></div>
                 <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Date Raised')) ?></div><div class="fw-bold">${safeOutput(d.date_raised)}</div></div>
                 <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Date Recorded')) ?></div><div class="fw-bold">${safeOutput(d.date_recorded)}</div></div>
                 ${refRow}
@@ -1495,7 +1495,7 @@ function changeStatus(id, newStatus, ref) {
     const labels = { reviewed: 'Mark Reviewed', approved: 'Approve' };
     Swal.fire({
         title: labels[newStatus] + '?',
-        text: 'Invoice: ' + ref,
+        text: <?= tj('Invoice:') ?> + ' ' + ref,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
@@ -1592,7 +1592,7 @@ function renderCards(rows) {
                     </div>
                     <div style="font-size:0.8rem" class="text-muted">${typeLabel} &nbsp; ${safeOutput(row.party_name)}</div>
                     <div style="font-size:0.8rem" class="text-muted">Raised: ${row.date_raised} &nbsp;|&nbsp; ${safeOutput(ref)}</div>
-                    ${(()=>{ const today=new Date().toISOString().split('T')[0]; const overdue=row.status==='approved'&&row.due_date&&row.due_date<today; return row.due_date ? `<div style="font-size:0.78rem" class="${overdue?'text-danger fw-bold':'text-muted'}">Due: ${row.due_date}${overdue?' <span class=\'badge bg-danger\' style=\'font-size:.6rem\'><?= htmlspecialchars(t('Overdue')) ?></span>':''}</div>` : ''; })()}
+                    ${(()=>{ const today=new Date().toISOString().split('T')[0]; const overdue=row.status==='approved'&&row.due_date&&row.due_date<today; return row.due_date ? `<div style="font-size:0.78rem" class="${overdue?'text-danger fw-bold':'text-muted'}"><?= htmlspecialchars(t('Due:')) ?> ${row.due_date}${overdue?' <span class=\'badge bg-danger\' style=\'font-size:.6rem\'><?= htmlspecialchars(t('Overdue')) ?></span>':''}</div>` : ''; })()}
                     <div class="fw-bold text-primary" style="font-size:0.85rem"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${formatCurrency(row.amount)}</div>
                 </div>
                 <div class="card-footer bg-white p-2 border-top d-flex justify-content-end">

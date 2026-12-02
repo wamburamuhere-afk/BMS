@@ -298,7 +298,7 @@ function generate_invoice_number() {
     <div class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-2 mb-3 py-2">
         <i class="bi bi-link-45deg fs-5"></i>
         <div>
-            <?= htmlspecialchars(t('Pre-filling from')) ?> <strong>Sales Order <?= caseFormat($order['order_number']) ?></strong>
+            <?= htmlspecialchars(t('Pre-filling from')) ?> <strong><?= htmlspecialchars(t('Sales Order')) ?> <?= caseFormat($order['order_number']) ?></strong>
             &mdash; <?= caseFormat($order['customer_name'] ?? '') ?>
             <?php if (!empty($order_items)): ?>
             &mdash; <span class="badge bg-primary"><?= count($order_items) ?> item(s) loaded</span>
@@ -316,7 +316,7 @@ function generate_invoice_number() {
     <div class="alert alert-info border-0 shadow-sm d-flex align-items-center gap-2 mb-3 py-2">
         <i class="bi bi-link-45deg fs-5"></i>
         <div>
-            <?= htmlspecialchars(t('Pre-filling from')) ?> <strong>Delivery Note <?= caseFormat($delivery['delivery_number']) ?></strong>
+            <?= htmlspecialchars(t('Pre-filling from')) ?> <strong><?= htmlspecialchars(t('Delivery Note')) ?> <?= caseFormat($delivery['delivery_number']) ?></strong>
             &mdash; <?= caseFormat($customer['customer_name'] ?? '') ?>
             <?php if (!empty($delivery_items_prefill)): ?>
             &mdash; <span class="badge bg-primary"><?= count($delivery_items_prefill) ?> item(s) loaded</span>
@@ -666,7 +666,7 @@ function addItemRow(item = null) {
                         <i class="bi bi-search"></i>
                     </button>`}
                 </div>
-                ${fromOrder ? `<div class="form-text small text-primary"><i class="bi bi-link-45deg"></i> From sales order${remaining !== null ? ` — ${remaining} left to invoice` : ''}</div>` : ''}
+                ${fromOrder ? `<div class="form-text small text-primary"><i class="bi bi-link-45deg"></i> <?= htmlspecialchars(t('From sales order')) ?>${remaining !== null ? ` — ${<?= tj('{0} left to invoice') ?>.replace('{0}', remaining)}` : ''}</div>` : ''}
                 <textarea class="form-control form-control-sm item-description mt-1 d-none" name="items[${idx}][description]" rows="3"
                           placeholder="<?= htmlspecialchars(t('Description — printed on the invoice')) ?>">${item ? escAttr(item.description) : ''}</textarea>
             </td>
@@ -778,7 +778,7 @@ function saveInvoice(status) {
         if (!overDiscount && BmsLineDiscount.overLimit($(this), gross)) overDiscount = $(this).find('.item-name').val() || 'a line';
     });
     if (overDiscount) {
-        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: `The discount on "${overDiscount}" is more than the line amount.` });
+        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: <?= tj('The discount on "{0}" is more than the line amount.') ?>.replace('{0}', overDiscount) });
         return;
     }
     const data = $('#invoiceForm').serialize() + '&status=' + status;
@@ -867,7 +867,7 @@ function searchProducts(term = '') {
     }
     
     if (results.length === 0) {
-        tbody.append(`<tr><td colspan="${isService ? '2' : '4'}" class="text-center text-danger p-3">No ${isService ? 'services' : 'products'} found</td></tr>`);
+        tbody.append(`<tr><td colspan="${isService ? '2' : '4'}" class="text-center text-danger p-3">${isService ? <?= tj('No services found') ?> : <?= tj('No products found') ?>}</td></tr>`);
         return;
     }
     

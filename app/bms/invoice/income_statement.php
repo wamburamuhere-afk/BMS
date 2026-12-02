@@ -22,8 +22,8 @@ $is_admin_user = isAdmin();
         <div class="mt-3 text-center">
             <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('PROFIT OR LOSS STATEMENT')) ?></h2>
             <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Official document summarizing operational performance and net profitability.')) ?></p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Period: <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Period:')) ?> <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Generated At:')) ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -91,7 +91,7 @@ $is_admin_user = isAdmin();
                 <div class="col-md-2">
                     <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= htmlspecialchars(t('Project')) ?></label>
                     <select class="form-select rounded-3 border-light shadow-sm" id="project_id" name="project_id">
-                        <option value=""><?= $is_admin_user ? 'All Projects (Consolidated)' : 'All My Projects' ?></option>
+                        <option value=""><?= $is_admin_user ? 'All Projects (Consolidated)' : t('All My Projects') ?></option>
                     </select>
                 </div>
                 <?php endif; ?>
@@ -569,7 +569,7 @@ function renderReport(data) {
         const ids = Array.isArray(meta.scoped_project_ids) ? meta.scoped_project_ids : [];
         const label = ids.length === 0
             ? 'You have no projects assigned. Only company-wide untagged activity is included.'
-            : `Viewing your scoped data: ${ids.length} assigned project${ids.length === 1 ? '' : 's'} + company-wide untagged activity. Manual journal entries are excluded.`;
+            : <?= tj('Viewing your scoped data: {0} assigned project(s) + company-wide untagged activity. Manual journal entries are excluded.') ?>.replace('{0}', ids.length);
         $('#scopedAccessText').text(label);
         $('#scopedAccessNotice').removeClass('d-none');
     } else {
@@ -579,7 +579,7 @@ function renderReport(data) {
     // Completeness warnings — surfaced from meta the engine already computes.
     const drafts = (meta.draft_count | 0);
     if (drafts > 0) {
-        $('#draftJournalsText').html(`<strong>${drafts}</strong> manual journal entr${drafts === 1 ? 'y is' : 'ies are'} still in draft for this period — their amounts are <strong><?= htmlspecialchars(t('excluded')) ?></strong> until posted (Finance → Journal Entries).`);
+        $('#draftJournalsText').html(<?= tj('<strong>{0}</strong> manual journal entries still in draft for this period — their amounts are excluded until posted (Finance → Journal Entries).') ?>.replace('{0}', drafts));
         $('#draftJournalsNotice').removeClass('d-none');
     } else {
         $('#draftJournalsNotice').addClass('d-none');
@@ -587,7 +587,7 @@ function renderReport(data) {
 
     const unpaidPay = (meta.unpaid_payroll_count | 0);
     if (unpaidPay > 0) {
-        $('#unpaidPayrollText').html(`<strong>${unpaidPay}</strong> payroll record${unpaidPay === 1 ? ' is' : 's are'} unpaid for this period — recognised here on an accrual basis and carried on the Balance Sheet as <strong><?= htmlspecialchars(t('Salaries Payable')) ?></strong> until paid.`);
+        $('#unpaidPayrollText').html(<?= tj('<strong>{0}</strong> unpaid payroll records for this period — recognised here on an accrual basis and carried on the Balance Sheet as Salaries Payable until paid.') ?>.replace('{0}', unpaidPay));
         $('#unpaidPayrollNotice').removeClass('d-none');
     } else {
         $('#unpaidPayrollNotice').addClass('d-none');

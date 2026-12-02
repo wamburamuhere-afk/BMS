@@ -50,7 +50,7 @@ $cust_label = $cn['customer_name'] . (!empty($cn['company_name']) ? ' — ' . $c
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
             <li class="breadcrumb-item"><a href="<?= getUrl('credit_notes') ?>" class="text-decoration-none"><?= htmlspecialchars(t('Credit Notes')) ?></a></li>
-            <li class="breadcrumb-item active">Edit <?= htmlspecialchars($cn['credit_note_number']) ?></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Edit')) ?> <?= htmlspecialchars($cn['credit_note_number']) ?></li>
         </ol>
     </nav>
 

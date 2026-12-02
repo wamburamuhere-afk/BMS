@@ -145,7 +145,7 @@ $accent = getSetting('print_template_color_qt_terra', '#9c6b3e');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>QUOTATION #<?= htmlspecialchars($order['order_number']) ?></title>
+    <title><?= htmlspecialchars(t('QUOTATION #')) ?><?= htmlspecialchars($order['order_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -313,7 +313,7 @@ $accent = getSetting('print_template_color_qt_terra', '#9c6b3e');
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

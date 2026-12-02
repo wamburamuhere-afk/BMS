@@ -430,7 +430,7 @@ foreach ($orders as $order) {
                         </ol>
                     </nav>
                     <h2 class="fw-bold mb-1">
-                        <i class="bi bi-cart-check text-primary me-2"></i>Sales Orders
+                        <i class="bi bi-cart-check text-primary me-2"></i><?= htmlspecialchars(t('Sales Orders')) ?>
                         <?php if (!empty($filtered_customer_name)): ?>
                             <span class="text-primary small fw-normal ms-2">| <?= caseFormat($filtered_customer_name) ?></span>
                             <a href="<?= getUrl('sales_orders') ?>" class="btn btn-sm btn-outline-secondary ms-2 rounded-pill shadow-sm">
@@ -442,7 +442,7 @@ foreach ($orders as $order) {
                         <?php if (!empty($filtered_customer_name)): ?>
                             Viewing all orders for <strong><?= caseFormat($filtered_customer_name) ?></strong>
                         <?php else: ?>
-                            Manage customer sales orders and deliveries
+                            <?= htmlspecialchars(t('Manage customer sales orders and deliveries')) ?>
                         <?php endif; ?>
                     </p>
                 </div>
@@ -798,7 +798,7 @@ function initTable() {
                 render: function(data, type, row) {
                     let html = `<span class="custom-code small">${data}</span>`;
                     if (row.reference) {
-                        html += `<br><small class="text-muted d-block text-truncate" style="max-width:105px;" title="${row.reference}">Ref: ${row.reference}</small>`;
+                        html += `<br><small class="text-muted d-block text-truncate" style="max-width:105px;" title="${row.reference}"><?= htmlspecialchars(t('Ref:')) ?> ${row.reference}</small>`;
                     }
                     if (row.invoice_count > 0) {
                         html += `<br><a href="invoices?order_id=${row.sales_order_id}" class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25 text-decoration-none mt-1" style="font-size:0.6rem;"><i class="bi bi-receipt me-1"></i>${row.invoice_count} inv</a>`;
@@ -1020,7 +1020,7 @@ function updateStats(stats) {
     const totalVal     = parseFloat(stats.total_value)     || 0;
     const outstanding  = Math.max(0, totalVal - collected);
     $('#stat-outstanding').text(formatCurrency(outstanding));
-    $('#stat-collected-sub').text('Collected: ' + formatCurrency(collected));
+    $('#stat-collected-sub').text(<?= tj('Collected:') ?> + ' ' + formatCurrency(collected));
 
     $('#stat-total-value').text(formatCurrency(totalVal));
 }
@@ -1092,7 +1092,7 @@ function printSalesOrderRow(id, template) {
 function reviewSalesOrder(id, orderNumber) {
     Swal.fire({
         title: <?= tj('Mark as Reviewed?') ?>,
-        text: `Sales Order ${orderNumber} will move to "Reviewed" and become approvable.`,
+        text: <?= tj('Sales Order {0} will move to "Reviewed" and become approvable.') ?>.replace('{0}', orderNumber),
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
@@ -1123,7 +1123,7 @@ function reviewSalesOrder(id, orderNumber) {
 function approveSalesOrder(id, orderNumber) {
     Swal.fire({
         title: <?= tj('Approve Sales Order?') ?>,
-        text: `Are you sure you want to approve ${orderNumber}?`,
+        text: <?= tj('Are you sure you want to approve {0}?') ?>.replace('{0}', orderNumber),
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#198754',
@@ -1154,7 +1154,7 @@ function approveSalesOrder(id, orderNumber) {
 function updateOrderStatus(orderId, status) {
     Swal.fire({
         title: <?= tj('Update Status?') ?>,
-        text: `Are you sure you want to change order status to ${status}?`,
+        text: <?= tj('Are you sure you want to change order status to {0}?') ?>.replace('{0}', status),
         icon: 'question',
         showCancelButton: true,
         confirmButtonText: <?= tj('Yes, Update') ?>

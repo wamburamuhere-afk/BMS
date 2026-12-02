@@ -138,7 +138,7 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES RETURN #<?= htmlspecialchars($return['return_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES RETURN #')) ?><?= htmlspecialchars($return['return_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -237,7 +237,7 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
             <h3><?= htmlspecialchars(t('Returned By')) ?></h3>
             <p><strong><?= caseFormat($return['customer_name']) ?></strong></p>
             <?php if (!empty($return['company_name'])): ?><p><?= caseFormat($return['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($return['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($return['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($return['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($return['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_address'])): ?><p><?= htmlspecialchars($return['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_phone'])): ?><p><?= htmlspecialchars($return['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_email'])): ?><p><?= htmlspecialchars($return['c_email']) ?></p><?php endif; ?>
@@ -248,7 +248,7 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
         </div>
         <div class="panel">
             <h3><?= htmlspecialchars(t('Return Information')) ?></h3>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: t('System')) ?></p>
             <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
             <?php if ($refund_status): ?><p><strong><?= htmlspecialchars(t('Refund:')) ?></strong> <?= htmlspecialchars($refund_status) ?></p><?php endif; ?>
         </div>
@@ -263,7 +263,7 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:100px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:55px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

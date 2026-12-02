@@ -190,7 +190,7 @@ sort($filter_customers);
                         <th><?= htmlspecialchars(t('Date')) ?></th>
                         <th><?= htmlspecialchars(t('Customer')) ?></th>
                         <th><?= htmlspecialchars(t('Origin')) ?></th>
-                        <th class="text-end">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
+                        <th class="text-end"><?= htmlspecialchars(t('Amount (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
                         <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
                         <th class="text-end"><?= htmlspecialchars(t('Actions')) ?></th>
                     </tr>

@@ -125,7 +125,7 @@ $accent = getSetting('print_template_color_cn_ember', '#B3402C');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>CREDIT NOTE #<?= htmlspecialchars($cn['credit_note_number']) ?></title>
+    <title><?= htmlspecialchars(t('CREDIT NOTE #')) ?><?= htmlspecialchars($cn['credit_note_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -239,7 +239,7 @@ $accent = getSetting('print_template_color_cn_ember', '#B3402C');
             <h3><?= htmlspecialchars(t('Credit To')) ?></h3>
             <p><strong><?= caseFormat($cn['customer_name']) ?></strong></p>
             <?php if (!empty($cn['company_name'])): ?><p><?= caseFormat($cn['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($cn['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($cn['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_address'])): ?><p><?= htmlspecialchars($cn['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_phone'])): ?><p><?= htmlspecialchars($cn['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_email'])): ?><p><?= htmlspecialchars($cn['c_email']) ?></p><?php endif; ?>
@@ -253,7 +253,7 @@ $accent = getSetting('print_template_color_cn_ember', '#B3402C');
             <?php if (!empty($cn['return_number'])): ?><p><strong><?= htmlspecialchars(t('Ref Return:')) ?></strong> <?= htmlspecialchars($cn['return_number']) ?></p><?php endif; ?>
             <?php if (!empty($cn['invoice_number'])): ?><p><strong><?= htmlspecialchars(t('Ref Invoice:')) ?></strong> <?= htmlspecialchars($cn['invoice_number']) ?></p><?php endif; ?>
             <?php if (!empty($cn['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($cn['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: t('System')) ?></p>
             <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
             <?php if (!empty($cn['reason'])): ?><p><strong><?= htmlspecialchars(t('Reason:')) ?></strong> <?= htmlspecialchars($cn['reason']) ?></p><?php endif; ?>
         </div>
@@ -268,7 +268,7 @@ $accent = getSetting('print_template_color_cn_ember', '#B3402C');
                 <th class="text-right" style="width:60px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:90px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:50px;">VAT</th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -290,9 +290,9 @@ $accent = getSetting('print_template_color_cn_ember', '#B3402C');
         <?php if ($cn['status'] === 'paid' && (!empty($cn['paid_from_name']) || !empty($cn['paid_at']))): ?>
         <div class="payment-info">
             <h3><?= htmlspecialchars(t('Payment Info')) ?></h3>
-            <?php if (!empty($cn['paid_from_name'])): ?><p>Paid From: <?= htmlspecialchars($cn['paid_from_name']) ?></p><?php endif; ?>
-            <?php if (!empty($cn['paid_at'])): ?><p>Paid On: <?= date('d M Y', strtotime($cn['paid_at'])) ?></p><?php endif; ?>
-            <?php if (!empty($cn['payment_reference'])): ?><p>Reference: <?= htmlspecialchars($cn['payment_reference']) ?></p><?php endif; ?>
+            <?php if (!empty($cn['paid_from_name'])): ?><p><?= htmlspecialchars(t('Paid From:')) ?> <?= htmlspecialchars($cn['paid_from_name']) ?></p><?php endif; ?>
+            <?php if (!empty($cn['paid_at'])): ?><p><?= htmlspecialchars(t('Paid On:')) ?> <?= date('d M Y', strtotime($cn['paid_at'])) ?></p><?php endif; ?>
+            <?php if (!empty($cn['payment_reference'])): ?><p><?= htmlspecialchars(t('Reference:')) ?> <?= htmlspecialchars($cn['payment_reference']) ?></p><?php endif; ?>
         </div>
         <?php else: ?>
         <div style="flex:1;"></div>

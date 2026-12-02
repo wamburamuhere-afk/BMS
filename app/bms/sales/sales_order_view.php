@@ -137,7 +137,7 @@ require_once 'header.php';
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="h3 mb-0 text-gray-800"><?= $doc_label ?> Details</h1>
-            <p class="text-muted mb-0">View details for <?= $doc_label ?> #<?= caseFormat($order['order_number']) ?></p>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('View details for')) ?> <?= $doc_label ?> #<?= caseFormat($order['order_number']) ?></p>
         </div>
         <div class="d-flex gap-2">
             <?php if ($enable_projects && !empty($order['project_id'])): ?>
@@ -255,7 +255,7 @@ require_once 'header.php';
                     <div class="fw-bold text-primary font-monospace"><?= $fin_currency ?> <?= number_format($fin_grand, 2) ?></div>
                 </div>
                 <div class="col-6 col-md-3 border-start py-2">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Invoiced <?php if ($fin_inv_count > 0): ?><span class="badge bg-info bg-opacity-10 text-info border" style="font-size:0.6rem;"><?= $fin_inv_count ?></span><?php endif; ?></div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Invoiced')) ?> <?php if ($fin_inv_count > 0): ?><span class="badge bg-info bg-opacity-10 text-info border" style="font-size:0.6rem;"><?= $fin_inv_count ?></span><?php endif; ?></div>
                     <div class="fw-bold text-info font-monospace"><?= $fin_currency ?> <?= number_format($fin_invoiced, 2) ?></div>
                 </div>
                 <div class="col-6 col-md-3 border-start py-2">
@@ -280,7 +280,7 @@ require_once 'header.php';
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-box me-1"></i><?= count($orderItems) ?> item<?= count($orderItems) !== 1 ? 's' : '' ?></span>
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-layers me-1"></i><?= number_format(array_sum(array_column($orderItems, 'quantity')), 0) ?> units</span>
                         <?php if ((float)($order['tax_amount'] ?? 0) > 0): ?>
-                        <span class="badge bg-warning bg-opacity-10 text-warning border px-2 py-1"><i class="bi bi-percent me-1"></i>Tax <?= caseFormat($order['currency'] ?? bmsCompanyCurrency()) ?> <?= number_format($order['tax_amount'], 2) ?></span>
+                        <span class="badge bg-warning bg-opacity-10 text-warning border px-2 py-1"><i class="bi bi-percent me-1"></i><?= htmlspecialchars(t('Tax')) ?> <?= caseFormat($order['currency'] ?? bmsCompanyCurrency()) ?> <?= number_format($order['tax_amount'], 2) ?></span>
                         <?php endif; ?>
                         <span class="badge bg-primary bg-opacity-10 text-primary border px-2 py-1 fw-semibold"><i class="bi bi-cash me-1"></i><?= caseFormat($order['currency'] ?? bmsCompanyCurrency()) ?> <?= number_format($order['grand_total'], 2) ?></span>
                     </div>
@@ -491,7 +491,7 @@ require_once 'header.php';
                         <span class="text-muted"><?= htmlspecialchars(t('Delivery Date:')) ?></span>
                         <div class="text-end">
                             <?php if ($del_overdue): ?>
-                                <span class="badge bg-danger">Overdue <?= $del_days_over ?>d</span>
+                                <span class="badge bg-danger"><?= htmlspecialchars(t('Overdue')) ?> <?= $del_days_over ?>d</span>
                                 <div class="small text-muted mt-1"><?= date('M d, Y', $del_due_ts) ?></div>
                             <?php else: ?>
                                 <span class="fw-medium"><?= date('M d, Y', $del_due_ts) ?></span>
@@ -531,7 +531,7 @@ require_once 'header.php';
                 <div class="card-body p-0">
                     <?php if (empty($linked_invoices)): ?>
                     <div class="p-3 text-center text-muted small">
-                        No invoices yet.
+                        <?= htmlspecialchars(t('No invoices yet.')) ?>
                         <?php if (in_array($order['status'], ['approved','processing','partially_delivered'])): ?>
                         <br><a href="<?= getUrl('invoice_create') ?>?order=<?= $order['sales_order_id'] ?>" class="btn btn-sm btn-outline-success mt-2">
                             <i class="bi bi-plus-circle me-1"></i><?= htmlspecialchars(t('Create Invoice')) ?>

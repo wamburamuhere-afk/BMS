@@ -101,7 +101,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <div class="container mt-4">
     <div class="form-container">
-        <h2 class="text-center mb-4">Edit <?= $isCompany ? 'Company' : 'Customer' ?></h2>
+        <h2 class="text-center mb-4"><?= htmlspecialchars(t('Edit')) ?> <?= $isCompany ? t('Company') : t('Customer') ?></h2>
         <div id="form-message" class="mb-3"></div>
         
         <!-- Entity Type Display (Read-only) -->
@@ -115,7 +115,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="alert alert-info">
                             <strong><?= htmlspecialchars(t('Current Entity Type:')) ?></strong> 
                             <span class="badge bg-<?= $isCompany ? 'info' : 'primary' ?>">
-                                <?= $isCompany ? 'Company' : 'Individual' ?>
+                                <?= $isCompany ? t('Company') : t('Individual') ?>
                             </span>
                             <br>
                             <small class="text-muted"><?= htmlspecialchars(t('Entity type cannot be changed after registration.')) ?></small>
@@ -136,7 +136,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-md-6 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0"><i class="bi bi-person-badge"></i> <?= $isCompany ? 'Company' : 'Customer' ?> Photo</h5>
+                            <h5 class="mb-0"><i class="bi bi-person-badge"></i> <?= $isCompany ? t('Company') : t('Customer') ?> Photo</h5>
                         </div>
                         <div class="card-body">
                             <div class="d-flex flex-column align-items-center">
@@ -168,7 +168,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-md-6 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> <?= $isCompany ? 'Representative ID' : 'ID' ?> Attachment</h5>
+                            <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> <?= $isCompany ? t('Representative ID') : 'ID' ?> Attachment</h5>
                         </div>
                         <div class="card-body">
                             <div class="d-flex flex-column align-items-center">
@@ -214,7 +214,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
                             <div class="modal-header bg-primary text-white">
-                                <h5 class="modal-title">Take <?= $isCompany ? 'Company' : 'Customer' ?> Photo</h5>
+                                <h5 class="modal-title"><?= htmlspecialchars(t('Take')) ?> <?= $isCompany ? t('Company') : t('Customer') ?> Photo</h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                             </div>
                             <div class="modal-body text-center">
@@ -404,7 +404,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['incorporation_cert_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['incorporation_cert_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['incorporation_cert_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="incorporation_cert">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -428,7 +428,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['tin_cert_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['tin_cert_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['tin_cert_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="tin_cert">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -452,7 +452,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['vat_cert_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['vat_cert_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['vat_cert_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="vat_cert">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -476,7 +476,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['tax_clearance_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['tax_clearance_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['tax_clearance_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="tax_clearance">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -500,7 +500,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['business_license_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['business_license_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['business_license_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="business_license">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -524,7 +524,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['memart_cert_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['memart_cert_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['memart_cert_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="memart_cert">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -548,7 +548,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['board_resolution_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['board_resolution_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['board_resolution_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="board_resolution">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -572,7 +572,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['application_letter_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['application_letter_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['application_letter_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="application_letter">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -596,7 +596,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['intro_letter_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['intro_letter_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['intro_letter_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="intro_letter">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -620,7 +620,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['bank_statement_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['bank_statement_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['bank_statement_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="bank_statement">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -644,7 +644,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['financial_statement_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['financial_statement_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['financial_statement_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="financial_statement">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -668,7 +668,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['lease_agreement_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['lease_agreement_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['lease_agreement_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="lease_agreement">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -706,7 +706,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['local_gov_letter_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['local_gov_letter_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['local_gov_letter_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="local_gov_letter">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -730,7 +730,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['brela_certificate_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['brela_certificate_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['brela_certificate_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="brela_certificate">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -754,7 +754,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['tin_certificate_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['tin_certificate_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['tin_certificate_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="tin_certificate">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -778,7 +778,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['tax_clearance_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['tax_clearance_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['tax_clearance_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="tax_clearance">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -802,7 +802,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['business_license_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['business_license_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['business_license_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="business_license">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -826,7 +826,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if (!empty($customer['lease_agreement_path'])): ?>
                                                 <div class="mb-2">
                                                     <div class="d-flex justify-content-between align-items-center">
-                                                        <span>Current file: <?= basename($customer['lease_agreement_path']) ?></span>
+                                                        <span><?= htmlspecialchars(t('Current file:')) ?> <?= basename($customer['lease_agreement_path']) ?></span>
                                                         <button type="button" class="btn btn-sm btn-outline-danger remove-existing-file" data-field="lease_agreement">
                                                             <i class="bi bi-trash"></i>
                                                         </button>
@@ -938,7 +938,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-12 mt-4">
                     <div class="d-flex flex-column flex-md-row justify-content-center align-items-stretch align-items-md-center gap-2 px-2">
                         <button type="submit" class="btn btn-primary btn-lg shadow-sm">
-                            <i class="bi bi-check-circle"></i> Update <?= $isCompany ? 'Company' : 'Customer' ?>
+                            <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Update')) ?> <?= $isCompany ? t('Company') : t('Customer') ?>
                         </button>
                         <a href="<?= getUrl('customer_details') ?>?id=<?= $customer['customer_id'] ?>" class="btn btn-secondary btn-lg shadow-sm">
                             <i class="bi bi-eye"></i> <?= htmlspecialchars(t('View Details')) ?>
@@ -2064,7 +2064,7 @@ $(document).ready(function() {
             Swal.fire({
                 icon: 'error',
                 title: <?= tj('File Too Large') ?>,
-                text: 'File size exceeded: ' + largeFiles.join(', ') + '. Max 5MB for photo, 10MB for other files.'
+                text: <?= tj('File size exceeded: {0}. Max 5MB for photo, 10MB for other files.') ?>.replace('{0}', largeFiles.join(', '))
             });
             return;
         }
@@ -2094,7 +2094,7 @@ $(document).ready(function() {
             Swal.fire({
                 icon: 'error',
                 title: <?= tj('Invalid File Type') ?>,
-                text: 'Invalid file type for: ' + invalidFiles.join(', ') + '. Only JPG, PNG, GIF, PDF, and Word documents are allowed.'
+                text: <?= tj('Invalid file type for:') ?> + ' ' + invalidFiles.join(', ') + '. Only JPG, PNG, GIF, PDF, and Word documents are allowed.'
             });
             return;
         }
@@ -2149,7 +2149,7 @@ $(document).ready(function() {
                 Swal.fire({
                     icon: 'error',
                     title: <?= tj('Server Error') ?>,
-                    text: 'An error occurred. Please try again. (' + error + ')'
+                    text: <?= tj('An error occurred. Please try again. (') ?> + error + ')'
                 });
             },
             complete: function() {

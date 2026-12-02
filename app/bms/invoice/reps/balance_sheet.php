@@ -58,7 +58,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
         </p>
     <?php endif; ?>
     <h3 style="margin-top: 10px; font-size: 13pt; text-transform: uppercase; letter-spacing: 2px;"><?= htmlspecialchars(t('Statement of Financial Position')) ?></h3>
-    <p style="margin:0; font-size: 9pt;">As at <?= $cur_label ?></p>
+    <p style="margin:0; font-size: 9pt;"><?= htmlspecialchars(t('As at')) ?> <?= $cur_label ?></p>
 </div>
 
 <div class="card shadow-sm border-0 mb-4">
@@ -76,7 +76,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
             <div class="col-md-4">
                 <label class="form-label small fw-bold"><?= t('Project') ?></label>
                 <select class="form-select form-select-sm" name="project_id">
-                    <option value=""><?= ($ok && empty($d['meta']['is_admin'])) ? 'All My Projects' : 'All Projects (Consolidated)' ?></option>
+                    <option value=""><?= ($ok && empty($d['meta']['is_admin'])) ? t('All My Projects') : 'All Projects (Consolidated)' ?></option>
                     <?php foreach ($projects_list as $p): ?>
                         <option value="<?= (int)$p['project_id'] ?>" <?= $project_id === (int)$p['project_id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($p['project_name']) ?>
@@ -103,7 +103,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
     <?php if (isset($d['meta']['is_admin']) && $d['meta']['is_admin'] === false): ?>
         <div class="alert alert-secondary border-0 mx-3 mt-3 py-2 d-print-none" style="font-size: 0.85rem;">
             <i class="bi bi-shield-lock me-2"></i>
-            Showing your scoped view: <?= count($d['meta']['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide rows.
+            <?= htmlspecialchars(t('Showing your scoped view:')) ?> <?= count($d['meta']['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide rows.
         </div>
     <?php endif; ?>
 
@@ -254,7 +254,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
         <?php else: ?>
             <div class="alert alert-danger d-flex align-items-center mb-2 border-0">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <div>Balance Sheet is out of balance by <?= number_format(abs($d['totals']['balance_difference']), 2) ?>. Check your data.</div>
+                <div><?= htmlspecialchars(t('Balance Sheet is out of balance by')) ?> <?= number_format(abs($d['totals']['balance_difference']), 2) ?>. Check your data.</div>
             </div>
         <?php endif; ?>
         <div class="small text-muted">

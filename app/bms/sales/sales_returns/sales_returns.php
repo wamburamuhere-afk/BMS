@@ -369,7 +369,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
 
         <div class="mt-3">
             <h3 class="text-uppercase text-dark fw-bold mb-1"><?= htmlspecialchars(t('SALES RETURNS REPORT')) ?></h3>
-            <p class="text-dark">Printed on <?= date('F j, Y h:i A') ?></p>
+            <p class="text-dark"><?= htmlspecialchars(t('Printed on')) ?> <?= date('F j, Y h:i A') ?></p>
         </div>
         <hr>
     </div>
@@ -391,7 +391,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                         <h2 class="fw-bold mb-1">
                             <i class="bi bi-arrow-counterclockwise text-primary"></i> <?= htmlspecialchars(t('Sales Returns')) ?>
                         </h2>
-                        <p class="text-muted small mb-0">Manage and track customer return records</p>
+                        <p class="text-muted small mb-0"><?= htmlspecialchars(t('Manage and track customer return records')) ?></p>
                     </div>
                     <div>
                         <a href="sales_return_create" class="btn btn-primary shadow-sm px-4">
@@ -462,7 +462,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                         <div class="d-flex align-items-center">
                             <div class="stats-icon sm-icon"><i class="bi bi-currency-dollar"></i></div>
                             <div class="flex-grow-1 overflow-hidden">
-                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;">Refunded (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</small>
+                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Refunded (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</small>
                                 <h5 class="mb-0 fw-bold" id="stat-refunded" style="font-size: 1rem;"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($stats['total_refunded'], 0) ?></h5>
                             </div>
                         </div>

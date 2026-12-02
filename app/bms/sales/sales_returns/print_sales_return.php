@@ -385,10 +385,10 @@ $wf = [
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -427,7 +427,7 @@ $wf = [
             <p><?= caseFormat($return['company_name']) ?></p>
             <?php endif; ?>
             <?php if (!empty($return['c_postal_address'])): ?>
-            <p>P.O. Box <?= htmlspecialchars($return['c_postal_address']) ?></p>
+            <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($return['c_postal_address']) ?></p>
             <?php endif; ?>
             <?php if (!empty($return['c_address'])): ?>
             <p><?= htmlspecialchars($return['c_address']) ?></p>
@@ -441,7 +441,7 @@ $wf = [
         </div>
         <div class="box">
             <h3><?= htmlspecialchars(t('Return Information')) ?></h3>
-            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat(trim(($return['creator_first'] ?? '') . ' ' . ($return['creator_last'] ?? '')) ?: $return['creator_username'] ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat(trim(($return['creator_first'] ?? '') . ' ' . ($return['creator_last'] ?? '')) ?: $return['creator_username'] ?: t('System')) ?></p>
             <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
         </div>
     </div>
@@ -455,7 +455,7 @@ $wf = [
                 <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
                 <th class="text-right" style="width:80px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>

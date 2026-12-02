@@ -169,8 +169,8 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
         </p>
 
         <div class="mt-3">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= ($payment_filter == 'paid' ? 'Payments' : 'Invoices') ?> Report</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated on: <?= date('F j, Y, g:i a') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= $payment_filter == 'paid' ? t('Payments Report') : t('Invoices Report') ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('F j, Y, g:i a') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
@@ -208,7 +208,7 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                         Showing invoices and payment status for <strong><?= caseFormat($filtered_customer_name) ?></strong>
                     <?php endif; ?>
                 <?php else: ?>
-                    Manage customer invoices and payment history
+                    <?= htmlspecialchars(t('Manage customer invoices and payment history')) ?>
                 <?php endif; ?>
             </p>
         </div>
@@ -518,7 +518,7 @@ $(document).ready(function() {
                         const due   = new Date(row.due_date + 'T00:00:00');
                         const diffDays = Math.round((today - due) / 86400000);
                         const isOverdue = diffDays > 0 && !['paid','cancelled'].includes(row.status);
-                        html += `<br><small class="${isOverdue ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size:0.65rem;">Due: ${row.due_date}`;
+                        html += `<br><small class="${isOverdue ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size:0.65rem;"><?= htmlspecialchars(t('Due:')) ?> ${row.due_date}`;
                         if (isOverdue) html += ` <span class="badge bg-danger py-0 px-1" style="font-size:0.55rem;line-height:1.4;">${diffDays}d late</span>`;
                         html += `</small>`;
                     }

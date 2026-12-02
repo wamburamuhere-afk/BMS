@@ -149,7 +149,7 @@ $accent = getSetting('print_template_color_inv_onyx', '#1c1c1c');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Tax Invoice #<?= htmlspecialchars($invoice['invoice_number']) ?></title>
+    <title><?= htmlspecialchars(t('Tax Invoice #')) ?><?= htmlspecialchars($invoice['invoice_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -262,10 +262,10 @@ $accent = getSetting('print_template_color_inv_onyx', '#1c1c1c');
         </div>
         <div class="doc-title-block">
             <h2><?= htmlspecialchars(t('INVOICE')) ?></h2>
-            <p>No: <?= htmlspecialchars($invoice['invoice_number']) ?></p>
-            <p>Date: <?= date('d M Y', strtotime($invoice['invoice_date'])) ?></p>
-            <p>Due: <?= date('d M Y', strtotime($invoice['due_date'])) ?></p>
-            <p>Status: <?= strtoupper($invoice['status']) ?></p>
+            <p><?= htmlspecialchars(t('No:')) ?> <?= htmlspecialchars($invoice['invoice_number']) ?></p>
+            <p><?= htmlspecialchars(t('Date:')) ?> <?= date('d M Y', strtotime($invoice['invoice_date'])) ?></p>
+            <p><?= htmlspecialchars(t('Due:')) ?> <?= date('d M Y', strtotime($invoice['due_date'])) ?></p>
+            <p><?= htmlspecialchars(t('Status:')) ?> <?= strtoupper($invoice['status']) ?></p>
         </div>
     </div>
 
@@ -310,7 +310,7 @@ $accent = getSetting('print_template_color_inv_onyx', '#1c1c1c');
                 <?php endif; ?>
                 <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
                 <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -330,7 +330,7 @@ $accent = getSetting('print_template_color_inv_onyx', '#1c1c1c');
                 <?php else: ?>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
                 <td>
-                    <?= $item['product_name'] ? caseFormat($item['product_name']) : 'Unknown Product' ?>
+                    <?= $item['product_name'] ? caseFormat($item['product_name']) : t('Unknown Product') ?>
                     <?php if (!empty($item['description'])): ?>
                     <br><small style="color:#6c757d; font-size:10px;"><?= htmlspecialchars($item['description']) ?></small>
                     <?php endif; ?>
