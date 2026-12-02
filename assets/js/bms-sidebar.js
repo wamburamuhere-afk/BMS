@@ -36,6 +36,7 @@
         if (!t) return;
         t.removeAttribute('data-bs-toggle');
         t.setAttribute('aria-expanded', 'false');
+        t.title = txt(t);
         var menu = li.querySelector(':scope > .dropdown-menu');
         if (menu) menu.setAttribute('data-bms-title', txt(t));
         t.addEventListener('click', function (e) {
@@ -238,10 +239,17 @@
         if (flyLi === li) { closeFly(); return; }
         closeFly();
         var r = t.getBoundingClientRect();
-        var top = Math.max(8, Math.min(r.top - 8, window.innerHeight - 420));
-        li.style.setProperty('--bms-fly-top', top + 'px');
+        li.style.setProperty('--bms-fly-top', Math.max(8, r.top - 8) + 'px');
         li.classList.add('bms-fly'); t.setAttribute('aria-expanded', 'true');
         flyLi = li;
+        requestAnimationFrame(function () {
+            if (!flyLi) return;
+            var menu = li.querySelector(':scope > .dropdown-menu');
+            if (!menu) return;
+            var h = menu.getBoundingClientRect().height;
+            var top = Math.max(8, Math.min(r.top - 8, window.innerHeight - h - 8));
+            li.style.setProperty('--bms-fly-top', top + 'px');
+        });
     }
     document.addEventListener('click', function (e) { if (flyLi && !flyLi.contains(e.target)) closeFly(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeFly(); setDrawer(false); } });
