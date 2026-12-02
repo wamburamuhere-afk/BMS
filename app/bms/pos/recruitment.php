@@ -95,6 +95,9 @@ const RC_CSRF = <?= json_encode(csrf_token()) ?>;
 const RC_CAN_CREATE=<?= json_encode($can_create) ?>, RC_CAN_EDIT=<?= json_encode($can_edit) ?>;
 const STAGES = ['applied','shortlisted','interview','offered','hired'];
 let OPENINGS = [];
+// Deep links (e.g. HR Dashboard): ?openings=open · ?tab=candidates&stage=interview · ?action=new_opening
+const RC_QS = new URLSearchParams(window.location.search);
+let RC_OPEN_ONLY = RC_QS.get('openings') === 'open';
 
 function opStatusBadge(s){ const m={open:'success',on_hold:'warning',closed:'secondary'}; return `<span class="badge bg-${m[s]||'secondary'}">${s.replace('_',' ').replace(/\b\w/g,c=>c.toUpperCase())}</span>`; }
 function stageBadge(s){ const m={applied:'#6c757d',shortlisted:'#0dcaf0',interview:'#0d6efd',offered:'#fd7e14',hired:'#198754',rejected:'#dc3545'}; return `<span class="badge" style="background:${m[s]||'#6c757d'};color:#fff">${s.charAt(0).toUpperCase()+s.slice(1)}</span>`; }
@@ -106,13 +109,13 @@ function loadOpenings(){
         $('#rs_open').text(res.stats.open_positions); $('#rs_cands').text(res.stats.total_candidates); $('#rs_interview').text(res.stats.in_interview); $('#rs_hired').text(res.stats.hired_year);
         $('#cand_opening').html('<option value="">All openings</option>'+res.data.map(o=>`<option value="${o.opening_id}">${safeOutput(o.job_title)}</option>`).join(''));
         $('#cn_opening').html(res.data.filter(o=>o.status==='open').map(o=>`<option value="${o.opening_id}">${safeOutput(o.job_title)}</option>`).join(''));
-        $('#openingsList').html(res.data.map(o=>`<div class="col-md-6 col-lg-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
+        $('#openingsList').html(res.data.filter(o=>!RC_OPEN_ONLY||o.status==='open').map(o=>`<div class="col-md-6 col-lg-4"><div class="card border-0 shadow-sm h-100"><div class="card-body">
             <div class="d-flex justify-content-between"><div class="fw-bold">${safeOutput(o.job_title)}</div>${opStatusBadge(o.status)}</div>
             <div class="small text-muted mb-2">${safeOutput(o.designation_name||'—')} · ${o.candidate_count} candidate(s) · ${o.hired_count}/${o.openings_count} hired</div>
             ${RC_CAN_EDIT?`<div class="btn-group btn-group-sm">
                 <button class="btn btn-outline-primary" onclick="editOpening(${o.opening_id})"><i class="bi bi-pencil"></i></button>
                 ${o.status==='open'?`<button class="btn btn-outline-warning" onclick="opStatus(${o.opening_id},'on_hold')">Hold</button><button class="btn btn-outline-secondary" onclick="opStatus(${o.opening_id},'closed')">Close</button>`:`<button class="btn btn-outline-success" onclick="opStatus(${o.opening_id},'open')">Reopen</button>`}
-            </div>`:''}</div></div></div>`).join('') || '<div class="col-12 text-center text-muted py-4">No openings yet.</div>');
+            </div>`:''}</div></div></div>`).join('') || `<div class="col-12 text-center text-muted py-4">${RC_OPEN_ONLY?'No open positions.':'No openings yet.'}</div>`);
     });
 }
 function loadCandidates(){
@@ -193,9 +196,17 @@ function opStatus(id,status){ $.post('<?= buildUrl('api/manage_opening.php') ?>'
 window.opStatus=opStatus;
 
 $(function(){
+    if (RC_OPEN_ONLY) {
+        $('#pane-openings').prepend('<div class="alert d-flex justify-content-between align-items-center flex-wrap gap-2" id="rcOpenOnly" style="background:#e7f0ff;border:1px solid #b6ccfe;color:#084298"><span><i class="bi bi-funnel-fill me-1"></i> Showing <strong>open positions</strong> only</span><button type="button" class="btn btn-sm btn-outline-primary" id="rcShowAll">Show all openings</button></div>');
+        $('#rcShowAll').on('click', function(){ RC_OPEN_ONLY = false; $('#rcOpenOnly').remove(); loadOpenings(); });
+    }
     loadOpenings();
     $('#cand_opening,#cand_stage').on('change', loadCandidates);
     $('button[data-bs-target="#pane-candidates"]').on('shown.bs.tab', loadCandidates);
+    const st = RC_QS.get('stage');
+    if (st && $('#cand_stage option').filter(function(){ return this.value === st; }).length) $('#cand_stage').val(st);
+    if (RC_QS.get('tab') === 'candidates' || st) bootstrap.Tab.getOrCreateInstance(document.querySelector('button[data-bs-target="#pane-candidates"]')).show();
+    if (RC_QS.get('action') === 'new_opening' && typeof window.openOpeningModal === 'function') window.openOpeningModal();
 });
 
 <?php if ($can_create): ?>

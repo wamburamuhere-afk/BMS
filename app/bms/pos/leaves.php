@@ -39,6 +39,10 @@ $current_date = date('Y-m-d');
 $selected_start_date = isset($_GET['start_date']) ? $_GET['start_date'] : date('Y-m-01');
 $selected_end_date = isset($_GET['end_date']) ? $_GET['end_date'] : date('Y-m-t');
 $selected_status = isset($_GET['status']) ? $_GET['status'] : '';
+// ?on_date=YYYY-MM-DD lists leave that COVERS that day (the HR Dashboard's "On leave
+// today"), instead of leave that starts inside the start/end range.
+$selected_on_date = (isset($_GET['on_date']) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['on_date'])) ? $_GET['on_date'] : '';
+if ($selected_on_date !== '') { $selected_start_date = $selected_end_date = $selected_on_date; }
 // Filter by leave_types.type_id. It used to carry type_name and be compared to the
 // `leave_type` ENUM ('annual' vs 'Annual Leave'), so the filter never matched.
 $selected_type = isset($_GET['type']) && $_GET['type'] !== '' ? (int)$_GET['type'] : '';
@@ -79,8 +83,8 @@ $stats_query = "
         SUM(CASE WHEN status = 'rejected' THEN 1 ELSE 0 END) as rejected,
         SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END) as cancelled,
         SUM(total_days) as total_days
-    FROM leaves 
-    WHERE start_date BETWEEN ? AND ?
+    FROM leaves
+    WHERE " . ($selected_on_date !== '' ? "start_date <= ? AND end_date >= ?" : "start_date BETWEEN ? AND ?") . "
 ";
 
 $stats_params = [$selected_start_date, $selected_end_date];
@@ -135,7 +139,11 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     <div class="d-none d-print-block text-center mb-1" id="printHeader" style="margin-top: 15px !important;">
        
         <h2 style="color: #333; font-weight: 700; text-transform: uppercase; margin: 2px 0; font-size: 15pt; letter-spacing: 2px;">LEAVE MANAGEMENT REPORT</h2>
+        <?php if ($selected_on_date !== ''): ?>
+        <p class="text-muted mb-1" style="font-size: 9pt;">Leave covering: <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_on_date)) ?></span></p>
+        <?php else: ?>
         <p class="text-muted mb-1" style="font-size: 9pt;">Period: <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_start_date)) ?></span> to <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_end_date)) ?></span></p>
+        <?php endif; ?>
         <div style="border-bottom: 3px solid #0d6efd; width: 100px; margin: 10px auto;"></div>
     </div>
 
@@ -209,6 +217,13 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     // Stats already calculated at top of file
     ?>
     
+    <?php if ($selected_on_date !== ''): ?>
+    <div class="alert d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none" style="background:#e7f0ff;border:1px solid #b6ccfe;color:#084298;">
+        <span><i class="bi bi-funnel-fill me-1"></i> Showing leave that covers <strong><?= date('d M Y', strtotime($selected_on_date)) ?></strong><?= $selected_status ? ' · status <strong>' . htmlspecialchars(ucfirst($selected_status)) . '</strong>' : '' ?></span>
+        <a href="<?= getUrl('leaves') ?>" class="btn btn-sm btn-outline-primary">Show this month</a>
+    </div>
+    <?php endif; ?>
+
     <!-- Filter Card -->
     <div class="card mb-4 d-print-none border-0 shadow-sm">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
@@ -378,7 +393,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                 -- holds 'annual' while type_name holds 'Annual Leave', so the old
                 -- condition matched no rows at all.
                 LEFT JOIN leave_types lt ON lt.type_id = l.leave_type_id
-                WHERE l.start_date BETWEEN ? AND ?
+                WHERE " . ($selected_on_date !== '' ? "l.start_date <= ? AND l.end_date >= ?" : "l.start_date BETWEEN ? AND ?") . "
             ";
             
             $leaves_params = [$selected_start_date, $selected_end_date];

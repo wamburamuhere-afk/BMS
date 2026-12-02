@@ -40,6 +40,10 @@ try {
         $where[]  = "ele.status = ?";
         $params[] = $status;
     }
+    // Warnings/complaints the employee has (yes) or has not (no) acknowledged.
+    $ack = trim($_GET['ack'] ?? '');
+    if ($ack === 'no')  $where[] = "ele.acknowledged_at IS NULL";
+    if ($ack === 'yes') $where[] = "ele.acknowledged_at IS NOT NULL";
     if ($employee_id) {
         if (function_exists('assertScopeForEmployee')) {
             assertScopeForEmployee($employee_id);

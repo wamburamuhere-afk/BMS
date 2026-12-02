@@ -1,36 +1,32 @@
 <?php
 /**
- * BMS — HR Dashboard guard.
+ * BMS — HR Dashboard guard (HR Overview, layout "Option A").
  *
- * A single HR command centre: headcount, contract/probation expiry (previously
- * notification-only — cron/check_hr_expiry.php dispatches alerts but there was
- * no page to just look at the list), HR Actions + acknowledgment compliance,
- * department distribution, and recruitment pipeline. Every number is meant to
- * be a real, already-used query or a live link — this guards against silent
- * drift (a query added later that forgets project-scope) and against the page
- * ever fataling for a real, non-admin, scoped role.
+ * The promise this guards: every number on the dashboard opens a page that shows
+ * exactly the rows that number counted, every button opens the place where the
+ * action is done, and money comes from the ledger. It checks that by RUNNING the
+ * real target pages/APIs with the very filters each link sends and comparing counts.
  *
- * Run:
- *   php tests/test_hr_dashboard_cli.php
- *
- * Exit 0 = all checks pass. Exit 1 = at least one check failed.
+ * Run:  php tests/test_hr_dashboard_cli.php      Exit 0 = all checks pass.
  */
 $root = dirname(__DIR__);
-// A normal web context for both this process and the render, so getUrl()/buildUrl()
-// build the same links a browser gets ('/hr_actions', not '/tests/…') and buildUrl()
-// has a host (it read an unset HTTP_HOST under the CLI before).
 $_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'localhost';
 $_SERVER['SCRIPT_NAME'] = '/index.php';
 $_SERVER['PHP_SELF'] = '/index.php';
 
-if (($argv[1] ?? '') === 'render') {
+// Sub-process mode: run one page/API as a logged-in user with the given query string.
+if (($argv[1] ?? '') === 'run') {
     if (session_status() === PHP_SESSION_NONE) session_start();
-    $_SESSION['user_id'] = (int)$argv[2]; $_SESSION['username'] = 'u'; $_SESSION['role_id'] = (int)($argv[3] ?? 1);
-    $_SESSION['is_admin'] = ((int)($argv[3] ?? 1) === 1);
-    $_SERVER['REQUEST_METHOD'] = 'GET'; $_SERVER['REQUEST_URI'] = '/hr_dashboard';
+    $_SESSION['user_id'] = (int)$argv[2]; $_SESSION['username'] = 'u'; $_SESSION['role_id'] = (int)$argv[3];
+    $_SESSION['is_admin'] = ((int)$argv[3] === 1);
+    $_GET = json_decode((string)base64_decode($argv[5] ?? ''), true) ?: [];
+    // The query string goes in the address too: roots.php rebuilds $_GET from it (clean URLs).
+    $_SERVER['QUERY_STRING'] = http_build_query($_GET);
+    $_SERVER['REQUEST_METHOD'] = 'GET';
+    $_SERVER['REQUEST_URI'] = '/' . basename($argv[4], '.php') . ($_GET ? '?' . $_SERVER['QUERY_STRING'] : '');
     require_once "$root/roots.php";
     if (!$_SESSION['is_admin']) loadUserPermissions((int)$_SESSION['role_id']);
-    require "$root/app/bms/pos/hr_dashboard.php";
+    require "$root/" . $argv[4];
     exit;
 }
 
@@ -41,20 +37,45 @@ $passes = 0; $failures = 0;
 function ok(string $m): void  { global $passes;   $passes++;   echo "  \033[32m✅\033[0m $m\n"; }
 function bad(string $m): void { global $failures; $failures++; echo "  \033[31m❌\033[0m $m\n"; }
 function head(string $t): void { echo "\n\033[1m── $t ──\033[0m\n"; }
-function render(string $root, int $uid, int $rid): string {
-    return (string)shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . " render $uid $rid 2>&1");
+function run(string $file, array $get = [], int $uid = 4, int $rid = 1): string {
+    return (string)shell_exec(escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg(__FILE__) . " run $uid $rid " . escapeshellarg($file) . ' ' . escapeshellarg(base64_encode(json_encode((object)$get))) . ' 2>&1');   // base64: Windows escapeshellarg drops double quotes
+}
+function api(string $file, array $get = []): array {
+    $out = run($file, $get);
+    $j = json_decode(substr($out, (int)strpos($out, '{')), true);
+    return is_array($j) ? $j : ['_raw' => substr($out, 0, 300)];
 }
 function noErr(string $h): bool {
-    foreach (['Fatal error', 'Parse error', 'Uncaught', 'Unknown column', 'SQLSTATE', 'Call to a member function', 'Call to undefined', 'Undefined array key', 'Undefined variable'] as $e) {
+    foreach (['Fatal error', 'Parse error', 'Uncaught', 'Unknown column', 'SQLSTATE', 'Call to a member function', 'Call to undefined', 'Undefined array key', 'Undefined variable', 'Warning:', 'Notice:'] as $e) {
         if (stripos($h, $e) !== false) return false;
     }
     return true;
 }
+/** The href of the first <a> on the dashboard whose visible text matches $re (its query decoded). */
+function linkFor(string $html, string $re): ?array {
+    if (!preg_match_all('#<a\b[^>]*href="([^"]*)"[^>]*>(.*?)</a>#s', $html, $m, PREG_SET_ORDER)) return null;
+    foreach ($m as $a) {
+        $text = trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags($a[2]), ENT_QUOTES, 'UTF-8')));
+        if (preg_match($re, $text, $tm)) {
+            $u = html_entity_decode($a[1], ENT_QUOTES, 'UTF-8');
+            parse_str((string)parse_url($u, PHP_URL_QUERY), $qs);
+            $path = basename((string)parse_url($u, PHP_URL_PATH));
+            return ['url' => $u, 'path' => $path, 'qs' => $qs, 'text' => $text, 'm' => $tm];
+        }
+    }
+    return null;
+}
+function leaveRows(string $html): array {
+    preg_match_all('#class="main-leave-row" data-id="(\d+)"#', $html, $m);
+    return array_values(array_unique($m[1]));
+}
 
 echo "\n\033[1m═══ HR Dashboard ═══\033[0m\n";
+$year = (int)date('Y'); $today = date('Y-m-d');
 
-head('1. php -l');
-foreach (['app/bms/pos/hr_dashboard.php', 'migrations/2026_08_29_hr_dashboard_permission.php'] as $f) {
+head('1. php -l on the dashboard and every page/API it now links into');
+foreach (['app/bms/pos/hr_dashboard.php', 'app/bms/pos/employees.php', 'api/get_employees.php', 'app/bms/pos/leaves.php', 'app/bms/pos/hr_actions.php',
+          'api/get_lifecycle_events.php', 'app/bms/pos/employee_contracts.php', 'app/bms/pos/recruitment.php', 'app/bms/pos/payroll.php'] as $f) {
     $out = shell_exec('php -l ' . escapeshellarg("$root/$f") . ' 2>&1');
     (strpos((string)$out, 'No syntax errors') !== false) ? ok("$f lint-clean") : bad("$f: " . trim((string)$out));
 }
@@ -63,142 +84,215 @@ head('2. Permission + route + menu wiring');
 $permId = $pdo->prepare("SELECT permission_id FROM permissions WHERE page_key = ?");
 $permId->execute(['hr_dashboard']);
 $permId->fetchColumn() ? ok("permission 'hr_dashboard' exists") : bad('permission missing');
-$rootsSrc = file_get_contents("$root/roots.php");
-strpos($rootsSrc, "'hr_dashboard' => POS_DIR") !== false ? ok("route registered") : bad('route missing');
-$headerSrc = file_get_contents("$root/header.php");
-(strpos($headerSrc, "getUrl('hr_dashboard')") !== false && strpos($headerSrc, "canView('hr_dashboard')") !== false)
-    ? ok('header.php links to hr_dashboard, gated by canView') : bad('menu link missing/ungated');
+strpos((string)file_get_contents("$root/roots.php"), "'hr_dashboard' => POS_DIR") !== false ? ok('route registered') : bad('route missing');
+$headerSrc = (string)file_get_contents("$root/header.php");
+(strpos($headerSrc, "getUrl('hr_dashboard')") !== false && strpos($headerSrc, "canView('hr_dashboard')") !== false) ? ok('header.php links to hr_dashboard, gated by canView') : bad('menu link missing/ungated');
 
-head('3. Every query touching a project-scoped table (employees, leaves) carries the scope guard');
-$src = file_get_contents("$root/app/bms/pos/hr_dashboard.php");
-strpos($src, "scopeFilterSqlNullable('project', 'e')") !== false ? ok('uses the shared scope helper') : bad('missing scope helper — would leak cross-project headcount/leave/contract/action data');
-// Every SQL block that references "employees e" or "leaves l" must also reference $emp_scope somewhere nearby;
-// spot-check by counting occurrences of the alias vs the scope variable use.
-$empJoins = substr_count($src, 'employees e');
-$scopeUses = substr_count($src, '$emp_scope');
-($scopeUses >= 5) ? ok("scope variable referenced $scopeUses times across the employee-touching queries") : bad("scope variable used only $scopeUses times — suspiciously low for $empJoins employee joins");
+head('3. Project scope on every scoped query');
+$src = (string)file_get_contents("$root/app/bms/pos/hr_dashboard.php");
+strpos($src, "scopeFilterSqlNullable('project', 'e')") !== false ? ok('employee queries use the shared scope helper') : bad('employee scope helper missing');
+strpos($src, "scopeFilterSqlNullable('project', 'je')") !== false ? ok('ledger queries use the shared scope helper on journal_entries') : bad('ledger scope helper missing');
+($n = substr_count($src, '$emp_scope')) >= 15 ? ok("\$emp_scope used $n times") : bad("\$emp_scope used only $n times");
+($n = substr_count($src, '$je_scope')) >= 4 ? ok("\$je_scope used $n times") : bad("\$je_scope used only $n times");
 
-head('4. Renders cleanly for admin and for a real scoped non-admin role');
+head('4. Renders cleanly for admin and for a scoped non-admin role');
+$html = run('app/bms/pos/hr_dashboard.php');
+noErr($html) ? ok('admin render: no fatal/notice/SQL errors') : bad('admin render errored: ' . substr($html, 0, 400));
+strpos($html, 'HR Overview') !== false ? ok('admin render shows the page') : bad('page heading missing');
 $rid = (int)$pdo->query("SELECT role_id FROM roles WHERE is_admin = 0 LIMIT 1")->fetchColumn();
-$adminHtml = render($root, 4, 1);
-noErr($adminHtml) ? ok('admin render: no fatal/notice/SQL errors') : bad('admin render errored: ' . substr($adminHtml, 0, 300));
-strpos($adminHtml, 'Active Employees') !== false ? ok('admin render shows the KPI row') : bad('KPI row missing from admin render');
-
 if ($rid) {
-    $nonAdminHtml = render($root, 4, $rid);
-    noErr($nonAdminHtml) ? ok("non-admin (role #$rid) render: no fatal/notice/SQL errors") : bad('non-admin render errored: ' . substr($nonAdminHtml, 0, 300));
-} else {
-    echo "  — no non-admin role found, skipping\n";
+    $na = run('app/bms/pos/hr_dashboard.php', [], 4, $rid);
+    noErr($na) ? ok("non-admin (role #$rid) render: no errors") : bad('non-admin render errored: ' . substr($na, 0, 400));
+}
+$s0 = strpos($html, '<div class="container-fluid mt-4 hrd"');
+$s1 = strpos($html, '<script src="https://cdn.jsdelivr.net/npm/chart.js"');
+$dash = ($s0 !== false && $s1 !== false) ? substr($html, $s0, $s1 - $s0) : '';
+$dash !== '' ? ok('dashboard body found') : bad('dashboard body not found');
+$text = html_entity_decode(preg_replace('/\s+/', ' ', strip_tags($dash)), ENT_QUOTES, 'UTF-8');
+
+head('5. Money comes from the ledger and is shown in full (no M / K)');
+$wages = (int)getSetting('default_salaries_expense_account_id', 0);
+$nssf  = (int)getSetting('default_nssf_employer_expense_account_id', 0);
+$accts = implode(',', array_filter([$wages, $nssf])) ?: '0';
+$directCost = (float)$pdo->query("
+    SELECT COALESCE(SUM(CASE WHEN jei.type='debit' THEN jei.amount ELSE -jei.amount END),0)
+    FROM journal_entry_items jei JOIN journal_entries je ON je.entry_id = jei.entry_id AND je.status = 'posted'
+    WHERE jei.account_id IN ($accts) AND YEAR(je.entry_date) = $year
+      AND (je.entity_type = 'payroll_accrual' OR (je.entity_type = 'payroll_void'
+           AND EXISTS (SELECT 1 FROM journal_entries o WHERE o.entity_type='payroll_accrual' AND o.entity_id = je.entity_id AND o.status='posted')))")->fetchColumn();
+$cur = trim(bmsCurrencySymbol());
+$costTxt = $cur . ' ' . number_format($directCost, 0);
+strpos($text, "Salary cost $year $costTxt") !== false ? ok("Salary cost card = $costTxt (posted payroll accruals in the ledger)") : bad("Salary cost card does not show $costTxt");
+strpos($text, "Total salary cost$costTxt") !== false ? ok('chart summary total = the card') : bad('chart summary total differs from the card');
+$directPaid = (float)$pdo->query("SELECT COALESCE(SUM(jei.amount),0) FROM journal_entry_items jei JOIN journal_entries je ON je.entry_id=jei.entry_id AND je.status='posted' WHERE je.entity_type='payroll_payment' AND jei.type='credit' AND YEAR(je.entry_date)=$year")->fetchColumn();
+strpos($text, 'Paid to staff ' . $cur . ' ' . number_format($directPaid, 0)) !== false ? ok('Paid to staff = ' . number_format($directPaid, 0) . ' (posted payroll payments)') : bad('Paid to staff figure wrong');
+preg_match_all('/' . preg_quote($cur, '/') . '\s*[\d.,]+\s*[MK]\b/', $text, $abbr);
+!$abbr[0] ? ok('no money shown as "M"/"K" on the page') : bad('abbreviated amounts found: ' . implode(', ', $abbr[0]));
+$js = substr($src, (int)strpos($src, '<script>'));
+(strpos($js, "toLocaleString('en-US')") !== false && !preg_match("/1000000|toFixed|'M'|'K'/", $js)) ? ok('chart axis/tooltip print full amounts') : bad('chart still abbreviates amounts');
+strpos($src, 'FROM payroll p') === false ? ok('no money read from payroll rows (one-ledger rule)') : bad('payroll table still read for money');
+
+head('6. Staff card — every number opens a list with the same count');
+$directActive = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active'")->fetchColumn();
+$all = api('api/get_employees.php', ['length' => 500]);
+preg_match('#<a class="n" href="[^"]*">(\d+)</a>#', $dash, $m);
+((int)($m[1] ?? -1) === $directActive && (int)($all['recordsFiltered'] ?? -2) === $directActive)
+    ? ok("Active staff $directActive = Employees list $directActive") : bad('Active staff vs Employees list: ' . ($m[1] ?? '?') . ' vs ' . ($all['recordsFiltered'] ?? json_encode($all)));
+foreach (['Permanent' => 'active', 'Contract' => 'contract', 'Probation' => 'probation'] as $label => $val) {
+    $l = linkFor($dash, '/^' . $label . ' (\d+)$/');
+    if (!$l) { echo "  — no $label staff, link hidden\n"; continue; }
+    $r = api('api/get_employees.php', $l['qs'] + ['length' => 500]);
+    ((int)$l['m'][1] === (int)($r['recordsFiltered'] ?? -1) && ($l['qs']['employment_status'] ?? '') === $val)
+        ? ok("$label {$l['m'][1]} opens Employees showing {$r['recordsFiltered']}") : bad("$label link mismatch: {$l['m'][1]} vs " . ($r['recordsFiltered'] ?? '?'));
+}
+$l = linkFor($dash, '/^(\d+) joined in ' . $year . '$/');
+$r = $l ? api('api/get_employees.php', $l['qs'] + ['length' => 500]) : [];
+($l && (int)$l['m'][1] === (int)($r['recordsFiltered'] ?? -1)) ? ok("{$l['m'][1]} joined in $year = Employees list filtered to joined $year") : bad('joined link mismatch');
+foreach (['terminated' => 'termination', 'resigned' => 'resignation'] as $word => $type) {
+    $l = linkFor($dash, '/^(\d+) ' . $word . '$/');
+    if (!$l) continue;
+    $r = api('api/get_lifecycle_events.php', ['event_type' => $l['qs']['type'], 'status' => $l['qs']['status'], 'date_from' => $l['qs']['from'], 'date_to' => $l['qs']['to']]);
+    (int)$l['m'][1] === count($r['data'] ?? []) ? ok("{$l['m'][1]} $word = HR Actions list") : bad("$word link mismatch");
 }
 
-head('5. KPI numbers match direct hand-written queries (admin scope = unfiltered)');
-$directActive = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status = 'active'")->fetchColumn();
-strpos($adminHtml, '>' . $directActive . '<') !== false
-    ? ok("Active Employees KPI ($directActive) appears in the rendered page") : bad("Active Employees KPI ($directActive) not found in rendered output");
-
-$directInactive = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status != 'active'")->fetchColumn();
-strpos($adminHtml, '>' . $directInactive . '<') !== false
-    ? ok("Inactive Employees KPI ($directInactive) appears in the rendered page") : bad("Inactive Employees KPI ($directInactive) not found in rendered output");
-
-$year = (int)date('Y');
-$directNewHires = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE YEAR(hire_date) = $year")->fetchColumn();
-strpos($adminHtml, '>' . $directNewHires . '<') !== false
-    ? ok("New Hires KPI ($directNewHires) appears in the rendered page") : bad("New Hires KPI ($directNewHires) not found in rendered output");
-
-$directPending = (int)$pdo->query("SELECT COUNT(*) FROM employee_lifecycle_events WHERE status = 'pending'")->fetchColumn();
-strpos($adminHtml, '>' . $directPending . '<') !== false
-    ? ok("HR Actions Pending KPI ($directPending) appears in the rendered page") : bad("pending-actions KPI ($directPending) not found in rendered output");
-
-$directPayroll = $pdo->query("SELECT COALESCE(SUM(amount_paid),0) FROM payroll WHERE status = 'paid' AND year = $year")->fetchColumn();
-strpos($adminHtml, 'TSh ' . number_format((float)$directPayroll, 0)) !== false
-    ? ok("Payroll Paid KPI (TSh " . number_format((float)$directPayroll, 0) . ") appears in the rendered page") : bad('Payroll Paid KPI not found in rendered output');
-
-head('6. Quick Links only show pages the viewer can actually reach');
-strpos($src, 'canView($key)') !== false ? ok('quick links are permission-gated per link') : bad('quick links are not gated — could show a 403 link to a restricted module');
-
-head('7. BMS blue look (ui-constants.md, redesign 2026-12-01), no pie/bar chart used');
-strpos($src, '#d1e7dd') === false ? ok('no green #d1e7dd cards left') : bad('green #d1e7dd card background still present');
-(strpos($src, '#e7f0ff') !== false && strpos($src, '#b6ccfe') !== false) ? ok('blue stat colours #e7f0ff / #b6ccfe used') : bad('standard blue stat colours missing');
-strpos($src, "type: 'bar'") === false ? ok('no bar chart used (as requested)') : bad('a bar chart is still present');
-strpos($src, "type: 'doughnut'") === false ? ok('no doughnut/pie chart used (as requested)') : bad('a doughnut/pie chart is still present');
-strpos($src, "type: 'line'") !== false ? ok('the headline chart is a line chart (matches app/dashboard.php style)') : bad('no line chart found');
-(strpos($src, "yAxisID: 'yMoney'") !== false && strpos($src, "yAxisID: 'yCount'") !== false)
-    ? ok('dual y-axis: money (payroll) and count (headcount) plotted on separate scales') : bad('dual y-axis setup missing — payroll and headcount would be unreadable on one scale');
-
-head('8. Employees-vs-Payroll monthly series: headcount reconstruction is internally consistent');
-strpos($src, "'termination', 'resignation'") !== false ? ok('headcount reconstruction subtracts approved terminations/resignations') : bad('exit subtraction missing — headcount trend would only ever go up');
-// The LAST point of the series (as-of today) must equal the live Active Employees KPI
-// when nobody has ever been hired after leaving and rehired (the one known approximation
-// this reconstruction makes) — cross-check it is at least in the right ballpark.
-preg_match('/data: \[([\d.,]*)\]\s*,\s*yAxisID: .yCount./s', $adminHtml, $m2)
-    ?: preg_match("/'Headcount'.*?data: \\[([\\d.,]*)\\]/s", $adminHtml, $m2);
-if (!empty($m2[1])) {
-    $series = array_map('intval', explode(',', $m2[1]));
-    $lastPoint = end($series);
-    (abs($lastPoint - $directActive) <= 5)
-        ? ok("chart's latest headcount point ($lastPoint) is close to live Active Employees ($directActive)")
-        : bad("chart's latest headcount point ($lastPoint) is far from live Active Employees ($directActive) — reconstruction may be wrong");
-} else {
-    echo "  — could not extract the headcount series from rendered output to cross-check\n";
+head('7. Decisions — counts match direct queries and the lists they open');
+$od = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active' AND employment_status='probation' AND probation_end_date > '1900-01-01' AND probation_end_date < CURDATE()")->fetchColumn();
+$nd = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active' AND employment_status='probation' AND (probation_end_date IS NULL OR probation_end_date <= '1900-01-01')")->fetchColumn();
+$ls = (int)$pdo->query("SELECT COUNT(*) FROM leaves WHERE status='pending' AND start_date < CURDATE()")->fetchColumn();
+$lp = (int)$pdo->query("SELECT COUNT(*) FROM leaves WHERE status='pending'")->fetchColumn();
+preg_match('#Decisions overdue</a>\s*<a class="n" href="\#hrd-decisions"[^>]*>(\d+)</a>#', $dash, $m);
+(int)($m[1] ?? -1) === $od + $nd + $ls ? ok("Decisions overdue = $od probation + $nd no date + $ls leave past start") : bad('overdue total wrong: ' . ($m[1] ?? '?'));
+foreach (['/^Probation ended: (\d+)$/' => $od, '/^No end date: (\d+)$/' => $nd, '/^Probation ending ≤30 days: (\d+)$/' => null] as $re => $want) {
+    $l = linkFor($dash, $re);
+    if (!$l) { if ($want) bad("missing link $re"); continue; }
+    $r = api('api/get_employees.php', $l['qs'] + ['length' => 500]);
+    ((int)$l['m'][1] === (int)($r['recordsFiltered'] ?? -1) && ($want === null || (int)$l['m'][1] === $want))
+        ? ok("'{$l['text']}' opens Employees showing {$r['recordsFiltered']}") : bad("'{$l['text']}' mismatch: list shows " . ($r['recordsFiltered'] ?? '?'));
 }
+$l = linkFor($dash, '/^Leave requests: (\d+)$/');
+$rowsL = $l ? leaveRows(run('app/bms/pos/leaves.php', $l['qs'])) : [];
+($l && (int)$l['m'][1] === $lp && count($rowsL) === $lp) ? ok("Leave requests: $lp opens Leaves showing $lp pending rows") : bad('pending leave link mismatch: ' . count($rowsL) . " rows vs $lp");
+if ($ls) {
+    $l = linkFor($dash, '/^(\d+) leave$/');
+    $rowsS = $l ? leaveRows(run('app/bms/pos/leaves.php', $l['qs'])) : [];
+    ($l && (int)$l['m'][1] === $ls && count($rowsS) === $ls) ? ok("'$ls leave' (past start date) opens Leaves showing exactly $ls rows") : bad('started-leave link mismatch: ' . count($rowsS) . " vs $ls");
+}
+$l = linkFor($dash, '/^Contracts ending ≤60 days: (\d+)$/');
+$r = $l ? api('api/get_contracts.php', ['status' => $l['qs']['status'] ?? '', 'expiring_in' => $l['qs']['expiring'] ?? '']) : [];
+($l && (int)$l['m'][1] === count($r['data'] ?? [])) ? ok("Contracts ending ≤60 days: {$l['m'][1]} = Contracts list") : bad('contracts link mismatch');
+$l = linkFor($dash, '/^HR actions waiting: (\d+)$/');
+$r = $l ? api('api/get_lifecycle_events.php', ['status' => 'pending']) : [];
+($l && (int)$l['m'][1] === count($r['data'] ?? [])) ? ok("HR actions waiting: {$l['m'][1]} = HR Actions list") : bad('pending actions link mismatch');
+preg_match_all('#<div class="it">.*?</div>#s', substr($dash, (int)strpos($dash, 'id="hrd-decisions"')), $rowsD);
+$decCount = substr_count(substr($dash, (int)strpos($dash, 'id="hrd-decisions"'), 200000), '<a class="btn2 s"');
+$pa = (int)$pdo->query("SELECT COUNT(*) FROM employee_lifecycle_events WHERE status='pending'")->fetchColumn();
+$ep = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active' AND employment_status='probation' AND probation_end_date >= CURDATE() AND DATEDIFF(probation_end_date, CURDATE()) <= 30")->fetchColumn();
+$ec = (int)$pdo->query("SELECT COUNT(*) FROM employee_contracts WHERE status='active' AND end_date IS NOT NULL AND end_date >= CURDATE() AND DATEDIFF(end_date, CURDATE()) <= 60")->fetchColumn();
+$decCount === $od + $nd + $lp + $pa + $ep + $ec ? ok("decision list has every item ($decCount rows, none cut off)") : bad("decision list rows $decCount vs expected " . ($od + $nd + $lp + $pa + $ep + $ec));
 
-head('9. Redesign figures match direct queries (admin = unfiltered)');
-$txt = html_entity_decode(strip_tags($adminHtml), ENT_QUOTES, 'UTF-8');
-$overdue = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active' AND employment_status='probation' AND probation_end_date > '1900-01-01' AND probation_end_date < CURDATE()")->fetchColumn();
-preg_match('#<span class="n[^"]*">(\d+)</span>\s*<span class="l">Probation Ended, No Decision</span>#', $adminHtml, $m) && (int)$m[1] === $overdue
-    ? ok("Probation Ended card = $overdue (probations past their end date, still on probation)") : bad("overdue probation card wrong: " . ($m[1] ?? 'missing') . " vs $overdue");
-$pendL = (int)$pdo->query("SELECT COUNT(*) FROM leaves WHERE status='pending'")->fetchColumn();
-preg_match('#<span class="n[^"]*">(\d+)</span>\s*<span class="l">Leave Requests Waiting</span>#', $adminHtml, $m) && (int)$m[1] === $pendL
-    ? ok("Leave Requests Waiting card = $pendL") : bad("pending leave card wrong: " . ($m[1] ?? 'missing') . " vs $pendL");
-$noDept = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active' AND (department_id IS NULL OR department_id NOT IN (SELECT department_id FROM departments WHERE status='active'))")->fetchColumn();
-$deptSum = (int)$pdo->query("SELECT COUNT(*) FROM employees e JOIN departments d ON d.department_id=e.department_id AND d.status='active' WHERE e.status='active'")->fetchColumn();
-($deptSum + $noDept === $directActive) ? ok("departments ($deptSum) + no department ($noDept) = all active ($directActive)") : bad("department rows do not add up: $deptSum + $noDept != $directActive");
-$noDept === 0 || preg_match('#No department</span>.*?<strong[^>]*>' . $noDept . '</strong>#s', $adminHtml) ? ok("No department row shows $noDept") : bad('No department row missing');
+head('8. Today cards');
+$onLeave = (int)$pdo->query("SELECT COUNT(DISTINCT employee_id) FROM leaves WHERE status='approved' AND CURDATE() BETWEEN start_date AND end_date")->fetchColumn();
+$l = linkFor($dash, '/^On leave today$/');
+$rowsT = $l ? leaveRows(run('app/bms/pos/leaves.php', $l['qs'])) : null;
+($l && ($l['qs']['on_date'] ?? '') === $today && count($rowsT) === $onLeave) ? ok("On leave today ($onLeave) opens Leaves covering today: " . count($rowsT) . ' rows') : bad('on-leave link mismatch');
+$att = (int)$pdo->query("SELECT COUNT(*) FROM attendance WHERE attendance_date = CURDATE()")->fetchColumn();
+strpos($text, "Attendance today $att / $directActive") !== false ? ok("Attendance today shows $att of $directActive") : bad('attendance denominator missing/wrong');
+
+head('9. Departments, HR actions and recruitment open the same counts');
+$deptLinks = 0; $deptBad = [];
+preg_match_all('#<a class="dept" href="([^"]+)"[^>]*>.*?<b>(\d+)</b>#s', $dash, $dm, PREG_SET_ORDER);
+foreach ($dm as $d) {
+    parse_str((string)parse_url(html_entity_decode($d[1]), PHP_URL_QUERY), $qs);
+    $r = api('api/get_employees.php', $qs + ['length' => 500]);
+    $deptLinks++;
+    if ((int)$d[2] !== (int)($r['recordsFiltered'] ?? -1)) $deptBad[] = ($qs['department'] ?? '?') . ": {$d[2]} vs " . ($r['recordsFiltered'] ?? '?');
+}
+($deptLinks && !$deptBad) ? ok("$deptLinks department bars each open Employees with the same count") : bad('department mismatch: ' . implode('; ', $deptBad));
+$sumDept = array_sum(array_map(fn($d) => (int)$d[2], $dm));
+$sumDept === $directActive ? ok("department bars add up to all active staff ($directActive)") : bad("department bars add to $sumDept, not $directActive");
 foreach (['promotion','demotion','transfer','award','warning','complaint','resignation','termination','leadership'] as $t) {
     $n = (int)$pdo->query("SELECT COUNT(*) FROM employee_lifecycle_events WHERE status='approved' AND event_type='$t' AND YEAR(event_date)=$year")->fetchColumn();
-    $href = htmlspecialchars(getUrl('hr_actions') . '?' . http_build_query(['type' => $t, 'status' => 'approved', 'from' => "$year-01-01", 'to' => "$year-12-31"]), ENT_QUOTES);
-    preg_match('#href="' . preg_quote($href, '#') . '">\s*<div class="fw-bold fs-5">(\d+)</div>#', $adminHtml, $mm) && (int)$mm[1] === $n
-        ? ok("HR action tile '$t' = $n and opens HR Actions filtered to it") : bad("HR action tile '$t' wrong or link missing (" . ($mm[1] ?? 'no tile') . " vs $n)");
+    if (!$n) continue;
+    preg_match('#<a class="tile" href="([^"]+)"><b>(\d+)</b>#', substr($dash, (int)strpos($dash, 'type=' . $t . '&amp;status=approved') - 200), $tm);
+    $r = api('api/get_lifecycle_events.php', ['event_type' => $t, 'status' => 'approved', 'date_from' => "$year-01-01", 'date_to' => "$year-12-31"]);
+    ((int)($tm[2] ?? -1) === $n && count($r['data'] ?? []) === $n) ? ok("HR action tile '$t' = $n = HR Actions list") : bad("tile '$t' mismatch");
 }
-preg_match("/'Headcount'.*?data: \\[([\\d.,]*)\\]/s", $adminHtml, $m3);
-$ser = !empty($m3[1]) ? array_map('intval', explode(',', $m3[1])) : [];
-($ser && end($ser) === $directActive) ? ok("chart's current month = live Active Employees ($directActive), so chart and card agree") : bad('chart current month does not equal Active Employees');
+$l = linkFor($dash, '/^Warnings not acknowledged: (\d+)$/');
+$r = $l ? api('api/get_lifecycle_events.php', ['event_type' => 'warning', 'status' => 'approved', 'ack' => $l['qs']['ack'] ?? '']) : [];
+($l && ($l['qs']['ack'] ?? '') === 'no' && (int)$l['m'][1] === count($r['data'] ?? [])) ? ok("Warnings not acknowledged: {$l['m'][1]} = HR Actions list (ack=no)") : bad('warnings link mismatch');
+$open = (int)$pdo->query("SELECT COUNT(*) FROM job_openings WHERE status='open'")->fetchColumn();
+$cands = (int)$pdo->query("SELECT COUNT(*) FROM candidates WHERE status='active'")->fetchColumn();
+if ($open || $cands) {
+    $l = linkFor($dash, '/^Interviewing: (\d+)$/');
+    $r = $l ? api('api/get_candidates.php', ['stage' => $l['qs']['stage'] ?? '']) : [];
+    ($l && (int)$l['m'][1] === count($r['data'] ?? [])) ? ok('Interviewing = Candidates list at stage interview') : bad('interviewing link mismatch');
+} else {
+    linkFor($dash, '/^Post a job$/') ? ok('no open positions → "Post a job" opens the New Opening form') : bad('Post a job link missing');
+}
 
-head('10. Every link opens a real page, with filters that page really reads');
-$s0 = strpos($adminHtml, '<div class="container-fluid mt-4 hrd"');
-$s1 = strpos($adminHtml, '<script src="https://cdn.jsdelivr.net/npm/chart.js"');
-preg_match_all('#href="([^"]+)"#', ($s0 !== false && $s1 !== false) ? substr($adminHtml, $s0, $s1 - $s0) : '', $hm);
-count($hm[1]) > 20 ? ok(count($hm[1]) . ' links found on the dashboard') : bad('dashboard links not found in the render');
+head('10. Every link is a real route, a real record and a filter the page reads');
+preg_match_all('#href="([^"]+)"#', $dash, $hm);
 $routes = array_keys($GLOBALS['routes'] ?? []);
-$bad = []; $checked = 0;
-$hrefs = array_unique(array_map(fn($u) => html_entity_decode($u, ENT_QUOTES), $hm[1]));
-foreach ($hrefs as $u) {
-    if ($u === '#hrd-attention') { $checked++; continue; }
-    if ($u === '#' || $u === '') { $bad[] = "empty link '$u'"; continue; }
-    $path = trim((string)parse_url($u, PHP_URL_PATH), '/');
-    $base = trim((string)parse_url(getUrl(''), PHP_URL_PATH), '/');
-    if ($base !== '' && str_starts_with($path, $base . '/')) $path = substr($path, strlen($base) + 1);
-    if (!preg_match('#^[a-z_]+$#', $path)) continue;   // assets, CDN
+$allowed = [
+    'employees' => ['employment_status', 'probation', 'department', 'joined_year', 'edit_id', 'action'],
+    'employee_details' => ['id'], 'leave_details' => ['id'],
+    'leaves' => ['status', 'start_date', 'end_date', 'on_date'],
+    'hr_actions' => ['type', 'status', 'from', 'to', 'ack', 'action'],
+    'employee_contracts' => ['status', 'expiring'],
+    'recruitment' => ['openings', 'tab', 'stage', 'action'],
+    'payroll' => ['period', 'action'], 'attendance' => ['date', 'status'],
+];
+$badL = []; $checked = 0;
+foreach (array_unique(array_map(fn($u) => html_entity_decode($u, ENT_QUOTES), $hm[1])) as $u) {
+    if (in_array($u, ['#hrd-chart', '#hrd-decisions'], true)) { $checked++; continue; }
+    if ($u === '#' || $u === '') { $badL[] = "empty link '$u'"; continue; }
+    $path = basename((string)parse_url($u, PHP_URL_PATH));
+    if (!preg_match('#^[a-z_]+$#', $path)) continue;
     $checked++;
-    if ($routes && !in_array($path, $routes, true)) { $bad[] = "no route '$path'"; continue; }
+    if (!in_array($path, $routes, true)) { $badL[] = "no route '$path'"; continue; }
     parse_str((string)parse_url($u, PHP_URL_QUERY), $qs);
-    $allowed = ['employee_details' => ['id'], 'leave_details' => ['id'], 'leaves' => ['status', 'start_date', 'end_date'], 'hr_actions' => ['type', 'status', 'from', 'to']];
-    foreach (array_keys($qs) as $k) if (!in_array($k, $allowed[$path] ?? [], true)) $bad[] = "$path?$k is not read by that page";
-    if ($path === 'employee_details' && !(int)$pdo->query('SELECT COUNT(*) FROM employees WHERE employee_id = ' . (int)($qs['id'] ?? 0))->fetchColumn()) $bad[] = "employee_details?id=" . ($qs['id'] ?? '') . ' does not exist';
-    if ($path === 'leave_details' && $pdo->query('SELECT status FROM leaves WHERE leave_id = ' . (int)($qs['id'] ?? 0))->fetchColumn() !== 'pending') $bad[] = 'leave_details?id=' . ($qs['id'] ?? '') . ' is not a pending leave';
+    foreach (array_keys($qs) as $k) if (!in_array($k, $allowed[$path] ?? [], true)) $badL[] = "$path?$k is not read by that page";
+    if ($path === 'employee_details' && !(int)$pdo->query('SELECT COUNT(*) FROM employees WHERE employee_id = ' . (int)($qs['id'] ?? 0))->fetchColumn()) $badL[] = "employee_details?id={$qs['id']} missing";
+    if ($path === 'employees' && isset($qs['edit_id']) && !(int)$pdo->query('SELECT COUNT(*) FROM employees WHERE employee_id = ' . (int)$qs['edit_id'])->fetchColumn()) $badL[] = "employees?edit_id={$qs['edit_id']} missing";
+    if ($path === 'leave_details' && $pdo->query('SELECT status FROM leaves WHERE leave_id = ' . (int)($qs['id'] ?? 0))->fetchColumn() !== 'pending') $badL[] = "leave_details?id={$qs['id']} is not a pending leave";
 }
-$routes ? ok('route map available (' . count($routes) . ' routes)') : bad('could not read the route map');
-!$bad ? ok("$checked links checked: every one is a real route, real record, and a filter the page reads") : bad('broken links: ' . implode('; ', array_slice(array_unique($bad), 0, 6)));
-if ($pendL) {
-    [$mn, $mx] = $pdo->query("SELECT MIN(start_date), MAX(start_date) FROM leaves WHERE status='pending'")->fetch(PDO::FETCH_NUM);
-    $want = htmlspecialchars(getUrl('leaves') . '?' . http_build_query(['status' => 'pending', 'start_date' => $mn, 'end_date' => $mx]), ENT_QUOTES);
-    strpos($adminHtml, 'href="' . $want . '"') !== false ? ok("pending-leave link covers every pending request ($mn → $mx), not just this month") : bad('pending-leave link has the wrong range');
+!$badL ? ok("$checked links checked: real routes, real records, filters the target reads") : bad('broken links: ' . implode('; ', array_slice(array_unique($badL), 0, 6)));
+
+head('11. Target pages really read those filters / open those forms');
+$chk = [
+    'api/get_employees.php'           => ["'employment_status'", "'probation'", "'department'", "'joined_year'"],
+    'app/bms/pos/employees.php'       => ['EMP_LINK_FILTER', "urlParams.get('edit_id')", "action === 'new'"],
+    'app/bms/pos/leaves.php'          => ["\$_GET['on_date']", "start_date <= ? AND end_date >= ?"],
+    'app/bms/pos/hr_actions.php'      => ["['type', 'status', 'ack']", "qs.get('action') === 'new'", 'id="f_ack"'],
+    'api/get_lifecycle_events.php'    => ["\$_GET['ack']", 'acknowledged_at IS NULL'],
+    'app/bms/pos/employee_contracts.php' => ["['expiring', '#f_expiring']", 'expiring_in:'],
+    'app/bms/pos/recruitment.php'     => ["RC_QS.get('openings')", "RC_QS.get('tab')", "RC_QS.get('action') === 'new_opening'"],
+    'app/bms/pos/payroll.php'         => ['$periodOptions', "get('action') === 'process'"],
+];
+foreach ($chk as $f => $needles) {
+    $s = (string)file_get_contents("$root/$f");
+    $miss = array_filter($needles, fn($n) => strpos($s, $n) === false);
+    !$miss ? ok("$f handles the dashboard's links") : bad("$f is missing: " . implode(', ', $miss));
 }
-$ha = (string)file_get_contents("$root/app/bms/pos/hr_actions.php");
-(strpos($ha, "qs.get(k)") !== false && strpos($ha, "['from', 'to']") !== false) ? ok('HR Actions reads ?type, ?status, ?from, ?to from the address') : bad('HR Actions does not read the dashboard filters');
-$lvSrc = (string)file_get_contents("$root/app/bms/pos/leaves.php");
-(strpos($lvSrc, "\$_GET['status']") !== false && strpos($lvSrc, "\$_GET['start_date']") !== false && strpos($lvSrc, "\$_GET['end_date']") !== false)
-    ? ok('Leaves reads ?status, ?start_date and ?end_date') : bad('Leaves no longer reads the filters the dashboard sends');
+$old = sprintf('%04d-%02d', $year - 1, 1);
+strpos(run('app/bms/pos/payroll.php', ['period' => $old]), '<option value="' . $old . '" selected') !== false
+    ? ok("Payroll opened with ?period=$old really selects that month") : bad("Payroll does not select ?period=$old");
+
+head('12. Chart');
+strpos($src, "type: 'line'") !== false ? ok('line chart') : bad('no line chart');
+(strpos($src, "type: 'bar'") === false && strpos($src, "type: 'doughnut'") === false) ? ok('no bar/doughnut chart') : bad('bar or doughnut chart present');
+(strpos($src, "yAxisID: 'yMoney'") !== false && strpos($src, "yAxisID: 'yCount'") !== false) ? ok('money and headcount on separate axes') : bad('dual axis missing');
+preg_match("/label: 'Headcount',\s*data: \[([\d,]*)\]/", $html, $hc);
+$ser = !empty($hc[1]) ? array_map('intval', explode(',', $hc[1])) : [];
+($ser && end($ser) === $directActive && count($ser) === (int)date('n')) ? ok("headcount line ends at live Active staff ($directActive), one point per month so far") : bad('headcount series wrong');
+preg_match("/label: 'Salary cost',\s*data: \[([^\]]*)\]/", $html, $cs);
+$costSer = !empty($cs[1]) ? array_map('floatval', explode(',', $cs[1])) : [];
+abs(array_sum($costSer) - $directCost) < 1 ? ok('salary cost line adds up to the card total') : bad('salary cost series does not add up to the card');
+strpos($src, "'?period=' + encodeURIComponent(periods[items[0].index])") !== false ? ok('clicking a month opens payroll?period=YYYY-MM') : bad('chart click does not open the month');
+
+head('13. Look (ui-constants.md)');
+strpos($src, '#d1e7dd') === false ? ok('no green cards') : bad('green card colour present');
+(strpos($src, '#e7f0ff') !== false && strpos($src, '#b6ccfe') !== false) ? ok('BMS blue stat colours used') : bad('blue stat colours missing');
 
 echo "\n\033[1m═══ Result ═══\033[0m\n";
 if ($failures === 0) { echo "\033[32m✅ All $passes checks passed.\033[0m\n"; exit(0); }
