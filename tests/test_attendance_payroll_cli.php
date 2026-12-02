@@ -60,14 +60,17 @@ $o = computeAttendanceOvertime(9.5, 8.0, 0.0);
 ($o['overtime_hours'] === 1.5 && $o['overtime_amount'] === 0.0) ? pass('OT hours counted even with no rate (amount 0)') : fail('OT-no-rate wrong: ' . json_encode($o));
 
 // ─────────────────────────────────────────────────────────────────────────
-section('4. Mode gating — both payroll files preserve the legacy path when off');
+section('4. Mode gating — the shared payroll engine preserves the legacy path when off');
+// Processing and the Run Payroll preview share ONE calculation (core/payroll_calc.php).
 $proc = src($root, 'api/process_payroll.php');
-has($proc, "attendancePayrollMode(\$pdo)", 'process reads the mode flag');
-has($proc, "if (\$att_mode === 'on')", 'process branches on mode');
-has($proc, "Legacy behaviour — unchanged", 'process keeps the legacy attendance branch');
-has($proc, "'item_name' => 'Overtime'", 'process adds an Overtime payslip line (mode on)');
 $prev = src($root, 'api/preview_payroll.php');
-has($prev, "if (\$att_mode === 'on')", 'preview mirrors the mode branch');
+$calc = src($root, 'core/payroll_calc.php');
+has($proc, "payrollComputeEmployee(", 'process uses the shared engine');
+has($prev, "payrollComputeEmployee(", 'preview uses the same shared engine');
+has($calc, "attendancePayrollMode(\$pdo)", 'engine reads the mode flag');
+has($calc, "if (\$attOn)", 'engine branches on mode');
+has($calc, "Legacy: basic paid pro-rata on present/late days out of 22", 'engine keeps the legacy attendance branch');
+has($calc, "'item_name' => 'Overtime'", 'engine adds an Overtime payslip line (mode on)');
 $ma = src($root, 'api/mark_attendance.php');
 has($ma, "computeAttendanceOvertime", 'mark_attendance computes overtime on save');
 has($ma, "overtime_hours = ?", 'mark_attendance persists overtime columns');

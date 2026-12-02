@@ -47,8 +47,10 @@ section('2. Migration + wiring');
 ($pdo->query("SHOW TABLES LIKE 'leave_balances'")->fetch()) ? pass('leave_balances table exists') : fail('leave_balances missing');
 has(src($root, 'api/approve_leave.php'), "leaveBalanceFor", 'approve_leave enforces the balance');
 has(src($root, 'api/approve_leave.php'), "would exceed the leave balance", 'approve_leave blocks over-application');
-has(src($root, 'api/process_payroll.php'), "unpaidLeaveDaysInPeriod", 'payroll deducts unpaid leave (mode on)');
-has(src($root, 'api/preview_payroll.php'), "unpaidLeaveDaysInPeriod", 'preview mirrors the unpaid-leave deduction');
+// Processing and the preview share ONE calculation (core/payroll_calc.php).
+has(src($root, 'core/payroll_calc.php'), "unpaidLeaveDaysInPeriod", 'payroll deducts unpaid leave (mode on)');
+has(src($root, 'api/process_payroll.php'), "payrollComputeEmployee(", 'processing uses the shared engine');
+has(src($root, 'api/preview_payroll.php'), "payrollComputeEmployee(", 'preview mirrors it through the same engine');
 // Since 2026-09-07 (perf fix), header.php no longer includes the accrual cron
 // inline (that used to make whichever page load was "due" absorb the scan
 // synchronously) — it fires a fire-and-forget ping to api/run_background_jobs.php,
