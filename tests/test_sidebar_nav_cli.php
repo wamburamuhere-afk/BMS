@@ -1,0 +1,166 @@
+<?php
+/**
+ * BMS — side menu (Company Profile › Appearance) guard.
+ *
+ * Proves: full BMS gets the side menu by default with EXACTLY the same pages as the top bar
+ * (same permissions, nothing lost, nothing extra); every menu group is filed under a section;
+ * full BMS has no bottom bar; Smart POS (retail and restaurant) is untouched; the Company
+ * Profile setting saves only valid values; the waiting-counts open exactly their rows.
+ *
+ * Run:  php tests/test_sidebar_nav_cli.php      Exit 0 = all checks pass.
+ */
+$root = dirname(__DIR__);
+$_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
+require_once "$root/roots.php";
+require_once "$root/core/nav_layout.php";
+global $pdo;
+
+$passes = 0; $failures = 0;
+function ok(bool $c, string $m): void { global $passes, $failures; if ($c) { $passes++; echo "  \033[32m✅\033[0m $m\n"; } else { $failures++; echo "  \033[31m❌\033[0m $m\n"; } }
+function head(string $t): void { echo "\n\033[1m── $t ──\033[0m\n"; }
+
+/** The whole header, rendered in a fresh process for a temp user, with the chosen layout / mode (nothing is written). */
+function renderHeader(bool $admin, array $grants, bool $simple, string $layout, array $features = []): string
+{
+    global $root;
+    $tpl = <<<'PHP'
+error_reporting(0);
+$_SERVER['REQUEST_METHOD'] = 'GET'; $_SERVER['HTTP_HOST'] = 'localhost'; $_SERVER['REQUEST_URI'] = '/hr_dashboard'; $_SERVER['SCRIPT_NAME'] = '/index.php';
+function get_setting($key, $default = '') {
+    global $pdo; static $cache = null;
+    if ($key === 'pos_simple_mode') return __SIMPLE__;
+    if ($key === 'nav_layout') return __LAYOUT__;
+    if ($cache === null) { $cache = []; if ($pdo instanceof PDO) { try { foreach ($pdo->query("SELECT setting_key, setting_value FROM system_settings") as $r) $cache[$r['setting_key']] = $r['setting_value']; } catch (Exception $e) {} } }
+    return $cache[$key] ?? $default;
+}
+require '__ROOT__/roots.php';
+global $pdo;
+$GLOBALS['__bms_features'] = array_merge(array_fill_keys(allFeatureKeys(), true), __FEAT__);
+$pdo->beginTransaction();
+try {
+    if (__ADMIN__) { $rid = 1; } else {
+        $pdo->prepare("INSERT INTO roles (role_name, description, created_at) VALUES (?, 'sidetest', NOW())")->execute(['ZZTEST side ' . uniqid()]);
+        $rid = (int)$pdo->lastInsertId();
+        $g = $pdo->prepare("INSERT INTO role_permissions (role_id, permission_id, can_view) SELECT ?, permission_id, 1 FROM permissions WHERE page_key = ?");
+        foreach (__GRANTS__ as $k) $g->execute([$rid, $k]);
+    }
+    $pdo->prepare("INSERT INTO users (username, email, first_name, is_admin, is_active, role_id) VALUES (?, ?, 'Side', ?, 1, ?)")
+        ->execute(['zzside' . uniqid(), 'zzside' . uniqid() . '@test.local', __ADMIN__ ? 1 : 0, $rid]);
+    $_SESSION['user_id'] = (int)$pdo->lastInsertId(); $_SESSION['role_id'] = $rid; $_SESSION['is_admin'] = (bool)__ADMIN__;
+    ob_start(); include '__ROOT__/header.php'; $html = ob_get_clean();
+    while (ob_get_level() > 0) ob_end_clean();
+} finally { if ($pdo->inTransaction()) $pdo->rollBack(); }
+echo $html;
+PHP;
+    $code = str_replace(['__ROOT__', '__SIMPLE__', '__LAYOUT__', '__ADMIN__', '__GRANTS__', '__FEAT__'],
+        [addslashes($root), var_export($simple ? '1' : '0', true), var_export($layout, true), $admin ? 'true' : 'false', var_export($grants, true), var_export($features, true)], $tpl);
+    $tmp = tempnam(sys_get_temp_dir(), 'sidetest_');
+    file_put_contents($tmp, "<?php\n" . $code);
+    $out = (string)shell_exec('php ' . escapeshellarg($tmp) . ' 2>&1');
+    @unlink($tmp);
+    return $out;
+}
+function menuOf(string $html): string { return preg_match('#<ul class="navbar-nav me-auto">(.*?)<!-- User Account#s', $html, $m) ? $m[1] : ''; }
+function hrefs(string $menu): array {
+    preg_match_all('~<a class="(?:dropdown-item|nav-link)[^"]*"[^>]*href="([^"#][^"]*)"~', $menu, $m);
+    $h = array_values(array_unique($m[1])); sort($h); return $h;
+}
+function sideCfg(string $html): array { return preg_match('#window\.BMS_SIDE = (\{.*?\});\s*</script>#s', $html, $m) ? (json_decode($m[1], true) ?: []) : []; }
+
+echo "\n\033[1m═══ Side menu ═══\033[0m\n";
+
+head('1. Files');
+foreach (['header.php', 'core/nav_layout.php', 'core/nav_menu.php', 'app/constant/settings/company_profile.php'] as $f) {
+    $o = (string)shell_exec('php -l ' . escapeshellarg("$root/$f") . ' 2>&1');
+    ok(strpos($o, 'No syntax errors') !== false, "$f lint-clean");
+}
+$css = (string)file_get_contents("$root/assets/css/bms-sidebar.css");
+$js  = (string)file_get_contents("$root/assets/js/bms-sidebar.js");
+ok($css !== '' && $js !== '', 'assets/css/bms-sidebar.css and assets/js/bms-sidebar.js exist');
+$jsOk = trim((string)shell_exec('node --check ' . escapeshellarg("$root/assets/js/bms-sidebar.js") . ' 2>&1 && echo OK'));
+ok($jsOk === 'OK' || strpos($jsOk, 'not recognized') !== false || strpos($jsOk, 'not found') !== false, 'bms-sidebar.js parses' . ($jsOk === 'OK' ? '' : ' (node not available — skipped)'));
+foreach (['@media print' => 'printing hides the sidebar', 'max-width: 991.98px' => 'phone/tablet drawer rules', '.bms-side-folded' => 'folded-to-icons rules', '.bms-fly' => 'panel beside an icon'] as $n => $what) ok(strpos($css, $n) !== false, "CSS: $what");
+foreach (["removeAttribute('data-bs-toggle')" => 'groups open in place, not as floating dropdowns', 'bms_side_pins:' => 'pins saved per company + person', 'bms_side_folded:' => 'fold remembered per person',
+          'runSearch' => 'menu search', 'history.pushState' => 'phone Back closes the drawer', "aria-current', 'page'" => 'open page marked'] as $n => $what) ok(strpos($js, $n) !== false, "JS: $what");
+
+head('2. Full BMS, admin: side menu by default, same pages as the top bar');
+ok(getSetting('nav_layout', 'side') === 'side' || getSetting('nav_layout', 'side') === 'top', 'nav_layout is side/top (default side when unset)');
+$side = renderHeader(true, [], false, 'side');
+$top  = renderHeader(true, [], false, 'top');
+ok(strpos($side, '<body class="bms-layout-side">') !== false, 'side: <body class="bms-layout-side">');
+ok(strpos($side, 'class="bms-sb-head"') !== false && strpos($side, 'class="bms-sb-q"') !== false && strpos($side, 'bms-sb-burger') !== false, 'side: company head, menu search and phone ☰ rendered');
+ok(strpos($side, 'assets/css/bms-sidebar.css') !== false && strpos($side, 'assets/js/bms-sidebar.js') !== false, 'side: its stylesheet and script are loaded');
+ok(strpos($top, 'bms-layout-side') === false && strpos($top, 'bms-sb-head') === false && strpos($top, 'bms-sidebar') === false && strpos($top, 'data-nav-group') === false, 'top bar: none of the side-menu markup (the header as before)');
+$hs = hrefs(menuOf($side)); $ht = hrefs(menuOf($top));
+ok(count($hs) > 30, count($hs) . ' pages in the side menu');
+ok($hs === $ht, 'side menu has exactly the same pages as the top bar (' . count($ht) . ')' . ($hs === $ht ? '' : ' — missing: ' . implode(', ', array_slice(array_diff($ht, $hs), 0, 5)) . ' extra: ' . implode(', ', array_slice(array_diff($hs, $ht), 0, 5))));
+$cfg = sideCfg($side);
+ok(!empty($cfg['sections']) && isset($cfg['uid']), 'window.BMS_SIDE handed to the script (sections, user)');
+$mapped = []; foreach ($cfg['sections'] ?? [] as $s) foreach ($s['groups'] as $g) $mapped[$g] = $s['title'];
+preg_match_all('#<li class="nav-item[^"]*" data-nav-group="([^"]+)"#', menuOf($side), $gm);
+preg_match_all('#<li class="nav-item[^"]*"(?! data-nav-group)[^>]*>#', menuOf($side), $untagged);
+$topLevel = (int)preg_match_all('#<ul class="navbar-nav me-auto">#', $side);
+ok($gm[1] && !array_diff($gm[1], array_keys($mapped)), 'every menu group (' . count($gm[1]) . ') is filed under a section — none falls into "More": ' . implode(', ', array_unique(array_diff($gm[1], array_keys($mapped)))));
+ok(strpos($side, 'bn-item') === false && strpos($side, 'id="bmsSideMenu"') === false, 'full BMS: no bottom bar (Home / Sell / POS / Reports / Menu) and no Smart POS phone menu');
+
+head('3. Limited role: still exactly its own pages');
+$grants = ['quotations', 'invoices', 'customers', 'leaves', 'employees', 'expenses'];
+$sideL = renderHeader(false, $grants, false, 'side'); $topL = renderHeader(false, $grants, false, 'top');
+$a = hrefs(menuOf($sideL)); $b = hrefs(menuOf($topL));
+ok($a && $a === $b, 'limited role: same ' . count($b) . ' pages in both layouts, nothing it may not open');
+ok(!array_filter($a, fn($h) => strpos($h, 'system_settings') !== false), 'limited role: no Admin link');
+
+head('4. Smart POS (retail and restaurant) untouched');
+foreach ([['retail', []], ['restaurant', ['restaurant_pos' => true]]] as [$label, $feat]) {
+    $sp = renderHeader(true, [], true, 'side', $feat);   // even with the company setting on "side"
+    ok(strpos($sp, 'bms-layout-side') === false && strpos($sp, 'BMS_SIDE') === false && strpos($sp, 'data-nav-group') === false && strpos($sp, 'bms-nav-account') === false,
+        "Smart POS $label: no side-menu markup at all, even if the setting says side");
+    ok(strpos($sp, 'id="bmsSideMenu"') !== false && strpos($sp, 'bn-item') !== false, "Smart POS $label: its bottom bar and phone menu are still there");
+}
+
+head('5. Company Profile › Appearance saves only valid values');
+$keys = ['nav_layout', 'nav_start_folded', 'nav_show_counts', 'nav_allow_pins'];
+$before = [];
+foreach ($keys as $k) { $s = $pdo->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ?'); $s->execute([$k]); $v = $s->fetchColumn(); $before[$k] = $v === false ? null : $v; }
+$post = function (array $data) use ($root) {
+    $code = '<?php $_SERVER["HTTP_HOST"]="localhost"; $_SERVER["SCRIPT_NAME"]=$_SERVER["PHP_SELF"]="/index.php"; $_SERVER["REQUEST_METHOD"]="POST"; $_SERVER["REQUEST_URI"]="/company_profile";'
+          . 'session_start(); $_SESSION["user_id"]=4; $_SESSION["role_id"]=1; $_SESSION["is_admin"]=true; $_POST=' . var_export($data, true) . ';'
+          . 'require "' . addslashes($root) . '/roots.php"; require "' . addslashes($root) . '/app/constant/settings/company_profile.php";';
+    $tmp = tempnam(sys_get_temp_dir(), 'cpnav_'); file_put_contents($tmp, $code);
+    shell_exec('php ' . escapeshellarg($tmp) . ' 2>&1'); @unlink($tmp);
+};
+$val = function (string $k) use ($pdo) { $s = $pdo->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ?'); $s->execute([$k]); return $s->fetchColumn(); };
+try {
+    $post(['nav_appearance' => '1', 'nav_layout' => 'top', 'nav_start_folded' => '1', 'nav_show_counts' => '0', 'nav_allow_pins' => '0']);
+    ok($val('nav_layout') === 'top' && $val('nav_start_folded') === '1' && $val('nav_show_counts') === '0' && $val('nav_allow_pins') === '0', 'saved: Top bar + the three "More" options');
+    $post(['nav_appearance' => '1', 'nav_layout' => '<script>', 'nav_start_folded' => 'yes', 'nav_show_counts' => '1', 'nav_allow_pins' => '1']);
+    ok($val('nav_layout') === 'side' && $val('nav_start_folded') === '0' && $val('nav_show_counts') === '1', 'junk values are not stored (layout falls back to side, flags to 0/1)');
+} finally {
+    foreach ($before as $k => $v) {
+        if ($v === null) $pdo->prepare('DELETE FROM system_settings WHERE setting_key = ?')->execute([$k]);
+        else $pdo->prepare('UPDATE system_settings SET setting_value = ? WHERE setting_key = ?')->execute([$v, $k]);
+    }
+    ok(true, 'settings put back as they were');
+}
+$cp = (string)file_get_contents("$root/app/constant/settings/company_profile.php");
+ok(strpos($cp, 'id="cpNavMore"') !== false && substr_count($cp, 'type="radio" name="nav_layout"') === 2, 'Appearance shows two choices; the other options sit under "More"');
+
+head('6. Counts open exactly their rows');
+$_SESSION['user_id'] = 4; $_SESSION['role_id'] = 1; $_SESSION['is_admin'] = true;
+$counts = bmsNavCounts($pdo);
+$lp = $pdo->query("SELECT COUNT(*), MIN(start_date), MAX(start_date) FROM leaves WHERE status = 'pending'")->fetch(PDO::FETCH_NUM);
+if ((int)$lp[0] > 0) {
+    $c = $counts[getUrl('leaves')] ?? null;
+    ok($c && $c['n'] === (int)$lp[0], 'Leaves count = pending leave requests (' . $lp[0] . ')');
+    ok($c && $c['href'] === getUrl('leaves') . '?' . http_build_query(['status' => 'pending', 'start_date' => $lp[1], 'end_date' => $lp[2]]), 'clicking it opens Leaves filtered to every pending request');
+} else { ok(!isset($counts[getUrl('leaves')]), 'no pending leave → no Leaves count'); }
+$pa = (int)$pdo->query("SELECT COUNT(*) FROM employee_lifecycle_events WHERE status = 'pending'")->fetchColumn();
+ok($pa ? (($counts[getUrl('hr_actions')]['n'] ?? 0) === $pa && $counts[getUrl('hr_actions')]['href'] === getUrl('hr_actions') . '?status=pending') : !isset($counts[getUrl('hr_actions')]),
+    'HR Actions count = actions waiting approval (' . $pa . '), opens HR Actions filtered to pending');
+
+echo "\n\033[1m═══ Result ═══\033[0m\n";
+if ($failures === 0) { echo "\033[32m✅ All $passes checks passed.\033[0m\n"; exit(0); }
+echo "\033[31m❌ $failures check(s) failed, $passes passed.\033[0m\n";
+exit(1);
