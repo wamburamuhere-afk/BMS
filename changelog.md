@@ -1,5 +1,19 @@
 # BMS Changelog
 
+## 2026-12-02 — feat(nav): side menu for full BMS (desktop and phone), Company Profile › Appearance
+
+**Changed:** `header.php`, `core/nav_menu.php`, `core/nav_layout.php` (new), `assets/css/bms-sidebar.css` (new), `assets/js/bms-sidebar.js` (new), `app/constant/settings/company_profile.php`, `tests/test_sidebar_nav_cli.php` (new), `tests/test_header_nav_menu_cli.php`
+
+Design chosen from the clickable prototype: style "A · Clean Light" with the slim top bar.
+
+- **Full BMS gets a side menu by default.** White sidebar, BMS blue for the open page, groups filed under Overview · Sell · Buy & stock · Money · People & work · Insights · System; groups open in place; the open page is highlighted and its group opens by itself; the slim white top bar shows where you are (e.g. Operations › HR Dashboard) with Help, language and the user menu.
+- **Search the menu** (Ctrl/⌘ K), **pin pages** to the top (☆, per person and company, this browser; a pin is shown only while the page is still in that person's menu), **fold to icons** with a panel beside each icon (remembered per person), **red counts** of what is waiting (pending leave, HR actions waiting approval, unread notifications) — clicking a count opens exactly those rows.
+- **Phone / tablet:** the same menu as a drawer (☰), with search and pins; closes with ✕, a tap outside, Back or Esc. **No bottom bar** in full BMS.
+- **Smart POS (retail and restaurant) is unchanged** — top bar, bottom bar and its phone menu exactly as before, even if the company setting says side.
+- **One menu, two layouts:** the sidebar re-lays out the header's own menu markup (no second copy), so permissions, features and modes are identical. `bmsNavMenu()` adds `data-nav-group` only while the side menu is on, so the top bar's and Smart POS's markup stay byte-identical.
+- **Company Profile › Appearance (admins):** two choices — Side menu (default) or Top bar (as before); "More" holds: start folded, show counts, let people pin pages. Only valid values are stored.
+- **Checked:** `test_sidebar_nav_cli` 39/39 — the side menu has exactly the same 110 pages as the top bar for admin and the same 7 for a limited role; all 13 groups land in a section; no bottom bar in full BMS; Smart POS retail and restaurant have no side-menu markup and keep their bottom bar; Company Profile saves and rejects junk; counts open their rows. `test_header_nav_menu_cli` 20/20 (top bar and Smart POS headers byte-identical to develop; two loose `dashboard` patterns in that test tightened — they matched `/hr_dashboard` too). Clicked through in Chrome on a local copy: desktop sections, open/close, search ("pay" → 4 pages), pin/unpin, fold to icons + panel, breadcrumb; phone 390px: app bar, drawer opens/closes (✕ and tap outside), compact account row, no bottom bar.
+
 ## 2026-12-02 — feat(payroll): Run Payroll preview shows every amount — NSSF, PAYE, SDL, other deductions, company cost — and always equals what is saved
 
 **Changed:** `core/payroll_calc.php` (new), `api/process_payroll.php`, `api/preview_payroll.php`, `app/bms/pos/payroll.php`, `tests/test_payroll_preview_cli.php` (new), `tests/test_attendance_payroll_cli.php`, `tests/test_leave_balance_cli.php`, `tests/test_salary_components_cli.php`

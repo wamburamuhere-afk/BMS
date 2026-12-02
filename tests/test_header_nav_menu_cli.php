@@ -51,7 +51,7 @@ register_shutdown_function(function () {
  * Render the nav <ul> of $headerFile in a fresh process for a temp user.
  * $roleId 1 = admin; otherwise a temp role is created with $grants (page_keys).
  */
-function renderNav(string $headerFile, array $grants, bool $admin, bool $simple, array $featureOverrides = []): string
+function renderNav(string $headerFile, array $grants, bool $admin, bool $simple, array $featureOverrides = [], string $layout = 'top'): string
 {
     global $root;
     $tpl = <<<'PHP'
@@ -65,6 +65,7 @@ function get_setting($key, $default = '') {
     global $pdo;
     static $cache = null;
     if ($key === 'pos_simple_mode') return __SIMPLE__;
+    if ($key === 'nav_layout') return __LAYOUT__;   // menu layout (core/nav_layout.php); 'top' = the header as it always was
     if ($cache === null) {
         $cache = [];
         if ($pdo instanceof PDO) {
@@ -97,11 +98,12 @@ try {
 } finally {
     if ($pdo->inTransaction()) $pdo->rollBack();
 }
-echo preg_match('/<ul class="navbar-nav me-auto">(.*?)<!-- User Account/s', $html, $m) ? $m[1] : 'NO_NAV';
+echo __RAW__ ? $html : (preg_match('/<ul class="navbar-nav me-auto">(.*?)<!-- User Account/s', $html, $m) ? $m[1] : 'NO_NAV');
 PHP;
     $code = str_replace(
-        ['__ROOT__', '__HEADER__', '__SIMPLE__', '__ADMIN__', '__GRANTS__', '__FEATOVR__'],
-        [addslashes($root), addslashes($headerFile), var_export($simple ? '1' : '0', true), $admin ? 'true' : 'false', var_export($grants, true), var_export($featureOverrides, true)],
+        ['__ROOT__', '__HEADER__', '__SIMPLE__', '__ADMIN__', '__GRANTS__', '__FEATOVR__', '__LAYOUT__', '__RAW__'],
+        [addslashes($root), addslashes($headerFile), var_export($simple ? '1' : '0', true), $admin ? 'true' : 'false', var_export($grants, true), var_export($featureOverrides, true),
+         var_export($layout === 'raw-side' ? 'side' : $layout, true), $layout === 'raw-side' ? 'true' : 'false'],
         $tpl
     );
     $tmp = tempnam(sys_get_temp_dir(), 'navtest_');
@@ -221,11 +223,12 @@ if (!is_string($oldSrc) || strpos($oldSrc, '<?php') !== 0) {
             $label .= ', Restaurant POS off';
             $new = normNav(renderNav($hdr, $grants, $admin, $simple, $noRestaurant));
             $old = normNav(renderNav($oldHdr, $grants, $admin, $simple, $noRestaurant));
-            if ($simple && $admin) {
+            if ($simple && $admin && !preg_match('#<li class="nav-item"> ?<a class="nav-link" href="[^"]*/dashboard"><i class="bi bi-speedometer2"></i>#', $old)) {
+                // (Only while origin/develop predates that move — once it has it, both sides already match.)
                 // Smart POS: Dashboard moved out of "My Business" into its own first menu item
                 // (the ONLY intended change). Check it, then compare everything else as before.
-                $ownRe  = '#<li class="nav-item"> ?<a class="nav-link" href="[^"]*dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a> ?</li>#';
-                $dropRe = '#<li><a class="dropdown-item" href="[^"]*dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a></li>#';
+                $ownRe  = '#<li class="nav-item"> ?<a class="nav-link" href="[^"]*/dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a> ?</li>#';
+                $dropRe = '#<li><a class="dropdown-item" href="[^"]*/dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a></li>#';
                 ok(preg_match($ownRe, $new, $m, PREG_OFFSET_CAPTURE) === 1 && strpos($new, 'id="coreDropdown"') > $m[0][1],
                     "$label: Dashboard is its own first menu item, ahead of My Business");
                 $before = substr($new, 0, strpos($new, 'id="coreDropdown"'));
@@ -252,10 +255,18 @@ if (!is_string($oldSrc) || strpos($oldSrc, '<?php') !== 0) {
         $newR = normNav(renderNav($hdr, [], true, true));
         $oldR = normNav(renderNav($oldHdr, [], true, true));
         ok(strpos($newR, 'id="restaurantDropdown"') !== false, 'admin, Simple POS mode, Restaurant POS on: Restaurant is a dropdown (Menu, Tables, Kitchen…)');
-        // Same Smart POS Dashboard move as above is the only other allowed difference.
-        $newR = preg_replace('#<li class="nav-item"> ?<a class="nav-link" href="[^"]*dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a> ?</li>#', '', $newR, 1);
-        $oldR = preg_replace('#<li><a class="dropdown-item" href="[^"]*dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a></li>#', '', $oldR, 1);
+        // Same Smart POS Dashboard move as above is the only other allowed difference (while develop predates it).
+        // (href ends in "/dashboard" exactly — "/hr_dashboard" uses the same icon and must not match.)
+        if (!preg_match('#<li class="nav-item"> ?<a class="nav-link" href="[^"]*/dashboard"><i class="bi bi-speedometer2"></i>#', $oldR)) {
+            $newR = preg_replace('#<li class="nav-item"> ?<a class="nav-link" href="[^"]*/dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a> ?</li>#', '', $newR, 1);
+            $oldR = preg_replace('#<li><a class="dropdown-item" href="[^"]*/dashboard"><i class="bi bi-speedometer2"></i> ?[^<]*</a></li>#', '', $oldR, 1);
+        }
         ok($cut($newR) === $cut($oldR), 'admin, Simple POS mode, Restaurant POS on: everything else in the nav identical');
+        if ($cut($newR) !== $cut($oldR)) {
+            $x = $cut($newR); $y = $cut($oldR); $i = 0; $n = min(strlen($x), strlen($y));
+            while ($i < $n && $x[$i] === $y[$i]) $i++;
+            echo "      first diff @$i\n      new: " . substr($x, max(0, $i - 80), 240) . "\n      old: " . substr($y, max(0, $i - 80), 240) . "\n";
+        }
     } finally {
         @unlink($oldHdr);
     }
