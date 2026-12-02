@@ -24,7 +24,7 @@ if (!canCreate('customers')) {
 try {
     // Validate required fields
     if (empty($_POST['customer_name'])) {
-        throw new Exception('Customer name is required');
+        throw new Exception(t('Customer name is required'));
     }
 
     // Phase E — project-scope gate: can only add customer to a project in scope
@@ -158,13 +158,13 @@ try {
 
     echo json_encode([
         'success' => true, 
-        'message' => 'Customer added successfully',
+        'message' => t('Customer added successfully'),
         'customer_id' => $customerId
     ]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log("Add Customer Error: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }
 ?>

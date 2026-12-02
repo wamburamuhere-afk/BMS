@@ -127,8 +127,8 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-1" id="printHeader" style="margin-top: -20px !important;">
        
-        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 2px 0; font-size: 12pt; letter-spacing: 1px;">EMPLOYEE RECORDS REPORT</h2>
-        <p style="color: #6c757d; margin: 0; font-size: 8pt;">Generated on: <?= date('F j, Y, g:i a') ?></p>
+        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 2px 0; font-size: 12pt; letter-spacing: 1px;"><?= htmlspecialchars(t('EMPLOYEE RECORDS REPORT')) ?></h2>
+        <p style="color: #6c757d; margin: 0; font-size: 8pt;"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('F j, Y, g:i a') ?></p>
         <div style="border-bottom: 2px solid #0d6efd; margin-top: 5px; margin-bottom: 10px;"></div>
     </div>
 
@@ -137,25 +137,25 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
         <div class="row g-3 mb-4">
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 12px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Total Employees</p>
+                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Total Employees')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 16pt;"><?= $total_employees ?></h3>
                 </div>
             </div>
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 12px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Active Staff</p>
+                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Active Staff')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 16pt;"><?= count($active_employees) ?></h3>
                 </div>
             </div>
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 12px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">On Leave</p>
+                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('On Leave')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 16pt;"><?= count($on_leave_employees) ?></h3>
                 </div>
             </div>
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 12px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Probation</p>
+                    <p style="color: #666; font-size: 9pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Probation')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 16pt;"><?= count($probation_employees) ?></h3>
                 </div>
             </div>
@@ -165,9 +165,9 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="#">Operations</a></li>
-            <li class="breadcrumb-item active">Employee Management</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item"><a href="#"><?= htmlspecialchars(t('Operations')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Employee Management')) ?></li>
         </ol>
     </nav>
 
@@ -176,20 +176,20 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
         <div class="col-12">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                 <div>
-                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-people-fill text-primary"></i> Employee Management</h2>
-                    <p class="text-muted mb-0">Professional management of employee records and payroll</p>
+                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-people-fill text-primary"></i> <?= htmlspecialchars(t('Employee Management')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Professional management of employee records and payroll')) ?></p>
                 </div>
                 <div class="d-flex flex-wrap gap-2">
                     <?php if ($can_edit_employees): ?>
                     <button type="button" class="btn btn-primary px-4 shadow-sm action-btn-premium flex-grow-1 flex-md-grow-0" data-bs-toggle="modal" data-bs-target="#addEmployeeModal" style="font-weight: 600;">
-                        <i class="bi bi-person-plus-fill me-1"></i> Add Employee
+                        <i class="bi bi-person-plus-fill me-1"></i> <?= htmlspecialchars(t('Add Employee')) ?>
                     </button>
                     <?php endif; ?>
                     <a href="<?= getUrl('employee_report') ?>" class="btn btn-outline-primary px-4 shadow-sm action-btn-premium flex-grow-1 flex-md-grow-0" style="font-weight: 600;">
-                        <i class="bi bi-graph-up-arrow me-1"></i> Reports
+                        <i class="bi bi-graph-up-arrow me-1"></i> <?= htmlspecialchars(t('Reports')) ?>
                     </a>
                     <a href="<?= getUrl('inactive_employees') ?>" class="btn btn-outline-secondary px-4 shadow-sm action-btn-premium flex-grow-1 flex-md-grow-0" style="font-weight: 600;">
-                        <i class="bi bi-person-x me-1"></i> Inactive Employees
+                        <i class="bi bi-person-x me-1"></i> <?= htmlspecialchars(t('Inactive Employees')) ?>
                     </a>
                 </div>
             </div>
@@ -204,7 +204,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0"><?= $total_employees ?></h4>
-                            <p class="mb-0">Total Employees</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Total Employees')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-people-fill" style="font-size: 2rem;"></i>
@@ -219,7 +219,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0"><?= count($active_employees) ?></h4>
-                            <p class="mb-0">Active Staff</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Active Staff')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-person-check-fill" style="font-size: 2rem;"></i>
@@ -234,7 +234,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0"><?= count($on_leave_employees) ?></h4>
-                            <p class="mb-0">On Leave</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('On Leave')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-calendar2-range-fill" style="font-size: 2rem;"></i>
@@ -249,7 +249,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0"><?= count($probation_employees) ?></h4>
-                            <p class="mb-0">Probation</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Probation')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-clock-fill" style="font-size: 2rem;"></i>
@@ -293,8 +293,8 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
     ?>
     <?php if ($emp_link_labels): ?>
     <div class="alert d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3" style="background:#e7f0ff;border:1px solid #b6ccfe;color:#084298;" id="empLinkFilter">
-        <span><i class="bi bi-funnel-fill me-1"></i> Showing: <strong><?= htmlspecialchars(implode(' · ', $emp_link_labels)) ?></strong></span>
-        <a href="<?= getUrl('employees') ?>" class="btn btn-sm btn-outline-primary">Show all employees</a>
+        <span><i class="bi bi-funnel-fill me-1"></i> <?= htmlspecialchars(t('Showing:')) ?> <strong><?= htmlspecialchars(implode(' · ', $emp_link_labels)) ?></strong></span>
+        <a href="<?= getUrl('employees') ?>" class="btn btn-sm btn-outline-primary"><?= htmlspecialchars(t('Show all employees')) ?></a>
     </div>
     <?php endif; ?>
     <script>const EMP_LINK_FILTER = <?= json_encode((object)$emp_link_filter) ?>;</script>
@@ -302,26 +302,26 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
     <!-- Filters Card -->
     <div class="card mb-4 d-print-none border-0 shadow-sm">
         <div class="card-header bg-light border-bottom">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> Filters & Search</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> <?= htmlspecialchars(t('Filters & Search')) ?></h6>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-xl-2 col-md-4 col-sm-6">
                     <label class="form-label small fw-bold text-muted"><?= t('Employment Status') ?></label>
                     <select class="form-select border-0 shadow-sm select2-static" id="statusFilter" style="border-radius: 8px;">
-                        <option value="">All Status</option>
-                        <option value="active">Active</option>
-                        <option value="probation">Probation</option>
-                        <option value="contract">Contract</option>
-                        <option value="on_leave">On Leave</option>
-                        <option value="terminated">Terminated</option>
-                        <option value="resigned">Resigned</option>
+                        <option value=""><?= htmlspecialchars(t('All Status')) ?></option>
+                        <option value="active"><?= htmlspecialchars(t('Active')) ?></option>
+                        <option value="probation"><?= htmlspecialchars(t('Probation')) ?></option>
+                        <option value="contract"><?= htmlspecialchars(t('Contract')) ?></option>
+                        <option value="on_leave"><?= htmlspecialchars(t('On Leave')) ?></option>
+                        <option value="terminated"><?= htmlspecialchars(t('Terminated')) ?></option>
+                        <option value="resigned"><?= htmlspecialchars(t('Resigned')) ?></option>
                     </select>
                 </div>
                 <div class="col-xl-2 col-md-4 col-sm-6">
                     <label class="form-label small fw-bold text-muted"><?= t('Department') ?></label>
                     <select class="form-select border-0 shadow-sm select2-static" id="departmentFilter" style="border-radius: 8px;">
-                        <option value="">All Departments</option>
+                        <option value=""><?= htmlspecialchars(t('All Departments')) ?></option>
                         <?php foreach ($departments as $dept): ?>
                             <option value="<?= $dept['department_id'] ?>"><?= caseFormat($dept['department_name']) ?></option>
                         <?php endforeach; ?>
@@ -330,7 +330,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                 <div class="col-xl-2 col-md-4 col-sm-6">
                     <label class="form-label small fw-bold text-muted"><?= t('Designation') ?></label>
                     <select class="form-select border-0 shadow-sm select2-static" id="designationFilter" style="border-radius: 8px;">
-                        <option value="">All Designations</option>
+                        <option value=""><?= htmlspecialchars(t('All Designations')) ?></option>
                         <?php foreach ($designations as $designation): ?>
                             <option value="<?= $designation['designation_id'] ?>"><?= caseFormat($designation['designation_name']) ?></option>
                         <?php endforeach; ?>
@@ -339,7 +339,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                 <div class="col-xl-2 col-md-4 col-sm-6">
                     <label class="form-label small fw-bold text-muted"><?= t('Employment Type') ?></label>
                     <select class="form-select border-0 shadow-sm select2-static" id="employmentTypeFilter" style="border-radius: 8px;">
-                        <option value="">All Types</option>
+                        <option value=""><?= htmlspecialchars(t('All Types')) ?></option>
                         <?php foreach ($employment_types as $type): ?>
                             <option value="<?= $type['type_id'] ?>"><?= caseFormat($type['type_name']) ?></option>
                         <?php endforeach; ?>
@@ -347,10 +347,10 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                 </div>
                 <div class="col-xl-4 col-md-8 col-sm-12 d-flex align-items-end gap-2">
                     <button type="button" class="btn btn-primary flex-grow-1 shadow-sm" onclick="applyFilters()" style="border-radius: 8px;">
-                        <i class="bi bi-filter"></i> <span class="d-none d-sm-inline">Apply Filters</span><span class="d-inline d-sm-none">Apply</span>
+                        <i class="bi bi-filter"></i> <span class="d-none d-sm-inline"><?= htmlspecialchars(t('Apply Filters')) ?></span><span class="d-inline d-sm-none"><?= htmlspecialchars(t('Apply')) ?></span>
                     </button>
                     <button type="button" class="btn btn-outline-secondary px-3 shadow-sm" onclick="clearFilters()" style="border-radius: 8px;">
-                        <i class="bi bi-arrow-clockwise"></i> Clear
+                        <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Clear')) ?>
                     </button>
                 </div>
             </div>
@@ -364,7 +364,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                 <!-- Export Group -->
                 <div class="btn-group shadow-sm bg-white" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printEmployees()" style="background: #fff; color: #444;">
-                        <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline">Print</span>
+                        <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline"><?= htmlspecialchars(t('Print')) ?></span>
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportEmployees()" style="background: #fff; color: #444;">
@@ -373,20 +373,20 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     <?php if ($can_edit_employees): ?>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" data-bs-toggle="modal" data-bs-target="#importEmployeesModal" style="background: #fff; color: #444;">
-                        <i class="bi bi-upload text-info me-1"></i> <span class="d-none d-md-inline">Import</span>
+                        <i class="bi bi-upload text-info me-1"></i> <span class="d-none d-md-inline"><?= htmlspecialchars(t('Import')) ?></span>
                     </button>
                     <?php endif; ?>
                 </div>
                 
                 <!-- Pagesize Group -->
                 <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                    <span class="small text-muted me-2 d-none d-md-inline"><i class="bi bi-list-ol"></i> Show:</span>
+                    <span class="small text-muted me-2 d-none d-md-inline"><i class="bi bi-list-ol"></i> <?= htmlspecialchars(t('Show:')) ?></span>
                     <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 50px; box-shadow: none; background: transparent;" onchange="$('#employeesTable').DataTable().page.len(this.value).draw();">
                         <option value="10">10</option>
                         <option value="25" selected>25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
-                        <option value="-1">All</option>
+                        <option value="-1"><?= htmlspecialchars(t('All')) ?></option>
                     </select>
                 </div>
 
@@ -401,11 +401,11 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
             <div class="d-flex align-items-center gap-2 ms-auto ms-md-0">
                 <div class="btn-group shadow-sm bg-white d-none d-md-flex" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                     <button type="button" id="btn-table-view" class="btn btn-white fw-medium px-3 border-0" onclick="toggleView('table')" style="background: #fff; color: #444;">
-                        <i class="bi bi-list-task text-primary"></i> <span class="d-none d-xl-inline">List</span>
+                        <i class="bi bi-list-task text-primary"></i> <span class="d-none d-xl-inline"><?= htmlspecialchars(t('List')) ?></span>
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" id="btn-card-view" class="btn btn-white fw-medium px-3 border-0" onclick="toggleView('card')" style="background: #fff; color: #444;">
-                        <i class="bi bi-grid-3x3-gap text-primary"></i> <span class="d-none d-xl-inline">Card</span>
+                        <i class="bi bi-grid-3x3-gap text-primary"></i> <span class="d-none d-xl-inline"><?= htmlspecialchars(t('Card')) ?></span>
                     </button>
                 </div>
                 <span class="badge bg-success-soft text-success border border-success px-3 py-2 fs-6 rounded-pill d-none d-sm-inline">
@@ -503,13 +503,13 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                 
                                 <div class="mb-2">
                                     <small><i class="bi bi-calendar"></i> 
-                                        Hired: <?= date('d M Y', strtotime($employee['hire_date'])) ?>
+                                        <?= htmlspecialchars(t('Hired:')) ?> <?= date('d M Y', strtotime($employee['hire_date'])) ?>
                                     </small>
                                 </div>
                                 
                                 <div class="mb-3">
                                     <small class="text-success">
-                                        <i class="bi bi-cash"></i> Salary: <?= format_currency($employee['basic_salary'] ?? 0) ?>
+                                        <i class="bi bi-cash"></i> <?= htmlspecialchars(t('Salary:')) ?> <?= format_currency($employee['basic_salary'] ?? 0) ?>
                                     </small>
                                 </div>
                                 
@@ -517,31 +517,31 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                     <div class="text-center">
                                         <div class="badge bg-primary"><?= $employee['total_attendance'] ?? 0 ?></div>
                                         <br>
-                                        <small>Attendance</small>
+                                        <small><?= htmlspecialchars(t('Attendance')) ?></small>
                                     </div>
                                     <div class="text-center">
                                         <div class="badge bg-info"><?= $employee['total_leaves'] ?? 0 ?></div>
                                         <br>
-                                        <small>Leaves</small>
+                                        <small><?= htmlspecialchars(t('Leaves')) ?></small>
                                     </div>
                                     <div class="text-center">
                                         <div class="badge bg-success"><?= $employee['total_payrolls'] ?? 0 ?></div>
                                         <br>
-                                        <small>Payrolls</small>
+                                        <small><?= htmlspecialchars(t('Payrolls')) ?></small>
                                     </div>
                                 </div>
                             </div>
                             <div class="card-footer bg-white" style="padding: 6px 8px;">
                                 <div style="display:flex; flex-wrap:nowrap; gap:4px;">
-                                     <a href="<?= getUrl('employee_details') ?>?id=<?= $employee['employee_id'] ?>" class="btn btn-sm btn-outline-primary" title="View Details" style="flex:1; min-width:0; padding:3px 4px; font-size:0.72rem;">
+                                     <a href="<?= getUrl('employee_details') ?>?id=<?= $employee['employee_id'] ?>" class="btn btn-sm btn-outline-primary" title="<?= htmlspecialchars(t('View Details')) ?>" style="flex:1; min-width:0; padding:3px 4px; font-size:0.72rem;">
                                          <i class="bi bi-eye"></i>
                                      </a>
                                      <?php if ($can_edit_employees): ?>
-                                     <button class="btn btn-sm btn-outline-warning" onclick="editEmployee(<?= $employee['employee_id'] ?>)" title="Edit" style="flex:1; min-width:0; padding:3px 4px; font-size:0.72rem;">
+                                     <button class="btn btn-sm btn-outline-warning" onclick="editEmployee(<?= $employee['employee_id'] ?>)" title="<?= htmlspecialchars(t('Edit')) ?>" style="flex:1; min-width:0; padding:3px 4px; font-size:0.72rem;">
                                          <i class="bi bi-pencil"></i>
                                      </button>
                                      <?php endif; ?>
-                                     <a href="<?= getUrl('employee_statement') ?>?employee_id=<?= $employee['employee_id'] ?>" class="btn btn-sm btn-outline-primary" title="View Account" style="flex:1; min-width:0; padding:3px 4px; font-size:0.72rem;">
+                                     <a href="<?= getUrl('employee_statement') ?>?employee_id=<?= $employee['employee_id'] ?>" class="btn btn-sm btn-outline-primary" title="<?= htmlspecialchars(t('View Account')) ?>" style="flex:1; min-width:0; padding:3px 4px; font-size:0.72rem;">
                                          <i class="bi bi-file-earmark-text"></i>
                                      </a>
                                  </div>
@@ -554,10 +554,10 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                 <div class="text-center py-5">
                     <i class="bi bi-people" style="font-size: 4rem; color: #6c757d;"></i>
                     <h4 class="mt-3 text-muted"><?= t('No Employees Found') ?></h4>
-                    <p class="text-muted">Get started by adding your first employee.</p>
+                    <p class="text-muted"><?= htmlspecialchars(t('Get started by adding your first employee.')) ?></p>
                     <?php if ($can_edit_employees): ?>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addEmployeeModal">
-                        <i class="bi bi-plus-circle"></i> Add Your First Employee
+                        <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Add Your First Employee')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -575,9 +575,9 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="addEmployeeModalLabel">
-                    <i class="bi bi-plus-circle"></i> Add New Employee
+                    <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Add New Employee')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addEmployeeForm">
                 <input type="hidden" id="employee_id" name="employee_id" value="">
@@ -585,9 +585,9 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     <div id="add-employee-message" class="mb-3"></div>
                     <?php if ($proj_ctx_id > 0): ?>
                     <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3">
-                        <span class="small mb-0"><i class="bi bi-diagram-3 me-1"></i>Adding to project: <strong><?= caseFormat($proj_ctx_name) ?></strong></span>
+                        <span class="small mb-0"><i class="bi bi-diagram-3 me-1"></i><?= htmlspecialchars(t('Adding to project:')) ?> <strong><?= caseFormat($proj_ctx_name) ?></strong></span>
                         <a href="<?= htmlspecialchars($proj_ctx_return) ?>" class="btn btn-outline-primary btn-sm text-nowrap">
-                            <i class="bi bi-arrow-left me-1"></i> Back to Project
+                            <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back to Project')) ?>
                         </a>
                     </div>
                     <?php endif; ?>
@@ -606,14 +606,14 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                 <div class="col-12 mb-3 text-center">
                                     <label class="form-label d-block"><?= t('Profile Photo') ?></label>
                                     <div class="rounded-circle bg-light d-flex align-items-center justify-content-center mx-auto mb-2" style="width:110px;height:110px;overflow:hidden;">
-                                        <img id="photo_preview_img" src="" class="w-100 h-100 d-none" style="object-fit:cover;" alt="Profile photo preview">
+                                        <img id="photo_preview_img" src="" class="w-100 h-100 d-none" style="object-fit:cover;" alt="<?= htmlspecialchars(t('Profile photo preview')) ?>">
                                         <i id="photo_preview_icon" class="bi bi-person-fill" style="font-size:3.5rem;color:#adb5bd;"></i>
                                     </div>
                                     <input type="file" class="form-control form-control-sm mx-auto" style="max-width:280px;" id="photo_file" name="photo_file" accept=".jpg,.jpeg,.png,.gif,.webp">
-                                    <div class="form-text">JPG, PNG, GIF or WEBP — max 2MB</div>
+                                    <div class="form-text"><?= htmlspecialchars(t('JPG, PNG, GIF or WEBP — max 2MB')) ?></div>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="first_name" class="form-label">First Name <span class="text-danger">*</span></label>
+                                    <label for="first_name" class="form-label"><?= htmlspecialchars(t('First Name')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="first_name" name="first_name" required placeholder="<?= t('Enter first name') ?>">
                                 </div>
                                 <div class="col-md-4 mb-3">
@@ -621,30 +621,30 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                     <input type="text" class="form-control" id="middle_name" name="middle_name" placeholder="<?= t('Enter middle name') ?>">
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="last_name" class="form-label">Last Name <span class="text-danger">*</span></label>
+                                    <label for="last_name" class="form-label"><?= htmlspecialchars(t('Last Name')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="last_name" name="last_name" required placeholder="<?= t('Enter last name') ?>">
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="gender" class="form-label">Gender <span class="text-danger">*</span></label>
+                                    <label for="gender" class="form-label"><?= htmlspecialchars(t('Gender')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-static" id="gender" name="gender" required>
-                                        <option value="">Select Gender</option>
-                                        <option value="male">Male</option>
-                                        <option value="female">Female</option>
-                                        <option value="other">Other</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Gender')) ?></option>
+                                        <option value="male"><?= htmlspecialchars(t('Male')) ?></option>
+                                        <option value="female"><?= htmlspecialchars(t('Female')) ?></option>
+                                        <option value="other"><?= htmlspecialchars(t('Other')) ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-4 mb-3">
-                                    <label for="date_of_birth" class="form-label">Date of Birth <span class="text-danger">*</span></label>
+                                    <label for="date_of_birth" class="form-label"><?= htmlspecialchars(t('Date of Birth')) ?> <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control" id="date_of_birth" name="date_of_birth" required>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="marital_status" class="form-label"><?= t('Marital Status') ?></label>
                                     <select class="form-select select2-static" id="marital_status" name="marital_status">
-                                        <option value="">Select Status</option>
-                                        <option value="single">Single</option>
-                                        <option value="married">Married</option>
-                                        <option value="divorced">Divorced</option>
-                                        <option value="widowed">Widowed</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Status')) ?></option>
+                                        <option value="single"><?= htmlspecialchars(t('Single')) ?></option>
+                                        <option value="married"><?= htmlspecialchars(t('Married')) ?></option>
+                                        <option value="divorced"><?= htmlspecialchars(t('Divorced')) ?></option>
+                                        <option value="widowed"><?= htmlspecialchars(t('Widowed')) ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -666,63 +666,63 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                         <div class="wizard-step" id="step-1" style="display:none;">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="employee_number" class="form-label">Employee Number <span class="text-muted small">(Auto-generated)</span> <span class="text-danger">*</span></label>
+                                    <label for="employee_number" class="form-label"><?= htmlspecialchars(t('Employee Number')) ?> <span class="text-muted small"><?= htmlspecialchars(t('(Auto-generated)')) ?></span> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control bg-light" id="employee_number" name="employee_number" required value="<?= $next_employee_number ?>" readonly>
-                                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i> Unique code automatically assigned by system</p>
+                                    <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i> <?= htmlspecialchars(t('Unique code automatically assigned by system')) ?></p>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="hire_date" class="form-label">Hire Date <span class="text-danger">*</span></label>
+                                    <label for="hire_date" class="form-label"><?= htmlspecialchars(t('Hire Date')) ?> <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control" id="hire_date" name="hire_date" required value="<?= date('Y-m-d') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="department_id" class="form-label">Department <span class="text-danger">*</span></label>
+                                    <label for="department_id" class="form-label"><?= htmlspecialchars(t('Department')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-static" id="department_id" name="department_id" required>
-                                        <option value="">Select Department</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Department')) ?></option>
                                         <?php foreach ($departments as $dept): ?>
                                         <option value="<?= $dept['department_id'] ?>"><?= caseFormat($dept['department_name']) ?></option>
                                         <?php endforeach; ?>
-                                        <option value="other">➕ Other (specify)…</option>
+                                        <option value="other"><?= htmlspecialchars(t('➕ Other (specify)…')) ?></option>
                                     </select>
                                     <div id="department_other_box" class="input-group mt-2 d-none">
                                         <input type="text" class="form-control" id="department_other" name="department_other" placeholder="<?= t('Type new department — it will be saved') ?>">
-                                        <button type="button" class="btn btn-outline-secondary" id="department_other_back" title="Back to list"><i class="bi bi-arrow-left"></i></button>
+                                        <button type="button" class="btn btn-outline-secondary" id="department_other_back" title="<?= htmlspecialchars(t('Back to list')) ?>"><i class="bi bi-arrow-left"></i></button>
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="designation_id" class="form-label">Designation <span class="text-danger">*</span></label>
+                                    <label for="designation_id" class="form-label"><?= htmlspecialchars(t('Designation')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-static" id="designation_id" name="designation_id" required>
-                                        <option value="">Select Designation</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Designation')) ?></option>
                                         <?php foreach ($designations as $designation): ?>
                                         <option value="<?= $designation['designation_id'] ?>" data-department-id="<?= $designation['department_id'] ?>"><?= caseFormat($designation['designation_name']) ?></option>
                                         <?php endforeach; ?>
-                                        <option value="other">➕ Other (specify)…</option>
+                                        <option value="other"><?= htmlspecialchars(t('➕ Other (specify)…')) ?></option>
                                     </select>
                                     <div id="designation_other_box" class="input-group mt-2 d-none">
                                         <input type="text" class="form-control" id="designation_other" name="designation_other" placeholder="<?= t('Type new designation — it will be saved') ?>">
-                                        <button type="button" class="btn btn-outline-secondary" id="designation_other_back" title="Back to list"><i class="bi bi-arrow-left"></i></button>
+                                        <button type="button" class="btn btn-outline-secondary" id="designation_other_back" title="<?= htmlspecialchars(t('Back to list')) ?>"><i class="bi bi-arrow-left"></i></button>
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="employment_type_id" class="form-label">Employment Type <span class="text-danger">*</span></label>
+                                    <label for="employment_type_id" class="form-label"><?= htmlspecialchars(t('Employment Type')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-static" id="employment_type_id" name="employment_type_id" required>
-                                        <option value="">Select Type</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Type')) ?></option>
                                         <?php foreach ($employment_types as $type): ?>
                                         <option value="<?= $type['type_id'] ?>"><?= caseFormat($type['type_name']) ?></option>
                                         <?php endforeach; ?>
-                                        <option value="other">➕ Other (specify)…</option>
+                                        <option value="other"><?= htmlspecialchars(t('➕ Other (specify)…')) ?></option>
                                     </select>
                                     <div id="employment_type_other_box" class="input-group mt-2 d-none">
                                         <input type="text" class="form-control" id="employment_type_other" name="employment_type_other" placeholder="<?= t('Type new employment type — it will be saved') ?>">
-                                        <button type="button" class="btn btn-outline-secondary" id="employment_type_other_back" title="Back to list"><i class="bi bi-arrow-left"></i></button>
+                                        <button type="button" class="btn btn-outline-secondary" id="employment_type_other_back" title="<?= htmlspecialchars(t('Back to list')) ?>"><i class="bi bi-arrow-left"></i></button>
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="employment_status" class="form-label">Employment Status <span class="text-danger">*</span></label>
+                                    <label for="employment_status" class="form-label"><?= htmlspecialchars(t('Employment Status')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-static" id="employment_status" name="employment_status" required>
-                                        <option value="probation" selected>Probation</option>
-                                        <option value="active">Active</option>
-                                        <option value="contract">Contract</option>
-                                        <option value="on_leave">On Leave</option>
+                                        <option value="probation" selected><?= htmlspecialchars(t('Probation')) ?></option>
+                                        <option value="active"><?= htmlspecialchars(t('Active')) ?></option>
+                                        <option value="contract"><?= htmlspecialchars(t('Contract')) ?></option>
+                                        <option value="on_leave"><?= htmlspecialchars(t('On Leave')) ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -746,30 +746,30 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                 <div class="col-md-6 mb-3">
                                     <label for="project_id" class="form-label"><?= t('Assign to Project') ?></label>
                                     <select class="form-select select2-static" id="project_id" name="project_id">
-                                        <option value="">No Project / General</option>
+                                        <option value=""><?= htmlspecialchars(t('No Project / General')) ?></option>
                                         <?php foreach ($projects as $project): ?>
                                         <option value="<?= $project['project_id'] ?>" <?= ($url_project_id == $project['project_id']) ? 'selected' : '' ?>>
                                             <?= caseFormat($project['project_name']) ?>
                                         </option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <small class="text-muted">Optional: Link this employee to a specific project.</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Optional: Link this employee to a specific project.')) ?></small>
                                 </div>
                                 <?php endif; ?>
                                 <div class="col-md-<?= projectsModuleActive() ? 6 : 12 ?> mb-3">
-                                    <label for="warehouse_id" class="form-label"><?= wLabel('Assign to Warehouse', 'Assign to Shop') ?></label>
+                                    <label for="warehouse_id" class="form-label"><?= wLabel(t('Assign to Warehouse'), t('Assign to Shop')) ?></label>
                                     <!-- Plain <select>, NOT select2 — every other Project+Warehouse pair in
                                          BMS keeps Warehouse native so bindWarehouseToProject()'s show/hide +
                                          val('') can update it directly (Select2 needs an extra
                                          .trigger('change') to stay in sync, which this shared helper
                                          intentionally does not add — see assets/js/warehouse-project-filter.js). -->
                                     <select class="form-select" id="warehouse_id" name="warehouse_id">
-                                        <option value=""><?= wLabel('No Warehouse', 'No Shop') ?></option>
+                                        <option value=""><?= wLabel(t('No Warehouse'), t('No Shop')) ?></option>
                                         <?= renderWarehouseOptions($emp_warehouses) ?>
                                     </select>
                                     <small class="text-muted"><?= wLabel(
-                                        "Optional: the employee's physical work location. Shows warehouses for the selected project, or unassigned warehouses when no project is chosen.",
-                                        "Optional: the employee's physical work location. Shows shops for the selected project, or unassigned shops when no project is chosen."
+                                        t("Optional: the employee's physical work location. Shows warehouses for the selected project, or unassigned warehouses when no project is chosen."),
+                                        t("Optional: the employee's physical work location. Shows shops for the selected project, or unassigned shops when no project is chosen.")
                                     ) ?></small>
                                 </div>
                             </div>
@@ -779,7 +779,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                         <div class="wizard-step" id="step-2" style="display:none;">
                             <div class="row">
                                 <div class="col-md-4 mb-3">
-                                    <label for="basic_salary" class="form-label">Basic Salary <span class="text-danger">*</span></label>
+                                    <label for="basic_salary" class="form-label"><?= htmlspecialchars(t('Basic Salary')) ?> <span class="text-danger">*</span></label>
                                     <input type="number" class="form-control" id="basic_salary" name="basic_salary" step="0.01" required placeholder="0.00">
                                 </div>
                                 <div class="col-md-4 mb-3">
@@ -789,16 +789,16 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                 <div class="col-md-4 mb-3">
                                     <label for="standard_working_hours" class="form-label"><?= t('Working Hours (per day)') ?></label>
                                     <input type="number" class="form-control" id="standard_working_hours" name="standard_working_hours" step="0.5" min="0" value="8" placeholder="8">
-                                    <small class="text-muted">Attendance overtime is measured against this employee's own hours, not one company-wide number.</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Attendance overtime is measured against this employee\'s own hours, not one company-wide number.')) ?></small>
                                 </div>
                                 <div class="col-md-4 mb-3">
                                     <label for="currency" class="form-label"><?= t('Currency') ?></label>
                                     <select class="form-select select2-static" id="currency" name="currency">
                                         <?php if (bmsIsDefaultCurrency()): /* TZS company: the list as before */ ?>
-                                        <option value="TZS" selected>Tanzanian Shilling (TZS)</option>
-                                        <option value="USD">US Dollar (USD)</option>
-                                        <option value="EUR">Euro (EUR)</option>
-                                        <option value="GBP">British Pound (GBP)</option>
+                                        <option value="TZS" selected><?= htmlspecialchars(t('Tanzanian Shilling (TZS)')) ?></option>
+                                        <option value="USD"><?= htmlspecialchars(t('US Dollar (USD)')) ?></option>
+                                        <option value="EUR"><?= htmlspecialchars(t('Euro (EUR)')) ?></option>
+                                        <option value="GBP"><?= htmlspecialchars(t('British Pound (GBP)')) ?></option>
                                         <?php else: /* other currency: only the company's own (core/currency.php) */ ?>
                                         <?= bmsCompanyCurrencyOptionHtml() ?>
                                         <?php endif; ?>
@@ -807,25 +807,25 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                 <div class="col-md-6 mb-3">
                                     <label for="payment_frequency" class="form-label"><?= t('Payment Frequency') ?></label>
                                     <select class="form-select select2-static" id="payment_frequency" name="payment_frequency">
-                                        <option value="monthly" selected>Monthly</option>
-                                        <option value="biweekly">Bi-Weekly</option>
-                                        <option value="weekly">Weekly</option>
-                                        <option value="daily">Daily</option>
-                                        <option value="hourly">Hourly</option>
-                                        <option value="other">➕ Other (specify)…</option>
+                                        <option value="monthly" selected><?= htmlspecialchars(t('Monthly')) ?></option>
+                                        <option value="biweekly"><?= htmlspecialchars(t('Bi-Weekly')) ?></option>
+                                        <option value="weekly"><?= htmlspecialchars(t('Weekly')) ?></option>
+                                        <option value="daily"><?= htmlspecialchars(t('Daily')) ?></option>
+                                        <option value="hourly"><?= htmlspecialchars(t('Hourly')) ?></option>
+                                        <option value="other"><?= htmlspecialchars(t('➕ Other (specify)…')) ?></option>
                                     </select>
                                     <div id="payment_frequency_other_box" class="input-group mt-2 d-none">
-                                        <input type="text" class="form-control" id="payment_frequency_other" name="payment_frequency_other" placeholder="e.g. 10 days, 3 months — it will be saved">
-                                        <button type="button" class="btn btn-outline-secondary" id="payment_frequency_other_back" title="Back to list"><i class="bi bi-arrow-left"></i></button>
+                                        <input type="text" class="form-control" id="payment_frequency_other" name="payment_frequency_other" placeholder="<?= htmlspecialchars(t('e.g. 10 days, 3 months — it will be saved')) ?>">
+                                        <button type="button" class="btn btn-outline-secondary" id="payment_frequency_other_back" title="<?= htmlspecialchars(t('Back to list')) ?>"><i class="bi bi-arrow-left"></i></button>
                                     </div>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="payment_method" class="form-label"><?= t('Payment Method') ?></label>
                                     <select class="form-select select2-static" id="payment_method" name="payment_method">
-                                        <option value="bank">Bank Transfer</option>
-                                        <option value="cash">Cash</option>
-                                        <option value="check">Check</option>
-                                        <option value="mobile">Mobile Money</option>
+                                        <option value="bank"><?= htmlspecialchars(t('Bank Transfer')) ?></option>
+                                        <option value="cash"><?= htmlspecialchars(t('Cash')) ?></option>
+                                        <option value="check"><?= htmlspecialchars(t('Check')) ?></option>
+                                        <option value="mobile"><?= htmlspecialchars(t('Mobile Money')) ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -872,11 +872,11 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                         <div class="wizard-step" id="step-3" style="display:none;">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label for="email" class="form-label">Email Address <span class="text-danger">*</span></label>
+                                    <label for="email" class="form-label"><?= htmlspecialchars(t('Email Address')) ?> <span class="text-danger">*</span></label>
                                     <input type="email" class="form-control" id="email" name="email" required placeholder="employee@company.com">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                    <label for="phone" class="form-label"><?= htmlspecialchars(t('Phone Number')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="phone" name="phone" required placeholder="+255 123 456 789">
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -886,12 +886,12 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
 
 
                                 <div class="col-md-6 mb-3">
-                                    <label for="physical_address" class="form-label">Physical Address <span class="text-danger">*</span></label>
-                                    <textarea class="form-control" id="physical_address" name="physical_address" rows="2" required placeholder="e.g. Msasani, Dar es Salaam"></textarea>
+                                    <label for="physical_address" class="form-label"><?= htmlspecialchars(t('Physical Address')) ?> <span class="text-danger">*</span></label>
+                                    <textarea class="form-control" id="physical_address" name="physical_address" rows="2" required placeholder="<?= htmlspecialchars(t('e.g. Msasani, Dar es Salaam')) ?>"></textarea>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="postal_address" class="form-label"><?= t('Postal Address') ?></label>
-                                    <textarea class="form-control" id="postal_address" name="postal_address" rows="2" placeholder="e.g. P.O. Box 1234, Dar es Salaam"></textarea>
+                                    <textarea class="form-control" id="postal_address" name="postal_address" rows="2" placeholder="<?= htmlspecialchars(t('e.g. P.O. Box 1234, Dar es Salaam')) ?>"></textarea>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="country" class="form-label"><?= t('Country') ?></label>
@@ -899,19 +899,19 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="state" class="form-label"><?= t('Region') ?></label>
-                                    <input type="text" class="form-control" id="state" name="state" placeholder="e.g. Dar es Salaam">
+                                    <input type="text" class="form-control" id="state" name="state" placeholder="<?= htmlspecialchars(t('e.g. Dar es Salaam')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="city" class="form-label"><?= t('District') ?></label>
-                                    <input type="text" class="form-control" id="city" name="city" placeholder="e.g. Ilala">
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="<?= htmlspecialchars(t('e.g. Ilala')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="ward" class="form-label"><?= t('Ward') ?></label>
-                                    <input type="text" class="form-control" id="ward" name="ward" placeholder="e.g. Kariakoo">
+                                    <input type="text" class="form-control" id="ward" name="ward" placeholder="<?= htmlspecialchars(t('e.g. Kariakoo')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="village" class="form-label"><?= t('Street/Village') ?></label>
-                                    <input type="text" class="form-control" id="village" name="village" placeholder="e.g. Mtaa wa Kariakoo">
+                                    <input type="text" class="form-control" id="village" name="village" placeholder="<?= htmlspecialchars(t('e.g. Mtaa wa Kariakoo')) ?>">
                                 </div>
 
                                 <!-- Emergency Contact Sub-section -->
@@ -923,27 +923,27 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                     <hr class="mt-1 mb-2 border-primary border-opacity-25">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="emergency_contact" class="form-label">Contact Name <span class="text-danger">*</span></label>
+                                    <label for="emergency_contact" class="form-label"><?= htmlspecialchars(t('Contact Name')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="emergency_contact" name="emergency_contact" required placeholder="<?= t('Full name of emergency contact') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="emergency_contact_relationship" class="form-label"><?= t('Relationship with Employee') ?></label>
-                                    <input type="text" class="form-control" id="emergency_contact_relationship" name="emergency_contact_relationship" placeholder="e.g. Spouse, Parent, Sibling">
+                                    <input type="text" class="form-control" id="emergency_contact_relationship" name="emergency_contact_relationship" placeholder="<?= htmlspecialchars(t('e.g. Spouse, Parent, Sibling')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="emergency_contact_phone" class="form-label">Phone Number <span class="text-danger">*</span></label>
+                                    <label for="emergency_contact_phone" class="form-label"><?= htmlspecialchars(t('Phone Number')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="emergency_contact_phone" name="emergency_contact_phone" required placeholder="<?= t('Phone number of emergency contact') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="emergency_contact_email" class="form-label">Email Address <small class="text-muted">(if available)</small></label>
+                                    <label for="emergency_contact_email" class="form-label"><?= htmlspecialchars(t('Email Address')) ?> <small class="text-muted"><?= htmlspecialchars(t('(if available)')) ?></small></label>
                                     <input type="email" class="form-control" id="emergency_contact_email" name="emergency_contact_email" placeholder="contact@example.com">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="emergency_contact_postal_address" class="form-label">Postal Address <small class="text-muted">(of Contact)</small></label>
+                                    <label for="emergency_contact_postal_address" class="form-label"><?= htmlspecialchars(t('Postal Address')) ?> <small class="text-muted"><?= htmlspecialchars(t('(of Contact)')) ?></small></label>
                                     <input type="text" class="form-control" id="emergency_contact_postal_address" name="emergency_contact_postal_address" placeholder="<?= t('P.O. Box or postal address') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="emergency_contact_physical_address" class="form-label">Physical Address <small class="text-muted">(of Contact)</small></label>
+                                    <label for="emergency_contact_physical_address" class="form-label"><?= htmlspecialchars(t('Physical Address')) ?> <small class="text-muted"><?= htmlspecialchars(t('(of Contact)')) ?></small></label>
                                     <textarea class="form-control" id="emergency_contact_physical_address" name="emergency_contact_physical_address" rows="2" placeholder="<?= t('Street, neighbourhood, town/city') ?>"></textarea>
                                 </div>
                             </div>
@@ -965,8 +965,8 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                     <input type="text" class="form-control" id="bank_account" name="bank_account" placeholder="<?= t('Bank account number') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="bank_swift_code" class="form-label">Bank Identifier Code <small class="text-muted">(SWIFT/routing)</small></label>
-                                    <input type="text" class="form-control" id="bank_swift_code" name="bank_swift_code" placeholder="e.g. CORUTZTZ">
+                                    <label for="bank_swift_code" class="form-label"><?= htmlspecialchars(t('Bank Identifier Code')) ?> <small class="text-muted">(SWIFT/routing)</small></label>
+                                    <input type="text" class="form-control" id="bank_swift_code" name="bank_swift_code" placeholder="<?= htmlspecialchars(t('e.g. CORUTZTZ')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label for="bank_branch" class="form-label"><?= t('Bank Branch') ?></label>
@@ -982,23 +982,23 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                         <!-- Compulsory Documents -->
                                         <div class="col-md-4">
                                             <div class="mb-2">
-                                                <label class="form-label fw-bold">CV/Resume <span class="text-danger">*</span></label>
+                                                <label class="form-label fw-bold"><?= htmlspecialchars(t('CV/Resume')) ?> <span class="text-danger">*</span></label>
                                                 <input type="file" class="form-control form-control-sm" id="cv_file" name="cv_file" accept=".pdf,.doc,.docx" required>
-                                                <div class="invalid-feedback">CV/Resume is compulsory</div>
+                                                <div class="invalid-feedback"><?= htmlspecialchars(t('CV/Resume is compulsory')) ?></div>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="mb-2">
-                                                <label class="form-label fw-bold">ID Copy <span class="text-danger">*</span></label>
+                                                <label class="form-label fw-bold"><?= htmlspecialchars(t('ID Copy')) ?> <span class="text-danger">*</span></label>
                                                 <input type="file" class="form-control form-control-sm" id="id_file" name="id_file" accept=".pdf,.jpg,.jpeg,.png" required>
-                                                <div class="invalid-feedback">ID Copy is compulsory</div>
+                                                <div class="invalid-feedback"><?= htmlspecialchars(t('ID Copy is compulsory')) ?></div>
                                             </div>
                                         </div>
                                         <div class="col-md-4">
                                             <div class="mb-2">
-                                                <label class="form-label fw-bold">Certificates <span class="text-danger">*</span></label>
+                                                <label class="form-label fw-bold"><?= htmlspecialchars(t('Certificates')) ?> <span class="text-danger">*</span></label>
                                                 <input type="file" class="form-control form-control-sm" id="certificates_file" name="certificates_file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" required>
-                                                <div class="invalid-feedback">Certificates are compulsory</div>
+                                                <div class="invalid-feedback"><?= htmlspecialchars(t('Certificates are compulsory')) ?></div>
                                             </div>
                                         </div>
 
@@ -1039,7 +1039,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                                 <div class="card-body p-3">
                                                     <div class="small text-muted mb-2">
                                                         <i class="bi bi-info-circle text-primary me-1"></i>
-                                                        Name each document so it can be identified later. Add as many as you need.
+                                                        <?= htmlspecialchars(t('Name each document so it can be identified later. Add as many as you need.')) ?>
                                                     </div>
 
                                                     <!-- Documents already on file (edit mode) -->
@@ -1049,7 +1049,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                                     <div id="extra_docs_rows"></div>
 
                                                     <button type="button" class="btn btn-sm btn-outline-primary mt-1" id="add_extra_doc_btn" onclick="addExtraDocRow()">
-                                                        <i class="bi bi-plus-circle me-1"></i> Add another document
+                                                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add another document')) ?>
                                                     </button>
                                                 </div>
                                             </div>
@@ -1067,14 +1067,14 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                 </div>
                 <div class="modal-footer" style="position: relative; z-index: 2000; pointer-events: auto !important;">
                     <button type="button" class="btn btn-secondary me-auto" id="prevBtn" style="display:none;" onclick="console.log('Prev'); window.nextTab(-1);">
-                        <i class="bi bi-arrow-left"></i> Previous
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Previous')) ?>
                     </button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="button" class="btn btn-primary" id="nextBtn" onclick="console.log('Next'); window.nextTab(1);">
-                        Next <i class="bi bi-arrow-right"></i>
+                        <?= htmlspecialchars(t('Next')) ?> <i class="bi bi-arrow-right"></i>
                     </button>
                     <button type="button" class="btn btn-success" id="saveBtn" style="display:none;" onclick="window.submitEmployeeForm();">
-                        <i class="bi bi-check-circle"></i> Save Employee
+                        <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Save Employee')) ?>
                     </button>
                 </div>
             </form>
@@ -1088,53 +1088,53 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
                 <h5 class="modal-title" id="importEmployeesModalLabel">
-                    <i class="bi bi-upload"></i> Import Employees
+                    <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Import Employees')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="importEmployeesForm" enctype="multipart/form-data">
                 <div class="modal-body">
                     <div id="import-message" class="mb-3"></div>
                     
                     <div class="alert alert-info">
-                        <h6><i class="bi bi-info-circle"></i> Import Instructions:</h6>
+                        <h6><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Import Instructions:')) ?></h6>
                         <ul class="mb-0">
-                            <li>Download the template file first</li>
-                            <li>Fill in the employee data</li>
-                            <li>Upload the completed file</li>
-                            <li>File must be in CSV format</li>
-                            <li>Maximum file size: 5MB</li>
+                            <li><?= htmlspecialchars(t('Download the template file first')) ?></li>
+                            <li><?= htmlspecialchars(t('Fill in the employee data')) ?></li>
+                            <li><?= htmlspecialchars(t('Upload the completed file')) ?></li>
+                            <li><?= htmlspecialchars(t('File must be in CSV format')) ?></li>
+                            <li><?= htmlspecialchars(t('Maximum file size: 5MB')) ?></li>
                         </ul>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="import_file" class="form-label">Select CSV File <span class="text-danger">*</span></label>
+                        <label for="import_file" class="form-label"><?= htmlspecialchars(t('Select CSV File')) ?> <span class="text-danger">*</span></label>
                         <input type="file" class="form-control" id="import_file" name="import_file" accept=".csv" required>
                     </div>
                     
                     <div class="mb-3">
                         <label for="import_action" class="form-label"><?= t('Import Action') ?></label>
                         <select class="form-select" id="import_action" name="import_action">
-                            <option value="add_new">Add New Employees Only</option>
-                            <option value="update_existing">Update Existing Employees</option>
-                            <option value="add_update">Add New & Update Existing</option>
+                            <option value="add_new"><?= htmlspecialchars(t('Add New Employees Only')) ?></option>
+                            <option value="update_existing"><?= htmlspecialchars(t('Update Existing Employees')) ?></option>
+                            <option value="add_update"><?= htmlspecialchars(t('Add New & Update Existing')) ?></option>
                         </select>
                     </div>
                     
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" id="skip_errors" name="skip_errors">
                         <label class="form-check-label" for="skip_errors">
-                            Skip rows with errors and continue
+                            <?= htmlspecialchars(t('Skip rows with errors and continue')) ?>
                         </label>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" onclick="downloadTemplate()">
-                        <i class="bi bi-download"></i> Download Template
+                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('Download Template')) ?>
                     </button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-info">
-                        <i class="bi bi-upload"></i> Import Employees
+                        <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Import Employees')) ?>
                     </button>
                 </div>
             </form>
@@ -1218,7 +1218,7 @@ function rebuildDesignationOptions(departmentId, keepValue) {
     var isOther = String(departmentId) === 'other';
     var deptNum = parseInt(departmentId, 10);
 
-    var html = '<option value="">Select Designation</option>';
+    var html = '<option value=""><?= htmlspecialchars(t('Select Designation')) ?></option>';
     var currentStillValid = false;
     if (!isOther && !isNaN(deptNum)) {
         window.EMP_DESIGNATIONS.forEach(function (d) {
@@ -1230,7 +1230,7 @@ function rebuildDesignationOptions(departmentId, keepValue) {
             }
         });
     }
-    html += '<option value="other">➕ Other (specify)…</option>';
+    html += '<option value="other"><?= htmlspecialchars(t('➕ Other (specify)…')) ?></option>';
     if (current === 'other') { html = html.replace('value="other">', 'value="other" selected>'); }
 
     if ($sel.hasClass('select2-hidden-accessible')) { $sel.select2('destroy'); }
@@ -1239,7 +1239,7 @@ function rebuildDesignationOptions(departmentId, keepValue) {
 
     var $modal = $sel.closest('.modal');
     $sel.select2({ theme: 'bootstrap-5', width: '100%', allowClear: true,
-                   placeholder: 'Select Designation', dropdownParent: $modal.length ? $modal : undefined });
+                   placeholder: <?= tj('Select Designation') ?>, dropdownParent: $modal.length ? $modal : undefined });
     // If Department is "Other" (brand-new), there are no designations to pick —
     // drop straight into the Designation "Other" text box.
     toggleEmpOther('designation_id', 'designation_other_box', 'designation_other', $sel.val() === 'other');
@@ -1318,8 +1318,8 @@ function loadReportingToOptions(departmentId, selectedId, selectedName, dropdown
         const mode = res && res.mode;
         initSelect2(mode === 'leadership' ? 'Select leader / assistant…' : 'Select employee…');
         if (selectedId) { $el.val(String(selectedId)).trigger('change.select2'); }
-        if (mode === 'leadership') $('#reporting_to_legacy_hint').html('<i class="bi bi-info-circle"></i> This department has leadership set — pick the <strong>Leader</strong> or <strong>Assistant Leader</strong>.');
-        else if (mode === 'all') $('#reporting_to_legacy_hint').text('No leader set for this department — pick any employee in it.');
+        if (mode === 'leadership') $('#reporting_to_legacy_hint').html('<i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('This department has leadership set — pick the')) ?> <strong><?= htmlspecialchars(t('Leader')) ?></strong> <?= htmlspecialchars(t('or')) ?> <strong><?= htmlspecialchars(t('Assistant Leader')) ?></strong>.');
+        else if (mode === 'all') $('#reporting_to_legacy_hint').text(<?= tj('No leader set for this department — pick any employee in it.') ?>);
     });
 }
 
@@ -1421,33 +1421,33 @@ $(document).ready(function() {
             }
         },
         columns: [
-            BMSSerial.column({ title: 'S/NO' }),
-            { data: 0, title: 'Employee #' },
-            { data: 1, title: 'Name' },
-            { data: 2, title: 'Department' },
-            { data: 3, title: 'Designation' },
-            { data: 4, title: 'Project' },
-            { data: 5, title: 'Status' },
-            { data: 6, title: 'Attendance' },
-            { data: 7, title: 'Leaves' },
-            { data: 8, title: 'Payrolls' },
-            { data: 9, title: 'Joined' },
-            { data: 10, title: 'Actions', orderable: false, className: 'text-end' }
+            BMSSerial.column({ title: <?= tj('S/NO') ?> }),
+            { data: 0, title: <?= tj('Employee #') ?> },
+            { data: 1, title: <?= tj('Name') ?> },
+            { data: 2, title: <?= tj('Department') ?> },
+            { data: 3, title: <?= tj('Designation') ?> },
+            { data: 4, title: <?= tj('Project') ?> },
+            { data: 5, title: <?= tj('Status') ?> },
+            { data: 6, title: <?= tj('Attendance') ?> },
+            { data: 7, title: <?= tj('Leaves') ?> },
+            { data: 8, title: <?= tj('Payrolls') ?> },
+            { data: 9, title: <?= tj('Joined') ?> },
+            { data: 10, title: <?= tj('Actions') ?>, orderable: false, className: 'text-end' }
         ],
         language: {
-            search: "Search employees:",
-            lengthMenu: "Show _MENU_ employees per page",
-            info: "Showing _START_ to _END_ of _TOTAL_ employees",
-            infoEmpty: "No employees found",
+            search: <?= tj('Search employees:') ?>,
+            lengthMenu: <?= tj('Show _MENU_ employees per page') ?>,
+            info: <?= tj('Showing _START_ to _END_ of _TOTAL_ employees') ?>,
+            infoEmpty: <?= tj('No employees found') ?>,
             infoFiltered: "(filtered from _MAX_ total employees)",
-            loadingRecords: "Loading employees...",
-            processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden">Loading...</span></div>',
-            zeroRecords: "No matching employees found",
+            loadingRecords: <?= tj('Loading employees...') ?>,
+            processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden"><?= htmlspecialchars(t('Loading...')) ?></span></div>',
+            zeroRecords: <?= tj('No matching employees found') ?>,
             paginate: {
-                first: "First",
-                last: "Last",
-                next: "Next",
-                previous: "Previous"
+                first: <?= tj('First') ?>,
+                last: <?= tj('Last') ?>,
+                next: <?= tj('Next') ?>,
+                previous: <?= tj('Previous') ?>
             }
         },
         responsive: true,
@@ -1490,9 +1490,9 @@ $(document).ready(function() {
                 if (response.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success!',
+                        title: <?= tj('Success!') ?>,
                         text: response.message,
-                        confirmButtonText: 'OK',
+                        confirmButtonText: <?= tj('OK') ?>,
                         confirmButtonColor: '#28a745'
                     }).then(() => {
                         redirectAfterEmployeeSave(selectedProjectId);
@@ -1503,7 +1503,7 @@ $(document).ready(function() {
                 }
             },
             error: function(xhr, status, error) {
-                $('#add-employee-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
+                $('#add-employee-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('An error occurred. Please try again.')) ?></div>');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
                 console.error('Error:', error);
             }
@@ -1531,12 +1531,12 @@ $(document).ready(function() {
                     $('#import-message').html('<div class="alert alert-success">' + response.message + '</div>');
                     if (response.results) {
                         let resultsHtml = '<div class="mt-2 text-start"><small>';
-                        resultsHtml += 'Total rows: ' + response.results.total_rows + '<br>';
+                        resultsHtml += <?= tj('Total rows:') ?> + ' ' + response.results.total_rows + '<br>';
                         resultsHtml += 'Successful: ' + response.results.successful + '<br>';
                         resultsHtml += 'Failed: ' + response.results.failed + '<br>';
                         resultsHtml += 'Skipped: ' + response.results.skipped + '<br>';
                         if (response.results.errors && response.results.errors.length > 0) {
-                            resultsHtml += '<strong>Errors:</strong><ul>';
+                            resultsHtml += '<strong><?= htmlspecialchars(t('Errors:')) ?></strong><ul>';
                             response.results.errors.forEach(function(error) {
                                 resultsHtml += '<li>' + error + '</li>';
                             });
@@ -1548,21 +1548,21 @@ $(document).ready(function() {
                     
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success!',
+                        title: <?= tj('Success!') ?>,
                         text: response.message,
-                        confirmButtonText: 'OK',
+                        confirmButtonText: <?= tj('OK') ?>,
                         confirmButtonColor: '#28a745'
                     }).then(() => {
                         location.reload();
                     });
                 } else {
-                    Swal.fire('Error', response.message || 'Import failed.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Import failed.') ?>, 'error');
                     submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Import Employees');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
-                Swal.fire('Error', 'An error occurred during import.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred during import.') ?>, 'error');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Import Employees');
             }
         });
@@ -1686,14 +1686,14 @@ window.addExtraDocRow = function() {
         <div class="row g-2 align-items-start mb-2 extra-doc-row" id="extra_doc_row_${i}">
             <div class="col-md-5">
                 <input type="text" class="form-control form-control-sm" name="extra_doc_name[]"
-                       placeholder="<?= t('Document name (e.g. Guarantee Letter)') ?>" aria-label="Document name">
+                       placeholder="<?= t('Document name (e.g. Guarantee Letter)') ?>" aria-label="<?= htmlspecialchars(t('Document name')) ?>">
             </div>
             <div class="col-md-6">
                 <input type="file" class="form-control form-control-sm" name="extra_doc_file[]"
-                       accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif" aria-label="Document file">
+                       accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif" aria-label="<?= htmlspecialchars(t('Document file')) ?>">
             </div>
             <div class="col-md-1 d-grid">
-                <button type="button" class="btn btn-sm btn-outline-danger" title="Remove this row"
+                <button type="button" class="btn btn-sm btn-outline-danger" title="<?= htmlspecialchars(t('Remove this row')) ?>"
                         onclick="removeExtraDocRow(${i})"><i class="bi bi-trash"></i></button>
             </div>
         </div>`;
@@ -1711,7 +1711,7 @@ window.renderExistingExtraDocs = function(docs) {
     const box = $('#existing_extra_docs').empty();
     if (!docs || !docs.length) return;
 
-    box.append('<div class="small fw-bold mb-1">Documents on file</div>');
+    box.append('<div class="small fw-bold mb-1"><?= htmlspecialchars(t('Documents on file')) ?></div>');
 
     docs.forEach(d => {
         const $row = $('<div>')
@@ -1724,7 +1724,7 @@ window.renderExistingExtraDocs = function(docs) {
             .append($('<span>').addClass('text-muted small ms-1').text(d.original_filename || ''));
 
         const $btn = $('<button>')
-            .attr({ type: 'button', title: 'Remove this document' })
+            .attr({ type: 'button', title: <?= tj('Remove this document') ?> })
             .addClass('btn btn-sm btn-outline-danger ms-2')
             .append($('<i>').addClass('bi bi-trash'))
             .on('click', () => markExtraDocRemoved(d.emp_doc_id));
@@ -1760,7 +1760,7 @@ window.showStep = function(n) {
     // Update Header Indicator (if element exists)
     const indicator = document.getElementById("stepIndicator");
     if (indicator) {
-        indicator.innerText = `Step ${n + 1} of ${window.totalSteps}: ${window.stepTitles[n]}`;
+        indicator.innerText = <?= tj('Step {0} of {1}: {2}') ?>.replace('{0}', n + 1).replace('{1}', window.totalSteps).replace('{2}', window.stepTitles[n]);
     }
     
     // Update Progress Bar
@@ -1816,7 +1816,7 @@ window.nextTab = function(n) {
         window.showStep(nextStepIndex);
     } catch (err) {
         console.error("Wizard Error: " + err.message);
-        Swal.fire('Error', 'An error occurred. Please try refreshing the page.', 'error');
+        Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try refreshing the page.') ?>, 'error');
     }
 };
 
@@ -1844,7 +1844,7 @@ window.validateForm = function() {
         if (!valid) {
             let msgDiv = document.getElementById("add-employee-message");
             if (msgDiv) {
-                msgDiv.innerHTML = '<div class="alert alert-warning py-2 mb-3"><i class="bi bi-exclamation-triangle-fill"></i> Please fill in all required fields.</div>';
+                msgDiv.innerHTML = '<div class="alert alert-warning py-2 mb-3"><i class="bi bi-exclamation-triangle-fill"></i> <?= htmlspecialchars(t('Please fill in all required fields.')) ?></div>';
                 setTimeout(() => msgDiv.innerHTML = '', 5000);
             }
         }
@@ -1892,8 +1892,8 @@ window.validateAllSteps = function() {
                 if (missingDocs.length > 0) {
                     Swal.fire({
                         icon: 'warning',
-                        title: 'Missing Documents',
-                        text: 'Allow the process by attaching' + missingDocs.join(', '),
+                        title: <?= tj('Missing Documents') ?>,
+                        text: <?= tj('Attach these to continue:') ?> + ' ' + missingDocs.join(', '),
                         confirmButtonColor: '#3085d6'
                     });
                 }
@@ -1934,20 +1934,20 @@ window.submitEmployeeForm = function() {
                 $('#addEmployeeModal').modal('hide');
                 Swal.fire({
                     icon: 'success',
-                    title: 'Success!',
-                    text: response.message || 'Employee record saved successfully.',
-                    confirmButtonText: 'OK',
+                    title: <?= tj('Success!') ?>,
+                    text: response.message || <?= tj('Employee record saved successfully.') ?>,
+                    confirmButtonText: <?= tj('OK') ?>,
                     confirmButtonColor: '#28a745'
                 }).then(() => {
                     redirectAfterEmployeeSave(selectedProjectId);
                 });
             } else {
-                Swal.fire('Error', response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
             }
         },
         error: function() {
-            Swal.fire('Error', 'An error occurred while saving.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred while saving.') ?>, 'error');
             submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
         }
     });
@@ -1999,7 +1999,7 @@ function rebuildDesignationFilterOptions() {
     var deptNum = parseInt($('#departmentFilter').val(), 10);
     var current = String($sel.val() || '');
 
-    var html = '<option value="">All Designations</option>';
+    var html = '<option value=""><?= htmlspecialchars(t('All Designations')) ?></option>';
     var currentStillValid = false;
     window.EMP_DESIGNATIONS.forEach(function (d) {
         if (isNaN(deptNum) || d.dept === deptNum) {
@@ -2012,7 +2012,7 @@ function rebuildDesignationFilterOptions() {
     if ($sel.hasClass('select2-hidden-accessible')) { $sel.select2('destroy'); }
     $sel.html(html);
     if (!currentStillValid) { $sel.val(''); }
-    $sel.select2({ theme: 'bootstrap-5', width: '100%', allowClear: true, placeholder: 'All Designations' });
+    $sel.select2({ theme: 'bootstrap-5', width: '100%', allowClear: true, placeholder: <?= tj('All Designations') ?> });
 }
 
 function applyFilters() {
@@ -2248,13 +2248,13 @@ function editEmployee(employeeId) {
                         const docs = JSON.parse(emp.documents);
                         
                         // Handle mandatory displays
-                        if (docs.cv) $('#cv_file').closest('.col-md-4').append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs.cv}" target="_blank">Current CV</a></div>`);
+                        if (docs.cv) $('#cv_file').closest('.col-md-4').append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs.cv}" target="_blank"><?= htmlspecialchars(t('Current CV')) ?></a></div>`);
                         else $('#cv_file').attr('required', true); // Still missing in DB? Make required
 
-                        if (docs.id) $('#id_file').closest('.col-md-4').append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs.id}" target="_blank">Current ID</a></div>`);
+                        if (docs.id) $('#id_file').closest('.col-md-4').append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs.id}" target="_blank"><?= htmlspecialchars(t('Current ID')) ?></a></div>`);
                         else $('#id_file').attr('required', true);
 
-                        if (docs.certificates) $('#certificates_file').closest('.col-md-4').append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs.certificates}" target="_blank">Current Certificates</a></div>`);
+                        if (docs.certificates) $('#certificates_file').closest('.col-md-4').append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs.certificates}" target="_blank"><?= htmlspecialchars(t('Current Certificates')) ?></a></div>`);
                         else $('#certificates_file').attr('required', true);
 
                         // Handle optional displays. 'other_doc' is no longer a
@@ -2270,7 +2270,7 @@ function editEmployee(employeeId) {
                                 $(map.check).prop('checked', true);
                                 $(map.div).removeClass('d-none');
                                 $(map.input).attr('required', false);
-                                $(map.div).append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs[key]}" target="_blank">Current File</a></div>`);
+                                $(map.div).append(`<div class="existing-doc-link mt-1 small"><i class="bi bi-file-earmark-check text-success"></i> <a href="${APP_URL}/${docs[key]}" target="_blank"><?= htmlspecialchars(t('Current File')) ?></a></div>`);
                             }
                         }
                     } catch (e) { console.error("Error parsing documents JSON", e); }
@@ -2292,8 +2292,8 @@ function editEmployee(employeeId) {
                 window.isEditingEmployee = false;
                 Swal.fire({
                     icon: 'error',
-                    title: 'Load Error',
-                    text: 'Error loading employee data: ' + response.message
+                    title: <?= tj('Load Error') ?>,
+                    text: <?= tj('Error loading employee data:') ?> + ' ' + response.message
                 });
             }
         },
@@ -2302,8 +2302,8 @@ function editEmployee(employeeId) {
             console.error('Error:', error);
             Swal.fire({
                 icon: 'error',
-                title: 'Server Error',
-                text: 'Error loading employee data. Please try again.'
+                title: <?= tj('Server Error') ?>,
+                text: <?= tj('Error loading employee data. Please try again.') ?>
             });
         }
     });
@@ -2331,8 +2331,8 @@ function updateStatus(employeeId, status) {
     const action = actionMap[status] || 'update';
     
     Swal.fire({
-        title: 'Are you sure?',
-        text: 'Do you want to ' + action + ' this employee?',
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('Do you want to') ?> + ' ' + action + ' this employee?',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
@@ -2352,9 +2352,9 @@ function updateStatus(employeeId, status) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Success!',
-                            text: response.message || 'Employee status updated.',
-                            confirmButtonText: 'OK',
+                            title: <?= tj('Success!') ?>,
+                            text: response.message || <?= tj('Employee status updated.') ?>,
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#28a745'
                         }).then(() => {
                             location.reload();
@@ -2362,7 +2362,7 @@ function updateStatus(employeeId, status) {
                     } else {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Update Failed',
+                            title: <?= tj('Update Failed') ?>,
                             text: response.message
                         });
                     }
@@ -2371,8 +2371,8 @@ function updateStatus(employeeId, status) {
                     console.error('Error:', error);
                     Swal.fire({
                         icon: 'error',
-                        title: 'Server Error',
-                        text: 'Error updating status. Please try again.'
+                        title: <?= tj('Server Error') ?>,
+                        text: <?= tj('Error updating status. Please try again.') ?>
                     });
                 }
             });
@@ -2383,17 +2383,17 @@ function updateStatus(employeeId, status) {
 function confirmInactivate(employeeId, employeeName) {
     var safeName = $('<div>').text(employeeName).html();
     Swal.fire({
-        title: 'Inactivate Employee?',
+        title: <?= tj('Inactivate Employee?') ?>,
         html:
-            '<p class="text-start mb-3">This deactivates <strong>' + safeName + '</strong> everywhere ' +
+            '<p class="text-start mb-3"><?= htmlspecialchars(t('This deactivates')) ?> <strong>' + safeName + '</strong> everywhere ' +
             '(attendance, leave, payroll, reporting). Nothing is deleted — every past record stays intact, ' +
             'and they can be reactivated later from Inactive Employees.</p>' +
             '<div class="text-start mb-2">' +
             '  <label class="form-label small fw-bold"><?= t('Reason') ?></label>' +
             '  <select id="inactivate_outcome" class="form-select form-select-sm mb-2">' +
-            '    <option value="terminated">Contract Terminated</option>' +
-            '    <option value="resigned">Resigned</option>' +
-            '    <option value="failed_probation">Failed Probation</option>' +
+            '    <option value="terminated"><?= htmlspecialchars(t('Contract Terminated')) ?></option>' +
+            '    <option value="resigned"><?= htmlspecialchars(t('Resigned')) ?></option>' +
+            '    <option value="failed_probation"><?= htmlspecialchars(t('Failed Probation')) ?></option>' +
             '  </select>' +
             '  <textarea id="inactivate_reason" class="form-control form-control-sm" rows="2" placeholder="<?= t('Optional note...') ?>"></textarea>' +
             '</div>',
@@ -2401,7 +2401,7 @@ function confirmInactivate(employeeId, employeeName) {
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#aaa',
-        confirmButtonText: 'Yes, inactivate',
+        confirmButtonText: <?= tj('Yes, inactivate') ?>,
         focusConfirm: false,
         preConfirm: () => ({
             outcome: document.getElementById('inactivate_outcome').value,
@@ -2418,9 +2418,9 @@ function confirmInactivate(employeeId, employeeName) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Success!',
-                            text: 'Employee has been inactivated.',
-                            confirmButtonText: 'OK',
+                            title: <?= tj('Success!') ?>,
+                            text: <?= tj('Employee has been inactivated.') ?>,
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#28a745'
                         }).then(() => {
                             location.reload();
@@ -2428,7 +2428,7 @@ function confirmInactivate(employeeId, employeeName) {
                     } else {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Inactivate Failed',
+                            title: <?= tj('Inactivate Failed') ?>,
                             text: response.message
                         });
                     }
@@ -2437,8 +2437,8 @@ function confirmInactivate(employeeId, employeeName) {
                     console.error('Error:', error);
                     Swal.fire({
                         icon: 'error',
-                        title: 'Server Error',
-                        text: 'Error inactivating employee. Please try again.'
+                        title: <?= tj('Server Error') ?>,
+                        text: <?= tj('Error inactivating employee. Please try again.') ?>
                     });
                 }
             });

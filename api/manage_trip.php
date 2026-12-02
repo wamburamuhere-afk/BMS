@@ -56,38 +56,38 @@ try {
         $ref = trim($_POST['expense_reference'] ?? '');
         $expense_account_id = intval($_POST['expense_account_id'] ?? 0);
 
-        if (!$employee_id) throw new Exception('Employee is required');
-        if ($purpose === '') throw new Exception('Purpose is required');
-        if ($destination === '') throw new Exception('Destination is required');
-        if (!strtotime($start) || !strtotime($end)) throw new Exception('Valid start and end dates are required');
-        if (strtotime($end) < strtotime($start)) throw new Exception('End date must be on or after the start date');
-        if ($est !== '' && (!is_numeric($est) || (float)$est < 0)) throw new Exception('Estimated cost must be a non-negative number');
-        if ($adv !== '' && (!is_numeric($adv) || (float)$adv < 0)) throw new Exception('Requested advance must be a non-negative number');
-        if ($expense_account_id > 0 && !gl_account_active($pdo, $expense_account_id)) throw new Exception('Selected expense account is not valid');
+        if (!$employee_id) throw new Exception(t('Employee is required'));
+        if ($purpose === '') throw new Exception(t('Purpose is required'));
+        if ($destination === '') throw new Exception(t('Destination is required'));
+        if (!strtotime($start) || !strtotime($end)) throw new Exception(t('Valid start and end dates are required'));
+        if (strtotime($end) < strtotime($start)) throw new Exception(t('End date must be on or after the start date'));
+        if ($est !== '' && (!is_numeric($est) || (float)$est < 0)) throw new Exception(t('Estimated cost must be a non-negative number'));
+        if ($adv !== '' && (!is_numeric($adv) || (float)$adv < 0)) throw new Exception(t('Requested advance must be a non-negative number'));
+        if ($expense_account_id > 0 && !gl_account_active($pdo, $expense_account_id)) throw new Exception(t('Selected expense account is not valid'));
         if (function_exists('assertScopeForEmployee')) assertScopeForEmployee($employee_id);
 
         $emp = $pdo->prepare("SELECT first_name, last_name, project_id FROM employees WHERE employee_id=? AND (status IS NULL OR status!='deleted')");
         $emp->execute([$employee_id]);
         $er = $emp->fetch(PDO::FETCH_ASSOC);
-        if (!$er) throw new Exception('Employee not found');
+        if (!$er) throw new Exception(t('Employee not found'));
         $emp_name = trim($er['first_name'] . ' ' . $er['last_name']);
 
         // Optional attachment — §19 5-step
         if (!empty($_FILES['attachment']) && $_FILES['attachment']['error'] !== UPLOAD_ERR_NO_FILE) {
-            if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK) throw new Exception('Attachment upload failed');
+            if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK) throw new Exception(t('Attachment upload failed'));
             $ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
             $allowed = ['pdf','doc','docx','xls','xlsx','jpg','jpeg','png','gif'];
-            if (!in_array($ext, $allowed, true)) throw new Exception('Attachment file type not allowed');
+            if (!in_array($ext, $allowed, true)) throw new Exception(t('Attachment file type not allowed'));
             $finfo = new finfo(FILEINFO_MIME_TYPE);
             $mime = $finfo->file($_FILES['attachment']['tmp_name']);
             $allowedMime = ['application/pdf','application/msword','application/vnd.openxmlformats-officedocument.wordprocessingml.document','application/vnd.ms-excel','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet','image/jpeg','image/png','image/gif'];
-            if (!in_array($mime, $allowedMime, true)) throw new Exception('Attachment content does not match allowed types');
-            if ($_FILES['attachment']['size'] > 10*1024*1024) throw new Exception('Attachment exceeds 10MB');
+            if (!in_array($mime, $allowedMime, true)) throw new Exception(t('Attachment content does not match allowed types'));
+            if ($_FILES['attachment']['size'] > 10*1024*1024) throw new Exception(t('Attachment exceeds 10MB'));
             $safe = bin2hex(random_bytes(16)) . '.' . $ext;
             $dir = __DIR__ . '/../uploads/trips/';
             if (!is_dir($dir)) mkdir($dir, 0755, true);
             assertUploadWithinQuota($pdo, (int)$_FILES['attachment']['size']);
-            if (!move_uploaded_file($_FILES['attachment']['tmp_name'], $dir . $safe)) throw new Exception('Upload failed');
+            if (!move_uploaded_file($_FILES['attachment']['tmp_name'], $dir . $safe)) throw new Exception(t('Upload failed'));
             $attachment_path = 'uploads/trips/' . $safe;
         }
 
@@ -100,7 +100,7 @@ try {
         $id = (int)$pdo->lastInsertId();
         logActivity($pdo, $_SESSION['user_id'], 'Add trip', "trip request to $destination for \"$emp_name\"");
         logAudit($pdo, $_SESSION['user_id'], 'create', ['activity_type'=>'create','entity_type'=>'employee_trip','entity_id'=>$id,'description'=>"Trip request: $emp_name → $destination",'new_values'=>['destination'=>$destination,'status'=>'pending']]);
-        echo json_encode(['success' => true, 'message' => 'Trip request submitted', 'trip_id' => $id]);
+        echo json_encode(['success' => true, 'message' => t('Trip request submitted'), 'trip_id' => $id]);
         exit;
     }
 
@@ -109,7 +109,7 @@ try {
         $new = trim($_POST['status'] ?? '');
         $reason = trim($_POST['reject_reason'] ?? '');
         $report = trim($_POST['report'] ?? '');
-        if (!$id) throw new Exception('Trip id is required');
+        if (!$id) throw new Exception(t('Trip id is required'));
         if (function_exists('assertScopeForEmployeeRecord')) assertScopeForEmployeeRecord('employee_trips', 'trip_id', $id);
 
         $pdo->beginTransaction();
@@ -119,7 +119,7 @@ try {
                                 WHERE t.trip_id=? AND t.status!='deleted' FOR UPDATE");
         $stmt->execute([$id]);
         $trip = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$trip) throw new Exception('Trip not found');
+        if (!$trip) throw new Exception(t('Trip not found'));
         $cur = $trip['status'];
         $map = [
             'pending'   => ['approved', 'rejected', 'cancelled'],
@@ -134,14 +134,14 @@ try {
         if ($new === 'approved') $verbOk = canApprove('employee_trips');
         elseif ($new === 'rejected') $verbOk = function_exists('canReject') ? canReject('employee_trips') : canApprove('employee_trips');
         else $verbOk = canEdit('employee_trips'); // completed/paid/cancelled
-        if (!$verbOk) { throw new Exception('You do not have permission for that transition'); }
+        if (!$verbOk) { throw new Exception(t('You do not have permission for that transition')); }
 
         // SoD — requester cannot approve their own trip (admins exempt)
         if ($new === 'approved' && (int)$trip['created_by'] === (int)$_SESSION['user_id'] && !isAdmin()) {
-            throw new Exception('You cannot approve a trip you requested yourself');
+            throw new Exception(t('You cannot approve a trip you requested yourself'));
         }
-        if ($new === 'rejected' && $reason === '') throw new Exception('A reason is required to reject');
-        if ($new === 'completed' && $report === '') throw new Exception('A trip report is required to complete a trip');
+        if ($new === 'rejected' && $reason === '') throw new Exception(t('A reason is required to reject'));
+        if ($new === 'completed' && $report === '') throw new Exception(t('A trip report is required to complete a trip'));
 
         $projId = $trip['employee_project_id'] !== null ? (int)$trip['employee_project_id'] : null;
         $est = (float)($trip['estimated_cost'] ?? 0);
@@ -162,14 +162,14 @@ try {
         } elseif ($new === 'completed') {
             $pdo->prepare("UPDATE employee_trips SET status='completed', report=?, updated_by=? WHERE trip_id=?")->execute([$report, $_SESSION['user_id'], $id]);
         } elseif ($new === 'paid') {
-            if (!empty($trip['transaction_id'])) throw new Exception('This trip is already marked paid');
+            if (!empty($trip['transaction_id'])) throw new Exception(t('This trip is already marked paid'));
             $paidFrom = intval($_POST['paid_from_account_id'] ?? 0);
             $payDate  = trim($_POST['payment_date'] ?? '');
             $payAmt   = trim($_POST['paid_amount'] ?? '');
-            if (!$paidFrom) throw new Exception('Paid-From account is required');
-            if (!strtotime($payDate)) throw new Exception('A valid payment date is required');
-            if ($payAmt === '' || !is_numeric($payAmt) || (float)$payAmt <= 0) throw new Exception('Paid amount must be a positive number');
-            if ($expAcc <= 0) throw new Exception('Cannot mark paid: this trip has no expense account assigned.');
+            if (!$paidFrom) throw new Exception(t('Paid-From account is required'));
+            if (!strtotime($payDate)) throw new Exception(t('A valid payment date is required'));
+            if ($payAmt === '' || !is_numeric($payAmt) || (float)$payAmt <= 0) throw new Exception(t('Paid amount must be a positive number'));
+            if ($expAcc <= 0) throw new Exception(t('Cannot mark paid: this trip has no expense account assigned.'));
             $payAmt = (float)$payAmt;
             $payDate = substr($payDate, 0, 10);
 
@@ -183,7 +183,7 @@ try {
             }
 
             $txnId = postOutflow($pdo, 'trip', $paidFrom, $settleDebit, $payAmt, $payDate, $accrualRef, $tripLabel, $projId);
-            if (!$txnId) throw new Exception('Ledger posting failed — check the Paid-From and expense accounts.');
+            if (!$txnId) throw new Exception(t('Ledger posting failed — check the Paid-From and expense accounts.'));
 
             $pdo->prepare("UPDATE employee_trips SET status='paid', paid_from_account_id=?, payment_date=?, paid_amount=?, transaction_id=?, updated_by=? WHERE trip_id=?")
                 ->execute([$paidFrom, $payDate, $payAmt, $txnId, $_SESSION['user_id'], $id]);
@@ -202,14 +202,14 @@ try {
     if ($action === 'delete') {
         if (!canDelete('employee_trips')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
         $id = intval($_POST['trip_id'] ?? 0);
-        if (!$id) throw new Exception('Trip id is required');
+        if (!$id) throw new Exception(t('Trip id is required'));
         if (function_exists('assertScopeForEmployeeRecord')) assertScopeForEmployeeRecord('employee_trips', 'trip_id', $id);
 
         $pdo->beginTransaction();
         $stmt = $pdo->prepare("SELECT * FROM employee_trips WHERE trip_id=? AND status!='deleted' FOR UPDATE");
         $stmt->execute([$id]);
         $trip = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$trip) { $pdo->rollBack(); throw new Exception('Trip not found'); }
+        if (!$trip) { $pdo->rollBack(); throw new Exception(t('Trip not found')); }
 
         // A deleted trip must leave zero trace in the ledger, same as cancelling.
         reverseTripLedger($pdo, $trip, (int)$_SESSION['user_id']);
@@ -221,7 +221,7 @@ try {
         exit;
     }
 
-    throw new Exception('Unknown action');
+    throw new Exception(t('Unknown action'));
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     if ($attachment_path !== null && file_exists(__DIR__ . '/../' . $attachment_path)) @unlink(__DIR__ . '/../' . $attachment_path);

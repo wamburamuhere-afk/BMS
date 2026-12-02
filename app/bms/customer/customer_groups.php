@@ -40,13 +40,13 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-people-fill"></i> Customer Groups</h2>
-                    <p class="text-muted mb-0">Manage customer groups and segment your customer base</p>
+                    <h2><i class="bi bi-people-fill"></i> <?= htmlspecialchars(t('Customer Groups')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Manage customer groups and segment your customer base')) ?></p>
                 </div>
                 <div>
                     <?php if ($can_create): ?>
                     <button type="button" class="btn btn-primary btn-sm" onclick="openCreateGroup()">
-                        <i class="bi bi-plus-circle"></i> Create New Group
+                        <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Create New Group')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -61,7 +61,7 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0"><?= count($groups) ?></h4>
-                            <p class="mb-0">Total Groups</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Total Groups')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-collection" style="font-size: 2rem;"></i>
@@ -75,7 +75,7 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0"><?= $total_customers ?></h4>
-                            <p class="mb-0">Total Customers</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Total Customers')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-people" style="font-size: 2rem;"></i>
@@ -91,7 +91,7 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                             <h4 class="mb-0">
                                 <?= array_sum(array_column($groups, 'customer_count')) ?>
                             </h4>
-                            <p class="mb-0">Group Members</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Group Members')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-person-check" style="font-size: 2rem;"></i>
@@ -107,7 +107,7 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                             <h4 class="mb-0">
                                 <?= $total_customers - array_sum(array_column($groups, 'customer_count')) ?>
                             </h4>
-                            <p class="mb-0">Ungrouped</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Ungrouped')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-person-dash" style="font-size: 2rem;"></i>
@@ -122,11 +122,11 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
     <div class="card">
         <div class="card-header bg-primary text-white">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">All Customer Groups</h5>
+                <h5 class="mb-0"><?= htmlspecialchars(t('All Customer Groups')) ?></h5>
                 <div class="d-flex">
-                    <input type="text" id="searchGroups" class="form-control form-control-sm me-2" placeholder="Search groups..." style="width: 200px;">
+                    <input type="text" id="searchGroups" class="form-control form-control-sm me-2" placeholder="<?= htmlspecialchars(t('Search groups...')) ?>" style="width: 200px;">
                     <button class="btn btn-sm btn-light" onclick="exportGroups()">
-                        <i class="bi bi-download"></i> Export
+                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('Export')) ?>
                     </button>
                 </div>
             </div>
@@ -139,15 +139,15 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                     <table id="groupsTable" class="table table-striped table-hover">
                         <thead>
                             <tr>
-                                <th style="width:50px;">S/NO</th>
-                                <th>Group Name</th>
-                                <th>Description</th>
-                                <th>Members</th>
-                                <th>Type</th>
-                                <th>Status</th>
-                                <th>Created By</th>
-                                <th>Created Date</th>
-                                <th>Actions</th>
+                                <th style="width:50px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                <th><?= htmlspecialchars(t('Group Name')) ?></th>
+                                <th><?= htmlspecialchars(t('Description')) ?></th>
+                                <th><?= htmlspecialchars(t('Members')) ?></th>
+                                <th><?= htmlspecialchars(t('Type')) ?></th>
+                                <th><?= htmlspecialchars(t('Status')) ?></th>
+                                <th><?= htmlspecialchars(t('Created By')) ?></th>
+                                <th><?= htmlspecialchars(t('Created Date')) ?></th>
+                                <th><?= htmlspecialchars(t('Actions')) ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -199,18 +199,18 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                                         <ul class="dropdown-menu">
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('customers/group_details') ?>?id=<?= $group['group_id'] ?>">
-                                                    <i class="bi bi-eye"></i> View Details
+                                                    <i class="bi bi-eye"></i> <?= htmlspecialchars(t('View Details')) ?>
                                                 </a>
                                             </li>
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('customers/group_members') ?>?id=<?= $group['group_id'] ?>">
-                                                    <i class="bi bi-people"></i> Manage Members
+                                                    <i class="bi bi-people"></i> <?= htmlspecialchars(t('Manage Members')) ?>
                                                 </a>
                                             </li>
                                             <?php if ($can_edit): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="editGroup(<?= (int)$group['group_id'] ?>); return false;">
-                                                    <i class="bi bi-pencil"></i> Edit Group
+                                                    <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit Group')) ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -218,7 +218,7 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item text-danger" href="#" onclick="confirmDelete(<?= (int)$group['group_id'] ?>); return false;">
-                                                    <i class="bi bi-trash"></i> Delete Group
+                                                    <i class="bi bi-trash"></i> <?= htmlspecialchars(t('Delete Group')) ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -233,11 +233,11 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
             <?php else: ?>
                 <div class="text-center py-5">
                     <i class="bi bi-people" style="font-size: 4rem; color: #6c757d;"></i>
-                    <h4 class="mt-3 text-muted">No Customer Groups Found</h4>
-                    <p class="text-muted">Get started by creating your first customer group.</p>
+                    <h4 class="mt-3 text-muted"><?= htmlspecialchars(t('No Customer Groups Found')) ?></h4>
+                    <p class="text-muted"><?= htmlspecialchars(t('Get started by creating your first customer group.')) ?></p>
                     <?php if ($can_create): ?>
                     <button type="button" class="btn btn-primary mt-2" onclick="openCreateGroup()">
-                        <i class="bi bi-plus-circle"></i> Create Your First Group
+                        <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Create Your First Group')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -252,9 +252,9 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="createGroupModalLabel">
-                    <i class="bi bi-plus-circle"></i> Create New Customer Group
+                    <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Create New Customer Group')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="createGroupForm">
                 <input type="hidden" name="group_id" id="group_id" value="">
@@ -263,43 +263,43 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="group_name" class="form-label">Group Name <span class="text-danger">*</span></label>
+                            <label for="group_name" class="form-label"><?= htmlspecialchars(t('Group Name')) ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="group_name" name="group_name" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="group_type" class="form-label">Group Type <span class="text-danger">*</span></label>
+                            <label for="group_type" class="form-label"><?= htmlspecialchars(t('Group Type')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="group_type" name="group_type" required>
-                                <option value="">Select Type</option>
-                                <option value="static">Static Group</option>
-                                <option value="dynamic">Dynamic Group</option>
+                                <option value=""><?= htmlspecialchars(t('Select Type')) ?></option>
+                                <option value="static"><?= htmlspecialchars(t('Static Group')) ?></option>
+                                <option value="dynamic"><?= htmlspecialchars(t('Dynamic Group')) ?></option>
                             </select>
                             <div class="form-text">
                                 <small>
-                                    <strong>Static:</strong> Manual member management<br>
-                                    <strong>Dynamic:</strong> Automatic based on rules
+                                    <strong><?= htmlspecialchars(t('Static:')) ?></strong> <?= htmlspecialchars(t('Manual member management')) ?><br>
+                                    <strong><?= htmlspecialchars(t('Dynamic:')) ?></strong> <?= htmlspecialchars(t('Automatic based on rules')) ?>
                                 </small>
                             </div>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label for="description" class="form-label">Description</label>
-                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Describe the purpose of this group..."></textarea>
+                        <label for="description" class="form-label"><?= htmlspecialchars(t('Description')) ?></label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="<?= htmlspecialchars(t('Describe the purpose of this group...')) ?>"></textarea>
                     </div>
 
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="color" class="form-label">Group Color</label>
+                            <label for="color" class="form-label"><?= htmlspecialchars(t('Group Color')) ?></label>
                             <div class="input-group">
-                                <input type="color" class="form-control form-control-color" id="color" name="color" value="#007bff" title="Choose group color">
+                                <input type="color" class="form-control form-control-color" id="color" name="color" value="#007bff" title="<?= htmlspecialchars(t('Choose group color')) ?>">
                                 <span class="input-group-text">#007bff</span>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="status" class="form-label">Status</label>
+                            <label for="status" class="form-label"><?= htmlspecialchars(t('Status')) ?></label>
                             <select class="form-select" id="status" name="status">
-                                <option value="active" selected>Active</option>
-                                <option value="inactive">Inactive</option>
+                                <option value="active" selected><?= htmlspecialchars(t('Active')) ?></option>
+                                <option value="inactive"><?= htmlspecialchars(t('Inactive')) ?></option>
                             </select>
                         </div>
                     </div>
@@ -308,13 +308,13 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                     <div id="dynamicRules" class="d-none">
                         <div class="card bg-light">
                             <div class="card-header">
-                                <h6 class="mb-0">Dynamic Group Rules</h6>
+                                <h6 class="mb-0"><?= htmlspecialchars(t('Dynamic Group Rules')) ?></h6>
                             </div>
                             <div class="card-body">
                                 <div class="mb-3">
-                                    <label class="form-label">Rule Condition</label>
+                                    <label class="form-label"><?= htmlspecialchars(t('Rule Condition')) ?></label>
                                     <select class="form-select" name="rule_field" id="rule_field">
-                                        <option value="">Select Field</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Field')) ?></option>
                                         <?php foreach (customerGroupRuleFields() as $key => [$label]): ?>
                                         <option value="<?= $key ?>"><?= htmlspecialchars($label) ?></option>
                                         <?php endforeach; ?>
@@ -329,20 +329,20 @@ $total_customers = $pdo->query("SELECT COUNT(*) as total FROM customers WHERE st
                                         </select>
                                     </div>
                                     <div class="col-md-6">
-                                        <input type="text" class="form-control" name="rule_value" id="rule_value" placeholder="Value" maxlength="255">
+                                        <input type="text" class="form-control" name="rule_value" id="rule_value" placeholder="<?= htmlspecialchars(t('Value')) ?>" maxlength="255">
                                     </div>
                                 </div>
                                 <div class="form-text mt-2">
-                                    <small>Dynamic groups automatically include customers matching these rules.</small>
+                                    <small><?= htmlspecialchars(t('Dynamic groups automatically include customers matching these rules.')) ?></small>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-primary" id="groupSubmitBtn">
-                        <i class="bi bi-check-circle"></i> Create Group
+                        <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Create Group')) ?>
                     </button>
                 </div>
             </form>
@@ -362,10 +362,10 @@ const SUBMIT_LABEL = { create: '<i class="bi bi-check-circle"></i> Create Group'
 $(document).ready(function() {
     $('#groupsTable').DataTable({
         language: {
-            search: "Search groups:",
-            lengthMenu: "Show _MENU_ groups per page",
-            info: "Showing _START_ to _END_ of _TOTAL_ groups",
-            paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
+            search: <?= tj('Search groups:') ?>,
+            lengthMenu: <?= tj('Show _MENU_ groups per page') ?>,
+            info: <?= tj('Showing _START_ to _END_ of _TOTAL_ groups') ?>,
+            paginate: { first: <?= tj('First') ?>, last: <?= tj('Last') ?>, next: <?= tj('Next') ?>, previous: <?= tj('Previous') ?> }
         },
         responsive: true,
         order: [[0, 'asc']],
@@ -413,7 +413,7 @@ $(document).ready(function() {
                 }
             },
             error: function() {
-                $('#create-group-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
+                $('#create-group-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('An error occurred. Please try again.')) ?></div>');
                 btn.prop('disabled', false).html(editing ? SUBMIT_LABEL.edit : SUBMIT_LABEL.create);
             }
         });
@@ -452,7 +452,7 @@ function editGroup(groupId) {
         dataType: 'json',
         success: function(response) {
             if (!response.success) {
-                Swal.fire({ icon: 'error', title: 'Load Error', text: 'Error loading group data: ' + response.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Load Error') ?>, text: <?= tj('Error loading group data:') ?> + ' ' + response.message });
                 return;
             }
             const g = response.data;
@@ -474,20 +474,20 @@ function editGroup(groupId) {
             bootstrap.Modal.getOrCreateInstance(document.getElementById('createGroupModal')).show();
         },
         error: function() {
-            Swal.fire({ icon: 'error', title: 'Server Error', text: 'Error loading group data. Please try again.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Server Error') ?>, text: <?= tj('Error loading group data. Please try again.') ?> });
         }
     });
 }
 
 function confirmDelete(groupId) {
     Swal.fire({
-        title: 'Delete Group?',
-        text: 'Are you sure you want to delete this customer group?',
+        title: <?= tj('Delete Group?') ?>,
+        text: <?= tj('Are you sure you want to delete this customer group?') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#aaa',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (!result.isConfirmed) return;
         $.ajax({
@@ -497,14 +497,14 @@ function confirmDelete(groupId) {
             dataType: 'json',
             success: function(response) {
                 if (response.success) {
-                    Swal.fire({ icon: 'success', title: 'Deleted!', text: 'Customer group has been deleted.', timer: 2000, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: <?= tj('Customer group has been deleted.') ?>, timer: 2000, showConfirmButton: false })
                         .then(() => { location.href = <?= json_encode(getUrl('customers/groups')) ?>; });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Delete Failed', text: response.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Delete Failed') ?>, text: response.message });
                 }
             },
             error: function() {
-                Swal.fire({ icon: 'error', title: 'Server Error', text: 'Error deleting group. Please try again.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Server Error') ?>, text: <?= tj('Error deleting group. Please try again.') ?> });
             }
         });
     });

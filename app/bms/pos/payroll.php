@@ -43,8 +43,8 @@ $selected_status = $_GET['status'] ?? '';
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-1" id="printHeader" style="margin-top: -20px !important;">
        
-        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 2px 0; font-size: 12pt; letter-spacing: 1px;">PAYROLL REGISTRY REPORT</h2>
-        <p style="color: #6c757d; margin: 0; font-size: 8pt;">Period: <?= date('F Y', strtotime($period . '-01')) ?> | Generated on: <?= date('F j, Y, g:i a') ?></p>
+        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 2px 0; font-size: 12pt; letter-spacing: 1px;"><?= htmlspecialchars(t('PAYROLL REGISTRY REPORT')) ?></h2>
+        <p style="color: #6c757d; margin: 0; font-size: 8pt;"><?= htmlspecialchars(t('Period:')) ?> <?= date('F Y', strtotime($period . '-01')) ?> | Generated on: <?= date('F j, Y, g:i a') ?></p>
         <div style="border-bottom: 2px solid #0d6efd; margin-top: 5px; margin-bottom: 10px;"></div>
     </div>
 
@@ -53,25 +53,25 @@ $selected_status = $_GET['status'] ?? '';
         <div class="row g-3 mb-4">
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center; height: 80px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;">Active Staff</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;"><?= htmlspecialchars(t('Active Staff')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt; overflow-wrap: break-word;" id="print-stat-total-employees">0</h3>
                 </div>
             </div>
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center; height: 80px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;">Paid Records</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;"><?= htmlspecialchars(t('Paid Records')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt; overflow-wrap: break-word;" id="print-stat-paid-count">0</h3>
                 </div>
             </div>
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center; height: 80px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;">Pending Payout</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;"><?= htmlspecialchars(t('Pending Payout')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt; overflow-wrap: break-word;" id="print-stat-pending-count">0</h3>
                 </div>
             </div>
             <div class="col-3">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center; height: 80px; display: flex; flex-direction: column; justify-content: center; overflow: hidden;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;">Total Payout</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 3px; font-weight: 600;"><?= htmlspecialchars(t('Total Payout')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 12pt; overflow-wrap: break-word; line-height: 1.1;" id="print-stat-total-payout">0</h3>
                 </div>
             </div>
@@ -81,9 +81,9 @@ $selected_status = $_GET['status'] ?? '';
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="dashboard.php">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="#">Purchases</a></li>
-            <li class="breadcrumb-item active">Payroll</li>
+            <li class="breadcrumb-item"><a href="dashboard.php"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item"><a href="#"><?= htmlspecialchars(t('Purchases')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Payroll')) ?></li>
         </ol>
     </nav>
 
@@ -92,19 +92,19 @@ $selected_status = $_GET['status'] ?? '';
         <div class="col-12">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                 <div>
-                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-cash-stack text-primary"></i> Payroll Management</h2>
-                    <p class="text-muted mb-0">Manage employee salaries, deductions, and payouts</p>
+                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-cash-stack text-primary"></i> <?= htmlspecialchars(t('Payroll Management')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Manage employee salaries, deductions, and payouts')) ?></p>
                 </div>
                 <div class="d-grid d-md-block">
                     <a href="<?= getUrl('paye_register') ?>" class="btn btn-outline-primary px-4 shadow-sm me-md-2 mb-2 mb-md-0">
-                        <i class="bi bi-person-vcard me-1"></i> PAYE Register
+                        <i class="bi bi-person-vcard me-1"></i> <?= htmlspecialchars(t('PAYE Register')) ?>
                     </a>
                     <a href="<?= getUrl('statutory_remittances') ?>" class="btn btn-outline-primary px-4 shadow-sm me-md-2 mb-2 mb-md-0">
-                        <i class="bi bi-receipt me-1"></i> Statutory Remittances
+                        <i class="bi bi-receipt me-1"></i> <?= htmlspecialchars(t('Statutory Remittances')) ?>
                     </a>
                      <?php if ($can_process_payroll): ?>
                     <button class="btn btn-primary px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#processPayrollModal">
-                        <i class="bi bi-plus-circle me-1"></i> Process Payroll
+                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Process Payroll')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -120,7 +120,7 @@ $selected_status = $_GET['status'] ?? '';
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-total-employees">0</h4>
-                            <p class="mb-0">Active Staff</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Active Staff')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-people-fill" style="font-size: 2rem;"></i>
@@ -135,7 +135,7 @@ $selected_status = $_GET['status'] ?? '';
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-paid-count">0</h4>
-                            <p class="mb-0">Paid Records</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Paid Records')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-check-circle-fill" style="font-size: 2rem;"></i>
@@ -150,7 +150,7 @@ $selected_status = $_GET['status'] ?? '';
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-pending-count">0</h4>
-                            <p class="mb-0">Pending Payout</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Pending Payout')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
@@ -165,7 +165,7 @@ $selected_status = $_GET['status'] ?? '';
                     <div class="d-flex justify-content-between">
                         <div>
                             <h5 class="mb-0 fw-bold" id="stat-total-payout">0</h5>
-                            <p class="mb-0">Total Payout</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('Total Payout')) ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-cash-stack" style="font-size: 2rem;"></i>
@@ -179,12 +179,12 @@ $selected_status = $_GET['status'] ?? '';
     <!-- Filters Card -->
     <div class="card mb-4 d-print-none border-0 shadow-sm">
         <div class="card-header bg-light border-bottom">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> Filters & Search</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> <?= htmlspecialchars(t('Filters & Search')) ?></h6>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold text-muted">Payroll Period</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('Payroll Period')) ?></label>
                     <select id="period_picker" class="form-select">
                         <?php
                         // Last 12 months, plus the month asked for in ?period= (e.g. a month
@@ -199,9 +199,9 @@ $selected_status = $_GET['status'] ?? '';
                     </select>
                 </div>
                 <div class="col-md-6">
-                    <label class="form-label small fw-bold text-muted">Department</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('Department')) ?></label>
                     <select id="dept_filter" class="form-select">
-                        <option value="">All Departments</option>
+                        <option value=""><?= htmlspecialchars(t('All Departments')) ?></option>
                         <?php foreach($departments as $d): ?>
                             <option value="<?= $d['department_id'] ?>"><?= $d['department_name'] ?></option>
                         <?php endforeach; ?>
@@ -210,8 +210,8 @@ $selected_status = $_GET['status'] ?? '';
                 <div class="col-md-2 d-flex align-items-end">
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="include_inactive">
-                        <label class="form-check-label small text-muted" for="include_inactive" title="Look up an inactivated employee's historical payroll — they can never be selected for a new payroll run">
-                            Include Inactive
+                        <label class="form-check-label small text-muted" for="include_inactive" title="<?= htmlspecialchars(t('Look up an inactivated employee\'s historical payroll — they can never be selected for a new payroll run')) ?>">
+                            <?= htmlspecialchars(t('Include Inactive')) ?>
                         </label>
                     </div>
                 </div>
@@ -225,7 +225,7 @@ $selected_status = $_GET['status'] ?? '';
             <!-- Print/Excel Group -->
             <div class="btn-group shadow-sm bg-white" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printPayroll()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline">Print</span>
+                    <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline"><?= htmlspecialchars(t('Print')) ?></span>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportToExcel()" style="background: #fff; color: #444;">
@@ -235,26 +235,26 @@ $selected_status = $_GET['status'] ?? '';
             
             <!-- Pagesize Group -->
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2 d-none d-md-inline"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2 d-none d-md-inline"><i class="bi bi-list-ol"></i> <?= htmlspecialchars(t('Show:')) ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 50px; box-shadow: none; background: transparent;" onchange="$('#payrollTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
-                    <option value="-1">All</option>
+                    <option value="-1"><?= htmlspecialchars(t('All')) ?></option>
                 </select>
             </div>
 
             <!-- Search Group -->
             <div class="input-group input-group-sm shadow-sm flex-grow-1 flex-md-grow-0" style="min-width: 200px; max-width: 300px; border-radius: 8px; overflow: hidden; border: 1px solid #dee2e6;">
                 <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-                <input type="text" id="payroll_search" class="form-control border-0 p-2" placeholder="Search payroll...">
+                <input type="text" id="payroll_search" class="form-control border-0 p-2" placeholder="<?= htmlspecialchars(t('Search payroll...')) ?>">
             </div>
 
             <!-- Bulk Action Group -->
             <?php if ($can_process_payroll): ?>
             <button class="btn btn-success btn-sm shadow-sm px-3 rounded-pill ms-auto ms-md-0" onclick="bulkAction('approved')">
-                <i class="bi bi-check-all"></i> <span class="d-none d-sm-inline">Bulk Approve</span><span class="d-inline d-sm-none">Approve</span>
+                <i class="bi bi-check-all"></i> <span class="d-none d-sm-inline"><?= htmlspecialchars(t('Bulk Approve')) ?></span><span class="d-inline d-sm-none"><?= htmlspecialchars(t('Approve')) ?></span>
             </button>
             <?php endif; ?>
         </div>
@@ -263,7 +263,7 @@ $selected_status = $_GET['status'] ?? '';
     <!-- Main Table Card -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3 border-bottom d-print-none">
-            <h5 class="mb-0 fw-bold">Payroll Registry</h5>
+            <h5 class="mb-0 fw-bold"><?= htmlspecialchars(t('Payroll Registry')) ?></h5>
         </div>
         <div class="card-body">
             <div class="table-responsive">
@@ -271,16 +271,16 @@ $selected_status = $_GET['status'] ?? '';
                     <thead>
                         <tr>
                             <th style="width: 40px;" class="ps-3"><input type="checkbox" id="selectAll" class="form-check-input"></th>
-                            <th style="width: 50px;">S/NO</th>
-                            <th>Employee</th>
-                            <th>Department</th>
-                            <th class="text-end">Basic</th>
-                            <th class="text-end">Allowance</th>
-                            <th class="text-end">Gross</th>
-                            <th class="text-end">Deductions</th>
-                            <th class="text-end">Net Salary</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-end pe-4">Actions</th>
+                            <th style="width: 50px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                            <th><?= htmlspecialchars(t('Employee')) ?></th>
+                            <th><?= htmlspecialchars(t('Department')) ?></th>
+                            <th class="text-end"><?= htmlspecialchars(t('Basic')) ?></th>
+                            <th class="text-end"><?= htmlspecialchars(t('Allowance')) ?></th>
+                            <th class="text-end"><?= htmlspecialchars(t('Gross')) ?></th>
+                            <th class="text-end"><?= htmlspecialchars(t('Deductions')) ?></th>
+                            <th class="text-end"><?= htmlspecialchars(t('Net Salary')) ?></th>
+                            <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                            <th class="text-end pe-4"><?= htmlspecialchars(t('Actions')) ?></th>
                         </tr>
                     </thead>
                         <tbody></tbody>
@@ -304,7 +304,7 @@ $selected_status = $_GET['status'] ?? '';
     <div class="modal-dialog modal-xl">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header border-0 p-4 text-white" style="background: var(--primary-gradient);">
-                <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill me-2"></i>Process Industrial Payroll</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill me-2"></i><?= htmlspecialchars(t('Process Industrial Payroll')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="form_process_payroll">
@@ -312,28 +312,28 @@ $selected_status = $_GET['status'] ?? '';
                     <div id="process-payroll-message"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Payroll Period</label>
+                            <label class="form-label small fw-bold text-uppercase text-muted"><?= htmlspecialchars(t('Payroll Period')) ?></label>
                             <input type="month" class="form-control form-control-lg rounded-3 border-0 shadow-sm" id="input_payroll_period" name="payroll_period" value="<?= $period ?>" required onchange="previewAndCalculatePayroll()">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Reference Date</label>
+                            <label class="form-label small fw-bold text-uppercase text-muted"><?= htmlspecialchars(t('Reference Date')) ?></label>
                             <input type="date" class="form-control form-control-lg rounded-3 border-0 shadow-sm" name="payroll_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Filter Department</label>
+                            <label class="form-label small fw-bold text-uppercase text-muted"><?= htmlspecialchars(t('Filter Department')) ?></label>
                             <select class="form-select form-control-lg rounded-3 border-0 shadow-sm" id="process_department" name="department_id" onchange="previewAndCalculatePayroll()">
-                                <option value="">All Departments</option>
+                                <option value=""><?= htmlspecialchars(t('All Departments')) ?></option>
                                 <?php foreach($departments as $d): ?>
                                 <option value="<?= $d['department_id'] ?>"><?= $d['department_name'] ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Employment Status</label>
+                            <label class="form-label small fw-bold text-uppercase text-muted"><?= htmlspecialchars(t('Employment Status')) ?></label>
                             <select class="form-select form-control-lg rounded-3 border-0 shadow-sm" id="process_employment_status" name="employment_status" onchange="previewAndCalculatePayroll()">
-                                <option value="">All Active</option>
-                                <option value="active">Active</option>
-                                <option value="probation">Probation</option>
+                                <option value=""><?= htmlspecialchars(t('All Active')) ?></option>
+                                <option value="active"><?= htmlspecialchars(t('Active')) ?></option>
+                                <option value="probation"><?= htmlspecialchars(t('Probation')) ?></option>
                             </select>
                         </div>
                     </div>
@@ -342,49 +342,49 @@ $selected_status = $_GET['status'] ?? '';
                         <div class="col-md-6">
                             <div class="form-check form-switch custom-switch">
                                 <input class="form-check-input" type="checkbox" name="include_allowances" id="check_allowances" checked onchange="previewAndCalculatePayroll()">
-                                <label class="form-check-label fw-bold text-muted small" for="check_allowances">INCLUDE ALLOWANCES</label>
+                                <label class="form-check-label fw-bold text-muted small" for="check_allowances"><?= htmlspecialchars(t('INCLUDE ALLOWANCES')) ?></label>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-check form-switch custom-switch">
                                 <input class="form-check-input" type="checkbox" name="include_deductions" id="check_deductions" checked onchange="previewAndCalculatePayroll()">
-                                <label class="form-check-label fw-bold text-muted small" for="check_deductions">INCLUDE OTHER DEDUCTIONS</label>
-                                <div class="text-muted" style="font-size:11px">Welfare, loans and other deductions. NSSF and PAYE are always applied.</div>
+                                <label class="form-check-label fw-bold text-muted small" for="check_deductions"><?= htmlspecialchars(t('INCLUDE OTHER DEDUCTIONS')) ?></label>
+                                <div class="text-muted" style="font-size:11px"><?= htmlspecialchars(t('Welfare, loans and other deductions. NSSF and PAYE are always applied.')) ?></div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-check form-switch custom-switch">
                                 <input class="form-check-input" type="checkbox" name="include_attendance" id="check_attendance" onchange="previewAndCalculatePayroll()">
-                                <label class="form-check-label fw-bold text-muted small" for="check_attendance">CONSIDER ATTENDANCE</label>
+                                <label class="form-check-label fw-bold text-muted small" for="check_attendance"><?= htmlspecialchars(t('CONSIDER ATTENDANCE')) ?></label>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="form-check form-switch custom-switch">
                                 <input class="form-check-input" type="checkbox" name="auto_approve" id="check_approve">
-                                <label class="form-check-label fw-bold text-muted small" for="check_approve">AUTO-APPROVE RESULTS</label>
+                                <label class="form-check-label fw-bold text-muted small" for="check_approve"><?= htmlspecialchars(t('AUTO-APPROVE RESULTS')) ?></label>
                             </div>
                         </div>
                     </div>
 
                     <div id="payrollPreview" class="mt-4 p-3 rounded-4 bg-white shadow-sm border" style="display:none;">
                         <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                            <span class="fw-bold" style="color:#0d6efd;font-size:16px">Calculation Preview <span id="previewPeriod" class="text-muted fw-normal" style="font-size:13px"></span></span>
-                            <span class="badge rounded-pill px-3" id="previewCount" style="background:#e7f0ff;color:#084298;border:1px solid #b6ccfe">0 employees</span>
+                            <span class="fw-bold" style="color:#0d6efd;font-size:16px"><?= htmlspecialchars(t('Calculation Preview')) ?> <span id="previewPeriod" class="text-muted fw-normal" style="font-size:13px"></span></span>
+                            <span class="badge rounded-pill px-3" id="previewCount" style="background:#e7f0ff;color:#084298;border:1px solid #b6ccfe"><?= htmlspecialchars(t('0 employees')) ?></span>
                         </div>
-                        <div class="text-muted mb-3" style="font-size:12px">The same calculation as Execute Final Processing. NSSF and PAYE are always included.</div>
+                        <div class="text-muted mb-3" style="font-size:12px"><?= htmlspecialchars(t('The same calculation as Execute Final Processing. NSSF and PAYE are always included.')) ?></div>
                         <div id="previewSkipped" class="py-2 px-3 rounded-3 mb-3" style="display:none;font-size:12px;background:#fff5f5;border:1px solid #f5c2c7;color:#842029"></div>
                         <div id="previewSummary" style="display:none">
-                            <div class="pp-label">What this payroll pays out, and to whom</div>
+                            <div class="pp-label"><?= htmlspecialchars(t('What this payroll pays out, and to whom')) ?></div>
                             <div id="previewCards" class="pp-cards"></div>
                         </div>
                         <div class="table-responsive pp-wrap">
                             <table class="table table-sm align-middle mb-0 pp-table" data-bms-cards="off" data-bms-toggle="off">
                                 <thead>
-                                    <tr class="pp-g"><th></th><th colspan="3">Earnings</th><th colspan="3">Deducted from staff</th><th>Net</th><th colspan="2">Company cost</th></tr>
+                                    <tr class="pp-g"><th></th><th colspan="3"><?= htmlspecialchars(t('Earnings')) ?></th><th colspan="3"><?= htmlspecialchars(t('Deducted from staff')) ?></th><th><?= htmlspecialchars(t('Net')) ?></th><th colspan="2"><?= htmlspecialchars(t('Company cost')) ?></th></tr>
                                     <tr class="pp-c">
-                                        <th>Employee</th><th>Basic</th><th>Allowances</th><th>Gross</th>
-                                        <th>NSSF <span class="pp-rate-emp"></span></th><th>PAYE</th><th id="ppOtherLabel">Other deductions</th>
-                                        <th>Net pay</th><th>NSSF <span class="pp-rate-emr"></span></th><th>Total cost</th>
+                                        <th><?= htmlspecialchars(t('Employee')) ?></th><th><?= htmlspecialchars(t('Basic')) ?></th><th><?= htmlspecialchars(t('Allowances')) ?></th><th><?= htmlspecialchars(t('Gross')) ?></th>
+                                        <th>NSSF <span class="pp-rate-emp"></span></th><th>PAYE</th><th id="ppOtherLabel"><?= htmlspecialchars(t('Other deductions')) ?></th>
+                                        <th><?= htmlspecialchars(t('Net pay')) ?></th><th>NSSF <span class="pp-rate-emr"></span></th><th><?= htmlspecialchars(t('Total cost')) ?></th>
                                     </tr>
                                 </thead>
                                 <tbody id="previewBody"></tbody>
@@ -396,11 +396,11 @@ $selected_status = $_GET['status'] ?? '';
                 </div>
                 <div class="modal-footer border-0 p-4 bg-light">
                     <button type="button" class="btn btn-outline-success rounded-pill px-4" onclick="previewAndCalculatePayroll()">
-                        <i class="bi bi-eye me-2"></i>Refresh Preview
+                        <i class="bi bi-eye me-2"></i><?= htmlspecialchars(t('Refresh Preview')) ?>
                     </button>
-                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-success rounded-pill px-4 shadow">
-                        <i class="bi bi-check2-circle me-2"></i>Execute Final Processing
+                        <i class="bi bi-check2-circle me-2"></i><?= htmlspecialchars(t('Execute Final Processing')) ?>
                     </button>
                 </div>
             </form>
@@ -413,7 +413,7 @@ $selected_status = $_GET['status'] ?? '';
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header border-0 p-4 text-white" style="background: var(--primary-gradient);">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Payroll Instance</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i><?= htmlspecialchars(t('Edit Payroll Instance')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editPayrollForm">
@@ -422,35 +422,35 @@ $selected_status = $_GET['status'] ?? '';
                     <div id="edit-payroll-message"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Basic Salary</label>
+                            <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Basic Salary')) ?></label>
                             <input type="number" step="0.01" class="form-control rounded-3 border-0 shadow-sm" name="basic_salary" id="edit_basic_salary" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Allowances</label>
+                            <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Allowances')) ?></label>
                             <input type="number" step="0.01" class="form-control rounded-3 border-0 shadow-sm" name="allowances" id="edit_allowances">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Deductions</label>
+                            <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Deductions')) ?></label>
                             <input type="number" step="0.01" class="form-control rounded-3 border-0 shadow-sm" name="deductions" id="edit_deductions">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Tax Amount</label>
+                            <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Tax Amount')) ?></label>
                             <input type="number" step="0.01" class="form-control rounded-3 border-0 shadow-sm" name="tax_amount" id="edit_tax_amount">
                         </div>
                         <div class="col-md-12">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Payment Method</label>
+                            <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Payment Method')) ?></label>
                             <select class="form-select rounded-3 border-0 shadow-sm" name="payment_method" id="edit_payment_method">
-                                <option value="bank">Bank Transfer</option>
-                                <option value="cash">Cash</option>
-                                <option value="check">Check</option>
-                                <option value="mobile">Mobile Money</option>
+                                <option value="bank"><?= htmlspecialchars(t('Bank Transfer')) ?></option>
+                                <option value="cash"><?= htmlspecialchars(t('Cash')) ?></option>
+                                <option value="check"><?= htmlspecialchars(t('Check')) ?></option>
+                                <option value="mobile"><?= htmlspecialchars(t('Mobile Money')) ?></option>
                             </select>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 p-4 bg-light">
-                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-success rounded-pill px-4 shadow">Update Record</button>
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 shadow"><?= htmlspecialchars(t('Update Record')) ?></button>
                 </div>
             </form>
         </div>
@@ -508,7 +508,7 @@ $(document).ready(function() {
             },
             { 
                 data: null, 
-                title: 'S/NO', 
+                title: <?= tj('S/NO') ?>, 
                 orderable: false, 
                 searchable: false,
                 render: function (data, type, row, meta) {
@@ -572,11 +572,11 @@ $(document).ready(function() {
                     };
                     if (data === 'partial') {
                         const remaining = parseFloat(row.net_salary || 0) - parseFloat(row.amount_paid || 0);
-                        return `<span class="badge-status status-processing">partial</span>
+                        return `<span class="badge-status status-processing"><?= htmlspecialchars(t('partial')) ?></span>
                                 <div class="small text-muted" style="font-size:0.7rem">${remaining.toLocaleString()} rem.</div>`;
                     }
                     if (data === 'voided') {
-                        return `<span class="badge-status status-voided" title="${row.void_reason || ''}"><s>voided</s></span>`;
+                        return `<span class="badge-status status-voided" title="${row.void_reason || ''}"><s><?= htmlspecialchars(t('voided')) ?></s></span>`;
                     }
                     return `<span class="badge-status ${badges[data] || 'status-unprocessed'}">${data || 'unprocessed'}</span>`;
                 }
@@ -598,21 +598,21 @@ $(document).ready(function() {
                         // Inactive employees can be looked up (Include Inactive) but never
                         // selected for a new payroll run.
                         if (row.employee_status && row.employee_status !== 'active') {
-                            actions += `<li><span class="dropdown-item py-2 text-muted disabled"><i class="bi bi-slash-circle me-2"></i>Inactive — cannot process</span></li>`;
+                            actions += `<li><span class="dropdown-item py-2 text-muted disabled"><i class="bi bi-slash-circle me-2"></i><?= htmlspecialchars(t('Inactive — cannot process')) ?></span></li>`;
                         } else {
-                            actions += `<li><a class="dropdown-item py-2" href="#" onclick="processSingle(${row.employee_id}, '${$('#period_picker').val()}')"><i class="bi bi-lightning-charge me-2 text-primary"></i>Process</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2" href="#" onclick="processSingle(${row.employee_id}, '${$('#period_picker').val()}')"><i class="bi bi-lightning-charge me-2 text-primary"></i><?= htmlspecialchars(t('Process')) ?></a></li>`;
                         }
                     } else if (status === 'voided') {
-                        actions += `<li><a class="dropdown-item py-2" href="payroll_details?id=${data}"><i class="bi bi-eye me-2 text-secondary"></i>View (Voided)</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2" href="payroll_details?id=${data}"><i class="bi bi-eye me-2 text-secondary"></i><?= htmlspecialchars(t('View (Voided)')) ?></a></li>`;
                     } else {
-                        actions += `<li><a class="dropdown-item py-2" href="payroll_details?id=${data}"><i class="bi bi-eye me-2 text-primary"></i>View Details</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2" href="payroll_details?id=${data}"><i class="bi bi-eye me-2 text-primary"></i><?= htmlspecialchars(t('View Details')) ?></a></li>`;
                         if (['approved', 'processing', 'partial'].includes(status)) {
-                            actions += `<li><a class="dropdown-item py-2" href="#" onclick="payRecord(${data}, ${parseFloat(row.net_salary||0)}, ${parseFloat(row.amount_paid||0)})"><i class="bi bi-cash me-2 text-success"></i>Pay</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2" href="#" onclick="payRecord(${data}, ${parseFloat(row.net_salary||0)}, ${parseFloat(row.amount_paid||0)})"><i class="bi bi-cash me-2 text-success"></i><?= htmlspecialchars(t('Pay')) ?></a></li>`;
                         }
-                        actions += `<li><a class="dropdown-item py-2" href="#" onclick="editPayroll(${data})"><i class="bi bi-pencil me-2 text-info"></i>Edit Record</a></li>`;
-                        actions += `<li><a class="dropdown-item py-2" href="payslip?id=${data}" target="_blank"><i class="bi bi-printer me-2 text-secondary"></i>Print Payslip</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2" href="#" onclick="editPayroll(${data})"><i class="bi bi-pencil me-2 text-info"></i><?= htmlspecialchars(t('Edit Record')) ?></a></li>`;
+                        actions += `<li><a class="dropdown-item py-2" href="payslip?id=${data}" target="_blank"><i class="bi bi-printer me-2 text-secondary"></i><?= htmlspecialchars(t('Print Payslip')) ?></a></li>`;
                         actions += `<li><hr class="dropdown-divider"></li>`;
-                        actions += `<li><a class="dropdown-item py-2 text-danger" href="#" onclick="voidPayroll(${data})"><i class="bi bi-x-octagon me-2"></i>Void</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2 text-danger" href="#" onclick="voidPayroll(${data})"><i class="bi bi-x-octagon me-2"></i><?= htmlspecialchars(t('Void')) ?></a></li>`;
                     }
 
                     actions += `</ul></div>`;
@@ -679,13 +679,13 @@ function ppCard(label, value, sub, style) {
     return `<div class="pp-card ${style || ''}"><span class="l">${label}</span><span class="v">${value}</span><span class="s">${sub}</span></div>`;
 }
 function ppDetail(e) {
-    const earn = [`Basic salary ${ppN(e.basic_salary)}`];
+    const earn = [`<?= htmlspecialchars(t('Basic salary')) ?> ${ppN(e.basic_salary)}`];
     if (e.absence && e.absence.present_days !== undefined) earn.push(`<span class="text-muted">paid for ${e.absence.present_days} of 22 days (full basic ${ppN(e.absence.full_basic)})</span>`);
     (e.allowance_lines || []).forEach(l => earn.push(`${ppEsc(l.name)} ${ppN(l.amount)}`));
     if (!(e.allowance_lines || []).length) earn.push('Allowances: none');
-    earn.push(`<b>Gross ${ppN(e.gross_salary)}</b>`);
+    earn.push(`<b><?= htmlspecialchars(t('Gross')) ?> ${ppN(e.gross_salary)}</b>`);
     const tax = [`NSSF staff ${ppN(e.nssf_rate)}% of ${ppN(e.gross_salary)} = ${ppN(e.nssf_employee)}`,
-                 `Taxable = ${ppN(e.gross_salary)} − ${ppN(e.nssf_employee)} = ${ppN(e.taxable)}`];
+                 `<?= htmlspecialchars(t('Taxable')) ?> = ${ppN(e.gross_salary)} − ${ppN(e.nssf_employee)} = ${ppN(e.taxable)}`];
     const bands = (e.paye_breakdown || []).filter(b => Number(b.tax) > 0);
     if (bands.length) bands.forEach(b => tax.push(`PAYE ${ppN(b.rate)}% on ${ppN(b.taxed)} = ${ppN(b.tax)}`));
     else tax.push('No PAYE: taxable pay is below the first taxed band');
@@ -693,10 +693,10 @@ function ppDetail(e) {
     const oth = (e.other_lines || []).map(l => `${ppEsc(l.name)} ${ppN(l.amount)}`);
     if (!oth.length) oth.push('None');
     return `<div class="pp-detail-grid">
-        <div><div class="h">Earnings</div>${earn.join('<br>')}</div>
-        <div><div class="h">NSSF &amp; PAYE</div>${tax.join('<br>')}</div>
-        <div><div class="h">Other deductions</div>${oth.join('<br>')}</div>
-        <div><div class="h">Net &amp; company cost</div>Net pay <b>${ppN(e.net_salary)}</b><br>NSSF employer ${ppN(e.nssf_employer)}<br><b>Total cost ${ppN(e.employer_cost)}</b></div>
+        <div><div class="h"><?= htmlspecialchars(t('Earnings')) ?></div>${earn.join('<br>')}</div>
+        <div><div class="h"><?= htmlspecialchars(t('NSSF & PAYE')) ?></div>${tax.join('<br>')}</div>
+        <div><div class="h"><?= htmlspecialchars(t('Other deductions')) ?></div>${oth.join('<br>')}</div>
+        <div><div class="h"><?= htmlspecialchars(t('Net & company cost')) ?></div><?= htmlspecialchars(t('Net pay')) ?> <b>${ppN(e.net_salary)}</b><br>NSSF employer ${ppN(e.nssf_employer)}<br><b>Total cost ${ppN(e.employer_cost)}</b></div>
     </div>`;
 }
 function previewAndCalculatePayroll() {
@@ -705,7 +705,7 @@ function previewAndCalculatePayroll() {
     const body = $('#previewBody');
     $('#payrollPreview').show();
     $('#previewSummary').hide(); $('#previewFoot').empty(); $('#previewSkipped').hide(); $('#previewNote').empty();
-    body.html('<tr><td colspan="10" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Calculating…</td></tr>');
+    body.html('<tr><td colspan="10" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary me-2"></div><?= htmlspecialchars(t('Calculating…')) ?></td></tr>');
 
     $.ajax({
         url: APP_URL + '/api/preview_payroll',
@@ -716,18 +716,18 @@ function previewAndCalculatePayroll() {
         dataType: 'json',
         success: function(res) {
             if (res.skipped && res.skipped.length) {
-                $('#previewSkipped').html(`<b>${res.skipped.length} already have payroll for this period and will be skipped:</b> ${res.skipped.map(ppEsc).join(', ')}`).show();
+                $('#previewSkipped').html(<?= tj('<b>{0} already have payroll for this period and will be skipped:</b> {1}') ?>.replace('{0}', res.skipped.length).replace('{1}', res.skipped.map(ppEsc).join(', '))).show();
             }
             if (!res.success || !res.data || !res.data.length) {
-                $('#previewCount').text('0 employees');
-                body.html(`<tr><td colspan="10" class="text-center py-3 text-muted">${ppEsc(res.message || 'No matches found.')}</td></tr>`);
+                $('#previewCount').text(<?= tj('0 employees') ?>);
+                body.html(`<tr><td colspan="10" class="text-center py-3 text-muted">${ppEsc(res.message || <?= tj('No matches found.') ?>)}</td></tr>`);
                 return;
             }
             const t = res.totals;
             const first = res.data[0];
             $('.pp-rate-emp').text(ppN(first.nssf_rate) + '%');
             $('.pp-rate-emr').text(ppN(t.nssf_employer_rate) + '%');
-            $('#ppOtherLabel').text(res.other_label || 'Other deductions');
+            $('#ppOtherLabel').text(res.other_label || <?= tj('Other deductions') ?>);
             $('#previewPeriod').text('· ' + new Date(res.period + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
             $('#previewCount').text(t.count + ' employee' + (t.count === 1 ? '' : 's'));
 
@@ -739,7 +739,7 @@ function previewAndCalculatePayroll() {
                 + ppCard('PAYE → TRA', ppM(t.paye), 'deducted from staff')
                 + ppCard('NSSF → NSSF', ppM(t.nssf_total), `${ppN(t.nssf_employee)} staff + ${ppN(t.nssf_employer)} company`)
                 + ppCard(`SDL ${ppN(t.sdl_rate)}% → TRA`, ppM(t.sdl_run), sdlSub);
-            if (t.other > 0) cards += ppCard(ppEsc(res.other_label || 'Other deductions'), ppM(t.other), 'deducted from staff, held by the company');
+            if (t.other > 0) cards += ppCard(ppEsc(res.other_label || <?= tj('Other deductions') ?>), ppM(t.other), 'deducted from staff, held by the company');
             cards += ppCard('Total cost to company', ppM(t.company_cost), 'gross + company NSSF + SDL', 'outline');
             $('#previewCards').html(cards);
             $('#previewSummary').show();
@@ -756,13 +756,13 @@ function previewAndCalculatePayroll() {
             });
             body.html(html);
             $('#previewFoot').html(`<tr class="pp-total">
-                <td>TOTAL (${t.count})</td><td>${ppN(t.basic)}</td><td>${ppN(t.allowances)}</td><td>${ppN(t.gross)}</td>
+                <td><?= htmlspecialchars(t('TOTAL')) ?> (${t.count})</td><td>${ppN(t.basic)}</td><td>${ppN(t.allowances)}</td><td>${ppN(t.gross)}</td>
                 <td class="pp-ded">${ppN(t.nssf_employee)}</td><td class="pp-ded">${ppN(t.paye)}</td><td class="pp-ded">${ppN(t.other)}</td>
                 <td class="pp-net">${ppN(t.net)}</td><td>${ppN(t.nssf_employer)}</td><td>${ppN(t.employer_cost)}</td></tr>`);
             $('#previewNote').text(`All amounts in ${PP_CUR}. Click an employee to see how their pay was worked out. SDL is charged on the company's total gross for the month (${ppN(t.sdl_rate)}% when ${t.sdl_min} or more staff are paid), so it is in the totals, not per person.`);
         },
         error: function() {
-            body.html('<tr><td colspan="10" class="text-center py-3 text-danger">The preview could not be calculated. Please try again.</td></tr>');
+            body.html('<tr><td colspan="10" class="text-center py-3 text-danger"><?= htmlspecialchars(t('The preview could not be calculated. Please try again.')) ?></td></tr>');
         }
     });
 }
@@ -788,15 +788,15 @@ $('#form_process_payroll').on('submit', function(e) {
         success: function(res) {
             if (res.success) {
                 Swal.fire({
-                    title: 'Success',
-                    html: `<b>${res.message}</b><br><small class='text-muted'>Reloading to update statistics...</small>`,
+                    title: <?= tj('Success') ?>,
+                    html: `<b>${res.message}</b><br><small class='text-muted'><?= htmlspecialchars(t('Reloading to update statistics...')) ?></small>`,
                     icon: 'success',
                     showConfirmButton: true
                 }).then(() => {
                     window.location.reload();
                 });
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
             btn.prop('disabled', false).html('<i class="bi bi-check2-circle me-2"></i>Execute Final Processing');
         }
@@ -812,31 +812,31 @@ function bulkAction(status) {
         if (v && v !== 'null' && v !== 'undefined' && !isNaN(parseInt(v, 10))) ids.push(v);
     });
     
-    if (ids.length === 0) return Swal.fire('No Selection', 'Please select records first.', 'info');
+    if (ids.length === 0) return Swal.fire(<?= tj('No Selection') ?>, <?= tj('Please select records first.') ?>, 'info');
 
     // Paying requires choosing the source account + optional partial amount.
     if (status === 'paid') {
         const acctOpts = (window.PR_CASH_ACCOUNTS || [])
             .map(a => `<option value="${a.id}">${a.text}</option>`).join('');
         Swal.fire({
-            title: `Pay ${ids.length} record(s)`,
+            title: <?= tj('Pay {0} record(s)') ?>.replace('{0}', ids.length),
             html: `
                 <div class="text-start">
-                    <label class="form-label fw-semibold">Paid From Account <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold"><?= htmlspecialchars(t('Paid From Account')) ?> <span class="text-danger">*</span></label>
                     <select id="swal-account" class="form-select mb-3">
-                        <option value="">— choose account —</option>
+                        <option value=""><?= htmlspecialchars(t('— choose account —')) ?></option>
                         ${acctOpts}
                     </select>
-                    <label class="form-label fw-semibold">Amount per Employee</label>
-                    <input id="swal-amount" type="number" class="form-control" placeholder="Leave blank = full remaining balance" min="1" step="0.01">
-                    <small class="text-muted">Leave blank to pay each employee's full remaining balance.</small>
+                    <label class="form-label fw-semibold"><?= htmlspecialchars(t('Amount per Employee')) ?></label>
+                    <input id="swal-amount" type="number" class="form-control" placeholder="<?= htmlspecialchars(t('Leave blank = full remaining balance')) ?>" min="1" step="0.01">
+                    <small class="text-muted"><?= htmlspecialchars(t('Leave blank to pay each employee\'s full remaining balance.')) ?></small>
                 </div>`,
             showCancelButton: true,
-            confirmButtonText: 'Pay',
+            confirmButtonText: <?= tj('Pay') ?>,
             confirmButtonColor: '#0d6efd',
             preConfirm: () => {
                 const acct = document.getElementById('swal-account').value;
-                if (!acct) { Swal.showValidationMessage('Please choose the Paid From account.'); return false; }
+                if (!acct) { Swal.showValidationMessage(<?= tj('Please choose the Paid From account.') ?>); return false; }
                 return { acct, amount: document.getElementById('swal-amount').value };
             }
         }).then(r => {
@@ -846,8 +846,8 @@ function bulkAction(status) {
     }
 
     Swal.fire({
-        title: 'Bulk Action',
-        text: `Apply status update for ${ids.length} records?`,
+        title: <?= tj('Bulk Action') ?>,
+        text: <?= tj('Apply status update for {0} records?') ?>.replace('{0}', ids.length),
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd'
@@ -859,10 +859,10 @@ function bulkAction(status) {
 function postBulkPayroll(ids, status, paidFrom, paidAmount) {
     $.post(APP_URL + '/api/bulk_update_payroll_status', { payroll_ids: ids, status: status, paid_from_account_id: paidFrom, paid_amount: paidAmount || '' }, res => {
         if (res.success) {
-            Swal.fire('Updated', res.message, 'success');
+            Swal.fire(<?= tj('Updated') ?>, res.message, 'success');
             reloadTable();
         } else {
-            Swal.fire('Failed', res.message, 'error');
+            Swal.fire(<?= tj('Failed') ?>, res.message, 'error');
         }
     });
 }
@@ -873,29 +873,28 @@ function payRecord(payrollId, netSalary, amountPaid) {
     const acctOpts = (window.PR_CASH_ACCOUNTS || [])
         .map(a => `<option value="${a.id}">${a.text}</option>`).join('');
     Swal.fire({
-        title: 'Pay Employee',
+        title: <?= tj('Pay Employee') ?>,
         html: `
             <div class="text-start">
                 <div class="mb-3 p-2 bg-light rounded small">
-                    Paid so far: <strong><?= htmlspecialchars(bmsCurrencySymbol()) ?>${parseFloat(amountPaid||0).toLocaleString()}</strong> &nbsp;|&nbsp;
-                    Remaining: <strong class="text-success"><?= htmlspecialchars(bmsCurrencySymbol()) ?>${remaining.toLocaleString()}</strong>
+                    <?= htmlspecialchars(t('Paid so far:')) ?> <strong><?= htmlspecialchars(bmsCurrencySymbol()) ?>${parseFloat(amountPaid||0).toLocaleString()}</strong> &nbsp;<?= htmlspecialchars(t('| Remaining:')) ?> <strong class="text-success"><?= htmlspecialchars(bmsCurrencySymbol()) ?>${remaining.toLocaleString()}</strong>
                 </div>
-                <label class="form-label fw-semibold">Paid From Account <span class="text-danger">*</span></label>
+                <label class="form-label fw-semibold"><?= htmlspecialchars(t('Paid From Account')) ?> <span class="text-danger">*</span></label>
                 <select id="pr-swal-account" class="form-select mb-3">
-                    <option value="">— choose account —</option>
+                    <option value=""><?= htmlspecialchars(t('— choose account —')) ?></option>
                     ${acctOpts}
                 </select>
-                <label class="form-label fw-semibold">Amount to Pay</label>
+                <label class="form-label fw-semibold"><?= htmlspecialchars(t('Amount to Pay')) ?></label>
                 <input id="pr-swal-amount" type="number" class="form-control"
-                       placeholder="Leave blank = full remaining balance" min="1" step="0.01" max="${remaining}">
-                <small class="text-muted">Leave blank to pay the full remaining balance (<?= htmlspecialchars(bmsCurrencySymbol()) ?>${remaining.toLocaleString()}).</small>
+                       placeholder="<?= htmlspecialchars(t('Leave blank = full remaining balance')) ?>" min="1" step="0.01" max="${remaining}">
+                <small class="text-muted"><?= htmlspecialchars(t('Leave blank to pay the full remaining balance (')) ?><?= htmlspecialchars(bmsCurrencySymbol()) ?>${remaining.toLocaleString()}).</small>
             </div>`,
         showCancelButton: true,
-        confirmButtonText: 'Pay',
+        confirmButtonText: <?= tj('Pay') ?>,
         confirmButtonColor: '#198754',
         preConfirm: () => {
             const acct = document.getElementById('pr-swal-account').value;
-            if (!acct) { Swal.showValidationMessage('Please choose the Paid From account.'); return false; }
+            if (!acct) { Swal.showValidationMessage(<?= tj('Please choose the Paid From account.') ?>); return false; }
             return { acct, amount: document.getElementById('pr-swal-amount').value };
         }
     }).then(r => {
@@ -907,10 +906,10 @@ function payRecord(payrollId, netSalary, amountPaid) {
             paid_amount: r.value.amount || ''
         }, res => {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Paid', text: res.message, showConfirmButton: true })
+                Swal.fire({ icon: 'success', title: <?= tj('Paid') ?>, text: res.message, showConfirmButton: true })
                     .then(() => reloadTable());
             } else {
-                Swal.fire('Failed', res.message, 'error');
+                Swal.fire(<?= tj('Failed') ?>, res.message, 'error');
             }
         });
     });
@@ -919,8 +918,8 @@ function payRecord(payrollId, netSalary, amountPaid) {
 // Single Processing Handler
 function processSingle(id, period) {
     Swal.fire({
-        title: 'Process Payroll',
-        text: 'Instantiate record for ' + period + '?',
+        title: <?= tj('Process Payroll') ?>,
+        text: <?= tj('Instantiate record for') ?> + ' ' + period + '?',
         icon: 'info',
         showCancelButton: true,
         confirmButtonColor: '#198754'
@@ -934,7 +933,7 @@ function processSingle(id, period) {
             }, r => {
                 if (r.success) {
                     Swal.fire({
-                        title: 'Success',
+                        title: <?= tj('Success') ?>,
                         text: r.message,
                         icon: 'success',
                         showConfirmButton: true
@@ -942,7 +941,7 @@ function processSingle(id, period) {
                         window.location.reload();
                     });
                 } else {
-                    Swal.fire('Error', r.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, r.message, 'error');
                 }
             });
         }
@@ -971,7 +970,7 @@ $('#editPayrollForm').on('submit', function(e) {
     e.preventDefault();
     $.post(APP_URL + '/api/update_payroll', $(this).serialize(), res => {
         if (res.success) {
-            Swal.fire('Updated', 'Record saved successfully', 'success');
+            Swal.fire(<?= tj('Updated') ?>, <?= tj('Record saved successfully') ?>, 'success');
             $('#editPayrollModal').modal('hide');
             reloadTable();
         }
@@ -981,17 +980,17 @@ $('#editPayrollForm').on('submit', function(e) {
 // Void Logic — record is preserved for audit; GL is reversed
 function voidPayroll(id) {
     Swal.fire({
-        title: 'Void Payroll?',
-        html: '<p class="text-muted mb-2">The GL entries will be reversed and the record preserved for audit. This cannot be undone.</p>' +
-              '<input id="swal-void-reason" class="swal2-input" placeholder="Reason for voiding (required)">',
+        title: <?= tj('Void Payroll?') ?>,
+        html: '<p class="text-muted mb-2"><?= htmlspecialchars(t('The GL entries will be reversed and the record preserved for audit. This cannot be undone.')) ?></p>' +
+              '<input id="swal-void-reason" class="swal2-input" placeholder="<?= htmlspecialchars(t('Reason for voiding (required)')) ?>">',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Void It',
+        confirmButtonText: <?= tj('Yes, Void It') ?>,
         preConfirm: () => {
             const reason = document.getElementById('swal-void-reason').value.trim();
             if (!reason) {
-                Swal.showValidationMessage('Please enter a reason for voiding.');
+                Swal.showValidationMessage(<?= tj('Please enter a reason for voiding.') ?>);
                 return false;
             }
             return reason;
@@ -1000,9 +999,9 @@ function voidPayroll(id) {
         if (res.isConfirmed) {
             $.post(APP_URL + '/api/delete_payroll', { payroll_id: id, void_reason: res.value }, r => {
                 if (r.success) {
-                    Swal.fire('Voided', r.message, 'success').then(() => reloadTable());
+                    Swal.fire(<?= tj('Voided') ?>, r.message, 'success').then(() => reloadTable());
                 } else {
-                    Swal.fire('Error', r.message || 'Could not void record.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, r.message || <?= tj('Could not void record.') ?>, 'error');
                 }
             }, 'json');
         }

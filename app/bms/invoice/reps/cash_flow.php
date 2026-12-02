@@ -30,11 +30,11 @@ $warehouse_id = isset($_GET['warehouse_id']) && $_GET['warehouse_id'] !== '' ? (
 if (!projectsModuleActive()) $project_id = null;
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    die('Access denied: this project is not in your assigned scope.');
+    die(t('Access denied: this project is not in your assigned scope.'));
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
     http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 $cf_je_scope = ($project_id !== null ? " AND je.project_id = " . (int)$project_id : scopeFilterSqlNullable('project', 'je'))
              . ($warehouse_id !== null ? " AND je.warehouse_id = " . (int)$warehouse_id : scopeFilterSqlNullable('warehouse', 'je'));
@@ -306,14 +306,14 @@ try {
                     </div>
                     <form method="GET" class="d-flex align-items-center gap-2 flex-wrap">
                         <div class="input-group input-group-sm">
-                            <span class="input-group-text bg-white border-end-0 text-muted">From</span>
+                            <span class="input-group-text bg-white border-end-0 text-muted"><?= htmlspecialchars(t('From')) ?></span>
                             <input type="date" name="start_date" class="form-control border-start-0 ps-0" value="<?= $start_date ?>" style="width: 140px;">
-                            <span class="input-group-text bg-white border-x-0 text-muted">To</span>
+                            <span class="input-group-text bg-white border-x-0 text-muted"><?= htmlspecialchars(t('To')) ?></span>
                             <input type="date" name="end_date" class="form-control border-start-0 ps-0" value="<?= $end_date ?>" style="width: 140px;">
                         </div>
                         <?php if (!empty($cf_projects)): ?>
                         <select name="project_id" id="cf-project" class="form-select form-select-sm" style="width: 170px;" onchange="cfFilterWarehouses()">
-                            <option value="">All Projects</option>
+                            <option value=""><?= htmlspecialchars(t('All Projects')) ?></option>
                             <?php foreach ($cf_projects as $p): ?>
                             <option value="<?= (int)$p['project_id'] ?>" <?= $project_id === (int)$p['project_id'] ? 'selected' : '' ?>><?= caseFormat($p['project_name']) ?></option>
                             <?php endforeach; ?>
@@ -328,16 +328,16 @@ try {
                         </select>
                         <?php endif; ?>
                         <button type="submit" class="btn btn-primary px-3 fw-bold">
-                            <i class="bi bi-arrow-clockwise me-1"></i> Update
+                            <i class="bi bi-arrow-clockwise me-1"></i> <?= htmlspecialchars(t('Update')) ?>
                         </button>
                     </form>
                 </div>
                 <div class="action-buttons d-flex gap-2">
                     <button class="btn btn-sm btn-light border text-dark fw-bold px-3 d-flex align-items-center gap-2" onclick="window.print()">
-                        <i class="bi bi-printer fs-6 text-primary"></i> <span>Print</span>
+                        <i class="bi bi-printer fs-6 text-primary"></i> <span><?= htmlspecialchars(t('Print')) ?></span>
                     </button>
                     <button class="btn btn-sm btn-dark fw-bold px-3 d-flex align-items-center gap-2" onclick="exportToPDF(this)">
-                        <i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span>Save PDF</span>
+                        <i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span><?= htmlspecialchars(t('Save PDF')) ?></span>
                     </button>
                 </div>
             </div>
@@ -354,10 +354,10 @@ try {
         <div class="alert alert-danger border-0 py-2 px-3 mb-3 d-flex align-items-center d-print-none" style="font-size: 0.9rem;">
             <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
             <div>
-                <strong>CASH FLOW DOES NOT RECONCILE.</strong>
-                Computed: <span class="font-monospace"><?= number_format($cash_end_computed, 2) ?></span>
-                vs Actual: <span class="font-monospace"><?= number_format($cash_end_actual, 2) ?></span>
-                — difference <span class="font-monospace fw-bold"><?= number_format(abs($cash_recon_diff), 2) ?></span>.
+                <strong><?= htmlspecialchars(t('CASH FLOW DOES NOT RECONCILE.')) ?></strong>
+                <?= htmlspecialchars(t('Computed:')) ?> <span class="font-monospace"><?= number_format($cash_end_computed, 2) ?></span>
+                <?= htmlspecialchars(t('vs Actual:')) ?> <span class="font-monospace"><?= number_format($cash_end_actual, 2) ?></span>
+                <?= htmlspecialchars(t('— difference')) ?> <span class="font-monospace fw-bold"><?= number_format(abs($cash_recon_diff), 2) ?></span>.
                 Check the Trial Balance and any draft / unposted entries before relying on this report.
             </div>
         </div>
@@ -368,8 +368,7 @@ try {
     <div class="alert alert-warning border-0 py-2 px-3 mb-3 d-print-none" style="font-size: 0.85rem;">
         <i class="bi bi-info-circle-fill me-2"></i>
         <strong><?= count($missing_classification) ?> account type(s) are unclassified.</strong>
-        Their changes may default into the Operating section — classify them via
-        Settings → Account Types so they're routed to the correct cash-flow bucket.
+        <?= htmlspecialchars(t('Their changes may default into the Operating section — classify them via Settings → Account Types so they\'re routed to the correct cash-flow bucket.')) ?>
     </div>
     <?php endif; ?>
 
@@ -378,10 +377,10 @@ try {
     <!-- Professional Print Header -->
     <div class="print-header d-none d-print-block text-center mb-4">
         <div class="mt-3 text-center">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">CASH FLOW STATEMENT</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Detailed analysis of cash inflows and outflows from operating, investing, and financing activities.</p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Period: <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('CASH FLOW STATEMENT')) ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Detailed analysis of cash inflows and outflows from operating, investing, and financing activities.')) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Period:')) ?> <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Generated At:')) ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -389,7 +388,7 @@ try {
         <!-- Screen Header -->
         <div class="text-center mb-5 pb-3 border-bottom-double d-print-none">
             <h2 class="company-title mb-0"><?= htmlspecialchars((string)($company_name ?? '')) ?></h2>
-            <h1 class="report-type mb-1">CASH FLOW</h1>
+            <h1 class="report-type mb-1"><?= htmlspecialchars(t('CASH FLOW')) ?></h1>
             <p class="report-date mb-0"><?= date('F d, Y', strtotime($start_date)) ?> to <?= date('F d, Y', strtotime($end_date)) ?></p>
         </div>
 
@@ -403,21 +402,21 @@ try {
                         <!-- OPERATING -->
                         <tr class="bg-light bg-opacity-50">
                             <td colspan="2" class="ps-3 py-3 fw-bold text-primary text-uppercase ls-1">
-                                <i class="bi bi-lightning-charge-fill me-2"></i>Cash flows from operating activities
+                                <i class="bi bi-lightning-charge-fill me-2"></i><?= htmlspecialchars(t('Cash flows from operating activities')) ?>
                             </td>
                         </tr>
                         <tr>
-                            <td class="ps-5 py-2">Net Profit (from Income Statement)</td>
+                            <td class="ps-5 py-2"><?= htmlspecialchars(t('Net Profit (from Income Statement)')) ?></td>
                             <td class="text-end pe-3 py-2 fw-bold"><?= format_currency($net_income) ?></td>
                         </tr>
                         <?php if (abs($depreciation_addback) > 0.001): ?>
                         <tr>
-                            <td class="ps-5 small text-muted fst-italic py-1">Add: Depreciation (non-cash expense)</td>
+                            <td class="ps-5 small text-muted fst-italic py-1"><?= htmlspecialchars(t('Add: Depreciation (non-cash expense)')) ?></td>
                             <td class="text-end pe-3 small py-1"><?= format_currency($depreciation_addback) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($operating_activities)): ?>
-                            <tr><td colspan="2" class="ps-5 small text-muted fst-italic py-1">Adjustments for changes in working capital:</td></tr>
+                            <tr><td colspan="2" class="ps-5 small text-muted fst-italic py-1"><?= htmlspecialchars(t('Adjustments for changes in working capital:')) ?></td></tr>
                             <?php foreach ($operating_activities as $act): ?>
                             <tr>
                                 <td class="ps-5 border-0 py-2">
@@ -429,14 +428,14 @@ try {
                             <?php endforeach; ?>
                         <?php endif; ?>
                         <tr class="subtotal-row border-top">
-                            <td class="ps-4 fw-bold py-2">Net Cash provided by Operating Activities</td>
+                            <td class="ps-4 fw-bold py-2"><?= htmlspecialchars(t('Net Cash provided by Operating Activities')) ?></td>
                             <td class="text-end pe-3 py-2 fw-bold text-primary border-bottom border-primary"><?= format_currency($total_operating) ?></td>
                         </tr>
 
                         <!-- INVESTING -->
                         <tr class="bg-light bg-opacity-50 mt-4">
                             <td colspan="2" class="ps-3 py-3 fw-bold text-info text-uppercase ls-1">
-                                <i class="bi bi-building-up me-2"></i>Cash flows from investing activities
+                                <i class="bi bi-building-up me-2"></i><?= htmlspecialchars(t('Cash flows from investing activities')) ?>
                             </td>
                         </tr>
                         <?php if (!empty($investing_activities)): ?>
@@ -450,17 +449,17 @@ try {
                             </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
-                            <tr><td colspan="2" class="ps-5 text-muted fst-italic py-2 small">No investing activities captured.</td></tr>
+                            <tr><td colspan="2" class="ps-5 text-muted fst-italic py-2 small"><?= htmlspecialchars(t('No investing activities captured.')) ?></td></tr>
                         <?php endif; ?>
                         <tr class="subtotal-row border-top">
-                            <td class="ps-4 fw-bold py-2">Net Cash provided by Investing Activities</td>
+                            <td class="ps-4 fw-bold py-2"><?= htmlspecialchars(t('Net Cash provided by Investing Activities')) ?></td>
                             <td class="text-end pe-3 py-2 fw-bold text-info border-bottom border-info"><?= format_currency($total_investing) ?></td>
                         </tr>
 
                         <!-- FINANCING -->
                         <tr class="bg-light bg-opacity-50 mt-4">
                             <td colspan="2" class="ps-3 py-3 fw-bold text-warning-emphasis text-uppercase ls-1">
-                                <i class="bi bi-bank2 me-2"></i>Cash flows from financing activities
+                                <i class="bi bi-bank2 me-2"></i><?= htmlspecialchars(t('Cash flows from financing activities')) ?>
                             </td>
                         </tr>
                         <?php if (!empty($financing_activities)): ?>
@@ -468,30 +467,30 @@ try {
                             <tr>
                                 <td class="ps-5 border-0 py-2">
                                     <span class="text-muted small me-2"><?= $act['cf_impact'] >= 0 ? '<i class="bi bi-graph-up text-success"></i>' : '<i class="bi bi-graph-down text-danger"></i>' ?></span>
-                                    Change in <?= htmlspecialchars(ucwords((string)($act['account_name'] ?? ''))) ?>
+                                    <?= htmlspecialchars(t('Change in')) ?> <?= htmlspecialchars(ucwords((string)($act['account_name'] ?? ''))) ?>
                                 </td>
                                 <td class="text-end pe-3 border-0 py-2"><?= format_currency($act['cf_impact']) ?></td>
                             </tr>
                             <?php endforeach; ?>
                         <?php else: ?>
-                            <tr><td colspan="2" class="ps-5 text-muted fst-italic py-2 small">No financing activities captured.</td></tr>
+                            <tr><td colspan="2" class="ps-5 text-muted fst-italic py-2 small"><?= htmlspecialchars(t('No financing activities captured.')) ?></td></tr>
                         <?php endif; ?>
                         <tr class="subtotal-row border-top">
-                            <td class="ps-4 fw-bold py-2">Net Cash provided by Financing Activities</td>
+                            <td class="ps-4 fw-bold py-2"><?= htmlspecialchars(t('Net Cash provided by Financing Activities')) ?></td>
                             <td class="text-end pe-3 py-2 fw-bold text-warning-emphasis border-bottom border-warning"><?= format_currency($total_financing) ?></td>
                         </tr>
 
                         <!-- FINAL RECONCILIATION -->
                         <tr class="bg-dark text-white mt-5">
-                            <td class="ps-3 py-3 fw-bold h5 mb-0">NET INCREASE/DECREASE IN CASH</td>
+                            <td class="ps-3 py-3 fw-bold h5 mb-0"><?= htmlspecialchars(t('NET INCREASE/DECREASE IN CASH')) ?></td>
                             <td class="text-end pe-3 py-3 fw-bold h5 mb-0"><?= format_currency($net_increase_cash) ?></td>
                         </tr>
                         <tr>
-                            <td class="ps-3 py-3 text-muted">Cash and cash equivalents at beginning of period</td>
+                            <td class="ps-3 py-3 text-muted"><?= htmlspecialchars(t('Cash and cash equivalents at beginning of period')) ?></td>
                             <td class="text-end pe-3 py-3"><?= format_currency($cash_start) ?></td>
                         </tr>
                         <tr class="bg-primary text-white">
-                            <td class="ps-3 py-3 fw-bold h4 mb-0 text-uppercase">Cash and cash equivalents at end of period</td>
+                            <td class="ps-3 py-3 fw-bold h4 mb-0 text-uppercase"><?= htmlspecialchars(t('Cash and cash equivalents at end of period')) ?></td>
                             <td class="text-end pe-3 py-3 fw-bold h4 mb-0 border-bottom-double"><?= format_currency($cash_end_computed) ?></td>
                         </tr>
                     </tbody>
@@ -503,12 +502,12 @@ try {
         <div class="footer-note mt-5 px-4 pt-5 border-top d-print-none">
             <div class="row">
                 <div class="col-6">
-                    <p class="small text-muted mb-0">Generated by: <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
-                    <p class="small text-muted">Period: <?= $start_date ?> to <?= $end_date ?></p>
+                    <p class="small text-muted mb-0"><?= htmlspecialchars(t('Generated by:')) ?> <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
+                    <p class="small text-muted"><?= htmlspecialchars(t('Period:')) ?> <?= $start_date ?> to <?= $end_date ?></p>
                 </div>
                 <div class="col-6 text-end">
-                    <p class="small text-muted mb-0">Verification Method: Indirect</p>
-                    <p class="small text-muted">ID: <?= session_id() ?></p>
+                    <p class="small text-muted mb-0"><?= htmlspecialchars(t('Verification Method: Indirect')) ?></p>
+                    <p class="small text-muted"><?= htmlspecialchars(t('ID:')) ?> <?= session_id() ?></p>
                 </div>
             </div>
         </div>
@@ -584,14 +583,14 @@ function exportToPDF(btn) {
             jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
         };
         html2pdf().set(opt).from(element).save().finally(function() {
-            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span>Save PDF</span>'; }
+            if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span><?= htmlspecialchars(t('Save PDF')) ?></span>'; }
         });
     }
     if (typeof html2pdf !== 'undefined') { doExport(); return; }
     var s = document.createElement('script');
     s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
     s.onload = doExport;
-    s.onerror = function() { alert('Could not load PDF library. Please try again.'); if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span>Save PDF</span>'; } };
+    s.onerror = function() { alert(<?= tj('Could not load PDF library. Please try again.') ?>); if (btn) { btn.disabled = false; btn.innerHTML = '<i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span><?= htmlspecialchars(t('Save PDF')) ?></span>'; } };
     document.head.appendChild(s);
 }
 

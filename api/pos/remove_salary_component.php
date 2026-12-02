@@ -13,12 +13,12 @@ if (!canEdit('payroll')) { http_response_code(403); echo json_encode(['success' 
 
 try {
     $id = (int)($_POST['employee_component_id'] ?? 0);
-    if ($id <= 0) throw new Exception('Missing assignment.');
+    if ($id <= 0) throw new Exception(t('Missing assignment.'));
 
     $row = $pdo->prepare("SELECT employee_id FROM employee_salary_components WHERE employee_component_id = ?");
     $row->execute([$id]);
     $empId = (int)$row->fetchColumn();
-    if (!$empId) throw new Exception('Assignment not found.');
+    if (!$empId) throw new Exception(t('Assignment not found.'));
     if (function_exists('assertScopeForEmployee')) assertScopeForEmployee($empId);
 
     $pdo->prepare("UPDATE employee_salary_components SET status = 'inactive', end_date = CURDATE(), updated_at = NOW() WHERE employee_component_id = ?")->execute([$id]);

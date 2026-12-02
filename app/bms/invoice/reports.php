@@ -31,12 +31,12 @@ includeHeader();
     <?php $current_report = $_GET['report'] ?? ''; ?>
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
             <?php if ($current_report !== ''): ?>
-                <li class="breadcrumb-item"><a href="<?= getUrl('reports') ?>">Reports</a></li>
+                <li class="breadcrumb-item"><a href="<?= getUrl('reports') ?>"><?= htmlspecialchars(t('Reports')) ?></a></li>
                 <li class="breadcrumb-item active"><?= htmlspecialchars(ucwords(str_replace('_', ' ', $current_report))) ?></li>
             <?php else: ?>
-                <li class="breadcrumb-item active">Reports</li>
+                <li class="breadcrumb-item active"><?= htmlspecialchars(t('Reports')) ?></li>
             <?php endif; ?>
         </ol>
     </nav>
@@ -69,19 +69,19 @@ includeHeader();
         <div class="col-md-4">
             <div class="card h-100 shadow-sm border-0 custom-stat-card-blue">
                 <div class="card-body d-flex flex-column">
-                    <h5 class="card-title fw-bold text-primary mb-4"><i class="bi bi-receipt me-2"></i> Sales Reports</h5>
+                    <h5 class="card-title fw-bold text-primary mb-4"><i class="bi bi-receipt me-2"></i> <?= htmlspecialchars(t('Sales Reports')) ?></h5>
                     <ul class="list-group list-group-flush bg-transparent flex-grow-1">
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Sales</span>
-                            <a href="<?= getUrl('reports') ?>?report=daily_sales" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('Sales')) ?></span>
+                            <a href="<?= getUrl('reports') ?>?report=daily_sales" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Sales by Customer</span>
-                            <a href="<?= getUrl('reports') ?>?report=sales_customer" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('Sales by Customer')) ?></span>
+                            <a href="<?= getUrl('reports') ?>?report=sales_customer" class="btn btn-sm btn-primary rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span class="text-muted">Sales by Product</span>
-                            <span class="badge bg-light text-dark border-0 small">Coming Soon</span>
+                            <span class="text-muted"><?= htmlspecialchars(t('Sales by Product')) ?></span>
+                            <span class="badge bg-light text-dark border-0 small"><?= htmlspecialchars(t('Coming Soon')) ?></span>
                         </li>
                     </ul>
                 </div>
@@ -93,32 +93,32 @@ includeHeader();
         <div class="col-md-4">
             <div class="card h-100 shadow-sm border-0 custom-stat-card-green">
                 <div class="card-body d-flex flex-column">
-                    <h5 class="card-title fw-bold text-success mb-4"><i class="bi bi-calculator me-2"></i> Financial Reports</h5>
+                    <h5 class="card-title fw-bold text-success mb-4"><i class="bi bi-calculator me-2"></i> <?= htmlspecialchars(t('Financial Reports')) ?></h5>
                     <ul class="list-group list-group-flush bg-transparent flex-grow-1">
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Income Statement</span>
-                            <a href="<?= getUrl('income_statement') ?>" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm">Open Report</a>
+                            <span><?= htmlspecialchars(t('Income Statement')) ?></span>
+                            <a href="<?= getUrl('income_statement') ?>" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('Open Report')) ?></a>
                         </li>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Balance Sheet</span>
-                            <a href="<?= getUrl('reports') ?>?report=balance_sheet" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('Balance Sheet')) ?></span>
+                            <a href="<?= getUrl('reports') ?>?report=balance_sheet" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Cash Flow Statement</span>
-                            <a href="<?= getUrl('reports') ?>?report=cash_flow" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('Cash Flow Statement')) ?></span>
+                            <a href="<?= getUrl('reports') ?>?report=cash_flow" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Trial Balance <small class="text-muted fst-italic">(working doc)</small></span>
-                            <a href="<?= getUrl('reports') ?>?report=trial_balance" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('Trial Balance')) ?> <small class="text-muted fst-italic"><?= htmlspecialchars(t('(working doc)')) ?></small></span>
+                            <a href="<?= getUrl('reports') ?>?report=trial_balance" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>General Ledger <small class="text-muted fst-italic">(audit trail)</small></span>
-                            <a href="<?= getUrl('reports') ?>?report=general_ledger" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('General Ledger')) ?> <small class="text-muted fst-italic"><?= htmlspecialchars(t('(audit trail)')) ?></small></span>
+                            <a href="<?= getUrl('reports') ?>?report=general_ledger" class="btn btn-sm btn-success text-white rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                         <?php if (canEdit('chart_of_accounts')): ?>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Journal Mappings <small class="text-muted fst-italic">(admin · auto-posting)</small></span>
-                            <a href="<?= getUrl('reports') ?>?report=journal_mappings" class="btn btn-sm btn-dark rounded-pill px-3 shadow-sm">Configure</a>
+                            <span><?= htmlspecialchars(t('Journal Mappings')) ?> <small class="text-muted fst-italic"><?= htmlspecialchars(t('(admin · auto-posting)')) ?></small></span>
+                            <a href="<?= getUrl('reports') ?>?report=journal_mappings" class="btn btn-sm btn-dark rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('Configure')) ?></a>
                         </li>
                         <?php endif; ?>
                     </ul>
@@ -131,15 +131,15 @@ includeHeader();
         <div class="col-md-4">
             <div class="card h-100 shadow-sm border-0 custom-stat-card-orange">
                 <div class="card-body d-flex flex-column">
-                    <h5 class="card-title fw-bold text-warning-dark mb-4"><i class="bi bi-box me-2"></i> Inventory Reports</h5>
+                    <h5 class="card-title fw-bold text-warning-dark mb-4"><i class="bi bi-box me-2"></i> <?= htmlspecialchars(t('Inventory Reports')) ?></h5>
                     <ul class="list-group list-group-flush bg-transparent flex-grow-1">
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Stock Valuation</span>
-                            <a href="<?= getUrl('reports') ?>?report=stock_value" class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('Stock Valuation')) ?></span>
+                            <a href="<?= getUrl('reports') ?>?report=stock_value" class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                         <li class="list-group-item bg-transparent d-flex justify-content-between align-items-center border-0 px-0">
-                            <span>Low Stock Alert</span>
-                            <a href="<?= getUrl('reports') ?>?report=low_stock" class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm">View Report</a>
+                            <span><?= htmlspecialchars(t('Low Stock Alert')) ?></span>
+                            <a href="<?= getUrl('reports') ?>?report=low_stock" class="btn btn-sm btn-warning rounded-pill px-3 shadow-sm"><?= htmlspecialchars(t('View Report')) ?></a>
                         </li>
                     </ul>
                 </div>

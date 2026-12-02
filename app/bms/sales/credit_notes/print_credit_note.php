@@ -9,11 +9,11 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/warehouse_scope.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('credit_notes')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('credit_notes')) die(t("Access Denied"));
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) die("Invalid Credit Note ID");
+if ($id <= 0) die(t("Invalid Credit Note ID"));
 
 global $pdo;
 
@@ -29,7 +29,7 @@ $_p->execute([$id]);
 $_pid = $_p->fetchColumn();
 if ($_pid && !userCan('project', (int)$_pid)) {
     http_response_code(403);
-    die('Access denied: this credit note belongs to a project not in your scope.');
+    die(t('Access denied: this credit note belongs to a project not in your scope.'));
 }
 
 try {
@@ -59,13 +59,13 @@ try {
     ");
     $stmt->execute([$id]);
     $cn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$cn) die("Credit note not found");
+    if (!$cn) die(t("Credit note not found"));
 
     // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope (the
     // source invoice/sales order's warehouse), not just project.
     if (!empty($cn['resolved_warehouse_id']) && !userCan('warehouse', (int)$cn['resolved_warehouse_id'])) {
         http_response_code(403);
-        die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     require_once __DIR__ . '/../../../../helpers.php';
@@ -82,7 +82,7 @@ try {
     $stmtItems->execute([$id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error");
+    die(t("Database Error"));
 }
 
 $currency = 'TZS';
@@ -122,7 +122,7 @@ $wf = [
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>CREDIT NOTE #<?= htmlspecialchars($cn['credit_note_number']) ?></title>
+    <title><?= htmlspecialchars(t('CREDIT NOTE #')) ?><?= htmlspecialchars($cn['credit_note_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px; color: #1a252f; line-height: 1.5; padding: 20px 20px 0 20px; background: #fff; }
@@ -164,8 +164,8 @@ $wf = [
 </head>
 <body onload="bmsAutoFitPrint()">
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -174,13 +174,13 @@ $wf = [
         <div class="company-info">
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
-                <?php if (!empty($comp['logo'])): ?><img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo"><?php endif; ?>
+                <?php if (!empty($comp['logo'])): ?><img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>"><?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['phone'])): ?><p>Phone: <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['website'])): ?><p>Web: <?= htmlspecialchars($comp['website']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['email'])): ?><p>Email: <?= htmlspecialchars($comp['email']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['phone'])): ?><p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['website'])): ?><p><?= htmlspecialchars(t('Web:')) ?> <?= htmlspecialchars($comp['website']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['email'])): ?><p><?= htmlspecialchars(t('Email:')) ?> <?= htmlspecialchars($comp['email']) ?></p><?php endif; ?>
                     <?php $tv = [];
                         if (!empty($comp['tin'])) $tv[] = 'TIN: ' . htmlspecialchars($comp['tin']);
                         if (!empty($comp['vrn'])) $tv[] = 'VRN: ' . htmlspecialchars($comp['vrn']);
@@ -189,21 +189,21 @@ $wf = [
             </div>
         </div>
         <div class="doc-title-box">
-            <h2>CREDIT NOTE</h2>
-            <p><strong>Credit Note #:</strong> <?= htmlspecialchars($cn['credit_note_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($cn['credit_date'])) ?></p>
-            <?php if (!empty($cn['return_number'])): ?><p><strong>Ref Return:</strong> <?= htmlspecialchars($cn['return_number']) ?></p><?php endif; ?>
+            <h2><?= htmlspecialchars(t('CREDIT NOTE')) ?></h2>
+            <p><strong><?= htmlspecialchars(t('Credit Note #:')) ?></strong> <?= htmlspecialchars($cn['credit_note_number']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Date:')) ?></strong> <?= date('d M Y', strtotime($cn['credit_date'])) ?></p>
+            <?php if (!empty($cn['return_number'])): ?><p><strong><?= htmlspecialchars(t('Ref Return:')) ?></strong> <?= htmlspecialchars($cn['return_number']) ?></p><?php endif; ?>
             <?php if (!empty($cn['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($cn['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Status:</strong> <?= strtoupper($cn['status']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($cn['status']) ?></p>
         </div>
     </div>
 
     <div class="details-grid">
         <div class="box">
-            <h3>Credit To</h3>
+            <h3><?= htmlspecialchars(t('Credit To')) ?></h3>
             <p><strong><?= caseFormat($cn['customer_name']) ?></strong></p>
             <?php if (!empty($cn['company_name'])): ?><p><?= caseFormat($cn['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($cn['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($cn['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($cn['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_address'])): ?><p><?= htmlspecialchars($cn['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_phone'])): ?><p><?= htmlspecialchars($cn['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($cn['c_email'])): ?><p><?= htmlspecialchars($cn['c_email']) ?></p><?php endif; ?>
@@ -213,23 +213,23 @@ $wf = [
                 if ($ctv): ?><p><?= implode(' | ', $ctv) ?></p><?php endif; ?>
         </div>
         <div class="box">
-            <h3>Credit Note Information</h3>
-            <p><strong>Prepared By:</strong> <?= caseFormat($creator_name ?: 'System') ?></p>
-            <p><strong>Currency:</strong> <?= htmlspecialchars($currency) ?></p>
-            <?php if (!empty($cn['reason'])): ?><p><strong>Reason:</strong> <?= htmlspecialchars($cn['reason']) ?></p><?php endif; ?>
+            <h3><?= htmlspecialchars(t('Credit Note Information')) ?></h3>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: t('System')) ?></p>
+            <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
+            <?php if (!empty($cn['reason'])): ?><p><strong><?= htmlspecialchars(t('Reason:')) ?></strong> <?= htmlspecialchars($cn['reason']) ?></p><?php endif; ?>
         </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th>Item / Description</th>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:100px;">Unit Price</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                <th class="text-center" style="width:100px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th><?= htmlspecialchars(t('Item / Description')) ?></th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:100px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:60px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -248,14 +248,14 @@ $wf = [
     </table>
 
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($cn['subtotal_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($cn['subtotal_amount'], 2) ?></span></div>
         <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($cn['total_tax'], 2) ?></span></div>
-        <div class="totals-row grand-total"><span>TOTAL CREDIT:</span><span><?= $currency ?> <?= number_format($cn['grand_total'], 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= htmlspecialchars(t('TOTAL CREDIT:')) ?></span><span><?= $currency ?> <?= number_format($cn['grand_total'], 2) ?></span></div>
     </div>
 
     <div class="notes-section">
         <?php if (!empty($cn['notes'])): ?>
-        <div><strong>Notes:</strong><p><?= nl2br(htmlspecialchars($cn['notes'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Notes:')) ?></strong><p><?= nl2br(htmlspecialchars($cn['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

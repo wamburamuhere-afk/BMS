@@ -56,7 +56,7 @@ try {
                                FROM payroll WHERE payroll_id = ?");
     $snap_stmt->execute([$payroll_id]);
     $payroll_snap = $snap_stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$payroll_snap) throw new Exception('Payroll record not found');
+    if (!$payroll_snap) throw new Exception(t('Payroll record not found'));
 
     // Wrap status change + audit + auto-post in one transaction so a ledger
     // posting failure rolls back the status change too.
@@ -120,7 +120,7 @@ try {
         // (the surrounding transaction) rather than marking the payslip paid off-book.
         $payroll_txn = postPayrollPayment($pdo, $payroll_snap, (int)$paid_from_account_id, (int)$_SESSION['user_id'], $thisPayment);
         if (!$payroll_txn) {
-            throw new Exception('Payroll payment could not be posted to the ledger — ensure the Salaries Payable and Paid-From accounts are configured. Nothing was saved.');
+            throw new Exception(t('Payroll payment could not be posted to the ledger — ensure the Salaries Payable and Paid-From accounts are configured. Nothing was saved.'));
         }
         $pdo->prepare("UPDATE payroll SET payment_transaction_id = ? WHERE payroll_id = ?")
             ->execute([$payroll_txn, $payroll_id]);
@@ -172,6 +172,6 @@ try {
     echo json_encode($response);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }
 ?>

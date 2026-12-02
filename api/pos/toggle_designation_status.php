@@ -19,8 +19,8 @@ if (!canDelete('designations')) { http_response_code(403); echo json_encode(['su
 try {
     $id     = (int)($_POST['designation_id'] ?? 0);
     $status = $_POST['status'] ?? '';
-    if ($id <= 0) throw new Exception('Missing designation.');
-    if (!in_array($status, ['active', 'inactive'], true)) throw new Exception('Invalid status.');
+    if ($id <= 0) throw new Exception(t('Missing designation.'));
+    if (!in_array($status, ['active', 'inactive'], true)) throw new Exception(t('Invalid status.'));
 
     if ($status === 'inactive') {
         $chk = $pdo->prepare("SELECT COUNT(*) FROM employees WHERE designation_id = ? AND status = 'active'");

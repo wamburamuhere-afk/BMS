@@ -33,11 +33,11 @@ try {
                            ? $_POST['payment_date'] : date('Y-m-d');
     $reference_number    = trim($_POST['payment_reference'] ?? '') ?: null;
 
-    if (!$voucher_id) throw new Exception('Invalid voucher.');
-    if ($payment_amount <= 0) throw new Exception('Payment amount must be greater than zero.');
-    if (!$paid_from_account_id) throw new Exception('Please choose the account the money is paid from.');
+    if (!$voucher_id) throw new Exception(t('Invalid voucher.'));
+    if ($payment_amount <= 0) throw new Exception(t('Payment amount must be greater than zero.'));
+    if (!$paid_from_account_id) throw new Exception(t('Please choose the account the money is paid from.'));
     if (!bankAccountResolve($pdo, $paid_from_account_id)) {
-        throw new Exception('The "Paid From" account must be an active cash/bank account.');
+        throw new Exception(t('The "Paid From" account must be an active cash/bank account.'));
     }
 
     // Scope check
@@ -47,10 +47,10 @@ try {
     $vrow = $pdo->prepare("SELECT * FROM payment_vouchers WHERE id = ?");
     $vrow->execute([$voucher_id]);
     $voucher = $vrow->fetch(PDO::FETCH_ASSOC);
-    if (!$voucher) throw new Exception('Voucher not found.');
+    if (!$voucher) throw new Exception(t('Voucher not found.'));
 
     if (!in_array($voucher['status'], ['approved', 'partially_paid'])) {
-        throw new Exception("Payments can only be recorded on approved or partially paid vouchers.");
+        throw new Exception(t("Payments can only be recorded on approved or partially paid vouchers."));
     }
 
     // Calculate already paid and balance — excludes reversed payments, which no

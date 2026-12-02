@@ -14,7 +14,7 @@ if (!canDelete('salary_components')) { http_response_code(403); echo json_encode
 
 try {
     $id = (int)($_POST['component_id'] ?? 0);
-    if ($id <= 0) throw new Exception('Missing component.');
+    if ($id <= 0) throw new Exception(t('Missing component.'));
 
     // Component soft-delete + retirement of its employee assignments commit
     // together — no deleted component can keep live assignments.

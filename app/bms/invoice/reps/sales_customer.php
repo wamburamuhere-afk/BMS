@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../../../../roots.php';
 if (!canView('reports')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 $start_date = $_GET['start_date'] ?? date('Y-m-01');
@@ -94,7 +94,7 @@ try {
     ?>
     <?php if(!empty($c_logo)): ?>
         <div class="mb-3">
-            <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+            <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
         </div>
     <?php endif; ?>
     <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= caseFormat($c_name) ?></h1>
@@ -118,18 +118,18 @@ try {
     </p>
 
     <div class="mt-3">
-        <h3 class="fw-bold text-success text-uppercase" style="color: #198754 !important;">SALES BY CUSTOMER REPORT</h3>
-        <h6 class="text-muted">Period: <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></h6>
+        <h3 class="fw-bold text-success text-uppercase" style="color: #198754 !important;"><?= htmlspecialchars(t('SALES BY CUSTOMER REPORT')) ?></h3>
+        <h6 class="text-muted"><?= htmlspecialchars(t('Period:')) ?> <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></h6>
         <div class="mt-2" style="border-top: 2px solid #198754; width: 100px; margin: 0 auto;"></div>
     </div>
 </div>
 
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center d-print-none">
-        <h5 class="mb-0 fw-bold text-success"><i class="bi bi-people me-2"></i> Sales by Customer</h5>
+        <h5 class="mb-0 fw-bold text-success"><i class="bi bi-people me-2"></i> <?= htmlspecialchars(t('Sales by Customer')) ?></h5>
         <div class="d-flex gap-2">
             <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
-                <i class="bi bi-printer"></i> Print
+                <i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print')) ?>
             </button>
         </div>
     </div>
@@ -146,7 +146,7 @@ try {
             </div>
             <div class="col-md-4 d-grid">
                 <button type="submit" class="btn btn-success btn-sm text-white">
-                    <i class="bi bi-filter"></i> Apply Filter
+                    <i class="bi bi-filter"></i> <?= htmlspecialchars(t('Apply Filter')) ?>
                 </button>
             </div>
         </form>
@@ -195,7 +195,7 @@ try {
                         ?>
                     <?php endforeach; ?>
                     <tr class="table-light fw-bold">
-                        <td colspan="2" class="ps-4">TOTAL</td>
+                        <td colspan="2" class="ps-4"><?= htmlspecialchars(t('TOTAL')) ?></td>
                         <td class="text-center"><?= $total_orders ?></td>
                         <td class="text-end">-</td>
                         <td class="text-end pe-4 text-success"><?= format_currency($total_grand) ?></td>
@@ -204,7 +204,7 @@ try {
                     <tr>
                         <td colspan="5" class="text-center py-5 text-muted">
                             <i class="bi bi-people display-4 d-block mb-3 opacity-25"></i>
-                            No customer sales data found for the selected period.
+                            <?= htmlspecialchars(t('No customer sales data found for the selected period.')) ?>
                         </td>
                     </tr>
                 <?php endif; ?>

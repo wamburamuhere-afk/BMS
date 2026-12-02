@@ -398,8 +398,8 @@ if (!$reachable) {
 
         [, $bodyPSw] = httpGet6("$base/_warehouse_batches_test_probe.php?act=login&uid=$adminUid&lang=sw", $cookieJar);
         [, $bodyPSw2] = httpGet6("$base/warehouse_view?id=$testWarehouseId", $cookieJar);
-        (strpos((string)$bodyPSw2, 'Mizigo (Batch)') !== false)
-            ? pass('Live page shows the Swahili "Mizigo (Batch)" tab label under the sw locale')
+        (strpos((string)$bodyPSw2, 'Mafungu') !== false)
+            ? pass('Live page shows the Swahili "Mafungu" tab label under the sw locale')
             : fail('Live page still shows raw English under the sw locale');
 
         // ── Non-Simple-POS: the tab must not exist at all ──

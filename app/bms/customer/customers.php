@@ -135,8 +135,8 @@ $simpleCustomerForm = posSimpleModeEnabled() && !advancedCustomerEnabled();
     <div class="d-none d-print-block">
         <div style="text-align:center; padding: 20px 0; border-bottom: 3px solid #0d6efd; margin-bottom: 20px;">
             
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Official Customers Report</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated on: <?= date('d/m/Y H:i') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('Official Customers Report')) ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('d/m/Y H:i') ?></p>
         </div>
     </div>
 
@@ -457,7 +457,7 @@ $simpleCustomerForm = posSimpleModeEnabled() && !advancedCustomerEnabled();
                                 <thead>
                                     <?php $__rs = $simpleCustomerForm ? '1' : '2'; ?>
                                     <tr class="bg-light">
-                                        <th rowspan="<?= $__rs ?>" class="align-middle ps-3" style="width:55px;">S/NO</th>
+                                        <th rowspan="<?= $__rs ?>" class="align-middle ps-3" style="width:55px;"><?= htmlspecialchars(t('S/NO')) ?></th>
                                         <th rowspan="<?= $__rs ?>" class="align-middle ps-3"><?= t('Code') ?></th>
                                         <th rowspan="<?= $__rs ?>" class="align-middle"><?= t('Customer Name') ?></th>
                                         <th rowspan="<?= $__rs ?>" class="align-middle"><?= t('Contact Info') ?></th>
@@ -936,7 +936,7 @@ $simpleCustomerForm = posSimpleModeEnabled() && !advancedCustomerEnabled();
                                         <label for="edit_logo" class="form-label"><?= t('Company Logo') ?></label>
                                         <input type="file" class="form-control" id="edit_logo" name="logo" accept="image/*">
                                         <div id="logo_container" class="mt-2" style="display:none;">
-                                            <img id="edit_logo_preview" src="" alt="Logo" class="img-thumbnail" style="height: 50px;">
+                                            <img id="edit_logo_preview" src="" alt="<?= htmlspecialchars(t('Logo')) ?>" class="img-thumbnail" style="height: 50px;">
                                             <button type="button" class="btn btn-sm btn-danger remove-logo-btn" onclick="$('#edit_logo_preview').attr('src', ''); $('#logo_container').hide(); $('#remove_logo').val('1');"><i class="bi bi-trash"></i></button>
                                             <input type="hidden" id="remove_logo" name="remove_logo" value="0">
                                         </div>

@@ -31,7 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 try {
     if (empty($_POST['leave_id'])) {
-        throw new Exception("Leave ID is required");
+        throw new Exception(t("Leave ID is required"));
     }
 
     $leave_id = intval($_POST['leave_id']);
@@ -47,7 +47,7 @@ try {
     $current_status = $stmt->fetchColumn();
     
     if ($current_status !== 'pending') {
-        throw new Exception("Only pending leave applications can be updated");
+        throw new Exception(t("Only pending leave applications can be updated"));
     }
 
     $required_fields = ['leave_type_id', 'start_date', 'end_date', 'reason'];

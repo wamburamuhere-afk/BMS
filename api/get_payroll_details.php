@@ -16,7 +16,7 @@ if (!canView('payroll')) {
 try {
     $payroll_id = $_GET['id'] ?? null;
     if (!$payroll_id) {
-        throw new Exception('Payroll ID is required');
+        throw new Exception(t('Payroll ID is required'));
     }
 
     // Phase D — gate via the employee's project
@@ -49,7 +49,7 @@ try {
     $payroll = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$payroll) {
-        throw new Exception('Payroll record not found');
+        throw new Exception(t('Payroll record not found'));
     }
 
     // Plan H1 — prefer this payslip's OWN itemised breakdown (payroll_items), which is

@@ -29,7 +29,7 @@ csrf_check();
 try {
     $employee_id = intval($_POST['employee_id'] ?? 0);
     if (!$employee_id) {
-        throw new Exception("Employee ID is required");
+        throw new Exception(t("Employee ID is required"));
     }
 
     // Phase D — project-scope gate
@@ -41,10 +41,10 @@ try {
     $stmt->execute([$employee_id]);
     $emp = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$emp) {
-        throw new Exception("Employee not found.");
+        throw new Exception(t("Employee not found."));
     }
     if ($emp['status'] === 'active') {
-        throw new Exception("This employee is already active.");
+        throw new Exception(t("This employee is already active."));
     }
 
     $pdo->beginTransaction();

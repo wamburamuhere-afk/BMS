@@ -97,7 +97,7 @@ try {
     $items = $_POST['items'] ?? [];
 
     if (empty($customer_id) || empty($invoice_date) || empty($items)) {
-        throw new Exception("Missing required fields");
+        throw new Exception(t("Missing required fields"));
     }
     // Required on creation only — existing invoices may predate this field
     // (invoice_edit.php has no Service-Invoice toggle to know their intent).
@@ -113,7 +113,7 @@ try {
         $hasStockLine = (int)$sl->fetchColumn() > 0;
     }
     if (!$is_update && !$is_service_invoice && $hasStockLine && !$warehouse_id) {
-        throw new Exception(isShopLabel() ? "Shop is required for inventory invoices" : "Warehouse is required for inventory invoices");
+        throw new Exception(isShopLabel() ? t("Shop is required for inventory invoices") : t("Warehouse is required for inventory invoices"));
     }
 
     // Calculate totals. VAT is charged on the line after its discount, the same
@@ -302,7 +302,7 @@ try {
     // Invoices are auto-approved on creation, so there is no "needs review" step
     // to notify about (the previous invoice.needs_review dispatch was removed).
 
-    echo json_encode(['success' => true, 'message' => 'Invoice saved successfully', 'invoice_id' => $invoice_id]);
+    echo json_encode(['success' => true, 'message' => t('Invoice saved successfully'), 'invoice_id' => $invoice_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

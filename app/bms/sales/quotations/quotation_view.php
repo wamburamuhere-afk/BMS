@@ -55,7 +55,7 @@ if (!$quote) {
 // able to open a quotation drawn from a different one.
 if (!empty($quote['warehouse_id']) && !userCan('warehouse', (int)$quote['warehouse_id'])) {
     if (!headers_sent()) http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 logActivity($pdo, $_SESSION['user_id'], 'View Quotation',
@@ -111,66 +111,66 @@ includeHeader();
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Quotation Details</h1>
-            <p class="text-muted mb-0">View details for Quotation #<?= caseFormat($quote['order_number']) ?></p>
+            <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Quotation Details')) ?></h1>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('View details for Quotation #')) ?><?= caseFormat($quote['order_number']) ?></p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <?php if ($enable_projects && !empty($quote['project_id'])): ?>
                 <a href="<?= getUrl('project_view') ?>?id=<?= $quote['project_id'] ?>" class="btn btn-outline-primary">
-                    <i class="bi bi-kanban"></i> Back to Project
+                    <i class="bi bi-kanban"></i> <?= htmlspecialchars(t('Back to Project')) ?>
                 </a>
             <?php endif; ?>
             <a href="<?= getUrl('quotations') ?>" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to List
+                <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to List')) ?>
             </a>
             <?php if ($status !== 'approved'): ?>
             <a href="<?= getUrl('quotation_edit') ?>?id=<?= $quote['sales_order_id'] ?>" class="btn btn-info text-white">
-                <i class="bi bi-pencil"></i> Edit Quotation
+                <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit Quotation')) ?>
             </a>
             <?php endif; ?>
             <?php if ($status === 'pending' && $can_review): ?>
             <button type="button" class="btn btn-primary" onclick="reviewQuotation(<?= $quote['sales_order_id'] ?>)">
-                <i class="bi bi-clipboard-check"></i> Mark as Reviewed
+                <i class="bi bi-clipboard-check"></i> <?= htmlspecialchars(t('Mark as Reviewed')) ?>
             </button>
             <?php endif; ?>
             <?php if ($status === 'reviewed' && $can_approve): ?>
             <button type="button" class="btn btn-success" onclick="approveQuotation(<?= $quote['sales_order_id'] ?>)">
-                <i class="bi bi-check2-circle"></i> Approve
+                <i class="bi bi-check2-circle"></i> <?= htmlspecialchars(t('Approve')) ?>
             </button>
             <?php endif; ?>
             <?php if ($status === 'approved' && !$is_converted): ?>
             <button type="button" class="btn btn-success" onclick="convertToOrder(<?= $quote['sales_order_id'] ?>)">
-                <i class="bi bi-check-circle"></i> Convert to Order
+                <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Convert to Order')) ?>
             </button>
             <?php elseif ($status === 'approved' && $can_reconvert): ?>
             <button type="button" class="btn btn-success" onclick="convertToOrder(<?= $quote['sales_order_id'] ?>)">
-                <i class="bi bi-check-circle"></i> Convert to Order
+                <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Convert to Order')) ?>
             </button>
             <?php elseif ($is_converted && $linked_so): ?>
             <a href="<?= getUrl('sales_order_view') ?>?id=<?= $linked_so['sales_order_id'] ?>" class="btn btn-outline-success">
-                <i class="bi bi-box-arrow-up-right me-1"></i> View Sales Order #<?= safe_output($linked_so['order_number']) ?>
+                <i class="bi bi-box-arrow-up-right me-1"></i> <?= htmlspecialchars(t('View Sales Order #')) ?><?= safe_output($linked_so['order_number']) ?>
             </a>
             <?php endif; ?>
             <?php if (!in_array($status, ['approved','cancelled'])): ?>
             <button type="button" class="btn btn-outline-danger" onclick="declineQuotation(<?= $quote['sales_order_id'] ?>)">
-                <i class="bi bi-x-octagon"></i> Decline
+                <i class="bi bi-x-octagon"></i> <?= htmlspecialchars(t('Decline')) ?>
             </button>
             <?php endif; ?>
             <?php if ($is_admin_q && in_array($status, ['reviewed','approved','cancelled'], true)): ?>
             <button type="button" class="btn btn-outline-warning" onclick="revertQuotationToPending()">
-                <i class="bi bi-arrow-counterclockwise me-1"></i> Send Back to Pending
+                <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Send Back to Pending')) ?>
             </button>
             <?php endif; ?>
             <div class="btn-group shadow-sm">
                 <button onclick="printQuotationDoc()" class="btn btn-primary btn-sm px-3">
-                    <i class="bi bi-printer me-1"></i> Print
+                    <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
                 <button type="button" class="btn btn-primary btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="visually-hidden">Toggle Dropdown</span>
+                    <span class="visually-hidden"><?= htmlspecialchars(t('Toggle Dropdown')) ?></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><h6 class="dropdown-header">Print Template</h6></li>
-                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i>Standard (default)</a></li>
+                    <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
+                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('noir'); return false;">Noir</a></li>
                     <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('meadow'); return false;">Meadow</a></li>
                     <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('terra'); return false;">Terra</a></li>
@@ -183,7 +183,7 @@ includeHeader();
     <div class="alert alert-<?= quote_status_color($status) ?> d-flex align-items-center" role="alert">
         <i class="bi bi-info-circle-fill me-2"></i>
         <div>
-            <strong>Current Status:</strong> <?= ucfirst($status) ?>
+            <strong><?= htmlspecialchars(t('Current Status:')) ?></strong> <?= ucfirst($status) ?>
             <?php if ($is_converted): ?>
                 &mdash; converted to a Sales Order
             <?php endif; ?>
@@ -195,26 +195,26 @@ includeHeader();
         <div class="card-body">
             <div class="row text-center g-3">
                 <div class="col-md-4">
-                    <div class="fw-bold text-uppercase small text-muted mb-1"><i class="bi bi-pencil-square me-1"></i> Created By</div>
+                    <div class="fw-bold text-uppercase small text-muted mb-1"><i class="bi bi-pencil-square me-1"></i> <?= htmlspecialchars(t('Created By')) ?></div>
                     <div class="fw-bold"><?= caseFormat($creator_label) ?></div>
                     <div class="text-muted small"><?= !empty($quote['created_at']) ? date('M d, Y H:i', strtotime($quote['created_at'])) : '—' ?></div>
                 </div>
                 <div class="col-md-4 border-start">
-                    <div class="fw-bold text-uppercase small text-muted mb-1"><i class="bi bi-clipboard-check me-1"></i> Reviewed By</div>
+                    <div class="fw-bold text-uppercase small text-muted mb-1"><i class="bi bi-clipboard-check me-1"></i> <?= htmlspecialchars(t('Reviewed By')) ?></div>
                     <?php if (!empty($quote['reviewed_by'])): ?>
                         <div class="fw-bold text-info"><?= caseFormat($reviewer_label) ?></div>
                         <div class="text-muted small"><?= !empty($quote['reviewed_at']) ? date('M d, Y H:i', strtotime($quote['reviewed_at'])) : '' ?></div>
                     <?php else: ?>
-                        <div class="text-muted fst-italic">Awaiting review</div>
+                        <div class="text-muted fst-italic"><?= htmlspecialchars(t('Awaiting review')) ?></div>
                     <?php endif; ?>
                 </div>
                 <div class="col-md-4 border-start">
-                    <div class="fw-bold text-uppercase small text-muted mb-1"><i class="bi bi-check2-circle me-1"></i> Approved By</div>
+                    <div class="fw-bold text-uppercase small text-muted mb-1"><i class="bi bi-check2-circle me-1"></i> <?= htmlspecialchars(t('Approved By')) ?></div>
                     <?php if (!empty($quote['approved_by'])): ?>
                         <div class="fw-bold text-success"><?= caseFormat($approver_label) ?></div>
                         <div class="text-muted small"><?= !empty($quote['approved_at']) ? date('M d, Y H:i', strtotime($quote['approved_at'])) : '' ?></div>
                     <?php else: ?>
-                        <div class="text-muted fst-italic">Awaiting approval</div>
+                        <div class="text-muted fst-italic"><?= htmlspecialchars(t('Awaiting approval')) ?></div>
                     <?php endif; ?>
                 </div>
             </div>
@@ -226,12 +226,12 @@ includeHeader();
         <div class="col-lg-8">
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0 fw-bold text-primary">Quotation Items</h5>
+                    <h5 class="mb-0 fw-bold text-primary"><?= htmlspecialchars(t('Quotation Items')) ?></h5>
                     <div class="d-flex gap-2 flex-wrap">
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-box me-1"></i><?= count($items) ?> item<?= count($items) !== 1 ? 's' : '' ?></span>
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-layers me-1"></i><?= number_format(array_sum(array_column($items, 'quantity')), 0) ?> units</span>
                         <?php if ((float)($quote['tax_amount'] ?? 0) > 0): ?>
-                        <span class="badge bg-warning bg-opacity-10 text-warning border px-2 py-1"><i class="bi bi-percent me-1"></i>Tax <?= caseFormat($quote['currency']) ?> <?= number_format($quote['tax_amount'], 2) ?></span>
+                        <span class="badge bg-warning bg-opacity-10 text-warning border px-2 py-1"><i class="bi bi-percent me-1"></i><?= htmlspecialchars(t('Tax')) ?> <?= caseFormat($quote['currency']) ?> <?= number_format($quote['tax_amount'], 2) ?></span>
                         <?php endif; ?>
                         <span class="badge bg-primary bg-opacity-10 text-primary border px-2 py-1 fw-semibold"><i class="bi bi-cash me-1"></i><?= caseFormat($quote['currency']) ?> <?= number_format($quote['grand_total'], 2) ?></span>
                     </div>
@@ -241,11 +241,11 @@ includeHeader();
                         <table class="table table-hover align-middle mb-0">
                             <thead class="bg-light">
                                 <tr>
-                                    <th class="ps-4">Product / Description</th>
-                                    <th class="text-center">Qty</th>
-                                    <th class="text-end">Unit Price</th>
-                                    <th class="text-end">Tax</th>
-                                    <th class="text-end pe-4">Total</th>
+                                    <th class="ps-4"><?= htmlspecialchars(t('Product / Description')) ?></th>
+                                    <th class="text-center"><?= htmlspecialchars(t('Qty')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Tax')) ?></th>
+                                    <th class="text-end pe-4"><?= htmlspecialchars(t('Total')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -275,17 +275,17 @@ includeHeader();
                                 </tr>
                                 <?php endforeach; ?>
                                 <?php if (empty($items)): ?>
-                                <tr><td colspan="5" class="text-center text-muted py-4">No items on this quotation.</td></tr>
+                                <tr><td colspan="5" class="text-center text-muted py-4"><?= htmlspecialchars(t('No items on this quotation.')) ?></td></tr>
                                 <?php endif; ?>
                             </tbody>
                             <tfoot class="bg-light">
                                 <tr>
-                                    <td colspan="4" class="text-end text-muted">Subtotal:</td>
+                                    <td colspan="4" class="text-end text-muted"><?= htmlspecialchars(t('Subtotal:')) ?></td>
                                     <td class="text-end pe-4 font-monospace"><?= number_format($subtotal, 2) ?></td>
                                 </tr>
                                 <?php if ((float)($quote['discount_amount'] ?? 0) > 0): ?>
                                 <tr>
-                                    <td colspan="4" class="text-end text-success">Discount:</td>
+                                    <td colspan="4" class="text-end text-success"><?= htmlspecialchars(t('Discount:')) ?></td>
                                     <td class="text-end pe-4 font-monospace text-success">- <?= number_format($quote['discount_amount'], 2) ?></td>
                                 </tr>
                                 <?php endif; ?>
@@ -294,7 +294,7 @@ includeHeader();
                                     <td class="text-end pe-4 font-monospace"><?= number_format($total_tax, 2) ?></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="4" class="text-end fw-bold fs-5">Grand Total:</td>
+                                    <td colspan="4" class="text-end fw-bold fs-5"><?= htmlspecialchars(t('Grand Total:')) ?></td>
                                     <td class="text-end pe-4 fw-bold fs-5 text-primary font-monospace">
                                         <?= number_format($quote['grand_total'], 2) ?>
                                     </td>
@@ -308,7 +308,7 @@ includeHeader();
             <?php if (!empty($quote['notes'])): ?>
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Quotation Notes</h6>
+                    <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Quotation Notes')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0 text-muted"><?= nl2br(caseFormat($quote['notes'])) ?></p>
@@ -319,7 +319,7 @@ includeHeader();
             <?php if (!empty($quote['terms_conditions'])): ?>
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-text me-1"></i>Terms &amp; Conditions</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-text me-1"></i><?= htmlspecialchars(t('Terms & Conditions')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0 text-muted small"><?= nl2br(caseFormat($quote['terms_conditions'])) ?></p>
@@ -332,7 +332,7 @@ includeHeader();
         <div class="col-lg-4">
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Customer Information</h6>
+                    <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Customer Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <h5 class="fw-bold mb-1"><?= caseFormat($quote['customer_name']) ?></h5>
@@ -357,11 +357,11 @@ includeHeader();
 
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Quotation Information</h6>
+                    <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Quotation Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Quotation Date:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Quotation Date:')) ?></span>
                         <span class="fw-medium"><?= date('M d, Y', strtotime($quote['order_date'])) ?></span>
                     </div>
                     <?php if (!empty($quote['quote_valid_until'])):
@@ -383,7 +383,7 @@ includeHeader();
                         }
                     ?>
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Valid Until:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Valid Until:')) ?></span>
                         <div class="text-end">
                             <?= $validity_badge ?>
                             <div class="small text-muted mt-1"><?= date('M d, Y', $v_valid_ts) ?></div>
@@ -392,29 +392,29 @@ includeHeader();
                     <?php endif; ?>
                     <?php if (!empty($quote['project_name'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Project:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Project:')) ?></span>
                         <span class="fw-medium text-primary"><?= caseFormat($quote['project_name']) ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($quote['warehouse_name'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Warehouse:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Warehouse:')) ?></span>
                         <span class="fw-medium text-success"><?= caseFormat($quote['warehouse_name']) ?></span>
                     </div>
                     <?php endif; ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Salesperson:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Salesperson:')) ?></span>
                         <span class="fw-medium"><?= caseFormat($quote['salesperson_name'] ?? 'N/A') ?></span>
                     </div>
                     <?php if (!empty($quote['payment_terms'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Payment Terms:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Payment Terms:')) ?></span>
                         <span class="fw-medium"><?= caseFormat($quote['payment_terms']) ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($quote['reference'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Reference:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Reference:')) ?></span>
                         <span class="fw-medium text-info"><?= caseFormat($quote['reference']) ?></span>
                     </div>
                     <?php endif; ?>
@@ -441,23 +441,23 @@ function postWorkflow(url, id, loadingTitle) {
     Swal.fire({ title: loadingTitle, didOpen: () => { Swal.showLoading(); } });
     $.post(url, { quotation_id: id }, function(res) {
         if (res.success) {
-            Swal.fire({ icon: 'success', title: 'Done', text: res.message, timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
         }
     }, 'json').fail(function() {
-        Swal.fire('Error', 'Communication with server failed', 'error');
+        Swal.fire(<?= tj('Error') ?>, <?= tj('Communication with server failed') ?>, 'error');
     });
 }
 
 function reviewQuotation(id) {
     Swal.fire({
-        title: 'Mark as Reviewed?',
-        text: 'Confirm that you have reviewed this quotation.',
+        title: <?= tj('Mark as Reviewed?') ?>,
+        text: <?= tj('Confirm that you have reviewed this quotation.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Reviewed'
+        confirmButtonText: <?= tj('Yes, Reviewed') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             postWorkflow('<?= buildUrl('api/account/review_quotation.php') ?>', id, 'Submitting review...');
@@ -467,11 +467,11 @@ function reviewQuotation(id) {
 
 function approveQuotation(id) {
     Swal.fire({
-        title: 'Approve Quotation?',
-        text: 'Approving makes the quotation ready to convert into a sales order.',
+        title: <?= tj('Approve Quotation?') ?>,
+        text: <?= tj('Approving makes the quotation ready to convert into a sales order.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Approve',
+        confirmButtonText: <?= tj('Yes, Approve') ?>,
         confirmButtonColor: '#10b981'
     }).then((result) => {
         if (result.isConfirmed) {
@@ -482,24 +482,24 @@ function approveQuotation(id) {
 
 function declineQuotation(id) {
     Swal.fire({
-        title: 'Decline Quotation?',
-        text: 'This will mark the quotation as declined. This action cannot be undone.',
+        title: <?= tj('Decline Quotation?') ?>,
+        text: <?= tj('This will mark the quotation as declined. This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Decline',
+        confirmButtonText: <?= tj('Yes, Decline') ?>,
         confirmButtonColor: '#dc3545'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire({ title: 'Declining...', didOpen: () => { Swal.showLoading(); } });
+            Swal.fire({ title: <?= tj('Declining...') ?>, didOpen: () => { Swal.showLoading(); } });
             $.post('<?= buildUrl('api/account/update_quotation_status.php') ?>', { quotation_id: id, status: 'cancelled', _csrf: '<?= csrf_token() ?>' }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Declined', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Declined') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json').fail(function() {
-                Swal.fire('Error', 'Communication with server failed', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Communication with server failed') ?>, 'error');
             });
         }
     });
@@ -507,24 +507,24 @@ function declineQuotation(id) {
 
 function convertToOrder(id) {
     Swal.fire({
-        title: 'Convert to Sales Order?',
-        text: 'This will create a new sales order from this approved quotation.',
+        title: <?= tj('Convert to Sales Order?') ?>,
+        text: <?= tj('This will create a new sales order from this approved quotation.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Convert',
+        confirmButtonText: <?= tj('Yes, Convert') ?>,
         confirmButtonColor: '#10b981'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire({ title: 'Converting...', didOpen: () => { Swal.showLoading(); } });
+            Swal.fire({ title: <?= tj('Converting...') ?>, didOpen: () => { Swal.showLoading(); } });
             $.post('<?= buildUrl('api/account/convert_quote_to_order.php') ?>', { id: id }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Converted!', text: 'A sales order has been created.', timer: 2000, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Converted!') ?>, text: <?= tj('A sales order has been created.') ?>, timer: 2000, showConfirmButton: false })
                         .then(() => { window.location.href = '<?= getUrl('sales_orders') ?>'; });
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json').fail(function() {
-                Swal.fire('Error', 'Communication with server failed', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Communication with server failed') ?>, 'error');
             });
         }
     });
@@ -532,28 +532,28 @@ function convertToOrder(id) {
 
 function revertQuotationToPending() {
     Swal.fire({
-        title: 'Send Back to Pending?',
-        text: 'The review and approval stamps will be removed. The quotation will return to Pending and can be reviewed again by the correct user.',
+        title: <?= tj('Send Back to Pending?') ?>,
+        text: <?= tj('The review and approval stamps will be removed. The quotation will return to Pending and can be reviewed again by the correct user.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#ffc107',
-        confirmButtonText: 'Yes, Send Back',
-        cancelButtonText: 'No, Keep It'
+        confirmButtonText: <?= tj('Yes, Send Back') ?>,
+        cancelButtonText: <?= tj('No, Keep It') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
-        Swal.fire({ title: 'Processing...', didOpen: () => { Swal.showLoading(); } });
+        Swal.fire({ title: <?= tj('Processing...') ?>, didOpen: () => { Swal.showLoading(); } });
         $.post('<?= buildUrl('api/account/revert_quotation_to_pending.php') ?>',
             { quotation_id: <?= $quote['sales_order_id'] ?>, _csrf: CSRF_TOKEN },
             function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Sent Back!', text: res.message, timer: 2000, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Sent Back!') ?>, text: res.message, timer: 2000, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             }, 'json'
         ).fail(function() {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server communication failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server communication failed.') ?> });
         });
     });
 }

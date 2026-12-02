@@ -20,7 +20,7 @@ if (!canReview('invoices')) {
 try {
     global $pdo;
     $invoice_id = isset($_POST['invoice_id']) ? intval($_POST['invoice_id']) : 0;
-    if (!$invoice_id) throw new Exception("Invalid Invoice ID");
+    if (!$invoice_id) throw new Exception(t("Invalid Invoice ID"));
 
     // Phase C — block reviews against invoices on projects not in user scope
     assertScopeForRecord('invoices', 'invoice_id', $invoice_id);
@@ -30,7 +30,7 @@ try {
     $stmt = $pdo->prepare("SELECT status FROM invoices WHERE invoice_id = ? FOR UPDATE");
     $stmt->execute([$invoice_id]);
     $current_status = $stmt->fetchColumn();
-    if ($current_status === false) throw new Exception("Invoice not found");
+    if ($current_status === false) throw new Exception(t("Invoice not found"));
 
     assertReviewable($current_status);
 

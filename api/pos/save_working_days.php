@@ -20,7 +20,7 @@ try {
     sort($days);
 
     if (empty($days)) {
-        throw new Exception('At least one working day is required.');
+        throw new Exception(t('At least one working day is required.'));
     }
 
     save_setting('company_working_days', implode(',', $days));

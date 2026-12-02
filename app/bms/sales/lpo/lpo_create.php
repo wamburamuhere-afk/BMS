@@ -105,9 +105,9 @@ $back_url = getUrl('lpos');
 <div class="container-fluid mt-4">
     <nav aria-label="breadcrumb" class="mb-3 lpo-create-sticky-nav">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('lpos') ?>">Customer LPOs</a></li>
-            <li class="breadcrumb-item active"><?= $is_edit ? 'Edit LPO' : 'New LPO' ?></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('lpos') ?>"><?= htmlspecialchars(t('Customer LPOs')) ?></a></li>
+            <li class="breadcrumb-item active"><?= $is_edit ? t('Edit LPO') : t('New LPO') ?></li>
         </ol>
     </nav>
 
@@ -117,13 +117,13 @@ $back_url = getUrl('lpos');
                 <div>
                     <h2 class="fw-bold">
                         <i class="bi <?= $is_edit ? 'bi-pencil-square' : 'bi-file-earmark-plus' ?> text-primary"></i>
-                        <?= $is_edit ? 'Edit Customer LPO' : 'Create Customer LPO' ?>
+                        <?= $is_edit ? t('Edit Customer LPO') : t('Create Customer LPO') ?>
                     </h2>
-                    <p class="text-muted mb-0"><?= $is_edit ? 'Update an existing customer LPO' : 'Record a Local Purchase Order received from a customer' ?></p>
+                    <p class="text-muted mb-0"><?= $is_edit ? t('Update an existing customer LPO') : t('Record a Local Purchase Order received from a customer') ?></p>
                 </div>
                 <div class="d-flex flex-wrap gap-2 align-items-center">
                     <a href="<?= htmlspecialchars($back_url) ?>" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left"></i> Back to List
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to List')) ?>
                     </a>
                 </div>
             </div>
@@ -135,14 +135,14 @@ $back_url = getUrl('lpos');
         <div class="col-lg-12">
             <div class="card mb-4 shadow-sm">
                 <div class="card-header bg-primary text-white py-3">
-                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i> Basic Information</h5>
+                    <h5 class="mb-0"><i class="bi bi-info-circle me-2"></i> <?= htmlspecialchars(t('Basic Information')) ?></h5>
                 </div>
                 <div class="card-body p-4">
                     <div class="row g-4">
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Customer <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= htmlspecialchars(t('Customer')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" id="customer_id" name="customer_id" required <?= ($is_edit) ? 'disabled' : '' ?>>
-                                <option value="">Select a customer</option>
+                                <option value=""><?= htmlspecialchars(t('Select a customer')) ?></option>
                                 <?php foreach ($customers as $c):
                                     $cname = ($c['customer_type'] === 'business' && !empty($c['company_name'])) ? $c['company_name'] : $c['customer_name'];
                                 ?>
@@ -155,15 +155,15 @@ $back_url = getUrl('lpos');
                             </select>
                             <?php if ($is_edit): ?>
                             <input type="hidden" name="customer_id" value="<?= (int)$customer_id ?>">
-                            <div class="form-text"><i class="bi bi-lock-fill me-1"></i>Customer cannot be changed after creation.</div>
+                            <div class="form-text"><i class="bi bi-lock-fill me-1"></i><?= htmlspecialchars(t('Customer cannot be changed after creation.')) ?></div>
                             <?php endif; ?>
                         </div>
 
                         <?php if ($enable_projects): ?>
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Project <span class="text-muted small fw-normal">(Optional)</span></label>
+                            <label class="form-label fw-semibold"><?= htmlspecialchars(t('Project')) ?> <span class="text-muted small fw-normal"><?= htmlspecialchars(t('(Optional)')) ?></span></label>
                             <select class="form-select select2-static" id="project_id" name="project_id">
-                                <option value="">No Project</option>
+                                <option value=""><?= htmlspecialchars(t('No Project')) ?></option>
                                 <?php foreach ($projects as $proj): ?>
                                     <option value="<?= $proj['project_id'] ?>" <?= $project_id == $proj['project_id'] ? 'selected' : '' ?>>
                                         <?= htmlspecialchars($proj['project_name']) ?>
@@ -183,17 +183,17 @@ $back_url = getUrl('lpos');
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Issue Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= htmlspecialchars(t('Issue Date')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="issue_date" value="<?= $is_edit ? $lpo_data['issue_date'] : date('Y-m-d') ?>" required>
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Expiry Date <span class="text-muted small fw-normal">(Optional)</span></label>
+                            <label class="form-label fw-semibold"><?= htmlspecialchars(t('Expiry Date')) ?> <span class="text-muted small fw-normal"><?= htmlspecialchars(t('(Optional)')) ?></span></label>
                             <input type="date" class="form-control" name="expiry_date" value="<?= ($is_edit && !empty($lpo_data['expiry_date'])) ? $lpo_data['expiry_date'] : '' ?>">
                         </div>
 
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Currency <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= htmlspecialchars(t('Currency')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" id="currency" name="currency" required>
                                 <?php foreach ($currencies as $code => $name): ?>
                                     <option value="<?= $code ?>" <?= ($is_edit && $lpo_data['currency'] == $code) ? 'selected' : '' ?>>
@@ -204,10 +204,10 @@ $back_url = getUrl('lpos');
                         </div>
 
                         <div class="col-md-8">
-                            <label class="form-label fw-semibold">Description <span class="text-muted small fw-normal">(Optional)</span></label>
+                            <label class="form-label fw-semibold"><?= htmlspecialchars(t('Description')) ?> <span class="text-muted small fw-normal"><?= htmlspecialchars(t('(Optional)')) ?></span></label>
                             <input type="text" class="form-control" name="description"
                                    value="<?= $is_edit ? htmlspecialchars($lpo_data['description'] ?? '') : '' ?>"
-                                   placeholder="What goods/services does this LPO cover?">
+                                   placeholder="<?= htmlspecialchars(t('What goods/services does this LPO cover?')) ?>">
                         </div>
                     </div>
                 </div>
@@ -216,19 +216,19 @@ $back_url = getUrl('lpos');
             <!-- Items Section -->
             <div class="card mb-4 shadow-sm border-0">
                 <div class="card-header bg-light border-bottom py-3">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-list-task me-2 text-primary"></i> Items Ordered</h5>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-list-task me-2 text-primary"></i> <?= htmlspecialchars(t('Items Ordered')) ?></h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0" id="itemsTable">
                             <thead class="bg-light text-uppercase small fw-bold">
                                 <tr>
-                                    <th style="width: 50px;">S/NO</th>
-                                    <th style="min-width: 300px;">Product / Service</th>
-                                    <th style="width: 150px;">Quantity</th>
-                                    <th style="width: 200px;">Unit Price</th>
-                                    <th style="width: 200px;">Tax Rate</th>
-                                    <th class="text-end" style="width: 150px;">Total</th>
+                                    <th style="width: 50px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                    <th style="min-width: 300px;"><?= htmlspecialchars(t('Product / Service')) ?></th>
+                                    <th style="width: 150px;"><?= htmlspecialchars(t('Quantity')) ?></th>
+                                    <th style="width: 200px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                    <th style="width: 200px;"><?= htmlspecialchars(t('Tax Rate')) ?></th>
+                                    <th class="text-end" style="width: 150px;"><?= htmlspecialchars(t('Total')) ?></th>
                                     <th style="width: 50px;"></th>
                                 </tr>
                             </thead>
@@ -265,7 +265,7 @@ $back_url = getUrl('lpos');
                                             </td>
                                             <td>
                                                 <select class="form-select tax-selector" name="taxId" onchange="calculateRowTotal('<?= $rowId ?>')">
-                                                    <option value="0" data-rate="0">No Tax (0%)</option>
+                                                    <option value="0" data-rate="0"><?= htmlspecialchars(t('No Tax (0%)')) ?></option>
                                                     <?php foreach ($tax_rates as $tr): ?>
                                                         <option value="<?= $tr['rate_id'] ?>" data-rate="<?= $tr['rate_percentage'] ?>"
                                                             <?= ($item['tax_rate_id'] == $tr['rate_id']) ? 'selected' : '' ?>>
@@ -287,7 +287,7 @@ $back_url = getUrl('lpos');
                             </tbody>
                             <tfoot>
                                 <tr class="bg-light">
-                                    <td colspan="5" class="text-end fw-bold">Subtotal:</td>
+                                    <td colspan="5" class="text-end fw-bold"><?= htmlspecialchars(t('Subtotal:')) ?></td>
                                     <td class="text-end fw-bold pt-3" id="subtotal_display"><?= htmlspecialchars(bmsCurrencySymbol()) ?>0.00</td>
                                     <td></td>
                                 </tr>
@@ -297,38 +297,38 @@ $back_url = getUrl('lpos');
                 </div>
             </div>
             <button type="button" class="btn btn-primary btn-sm" onclick="addItemRow()">
-                <i class="bi bi-plus-circle"></i> Add Item
+                <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Add Item')) ?>
             </button>
 
             <div class="row mt-4">
                 <div class="col-md-7">
                     <div class="card mb-4 shadow-sm">
                         <div class="card-header bg-light py-3">
-                            <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text me-2"></i> Notes</h6>
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text me-2"></i> <?= htmlspecialchars(t('Notes')) ?></h6>
                         </div>
                         <div class="card-body">
                             <div class="mb-0">
-                                <label class="form-label fw-semibold">Internal Notes</label>
-                                <textarea class="form-control" name="notes" rows="3" placeholder="Internal notes..."><?= $is_edit ? htmlspecialchars($lpo_data['notes'] ?? '') : '' ?></textarea>
+                                <label class="form-label fw-semibold"><?= htmlspecialchars(t('Internal Notes')) ?></label>
+                                <textarea class="form-control" name="notes" rows="3" placeholder="<?= htmlspecialchars(t('Internal notes...')) ?>"><?= $is_edit ? htmlspecialchars($lpo_data['notes'] ?? '') : '' ?></textarea>
                             </div>
                             <div class="mb-0 mt-3">
-                                <label class="form-label fw-semibold mb-2">Attachments <span class="text-muted small fw-normal">(Optional)</span></label>
+                                <label class="form-label fw-semibold mb-2"><?= htmlspecialchars(t('Attachments')) ?> <span class="text-muted small fw-normal"><?= htmlspecialchars(t('(Optional)')) ?></span></label>
                                 <div id="attachments-container" class="border rounded p-3 bg-light">
                                     <div id="attachment-fields">
                                         <?php if ($is_edit && count($lpo_attachments) > 0): ?>
                                             <?php foreach ($lpo_attachments as $att): ?>
                                                 <div class="row g-2 attachment-row mb-2 align-items-center">
                                                     <div class="col-md-5">
-                                                        <input type="text" class="form-control form-control-sm" name="attach_names[]" value="<?= htmlspecialchars($att['original_name']) ?>" placeholder="Document Name">
+                                                        <input type="text" class="form-control form-control-sm" name="attach_names[]" value="<?= htmlspecialchars($att['original_name']) ?>" placeholder="<?= htmlspecialchars(t('Document Name')) ?>">
                                                     </div>
                                                     <div class="col-md-6">
                                                         <a href="<?= htmlspecialchars(buildUrl($att['file_path'])) ?>" target="_blank" class="btn btn-sm btn-outline-secondary py-1">
-                                                            <i class="bi bi-file-earmark-arrow-down me-1"></i> Current file
+                                                            <i class="bi bi-file-earmark-arrow-down me-1"></i> <?= htmlspecialchars(t('Current file')) ?>
                                                         </a>
                                                         <input type="hidden" name="existing_attach_ids[]" value="<?= $att['attachment_id'] ?>">
                                                     </div>
                                                     <div class="col-md-1 text-end">
-                                                        <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeExistingAttachment(this, <?= $att['attachment_id'] ?>)" title="Remove">
+                                                        <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeExistingAttachment(this, <?= $att['attachment_id'] ?>)" title="<?= htmlspecialchars(t('Remove')) ?>">
                                                             <i class="bi bi-trash fs-5"></i>
                                                         </button>
                                                     </div>
@@ -337,23 +337,23 @@ $back_url = getUrl('lpos');
                                         <?php endif; ?>
                                         <div class="row g-2 attachment-row mb-2">
                                             <div class="col-md-5">
-                                                <input type="text" class="form-control form-control-sm" name="attach_names[]" placeholder="Document Name (e.g. Contract, Specs)">
+                                                <input type="text" class="form-control form-control-sm" name="attach_names[]" placeholder="<?= htmlspecialchars(t('Document Name (e.g. Contract, Specs)')) ?>">
                                             </div>
                                             <div class="col-md-6">
                                                 <input type="file" class="form-control form-control-sm" name="attach_files[]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                                             </div>
                                             <div class="col-md-1 text-end">
-                                                <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeAttachmentRow(this)" title="Remove">
+                                                <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeAttachmentRow(this)" title="<?= htmlspecialchars(t('Remove')) ?>">
                                                     <i class="bi bi-trash fs-5"></i>
                                                 </button>
                                             </div>
                                         </div>
                                     </div>
                                     <button type="button" class="btn btn-sm btn-outline-primary shadow-sm" onclick="addAttachmentRow()">
-                                        <i class="bi bi-plus-circle me-1"></i> Add Attachment
+                                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add Attachment')) ?>
                                     </button>
                                 </div>
-                                <div class="form-text text-muted mt-2">Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB each).</div>
+                                <div class="form-text text-muted mt-2"><?= htmlspecialchars(t('Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB each).')) ?></div>
                             </div>
                         </div>
                     </div>
@@ -361,20 +361,20 @@ $back_url = getUrl('lpos');
                 <div class="col-md-5">
                     <div class="card shadow-sm border-primary">
                         <div class="card-header bg-primary text-white py-3">
-                            <h6 class="mb-0 fw-bold"><i class="bi bi-calculator me-2"></i> LPO Summary</h6>
+                            <h6 class="mb-0 fw-bold"><i class="bi bi-calculator me-2"></i> <?= htmlspecialchars(t('LPO Summary')) ?></h6>
                         </div>
                         <div class="card-body p-4">
                             <div class="d-flex justify-content-between mb-3 text-muted">
-                                <span>Items Subtotal</span>
+                                <span><?= htmlspecialchars(t('Items Subtotal')) ?></span>
                                 <span id="summary-subtotal">0.00</span>
                             </div>
                             <div class="d-flex justify-content-between mb-3 text-muted">
-                                <span>Total Tax</span>
+                                <span><?= htmlspecialchars(t('Total Tax')) ?></span>
                                 <span id="summary-tax">0.00</span>
                             </div>
                             <hr class="my-3">
                             <div class="d-flex justify-content-between align-items-center">
-                                <h4 class="mb-0 fw-bold text-dark">Total Value</h4>
+                                <h4 class="mb-0 fw-bold text-dark"><?= htmlspecialchars(t('Total Value')) ?></h4>
                                 <h4 class="mb-0 fw-bold text-primary" id="summary-grand-total"><?= htmlspecialchars(bmsCurrencySymbol()) ?>0.00</h4>
                             </div>
                         </div>
@@ -382,10 +382,10 @@ $back_url = getUrl('lpos');
 
                     <div class="d-grid gap-2 mt-4">
                         <button type="submit" class="btn btn-success btn-lg shadow-sm">
-                            <i class="bi bi-check2-all me-2"></i> <?= $is_edit ? 'Update LPO' : 'Create LPO' ?>
+                            <i class="bi bi-check2-all me-2"></i> <?= $is_edit ? t('Update LPO') : t('Create LPO') ?>
                         </button>
                         <a href="<?= htmlspecialchars($back_url) ?>" class="btn btn-link text-decoration-none text-muted">
-                            Cancel and return
+                            <?= htmlspecialchars(t('Cancel and return')) ?>
                         </a>
                     </div>
                 </div>
@@ -399,7 +399,7 @@ $back_url = getUrl('lpos');
     <div class="table-responsive">
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">
-                <tr><th>Product</th><th>SKU</th><th>Stock</th><th>Selling Price</th></tr>
+                <tr><th><?= htmlspecialchars(t('Product')) ?></th><th>SKU</th><th><?= htmlspecialchars(t('Stock')) ?></th><th><?= htmlspecialchars(t('Selling Price')) ?></th></tr>
             </thead>
             <tbody id="productsSearchBody"></tbody>
         </table>
@@ -481,7 +481,7 @@ $(document).ready(function() {
 
 function handleFileSelect(input) {
     if (input.files && input.files[0] && input.files[0].size > 10 * 1024 * 1024) {
-        Swal.fire({ icon: 'warning', title: 'File Too Large', text: 'Maximum file size is 10MB.', confirmButtonColor: '#0d6efd' });
+        Swal.fire({ icon: 'warning', title: <?= tj('File Too Large') ?>, text: <?= tj('Maximum file size is 10MB.') ?>, confirmButtonColor: '#0d6efd' });
         input.value = '';
     }
 }
@@ -491,13 +491,13 @@ function addAttachmentRow() {
     const html = `
         <div class="row g-2 attachment-row mb-2" id="${rowId}">
             <div class="col-md-5">
-                <input type="text" class="form-control form-control-sm" name="attach_names[]" placeholder="Document Name (e.g. Contract, Specs)">
+                <input type="text" class="form-control form-control-sm" name="attach_names[]" placeholder="<?= htmlspecialchars(t('Document Name (e.g. Contract, Specs)')) ?>">
             </div>
             <div class="col-md-6">
                 <input type="file" class="form-control form-control-sm" name="attach_files[]" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onchange="handleFileSelect(this)">
             </div>
             <div class="col-md-1 text-end">
-                <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeAttachmentRow(this)" title="Remove"><i class="bi bi-trash fs-5"></i></button>
+                <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeAttachmentRow(this)" title="<?= htmlspecialchars(t('Remove')) ?>"><i class="bi bi-trash fs-5"></i></button>
             </div>
         </div>
     `;
@@ -510,17 +510,17 @@ function removeAttachmentRow(btn) {
 
 function removeExistingAttachment(btn, attachmentId) {
     Swal.fire({
-        title: 'Remove attachment?', icon: 'warning', showCancelButton: true,
-        confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, Remove'
+        title: <?= tj('Remove attachment?') ?>, icon: 'warning', showCancelButton: true,
+        confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Remove') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/customer/delete_lpo_attachment.php') ?>', { attachment_id: attachmentId, _csrf: CSRF_TOKEN }, function(res) {
             if (res.success) {
                 $(btn).closest('.attachment-row').remove();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not remove.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not remove.') ?> });
             }
-        }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }));
+        }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }));
     });
 }
 
@@ -535,7 +535,7 @@ function addItemRow() {
             <td class="serial-number text-center fw-bold text-muted"></td>
             <td>
                 <div class="input-group">
-                    <input type="text" class="form-control product-selector" placeholder="Type to search product..." required
+                    <input type="text" class="form-control product-selector" placeholder="<?= htmlspecialchars(t('Type to search product...')) ?>" required
                            oninput="openProductSearch('${rowId}', this.value)" onclick="openProductSearch('${rowId}', this.value)"
                            style="cursor: text; background-color: #fff;" autocomplete="off">
                     <button type="button" class="btn btn-outline-secondary" onclick="openProductSearch('${rowId}')"><i class="bi bi-search"></i></button>
@@ -551,7 +551,7 @@ function addItemRow() {
             </td>
             <td>
                 <select class="form-select tax-selector" name="taxId" onchange="calculateRowTotal('${rowId}')">
-                    <option value="0" data-rate="0">No Tax (0%)</option>
+                    <option value="0" data-rate="0"><?= htmlspecialchars(t('No Tax (0%)')) ?></option>
                     <?php foreach ($tax_rates as $tr): ?>
                         <option value="<?= $tr['rate_id'] ?>" data-rate="<?= $tr['rate_percentage'] ?>"><?= htmlspecialchars($tr['rate_name']) ?> (<?= $tr['rate_percentage'] ?>%)</option>
                     <?php endforeach; ?>
@@ -589,7 +589,7 @@ function searchProducts(term = '') {
         );
     }
     if (results.length === 0) {
-        tbody.append(`<tr><td colspan="4" class="text-center text-danger p-3">No products found</td></tr>`);
+        tbody.append(`<tr><td colspan="4" class="text-center text-danger p-3"><?= htmlspecialchars(t('No products found')) ?></td></tr>`);
         return;
     }
     results.slice(0, 50).forEach(product => {
@@ -689,7 +689,7 @@ function saveLpo() {
     });
 
     if (items.length === 0) {
-        Swal.fire('Error', 'Please add at least one item', 'error');
+        Swal.fire(<?= tj('Error') ?>, <?= tj('Please add at least one item') ?>, 'error');
         return;
     }
 
@@ -713,11 +713,11 @@ function saveLpo() {
                     confirmButtonColor: '#28a745', timer: 2500
                 }).then(() => { window.location.href = '<?= htmlspecialchars($back_url) ?>'; });
             } else {
-                Swal.fire({ icon: 'error', title: 'Save Failed', text: response.message || 'An unknown error occurred.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Save Failed') ?>, text: response.message || <?= tj('An unknown error occurred.') ?> });
             }
         },
         error: function() {
-            Swal.fire({ icon: 'error', title: 'System Error', text: 'A network or server error occurred. Please try again.' });
+            Swal.fire({ icon: 'error', title: <?= tj('System Error') ?>, text: <?= tj('A network or server error occurred. Please try again.') ?> });
         }
     });
 }

@@ -26,8 +26,8 @@ try {
             $req = trim($_POST['requirements'] ?? '');
             $count = max(1, (int)($_POST['openings_count'] ?? 1));
             $close = trim($_POST['close_date'] ?? '');
-            if ($title === '') throw new Exception('Job title is required');
-            if ($close !== '' && !strtotime($close)) throw new Exception('Close date is not a valid date');
+            if ($title === '') throw new Exception(t('Job title is required'));
+            if ($close !== '' && !strtotime($close)) throw new Exception(t('Close date is not a valid date'));
 
             if ($action === 'add') {
                 $pdo->prepare("INSERT INTO job_openings (job_title, designation_id, department_id, description, requirements, openings_count, close_date, status, created_by)
@@ -35,9 +35,9 @@ try {
                     ->execute([$title, $desig, $dept, ($desc!==''?$desc:null), ($req!==''?$req:null), $count, ($close!==''?$close:null), $_SESSION['user_id']]);
                 $id = (int)$pdo->lastInsertId();
                 logActivity($pdo, $_SESSION['user_id'], 'Add opening', "opening '$title'");
-                echo json_encode(['success' => true, 'message' => 'Opening created', 'opening_id' => $id]);
+                echo json_encode(['success' => true, 'message' => t('Opening created'), 'opening_id' => $id]);
             } else {
-                if (!$id) throw new Exception('Opening id is required');
+                if (!$id) throw new Exception(t('Opening id is required'));
                 $pdo->prepare("UPDATE job_openings SET job_title=?, designation_id=?, department_id=?, description=?, requirements=?, openings_count=?, close_date=?, updated_by=? WHERE opening_id=? AND status!='deleted'")
                     ->execute([$title, $desig, $dept, ($desc!==''?$desc:null), ($req!==''?$req:null), $count, ($close!==''?$close:null), $_SESSION['user_id'], $id]);
                 logActivity($pdo, $_SESSION['user_id'], 'Update opening', "opening #$id");
@@ -48,22 +48,22 @@ try {
         case 'change_status': {
             $id = intval($_POST['opening_id'] ?? 0);
             $new = trim($_POST['status'] ?? '');
-            if (!$id) throw new Exception('Opening id is required');
-            if (!in_array($new, ['open','on_hold','closed'], true)) throw new Exception('Invalid status');
+            if (!$id) throw new Exception(t('Opening id is required'));
+            if (!in_array($new, ['open','on_hold','closed'], true)) throw new Exception(t('Invalid status'));
             $pdo->prepare("UPDATE job_openings SET status=?, updated_by=? WHERE opening_id=? AND status!='deleted'")->execute([$new, $_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Change opening status', "opening #$id → $new");
-            echo json_encode(['success' => true, 'message' => "Opening marked " . str_replace('_', ' ', $new)]);
+            echo json_encode(['success' => true, 'message' => t("Opening marked ") . str_replace('_', ' ', $new)]);
             break;
         }
         case 'delete': {
             $id = intval($_POST['opening_id'] ?? 0);
-            if (!$id) throw new Exception('Opening id is required');
+            if (!$id) throw new Exception(t('Opening id is required'));
             $pdo->prepare("UPDATE job_openings SET status='deleted', updated_by=? WHERE opening_id=?")->execute([$_SESSION['user_id'], $id]);
             echo json_encode(['success' => true, 'message' => 'Opening deleted']);
             break;
         }
         default:
-            throw new Exception('Unknown action');
+            throw new Exception(t('Unknown action'));
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

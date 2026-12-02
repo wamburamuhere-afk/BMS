@@ -24,7 +24,7 @@ try {
     $phone = trim($_POST['phone'] ?? '');
     
     if (empty($customer_name)) {
-        throw new Exception("Customer name is required");
+        throw new Exception(t("Customer name is required"));
     }
     
     // Company-prefixed sequential customer code (BFS-CUST-0001).
@@ -47,7 +47,7 @@ try {
     
     echo json_encode([
         'success' => true,
-        'message' => 'Customer added successfully',
+        'message' => t('Customer added successfully'),
         'customer_id' => $customerId
     ]);
     

@@ -219,15 +219,15 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 no-print">
         <div>
-            <h2 class="fw-bold text-slate-900 mb-1">Leave Analytics Command Center</h2>
-            <p class="text-muted"><i class="bi bi-info-circle me-1"></i> Strategic overview of organizational leave patterns and workforce availability</p>
+            <h2 class="fw-bold text-slate-900 mb-1"><?= htmlspecialchars(t('Leave Analytics Command Center')) ?></h2>
+            <p class="text-muted"><i class="bi bi-info-circle me-1"></i> <?= htmlspecialchars(t('Strategic overview of organizational leave patterns and workforce availability')) ?></p>
         </div>
         <div>
             <button onclick="window.print()" class="btn btn-outline-dark me-2">
-                <i class="bi bi-printer me-2"></i>Print Intelligence
+                <i class="bi bi-printer me-2"></i><?= htmlspecialchars(t('Print Intelligence')) ?>
             </button>
             <a href="<?= getUrl('leaves') ?>" class="btn btn-premium">
-                <i class="bi bi-arrow-left me-2"></i>Back to Records
+                <i class="bi bi-arrow-left me-2"></i><?= htmlspecialchars(t('Back to Records')) ?>
             </a>
         </div>
     </div>
@@ -236,17 +236,17 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
     <div class="filter-bar no-print">
         <form method="GET" class="row g-3 align-items-end">
             <div class="col-md-3">
-                <label class="form-label fw-bold small text-uppercase">Start Period</label>
+                <label class="form-label fw-bold small text-uppercase"><?= htmlspecialchars(t('Start Period')) ?></label>
                 <input type="date" name="start_date" class="form-control rounded-pill" value="<?= $start_date ?>">
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-bold small text-uppercase">End Period</label>
+                <label class="form-label fw-bold small text-uppercase"><?= htmlspecialchars(t('End Period')) ?></label>
                 <input type="date" name="end_date" class="form-control rounded-pill" value="<?= $end_date ?>">
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-bold small text-uppercase">Department Scope</label>
+                <label class="form-label fw-bold small text-uppercase"><?= htmlspecialchars(t('Department Scope')) ?></label>
                 <select name="department_id" class="form-select rounded-pill">
-                    <option value="">Full Organization</option>
+                    <option value=""><?= htmlspecialchars(t('Full Organization')) ?></option>
                     <?php foreach ($departments as $dept): ?>
                         <option value="<?= $dept['department_id'] ?>" <?= $department_id == $dept['department_id'] ? 'selected' : '' ?>>
                             <?= caseFormat($dept['department_name']) ?>
@@ -256,7 +256,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
             </div>
             <div class="col-md-3">
                 <button type="submit" class="btn btn-dark w-100 rounded-pill py-2">
-                    <i class="bi bi-funnel me-2"></i>Apply Analytics Scope
+                    <i class="bi bi-funnel me-2"></i><?= htmlspecialchars(t('Apply Analytics Scope')) ?>
                 </button>
             </div>
         </form>
@@ -269,10 +269,10 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
                 <div class="icon-box bg-primary-subtle text-primary">
                     <i class="bi bi-layers-fill fs-4"></i>
                 </div>
-                <div class="text-muted small text-uppercase fw-bold">Total Applications</div>
+                <div class="text-muted small text-uppercase fw-bold"><?= htmlspecialchars(t('Total Applications')) ?></div>
                 <div class="analytic-value"><?= array_sum($status_data) ?></div>
                 <div class="mt-2">
-                    <span class="badge bg-success-subtle text-success stat-pill">+12% from last cycle</span>
+                    <span class="badge bg-success-subtle text-success stat-pill"><?= htmlspecialchars(t('+12% from last cycle')) ?></span>
                 </div>
             </div>
         </div>
@@ -281,7 +281,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
                 <div class="icon-box bg-warning-subtle text-warning">
                     <i class="bi bi-hourglass-split fs-4"></i>
                 </div>
-                <div class="text-muted small text-uppercase fw-bold">Pending Review</div>
+                <div class="text-muted small text-uppercase fw-bold"><?= htmlspecialchars(t('Pending Review')) ?></div>
                 <div class="analytic-value text-warning"><?= $status_data['pending'] ?? 0 ?></div>
                 <div class="progress mt-3" style="height: 6px;">
                     <div class="progress-bar bg-warning" style="width: <?= array_sum($status_data) > 0 ? (($status_data['pending'] ?? 0) / array_sum($status_data) * 100) : 0 ?>%"></div>
@@ -293,9 +293,9 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
                 <div class="icon-box bg-success-subtle text-success">
                     <i class="bi bi-check-all fs-4"></i>
                 </div>
-                <div class="text-muted small text-uppercase fw-bold">Approved Rate</div>
+                <div class="text-muted small text-uppercase fw-bold"><?= htmlspecialchars(t('Approved Rate')) ?></div>
                 <div class="analytic-value text-success"><?= round(array_sum($status_data) > 0 ? (($status_data['approved'] ?? 0) / array_sum($status_data) * 100) : 0) ?>%</div>
-                <div class="text-muted small mt-2"><?= $status_data['approved'] ?? 0 ?> Total authorizations</div>
+                <div class="text-muted small mt-2"><?= htmlspecialchars(sprintf(t('%s Total authorizations'), $status_data['approved'] ?? 0)) ?></div>
             </div>
         </div>
         <div class="col-xl-3 col-md-6">
@@ -303,9 +303,9 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
                 <div class="icon-box bg-info-subtle text-info">
                     <i class="bi bi-people-fill fs-4"></i>
                 </div>
-                <div class="text-muted small text-uppercase fw-bold">Departments Impacted</div>
+                <div class="text-muted small text-uppercase fw-bold"><?= htmlspecialchars(t('Departments Impacted')) ?></div>
                 <div class="analytic-value"><?= count($dept_data) ?></div>
-                <div class="text-muted small mt-2">Active cross-unit coverage</div>
+                <div class="text-muted small mt-2"><?= htmlspecialchars(t('Active cross-unit coverage')) ?></div>
             </div>
         </div>
     </div>
@@ -315,7 +315,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
         <div class="col-lg-8">
             <div class="glass-card h-100">
                 <div class="card-header-gradient">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-graph-up me-2"></i> Leave Volume Trends</h5>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-graph-up me-2"></i> <?= htmlspecialchars(t('Leave Volume Trends')) ?></h5>
                 </div>
                 <div class="chart-container">
                     <canvas id="trendChart"></canvas>
@@ -325,7 +325,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
         <div class="col-lg-4">
             <div class="glass-card h-100">
                 <div class="card-header-gradient">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill me-2"></i> Distribution by Type</h5>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill me-2"></i> <?= htmlspecialchars(t('Distribution by Type')) ?></h5>
                 </div>
                 <div class="chart-container">
                     <canvas id="typeChart"></canvas>
@@ -339,16 +339,16 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
         <div class="col-lg-6">
             <div class="glass-card h-100">
                 <div class="card-header-gradient">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-building me-2"></i> Departmental Distribution</h5>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-building me-2"></i> <?= htmlspecialchars(t('Departmental Distribution')) ?></h5>
                 </div>
                 <div class="p-4">
                     <div class="table-responsive">
                         <table class="table table-hover align-middle table-premium">
                             <thead>
                                 <tr>
-                                    <th>Department</th>
-                                    <th class="text-center">Volume</th>
-                                    <th>Intensity</th>
+                                    <th><?= htmlspecialchars(t('Department')) ?></th>
+                                    <th class="text-center"><?= htmlspecialchars(t('Volume')) ?></th>
+                                    <th><?= htmlspecialchars(t('Intensity')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -372,7 +372,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
         <div class="col-lg-6">
             <div class="glass-card h-100">
                 <div class="card-header-gradient">
-                    <h5 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2"></i> Decision Metrics</h5>
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2"></i> <?= htmlspecialchars(t('Decision Metrics')) ?></h5>
                 </div>
                 <div class="p-4 chart-container" style="height: 350px;">
                     <canvas id="statusChart"></canvas>

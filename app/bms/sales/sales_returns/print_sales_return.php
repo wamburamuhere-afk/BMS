@@ -7,13 +7,13 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/warehouse_scope.php';
 
-if (!isAuthenticated()) die("Unauthorized");
+if (!isAuthenticated()) die(t("Unauthorized"));
 
 // Phase 5a — print pages get a canView gate (admin auto-bypass)
-if (!canView('sales_returns')) die("Access Denied");
+if (!canView('sales_returns')) die(t("Access Denied"));
 
 $return_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($return_id <= 0) die("Invalid Return ID");
+if ($return_id <= 0) die(t("Invalid Return ID"));
 
 global $pdo;
 
@@ -30,7 +30,7 @@ if ($return_id > 0) {
     $_pid = $_p->fetchColumn();
     if ($_pid && !userCan('project', (int)$_pid)) {
         http_response_code(403);
-        die('Access denied: this return belongs to a project not in your scope.');
+        die(t('Access denied: this return belongs to a project not in your scope.'));
     }
 }
 
@@ -78,13 +78,13 @@ try {
     $stmt->execute([$return_id]);
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$return) die("Return not found");
+    if (!$return) die(t("Return not found"));
 
     // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope (the
     // source invoice/sales order's warehouse), not just project.
     if (!empty($return['resolved_warehouse_id']) && !userCan('warehouse', (int)$return['resolved_warehouse_id'])) {
         http_response_code(403);
-        die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     // Log Activity
@@ -105,9 +105,9 @@ try {
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $doc_title   = 'SALES RETURN';
@@ -366,8 +366,8 @@ $wf = [
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -378,17 +378,17 @@ $wf = [
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -412,22 +412,22 @@ $wf = [
             <h2><?= $doc_title ?></h2>
             <p><strong><?= $doc_label ?></strong> <?= htmlspecialchars($return['return_number']) ?></p>
             <p><strong><?= $date_label ?></strong> <?= date('d M Y', strtotime($return['return_date'])) ?></p>
-            <p><strong>Ref Order:</strong> <?= htmlspecialchars($return['order_number'] ?? 'N/A') ?></p>
+            <p><strong><?= htmlspecialchars(t('Ref Order:')) ?></strong> <?= htmlspecialchars($return['order_number'] ?? 'N/A') ?></p>
             <?php if (!empty($return['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($return['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Status:</strong> <?= strtoupper($return['status']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($return['status']) ?></p>
         </div>
     </div>
 
     <!-- CUSTOMER + RETURN INFO -->
     <div class="details-grid">
         <div class="box">
-            <h3>Credit To</h3>
+            <h3><?= htmlspecialchars(t('Credit To')) ?></h3>
             <p><strong><?= caseFormat($return['customer_name']) ?></strong></p>
             <?php if (!empty($return['company_name'])): ?>
             <p><?= caseFormat($return['company_name']) ?></p>
             <?php endif; ?>
             <?php if (!empty($return['c_postal_address'])): ?>
-            <p>P.O. Box <?= htmlspecialchars($return['c_postal_address']) ?></p>
+            <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($return['c_postal_address']) ?></p>
             <?php endif; ?>
             <?php if (!empty($return['c_address'])): ?>
             <p><?= htmlspecialchars($return['c_address']) ?></p>
@@ -440,9 +440,9 @@ $wf = [
             <?php endif; ?>
         </div>
         <div class="box">
-            <h3>Return Information</h3>
-            <p><strong>Prepared By:</strong> <?= caseFormat(trim(($return['creator_first'] ?? '') . ' ' . ($return['creator_last'] ?? '')) ?: $return['creator_username'] ?: 'System') ?></p>
-            <p><strong>Currency:</strong> <?= htmlspecialchars($currency) ?></p>
+            <h3><?= htmlspecialchars(t('Return Information')) ?></h3>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat(trim(($return['creator_first'] ?? '') . ' ' . ($return['creator_last'] ?? '')) ?: $return['creator_username'] ?: t('System')) ?></p>
+            <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
         </div>
     </div>
 
@@ -450,12 +450,12 @@ $wf = [
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
-                <th class="text-right" style="width:80px;">Qty</th>
-                <th class="text-right" style="width:105px;">Unit Price</th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                <th class="text-center" style="width:100px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
+                <th class="text-right" style="width:80px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -478,7 +478,7 @@ $wf = [
     <!-- TOTALS -->
     <div class="totals">
         <div class="totals-row">
-            <span>Subtotal:</span>
+            <span><?= htmlspecialchars(t('Subtotal:')) ?></span>
             <span><?= $currency ?> <?= number_format($return['total_amount'], 2) ?></span>
         </div>
         <div class="totals-row">
@@ -486,7 +486,7 @@ $wf = [
             <span><?= $currency ?> <?= number_format($return['total_tax'], 2) ?></span>
         </div>
         <div class="totals-row grand-total">
-            <span>TOTAL REFUND:</span>
+            <span><?= htmlspecialchars(t('TOTAL REFUND:')) ?></span>
             <span><?= $currency ?> <?= number_format($return['grand_total'], 2) ?></span>
         </div>
     </div>
@@ -495,7 +495,7 @@ $wf = [
     <div class="notes-section">
         <?php if (!empty($return['reason'])): ?>
         <div>
-            <strong>Reason for Return:</strong>
+            <strong><?= htmlspecialchars(t('Reason for Return:')) ?></strong>
             <p><?= nl2br(htmlspecialchars($return['reason'])) ?></p>
         </div>
         <?php endif; ?>

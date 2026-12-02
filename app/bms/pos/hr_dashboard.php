@@ -187,7 +187,7 @@ foreach ($overdue_probation as $r) {
 }
 foreach ($probation_no_date as $r) {
     $decisions[] = ['rank' => 1, 'sort' => 0, 'who' => $r, 'url' => $empEdit($r['employee_id']), 'btn' => 'Set date',
-        'text' => 'On probation with no end date', 'late' => true];
+        'text' => t('On probation with no end date'), 'late' => true];
 }
 foreach ($leaves_started as $r) {
     $waited = (int)((strtotime($today) - strtotime($r['start_date'])) / 86400);
@@ -376,22 +376,22 @@ $ico = [
   <!-- Header + quick actions -->
   <div class="hd" style="margin-bottom:18px;align-items:flex-end">
     <div>
-      <div class="mut sm">Human resources › Dashboard</div>
-      <div style="font-size:22px;font-weight:700">HR Overview</div>
+      <div class="mut sm"><?= htmlspecialchars(t('Human resources › Dashboard')) ?></div>
+      <div style="font-size:22px;font-weight:700"><?= htmlspecialchars(t('HR Overview')) ?></div>
       <div class="mut sm"><?= date('l, j F Y') ?></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       <?php if ($canEditEmp && isset($GLOBALS['routes']['employees'])): ?><a class="btn2" href="<?= $h($url('employees', ['action' => 'new'])) ?>"><?= $ico['plus'] ?>Add Employee</a><?php endif; ?>
-      <?php if ($canRecordAction): ?><a class="btn2" href="<?= $h($url('hr_actions', ['action' => 'new'])) ?>">Record HR Action</a><?php endif; ?>
-      <?php if ($canRunPayroll): ?><a class="btn2" href="<?= $h($url('payroll', ['action' => 'process'])) ?>">Run Payroll</a><?php endif; ?>
-      <?php if ($can('leaves')): ?><a class="btn2 pr" href="<?= $h($leavePendingAll) ?>">Review Leave<?php if ($pending_leaves): ?> <span class="pill" style="background:#fff;color:#0d6efd"><?= count($pending_leaves) ?></span><?php endif; ?></a><?php endif; ?>
+      <?php if ($canRecordAction): ?><a class="btn2" href="<?= $h($url('hr_actions', ['action' => 'new'])) ?>"><?= htmlspecialchars(t('Record HR Action')) ?></a><?php endif; ?>
+      <?php if ($canRunPayroll): ?><a class="btn2" href="<?= $h($url('payroll', ['action' => 'process'])) ?>"><?= htmlspecialchars(t('Run Payroll')) ?></a><?php endif; ?>
+      <?php if ($can('leaves')): ?><a class="btn2 pr" href="<?= $h($leavePendingAll) ?>"><?= htmlspecialchars(t('Review Leave')) ?><?php if ($pending_leaves): ?> <span class="pill" style="background:#fff;color:#0d6efd"><?= count($pending_leaves) ?></span><?php endif; ?></a><?php endif; ?>
     </div>
   </div>
 
   <!-- Stat cards -->
   <div class="row2">
     <div class="stat blue" id="hrd-stat-staff">
-      <a class="lab" href="<?= $h($url('employees')) ?>"><span class="ic w"><?= $ico['people'] ?></span>Active staff</a>
+      <a class="lab" href="<?= $h($url('employees')) ?>"><span class="ic w"><?= $ico['people'] ?></span><?= htmlspecialchars(t('Active staff')) ?></a>
       <a class="n" href="<?= $h($url('employees')) ?>"><?= $kpi_active ?></a>
       <div class="ft">
         <?php foreach ($type_mix as $k => $n): if (!$n) continue; ?>
@@ -399,50 +399,50 @@ $ico = [
         <?php endforeach; ?>
       </div>
       <div class="ft" style="opacity:.92">
-        <a href="<?= $h($url('employees', ['joined_year' => $year])) ?>"><?= $kpi_joined ?> joined in <?= $year ?></a>
+        <a href="<?= $h($url('employees', ['joined_year' => $year])) ?>"><?= htmlspecialchars(sprintf(t('%s joined in %s'), $kpi_joined, $year)) ?></a>
         <?php foreach (['termination' => 'terminated', 'resignation' => 'resigned'] as $t => $lbl): if (!$kpi_left[$t]) continue; ?>
         <a href="<?= $h($url('hr_actions', ['type' => $t, 'status' => 'approved', 'from' => $yearFrom, 'to' => $yearTo])) ?>"><?= $kpi_left[$t] ?> <?= $lbl ?></a>
         <?php endforeach; ?>
-        <?php if (!array_sum($kpi_left)): ?><span>0 left</span><?php endif; ?>
+        <?php if (!array_sum($kpi_left)): ?><span><?= htmlspecialchars(t('0 left')) ?></span><?php endif; ?>
       </div>
     </div>
 
     <div class="stat" id="hrd-stat-cost">
-      <a class="lab" href="#hrd-chart"><span class="ic"><?= $ico['cash'] ?></span>Salary cost <?= $year ?></a>
+      <a class="lab" href="#hrd-chart"><span class="ic"><?= $ico['cash'] ?></span><?= htmlspecialchars(t('Salary cost')) ?> <?= $year ?></a>
       <?php if ($payroll_ready): ?>
       <a class="n money" href="#hrd-chart"><?= $h($money($kpi_cost)) ?></a>
-      <div class="ft mut"><span>Paid to staff <?= $h($money($kpi_paid)) ?></span></div>
+      <div class="ft mut"><span><?= htmlspecialchars(t('Paid to staff')) ?> <?= $h($money($kpi_paid)) ?></span></div>
       <?php if ($kpi_owed > 0.5 && $can('payroll')): ?>
-      <div class="ft"><a href="<?= $h($url('payroll')) ?>" class="pill red" title="Net wages booked but not yet paid — open Payroll to pay"><?= $h($money($kpi_owed)) ?> owed to staff</a></div>
+      <div class="ft"><a href="<?= $h($url('payroll')) ?>" class="pill red" title="<?= htmlspecialchars(t('Net wages booked but not yet paid — open Payroll to pay')) ?>"><?= $h(sprintf(t('%s owed to staff'), $money($kpi_owed))) ?></a></div>
       <?php endif; ?>
       <?php else: ?>
-      <div class="mut sm">Payroll accounts are not set up, so salary cost cannot be read from the books.</div>
-      <?php if ($can('payroll_settings')): ?><a class="sm" href="<?= $h($url('payroll_settings')) ?>" style="font-weight:600">Set up payroll accounts</a><?php endif; ?>
+      <div class="mut sm"><?= htmlspecialchars(t('Payroll accounts are not set up, so salary cost cannot be read from the books.')) ?></div>
+      <?php if ($can('payroll_settings')): ?><a class="sm" href="<?= $h($url('payroll_settings')) ?>" style="font-weight:600"><?= htmlspecialchars(t('Set up payroll accounts')) ?></a><?php endif; ?>
       <?php endif; ?>
     </div>
 
     <div class="stat" id="hrd-stat-overdue">
-      <a class="lab" href="#hrd-decisions"><span class="ic <?= $kpi_overdue ? 'r' : '' ?>"><?= $ico['alert'] ?></span>Decisions overdue</a>
+      <a class="lab" href="#hrd-decisions"><span class="ic <?= $kpi_overdue ? 'r' : '' ?>"><?= $ico['alert'] ?></span><?= htmlspecialchars(t('Decisions overdue')) ?></a>
       <a class="n" href="#hrd-decisions" style="<?= $kpi_overdue ? 'color:#b02a37' : '' ?>"><?= $kpi_overdue ?></a>
       <div class="ft">
         <?php if ($leaves_started): ?><a href="<?= $h($leaveStartedUrl) ?>"><?= count($leaves_started) ?> leave</a><?php endif; ?>
         <?php if ($overdue_probation): ?><a href="<?= $h($url('employees', ['probation' => 'overdue'])) ?>"><?= count($overdue_probation) ?> probation</a><?php endif; ?>
         <?php if ($probation_no_date): ?><a href="<?= $h($url('employees', ['probation' => 'nodate'])) ?>"><?= count($probation_no_date) ?> no end date</a><?php endif; ?>
-        <?php if (!$kpi_overdue): ?><span class="mut">Nothing overdue</span><?php endif; ?>
+        <?php if (!$kpi_overdue): ?><span class="mut"><?= htmlspecialchars(t('Nothing overdue')) ?></span><?php endif; ?>
       </div>
     </div>
 
     <div class="stat" id="hrd-stat-leave">
-      <a class="lab" href="<?= $h($onLeaveUrl) ?>"><span class="ic"><?= $ico['cal'] ?></span>On leave today</a>
+      <a class="lab" href="<?= $h($onLeaveUrl) ?>"><span class="ic"><?= $ico['cal'] ?></span><?= htmlspecialchars(t('On leave today')) ?></a>
       <a class="n" href="<?= $h($onLeaveUrl) ?>"><?= $kpi_on_leave ?></a>
-      <div class="ft mut"><span>of <?= $kpi_active ?> active staff</span></div>
+      <div class="ft mut"><span><?= htmlspecialchars(sprintf(t('of %s active staff'), $kpi_active)) ?></span></div>
     </div>
 
     <div class="stat" id="hrd-stat-attendance">
-      <a class="lab" href="<?= $h($url('attendance', ['date' => $today])) ?>"><span class="ic"><?= $ico['clock'] ?></span>Attendance today</a>
+      <a class="lab" href="<?= $h($url('attendance', ['date' => $today])) ?>"><span class="ic"><?= $ico['clock'] ?></span><?= htmlspecialchars(t('Attendance today')) ?></a>
       <a class="n" href="<?= $h($url('attendance', ['date' => $today])) ?>"><?= $attendance_marked ?> <span class="mut" style="font-size:16px">/ <?= $kpi_active ?></span></a>
       <div class="ft">
-        <?php if (!$attendance_marked): ?><span class="mut">Not marked yet</span><?php endif; ?>
+        <?php if (!$attendance_marked): ?><span class="mut"><?= htmlspecialchars(t('Not marked yet')) ?></span><?php endif; ?>
         <?php foreach (['late' => 'late', 'absent' => 'absent', 'half_day' => 'half day'] as $st => $lbl): if (!$attendance_today[$st]) continue; ?>
         <a href="<?= $h($url('attendance', ['date' => $today, 'status' => $st])) ?>"><?= $attendance_today[$st] ?> <?= $lbl ?></a>
         <?php endforeach; ?>
@@ -454,38 +454,38 @@ $ico = [
   <div class="row2">
     <div class="c" id="hrd-chart" style="flex:2 1 560px;min-width:0">
       <div class="hd">
-        <div><p class="h">Salary cost vs headcount — <?= $year ?></p>
-          <div class="mut sm">Salary cost from the books (posted payroll).<?= $can('payroll') ? ' Click a month to open its payroll.' : '' ?></div></div>
+        <div><p class="h"><?= htmlspecialchars(sprintf(t('Salary cost vs headcount — %s'), $year)) ?></p>
+          <div class="mut sm"><?= htmlspecialchars(t('Salary cost from the books (posted payroll).')) ?><?= $can('payroll') ? ' ' . htmlspecialchars(t('Click a month to open its payroll.')) : '' ?></div></div>
       </div>
       <div style="position:relative;height:300px" class="mt-2"><canvas id="empVsPayrollChart" aria-label="Salary cost and headcount by month, <?= $year ?>" role="img"></canvas></div>
       <div class="sum">
-        <div><span class="mut sm">Total salary cost</span><b><?= $h($money($kpi_cost)) ?></b></div>
-        <div><span class="mut sm">Monthly average (<?= $monthsSoFar ?> month<?= $monthsSoFar === 1 ? '' : 's' ?>)</span><b><?= $h($money($cost_month_avg)) ?></b></div>
-        <div><span class="mut sm">Per employee, per month</span><b><?= $h($money($cost_per_emp_month)) ?></b></div>
+        <div><span class="mut sm"><?= htmlspecialchars(t('Total salary cost')) ?></span><b><?= $h($money($kpi_cost)) ?></b></div>
+        <div><span class="mut sm"><?= htmlspecialchars(t('Monthly average (')) ?><?= $monthsSoFar ?> month<?= $monthsSoFar === 1 ? '' : 's' ?>)</span><b><?= $h($money($cost_month_avg)) ?></b></div>
+        <div><span class="mut sm"><?= htmlspecialchars(t('Per employee, per month')) ?></span><b><?= $h($money($cost_per_emp_month)) ?></b></div>
         <?php if ($can('payroll')): ?>
-        <a href="<?= $h($url('payroll')) ?>"><span class="mut sm">Paid to staff</span><b><?= $h($money($kpi_paid)) ?></b></a>
+        <a href="<?= $h($url('payroll')) ?>"><span class="mut sm"><?= htmlspecialchars(t('Paid to staff')) ?></span><b><?= $h($money($kpi_paid)) ?></b></a>
         <?php else: ?>
-        <div><span class="mut sm">Paid to staff</span><b><?= $h($money($kpi_paid)) ?></b></div>
+        <div><span class="mut sm"><?= htmlspecialchars(t('Paid to staff')) ?></span><b><?= $h($money($kpi_paid)) ?></b></div>
         <?php endif; ?>
       </div>
       <?php if ($payroll_ready && $no_payroll_months): ?>
-      <div class="sm mut mt-2">No payroll posted for:
+      <div class="sm mut mt-2"><?= htmlspecialchars(t('No payroll posted for:')) ?>
         <?php foreach ($no_payroll_months as $i => $m): ?><?= $i ? ', ' : ' ' ?><?php if ($can('payroll')): ?><a href="<?= $h($url('payroll', ['period' => sprintf('%04d-%02d', $year, $m)])) ?>"><?= date('F', strtotime("$year-$m-01")) ?></a><?php else: ?><?= date('F', strtotime("$year-$m-01")) ?><?php endif; ?><?php endforeach; ?>
       </div>
       <?php endif; ?>
       <?php if ($inactive_no_exit > 0): ?>
-      <div class="sm mut mt-2"><?= $inactive_no_exit ?> inactive staff member<?= $inactive_no_exit === 1 ? ' has' : 's have' ?> no exit recorded, so the headcount line still counts them in earlier months.
-        <?php if ($canRecordAction): ?><a href="<?= $h($url('hr_actions', ['action' => 'new'])) ?>">Record the exit</a><?php endif; ?>
-        <?php if ($can('inactive_employees')): ?> · <a href="<?= $h($url('inactive_employees')) ?>">See inactive staff</a><?php endif; ?>
+      <div class="sm mut mt-2"><?= htmlspecialchars(sprintf(t('%d inactive staff member(s) have no exit recorded, so the headcount line still counts them in earlier months.'), $inactive_no_exit)) ?>
+        <?php if ($canRecordAction): ?><a href="<?= $h($url('hr_actions', ['action' => 'new'])) ?>"><?= htmlspecialchars(t('Record the exit')) ?></a><?php endif; ?>
+        <?php if ($can('inactive_employees')): ?> · <a href="<?= $h($url('inactive_employees')) ?>"><?= htmlspecialchars(t('See inactive staff')) ?></a><?php endif; ?>
       </div>
       <?php endif; ?>
     </div>
 
     <div class="c" id="hrd-decisions" style="flex:1 1 340px;min-width:0">
-      <div class="hd"><p class="h">Needs a decision</p><?php if ($decisions): ?><span class="pill <?= $kpi_overdue ? 'red' : 'lt' ?>"><?= count($decisions) ?></span><?php endif; ?></div>
-      <div class="mut sm" style="margin:2px 0 6px">Overdue first. Each button opens the place to act.</div>
+      <div class="hd"><p class="h"><?= htmlspecialchars(t('Needs a decision')) ?></p><?php if ($decisions): ?><span class="pill <?= $kpi_overdue ? 'red' : 'lt' ?>"><?= count($decisions) ?></span><?php endif; ?></div>
+      <div class="mut sm" style="margin:2px 0 6px"><?= htmlspecialchars(t('Overdue first. Each button opens the place to act.')) ?></div>
       <?php if (!$decisions): ?>
-      <div class="text-center py-4"><span class="mut">Nothing needs a decision right now.</span></div>
+      <div class="text-center py-4"><span class="mut"><?= htmlspecialchars(t('Nothing needs a decision right now.')) ?></span></div>
       <?php else: ?>
       <div class="scroll">
         <?php foreach ($decisions as $d): ?>
@@ -498,12 +498,12 @@ $ico = [
       </div>
       <?php endif; ?>
       <div class="foot">
-        <a href="<?= $h($leavePendingAll) ?>">Leave requests: <b><?= count($pending_leaves) ?></b></a>
-        <a href="<?= $h($url('employees', ['probation' => 'overdue'])) ?>">Probation ended: <b><?= count($overdue_probation) ?></b></a>
-        <?php if ($probation_no_date): ?><a href="<?= $h($url('employees', ['probation' => 'nodate'])) ?>">No end date: <b><?= count($probation_no_date) ?></b></a><?php endif; ?>
-        <a href="<?= $h($url('employees', ['probation' => 'ending30'])) ?>">Probation ending ≤30 days: <b><?= count($ending_probation) ?></b></a>
-        <a href="<?= $h($contractsUrl) ?>">Contracts ending ≤60 days: <b><?= count($expiring_contracts) ?></b></a>
-        <a href="<?= $h($actionsPendingUrl) ?>">HR actions waiting: <b><?= count($pending_actions) ?></b></a>
+        <a href="<?= $h($leavePendingAll) ?>"><?= htmlspecialchars(t('Leave requests:')) ?> <b><?= count($pending_leaves) ?></b></a>
+        <a href="<?= $h($url('employees', ['probation' => 'overdue'])) ?>"><?= htmlspecialchars(t('Probation ended:')) ?> <b><?= count($overdue_probation) ?></b></a>
+        <?php if ($probation_no_date): ?><a href="<?= $h($url('employees', ['probation' => 'nodate'])) ?>"><?= htmlspecialchars(t('No end date:')) ?> <b><?= count($probation_no_date) ?></b></a><?php endif; ?>
+        <a href="<?= $h($url('employees', ['probation' => 'ending30'])) ?>"><?= htmlspecialchars(t('Probation ending ≤30 days:')) ?> <b><?= count($ending_probation) ?></b></a>
+        <a href="<?= $h($contractsUrl) ?>"><?= htmlspecialchars(t('Contracts ending ≤60 days:')) ?> <b><?= count($expiring_contracts) ?></b></a>
+        <a href="<?= $h($actionsPendingUrl) ?>"><?= htmlspecialchars(t('HR actions waiting:')) ?> <b><?= count($pending_actions) ?></b></a>
       </div>
     </div>
   </div>
@@ -511,9 +511,9 @@ $ico = [
   <!-- Departments · HR actions · Coming up -->
   <div class="row2">
     <div class="c" style="flex:1.3 1 380px;min-width:0">
-      <div class="hd"><p class="h">Headcount by department</p><?php if ($can('departments')): ?><a class="sm" href="<?= $h($url('departments')) ?>">Departments →</a><?php endif; ?></div>
+      <div class="hd"><p class="h"><?= htmlspecialchars(t('Headcount by department')) ?></p><?php if ($can('departments')): ?><a class="sm" href="<?= $h($url('departments')) ?>"><?= htmlspecialchars(t('Departments →')) ?></a><?php endif; ?></div>
       <?php if (!$dept_headcount && !$no_department): ?>
-      <div class="mut py-4 text-center">No active staff yet.</div>
+      <div class="mut py-4 text-center"><?= htmlspecialchars(t('No active staff yet.')) ?></div>
       <?php else: ?>
       <div style="display:flex;flex-direction:column;gap:6px;margin-top:10px">
         <?php foreach ($dept_headcount as $d): ?>
@@ -522,8 +522,8 @@ $ico = [
         </a>
         <?php endforeach; ?>
         <?php if ($no_department): ?>
-        <a class="dept" href="<?= $h($url('employees', ['department' => 'none'])) ?>" style="color:#b02a37;border-top:1px dashed #dee2e6;margin-top:4px;padding-top:8px" title="Open these staff to assign a department">
-          <span class="nm" style="font-weight:600">No department</span><span class="bar"><span style="width:<?= round($no_department / $deptMax * 100) ?>%;background:#dc3545"></span></span><b><?= $no_department ?></b>
+        <a class="dept" href="<?= $h($url('employees', ['department' => 'none'])) ?>" style="color:#b02a37;border-top:1px dashed #dee2e6;margin-top:4px;padding-top:8px" title="<?= htmlspecialchars(t('Open these staff to assign a department')) ?>">
+          <span class="nm" style="font-weight:600"><?= htmlspecialchars(t('No department')) ?></span><span class="bar"><span style="width:<?= round($no_department / $deptMax * 100) ?>%;background:#dc3545"></span></span><b><?= $no_department ?></b>
         </a>
         <?php endif; ?>
       </div>
@@ -531,7 +531,7 @@ $ico = [
     </div>
 
     <div class="c" style="flex:1 1 300px;min-width:0">
-      <div class="hd"><p class="h">HR actions in <?= $year ?></p><?php if ($can('hr_actions')): ?><a class="sm" href="<?= $h($url('hr_actions')) ?>">HR Actions →</a><?php endif; ?></div>
+      <div class="hd"><p class="h"><?= htmlspecialchars(t('HR actions in')) ?> <?= $year ?></p><?php if ($can('hr_actions')): ?><a class="sm" href="<?= $h($url('hr_actions')) ?>"><?= htmlspecialchars(t('HR Actions →')) ?></a><?php endif; ?></div>
       <?php $nonZero = array_filter($action_counts); $zero = array_keys(array_diff_key($action_counts, $nonZero)); ?>
       <?php if ($nonZero): ?>
       <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap">
@@ -541,23 +541,23 @@ $ico = [
       </div>
       <?php endif; ?>
       <div class="mut sm" style="margin-top:10px">
-        <?php if (!$nonZero): ?>No HR actions approved this year.<?php elseif ($zero): ?>No <?= $h(strtolower(implode(', ', array_map(fn($t) => $action_plural[$t], $zero)))) ?> this year.<?php endif; ?>
+        <?php if (!$nonZero): ?><?= htmlspecialchars(t('No HR actions approved this year.')) ?><?php elseif ($zero): ?>No <?= $h(strtolower(implode(', ', array_map(fn($t) => $action_plural[$t], $zero)))) ?> this year.<?php endif; ?>
       </div>
       <div class="foot" style="margin-top:12px">
-        <a href="<?= $h($actionsPendingUrl) ?>">Waiting approval: <b><?= count($pending_actions) ?></b></a>
-        <a href="<?= $h($url('hr_actions', ['type' => 'warning', 'status' => 'approved', 'ack' => 'no'])) ?>">Warnings not acknowledged: <b><?= $unack['warning'] ?></b></a>
-        <?php if ($unack['complaint']): ?><a href="<?= $h($url('hr_actions', ['type' => 'complaint', 'status' => 'approved', 'ack' => 'no'])) ?>">Complaints not acknowledged: <b><?= $unack['complaint'] ?></b></a><?php endif; ?>
+        <a href="<?= $h($actionsPendingUrl) ?>"><?= htmlspecialchars(t('Waiting approval:')) ?> <b><?= count($pending_actions) ?></b></a>
+        <a href="<?= $h($url('hr_actions', ['type' => 'warning', 'status' => 'approved', 'ack' => 'no'])) ?>"><?= htmlspecialchars(t('Warnings not acknowledged:')) ?> <b><?= $unack['warning'] ?></b></a>
+        <?php if ($unack['complaint']): ?><a href="<?= $h($url('hr_actions', ['type' => 'complaint', 'status' => 'approved', 'ack' => 'no'])) ?>"><?= htmlspecialchars(t('Complaints not acknowledged:')) ?> <b><?= $unack['complaint'] ?></b></a><?php endif; ?>
       </div>
     </div>
 
     <div class="c" style="flex:1 1 280px;min-width:0">
-      <p class="h">Coming up</p>
+      <p class="h"><?= htmlspecialchars(t('Coming up')) ?></p>
       <?php if (!$birthdays && !$anniversaries): ?>
-      <div class="mut sm" style="margin-top:8px">No birthdays in the next 30 days and no work anniversaries in <?= date('F') ?>.</div>
+      <div class="mut sm" style="margin-top:8px"><?= htmlspecialchars(t('No birthdays in the next 30 days and no work anniversaries in')) ?> <?= date('F') ?>.</div>
       <?php else: ?>
       <div class="scroll" style="max-height:220px;overflow-y:auto;margin-top:4px">
         <?php foreach ($birthdays as $b): ?>
-        <a class="it" href="<?= $h($empUrl($b['employee_id'])) ?>" style="color:#212529"><span class="av"><?= $h($initials($b)) ?></span><span class="grow"><b><?= $h($name($b)) ?></b><span class="mut sm">Birthday <?= $b['days'] === 0 ? 'today' : date('d M', $b['next']) . ' · in ' . $b['days'] . ' day' . ($b['days'] === 1 ? '' : 's') ?></span></span></a>
+        <a class="it" href="<?= $h($empUrl($b['employee_id'])) ?>" style="color:#212529"><span class="av"><?= $h($initials($b)) ?></span><span class="grow"><b><?= $h($name($b)) ?></b><span class="mut sm"><?= htmlspecialchars(t('Birthday')) ?> <?= $b['days'] === 0 ? 'today' : date('d M', $b['next']) . ' · in ' . $b['days'] . ' day' . ($b['days'] === 1 ? '' : 's') ?></span></span></a>
         <?php endforeach; ?>
         <?php foreach ($anniversaries as $a): ?>
         <a class="it" href="<?= $h($empUrl($a['employee_id'])) ?>" style="color:#212529"><span class="av"><?= $h($initials($a)) ?></span><span class="grow"><b><?= $h($name($a)) ?></b><span class="mut sm"><?= (int)$a['years'] ?> year<?= (int)$a['years'] === 1 ? '' : 's' ?> with us on <?= date('d M', strtotime($a['hire_date'])) ?></span></span></a>
@@ -565,14 +565,14 @@ $ico = [
       </div>
       <?php endif; ?>
       <?php if ($can('recruitment')): ?>
-      <p class="h" style="margin-top:16px">Recruitment</p>
+      <p class="h" style="margin-top:16px"><?= htmlspecialchars(t('Recruitment')) ?></p>
       <?php if (!$rec_open && !$rec_candidates): ?>
-      <div class="mut sm" style="margin-top:6px">No open positions.<?php if ($canPostJob): ?> <a href="<?= $h($url('recruitment', ['action' => 'new_opening'])) ?>" style="font-weight:600">Post a job</a><?php endif; ?></div>
+      <div class="mut sm" style="margin-top:6px"><?= htmlspecialchars(t('No open positions.')) ?><?php if ($canPostJob): ?> <a href="<?= $h($url('recruitment', ['action' => 'new_opening'])) ?>" style="font-weight:600"><?= htmlspecialchars(t('Post a job')) ?></a><?php endif; ?></div>
       <?php else: ?>
       <div class="foot" style="border-top:0;padding-top:6px">
-        <a href="<?= $h($url('recruitment', ['openings' => 'open'])) ?>">Open positions: <b><?= $rec_open ?></b></a>
-        <a href="<?= $h($url('recruitment', ['tab' => 'candidates'])) ?>">Candidates: <b><?= $rec_candidates ?></b></a>
-        <a href="<?= $h($url('recruitment', ['tab' => 'candidates', 'stage' => 'interview'])) ?>">Interviewing: <b><?= $rec_interview ?></b></a>
+        <a href="<?= $h($url('recruitment', ['openings' => 'open'])) ?>"><?= htmlspecialchars(t('Open positions:')) ?> <b><?= $rec_open ?></b></a>
+        <a href="<?= $h($url('recruitment', ['tab' => 'candidates'])) ?>"><?= htmlspecialchars(t('Candidates:')) ?> <b><?= $rec_candidates ?></b></a>
+        <a href="<?= $h($url('recruitment', ['tab' => 'candidates', 'stage' => 'interview'])) ?>"><?= htmlspecialchars(t('Interviewing:')) ?> <b><?= $rec_interview ?></b></a>
       </div>
       <?php endif; ?>
       <?php endif; ?>
@@ -591,7 +591,7 @@ $ico = [
   $setup = [['departments', 'Departments'], ['designations', 'Designations'], ['employment_types', 'Employment Types'], ['salary_components', 'Salary Components'], ['company_calendar', 'Working Days & Holidays']];
   ?>
   <div class="c" style="margin-bottom:16px">
-    <p class="h" style="margin-bottom:10px">HR modules</p>
+    <p class="h" style="margin-bottom:10px"><?= htmlspecialchars(t('HR modules')) ?></p>
     <div style="display:flex;flex-wrap:wrap;gap:18px">
       <?php foreach ($groups as $g => $items): $items = array_filter($items, fn($i) => $can($i[0])); if (!$items) continue; ?>
       <div style="flex:1 1 220px">
@@ -603,7 +603,7 @@ $ico = [
       <?php endforeach; ?>
     </div>
     <?php $setup = array_filter($setup, fn($i) => $can($i[0])); if ($setup): ?>
-    <div class="sm mut" style="border-top:1px solid #eef1f5;margin-top:8px;padding-top:10px">Setup:
+    <div class="sm mut" style="border-top:1px solid #eef1f5;margin-top:8px;padding-top:10px"><?= htmlspecialchars(t('Setup:')) ?>
       <?php $i = 0; foreach ($setup as [$key, $label]): ?><?= $i++ ? ' · ' : ' ' ?><a href="<?= $h($url($key)) ?>"><?= $h($label) ?></a><?php endforeach; ?>
     </div>
     <?php endif; ?>
@@ -653,11 +653,11 @@ $ico = [
                 tooltip: {
                     padding: 12, backgroundColor: 'rgba(17,24,39,0.92)', cornerRadius: 8,
                     callbacks: {
-                        label: c => c.dataset.yAxisID === 'yMoney' ? 'Salary cost: ' + full(c.parsed.y) : 'Headcount: ' + c.parsed.y,
+                        label: c => c.dataset.yAxisID === 'yMoney' ? <?= tj('Salary cost') ?> + ': ' + full(c.parsed.y) : <?= tj('Headcount') ?> + ': ' + c.parsed.y,
                         afterBody: function (items) {
                             const m = items.find(i => i.dataset.yAxisID === 'yMoney'), n = items.find(i => i.dataset.yAxisID === 'yCount');
                             const out = [];
-                            if (m && n && n.parsed.y > 0 && m.parsed.y > 0) out.push('Per employee: ' + full(m.parsed.y / n.parsed.y));
+                            if (m && n && n.parsed.y > 0 && m.parsed.y > 0) out.push(<?= tj('Per employee:') ?> + ' ' + full(m.parsed.y / n.parsed.y));
                             if (payrollUrl) out.push('Click to open this month\'s payroll');
                             return out;
                         }

@@ -89,7 +89,7 @@ $missing_headers = array_diff($expected_headers, $headers);
 if (!empty($missing_headers)) {
     fclose($handle);
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Invalid CSV format. Missing headers: ' . implode(', ', $missing_headers)]);
+    echo json_encode(['success' => false, 'message' => t('Invalid CSV format. Missing headers: ') . implode(', ', $missing_headers)]);
     exit();
 }
 
@@ -261,6 +261,6 @@ logActivity($pdo, $_SESSION['user_id'], "Imported Customers", $log_details);
 header('Content-Type: application/json');
 echo json_encode([
     'success' => true,
-    'message' => 'Import completed successfully',
+    'message' => t('Import completed successfully'),
     'results' => $results
 ]);

@@ -44,7 +44,7 @@ try {
     $invoice = $stmt->fetch();
 
     if (!$invoice) {
-        throw new Exception("Invoice not found");
+        throw new Exception(t("Invoice not found"));
     }
 
     // GUARD — an APPROVED/posted invoice has revenue + COGS in the canonical ledger
@@ -66,7 +66,7 @@ try {
     if ($needsReversal || $hasPayments) {
         http_response_code(409);
         echo json_encode(['success' => false, 'message' =>
-            'This invoice is approved/posted' . ($hasPayments ? ' and has payments' : '')
+            t('This invoice is approved/posted') . ($hasPayments ? ' and has payments' : '')
             . ' and is locked. Cancel it first (which reverses the ledger entries), then it can be deleted.']);
         exit;
     }

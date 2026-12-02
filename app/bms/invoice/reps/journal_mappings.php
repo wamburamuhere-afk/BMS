@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../../../roots.php';
 // re-asserted here so this partial is safe under direct inclusion too.
 if (!canView('reports') || !canEdit('chart_of_accounts')) {
     http_response_code(403);
-    die('Access Denied — admin only');
+    die(t('Access Denied — admin only'));
 }
 global $pdo;
 
@@ -73,7 +73,7 @@ $total_count  = count($mappings);
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
         <h5 class="mb-0 fw-bold text-primary">
-            <i class="bi bi-diagram-3 me-2"></i> Journal Mappings — Auto-posting Configuration
+            <i class="bi bi-diagram-3 me-2"></i> <?= htmlspecialchars(t('Journal Mappings — Auto-posting Configuration')) ?>
         </h5>
         <span class="badge bg-<?= $active_count === 0 ? 'secondary' : ($active_count === $total_count ? 'success' : 'info') ?>">
             <?= $active_count ?> / <?= $total_count ?> events active
@@ -83,15 +83,13 @@ $total_count  = count($mappings);
     <div class="card-body border-bottom bg-light">
         <p class="mb-1 small text-muted">
             <i class="bi bi-info-circle me-1"></i>
-            Each row says <em>"when this operational event happens, post a journal entry
-            <strong>debiting</strong> the left account and <strong>crediting</strong> the right one."</em>
-            Activation is OFF by default — the auto-poster is a no-op for every event until you set both
-            accounts and tick the <strong>Active</strong> checkbox.
+            <?= htmlspecialchars(t('Each row says')) ?> <em><?= htmlspecialchars(t('"when this operational event happens, post a journal entry')) ?>
+            <strong><?= htmlspecialchars(t('debiting')) ?></strong> <?= htmlspecialchars(t('the left account and')) ?> <strong><?= htmlspecialchars(t('crediting')) ?></strong> <?= htmlspecialchars(t('the right one."')) ?></em>
+            <?= htmlspecialchars(t('Activation is OFF by default — the auto-poster is a no-op for every event until you set both accounts and tick the')) ?> <strong><?= htmlspecialchars(t('Active')) ?></strong> <?= htmlspecialchars(t('checkbox.')) ?>
         </p>
         <p class="mb-0 small text-muted">
             <i class="bi bi-shield-check me-1"></i>
-            Mappings cannot be deleted or renamed from this page (event types come from the Phase 4
-            migrations). You can update accounts, toggle Active, and edit notes.
+            <?= htmlspecialchars(t('Mappings cannot be deleted or renamed from this page (event types come from the Phase 4 migrations). You can update accounts, toggle Active, and edit notes.')) ?>
         </p>
     </div>
 
@@ -101,11 +99,11 @@ $total_count  = count($mappings);
                 <table class="table table-hover align-middle mb-0">
                     <thead class="bg-light text-uppercase small fw-bold text-muted">
                         <tr>
-                            <th class="ps-4" style="width:22%;">Event</th>
+                            <th class="ps-4" style="width:22%;"><?= htmlspecialchars(t('Event')) ?></th>
                             <th style="width:26%;">Debit (Dr)</th>
-                            <th style="width:26%;">Credit (Cr)</th>
-                            <th class="text-center" style="width:8%;">Active</th>
-                            <th class="pe-4" style="width:18%;">Notes</th>
+                            <th style="width:26%;"><?= htmlspecialchars(t('Credit (Cr)')) ?></th>
+                            <th class="text-center" style="width:8%;"><?= htmlspecialchars(t('Active')) ?></th>
+                            <th class="pe-4" style="width:18%;"><?= htmlspecialchars(t('Notes')) ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -146,7 +144,7 @@ $total_count  = count($mappings);
                                            class="form-control form-control-sm"
                                            name="mappings[<?= (int)$m['id'] ?>][notes]"
                                            value="<?= htmlspecialchars($m['notes'] ?? '') ?>"
-                                           placeholder="optional">
+                                           placeholder="<?= htmlspecialchars(t('optional')) ?>">
                                 </td>
                             </tr>
                         <?php endforeach; ?>
@@ -158,11 +156,10 @@ $total_count  = count($mappings);
         <div class="card-footer bg-white py-3 d-flex justify-content-between align-items-center">
             <small class="text-muted">
                 <i class="bi bi-lightbulb me-1"></i>
-                Tip: pick the <em>natural</em> side for each event. Sales invoice → Dr Receivables, Cr Revenue.
-                Customer payment → Dr Cash, Cr Receivables. (Server validates the rest.)
+                <?= htmlspecialchars(t('Tip: pick the')) ?> <em><?= htmlspecialchars(t('natural')) ?></em> <?= htmlspecialchars(t('side for each event. Sales invoice → Dr Receivables, Cr Revenue. Customer payment → Dr Cash, Cr Receivables. (Server validates the rest.)')) ?>
             </small>
             <button type="button" class="btn btn-primary text-white" id="jm-save-btn">
-                <i class="bi bi-save me-1"></i> Save All Mappings
+                <i class="bi bi-save me-1"></i> <?= htmlspecialchars(t('Save All Mappings')) ?>
             </button>
         </div>
     </form>
@@ -175,7 +172,7 @@ $(document).ready(function () {
     // Initialise Select2 on every account dropdown for search
     if (typeof $.fn.select2 === 'function') {
         $('.jm-account-select').select2({
-            placeholder: '— select account —',
+            placeholder: <?= tj('— select account —') ?>,
             allowClear: true,
             width: '100%'
         });
@@ -188,7 +185,7 @@ $(document).ready(function () {
         const dr = $row.find('select[name$="[debit_account_id]"]').val();
         const cr = $row.find('select[name$="[credit_account_id]"]').val();
         if (!dr || !cr) {
-            alert('Set both Debit and Credit accounts before activating this mapping.');
+            alert(<?= tj('Set both Debit and Credit accounts before activating this mapping.') ?>);
             this.checked = false;
         }
     });
@@ -220,7 +217,7 @@ $(document).ready(function () {
                 }
             } else {
                 let html = '<div class="alert alert-danger py-2 mb-0"><strong>' +
-                           (resp.message || 'Save failed') + '</strong>';
+                           (resp.message || <?= tj('Save failed') ?>) + '</strong>';
                 if (Array.isArray(resp.errors) && resp.errors.length > 0) {
                     html += '<ul class="mb-0 mt-2 small">';
                     resp.errors.forEach(e => { html += '<li>' + $('<div>').text(e).html() + '</li>'; });

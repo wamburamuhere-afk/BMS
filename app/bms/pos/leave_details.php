@@ -340,8 +340,8 @@ require_once 'header.php';
         <!-- Print-only header (mirrors leaves.php) -->
         <div class="d-none d-print-block text-center mb-1" id="printHeader" style="margin-top: 15px !important;">
             <h4 style="color:#333;font-weight:700;margin:2px 0;font-size:12pt;letter-spacing:1px;"><?= caseFormat($c_name) ?></h4>
-            <h2 style="color:#333;font-weight:700;text-transform:uppercase;margin:2px 0;font-size:15pt;letter-spacing:2px;">LEAVE APPLICATION</h2>
-            <p class="text-muted mb-1" style="font-size:9pt;">Reference: <span class="fw-bold text-dark">LEV-<?= (int)$leave['leave_id'] ?></span></p>
+            <h2 style="color:#333;font-weight:700;text-transform:uppercase;margin:2px 0;font-size:15pt;letter-spacing:2px;"><?= htmlspecialchars(t('LEAVE APPLICATION')) ?></h2>
+            <p class="text-muted mb-1" style="font-size:9pt;"><?= htmlspecialchars(t('Reference:')) ?> <span class="fw-bold text-dark">LEV-<?= (int)$leave['leave_id'] ?></span></p>
             <div style="border-bottom:3px solid #0d6efd;width:100px;margin:10px auto;"></div>
         </div>
 
@@ -361,7 +361,7 @@ require_once 'header.php';
                     </span>
                 </div>
                 <h1 class="display-5 fw-bold mb-1">LEV-<?= $leave['leave_id'] ?></h1>
-                <p class="lead opacity-75 mb-0">Leave Application Details</p>
+                <p class="lead opacity-75 mb-0"><?= htmlspecialchars(t('Leave Application Details')) ?></p>
                 <div class="mt-4">
                     <span class="badge bg-light text-dark py-2 px-3 rounded-pill fw-bold border">
                         <i class="bi bi-calendar-range me-2 text-primary"></i>
@@ -377,7 +377,7 @@ require_once 'header.php';
                         <i class="bi bi-clock-history"></i>
                     </div>
                     <div>
-                        <div class="info-label">Total Days</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Total Days')) ?></div>
                         <h4 class="mb-0 fw-bold"><?= $leave['total_days'] ?> Days</h4>
                     </div>
                 </div>
@@ -386,7 +386,7 @@ require_once 'header.php';
                         <i class="bi bi-tag"></i>
                     </div>
                     <div>
-                        <div class="info-label">Leave Type</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Leave Type')) ?></div>
                         <h4 class="mb-0 fw-bold"><?= caseFormat($leave['official_type'] ?? '', '—') ?></h4>
                     </div>
                 </div>
@@ -395,7 +395,7 @@ require_once 'header.php';
                         <i class="bi bi-person-badge"></i>
                     </div>
                     <div>
-                        <div class="info-label">Employee ID</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Employee ID')) ?></div>
                         <h4 class="mb-0 fw-bold"><?= $leave['employee_number'] ?></h4>
                     </div>
                 </div>
@@ -406,19 +406,19 @@ require_once 'header.php';
                 <!-- Employee Info row -->
                 <div class="row g-4 mb-5">
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Employee Name</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Employee Name')) ?></div>
                         <div class="info-value"><?= $leave['first_name'] ?> <?= $leave['last_name'] ?></div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Department</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Department')) ?></div>
                         <div class="info-value"><?= $leave['department_name'] ?></div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Applied Date</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Applied Date')) ?></div>
                         <div class="info-value"><?= date('d M Y, H:i', strtotime($leave['created_at'])) ?></div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Applied By</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Applied By')) ?></div>
                         <div class="info-value"><?= $leave['applied_by_name'] ?></div>
                     </div>
                 </div>
@@ -426,7 +426,7 @@ require_once 'header.php';
                 <!-- Leave terms — every field captured on the application form -->
                 <div class="row g-4 mb-5">
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Payment Treatment</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Payment Treatment')) ?></div>
                         <div class="info-value">
                             <?php
                             // The leave's OWN snapshot, not the type's current setting: a
@@ -443,7 +443,7 @@ require_once 'header.php';
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Half Day</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Half Day')) ?></div>
                         <div class="info-value">
                             <?php
                             switch ($leave['half_day'] ?? 'none') {
@@ -455,7 +455,7 @@ require_once 'header.php';
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Entitlement (this type)</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Entitlement (this type)')) ?></div>
                         <div class="info-value">
                             <?= $leave['max_days_per_year'] !== null
                                 ? (int)$leave['max_days_per_year'] . ' days/year'
@@ -463,26 +463,26 @@ require_once 'header.php';
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Supporting Document</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Supporting Document')) ?></div>
                         <div class="info-value">
                             <?php if (!empty($leave['document_path'])): ?>
                                 <a href="<?= getUrl($leave['document_path']) ?>" target="_blank" rel="noopener" class="d-print-none">
-                                    <i class="bi bi-paperclip me-1"></i>View document
+                                    <i class="bi bi-paperclip me-1"></i><?= htmlspecialchars(t('View document')) ?>
                                 </a>
-                                <span class="d-none d-print-inline">Attached</span>
+                                <span class="d-none d-print-inline"><?= htmlspecialchars(t('Attached')) ?></span>
                             <?php elseif ((int)($leave['requires_document'] ?? 0) === 1): ?>
-                                <span class="text-danger">Required — not attached</span>
+                                <span class="text-danger"><?= htmlspecialchars(t('Required — not attached')) ?></span>
                             <?php else: ?>
                                 <span class="text-muted">—</span>
                             <?php endif; ?>
                         </div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Contact During Leave</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Contact During Leave')) ?></div>
                         <div class="info-value"><?= caseFormat($leave['contact_during_leave'] ?? '', '—') ?></div>
                     </div>
                     <div class="col-md-6 col-lg-3">
-                        <div class="info-label">Handover To</div>
+                        <div class="info-label"><?= htmlspecialchars(t('Handover To')) ?></div>
                         <div class="info-value">
                             <?php if (!empty($leave['handover_name'])): ?>
                                 <?= caseFormat($leave['handover_name']) ?>
@@ -534,25 +534,25 @@ require_once 'header.php';
                 <div class="d-flex flex-wrap gap-3 justify-content-between align-items-center border-top pt-4 d-print-none">
                     <div>
                         <a href="<?= getUrl('leaves') ?>" class="btn btn-outline-secondary btn-premium">
-                            <i class="bi bi-arrow-left"></i> Back to List
+                            <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to List')) ?>
                         </a>
                     </div>
                     <div class="d-flex gap-2">
                         <button onclick="printExport(<?= $leave['leave_id'] ?>)" class="btn btn-outline-primary btn-premium">
-                            <i class="bi bi-printer"></i> PRINT
+                            <i class="bi bi-printer"></i> <?= htmlspecialchars(t('PRINT')) ?>
                         </button>
                         
                         <?php if($leave['status'] == 'pending'): ?>
                             <button onclick="handleAction('approve', <?= $leave['leave_id'] ?>)" class="btn btn-primary btn-premium">
-                                <i class="bi bi-check2-circle"></i> Approve Leave
+                                <i class="bi bi-check2-circle"></i> <?= htmlspecialchars(t('Approve Leave')) ?>
                             </button>
                             <button onclick="handleAction('reject', <?= $leave['leave_id'] ?>)" class="btn btn-danger btn-premium">
-                                <i class="bi bi-x-circle"></i> Reject Application
+                                <i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('Reject Application')) ?>
                             </button>
                         <?php elseif($leave['status'] == 'approved'): ?>
                             <!-- Only show cancel if the leave hasn't started yet or is ongoing -->
                             <button onclick="handleAction('cancel', <?= $leave['leave_id'] ?>)" class="btn btn-secondary btn-premium">
-                                <i class="bi bi-slash-circle"></i> Cancel Leave
+                                <i class="bi bi-slash-circle"></i> <?= htmlspecialchars(t('Cancel Leave')) ?>
                             </button>
                         <?php endif; ?>
                     </div>
@@ -598,7 +598,7 @@ function handleAction(action, id) {
         cancelButtonColor: '#64748b',
         confirmButtonText: `Yes, ${action} it!`,
         input: (action === 'reject' || action === 'cancel') ? 'textarea' : null,
-        inputPlaceholder: 'Enter reason/notes here...',
+        inputPlaceholder: <?= tj('Enter reason/notes here...') ?>,
         inputValidator: (value) => {
             if ((action === 'reject' || action === 'cancel') && !value) {
                 return 'You must provide a reason!';
@@ -619,7 +619,7 @@ function processAction(action, id, notes) {
     else if(action === 'cancel') apiUrl = APP_URL + '/api/cancel_leave';
 
     Swal.fire({
-        title: 'Processing...',
+        title: <?= tj('Processing...') ?>,
         allowOutsideClick: false,
         didOpen: () => { Swal.showLoading(); }
     });
@@ -636,15 +636,15 @@ function processAction(action, id, notes) {
         success: function(res) {
             if(res.success) {
                 logReportAction('Processed Leave Action', `User performed action "${action}" on leave application ID: ${id}`);
-                Swal.fire('Success!', res.message, 'success').then(() => {
+                Swal.fire(<?= tj('Success!') ?>, res.message, 'success').then(() => {
                     location.reload();
                 });
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         },
         error: function() {
-            Swal.fire('Error', 'Critical system error occurred during processing.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Critical system error occurred during processing.') ?>, 'error');
         }
     });
 }

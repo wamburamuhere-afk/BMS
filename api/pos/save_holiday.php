@@ -20,9 +20,9 @@ try {
     $region   = trim($_POST['region'] ?? '');
     $desc     = trim($_POST['description'] ?? '');
 
-    if ($name === '') throw new Exception('Name is required.');
+    if ($name === '') throw new Exception(t('Name is required.'));
     $d = DateTime::createFromFormat('Y-m-d', $date);
-    if (!$d || $d->format('Y-m-d') !== $date) throw new Exception('A valid date is required.');
+    if (!$d || $d->format('Y-m-d') !== $date) throw new Exception(t('A valid date is required.'));
     if (!in_array($type, ['national', 'regional', 'religious', 'company'], true)) $type = 'national';
 
     if ($id > 0) {
@@ -32,14 +32,14 @@ try {
                         WHERE holiday_id = ?")
             ->execute([$name, $date, $type, $recurring, $country, ($region !== '' ? $region : null), ($desc !== '' ? $desc : null), $id]);
         logActivity($pdo, $_SESSION['user_id'], "Updated public holiday", "$name (ID: $id)");
-        echo json_encode(['success' => true, 'message' => 'Holiday updated.', 'id' => $id]);
+        echo json_encode(['success' => true, 'message' => t('Holiday updated.'), 'id' => $id]);
     } else {
         $pdo->prepare("INSERT INTO public_holidays (holiday_name, holiday_date, holiday_type, recurring, country, region, description, status, created_by, created_at)
                        VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, NOW())")
             ->execute([$name, $date, $type, $recurring, $country, ($region !== '' ? $region : null), ($desc !== '' ? $desc : null), $_SESSION['user_id']]);
         $newId = (int)$pdo->lastInsertId();
         logActivity($pdo, $_SESSION['user_id'], "Created public holiday", "$name (ID: $newId)");
-        echo json_encode(['success' => true, 'message' => 'Holiday created.', 'id' => $newId]);
+        echo json_encode(['success' => true, 'message' => t('Holiday created.'), 'id' => $newId]);
     }
 
 } catch (Exception $e) {

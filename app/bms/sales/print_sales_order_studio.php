@@ -9,11 +9,11 @@ require_once __DIR__ . '/../../../roots.php';
 require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/workflow.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('sales_orders')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('sales_orders')) die(t("Access Denied"));
 
 $sales_order_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($sales_order_id <= 0) die("Invalid Order ID");
+if ($sales_order_id <= 0) die(t("Invalid Order ID"));
 
 assertScopeForRecordHtml('sales_orders', 'sales_order_id', $sales_order_id);
 
@@ -52,7 +52,7 @@ try {
     $stmt->execute([$sales_order_id]);
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$order) die("Order not found");
+    if (!$order) die(t("Order not found"));
 
     $user_name = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $_SESSION['user_id'], "Print Sales Order", "$user_name printed Sales Order #{$order['order_number']} (Studio template)");
@@ -68,9 +68,9 @@ try {
     // Every line a service = created with the Service switch on: print Service Name + Description, no Product Code.
     $svcLayout = !empty($items) && !array_filter($items, fn($r) => (int)($r['svc_is_service'] ?? 0) !== 1);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $currency = $order['currency'] ?? bmsCompanyCurrency();
@@ -121,7 +121,7 @@ $accent = getSetting('print_template_color_so_studio', '#2b2b2b');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES ORDER #<?= htmlspecialchars($order['order_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES ORDER #')) ?><?= htmlspecialchars($order['order_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -194,15 +194,15 @@ $accent = getSetting('print_template_color_so_studio', '#2b2b2b');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:16px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
     <div class="print-scale-wrapper">
     <div class="brand">
         <?php if (!empty($comp['logo'])): ?>
-        <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+        <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
         <?php endif; ?>
         <h1><?= htmlspecialchars($comp['name']) ?></h1>
         <div class="contact">
@@ -219,62 +219,62 @@ $accent = getSetting('print_template_color_so_studio', '#2b2b2b');
     </div>
     <hr class="rule">
 
-    <div class="doc-title">Sales Order</div>
+    <div class="doc-title"><?= htmlspecialchars(t('Sales Order')) ?></div>
 
     <div class="field-grid">
-        <div class="field-row"><span class="flabel">NO:</span><span class="fvalue"><?= htmlspecialchars($order['order_number']) ?></span></div>
-        <div class="field-row"><span class="flabel">DATE:</span><span class="fvalue"><?= date('d M Y', strtotime($order['order_date'])) ?></span></div>
-        <div class="field-row"><span class="flabel">CUSTOMER:</span><span class="fvalue"><?= caseFormat($order['customer_name']) ?></span></div>
-        <div class="field-row"><span class="flabel">STATUS:</span><span class="fvalue"><?= strtoupper($order['status']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('NO:')) ?></span><span class="fvalue"><?= htmlspecialchars($order['order_number']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('DATE:')) ?></span><span class="fvalue"><?= date('d M Y', strtotime($order['order_date'])) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('CUSTOMER:')) ?></span><span class="fvalue"><?= caseFormat($order['customer_name']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('STATUS:')) ?></span><span class="fvalue"><?= strtoupper($order['status']) ?></span></div>
         <?php if (!empty($order['c_phone'])): ?>
-        <div class="field-row"><span class="flabel">PHONE:</span><span class="fvalue"><?= htmlspecialchars($order['c_phone']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('PHONE:')) ?></span><span class="fvalue"><?= htmlspecialchars($order['c_phone']) ?></span></div>
         <?php endif; ?>
         <?php if (!empty($order['c_email'])): ?>
-        <div class="field-row"><span class="flabel">EMAIL:</span><span class="fvalue"><?= htmlspecialchars($order['c_email']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('EMAIL:')) ?></span><span class="fvalue"><?= htmlspecialchars($order['c_email']) ?></span></div>
         <?php endif; ?>
         <?php if (!empty($order['company_name'])): ?>
-        <div class="field-row"><span class="flabel">COMPANY:</span><span class="fvalue"><?= caseFormat($order['company_name']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('COMPANY:')) ?></span><span class="fvalue"><?= caseFormat($order['company_name']) ?></span></div>
         <?php endif; ?>
         <?php
         $c_addr = trim(($order['c_postal_address'] ? 'P.O. Box ' . $order['c_postal_address'] . ', ' : '') . ($order['c_address'] ?? ''), ', ');
         if ($c_addr): ?>
-        <div class="field-row"><span class="flabel">ADDRESS:</span><span class="fvalue"><?= htmlspecialchars($c_addr) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('ADDRESS:')) ?></span><span class="fvalue"><?= htmlspecialchars($c_addr) ?></span></div>
         <?php endif; ?>
         <?php
         $c_tv = [];
         if (!empty($order['c_tin'])) $c_tv[] = 'TIN: ' . htmlspecialchars($order['c_tin']);
         if (!empty($order['c_vrn'])) $c_tv[] = 'VRN: ' . htmlspecialchars($order['c_vrn']);
         if ($c_tv): ?>
-        <div class="field-row"><span class="flabel">TAX:</span><span class="fvalue"><?= implode(' | ', $c_tv) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('TAX:')) ?></span><span class="fvalue"><?= implode(' | ', $c_tv) ?></span></div>
         <?php endif; ?>
         <?php if (!empty($order['project_contract_no'])): ?>
-        <div class="field-row"><span class="flabel">CONTRACT NO:</span><span class="fvalue"><?= htmlspecialchars($order['project_contract_no']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('CONTRACT NO:')) ?></span><span class="fvalue"><?= htmlspecialchars($order['project_contract_no']) ?></span></div>
         <?php endif; ?>
         <?php if (!empty($order['project_name'])): ?>
-        <div class="field-row"><span class="flabel">PROJECT:</span><span class="fvalue"><?= htmlspecialchars($order['project_name']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('PROJECT:')) ?></span><span class="fvalue"><?= htmlspecialchars($order['project_name']) ?></span></div>
         <?php endif; ?>
         <?php if (!empty($order['warehouse_name'])): ?>
-        <div class="field-row"><span class="flabel">WAREHOUSE:</span><span class="fvalue"><?= caseFormat($order['warehouse_name']) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('WAREHOUSE:')) ?></span><span class="fvalue"><?= caseFormat($order['warehouse_name']) ?></span></div>
         <?php endif; ?>
-        <div class="field-row"><span class="flabel">SALESPERSON:</span><span class="fvalue"><?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></span></div>
-        <div class="field-row"><span class="flabel">PREPARED BY:</span><span class="fvalue"><?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('SALESPERSON:')) ?></span><span class="fvalue"><?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></span></div>
+        <div class="field-row"><span class="flabel"><?= htmlspecialchars(t('PREPARED BY:')) ?></span><span class="fvalue"><?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: t('System')) ?></span></div>
     </div>
 
-    <div class="section-label">Items</div>
+    <div class="section-label"><?= htmlspecialchars(t('Items')) ?></div>
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:34px;">No.</th>
+                <th class="text-center" style="width:34px;"><?= htmlspecialchars(t('No.')) ?></th>
                 <?php if ($svcLayout): ?>
-                <th class="text-center" style="width:30%;">Service Name</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:30%;"><?= htmlspecialchars(t('Service Name')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php else: ?>
-                <th class="text-center" style="width:90px;">Code</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:90px;"><?= htmlspecialchars(t('Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php endif; ?>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:95px;">Unit Price</th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -301,23 +301,23 @@ $accent = getSetting('print_template_color_so_studio', '#2b2b2b');
     </table>
 
     <div class="totals">
-        <div class="totals-row"><span>Subtotal</span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal')) ?></span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
         <?php if (floatval($order['discount_amount']) > 0): ?>
-        <div class="totals-row"><span>Discount</span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Discount')) ?></span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
         <?php endif; ?>
         <div class="totals-row"><span>VAT (18%)</span><span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span></div>
         <?php if (floatval($order['shipping_cost']) > 0): ?>
-        <div class="totals-row"><span>Shipping</span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Shipping')) ?></span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
         <?php endif; ?>
-        <div class="totals-row grand-total"><span>Grand Total</span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= htmlspecialchars(t('Grand Total')) ?></span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
     </div>
 
     <div class="notes-section">
         <?php if (!empty($order['notes'])): ?>
-        <div><strong>Notes</strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Notes')) ?></strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
         <?php endif; ?>
         <?php if (!empty($order['terms_conditions'])): ?>
-        <div><strong>Terms &amp; Conditions</strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Terms & Conditions')) ?></strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
         <?php endif; ?>
     </div>
 

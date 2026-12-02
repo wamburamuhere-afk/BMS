@@ -44,7 +44,7 @@ try {
 
     $rev = reverseOutflowContra($pdo, $txnId, (int)$_SESSION['user_id']);
     if (empty($rev['reversed'])) {
-        throw new Exception('Could not reverse the remittance ledger entry (' . ($rev['reason'] ?? 'unknown') . ').');
+        throw new Exception(t('Could not reverse the remittance ledger entry (') . ($rev['reason'] ?? 'unknown') . ').');
     }
 
     $pdo->prepare("
@@ -66,5 +66,5 @@ try {
     echo json_encode(['success' => true, 'message' => "Remittance reversed. {$label} is pending again and can be re-remitted."]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }

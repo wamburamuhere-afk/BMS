@@ -368,8 +368,8 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
     
 
         <div class="mt-3">
-            <h3 class="text-uppercase text-dark fw-bold mb-1">SALES RETURNS REPORT</h3>
-            <p class="text-dark">Printed on <?= date('F j, Y h:i A') ?></p>
+            <h3 class="text-uppercase text-dark fw-bold mb-1"><?= htmlspecialchars(t('SALES RETURNS REPORT')) ?></h3>
+            <p class="text-dark"><?= htmlspecialchars(t('Printed on')) ?> <?= date('F j, Y h:i A') ?></p>
         </div>
         <hr>
     </div>
@@ -378,8 +378,8 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
         <!-- Breadcrumbs -->
         <nav aria-label="breadcrumb" class="mb-3 px-2">
             <ol class="breadcrumb mb-0">
-                <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-                <li class="breadcrumb-item active">Sales Returns</li>
+                <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+                <li class="breadcrumb-item active"><?= htmlspecialchars(t('Sales Returns')) ?></li>
             </ol>
         </nav>
 
@@ -389,13 +389,13 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                 <div class="d-flex justify-content-between align-items-center">
                     <div>
                         <h2 class="fw-bold mb-1">
-                            <i class="bi bi-arrow-counterclockwise text-primary"></i> Sales Returns
+                            <i class="bi bi-arrow-counterclockwise text-primary"></i> <?= htmlspecialchars(t('Sales Returns')) ?>
                         </h2>
-                        <p class="text-muted small mb-0">Manage and track customer return records</p>
+                        <p class="text-muted small mb-0"><?= htmlspecialchars(t('Manage and track customer return records')) ?></p>
                     </div>
                     <div>
                         <a href="sales_return_create" class="btn btn-primary shadow-sm px-4">
-                            <i class="bi bi-plus-circle me-1"></i> New Return
+                            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Return')) ?>
                         </a>
                     </div>
                 </div>
@@ -410,7 +410,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                         <div class="d-flex align-items-center">
                             <div class="stats-icon sm-icon"><i class="bi bi-list-ul"></i></div>
                             <div class="flex-grow-1 overflow-hidden">
-                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;">Total Returns</small>
+                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Total Returns')) ?></small>
                                 <h5 class="mb-0 fw-bold" id="stat-total" style="font-size: 1rem;"><?= number_format($stats['total_returns']) ?></h5>
                             </div>
                         </div>
@@ -423,7 +423,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                         <div class="d-flex align-items-center">
                             <div class="stats-icon sm-icon"><i class="bi bi-clock-history"></i></div>
                             <div class="flex-grow-1 overflow-hidden">
-                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;">Pending</small>
+                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Pending')) ?></small>
                                 <h5 class="mb-0 fw-bold" id="stat-pending" style="font-size: 1rem;"><?= number_format($stats['pending']) ?></h5>
                             </div>
                         </div>
@@ -436,7 +436,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                         <div class="d-flex align-items-center">
                             <div class="stats-icon sm-icon"><i class="bi bi-check-circle"></i></div>
                             <div class="flex-grow-1 overflow-hidden">
-                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;">Approved</small>
+                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Approved')) ?></small>
                                 <h5 class="mb-0 fw-bold" id="stat-approved" style="font-size: 1rem;"><?= number_format($stats['approved']) ?></h5>
                             </div>
                         </div>
@@ -449,7 +449,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                         <div class="d-flex align-items-center">
                             <div class="stats-icon sm-icon"><i class="bi bi-slash-circle"></i></div>
                             <div class="flex-grow-1 overflow-hidden">
-                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;">Rejected</small>
+                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Rejected')) ?></small>
                                 <h5 class="mb-0 fw-bold" id="stat-rejected" style="font-size: 1rem;"><?= number_format($stats['rejected']) ?></h5>
                             </div>
                         </div>
@@ -462,7 +462,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                         <div class="d-flex align-items-center">
                             <div class="stats-icon sm-icon"><i class="bi bi-currency-dollar"></i></div>
                             <div class="flex-grow-1 overflow-hidden">
-                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;">Refunded (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</small>
+                                <small class="text-uppercase opacity-75 d-block" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Refunded (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</small>
                                 <h5 class="mb-0 fw-bold" id="stat-refunded" style="font-size: 1rem;"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($stats['total_refunded'], 0) ?></h5>
                             </div>
                         </div>
@@ -475,14 +475,14 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
     <!-- Filters & Search Card -->
     <div class="card mb-5 border-0 shadow-sm d-print-none">
         <div class="card-header bg-light py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i>Filters & Search</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i><?= htmlspecialchars(t('Filters & Search')) ?></h6>
         </div>
         <div class="card-body">
             <form id="filterForm" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Customer</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Customer')) ?></label>
                     <select name="customer" class="form-select border-0 bg-light" id="filter_customer">
-                        <option value="">All Customers</option>
+                        <option value=""><?= htmlspecialchars(t('All Customers')) ?></option>
                         <?php foreach ($customers as $c): ?>
                             <option value="<?= $c['customer_id'] ?>">
                                 <?= caseFormat($c['customer_name']) ?>
@@ -491,29 +491,29 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Status')) ?></label>
                     <select name="status" class="form-select border-0 bg-light" id="filter_status">
-                        <option value="">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="refunded">Refunded</option>
-                        <option value="rejected">Rejected</option>
+                        <option value=""><?= htmlspecialchars(t('All Statuses')) ?></option>
+                        <option value="pending"><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="approved"><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="refunded"><?= htmlspecialchars(t('Refunded')) ?></option>
+                        <option value="rejected"><?= htmlspecialchars(t('Rejected')) ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Date From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Date From')) ?></label>
                     <input type="date" name="date_from" id="filter_date_from" class="form-control border-0 bg-light">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Date To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Date To')) ?></label>
                     <input type="date" name="date_to" id="filter_date_to" class="form-control border-0 bg-light">
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary btn-sm shadow-sm px-4 fw-bold me-2">
-                        <i class="bi bi-filter me-1"></i> Apply
+                        <i class="bi bi-filter me-1"></i> <?= htmlspecialchars(t('Apply')) ?>
                     </button>
                     <button type="button" id="resetFilters" class="btn btn-outline-secondary btn-sm px-4">
-                        <i class="bi bi-arrow-clockwise"></i> Reset
+                        <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Reset')) ?>
                     </button>
                 </div>
             </form>
@@ -523,7 +523,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
     <!-- Actions Bar -->
     <div class="mb-3 d-print-none text-start">
         <span class="badge bg-white text-dark border border-light-subtle px-3 py-2 fs-6 rounded-2 shadow-sm">
-            <i class="bi bi-arrow-counterclockwise text-success me-1"></i> Sales Return Records
+            <i class="bi bi-arrow-counterclockwise text-success me-1"></i> <?= htmlspecialchars(t('Sales Return Records')) ?>
         </span>
     </div>
 
@@ -531,7 +531,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="copyTable()" style="background: #fff; color: #444;">
-                    <i class="bi bi-clipboard text-info me-1"></i> Copy
+                    <i class="bi bi-clipboard text-info me-1"></i> <?= htmlspecialchars(t('Copy')) ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportToExcel()" style="background: #fff; color: #444;">
@@ -539,12 +539,12 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="window.print()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
             </div>
             
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= htmlspecialchars(t('Show:')) ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" id="pageSize" style="width: 60px; box-shadow: none; background: transparent;">
                     <option value="10" selected>10</option>
                     <option value="25">25</option>
@@ -561,15 +561,15 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
             <table class="table table-hover align-middle mb-0" id="returnsTable" style="width:100%">
                 <thead class="bg-light text-uppercase small fw-bold">
                     <tr>
-                        <th style="width:75px;" class="ps-4">S/NO</th>
-                        <th class="ps-4">Return #</th>
-                        <th>Date</th>
-                        <th>Original Order</th>
-                        <th>Customer</th>
-                        <th class="text-center">Items</th>
-                        <th class="text-end">Refund Amount</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-center pe-4 d-print-none">Actions</th>
+                        <th style="width:75px;" class="ps-4"><?= htmlspecialchars(t('S/NO')) ?></th>
+                        <th class="ps-4"><?= htmlspecialchars(t('Return #')) ?></th>
+                        <th><?= htmlspecialchars(t('Date')) ?></th>
+                        <th><?= htmlspecialchars(t('Original Order')) ?></th>
+                        <th><?= htmlspecialchars(t('Customer')) ?></th>
+                        <th class="text-center"><?= htmlspecialchars(t('Items')) ?></th>
+                        <th class="text-end"><?= htmlspecialchars(t('Refund Amount')) ?></th>
+                        <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                        <th class="text-center pe-4 d-print-none"><?= htmlspecialchars(t('Actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody id="returnsTableBody">
@@ -623,7 +623,7 @@ $(document).ready(function() {
                 return json.data || [];
             },
             error: function() {
-                Swal.fire({ icon: 'error', title: 'Error', text: 'Error loading data. Please try again.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error loading data. Please try again.') ?> });
             }
         },
         columns: [
@@ -646,8 +646,8 @@ $(document).ready(function() {
             $(row).children('td').each((i, td) => { if (labels[i]) $(td).attr('data-label', labels[i]); });
         },
         language: {
-            emptyTable: '<div class="text-muted py-4"><i class="bi bi-inbox fs-1 d-block mb-3"></i><p class="mb-0">No sales returns found.</p></div>',
-            zeroRecords: 'No matching sales returns.'
+            emptyTable: '<div class="text-muted py-4"><i class="bi bi-inbox fs-1 d-block mb-3"></i><p class="mb-0"><?= htmlspecialchars(t('No sales returns found.')) ?></p></div>',
+            zeroRecords: <?= tj('No matching sales returns.') ?>
         }
     });
 
@@ -675,7 +675,7 @@ $(document).ready(function() {
 
     // §UI-3 — searchable Select2 on the DB-backed Customer filter.
     if ($('#filter_customer').length && !$('#filter_customer').hasClass('select2-hidden-accessible')) {
-        $('#filter_customer').select2({ theme: 'bootstrap-5', placeholder: 'All Customers', allowClear: true, width: '100%' });
+        $('#filter_customer').select2({ theme: 'bootstrap-5', placeholder: <?= tj('All Customers') ?>, allowClear: true, width: '100%' });
     }
 });
 
@@ -704,12 +704,12 @@ function returnActions(r) {
                     <i class="bi bi-gear"></i>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end shadow">
-                    <li><a class="dropdown-item" href="${viewLink}"><i class="bi bi-eye text-primary me-2"></i> View Details</a></li>
-                    <li><a class="dropdown-item" href="${editLink}"><i class="bi bi-pencil text-info me-2"></i> Edit Return</a></li>
+                    <li><a class="dropdown-item" href="${viewLink}"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View Details')) ?></a></li>
+                    <li><a class="dropdown-item" href="${editLink}"><i class="bi bi-pencil text-info me-2"></i> <?= htmlspecialchars(t('Edit Return')) ?></a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item" href="javascript:void(0)" onclick="printReturn(${id})"><i class="bi bi-printer text-secondary me-2"></i> Print Receipt</a></li>
+                    <li><a class="dropdown-item" href="javascript:void(0)" onclick="printReturn(${id})"><i class="bi bi-printer text-secondary me-2"></i> <?= htmlspecialchars(t('Print Receipt')) ?></a></li>
                     <li><hr class="dropdown-divider"></li>
-                    <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteReturn(${id})"><i class="bi bi-trash me-2"></i> Delete Return</a></li>
+                    <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteReturn(${id})"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete Return')) ?></a></li>
                 </ul>
             </div>
         </div>
@@ -728,11 +728,11 @@ function returnActions(r) {
 
 function deleteReturn(id) {
     Swal.fire({
-        title: 'Delete Return?',
-        text: 'This action cannot be undone!',
+        title: <?= tj('Delete Return?') ?>,
+        text: <?= tj('This action cannot be undone!') ?>,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Delete',
+        confirmButtonText: <?= tj('Yes, Delete') ?>,
         confirmButtonColor: '#d33'
     }).then((result) => {
         if (result.isConfirmed) {
@@ -743,11 +743,11 @@ function deleteReturn(id) {
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
-                        Swal.fire('Deleted', 'Return record removed successfully', 'success').then(() => {
+                        Swal.fire(<?= tj('Deleted') ?>, <?= tj('Return record removed successfully') ?>, 'success').then(() => {
                             loadDisplayData(); // Refresh via Ajax
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 }
             });
@@ -768,7 +768,7 @@ function copyTable() {
     document.execCommand('copy');
     window.getSelection().removeAllRanges();
     logReportAction('Copied Sales Returns Table', 'User copied sales returns table to clipboard');
-    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Table data copied to clipboard', timer: 1500, showConfirmButton: false });
+    Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, timer: 1500, showConfirmButton: false });
 }
 
 function exportToExcel() {

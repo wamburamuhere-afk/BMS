@@ -27,11 +27,11 @@ try {
     $comments    = $_POST['comment'] ?? [];   // [indicator_id => text]
     $mode        = ($_POST['mode'] ?? 'draft') === 'submit' ? 'submitted' : 'draft';
 
-    if (!$cycle_id) throw new Exception('Cycle is required');
-    if (!$employee_id) throw new Exception('Employee is required');
-    if (!strtotime($appraisal_date)) throw new Exception('A valid appraisal date is required');
+    if (!$cycle_id) throw new Exception(t('Cycle is required'));
+    if (!$employee_id) throw new Exception(t('Employee is required'));
+    if (!strtotime($appraisal_date)) throw new Exception(t('A valid appraisal date is required'));
     if (!is_array($ratings) || !count(array_filter($ratings, fn($v) => (int)$v >= 1 && (int)$v <= 5))) {
-        throw new Exception('Rate at least one indicator (1–5)');
+        throw new Exception(t('Rate at least one indicator (1–5)'));
     }
 
     // Scope gate — the employee must be in the caller's scope
@@ -41,14 +41,14 @@ try {
     $cyc = $pdo->prepare("SELECT status FROM appraisal_cycles WHERE cycle_id = ? AND status != 'deleted'");
     $cyc->execute([$cycle_id]);
     $cstatus = $cyc->fetchColumn();
-    if ($cstatus === false) throw new Exception('Cycle not found');
-    if ($cstatus === 'closed') throw new Exception('That cycle is closed — no new appraisals can be added to it');
+    if ($cstatus === false) throw new Exception(t('Cycle not found'));
+    if ($cstatus === 'closed') throw new Exception(t('That cycle is closed — no new appraisals can be added to it'));
 
     // Employee must exist; snapshot designation
     $emp = $pdo->prepare("SELECT first_name, last_name, designation_id FROM employees WHERE employee_id = ? AND (status IS NULL OR status != 'deleted')");
     $emp->execute([$employee_id]);
     $employee = $emp->fetch(PDO::FETCH_ASSOC);
-    if (!$employee) throw new Exception('Employee not found');
+    if (!$employee) throw new Exception(t('Employee not found'));
     $emp_name = trim($employee['first_name'] . ' ' . $employee['last_name']);
     $designation_id = $employee['designation_id'] !== null ? (int)$employee['designation_id'] : null;
 
@@ -58,7 +58,7 @@ try {
     // Not a duplicate for this cycle (uniq_cycle_emp, excluding soft-deleted)
     $dup = $pdo->prepare("SELECT appraisal_id FROM employee_appraisals WHERE cycle_id = ? AND employee_id = ? AND status != 'deleted'");
     $dup->execute([$cycle_id, $employee_id]);
-    if ($dup->fetch()) throw new Exception('An appraisal for this employee already exists in this cycle');
+    if ($dup->fetch()) throw new Exception(t('An appraisal for this employee already exists in this cycle'));
 
     // Expected-rating snapshot from the designation's targets (may be absent)
     $targets = [];
@@ -91,7 +91,7 @@ try {
         $ins->execute([$appraisal_id, $ind, $expected, $val, ($cmt !== '' ? $cmt : null)]);
         $itemCount++;
     }
-    if ($itemCount === 0) throw new Exception('No valid indicators were rated');
+    if ($itemCount === 0) throw new Exception(t('No valid indicators were rated'));
 
     logActivity($pdo, $_SESSION['user_id'], 'Add appraisal', "created appraisal for \"$emp_name\" ($itemCount item(s), $mode)");
     logAudit($pdo, $_SESSION['user_id'], 'create', [
@@ -103,7 +103,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Appraisal ' . ($mode === 'submitted' ? 'submitted' : 'saved as draft'), 'appraisal_id' => $appraisal_id]);
+    echo json_encode(['success' => true, 'message' => t('Appraisal ') . ($mode === 'submitted' ? 'submitted' : 'saved as draft'), 'appraisal_id' => $appraisal_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

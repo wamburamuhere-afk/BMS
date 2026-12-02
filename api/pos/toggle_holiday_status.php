@@ -17,8 +17,8 @@ if (!canDelete('company_calendar')) { http_response_code(403); echo json_encode(
 try {
     $id     = (int)($_POST['holiday_id'] ?? 0);
     $status = $_POST['status'] ?? '';
-    if ($id <= 0) throw new Exception('Missing holiday.');
-    if (!in_array($status, ['active', 'inactive'], true)) throw new Exception('Invalid status.');
+    if ($id <= 0) throw new Exception(t('Missing holiday.'));
+    if (!in_array($status, ['active', 'inactive'], true)) throw new Exception(t('Invalid status.'));
 
     $pdo->prepare("UPDATE public_holidays SET status = ? WHERE holiday_id = ?")->execute([$status, $id]);
     logActivity($pdo, $_SESSION['user_id'], "Holiday $status", "holiday id $id set to $status");

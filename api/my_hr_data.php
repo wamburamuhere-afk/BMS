@@ -95,7 +95,7 @@ try {
             break;
         }
         default:
-            throw new Exception('Unknown section');
+            throw new Exception(t('Unknown section'));
     }
 } catch (Exception $e) {
     error_log("my_hr_data error: " . $e->getMessage());

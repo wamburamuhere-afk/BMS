@@ -63,10 +63,10 @@ try {
     $items       = json_decode($items_json, true);
 
     if (empty($issue_date) || empty($items)) {
-        throw new Exception('Missing required fields (Issue Date or Items)');
+        throw new Exception(t('Missing required fields (Issue Date or Items)'));
     }
     if (!$warehouse_id) {
-        throw new Exception(isShopLabel() ? 'Shop is required' : 'Warehouse is required');
+        throw new Exception(isShopLabel() ? t('Shop is required') : t('Warehouse is required'));
     }
 
     $pdo->beginTransaction();
@@ -84,7 +84,7 @@ try {
         $cur = $pdo->prepare("SELECT lpo_number, customer_id FROM customer_lpos WHERE lpo_id = ? AND status != 'deleted'");
         $cur->execute([$lpo_id]);
         $existing = $cur->fetch(PDO::FETCH_ASSOC);
-        if (!$existing) throw new Exception('LPO not found');
+        if (!$existing) throw new Exception(t('LPO not found'));
 
         $lpo_number = codeForEdit($pdo, 'LPO', (string)$existing['lpo_number'], 'LPO-[0-9].*', 'customer_lpos', $lpo_id, 5);
 
@@ -101,7 +101,7 @@ try {
         $pdo->prepare("DELETE FROM customer_lpo_items WHERE lpo_id = ?")->execute([$lpo_id]);
     } else {
         $customer_id = intval($_POST['customer_id'] ?? 0);
-        if (!$customer_id) throw new Exception('Customer is required');
+        if (!$customer_id) throw new Exception(t('Customer is required'));
 
         $lpo_number = nextCode($pdo, 'LPO');
 
@@ -166,7 +166,7 @@ try {
         logActivity($pdo, $_SESSION['user_id'], 'Create Customer LPO', "User created a new LPO: $lpo_number (ID $lpo_id)");
     }
 
-    echo json_encode(['success' => true, 'message' => 'LPO saved successfully', 'lpo_id' => $lpo_id, 'lpo_number' => $lpo_number]);
+    echo json_encode(['success' => true, 'message' => t('LPO saved successfully'), 'lpo_id' => $lpo_id, 'lpo_number' => $lpo_number]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

@@ -14,11 +14,11 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/warehouse_scope.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('sales_returns')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('sales_returns')) die(t("Access Denied"));
 
 $return_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($return_id <= 0) die("Invalid Return ID");
+if ($return_id <= 0) die(t("Invalid Return ID"));
 
 global $pdo;
 
@@ -33,7 +33,7 @@ $_p->execute([$return_id]);
 $_pid = $_p->fetchColumn();
 if ($_pid && !userCan('project', (int)$_pid)) {
     http_response_code(403);
-    die('Access denied: this return belongs to a project not in your scope.');
+    die(t('Access denied: this return belongs to a project not in your scope.'));
 }
 
 try {
@@ -67,13 +67,13 @@ try {
     ");
     $stmt->execute([$return_id]);
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$return) die("Return not found");
+    if (!$return) die(t("Return not found"));
 
     // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope (the
     // source invoice/sales order's warehouse), not just project.
     if (!empty($return['resolved_warehouse_id']) && !userCan('warehouse', (int)$return['resolved_warehouse_id'])) {
         http_response_code(403);
-        die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     $action = "Print Sales Return";
@@ -91,9 +91,9 @@ try {
     $stmtItems->execute([$return_id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $currency = $return['currency'] ?? bmsCompanyCurrency();
@@ -138,7 +138,7 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES RETURN #<?= htmlspecialchars($return['return_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES RETURN #')) ?><?= htmlspecialchars($return['return_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -194,15 +194,15 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:16px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
     <div class="print-scale-wrapper">
     <div class="header">
         <div class="company-block">
-            <?php if (!empty($comp['logo'])): ?><img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo"><?php endif; ?>
+            <?php if (!empty($comp['logo'])): ?><img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>"><?php endif; ?>
             <div>
                 <h1><?= htmlspecialchars($comp['name']) ?></h1>
                 <div class="sub">
@@ -220,24 +220,24 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
                 </div>
             </div>
         </div>
-        <div class="doc-title-pill"><h2>SALES RETURN</h2></div>
+        <div class="doc-title-pill"><h2><?= htmlspecialchars(t('SALES RETURN')) ?></h2></div>
     </div>
 
     <div class="meta-strip">
-        <div class="meta-chip"><div class="lbl">Return #</div><div class="val"><?= htmlspecialchars($return['return_number']) ?></div></div>
-        <div class="meta-chip"><div class="lbl">Date</div><div class="val"><?= date('d M Y', strtotime($return['return_date'])) ?></div></div>
-        <?php if (!empty($return['order_number'])): ?><div class="meta-chip"><div class="lbl">Ref Order</div><div class="val"><?= htmlspecialchars($return['order_number']) ?></div></div><?php endif; ?>
-        <?php if (!empty($return['invoice_number'])): ?><div class="meta-chip"><div class="lbl">Ref Invoice</div><div class="val"><?= htmlspecialchars($return['invoice_number']) ?></div></div><?php endif; ?>
+        <div class="meta-chip"><div class="lbl"><?= htmlspecialchars(t('Return #')) ?></div><div class="val"><?= htmlspecialchars($return['return_number']) ?></div></div>
+        <div class="meta-chip"><div class="lbl"><?= htmlspecialchars(t('Date')) ?></div><div class="val"><?= date('d M Y', strtotime($return['return_date'])) ?></div></div>
+        <?php if (!empty($return['order_number'])): ?><div class="meta-chip"><div class="lbl"><?= htmlspecialchars(t('Ref Order')) ?></div><div class="val"><?= htmlspecialchars($return['order_number']) ?></div></div><?php endif; ?>
+        <?php if (!empty($return['invoice_number'])): ?><div class="meta-chip"><div class="lbl"><?= htmlspecialchars(t('Ref Invoice')) ?></div><div class="val"><?= htmlspecialchars($return['invoice_number']) ?></div></div><?php endif; ?>
         <?php if (!empty($return['warehouse_name'])): ?><div class="meta-chip"><div class="lbl"><?= wLabel('Warehouse', 'Shop') ?></div><div class="val"><?= caseFormat($return['warehouse_name']) ?></div></div><?php endif; ?>
-        <div class="meta-chip status-chip"><div class="lbl">Status</div><div class="val"><?= strtoupper($return['status']) ?></div></div>
+        <div class="meta-chip status-chip"><div class="lbl"><?= htmlspecialchars(t('Status')) ?></div><div class="val"><?= strtoupper($return['status']) ?></div></div>
     </div>
 
     <div class="panel-row">
         <div class="panel">
-            <h3>Returned By</h3>
+            <h3><?= htmlspecialchars(t('Returned By')) ?></h3>
             <p><strong><?= caseFormat($return['customer_name']) ?></strong></p>
             <?php if (!empty($return['company_name'])): ?><p><?= caseFormat($return['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($return['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($return['c_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($return['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($return['c_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_address'])): ?><p><?= htmlspecialchars($return['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_phone'])): ?><p><?= htmlspecialchars($return['c_phone']) ?></p><?php endif; ?>
             <?php if (!empty($return['c_email'])): ?><p><?= htmlspecialchars($return['c_email']) ?></p><?php endif; ?>
@@ -247,23 +247,23 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
                 if ($ctv): ?><p><?= implode(' | ', $ctv) ?></p><?php endif; ?>
         </div>
         <div class="panel">
-            <h3>Return Information</h3>
-            <p><strong>Prepared By:</strong> <?= caseFormat($creator_name ?: 'System') ?></p>
-            <p><strong>Currency:</strong> <?= htmlspecialchars($currency) ?></p>
-            <?php if ($refund_status): ?><p><strong>Refund:</strong> <?= htmlspecialchars($refund_status) ?></p><?php endif; ?>
+            <h3><?= htmlspecialchars(t('Return Information')) ?></h3>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat($creator_name ?: t('System')) ?></p>
+            <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
+            <?php if ($refund_status): ?><p><strong><?= htmlspecialchars(t('Refund:')) ?></strong> <?= htmlspecialchars($refund_status) ?></p><?php endif; ?>
         </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th>Item / Description</th>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:100px;">Unit Price</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                <th class="text-center" style="width:100px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th><?= htmlspecialchars(t('Item / Description')) ?></th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:100px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:55px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -285,14 +285,14 @@ $accent = getSetting('print_template_color_sr_meridian', '#3f8f5f');
     </table>
 
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($return['total_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($return['total_amount'], 2) ?></span></div>
         <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($return['total_tax'], 2) ?></span></div>
-        <div class="totals-row grand-total"><span>TOTAL REFUND:</span><span><?= $currency ?> <?= number_format($return['grand_total'], 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= htmlspecialchars(t('TOTAL REFUND:')) ?></span><span><?= $currency ?> <?= number_format($return['grand_total'], 2) ?></span></div>
     </div>
 
     <div class="notes-section">
         <?php if (!empty($return['reason'])): ?>
-        <div><strong>Reason for Return:</strong><p><?= nl2br(htmlspecialchars($return['reason'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Reason for Return:')) ?></strong><p><?= nl2br(htmlspecialchars($return['reason'])) ?></p></div>
         <?php endif; ?>
     </div>
 

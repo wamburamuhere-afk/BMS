@@ -64,17 +64,17 @@ if ($lpo_id) {
 <div class="container-fluid mt-4">
     <nav aria-label="breadcrumb" class="mb-3 lpo-sticky-nav">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('lpos') ?>">Customer LPOs</a></li>
-            <li class="breadcrumb-item active">View LPO</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('lpos') ?>"><?= htmlspecialchars(t('Customer LPOs')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('View LPO')) ?></li>
         </ol>
     </nav>
 
     <div id="loading" class="text-center py-5">
         <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden"><?= htmlspecialchars(t('Loading...')) ?></span>
         </div>
-        <p class="mt-2 text-muted">Loading LPO details...</p>
+        <p class="mt-2 text-muted"><?= htmlspecialchars(t('Loading LPO details...')) ?></p>
     </div>
 
     <div id="content" style="display: none;">
@@ -85,14 +85,14 @@ if ($lpo_id) {
             </div>
             <div class="d-flex flex-wrap gap-2 align-items-center">
                 <a href="<?= getUrl('lpos') ?>" class="btn btn-blue-touch shadow-sm">
-                    <i class="bi bi-arrow-left me-1"></i> Back
+                    <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back')) ?>
                 </a>
                 <div id="workflowActions" class="d-flex flex-wrap gap-2"></div>
                 <a href="#" id="editLink" class="btn btn-outline-primary shadow-sm">
-                    <i class="bi bi-pencil me-1"></i> Edit
+                    <i class="bi bi-pencil me-1"></i> <?= htmlspecialchars(t('Edit')) ?>
                 </a>
                 <button onclick="printLpo(<?= $lpo_id ?>)" class="btn btn-blue-touch shadow-sm">
-                    <i class="bi bi-printer me-1"></i> Print
+                    <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
             </div>
         </div>
@@ -103,19 +103,19 @@ if ($lpo_id) {
                     <div class="card-body">
                         <div class="row mb-4">
                             <div class="col-sm-6">
-                                <h6 class="text-muted text-uppercase small fw-bold">Customer</h6>
+                                <h6 class="text-muted text-uppercase small fw-bold"><?= htmlspecialchars(t('Customer')) ?></h6>
                                 <h5 class="fw-bold mb-1" id="customerName"></h5>
                                 <p class="mb-0" id="customerAddress"></p>
                                 <p class="mb-0"><a href="#" id="customerEmail" class="text-decoration-none"></a></p>
                                 <p class="mb-0" id="customerPhone"></p>
                             </div>
                             <div class="col-sm-6 text-sm-end">
-                                <h6 class="text-muted text-uppercase small fw-bold">LPO Details</h6>
-                                <p class="mb-1"><strong>Issue Date:</strong> <span id="issueDate"></span></p>
-                                <p class="mb-1" id="expiryRow" style="display:none;"><strong>Expiry Date:</strong> <span id="expiryDate"></span></p>
-                                <p class="mb-1" id="projectRow" style="display:none;"><strong>Project:</strong> <span id="projectName" class="text-primary fw-bold"></span></p>
+                                <h6 class="text-muted text-uppercase small fw-bold"><?= htmlspecialchars(t('LPO Details')) ?></h6>
+                                <p class="mb-1"><strong><?= htmlspecialchars(t('Issue Date:')) ?></strong> <span id="issueDate"></span></p>
+                                <p class="mb-1" id="expiryRow" style="display:none;"><strong><?= htmlspecialchars(t('Expiry Date:')) ?></strong> <span id="expiryDate"></span></p>
+                                <p class="mb-1" id="projectRow" style="display:none;"><strong><?= htmlspecialchars(t('Project:')) ?></strong> <span id="projectName" class="text-primary fw-bold"></span></p>
                                 <p class="mb-1" id="warehouseRow" style="display:none;"><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <span id="warehouseName" class="text-primary fw-bold"></span></p>
-                                <p class="mb-1"><strong>Created By:</strong> <span id="createdBy"></span></p>
+                                <p class="mb-1"><strong><?= htmlspecialchars(t('Created By:')) ?></strong> <span id="createdBy"></span></p>
                             </div>
                         </div>
 
@@ -123,27 +123,27 @@ if ($lpo_id) {
                             <table class="table table-hover align-middle">
                                 <thead class="bg-light">
                                     <tr>
-                                        <th>Product</th>
-                                        <th class="text-center">Ordered</th>
-                                        <th class="text-center">Delivered</th>
-                                        <th class="text-center">Outstanding</th>
-                                        <th class="text-end">Unit Price</th>
-                                        <th class="text-end">Tax</th>
-                                        <th class="text-end">Total</th>
+                                        <th><?= htmlspecialchars(t('Product')) ?></th>
+                                        <th class="text-center"><?= htmlspecialchars(t('Ordered')) ?></th>
+                                        <th class="text-center"><?= htmlspecialchars(t('Delivered')) ?></th>
+                                        <th class="text-center"><?= htmlspecialchars(t('Outstanding')) ?></th>
+                                        <th class="text-end"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                        <th class="text-end"><?= htmlspecialchars(t('Tax')) ?></th>
+                                        <th class="text-end"><?= htmlspecialchars(t('Total')) ?></th>
                                     </tr>
                                 </thead>
                                 <tbody id="itemsTableBody"></tbody>
                                 <tfoot class="border-top">
                                     <tr>
-                                        <td colspan="6" class="text-end text-muted">Subtotal</td>
+                                        <td colspan="6" class="text-end text-muted"><?= htmlspecialchars(t('Subtotal')) ?></td>
                                         <td class="text-end fw-bold" id="subtotal"></td>
                                     </tr>
                                     <tr>
-                                        <td colspan="6" class="text-end text-muted">Total Tax</td>
+                                        <td colspan="6" class="text-end text-muted"><?= htmlspecialchars(t('Total Tax')) ?></td>
                                         <td class="text-end fw-bold" id="taxTotal"></td>
                                     </tr>
                                     <tr class="bg-light">
-                                        <td colspan="6" class="text-end fw-bold fs-5">Grand Total</td>
+                                        <td colspan="6" class="text-end fw-bold fs-5"><?= htmlspecialchars(t('Grand Total')) ?></td>
                                         <td class="text-end fw-bold fs-5 text-primary" id="grandTotal"></td>
                                     </tr>
                                 </tfoot>
@@ -157,21 +157,21 @@ if ($lpo_id) {
             <div class="col-md-4">
                 <div class="card shadow-sm border-0 mb-3" id="workflowCard" style="display:none;">
                     <div class="card-header bg-light">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2"></i> Authorization Trail</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-shield-check me-2"></i> <?= htmlspecialchars(t('Authorization Trail')) ?></h6>
                     </div>
                     <div class="card-body p-0">
                         <div class="list-group list-group-flush small">
                             <div class="list-group-item">
-                                <div class="text-muted small">Prepared By:</div>
+                                <div class="text-muted small"><?= htmlspecialchars(t('Prepared By:')) ?></div>
                                 <div id="preparedByDisplay" class="fw-bold"></div>
                             </div>
                             <div class="list-group-item" id="reviewedByRow" style="display:none;">
-                                <div class="text-muted small">Reviewed By:</div>
+                                <div class="text-muted small"><?= htmlspecialchars(t('Reviewed By:')) ?></div>
                                 <div id="reviewedByDisplay" class="fw-bold"></div>
                                 <div id="reviewedAtDisplay" class="text-muted" style="font-size:0.75rem;"></div>
                             </div>
                             <div class="list-group-item" id="approvedByRow" style="display:none;">
-                                <div class="text-muted small">Approved By:</div>
+                                <div class="text-muted small"><?= htmlspecialchars(t('Approved By:')) ?></div>
                                 <div id="approvedByDisplay" class="fw-bold"></div>
                                 <div id="approvedAtDisplay" class="text-muted" style="font-size:0.75rem;"></div>
                             </div>
@@ -181,20 +181,20 @@ if ($lpo_id) {
 
                 <div class="card shadow-sm border-0 mb-3">
                     <div class="card-header bg-light">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i> Notes</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i> <?= htmlspecialchars(t('Notes')) ?></h6>
                     </div>
                     <div class="card-body">
-                        <p class="text-muted small mb-1">Description:</p>
-                        <p id="descriptionText" class="mb-3 fst-italic">No description provided.</p>
+                        <p class="text-muted small mb-1"><?= htmlspecialchars(t('Description:')) ?></p>
+                        <p id="descriptionText" class="mb-3 fst-italic"><?= htmlspecialchars(t('No description provided.')) ?></p>
                         <hr>
-                        <p class="text-muted small mb-1">Internal Notes:</p>
-                        <p id="internalNotes" class="mb-0 small">No notes provided.</p>
+                        <p class="text-muted small mb-1"><?= htmlspecialchars(t('Internal Notes:')) ?></p>
+                        <p id="internalNotes" class="mb-0 small"><?= htmlspecialchars(t('No notes provided.')) ?></p>
                     </div>
                 </div>
 
                 <div id="attachmentsSection" class="card shadow-sm border-0 mb-3 d-print-none" style="display: none;">
                     <div class="card-header bg-light">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip me-2"></i> Attachments</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip me-2"></i> <?= htmlspecialchars(t('Attachments')) ?></h6>
                     </div>
                     <div class="card-body">
                         <div id="attachmentsList" class="d-grid gap-2"></div>
@@ -207,7 +207,7 @@ if ($lpo_id) {
         <!-- ── FULFILLMENT SECTION (linked outbound DNs) — screen only ── -->
         <div class="d-print-none mt-4">
             <div class="d-flex align-items-center justify-content-between mb-3">
-                <h5 class="fw-bold mb-0"><i class="bi bi-truck me-2 text-primary"></i>Delivery Notes (Outbound)</h5>
+                <h5 class="fw-bold mb-0"><i class="bi bi-truck me-2 text-primary"></i><?= htmlspecialchars(t('Delivery Notes (Outbound)')) ?></h5>
                 <small class="text-muted"><?= count($dn_list) ?> delivery note<?= count($dn_list) > 1 ? 's' : '' ?></small>
             </div>
             <?php foreach ($dn_list as $dn): ?>
@@ -222,7 +222,7 @@ if ($lpo_id) {
                     <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0 align-middle">
                             <thead class="table-light">
-                                <tr><th class="ps-3">Product</th><th class="text-center">Qty Delivered</th><th class="text-center">Unit</th></tr>
+                                <tr><th class="ps-3"><?= htmlspecialchars(t('Product')) ?></th><th class="text-center"><?= htmlspecialchars(t('Qty Delivered')) ?></th><th class="text-center"><?= htmlspecialchars(t('Unit')) ?></th></tr>
                             </thead>
                             <tbody>
                                 <?php foreach ($dn['items'] as $di): ?>
@@ -236,7 +236,7 @@ if ($lpo_id) {
                         </table>
                     </div>
                     <?php else: ?>
-                    <p class="text-muted small p-3 mb-0">No items recorded on this delivery note.</p>
+                    <p class="text-muted small p-3 mb-0"><?= htmlspecialchars(t('No items recorded on this delivery note.')) ?></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -285,7 +285,7 @@ function loadLpoDetails() {
         onData: function(response) {
             if (!response.success) {
                 // Not found / access denied — redirect rather than offer a retry.
-                Swal.fire('Error', response.message, 'error').then(() => { window.location.href = '<?= getUrl("lpos") ?>'; });
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error').then(() => { window.location.href = '<?= getUrl("lpos") ?>'; });
                 return;
             }
             renderLpo(response.data);
@@ -313,13 +313,13 @@ function renderLpo(o) {
     workflow.empty();
 
     if (o.status === 'pending' && LPO_CAN_REVIEW) {
-        workflow.append(`<button class="btn btn-blue-touch shadow-sm" onclick="submitForReview()"><i class="bi bi-check2 me-1"></i> Mark Reviewed</button>`);
+        workflow.append(`<button class="btn btn-blue-touch shadow-sm" onclick="submitForReview()"><i class="bi bi-check2 me-1"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></button>`);
     } else if (o.status === 'reviewed' && LPO_CAN_APPROVE) {
-        workflow.append(`<button class="btn btn-success shadow-sm" onclick="approveLpo()"><i class="bi bi-check-circle-fill me-1"></i> Approve LPO</button>`);
+        workflow.append(`<button class="btn btn-success shadow-sm" onclick="approveLpo()"><i class="bi bi-check-circle-fill me-1"></i> <?= htmlspecialchars(t('Approve LPO')) ?></button>`);
     }
 
     if ((o.status === 'approved' || o.status === 'partially_fulfilled') && LPO_CAN_CREATE_DN) {
-        workflow.append(`<a href="<?= getUrl('dn_outbound') ?>?lpo_id=${o.lpo_id}" class="btn btn-outline-info shadow-sm"><i class="bi bi-truck me-1"></i> Create DN (Outbound)</a>`);
+        workflow.append(`<a href="<?= getUrl('dn_outbound') ?>?lpo_id=${o.lpo_id}" class="btn btn-outline-info shadow-sm"><i class="bi bi-truck me-1"></i> <?= htmlspecialchars(t('Create DN (Outbound)')) ?></a>`);
     }
 
     if (!['pending', 'reviewed', 'approved'].includes(o.status) && !LPO_IS_ADMIN) {
@@ -394,8 +394,8 @@ function renderLpo(o) {
             <div class="border rounded mb-2 p-2 bg-white" style="font-size:0.82rem;">
                 <div class="fw-bold">${item.product_name}</div>
                 <div class="d-flex flex-wrap gap-2 mt-1 align-items-center">
-                    <span class="text-muted">Qty: <strong>${item.quantity}</strong></span>
-                    <span class="text-muted">Unit: <strong>${formatCurrency(item.unit_price, currency)}</strong></span>
+                    <span class="text-muted"><?= htmlspecialchars(t('Qty:')) ?> <strong>${item.quantity}</strong></span>
+                    <span class="text-muted"><?= htmlspecialchars(t('Unit:')) ?> <strong>${formatCurrency(item.unit_price, currency)}</strong></span>
                     <span class="text-danger fw-bold">${formatCurrency(item.total, currency)}</span>
                 </div>
             </div>
@@ -436,28 +436,28 @@ function getStatusColor(status) {
 
 function submitForReview() {
     Swal.fire({
-        title: 'Submit for Review?', text: 'This LPO will be sent for review.',
+        title: <?= tj('Submit for Review?') ?>, text: <?= tj('This LPO will be sent for review.') ?>,
         icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd',
-        confirmButtonText: 'Yes, Submit', cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, Submit') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then(result => {
         if (!result.isConfirmed) return;
         $.post('<?= getUrl('api/review_lpo') ?>', { lpo_id: lpoId }, function(res) {
-            if (res.success) { Swal.fire({ icon: 'success', title: 'Submitted!', text: res.message }).then(() => location.reload()); }
-            else { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); }
+            if (res.success) { Swal.fire({ icon: 'success', title: <?= tj('Submitted!') ?>, text: res.message }).then(() => location.reload()); }
+            else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); }
         }, 'json');
     });
 }
 
 function approveLpo() {
     Swal.fire({
-        title: 'Approve LPO?', text: 'Are you sure you want to approve this LPO?',
+        title: <?= tj('Approve LPO?') ?>, text: <?= tj('Are you sure you want to approve this LPO?') ?>,
         icon: 'question', showCancelButton: true, confirmButtonColor: '#198754',
-        confirmButtonText: 'Yes, Approve', cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, Approve') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then(result => {
         if (!result.isConfirmed) return;
         $.post('<?= getUrl('api/approve_lpo') ?>', { lpo_id: lpoId }, function(res) {
-            if (res.success) { Swal.fire({ icon: 'success', title: 'Approved!', text: res.message }).then(() => location.reload()); }
-            else { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); }
+            if (res.success) { Swal.fire({ icon: 'success', title: <?= tj('Approved!') ?>, text: res.message }).then(() => location.reload()); }
+            else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); }
         }, 'json');
     });
 }

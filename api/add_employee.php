@@ -39,7 +39,7 @@ try {
     // Same gate for the optional warehouse assignment.
     if (!empty($_POST['warehouse_id']) && function_exists('userCan') && !userCan('warehouse', (int)$_POST['warehouse_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: shop not in your scope.' : 'Access denied: warehouse not in your scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: shop not in your scope.') : 'Access denied: warehouse not in your scope.']);
         exit();
     }
 
@@ -74,7 +74,7 @@ try {
     );
     $stmt->execute([$employee_code, $employee_number, $_POST['email']]);
     if ($stmt->fetchColumn() > 0) {
-        throw new Exception("Employee code, employee number, or email already exists. Please use unique values.");
+        throw new Exception(t("Employee code, employee number, or email already exists. Please use unique values."));
     }
 
     // Handle document uploads
@@ -91,21 +91,21 @@ try {
         $photo_ext = strtolower(pathinfo($_FILES['photo_file']['name'], PATHINFO_EXTENSION));
         $allowed_photo_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
         if (!in_array($photo_ext, $allowed_photo_ext, true)) {
-            throw new Exception("Profile photo must be JPG, PNG, GIF or WEBP.");
+            throw new Exception(t("Profile photo must be JPG, PNG, GIF or WEBP."));
         }
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $photo_mime = $finfo->file($_FILES['photo_file']['tmp_name']);
         $allowed_photo_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         if (!in_array($photo_mime, $allowed_photo_mime, true)) {
-            throw new Exception("That file is not a valid image (detected type: " . htmlspecialchars($photo_mime ?: 'unknown') . ").");
+            throw new Exception(t("That file is not a valid image (detected type: ") . htmlspecialchars($photo_mime ?: 'unknown') . ").");
         }
         if ($_FILES['photo_file']['size'] > 2 * 1024 * 1024) {
-            throw new Exception("Profile photo must be under 2MB.");
+            throw new Exception(t("Profile photo must be under 2MB."));
         }
         $photo_filename = 'photo_' . bin2hex(random_bytes(8)) . '.' . $photo_ext;
         assertUploadWithinQuota($pdo, (int)$_FILES['photo_file']['size']);
         if (!move_uploaded_file($_FILES['photo_file']['tmp_name'], $upload_dir . $photo_filename)) {
-            throw new Exception("Failed to upload profile photo.");
+            throw new Exception(t("Failed to upload profile photo."));
         }
         $photo_rel_path = 'uploads/hr/employees/' . $photo_filename;
     }
@@ -160,12 +160,12 @@ try {
                         $_SESSION['user_id']
                     ]);
                 } else {
-                    throw new Exception("Failed to upload " . strtoupper($key) . " document.");
+                    throw new Exception(t("Failed to upload ") . strtoupper($key) . t(" document."));
                 }
             } else if ($is_mandatory) {
                 // Not uploaded and it's mandatory
                 $label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? 'ID Copy' : 'Certificates'));
-                throw new Exception("Document is compulsory: Please upload " . $label);
+                throw new Exception(t("Document is compulsory: Please upload ") . $label);
             }
         }
     }
@@ -183,7 +183,7 @@ try {
         $mgrStmt = $pdo->prepare("SELECT first_name, last_name FROM employees WHERE employee_id = ? AND status = 'active'");
         $mgrStmt->execute([$reporting_to_id]);
         $mgrRow = $mgrStmt->fetch(PDO::FETCH_ASSOC);
-        if (!$mgrRow) throw new Exception('Selected manager does not exist');
+        if (!$mgrRow) throw new Exception(t('Selected manager does not exist'));
         $reporting_to_name = trim($mgrRow['first_name'] . ' ' . $mgrRow['last_name']);
     }
 
@@ -320,7 +320,7 @@ try {
         catch (Throwable $e) { error_log('onboarding auto-spawn: ' . $e->getMessage()); }
     }
 
-    echo json_encode(['success' => true, 'message' => 'Employee added successfully', 'id' => $employee_id]);
+    echo json_encode(['success' => true, 'message' => t('Employee added successfully'), 'id' => $employee_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

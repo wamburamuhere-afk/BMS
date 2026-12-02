@@ -394,43 +394,43 @@ $sr_status_badge = [
 <div class="container-fluid mt-4">
     <?php if ($proj_ctx_id > 0): ?>
     <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 d-print-none">
-        <span class="small mb-0"><i class="bi bi-diagram-3 me-1"></i>Viewing within project: <strong><?= caseFormat($proj_ctx_name) ?></strong></span>
+        <span class="small mb-0"><i class="bi bi-diagram-3 me-1"></i><?= htmlspecialchars(t('Viewing within project:')) ?> <strong><?= caseFormat($proj_ctx_name) ?></strong></span>
         <a href="<?= htmlspecialchars($proj_ctx_return) ?>" class="btn btn-outline-primary btn-sm text-nowrap">
-            <i class="bi bi-arrow-left me-1"></i> Back to Project
+            <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back to Project')) ?>
         </a>
     </div>
     <?php endif; ?>
     <!-- Professional Print Header -->
     <div class="print-header d-none d-print-block text-center mb-4">
         
-        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">EMPLOYEE PROFILE REPORT</h2>
+        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('EMPLOYEE PROFILE REPORT')) ?></h2>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
     <div class="row mb-3">
         <div class="col-12 d-flex justify-content-between align-items-center">
             <a href="<?= getUrl('employees') ?>" class="btn btn-outline-secondary d-print-none">
-                <i class="bi bi-arrow-left"></i> Back to Employees
+                <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Employees')) ?>
             </a>
             <div class="d-flex gap-2 d-print-none">
                 <?php if ($can_create_lifecycle && $is_active_employee): ?>
                 <div class="dropdown">
                     <button class="btn btn-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-person-lines-fill me-1"></i> HR Action
+                        <i class="bi bi-person-lines-fill me-1"></i> <?= htmlspecialchars(t('HR Action')) ?>
                     </button>
                     <ul class="dropdown-menu shadow border-0 p-2">
-                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('promotion')"><i class="bi bi-arrow-up-circle text-primary me-2"></i> Promote</button></li>
-                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('transfer')"><i class="bi bi-arrow-left-right text-primary me-2"></i> Transfer</button></li>
-                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('award')"><i class="bi bi-trophy text-primary me-2"></i> Award</button></li>
-                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('warning')"><i class="bi bi-exclamation-triangle text-primary me-2"></i> Warn</button></li>
-                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('complaint')"><i class="bi bi-chat-left-text text-primary me-2"></i> Record Complaint</button></li>
+                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('promotion')"><i class="bi bi-arrow-up-circle text-primary me-2"></i> <?= htmlspecialchars(t('Promote')) ?></button></li>
+                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('transfer')"><i class="bi bi-arrow-left-right text-primary me-2"></i> <?= htmlspecialchars(t('Transfer')) ?></button></li>
+                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('award')"><i class="bi bi-trophy text-primary me-2"></i> <?= htmlspecialchars(t('Award')) ?></button></li>
+                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('warning')"><i class="bi bi-exclamation-triangle text-primary me-2"></i> <?= htmlspecialchars(t('Warn')) ?></button></li>
+                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('complaint')"><i class="bi bi-chat-left-text text-primary me-2"></i> <?= htmlspecialchars(t('Record Complaint')) ?></button></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('resignation')"><i class="bi bi-box-arrow-right me-2"></i> Resignation</button></li>
-                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="openLifecycleModal('termination')"><i class="bi bi-x-octagon text-danger me-2"></i> Termination</button></li>
+                        <li><button class="dropdown-item py-2 rounded" onclick="openLifecycleModal('resignation')"><i class="bi bi-box-arrow-right me-2"></i> <?= htmlspecialchars(t('Resignation')) ?></button></li>
+                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="openLifecycleModal('termination')"><i class="bi bi-x-octagon text-danger me-2"></i> <?= htmlspecialchars(t('Termination')) ?></button></li>
                     </ul>
                 </div>
                 <?php endif; ?>
                 <button onclick="printEmployeeReport()" class="btn btn-info text-white shadow-sm">
-                    <i class="bi bi-printer"></i> Print Employee Profile
+                    <i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print Employee Profile')) ?>
                 </button>
             </div>
         </div>
@@ -458,17 +458,17 @@ $sr_status_badge = [
                     <div class="d-grid gap-2 d-print-none">
                          <?php if (isAdmin() || canEdit('employees')): ?>
                         <button class="btn btn-primary" onclick="editEmployee(<?= $employee['employee_id'] ?>)">
-                            <i class="bi bi-pencil"></i> Edit Profile
+                            <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit Profile')) ?>
                         </button>
                         <?php endif; ?>
                         <a href="javascript:void(0)" onclick="showEmpTab('pane-attendance')" class="btn btn-outline-primary d-print-none">
-                            <i class="bi bi-clock"></i> View Attendance
+                            <i class="bi bi-clock"></i> <?= htmlspecialchars(t('View Attendance')) ?>
                         </a>
                         <a href="javascript:void(0)" onclick="showEmpTab('pane-payroll')" class="btn btn-outline-info d-print-none">
-                            <i class="bi bi-cash-stack"></i> View Payroll
+                            <i class="bi bi-cash-stack"></i> <?= htmlspecialchars(t('View Payroll')) ?>
                         </a>
                         <a href="javascript:void(0)" onclick="showEmpTab('pane-leave')" class="btn btn-outline-secondary d-print-none">
-                            <i class="bi bi-calendar-week"></i> View Leave
+                            <i class="bi bi-calendar-week"></i> <?= htmlspecialchars(t('View Leave')) ?>
                         </a>
                     </div>
                 </div>
@@ -476,19 +476,19 @@ $sr_status_badge = [
                     <div class="row text-center">
                         <div class="col-3 border-end">
                             <h5 class="mb-0"><?= $employee['total_attendance'] ?></h5>
-                            <small class="text-muted">Attendance</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('Attendance')) ?></small>
                         </div>
                         <div class="col-3 border-end">
                             <h5 class="mb-0"><?= $employee['total_leaves'] ?></h5>
-                            <small class="text-muted">Leaves</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('Leaves')) ?></small>
                         </div>
                         <div class="col-3 border-end">
                             <h5 class="mb-0"><?= (int)$employee['total_awards'] ?></h5>
-                            <small class="text-muted">Awards</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('Awards')) ?></small>
                         </div>
                         <div class="col-3">
                             <h5 class="mb-0"><?= (int)$employee['total_warnings'] ?></h5>
-                            <small class="text-muted">Warnings</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('Warnings')) ?></small>
                         </div>
                     </div>
                 </div>
@@ -497,12 +497,12 @@ $sr_status_badge = [
             <!-- Direct Reports (Tier 2, Phase 2.4) -->
             <div class="card mb-4 shadow-sm">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                    <h5 class="card-title mb-0"><i class="bi bi-people text-primary"></i> Direct Reports</h5>
+                    <h5 class="card-title mb-0"><i class="bi bi-people text-primary"></i> <?= htmlspecialchars(t('Direct Reports')) ?></h5>
                     <span class="badge bg-primary"><?= count($direct_reports) ?></span>
                 </div>
                 <div class="card-body">
                     <?php if (empty($direct_reports)): ?>
-                    <p class="text-muted mb-0 small">No direct reports.</p>
+                    <p class="text-muted mb-0 small"><?= htmlspecialchars(t('No direct reports.')) ?></p>
                     <?php else: ?>
                     <ul class="list-unstyled mb-0">
                         <?php foreach ($direct_reports as $dr): ?>
@@ -523,71 +523,71 @@ $sr_status_badge = [
             <!-- Contact Info -->
             <div class="card mb-4 shadow-sm" id="contactInfoCard">
                 <div class="card-header bg-white">
-                    <h5 class="card-title mb-0"><i class="bi bi-person-lines-fill"></i> Contact Info</h5>
+                    <h5 class="card-title mb-0"><i class="bi bi-person-lines-fill"></i> <?= htmlspecialchars(t('Contact Info')) ?></h5>
                 </div>
                 <div class="card-body">
                     <ul class="list-unstyled mb-0">
                         <li class="mb-3">
                             <i class="bi bi-envelope text-primary me-2"></i> 
-                            <strong>Email:</strong><br>
+                            <strong><?= htmlspecialchars(t('Email:')) ?></strong><br>
                             <a href="mailto:<?= safe_output($employee['email']) ?>" class="text-decoration-none ms-4"><?= safe_output($employee['email']) ?></a>
                         </li>
                         <li class="mb-3">
                             <i class="bi bi-telephone text-primary me-2"></i>
-                            <strong>Phone:</strong><br>
+                            <strong><?= htmlspecialchars(t('Phone:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['phone']) ?></span>
                         </li>
                         <?php if (!empty($employee['alternate_phone'])): ?>
                         <li class="mb-3">
                             <i class="bi bi-telephone-plus text-primary me-2"></i>
-                            <strong>Alternate Phone:</strong><br>
+                            <strong><?= htmlspecialchars(t('Alternate Phone:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['alternate_phone']) ?></span>
                         </li>
                         <?php endif; ?>
                         <li class="mb-3">
                             <i class="bi bi-geo-alt text-primary me-2"></i>
-                            <strong>Address:</strong><br>
+                            <strong><?= htmlspecialchars(t('Address:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['physical_address'] ?? $employee['address']) ?></span>
                         </li>
                         <?php if (!empty($employee['postal_address'])): ?>
                         <li class="mb-3">
                             <i class="bi bi-mailbox text-primary me-2"></i>
-                            <strong>Postal Address:</strong><br>
+                            <strong><?= htmlspecialchars(t('Postal Address:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['postal_address']) ?></span>
                         </li>
                         <?php endif; ?>
                         <?php if (!empty($employee['country'])): ?>
                         <li class="mb-3">
                             <i class="bi bi-globe text-primary me-2"></i>
-                            <strong>Country:</strong><br>
+                            <strong><?= htmlspecialchars(t('Country:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['country']) ?></span>
                         </li>
                         <?php endif; ?>
                         <?php if (!empty($employee['state'])): ?>
                         <li class="mb-3">
                             <i class="bi bi-globe text-primary me-2"></i>
-                            <strong>Region:</strong><br>
+                            <strong><?= htmlspecialchars(t('Region:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['state']) ?></span>
                         </li>
                         <?php endif; ?>
                         <?php if (!empty($employee['city'])): ?>
                         <li class="mb-3">
                             <i class="bi bi-globe text-primary me-2"></i>
-                            <strong>District:</strong><br>
+                            <strong><?= htmlspecialchars(t('District:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['city']) ?></span>
                         </li>
                         <?php endif; ?>
                         <?php if (!empty($employee['ward'])): ?>
                         <li class="mb-3">
                             <i class="bi bi-globe text-primary me-2"></i>
-                            <strong>Ward:</strong><br>
+                            <strong><?= htmlspecialchars(t('Ward:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['ward']) ?></span>
                         </li>
                         <?php endif; ?>
                         <?php if (!empty($employee['village'])): ?>
                         <li class="mb-3">
                             <i class="bi bi-globe text-primary me-2"></i>
-                            <strong>Street/Village:</strong><br>
+                            <strong><?= htmlspecialchars(t('Street/Village:')) ?></strong><br>
                             <span class="ms-4"><?= caseFormat($employee['village']) ?></span>
                         </li>
                         <?php endif; ?>
@@ -691,7 +691,7 @@ $sr_status_badge = [
                             <p class="fw-bold"><?= !empty($employee['bank_branch']) ? caseFormat($employee['bank_branch']) : 'N/A' ?></p>
                         </div>
                         <div class="col-sm-6 col-md-4">
-                            <label class="text-muted small text-uppercase">Bank Identifier Code <small>(SWIFT/routing)</small></label>
+                            <label class="text-muted small text-uppercase"><?= htmlspecialchars(t('Bank Identifier Code')) ?> <small>(SWIFT/routing)</small></label>
                             <p class="fw-bold"><?= caseFormat($employee['bank_swift_code'] ?? 'N/A') ?></p>
                         </div>
                         <div class="col-sm-6 col-md-4">
@@ -705,7 +705,7 @@ $sr_status_badge = [
             <!-- Compensation & Payment -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0"><i class="bi bi-cash-coin text-success me-1"></i> Compensation &amp; Payment</h5>
+                    <h5 class="mb-0"><i class="bi bi-cash-coin text-success me-1"></i> <?= htmlspecialchars(t('Compensation & Payment')) ?></h5>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
@@ -743,7 +743,7 @@ $sr_status_badge = [
                                         <span class="badge bg-success me-1"><?= ucfirst(str_replace('_', ' ', $b)) ?></span>
                                     <?php endforeach;
                                 else: ?>
-                                    <span class="text-muted fw-normal">None</span>
+                                    <span class="text-muted fw-normal"><?= htmlspecialchars(t('None')) ?></span>
                                 <?php endif; ?>
                             </p>
                         </div>
@@ -754,7 +754,7 @@ $sr_status_badge = [
             <!-- Emergency Contact Card -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0 text-danger"><i class="bi bi-person-exclamation"></i> Emergency Contact</h5>
+                    <h5 class="mb-0 text-danger"><i class="bi bi-person-exclamation"></i> <?= htmlspecialchars(t('Emergency Contact')) ?></h5>
                 </div>
                 <div class="card-body">
                     <div class="row g-3">
@@ -795,18 +795,18 @@ $sr_status_badge = [
                  and entirely d-print-none: none of it — including Documents — belongs on a
                  printed employee profile. -->
             <ul class="nav nav-pills mb-3 d-print-none flex-wrap" id="employeeExtrasTabs" role="tablist">
-                <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pane-service" type="button" role="tab"><i class="bi bi-clock-history me-1"></i> Service Record</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-salary" type="button" role="tab"><i class="bi bi-sliders me-1"></i> Salary Structure</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-documents" type="button" role="tab"><i class="bi bi-folder2-open me-1"></i> Documents</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-contracts" type="button" role="tab"><i class="bi bi-file-earmark-text me-1"></i> Contracts</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-performance" type="button" role="tab"><i class="bi bi-graph-up-arrow me-1"></i> Performance</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-training" type="button" role="tab"><i class="bi bi-mortarboard me-1"></i> Training</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-onboarding" type="button" role="tab"><i class="bi bi-check2-square me-1"></i> Onboarding</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-meetings" type="button" role="tab"><i class="bi bi-calendar-event me-1"></i> Meetings &amp; Trips</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-notes" type="button" role="tab"><i class="bi bi-sticky me-1"></i> Notes</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-attendance" type="button" role="tab"><i class="bi bi-calendar-check me-1"></i> Attendance</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-payroll" type="button" role="tab"><i class="bi bi-cash-stack me-1"></i> Payroll</button></li>
-                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-leave" type="button" role="tab"><i class="bi bi-calendar-week me-1"></i> Leave</button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#pane-service" type="button" role="tab"><i class="bi bi-clock-history me-1"></i> <?= htmlspecialchars(t('Service Record')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-salary" type="button" role="tab"><i class="bi bi-sliders me-1"></i> <?= htmlspecialchars(t('Salary Structure')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-documents" type="button" role="tab"><i class="bi bi-folder2-open me-1"></i> <?= htmlspecialchars(t('Documents')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-contracts" type="button" role="tab"><i class="bi bi-file-earmark-text me-1"></i> <?= htmlspecialchars(t('Contracts')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-performance" type="button" role="tab"><i class="bi bi-graph-up-arrow me-1"></i> <?= htmlspecialchars(t('Performance')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-training" type="button" role="tab"><i class="bi bi-mortarboard me-1"></i> <?= htmlspecialchars(t('Training')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-onboarding" type="button" role="tab"><i class="bi bi-check2-square me-1"></i> <?= htmlspecialchars(t('Onboarding')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-meetings" type="button" role="tab"><i class="bi bi-calendar-event me-1"></i> <?= htmlspecialchars(t('Meetings & Trips')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-notes" type="button" role="tab"><i class="bi bi-sticky me-1"></i> <?= htmlspecialchars(t('Notes')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-attendance" type="button" role="tab"><i class="bi bi-calendar-check me-1"></i> <?= htmlspecialchars(t('Attendance')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-payroll" type="button" role="tab"><i class="bi bi-cash-stack me-1"></i> <?= htmlspecialchars(t('Payroll')) ?></button></li>
+                <li class="nav-item" role="presentation"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-leave" type="button" role="tab"><i class="bi bi-calendar-week me-1"></i> <?= htmlspecialchars(t('Leave')) ?></button></li>
             </ul>
             <div class="tab-content d-print-none">
             <div class="tab-pane fade show active" id="pane-service" role="tabpanel">
@@ -814,14 +814,14 @@ $sr_status_badge = [
             <!-- Service Record (Tier 1 — lifecycle timeline) -->
             <div class="card shadow-sm mb-4" id="serviceRecordCard">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0"><i class="bi bi-clock-history text-primary me-1"></i> Service Record</h5>
+                    <h5 class="mb-0"><i class="bi bi-clock-history text-primary me-1"></i> <?= htmlspecialchars(t('Service Record')) ?></h5>
                     <span class="badge" style="background:#e7f0ff;color:#084298;border:1px solid #b6ccfe"><?= count($sr_events) ?> event<?= count($sr_events) === 1 ? '' : 's' ?></span>
                 </div>
                 <div class="card-body">
                     <?php if (!$sr_events): ?>
                     <div class="text-center text-muted py-4">
                         <i class="bi bi-clock-history" style="font-size:2rem;"></i>
-                        <p class="mb-0 mt-2">No service record entries yet. Promotions, transfers, awards and other HR actions will appear here once recorded.</p>
+                        <p class="mb-0 mt-2"><?= htmlspecialchars(t('No service record entries yet. Promotions, transfers, awards and other HR actions will appear here once recorded.')) ?></p>
                     </div>
                     <?php else: ?>
                     <div class="sr-timeline">
@@ -867,22 +867,22 @@ $sr_status_badge = [
                                 <div class="small mt-1"><?= caseFormat($ev['description']) ?></div>
                                 <?php endif; ?>
                                 <div class="small text-muted mt-1">
-                                    Recorded by <?= caseFormat($ev['created_by_name'], '—') ?>
+                                    <?= htmlspecialchars(t('Recorded by')) ?> <?= caseFormat($ev['created_by_name'], '—') ?>
                                     <?php if ($ev['approved_by_name']): ?>
-                                        · <?= $ev['status'] === 'rejected' ? 'Rejected' : 'Approved' ?> by <?= caseFormat($ev['approved_by_name']) ?><?= $ev['approved_at'] ? ' on ' . date('d M Y', strtotime($ev['approved_at'])) : '' ?>
+                                        · <?= $ev['status'] === 'rejected' ? t('Rejected') : t('Approved') ?> by <?= caseFormat($ev['approved_by_name']) ?><?= $ev['approved_at'] ? ' on ' . date('d M Y', strtotime($ev['approved_at'])) : '' ?>
                                     <?php endif; ?>
                                     <?php if (!empty($ev['reject_reason'])): ?>
-                                        · <span class="text-danger">Reason: <?= caseFormat($ev['reject_reason']) ?></span>
+                                        · <span class="text-danger"><?= htmlspecialchars(t('Reason:')) ?> <?= caseFormat($ev['reject_reason']) ?></span>
                                     <?php endif; ?>
                                     <?php if (!empty($ev['attachment_path'])): ?>
                                         · <a href="<?= buildUrl('api/download_lifecycle_attachment.php') ?>?event_id=<?= (int)$ev['event_id'] ?>" class="d-print-none"><i class="bi bi-paperclip"></i> <?= caseFormat($ev['attachment_name'], 'Attachment') ?></a>
                                     <?php endif; ?>
                                     <?php if (in_array($ev['event_type'], ['warning', 'complaint'], true) && $ev['status'] === 'approved'): ?>
                                         <?php if (!empty($ev['acknowledged_at'])): ?>
-                                        · <span class="text-success"><i class="bi bi-check-circle-fill"></i> Acknowledged by employee on <?= date('d M Y', strtotime($ev['acknowledged_at'])) ?></span>
+                                        · <span class="text-success"><i class="bi bi-check-circle-fill"></i> <?= htmlspecialchars(t('Acknowledged by employee on')) ?> <?= date('d M Y', strtotime($ev['acknowledged_at'])) ?></span>
                                         <?php if (!empty($ev['acknowledgment_note'])): ?><div class="fst-italic">"<?= caseFormat($ev['acknowledgment_note']) ?>"</div><?php endif; ?>
                                         <?php else: ?>
-                                        · <span class="text-warning"><i class="bi bi-exclamation-circle-fill"></i> Not yet acknowledged by employee</span>
+                                        · <span class="text-warning"><i class="bi bi-exclamation-circle-fill"></i> <?= htmlspecialchars(t('Not yet acknowledged by employee')) ?></span>
                                         <?php endif; ?>
                                     <?php endif; ?>
                                 </div>
@@ -900,17 +900,17 @@ $sr_status_badge = [
             <!-- Salary Structure (Plan H1) -->
             <div class="card shadow-sm mb-4" id="salaryStructureCard">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0"><i class="bi bi-sliders text-primary me-1"></i> Salary Structure</h5>
+                    <h5 class="mb-0"><i class="bi bi-sliders text-primary me-1"></i> <?= htmlspecialchars(t('Salary Structure')) ?></h5>
                     <?php if ($can_edit_salary && $is_active_employee): ?>
-                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#assignCompModal"><i class="bi bi-plus-circle me-1"></i> Add Component</button>
+                    <button class="btn btn-sm btn-primary" data-bs-toggle="modal" data-bs-target="#assignCompModal"><i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add Component')) ?></button>
                     <?php endif; ?>
                 </div>
                 <div class="card-body">
                     <div class="row g-2 mb-3">
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Basic</div><div class="fw-bold"><?= number_format($basic, 2) ?></div></div></div>
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Gross Earnings</div><div class="fw-bold text-primary"><?= number_format($struct_earn, 2) ?></div></div></div>
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Deductions</div><div class="fw-bold text-danger"><?= number_format($struct_deduct, 2) ?></div></div></div>
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Net (est.)</div><div class="fw-bold" style="color:#052c65;"><?= number_format($struct_net, 2) ?></div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= htmlspecialchars(t('Basic')) ?></div><div class="fw-bold"><?= number_format($basic, 2) ?></div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= htmlspecialchars(t('Gross Earnings')) ?></div><div class="fw-bold text-primary"><?= number_format($struct_earn, 2) ?></div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= htmlspecialchars(t('Deductions')) ?></div><div class="fw-bold text-danger"><?= number_format($struct_deduct, 2) ?></div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= htmlspecialchars(t('Net (est.)')) ?></div><div class="fw-bold" style="color:#052c65;"><?= number_format($struct_net, 2) ?></div></div></div>
                     </div>
                     <div class="table-responsive">
                         <table class="table table-sm align-middle mb-0" id="salaryStructureTable">
@@ -925,7 +925,7 @@ $sr_status_badge = [
                                     <td class="ps-3"><?= $sn++ ?></td>
                                     <td class="fw-semibold"><?= caseFormat($r['component_name']) ?></td>
                                     <td><span class="badge-status" style="background:<?= $isDed ? '#dc3545' : '#0d6efd' ?>;color:#fff;font-size:.62rem;padding:.3em .55em;border-radius:6px;"><?= strtoupper($r['component_type']) ?></span></td>
-                                    <td class="small"><?= $r['calculation_type'] === 'percentage' ? number_format((float)$r['amount'], 2) . '% of basic' : 'Fixed' ?></td>
+                                    <td class="small"><?= $r['calculation_type'] === 'percentage' ? number_format((float)$r['amount'], 2) . '% of basic' : t('Fixed') ?></td>
                                     <td class="text-end <?= $isDed ? 'text-danger' : '' ?>"><?= ($isDed ? '−' : '') . number_format($val, 2) ?></td>
                                     <td class="text-end pe-3 d-print-none">
                                         <?php if ($can_edit_salary): ?>
@@ -934,7 +934,7 @@ $sr_status_badge = [
                                                 <i class="bi bi-gear-fill text-primary"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                                <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="removeComponent(<?= (int)$r['employee_component_id'] ?>)"><i class="bi bi-trash me-2"></i> Remove</a></li>
+                                                <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="removeComponent(<?= (int)$r['employee_component_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Remove')) ?></a></li>
                                             </ul>
                                         </div>
                                         <?php endif; ?>
@@ -953,7 +953,7 @@ $sr_status_badge = [
                 <div class="modal-dialog">
                     <div class="modal-content border-0 shadow">
                         <div class="modal-header bg-primary text-white">
-                            <h5 class="modal-title"><i class="bi bi-sliders me-1"></i> Add Salary Component</h5>
+                            <h5 class="modal-title"><i class="bi bi-sliders me-1"></i> <?= htmlspecialchars(t('Add Salary Component')) ?></h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
                         <form id="assignCompForm" autocomplete="off">
@@ -961,24 +961,24 @@ $sr_status_badge = [
                                 <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                                 <input type="hidden" name="employee_id" value="<?= (int)$employee_id ?>">
                                 <div class="mb-3">
-                                    <label class="form-label small fw-bold">Component <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-bold"><?= htmlspecialchars(t('Component')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-static" name="component_id" id="ac-comp" required>
-                                        <option value="">Select a component…</option>
+                                        <option value=""><?= htmlspecialchars(t('Select a component…')) ?></option>
                                         <?php foreach ($sc_master as $c): ?>
                                             <option value="<?= (int)$c['component_id'] ?>" data-calc="<?= htmlspecialchars($c['calculation_type']) ?>" data-default="<?= htmlspecialchars($c['default_amount']) ?>" data-type="<?= htmlspecialchars($c['component_type']) ?>">
                                                 <?= caseFormat($c['component_name']) ?> (<?= ucfirst($c['component_type']) ?>)
                                             </option>
                                         <?php endforeach; ?>
                                     </select>
-                                    <div class="form-text text-muted">Manage the master list in <a href="<?= getUrl('salary_components') ?>" target="_blank">Salary Components</a>.</div>
+                                    <div class="form-text text-muted"><?= htmlspecialchars(t('Manage the master list in')) ?> <a href="<?= getUrl('salary_components') ?>" target="_blank"><?= htmlspecialchars(t('Salary Components')) ?></a>.</div>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label small fw-bold">Value for this employee <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-bold"><?= htmlspecialchars(t('Value for this employee')) ?> <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <input type="number" class="form-control" name="amount" id="ac-amount" step="0.01" min="0" required placeholder="0.00">
-                                        <span class="input-group-text" id="ac-unit">amount</span>
+                                        <span class="input-group-text" id="ac-unit"><?= htmlspecialchars(t('amount')) ?></span>
                                     </div>
-                                    <div class="form-text text-muted">Defaults from the component; override per employee. A % resolves against basic salary.</div>
+                                    <div class="form-text text-muted"><?= htmlspecialchars(t('Defaults from the component; override per employee. A % resolves against basic salary.')) ?></div>
                                 </div>
                                 <div class="mb-2">
                                     <label class="form-label small fw-bold"><?= t('Effective Date') ?></label>
@@ -986,8 +986,8 @@ $sr_status_badge = [
                                 </div>
                             </div>
                             <div class="modal-footer bg-light border-0">
-                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> Assign</button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                                <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Assign')) ?></button>
                             </div>
                         </form>
                     </div>
@@ -1003,7 +1003,7 @@ $sr_status_badge = [
                     <h5 class="mb-0"><?= t('Employee Documents') ?></h5>
                     <?php if ($can_create_documents): ?>
                     <button class="btn btn-sm btn-primary d-print-none" data-bs-toggle="modal" data-bs-target="#uploadDocModal">
-                        <i class="bi bi-cloud-upload me-1"></i> Upload Document
+                        <i class="bi bi-cloud-upload me-1"></i> <?= htmlspecialchars(t('Upload Document')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -1040,9 +1040,9 @@ $sr_status_badge = [
                                                     <i class="bi bi-gear-fill text-primary"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                                    <li><a class="dropdown-item py-2" href="<?= buildUrl('api/download_employee_document.php') ?>?emp_doc_id=<?= (int)$d['emp_doc_id'] ?>" target="_blank"><i class="bi bi-download text-primary me-2"></i> Download</a></li>
+                                                    <li><a class="dropdown-item py-2" href="<?= buildUrl('api/download_employee_document.php') ?>?emp_doc_id=<?= (int)$d['emp_doc_id'] ?>" target="_blank"><i class="bi bi-download text-primary me-2"></i> <?= htmlspecialchars(t('Download')) ?></a></li>
                                                     <?php if ($can_delete_documents): ?>
-                                                    <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteEmpDoc(<?= (int)$d['emp_doc_id'] ?>)"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                                    <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteEmpDoc(<?= (int)$d['emp_doc_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>
                                                     <?php endif; ?>
                                                 </ul>
                                             </div>
@@ -1073,7 +1073,7 @@ $sr_status_badge = [
                         if ($has_docs):
                         ?>
                         <div class="col-12 d-print-none">
-                            <p class="text-muted small mb-2"><i class="bi bi-archive me-1"></i> Legacy files</p>
+                            <p class="text-muted small mb-2"><i class="bi bi-archive me-1"></i> <?= htmlspecialchars(t('Legacy files')) ?></p>
                         </div>
                         <?php
                         endif;
@@ -1087,7 +1087,7 @@ $sr_status_badge = [
                                 <div>
                                     <h6 class="mb-1"><?= $info['label'] ?></h6>
                                     <a href="<?= $file_path ?>" target="_blank" class="btn btn-sm btn-primary">
-                                        <i class="bi bi-download"></i> View / Download
+                                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('View / Download')) ?>
                                     </a>
                                 </div>
                             </div>
@@ -1098,7 +1098,7 @@ $sr_status_badge = [
 
                         if (!$has_docs && !($can_view_documents && !empty($emp_documents))): ?>
                         <div class="col-12 text-center py-4">
-                            <p class="text-muted mb-0"><i class="bi bi-file-earmark-x me-1"></i> No documents uploaded for this employee.</p>
+                            <p class="text-muted mb-0"><i class="bi bi-file-earmark-x me-1"></i> <?= htmlspecialchars(t('No documents uploaded for this employee.')) ?></p>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -1111,7 +1111,7 @@ $sr_status_badge = [
                 <div class="modal-dialog">
                     <div class="modal-content">
                         <div class="modal-header bg-primary text-white">
-                            <h5 class="modal-title"><i class="bi bi-cloud-upload me-1"></i> Upload Document</h5>
+                            <h5 class="modal-title"><i class="bi bi-cloud-upload me-1"></i> <?= htmlspecialchars(t('Upload Document')) ?></h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
                         <form id="uploadDocForm" autocomplete="off">
@@ -1120,7 +1120,7 @@ $sr_status_badge = [
                                 <input type="hidden" name="employee_id" value="<?= (int)$employee_id ?>">
                                 <div id="upload-doc-message" class="mb-2"></div>
                                 <div class="mb-3">
-                                    <label class="form-label">Document Type <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= htmlspecialchars(t('Document Type')) ?> <span class="text-danger">*</span></label>
                                     <select name="doc_type_id" id="upload_doc_type_id" class="form-select select2-static" required>
                                         <option value=""></option>
                                         <?php foreach ($doc_types as $dt): ?>
@@ -1131,7 +1131,7 @@ $sr_status_badge = [
                                     </select>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">Document Name <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= htmlspecialchars(t('Document Name')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="document_name" required>
                                 </div>
                                 <div class="row">
@@ -1149,14 +1149,14 @@ $sr_status_badge = [
                                     <textarea class="form-control" name="notes" rows="2"></textarea>
                                 </div>
                                 <div class="mb-3">
-                                    <label class="form-label">File <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= htmlspecialchars(t('File')) ?> <span class="text-danger">*</span></label>
                                     <input type="file" class="form-control" name="file" required>
-                                    <div class="form-text">PDF, Word, Excel or image. Max 10MB.</div>
+                                    <div class="form-text"><?= htmlspecialchars(t('PDF, Word, Excel or image. Max 10MB.')) ?></div>
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Upload</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Upload')) ?></button>
                             </div>
                         </form>
                     </div>
@@ -1172,12 +1172,12 @@ $sr_status_badge = [
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><?= t('Contracts') ?></h5>
                     <a href="<?= getUrl('employee_contracts') ?>" class="btn btn-sm btn-outline-primary d-print-none">
-                        <i class="bi bi-arrow-repeat me-1"></i> Manage Contracts
+                        <i class="bi bi-arrow-repeat me-1"></i> <?= htmlspecialchars(t('Manage Contracts')) ?>
                     </a>
                 </div>
                 <div class="card-body">
                     <?php if (empty($emp_contracts)): ?>
-                    <p class="text-muted mb-0"><i class="bi bi-file-earmark-x me-1"></i> No contracts recorded for this employee.</p>
+                    <p class="text-muted mb-0"><i class="bi bi-file-earmark-x me-1"></i> <?= htmlspecialchars(t('No contracts recorded for this employee.')) ?></p>
                     <?php else: ?>
                     <div class="table-responsive">
                         <table class="table table-sm align-middle" id="empContractsTable">
@@ -1218,9 +1218,9 @@ $sr_status_badge = [
             <!-- Performance Card (Tier 3, Phase 3.3) -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-graph-up-arrow text-primary me-1"></i> Performance</h5>
+                    <h5 class="mb-0"><i class="bi bi-graph-up-arrow text-primary me-1"></i> <?= htmlspecialchars(t('Performance')) ?></h5>
                     <a href="<?= getUrl('hr_performance') ?>" class="btn btn-sm btn-outline-primary d-print-none">
-                        <i class="bi bi-clipboard-check me-1"></i> Appraisals
+                        <i class="bi bi-clipboard-check me-1"></i> <?= htmlspecialchars(t('Appraisals')) ?>
                     </a>
                 </div>
                 <div class="card-body">
@@ -1233,7 +1233,7 @@ $sr_status_badge = [
                     };
                     ?>
                     <?php if (!$latest_appraisal): ?>
-                    <p class="text-muted mb-0"><i class="bi bi-clipboard-x me-1"></i> No approved appraisals yet.</p>
+                    <p class="text-muted mb-0"><i class="bi bi-clipboard-x me-1"></i> <?= htmlspecialchars(t('No approved appraisals yet.')) ?></p>
                     <?php else: ?>
                     <div class="mb-3 p-3 rounded" style="background:#e7f0ff;border:1px solid #b6ccfe">
                         <div class="d-flex justify-content-between align-items-start flex-wrap">
@@ -1249,7 +1249,7 @@ $sr_status_badge = [
                         </div>
                     </div>
                     <?php if (count($appraisal_history) > 1): ?>
-                    <div class="small text-muted mb-1">History</div>
+                    <div class="small text-muted mb-1"><?= htmlspecialchars(t('History')) ?></div>
                     <ul class="list-unstyled mb-0">
                         <?php foreach (array_slice($appraisal_history, 1) as $h): ?>
                         <li class="d-flex justify-content-between py-1 border-bottom">
@@ -1263,13 +1263,13 @@ $sr_status_badge = [
 
                     <?php if (!empty($active_goals)): ?>
                     <hr>
-                    <div class="small text-muted mb-2"><i class="bi bi-flag me-1"></i> Active Goals</div>
+                    <div class="small text-muted mb-2"><i class="bi bi-flag me-1"></i> <?= htmlspecialchars(t('Active Goals')) ?></div>
                     <?php foreach ($active_goals as $g):
                         $g_overdue = (int)$g['days_to_due'] < 0;
                     ?>
                     <div class="mb-2">
                         <div class="d-flex justify-content-between small">
-                            <span><?= caseFormat($g['subject']) ?><?php if ($g_overdue): ?> <span class="badge bg-danger">Overdue</span><?php endif; ?></span>
+                            <span><?= caseFormat($g['subject']) ?><?php if ($g_overdue): ?> <span class="badge bg-danger"><?= htmlspecialchars(t('Overdue')) ?></span><?php endif; ?></span>
                             <span class="text-muted"><?= (int)$g['progress'] ?>%</span>
                         </div>
                         <div class="progress" style="height:8px">
@@ -1288,14 +1288,14 @@ $sr_status_badge = [
             <!-- Training Card (Tier 3, Phase 3.5) -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-mortarboard text-primary me-1"></i> Training</h5>
+                    <h5 class="mb-0"><i class="bi bi-mortarboard text-primary me-1"></i> <?= htmlspecialchars(t('Training')) ?></h5>
                     <a href="<?= getUrl('trainings') ?>" class="btn btn-sm btn-outline-primary d-print-none">
-                        <i class="bi bi-mortarboard me-1"></i> All Trainings
+                        <i class="bi bi-mortarboard me-1"></i> <?= htmlspecialchars(t('All Trainings')) ?>
                     </a>
                 </div>
                 <div class="card-body">
                     <?php if (empty($training_history)): ?>
-                    <p class="text-muted mb-0"><i class="bi bi-mortarboard me-1"></i> No training records yet.</p>
+                    <p class="text-muted mb-0"><i class="bi bi-mortarboard me-1"></i> <?= htmlspecialchars(t('No training records yet.')) ?></p>
                     <?php else: ?>
                     <div class="table-responsive">
                         <table class="table table-sm align-middle" id="empTrainingTable">
@@ -1324,7 +1324,7 @@ $sr_status_badge = [
                                                 <i class="bi bi-gear-fill text-primary"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                                <li><a class="dropdown-item py-2" href="<?= buildUrl('api/download_training_certificate.php') ?>?participant_id=<?= (int)$th['participant_id'] ?>" target="_blank"><i class="bi bi-download text-primary me-2"></i> Download Certificate</a></li>
+                                                <li><a class="dropdown-item py-2" href="<?= buildUrl('api/download_training_certificate.php') ?>?participant_id=<?= (int)$th['participant_id'] ?>" target="_blank"><i class="bi bi-download text-primary me-2"></i> <?= htmlspecialchars(t('Download Certificate')) ?></a></li>
                                             </ul>
                                         </div>
                                         <?= $cchip ?>
@@ -1346,8 +1346,8 @@ $sr_status_badge = [
             <!-- Active Checklist Card (Tier 4, Phase 4.4) -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-check2-square text-primary me-1"></i> Onboarding / Offboarding</h5>
-                    <a href="<?= getUrl('hr_checklists') ?>" class="btn btn-sm btn-outline-primary d-print-none"><i class="bi bi-list-check me-1"></i> Manage</a>
+                    <h5 class="mb-0"><i class="bi bi-check2-square text-primary me-1"></i> <?= htmlspecialchars(t('Onboarding / Offboarding')) ?></h5>
+                    <a href="<?= getUrl('hr_checklists') ?>" class="btn btn-sm btn-outline-primary d-print-none"><i class="bi bi-list-check me-1"></i> <?= htmlspecialchars(t('Manage')) ?></a>
                 </div>
                 <div class="card-body">
                     <?php foreach ($emp_checklists as $cl):
@@ -1371,11 +1371,11 @@ $sr_status_badge = [
             <!-- Meetings & Trips Card (Tier 4, Phase 4.3) -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0"><i class="bi bi-calendar-event text-primary me-1"></i> Meetings &amp; Trips</h5>
+                    <h5 class="mb-0"><i class="bi bi-calendar-event text-primary me-1"></i> <?= htmlspecialchars(t('Meetings & Trips')) ?></h5>
                 </div>
                 <div class="card-body">
                     <?php if ($can_view_meetings && !empty($emp_meetings)): ?>
-                    <div class="small text-muted mb-1"><i class="bi bi-calendar-event me-1"></i> Upcoming meetings</div>
+                    <div class="small text-muted mb-1"><i class="bi bi-calendar-event me-1"></i> <?= htmlspecialchars(t('Upcoming meetings')) ?></div>
                     <ul class="list-unstyled mb-3">
                         <?php foreach ($emp_meetings as $m): ?>
                         <li class="d-flex justify-content-between py-1 border-bottom">
@@ -1386,7 +1386,7 @@ $sr_status_badge = [
                     </ul>
                     <?php endif; ?>
                     <?php if ($can_view_trips && !empty($emp_trips)): ?>
-                    <div class="small text-muted mb-1"><i class="bi bi-airplane me-1"></i> Trips</div>
+                    <div class="small text-muted mb-1"><i class="bi bi-airplane me-1"></i> <?= htmlspecialchars(t('Trips')) ?></div>
                     <ul class="list-unstyled mb-0">
                         <?php foreach ($emp_trips as $t):
                             $tmap = ['pending'=>'warning','approved'=>'primary','completed'=>'success','rejected'=>'danger','cancelled'=>'secondary'];
@@ -1410,14 +1410,14 @@ $sr_status_badge = [
             <!-- Notes Card -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0"><i class="bi bi-sticky text-warning me-1"></i> Notes</h5>
+                    <h5 class="mb-0"><i class="bi bi-sticky text-warning me-1"></i> <?= htmlspecialchars(t('Notes')) ?></h5>
                 </div>
                 <div class="card-body">
                     <?php if (!empty($employee['notes'])): ?>
                     <p class="mb-2"><?= nl2br(caseFormat($employee['notes'])) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($employee['additional_notes'])): ?>
-                    <p class="mb-0 text-muted"><strong>Additional:</strong> <?= nl2br(caseFormat($employee['additional_notes'])) ?></p>
+                    <p class="mb-0 text-muted"><strong><?= htmlspecialchars(t('Additional:')) ?></strong> <?= nl2br(caseFormat($employee['additional_notes'])) ?></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -1495,20 +1495,20 @@ $sr_status_badge = [
             ?>
             <div class="card shadow-sm mb-4" id="attendanceHistoryCard">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0"><i class="bi bi-calendar-check text-primary me-2"></i>Attendance History</h5>
+                    <h5 class="mb-0"><i class="bi bi-calendar-check text-primary me-2"></i><?= htmlspecialchars(t('Attendance History')) ?></h5>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="small text-muted me-1">
                             <?= $attTotal ?> record(s) total<?= $attTotal > $attLimit ? " · showing most recent $attLimit" : '' ?>
                         </span>
                         <?php if ($can_mark_attendance && $is_active_employee): ?>
                         <button type="button" class="btn btn-sm btn-outline-success d-print-none" id="btnCheckInNow" onclick="checkInNow()" <?= $hasCheckedInToday ? 'disabled' : '' ?>>
-                            <i class="bi bi-box-arrow-in-right me-1"></i> <?= $hasCheckedInToday ? 'Checked In' : 'Check In Now' ?>
+                            <i class="bi bi-box-arrow-in-right me-1"></i> <?= $hasCheckedInToday ? t('Checked In') : t('Check In Now') ?>
                         </button>
                         <button type="button" class="btn btn-sm btn-outline-danger d-print-none" id="btnCheckOutNow" onclick="checkOutNow()" <?= (!$hasCheckedInToday || $hasCheckedOutToday) ? 'disabled' : '' ?>>
-                            <i class="bi bi-box-arrow-right me-1"></i> <?= $hasCheckedOutToday ? 'Checked Out' : 'Check Out Now' ?>
+                            <i class="bi bi-box-arrow-right me-1"></i> <?= $hasCheckedOutToday ? t('Checked Out') : t('Check Out Now') ?>
                         </button>
                         <button type="button" class="btn btn-sm btn-primary d-print-none" data-bs-toggle="modal" data-bs-target="#markEmployeeAttendanceModal">
-                            <i class="bi bi-clock-history me-1"></i> Mark Attendance
+                            <i class="bi bi-clock-history me-1"></i> <?= htmlspecialchars(t('Mark Attendance')) ?>
                         </button>
                         <?php endif; ?>
                     </div>
@@ -1568,7 +1568,7 @@ $sr_status_badge = [
                                 <div id="mea-message" class="mb-2"></div>
                                 <div id="mea-existing-note" class="alert alert-info py-2 small d-none"></div>
                                 <div class="mb-3">
-                                    <label class="form-label small fw-bold">Date <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-bold"><?= htmlspecialchars(t('Date')) ?> <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control" id="mea_date" name="attendance_date" value="<?= date('Y-m-d') ?>" max="<?= date('Y-m-d') ?>" required onchange="meaLoadExistingForDate()">
                                 </div>
                                 <div class="row">
@@ -1581,28 +1581,28 @@ $sr_status_badge = [
                                         <input type="time" class="form-control" id="mea_check_out" name="check_out_time">
                                     </div>
                                 </div>
-                                <div class="form-text text-muted mt-n2 mb-3">Leave either time blank to fill it in later — e.g. check in now, come back after work to check out. Whatever's already saved for this date stays untouched.</div>
+                                <div class="form-text text-muted mt-n2 mb-3"><?= htmlspecialchars(t('Leave either time blank to fill it in later — e.g. check in now, come back after work to check out. Whatever\'s already saved for this date stays untouched.')) ?></div>
                                 <div class="mb-3">
-                                    <label class="form-label small fw-bold">Status <span class="text-danger">*</span></label>
+                                    <label class="form-label small fw-bold"><?= htmlspecialchars(t('Status')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select" id="mea_status" name="status" required>
-                                        <option value="present" selected>Present</option>
-                                        <option value="absent">Absent</option>
-                                        <option value="late">Late</option>
-                                        <option value="half_day">Half Day</option>
-                                        <option value="leave">Leave</option>
-                                        <option value="holiday">Holiday</option>
-                                        <option value="weekend">Weekend</option>
+                                        <option value="present" selected><?= htmlspecialchars(t('Present')) ?></option>
+                                        <option value="absent"><?= htmlspecialchars(t('Absent')) ?></option>
+                                        <option value="late"><?= htmlspecialchars(t('Late')) ?></option>
+                                        <option value="half_day"><?= htmlspecialchars(t('Half Day')) ?></option>
+                                        <option value="leave"><?= htmlspecialchars(t('Leave')) ?></option>
+                                        <option value="holiday"><?= htmlspecialchars(t('Holiday')) ?></option>
+                                        <option value="weekend"><?= htmlspecialchars(t('Weekend')) ?></option>
                                     </select>
                                 </div>
                                 <div class="mb-2">
                                     <label class="form-label small fw-bold"><?= t('Notes') ?></label>
                                     <textarea class="form-control" id="mea_notes" name="notes" rows="2"></textarea>
                                 </div>
-                                <div class="form-text text-muted">If a record already exists for the selected date, it will be updated instead of duplicated.</div>
+                                <div class="form-text text-muted"><?= htmlspecialchars(t('If a record already exists for the selected date, it will be updated instead of duplicated.')) ?></div>
                             </div>
                             <div class="modal-footer bg-light border-0">
-                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> Save</button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                                <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save')) ?></button>
                             </div>
                         </form>
                     </div>
@@ -1638,7 +1638,7 @@ $sr_status_badge = [
             ?>
              <div class="card shadow-sm mb-4" id="payrollHistoryCard">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0"><i class="bi bi-cash-stack text-primary me-2"></i>Payroll &amp; Payment History</h5>
+                    <h5 class="mb-0"><i class="bi bi-cash-stack text-primary me-2"></i><?= htmlspecialchars(t('Payroll & Payment History')) ?></h5>
                     <span class="small text-muted"><?= count($all_payrolls) ?> record(s) · Paid to date: <strong><?= format_currency($paid_total) ?></strong></span>
                 </div>
                 <div class="table-responsive">
@@ -1678,7 +1678,7 @@ $sr_status_badge = [
                                             <i class="bi bi-gear-fill text-primary"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                            <li><a class="dropdown-item py-2" href="<?= getUrl('payslip') ?>?id=<?= $pay['payroll_id'] ?>" target="_blank"><i class="bi bi-printer text-primary me-2"></i> Print Payslip</a></li>
+                                            <li><a class="dropdown-item py-2" href="<?= getUrl('payslip') ?>?id=<?= $pay['payroll_id'] ?>" target="_blank"><i class="bi bi-printer text-primary me-2"></i> <?= htmlspecialchars(t('Print Payslip')) ?></a></li>
                                         </ul>
                                     </div>
                                 </td>
@@ -1716,12 +1716,12 @@ $sr_status_badge = [
             ?>
             <div class="card shadow-sm mb-4" id="leaveHistoryCard">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0"><i class="bi bi-calendar-week text-primary me-2"></i>Leave History</h5>
+                    <h5 class="mb-0"><i class="bi bi-calendar-week text-primary me-2"></i><?= htmlspecialchars(t('Leave History')) ?></h5>
                     <div class="d-flex align-items-center gap-3">
                         <span class="small text-muted"><?= count($all_leaves) ?> record(s) total</span>
                         <?php if ($can_apply_leave && $is_active_employee): ?>
                         <button type="button" class="btn btn-sm btn-primary d-print-none" data-bs-toggle="modal" data-bs-target="#applyEmpLeaveModal">
-                            <i class="bi bi-plus-circle me-1"></i> Apply for Leave
+                            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Apply for Leave')) ?>
                         </button>
                         <?php endif; ?>
                     </div>
@@ -1757,13 +1757,13 @@ $sr_status_badge = [
                                             <i class="bi bi-gear-fill text-primary"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 py-2">
-                                            <li><a class="dropdown-item py-2" href="<?= getUrl('leave_details') ?>?id=<?= $lv['leave_id'] ?>" target="_blank"><i class="bi bi-eye text-primary me-2"></i> View</a></li>
+                                            <li><a class="dropdown-item py-2" href="<?= getUrl('leave_details') ?>?id=<?= $lv['leave_id'] ?>" target="_blank"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View')) ?></a></li>
                                             <?php if ($can_approve_leaves && $lv['status'] === 'pending'): ?>
-                                            <li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="approveEmpLeave(<?= $lv['leave_id'] ?>)"><i class="bi bi-check-circle me-2"></i> Approve</a></li>
-                                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="rejectEmpLeave(<?= $lv['leave_id'] ?>)"><i class="bi bi-x-circle me-2"></i> Reject</a></li>
+                                            <li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="approveEmpLeave(<?= $lv['leave_id'] ?>)"><i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Approve')) ?></a></li>
+                                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="rejectEmpLeave(<?= $lv['leave_id'] ?>)"><i class="bi bi-x-circle me-2"></i> <?= htmlspecialchars(t('Reject')) ?></a></li>
                                             <?php endif; ?>
                                             <?php if ($can_delete_leaves): ?>
-                                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteEmpLeave(<?= $lv['leave_id'] ?>)"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteEmpLeave(<?= $lv['leave_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>
                                             <?php endif; ?>
                                         </ul>
                                     </div>
@@ -1795,9 +1795,9 @@ $sr_status_badge = [
                                 <div id="ael-message" class="mb-2"></div>
                                 <div class="row">
                                     <div class="col-md-6 mb-3">
-                                        <label class="form-label small fw-bold">Leave Type <span class="text-danger">*</span></label>
+                                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Leave Type')) ?> <span class="text-danger">*</span></label>
                                         <select class="form-select select2-static" id="ael_leave_type" name="leave_type_id" required onchange="updateEmpLeaveTypeInfo()">
-                                            <option value="">Select Type</option>
+                                            <option value=""><?= htmlspecialchars(t('Select Type')) ?></option>
                                             <?php foreach ($leave_types as $type): ?>
                                             <option value="<?= (int)$type['type_id'] ?>"
                                                     data-max-days="<?= (int)$type['max_days_per_year'] ?>"
@@ -1810,11 +1810,11 @@ $sr_status_badge = [
                                         <div id="ael_paid_badge" class="mt-1"></div>
                                     </div>
                                     <div class="col-md-3 mb-3">
-                                        <label class="form-label small fw-bold">Start Date <span class="text-danger">*</span></label>
+                                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Start Date')) ?> <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control" id="ael_start_date" name="start_date" required onchange="calculateEmpLeaveDays()">
                                     </div>
                                     <div class="col-md-3 mb-3">
-                                        <label class="form-label small fw-bold">End Date <span class="text-danger">*</span></label>
+                                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('End Date')) ?> <span class="text-danger">*</span></label>
                                         <input type="date" class="form-control" id="ael_end_date" name="end_date" required onchange="calculateEmpLeaveDays()">
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -1824,9 +1824,9 @@ $sr_status_badge = [
                                     <div class="col-md-4 mb-3">
                                         <label class="form-label small fw-bold"><?= t('Half Day') ?></label>
                                         <select class="form-select" id="ael_half_day" name="half_day" onchange="calculateEmpLeaveDays()">
-                                            <option value="none">No</option>
-                                            <option value="first_half">First Half</option>
-                                            <option value="second_half">Second Half</option>
+                                            <option value="none"><?= htmlspecialchars(t('No')) ?></option>
+                                            <option value="first_half"><?= htmlspecialchars(t('First Half')) ?></option>
+                                            <option value="second_half"><?= htmlspecialchars(t('Second Half')) ?></option>
                                         </select>
                                     </div>
                                     <div class="col-md-4 mb-3">
@@ -1836,7 +1836,7 @@ $sr_status_badge = [
                                     <div class="col-md-6 mb-3">
                                         <label class="form-label small fw-bold"><?= t('Handover To') ?></label>
                                         <select class="form-select select2-static" name="handover_to">
-                                            <option value="">Select Colleague</option>
+                                            <option value=""><?= htmlspecialchars(t('Select Colleague')) ?></option>
                                             <?php foreach ($handover_candidates as $hc): ?>
                                             <option value="<?= (int)$hc['employee_id'] ?>"><?= caseFormat($hc['first_name'] . ' ' . $hc['last_name']) ?></option>
                                             <?php endforeach; ?>
@@ -1846,26 +1846,26 @@ $sr_status_badge = [
                                         <div id="ael_documentSection" style="display:none;">
                                             <label class="form-label small fw-bold"><?= t('Supporting Document') ?></label>
                                             <input type="file" class="form-control" name="document" accept=".pdf,.jpg,.jpeg,.png">
-                                            <small class="text-muted">e.g. medical certificate</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('e.g. medical certificate')) ?></small>
                                         </div>
                                     </div>
                                     <div class="col-12 mb-2">
-                                        <label class="form-label small fw-bold">Reason <span class="text-danger">*</span></label>
+                                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Reason')) ?> <span class="text-danger">*</span></label>
                                         <textarea class="form-control" name="reason" rows="3" required placeholder="<?= t('Please provide a reason for this leave') ?>"></textarea>
                                     </div>
                                     <div class="col-12">
                                         <div class="card">
-                                            <div class="card-header bg-light py-2"><h6 class="mb-0 small"><i class="bi bi-info-circle"></i> Leave Balance</h6></div>
+                                            <div class="card-header bg-light py-2"><h6 class="mb-0 small"><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Leave Balance')) ?></h6></div>
                                             <div class="card-body py-2" id="ael_balanceInfo">
-                                                <p class="text-muted mb-0 small">Select a leave type to view balance information.</p>
+                                                <p class="text-muted mb-0 small"><?= htmlspecialchars(t('Select a leave type to view balance information.')) ?></p>
                                             </div>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                             <div class="modal-footer bg-light border-0">
-                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                                <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> Submit Application</button>
+                                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                                <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Submit Application')) ?></button>
                             </div>
                         </form>
                     </div>
@@ -1921,7 +1921,7 @@ $(document).ready(function() {
     // skip every table after it.
     // Attendance/Payroll/Salary Structure/Leave always render their <table> even with zero
     // rows (unlike Documents/Contracts/Training, which skip the table entirely when empty)
-    // — used to fill that gap with a manual <td colspan="N">No records found</td> row.
+    // — used to fill that gap with a manual <td colspan="N"><?= htmlspecialchars(t('No records found')) ?></td> row.
     // DataTables' documented error code 18 ("Incorrect column count") explicitly lists
     // colspan/rowspan rows in tbody as a common trigger — confirmed live, it crashed
     // .DataTable() for exactly these 4 tables whenever a given employee had zero rows in
@@ -1947,8 +1947,8 @@ $(document).ready(function() {
                     columnDefs: [$.extend({ targets: 0 }, BMSSerial.column()), { orderable: false, targets: 'no-sort' }],
                     language: {
                         search: "_INPUT_",
-                        searchPlaceholder: "Search...",
-                        emptyTable: empEmptyMessages[__id] || 'No records found.'
+                        searchPlaceholder: <?= tj('Search...') ?>,
+                        emptyTable: empEmptyMessages[__id] || <?= tj('No records found.') ?>
                     }
                 });
             }
@@ -2002,10 +2002,10 @@ $(document).ready(function() {
             success:function(res){
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('assignCompModal')).hide();
-                    Swal.fire({ icon:'success', title:'Added!', text:res.message, timer:1600, showConfirmButton:false }).then(()=>location.reload());
-                } else { Swal.fire({ icon:'error', title:'Error', text:res.message || 'Could not assign.' }); }
+                    Swal.fire({ icon:'success', title:<?= tj('Added!') ?>, text:res.message, timer:1600, showConfirmButton:false }).then(()=>location.reload());
+                } else { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:res.message || <?= tj('Could not assign.') ?> }); }
             },
-            error:function(){ Swal.fire({ icon:'error', title:'Error', text:'Server error.' }); },
+            error:function(){ Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> }); },
             complete:function(){ btn.prop('disabled', false).html(orig); }
         });
     });
@@ -2056,12 +2056,12 @@ $(document).ready(function() {
             success: function (res) {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('markEmployeeAttendanceModal')).hide();
-                    Swal.fire({ icon:'success', title:'Saved!', text:res.message, timer:1600, showConfirmButton:false }).then(() => location.reload());
+                    Swal.fire({ icon:'success', title:<?= tj('Saved!') ?>, text:res.message, timer:1600, showConfirmButton:false }).then(() => location.reload());
                 } else {
-                    Swal.fire({ icon:'error', title:'Error', text: res.message || 'Could not save attendance.' });
+                    Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text: res.message || <?= tj('Could not save attendance.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon:'error', title:'Error', text:'Server error.' }); },
+            error: function () { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
@@ -2081,13 +2081,13 @@ $(document).ready(function() {
             data: fd, contentType: false, processData: false, dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Saved!', text:res.message, timer:1400, showConfirmButton:false }).then(() => location.reload());
+                    Swal.fire({ icon:'success', title:<?= tj('Saved!') ?>, text:res.message, timer:1400, showConfirmButton:false }).then(() => location.reload());
                 } else {
-                    Swal.fire({ icon:'error', title:'Error', text: res.message || 'Could not save.' });
+                    Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text: res.message || <?= tj('Could not save.') ?> });
                     busyBtn.prop('disabled', false).html(orig);
                 }
             },
-            error: function () { Swal.fire({ icon:'error', title:'Error', text:'Server error.' }); busyBtn.prop('disabled', false).html(orig); }
+            error: function () { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> }); busyBtn.prop('disabled', false).html(orig); }
         });
     }
 
@@ -2115,7 +2115,7 @@ $(document).ready(function() {
         const f = $('#applyEmpLeaveForm')[0];
         if (f) f.reset();
         $('#ael-message').html('');
-        $('#ael_balanceInfo').html('<p class="text-muted mb-0 small">Select a leave type to view balance information.</p>');
+        $('#ael_balanceInfo').html('<p class="text-muted mb-0 small"><?= htmlspecialchars(t('Select a leave type to view balance information.')) ?></p>');
     });
 
     function empLeaveDaysFor(startDate, endDate, halfDay) {
@@ -2131,7 +2131,7 @@ $(document).ready(function() {
         if (!startDate || !endDate) return;
         const totalDays = empLeaveDaysFor(startDate, endDate, $('#ael_half_day').val());
         if (totalDays === null) {
-            Swal.fire({ icon:'warning', title:'Invalid Date Range', text:'End date cannot be before the start date.' });
+            Swal.fire({ icon:'warning', title:<?= tj('Invalid Date Range') ?>, text:<?= tj('End date cannot be before the start date.') ?> });
             $('#ael_total_days').val(0); $('#ael_end_date').val('');
             return;
         }
@@ -2164,9 +2164,9 @@ $(document).ready(function() {
                 const remaining = maxDays - usedDays;
                 $('#ael_balanceInfo').html(`
                     <div class="row">
-                        <div class="col-4 text-center"><h5 class="text-primary mb-0">${remaining}</h5><small class="text-muted">Remaining</small></div>
-                        <div class="col-4 text-center"><h5 class="mb-0">${usedDays}</h5><small class="text-muted">Used</small></div>
-                        <div class="col-4 text-center"><h5 class="mb-0">${maxDays}</h5><small class="text-muted">Annual Limit</small></div>
+                        <div class="col-4 text-center"><h5 class="text-primary mb-0">${remaining}</h5><small class="text-muted"><?= htmlspecialchars(t('Remaining')) ?></small></div>
+                        <div class="col-4 text-center"><h5 class="mb-0">${usedDays}</h5><small class="text-muted"><?= htmlspecialchars(t('Used')) ?></small></div>
+                        <div class="col-4 text-center"><h5 class="mb-0">${maxDays}</h5><small class="text-muted"><?= htmlspecialchars(t('Annual Limit')) ?></small></div>
                     </div>
                     <div class="progress mt-2" style="height:8px;"><div class="progress-bar bg-success" style="width:${maxDays>0?(usedDays/maxDays)*100:0}%"></div></div>
                 `);
@@ -2184,57 +2184,57 @@ $(document).ready(function() {
             success: function (res) {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('applyEmpLeaveModal')).hide();
-                    Swal.fire({ icon:'success', title:'Submitted!', text:res.message, timer:1600, showConfirmButton:false }).then(() => location.reload());
+                    Swal.fire({ icon:'success', title:<?= tj('Submitted!') ?>, text:res.message, timer:1600, showConfirmButton:false }).then(() => location.reload());
                 } else {
-                    Swal.fire({ icon:'error', title:'Error', text: res.message || 'Could not submit leave application.' });
+                    Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text: res.message || <?= tj('Could not submit leave application.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon:'error', title:'Error', text:'Server error.' }); },
+            error: function () { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
 
     window.approveEmpLeave = function (leaveId) {
-        Swal.fire({ title:'Approve Leave?', text:'Are you sure you want to approve this leave application?', icon:'question',
-            showCancelButton:true, confirmButtonText:'Yes, Approve' })
+        Swal.fire({ title:<?= tj('Approve Leave?') ?>, text:<?= tj('Are you sure you want to approve this leave application?') ?>, icon:'question',
+            showCancelButton:true, confirmButtonText:<?= tj('Yes, Approve') ?> })
         .then(r => { if (!r.isConfirmed) return;
             $.ajax({ url: '<?= buildUrl('api/approve_leave.php') ?>', type:'POST', dataType:'json',
                 data: { leave_id:leaveId, action:'approve' },
-                success:function(res){ if(res.success){ Swal.fire({icon:'success',title:'Approved!',text:res.message,timer:1500,showConfirmButton:false}).then(()=>location.reload()); } else { Swal.fire({icon:'error',title:'Error',text:res.message}); } },
-                error:function(){ Swal.fire({icon:'error',title:'Error',text:'Error approving leave.'}); } });
+                success:function(res){ if(res.success){ Swal.fire({icon:'success',title:<?= tj('Approved!') ?>,text:res.message,timer:1500,showConfirmButton:false}).then(()=>location.reload()); } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); } },
+                error:function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Error approving leave.') ?>}); } });
         });
     };
 
     window.rejectEmpLeave = function (leaveId) {
-        Swal.fire({ title:'Reject Application', text:'Please provide a reason for rejection:', input:'textarea',
-            inputPlaceholder:'Reason for rejection...', showCancelButton:true, confirmButtonText:'Reject Application', confirmButtonColor:'#d33',
-            preConfirm: (reason) => { if (!reason) Swal.showValidationMessage('Reason is required for rejection'); return reason; } })
+        Swal.fire({ title:<?= tj('Reject Application') ?>, text:<?= tj('Please provide a reason for rejection:') ?>, input:'textarea',
+            inputPlaceholder:<?= tj('Reason for rejection...') ?>, showCancelButton:true, confirmButtonText:<?= tj('Reject Application') ?>, confirmButtonColor:'#d33',
+            preConfirm: (reason) => { if (!reason) Swal.showValidationMessage(<?= tj('Reason is required for rejection') ?>); return reason; } })
         .then(r => { if (!r.isConfirmed) return;
             $.ajax({ url: '<?= buildUrl('api/reject_leave.php') ?>', type:'POST', dataType:'json',
                 data: { leave_id:leaveId, reason:r.value },
-                success:function(res){ if(res.success){ Swal.fire({icon:'success',title:'Rejected!',text:res.message,timer:1500,showConfirmButton:false}).then(()=>location.reload()); } else { Swal.fire({icon:'error',title:'Error',text:res.message}); } },
-                error:function(){ Swal.fire({icon:'error',title:'Error',text:'Error rejecting leave.'}); } });
+                success:function(res){ if(res.success){ Swal.fire({icon:'success',title:<?= tj('Rejected!') ?>,text:res.message,timer:1500,showConfirmButton:false}).then(()=>location.reload()); } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); } },
+                error:function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Error rejecting leave.') ?>}); } });
         });
     };
 
     window.deleteEmpLeave = function (leaveId) {
-        Swal.fire({ title:'Delete Application?', text:'This action cannot be undone.', icon:'warning',
-            showCancelButton:true, confirmButtonColor:'#d33', confirmButtonText:'Yes, Delete' })
+        Swal.fire({ title:<?= tj('Delete Application?') ?>, text:<?= tj('This action cannot be undone.') ?>, icon:'warning',
+            showCancelButton:true, confirmButtonColor:'#d33', confirmButtonText:<?= tj('Yes, Delete') ?> })
         .then(r => { if (!r.isConfirmed) return;
             $.ajax({ url: '<?= buildUrl('api/delete_leave.php') ?>', type:'POST', dataType:'json',
                 data: { leave_id:leaveId },
-                success:function(res){ if(res.success){ Swal.fire({icon:'success',title:'Deleted!',text:res.message,timer:1500,showConfirmButton:false}).then(()=>location.reload()); } else { Swal.fire({icon:'error',title:'Error',text:res.message}); } },
-                error:function(){ Swal.fire({icon:'error',title:'Error',text:'Error deleting leave.'}); } });
+                success:function(res){ if(res.success){ Swal.fire({icon:'success',title:<?= tj('Deleted!') ?>,text:res.message,timer:1500,showConfirmButton:false}).then(()=>location.reload()); } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); } },
+                error:function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Error deleting leave.') ?>}); } });
         });
     };
 
     window.removeComponent = function (id) {
-        Swal.fire({ title:'Remove this component?', text:'It will no longer apply to future payslips.', icon:'warning',
-            showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:'Yes, remove' })
+        Swal.fire({ title:<?= tj('Remove this component?') ?>, text:<?= tj('It will no longer apply to future payslips.') ?>, icon:'warning',
+            showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:<?= tj('Yes, remove') ?> })
         .then(r => { if (!r.isConfirmed) return;
             $.ajax({ url:SC_REMOVE_URL, type:'POST', dataType:'json', data:{ employee_component_id:id, _csrf:SC_CSRF },
-                success:function(res){ if(res.success){ location.reload(); } else { Swal.fire({icon:'error',title:'Error',text:res.message}); } },
-                error:function(){ Swal.fire({icon:'error',title:'Error',text:'Server error.'}); } });
+                success:function(res){ if(res.success){ location.reload(); } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); } },
+                error:function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>}); } });
         });
     };
 
@@ -2245,7 +2245,7 @@ $(document).ready(function() {
     $('#uploadDocModal').appendTo('body');
     $('#uploadDocModal').on('shown.bs.modal', function () {
         $(this).find('.select2-static').each(function () {
-            if (!$(this).hasClass('select2-hidden-accessible')) $(this).select2({ theme:'bootstrap-5', dropdownParent:$('#uploadDocModal'), placeholder:'Select type...', width:'100%' });
+            if (!$(this).hasClass('select2-hidden-accessible')) $(this).select2({ theme:'bootstrap-5', dropdownParent:$('#uploadDocModal'), placeholder:<?= tj('Select type...') ?>, width:'100%' });
         });
     });
     $('#uploadDocModal').on('hidden.bs.modal', function () {
@@ -2269,23 +2269,23 @@ $(document).ready(function() {
             data: new FormData(this), contentType: false, processData: false, dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Uploaded!', text:res.message, timer:1600, showConfirmButton:false }).then(() => location.reload());
+                    Swal.fire({ icon:'success', title:<?= tj('Uploaded!') ?>, text:res.message, timer:1600, showConfirmButton:false }).then(() => location.reload());
                 } else {
-                    Swal.fire({ icon:'error', title:'Error', text: res.message || 'Could not upload document.' });
+                    Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text: res.message || <?= tj('Could not upload document.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon:'error', title:'Error', text:'Server error.' }); },
+            error: function () { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
 
     window.deleteEmpDoc = function (id) {
-        Swal.fire({ title:'Delete this document?', text:'This cannot be undone.', icon:'warning',
-            showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:'Yes, delete' })
+        Swal.fire({ title:<?= tj('Delete this document?') ?>, text:<?= tj('This cannot be undone.') ?>, icon:'warning',
+            showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:<?= tj('Yes, delete') ?> })
         .then(r => { if (!r.isConfirmed) return;
             $.ajax({ url: ED_DELETE_URL, type:'POST', dataType:'json', data:{ emp_doc_id:id, _csrf:ED_CSRF },
-                success:function(res){ if (res.success) { location.reload(); } else { Swal.fire({icon:'error',title:'Error',text:res.message}); } },
-                error:function(){ Swal.fire({icon:'error',title:'Error',text:'Server error.'}); } });
+                success:function(res){ if (res.success) { location.reload(); } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); } },
+                error:function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>}); } });
         });
     };
 });

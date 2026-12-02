@@ -76,20 +76,20 @@ try {
     $st = $pdo->prepare("SELECT * FROM pos_sales WHERE sale_id = ? FOR UPDATE");
     $st->execute([$sale_id]);
     $sale = $st->fetch(PDO::FETCH_ASSOC);
-    if (!$sale)                              { throw new Exception('Sale not found.'); }
-    if ((int)$sale['is_return_sale'] === 1)  { throw new Exception('Cannot take a payment on a return.'); }
-    if ($sale['sale_status'] === 'voided')   { throw new Exception('This sale is voided.'); }
+    if (!$sale)                              { throw new Exception(t('Sale not found.')); }
+    if ((int)$sale['is_return_sale'] === 1)  { throw new Exception(t('Cannot take a payment on a return.')); }
+    if ($sale['sale_status'] === 'voided')   { throw new Exception(t('This sale is voided.')); }
 
     $wid = $sale['warehouse_id'] !== null && $sale['warehouse_id'] !== '' ? (int)$sale['warehouse_id'] : null;
     if ($wid !== null && !userCan('warehouse', $wid)) {
-        throw new Exception(isShopLabel(true) ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel(true) ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     $grand = (float)$sale['grand_total'];
     $paid  = (float)$pdo->query("SELECT COALESCE(SUM(amount),0) FROM pos_sale_payments WHERE sale_id = " . (int)$sale_id)->fetchColumn();
     $balance = round($grand - $paid, 2);
-    if ($balance <= 0.01) { throw new Exception('This sale is already fully paid.'); }
-    if ($amount > $balance + 0.01) { throw new Exception('Payment exceeds the balance due (' . number_format($balance, 2) . ').'); }
+    if ($balance <= 0.01) { throw new Exception(t('This sale is already fully paid.')); }
+    if ($amount > $balance + 0.01) { throw new Exception(t('Payment exceeds the balance due (') . number_format($balance, 2) . ').'); }
 
     // Record the payment.
     $pdo->prepare("INSERT INTO pos_sale_payments (client_uuid, sale_id, amount, payment_method, reference, notes, received_by, created_at)

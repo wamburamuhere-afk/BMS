@@ -169,8 +169,8 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
         </p>
 
         <div class="mt-3">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= ($payment_filter == 'paid' ? 'Payments' : 'Invoices') ?> Report</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated on: <?= date('F j, Y, g:i a') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= $payment_filter == 'paid' ? t('Payments Report') : t('Invoices Report') ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('F j, Y, g:i a') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
@@ -178,8 +178,8 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item active">Invoices</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Invoices')) ?></li>
         </ol>
     </nav>
 
@@ -196,7 +196,7 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                 <?php if (!empty($filtered_customer_name)): ?>
                     <span class="text-primary fs-3">| <?= caseFormat($filtered_customer_name) ?></span>
                     <a href="<?= getUrl('invoices') ?>" class="btn btn-sm btn-outline-secondary ms-2 rounded-pill shadow-sm d-print-none">
-                        <i class="bi bi-x-circle"></i> View All
+                        <i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('View All')) ?>
                     </a>
                 <?php endif; ?>
             </h1>
@@ -208,19 +208,19 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                         Showing invoices and payment status for <strong><?= caseFormat($filtered_customer_name) ?></strong>
                     <?php endif; ?>
                 <?php else: ?>
-                    Manage customer invoices and payment history
+                    <?= htmlspecialchars(t('Manage customer invoices and payment history')) ?>
                 <?php endif; ?>
             </p>
         </div>
         <div class="d-flex gap-3 d-print-none">
             <?php if (canView('received_invoices')): ?>
             <a href="<?= getUrl('received_invoices') ?>" class="btn btn-outline-primary btn-sm shadow-sm">
-                <i class="bi bi-inbox me-1"></i> Bills
+                <i class="bi bi-inbox me-1"></i> <?= htmlspecialchars(t('Bills')) ?>
             </a>
             <?php endif; ?>
             <?php if (canCreate('invoices')): ?>
             <a href="<?= getUrl('invoice_create') ?>" class="btn btn-primary btn-sm shadow-sm">
-                <i class="bi bi-plus-circle me-1"></i> New Invoice
+                <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Invoice')) ?>
             </a>
             <?php endif; ?>
         </div>
@@ -230,30 +230,30 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
     <div class="row g-3 mb-4" id="invoiceStatsRow">
         <div class="col-6 col-md-3 invoice-stat-col">
             <div class="card border-0 shadow-sm p-3 h-100" style="border-left:4px solid #0d6efd !important;">
-                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-receipt me-1"></i>Total Billed</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-receipt me-1"></i><?= htmlspecialchars(t('Total Billed')) ?></div>
                 <div class="fs-6 fw-bold text-primary font-monospace" id="stat-total-billed">0.00</div>
-                <div class="small text-muted mt-1"><span id="stat-total-invoices">0</span> invoices</div>
+                <div class="small text-muted mt-1"><span id="stat-total-invoices">0</span> <?= htmlspecialchars(t('invoices')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3 invoice-stat-col">
             <div class="card border-0 shadow-sm p-3 h-100" style="border-left:4px solid #198754 !important;">
-                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-check-circle me-1"></i>Collected</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-check-circle me-1"></i><?= htmlspecialchars(t('Collected')) ?></div>
                 <div class="fs-6 fw-bold text-success font-monospace" id="stat-collected">0.00</div>
-                <div class="small text-muted mt-1"><span id="stat-paid">0</span> paid invoices</div>
+                <div class="small text-muted mt-1"><span id="stat-paid">0</span> <?= htmlspecialchars(t('paid invoices')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3 invoice-stat-col">
             <div class="card border-0 shadow-sm p-3 h-100" style="border-left:4px solid #ffc107 !important;">
-                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-clock-history me-1"></i>Outstanding</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-clock-history me-1"></i><?= htmlspecialchars(t('Outstanding')) ?></div>
                 <div class="fs-6 fw-bold text-warning font-monospace" id="stat-outstanding">0.00</div>
-                <div class="small text-muted mt-1"><span id="stat-pending">0</span> pending/sent</div>
+                <div class="small text-muted mt-1"><span id="stat-pending">0</span> <?= htmlspecialchars(t('pending/sent')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3 invoice-stat-col">
             <div class="card border-0 shadow-sm p-3 h-100" style="border-left:4px solid #dc3545 !important;">
-                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-exclamation-triangle me-1"></i>Overdue</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><i class="bi bi-exclamation-triangle me-1"></i><?= htmlspecialchars(t('Overdue')) ?></div>
                 <div class="fs-6 fw-bold text-danger font-monospace" id="stat-overdue-amt">0.00</div>
-                <div class="small text-muted mt-1"><span id="stat-overdue">0</span> overdue invoices</div>
+                <div class="small text-muted mt-1"><span id="stat-overdue">0</span> <?= htmlspecialchars(t('overdue invoices')) ?></div>
             </div>
         </div>
     </div>
@@ -266,11 +266,11 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                 <div class="card-body p-4">
                     <div class="row g-3">
                         <div class="col-md-3">
-                            <label class="text-muted small fw-bold text-uppercase d-block mb-1">Customer Code</label>
+                            <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Customer Code')) ?></label>
                             <span class="fw-bold fs-5 text-primary"><?= caseFormat($filtered_customer['customer_code']) ?></span>
                         </div>
                         <div class="col-md-3">
-                            <label class="text-muted small fw-bold text-uppercase d-block mb-1">Name & Company</label>
+                            <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Name & Company')) ?></label>
                             <span class="fw-bold fs-6 d-block"><?= caseFormat($filtered_customer['customer_name'] ?? '') ?></span>
                             <?php if (!empty($filtered_customer['company_name'])): ?>
                                 <small class="text-muted text-truncate d-block" title="<?= caseFormat($filtered_customer['company_name']) ?>">
@@ -279,11 +279,11 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                             <?php endif; ?>
                         </div>
                         <div class="col-md-2">
-                            <label class="text-muted small fw-bold text-uppercase d-block mb-1">Tax ID (TIN)</label>
+                            <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Tax ID (TIN)')) ?></label>
                             <span class="badge bg-light text-dark border fw-bold"><?= !empty($filtered_customer['tax_id']) ? caseFormat($filtered_customer['tax_id']) : 'N/A' ?></span>
                         </div>
                         <div class="col-md-4">
-                            <label class="text-muted small fw-bold text-uppercase d-block mb-1">Contact Details</label>
+                            <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Contact Details')) ?></label>
                             <div class="small">
                                 <?php if (!empty($filtered_customer['email'])): ?>
                                     <div class="mb-1"><i class="bi bi-envelope text-primary me-2"></i><?= caseFormat($filtered_customer['email']) ?></div>
@@ -307,10 +307,10 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
     <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center gap-2 mb-4 d-print-none" style="background:#fff9e6; border-left:5px solid #ffc107 !important; border-radius:10px;">
         <i class="bi bi-funnel-fill fs-5 text-warning"></i>
         <div class="flex-grow-1">
-            <strong>Showing only invoices that need attention</strong>
-            <span class="text-muted small d-block">Overdue &mdash; past the due date with an outstanding balance.</span>
+            <strong><?= htmlspecialchars(t('Showing only invoices that need attention')) ?></strong>
+            <span class="text-muted small d-block"><?= htmlspecialchars(t('Overdue — past the due date with an outstanding balance.')) ?></span>
         </div>
-        <a href="<?= getUrl('invoices') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> Show all invoices</a>
+        <a href="<?= getUrl('invoices') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> <?= htmlspecialchars(t('Show all invoices')) ?></a>
     </div>
     <?php endif; ?>
 
@@ -320,24 +320,24 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
             <form id="filterForm" class="row g-3 align-items-end">
                 <input type="hidden" name="payment_status" value="<?= $attention ? 'overdue' : safe_output($payment_filter) ?>">
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Status')) ?></label>
                     <select class="form-select border-0 bg-light" name="status">
-                        <option value="">All (excl. Cancelled)</option>
-                        <option value="draft"     <?= $payment_filter == 'draft'     ? 'selected' : '' ?>>Draft</option>
-                        <option value="pending"  <?= $payment_filter == 'pending'  ? 'selected' : '' ?>>Pending</option>
-                        <option value="reviewed" <?= $payment_filter == 'reviewed' ? 'selected' : '' ?>>Reviewed</option>
-                        <option value="approved" <?= $payment_filter == 'approved' ? 'selected' : '' ?>>Approved</option>
-                        <option value="sent"     <?= $payment_filter == 'sent'     ? 'selected' : '' ?>>Sent</option>
-                        <option value="overdue"  <?= $payment_filter == 'overdue'  ? 'selected' : '' ?>>Overdue</option>
-                        <option value="partial"  <?= $payment_filter == 'partial'  ? 'selected' : '' ?>>Partially Paid</option>
-                        <option value="paid"     <?= $payment_filter == 'paid'     ? 'selected' : '' ?>>Paid</option>
-                        <option value="cancelled"<?= $payment_filter == 'cancelled'? 'selected' : '' ?>>Cancelled</option>
+                        <option value=""><?= htmlspecialchars(t('All (excl. Cancelled)')) ?></option>
+                        <option value="draft"     <?= $payment_filter == 'draft'     ? 'selected' : '' ?>><?= htmlspecialchars(t('Draft')) ?></option>
+                        <option value="pending"  <?= $payment_filter == 'pending'  ? 'selected' : '' ?>><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="reviewed" <?= $payment_filter == 'reviewed' ? 'selected' : '' ?>><?= htmlspecialchars(t('Reviewed')) ?></option>
+                        <option value="approved" <?= $payment_filter == 'approved' ? 'selected' : '' ?>><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="sent"     <?= $payment_filter == 'sent'     ? 'selected' : '' ?>><?= htmlspecialchars(t('Sent')) ?></option>
+                        <option value="overdue"  <?= $payment_filter == 'overdue'  ? 'selected' : '' ?>><?= htmlspecialchars(t('Overdue')) ?></option>
+                        <option value="partial"  <?= $payment_filter == 'partial'  ? 'selected' : '' ?>><?= htmlspecialchars(t('Partially Paid')) ?></option>
+                        <option value="paid"     <?= $payment_filter == 'paid'     ? 'selected' : '' ?>><?= htmlspecialchars(t('Paid')) ?></option>
+                        <option value="cancelled"<?= $payment_filter == 'cancelled'? 'selected' : '' ?>><?= htmlspecialchars(t('Cancelled')) ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Customer</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Customer')) ?></label>
                     <select class="form-select border-0 bg-light" name="customer">
-                        <option value="">All Customers</option>
+                        <option value=""><?= htmlspecialchars(t('All Customers')) ?></option>
                         <?php
                         if (isAdmin()) {
                             $cust_stmt = $pdo->query("SELECT customer_id, customer_name FROM customers WHERE status != 'deleted' ORDER BY customer_name ASC");
@@ -360,19 +360,19 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('From')) ?></label>
                     <input type="date" class="form-control border-0 bg-light" name="date_from" value="<?= $date_from ?>">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('To')) ?></label>
                     <input type="date" class="form-control border-0 bg-light" name="date_to" value="<?= $date_to ?>">
                 </div>
                 <div class="col-12 d-flex justify-content-end gap-2 mt-3">
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-filter me-1"></i> Apply Filter
+                        <i class="bi bi-filter me-1"></i> <?= htmlspecialchars(t('Apply Filter')) ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary px-4" onclick="clearFilters()">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Clear')) ?>
                     </button>
                 </div>
             </form>
@@ -384,7 +384,7 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="copyTable()" style="background: #fff; color: #444;">
-                    <i class="bi bi-clipboard text-info me-1"></i> Copy
+                    <i class="bi bi-clipboard text-info me-1"></i> <?= htmlspecialchars(t('Copy')) ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportExcel()" style="background: #fff; color: #444;">
@@ -392,12 +392,12 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printInvoicesList()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
             </div>
             
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= htmlspecialchars(t('Show:')) ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" id="filter_limit" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#invoicesTable').DataTable().page.len(this.value).draw();">
                     <option value="10" selected>10</option>
                     <option value="25">25</option>
@@ -408,7 +408,7 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
         </div>
         <div>
             <span class="badge bg-success-soft text-success border border-success px-3 py-2 fs-6 rounded-pill">
-                <i class="bi bi-receipt-cutoff me-1"></i> Invoice Records
+                <i class="bi bi-receipt-cutoff me-1"></i> <?= htmlspecialchars(t('Invoice Records')) ?>
             </span>
         </div>
     </div>
@@ -420,16 +420,16 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                 <table class="table table-hover align-middle mb-0" id="invoicesTable">
                     <thead class="bg-light text-uppercase small fw-bold text-muted">
                         <tr>
-                            <th style="width:50px;" class="ps-4 py-3">S/NO</th>
-                            <th class="ps-4 py-3">Invoice #</th>
-                            <th class="py-3">Date</th>
-                            <th class="py-3">Customer</th>
-                            <?php if ($enable_projects): ?><th class="py-3">Project</th><?php endif; ?>
-                            <th class="py-3" style="width:110px;">Type</th>
-                            <th class="text-end py-3">Amount</th>
-                            <th class="text-end py-3">Balance</th>
-                            <th class="py-3">Status</th>
-                            <th class="text-end pe-4 py-3 d-print-none">Actions</th>
+                            <th style="width:50px;" class="ps-4 py-3"><?= htmlspecialchars(t('S/NO')) ?></th>
+                            <th class="ps-4 py-3"><?= htmlspecialchars(t('Invoice #')) ?></th>
+                            <th class="py-3"><?= htmlspecialchars(t('Date')) ?></th>
+                            <th class="py-3"><?= htmlspecialchars(t('Customer')) ?></th>
+                            <?php if ($enable_projects): ?><th class="py-3"><?= htmlspecialchars(t('Project')) ?></th><?php endif; ?>
+                            <th class="py-3" style="width:110px;"><?= htmlspecialchars(t('Type')) ?></th>
+                            <th class="text-end py-3"><?= htmlspecialchars(t('Amount')) ?></th>
+                            <th class="text-end py-3"><?= htmlspecialchars(t('Balance')) ?></th>
+                            <th class="py-3"><?= htmlspecialchars(t('Status')) ?></th>
+                            <th class="text-end pe-4 py-3 d-print-none"><?= htmlspecialchars(t('Actions')) ?></th>
                         </tr>
                     </thead>
                     <tbody class="border-top-0">
@@ -475,7 +475,7 @@ $(document).ready(function() {
                 console.log('API Response:', json);
                 if (!json.success) {
                     console.error('API Error:', json.message);
-                    Swal.fire('Error', json.message || 'Failed to load invoices', 'error');
+                    Swal.fire(<?= tj('Error') ?>, json.message || <?= tj('Failed to load invoices') ?>, 'error');
                     return [];
                 }
                 if (json.stats) {
@@ -493,7 +493,7 @@ $(document).ready(function() {
             error: function(xhr, error, thrown) {
                 console.error('AJAX Error:', error, thrown);
                 console.error('Response:', xhr.responseText);
-                Swal.fire('Error', 'Failed to load invoices. Please check console for details.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Failed to load invoices. Please check console for details.') ?>, 'error');
             }
         },
         columns: [
@@ -504,7 +504,7 @@ $(document).ready(function() {
                 render: function(data, type, row) {
                     let html = `<a href="<?= getUrl('invoice_view') ?>?id=${row.invoice_id}" class="fw-bold text-dark text-decoration-none">${data || ''}</a>`;
                     if (row.order_number) {
-                        html += `<br><a href="<?= getUrl('sales_order_view') ?>?id=${row.order_id}" class="badge bg-light text-secondary border mt-1" style="font-size:0.6rem;text-decoration:none;" title="Linked Sales Order"><i class="bi bi-bag me-1"></i>${row.order_number}</a>`;
+                        html += `<br><a href="<?= getUrl('sales_order_view') ?>?id=${row.order_id}" class="badge bg-light text-secondary border mt-1" style="font-size:0.6rem;text-decoration:none;" title="<?= htmlspecialchars(t('Linked Sales Order')) ?>"><i class="bi bi-bag me-1"></i>${row.order_number}</a>`;
                     }
                     return html;
                 }
@@ -518,7 +518,7 @@ $(document).ready(function() {
                         const due   = new Date(row.due_date + 'T00:00:00');
                         const diffDays = Math.round((today - due) / 86400000);
                         const isOverdue = diffDays > 0 && !['paid','cancelled'].includes(row.status);
-                        html += `<br><small class="${isOverdue ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size:0.65rem;">Due: ${row.due_date}`;
+                        html += `<br><small class="${isOverdue ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size:0.65rem;"><?= htmlspecialchars(t('Due:')) ?> ${row.due_date}`;
                         if (isOverdue) html += ` <span class="badge bg-danger py-0 px-1" style="font-size:0.55rem;line-height:1.4;">${diffDays}d late</span>`;
                         html += `</small>`;
                     }
@@ -564,7 +564,7 @@ $(document).ready(function() {
                         </div>
                         <div style="font-size:0.7rem;" class="text-end">
                             <span class="${balance > 0 ? 'text-danger fw-semibold' : 'text-success fw-semibold'}">${formatCurrency(balance)}</span>
-                            <span class="text-muted"> left</span>
+                            <span class="text-muted"> <?= htmlspecialchars(t('left')) ?></span>
                         </div>
                     </div>`;
                 }
@@ -606,52 +606,52 @@ $(document).ready(function() {
                                 <i class="bi bi-gear"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow">
-                                <li><a class="dropdown-item py-2" href="<?= getUrl('invoice_view') ?>?id=${row.invoice_id}"><i class="bi bi-eye text-primary me-2"></i> View Details</a></li>
+                                <li><a class="dropdown-item py-2" href="<?= getUrl('invoice_view') ?>?id=${row.invoice_id}"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View Details')) ?></a></li>
                     `;
 
                     // Parallel Review + Approve — both show together when in workflow.
                     if (inWorkflow && INV_CAN_REVIEW) {
                         if (isPending) {
-                            actions += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="reviewInvoice(${row.invoice_id})"><i class="bi bi-search me-2"></i> Mark Reviewed</a></li>`;
+                            actions += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="reviewInvoice(${row.invoice_id})"><i class="bi bi-search me-2"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></a></li>`;
                         } else {
-                            actions += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="Already reviewed" tabindex="-1" aria-disabled="true"><i class="bi bi-search me-2"></i> Mark Reviewed</a></li>`;
+                            actions += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="<?= htmlspecialchars(t('Already reviewed')) ?>" tabindex="-1" aria-disabled="true"><i class="bi bi-search me-2"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></a></li>`;
                         }
                     }
                     if (inWorkflow && INV_CAN_APPROVE) {
                         if (isReviewed) {
-                            actions += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveInvoice(${row.invoice_id})"><i class="bi bi-check-circle me-2"></i> Approve Invoice</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveInvoice(${row.invoice_id})"><i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Approve Invoice')) ?></a></li>`;
                         } else {
-                            actions += `<li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="Must be reviewed before approval" tabindex="-1" aria-disabled="true"><i class="bi bi-check-circle me-2"></i> Approve Invoice</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="<?= htmlspecialchars(t('Must be reviewed before approval')) ?>" tabindex="-1" aria-disabled="true"><i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Approve Invoice')) ?></a></li>`;
                         }
                     }
 
                     if (canEditNow) {
-                        actions += `<li><a class="dropdown-item py-2" href="<?= getUrl('invoice_edit') ?>?id=${row.invoice_id}" onclick="logReportAction('Initiated Invoice Edit', 'User clicked edit for invoice #${row.invoice_id}')"><i class="bi bi-pencil text-info me-2"></i> Edit Invoice</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2" href="<?= getUrl('invoice_edit') ?>?id=${row.invoice_id}" onclick="logReportAction('Initiated Invoice Edit', 'User clicked edit for invoice #${row.invoice_id}')"><i class="bi bi-pencil text-info me-2"></i> <?= htmlspecialchars(t('Edit Invoice')) ?></a></li>`;
                     }
 
                     actions += `<li>
                         <div class="d-flex align-items-center dropdown-item py-0 pe-1">
-                            <a class="flex-grow-1 py-2 text-decoration-none text-dark" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id})"><i class="bi bi-printer text-secondary me-2"></i> Print Invoice</a>
-                            <button type="button" class="btn btn-sm border-0 p-1 text-muted" title="Choose a different template" onclick="event.stopPropagation(); $('#invTplSub${row.invoice_id}').toggleClass('d-none'); $(this).find('i').toggleClass('bi-chevron-down bi-chevron-up');">
+                            <a class="flex-grow-1 py-2 text-decoration-none text-dark" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id})"><i class="bi bi-printer text-secondary me-2"></i> <?= htmlspecialchars(t('Print Invoice')) ?></a>
+                            <button type="button" class="btn btn-sm border-0 p-1 text-muted" title="<?= htmlspecialchars(t('Choose a different template')) ?>" onclick="event.stopPropagation(); $('#invTplSub${row.invoice_id}').toggleClass('d-none'); $(this).find('i').toggleClass('bi-chevron-down bi-chevron-up');">
                                 <i class="bi bi-chevron-down"></i>
                             </button>
                         </div>
                         <ul class="list-unstyled ms-4 mb-1 d-none" id="invTplSub${row.invoice_id}">
-                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id}, 'summit')">Summit Template</a></li>
-                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id}, 'wave')">Wave Template</a></li>
-                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id}, 'onyx')">Onyx Template</a></li>
+                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id}, 'summit')"><?= htmlspecialchars(t('Summit Template')) ?></a></li>
+                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id}, 'wave')"><?= htmlspecialchars(t('Wave Template')) ?></a></li>
+                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printInvoice(${row.invoice_id}, 'onyx')"><?= htmlspecialchars(t('Onyx Template')) ?></a></li>
                         </ul>
                     </li>`;
 
                     // Record Payment: approved / overdue / partial — any open invoice with a balance
                     if (['approved','overdue','partial'].includes(row.status) && row.balance_due > 0) {
                         actions += `<li><hr class="dropdown-divider opacity-50"></li>`;
-                        actions += `<li><a class="dropdown-item py-2 text-success fw-bold" href="<?= getUrl('payment_create') ?>?invoice=${row.invoice_id}"><i class="bi bi-cash-coin me-2"></i> Record Payment</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2 text-success fw-bold" href="<?= getUrl('payment_create') ?>?invoice=${row.invoice_id}"><i class="bi bi-cash-coin me-2"></i> <?= htmlspecialchars(t('Record Payment')) ?></a></li>`;
                     }
 
                     if (canDeleteNow) {
                         actions += `<li><hr class="dropdown-divider opacity-50"></li>`;
-                        actions += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteInvoice(${row.invoice_id})"><i class="bi bi-trash me-2"></i> Delete</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteInvoice(${row.invoice_id})"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>`;
                     }
 
                     actions += `</ul></div>`;
@@ -698,27 +698,27 @@ function printInvoice(id, template) {
 }
 
 function reviewInvoice(id) {
-    Swal.fire({ title: 'Mark as Reviewed?', text: 'Invoice will move to "Reviewed" and become approvable.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, mark reviewed', confirmButtonColor: '#0d6efd' }).then(function(result) {
+    Swal.fire({ title: <?= tj('Mark as Reviewed?') ?>, text: <?= tj('Invoice will move to "Reviewed" and become approvable.') ?>, icon: 'question', showCancelButton: true, confirmButtonText: <?= tj('Yes, mark reviewed') ?>, confirmButtonColor: '#0d6efd' }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/review_invoice.php') ?>', { invoice_id: id }, function(res) {
             if (res.success) {
                 logReportAction('Reviewed Invoice', 'User marked invoice #' + id + ' as reviewed');
-                Swal.fire({ icon: 'success', title: 'Reviewed!', text: res.message, showConfirmButton: true });
+                Swal.fire({ icon: 'success', title: <?= tj('Reviewed!') ?>, text: res.message, showConfirmButton: true });
                 $('#invoicesTable').DataTable().ajax.reload();
-            } else { Swal.fire('Error', res.message, 'error'); }
+            } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
 
 function approveInvoice(id) {
-    Swal.fire({ title: 'Approve this Invoice?', text: 'Status will change to Approved.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, approve it!', confirmButtonColor: '#198754' }).then(function(result) {
+    Swal.fire({ title: <?= tj('Approve this Invoice?') ?>, text: <?= tj('Status will change to Approved.') ?>, icon: 'question', showCancelButton: true, confirmButtonText: <?= tj('Yes, approve it!') ?>, confirmButtonColor: '#198754' }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/approve_invoice.php') ?>', { invoice_id: id }, function(res) {
             if (res.success) {
                 logReportAction('Approved Invoice', 'User approved invoice #' + id);
-                Swal.fire({ icon: 'success', title: 'Approved!', text: res.message, showConfirmButton: true });
+                Swal.fire({ icon: 'success', title: <?= tj('Approved!') ?>, text: res.message, showConfirmButton: true });
                 $('#invoicesTable').DataTable().ajax.reload();
-            } else { Swal.fire('Error', res.message, 'error'); }
+            } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
@@ -740,14 +740,14 @@ function changeStatus(id, currentStatus) {
     }
 
     Swal.fire({
-        title: 'Change Invoice Status',
+        title: <?= tj('Change Invoice Status') ?>,
         html: `
             <select id="swal-status" class="form-select mt-3">
                 ${options}
             </select>
         `,
         showCancelButton: true,
-        confirmButtonText: 'Update Status',
+        confirmButtonText: <?= tj('Update Status') ?>,
         preConfirm: () => {
             return document.getElementById('swal-status').value;
         }
@@ -760,14 +760,14 @@ function changeStatus(id, currentStatus) {
                 if (res.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Updated!',
+                        title: <?= tj('Updated!') ?>,
                         text: res.message,
                         showConfirmButton: true
                     });
                     logReportAction('Updated Invoice Status', 'User updated status of invoice #' + id + ' to ' + result.value);
                     $('#invoicesTable').DataTable().ajax.reload();
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -777,21 +777,21 @@ function changeStatus(id, currentStatus) {
 
 function deleteInvoice(id) {
     Swal.fire({
-        title: 'Delete Invoice?',
-        text: 'This invoice will be permanently deleted. This cannot be undone.',
+        title: <?= tj('Delete Invoice?') ?>,
+        text: <?= tj('This invoice will be permanently deleted. This cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Delete'
+        confirmButtonText: <?= tj('Delete') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('<?= buildUrl('api/account/delete_invoice.php') ?>', { invoice_id: id }, function(res) {
                 if (res.success) {
                     logReportAction('Deleted Invoice', 'User deleted invoice #' + id);
-                    Swal.fire({ icon: 'success', title: 'Deleted', text: res.message, showConfirmButton: true });
+                    Swal.fire({ icon: 'success', title: <?= tj('Deleted') ?>, text: res.message, showConfirmButton: true });
                     $('#invoicesTable').DataTable().ajax.reload();
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -818,7 +818,7 @@ function copyTable() {
     document.execCommand('copy');
     window.getSelection().removeAllRanges();
     logReportAction('Copied Invoices List', 'User copied invoices list to clipboard');
-    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Table data copied to clipboard', showConfirmButton: true });
+    Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, showConfirmButton: true });
 }
 
 function exportExcel() {

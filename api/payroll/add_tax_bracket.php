@@ -18,7 +18,7 @@ if (!canCreate('payroll')) {
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     
     $bracket_name = $_POST['bracket_name'] ?? '';
@@ -29,7 +29,7 @@ try {
     $effective_from = $_POST['effective_from'] ?? date('Y-m-d');
     
     if (empty($bracket_name) || empty($tax_rate)) {
-        throw new Exception('Bracket name and tax rate are required');
+        throw new Exception(t('Bracket name and tax rate are required'));
     }
     
     // Convert empty max_income to NULL
@@ -57,7 +57,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Tax bracket added successfully',
+        'message' => t('Tax bracket added successfully'),
         'bracket_id' => $bracketId
     ]);
     

@@ -44,5 +44,5 @@ try {
     echo json_encode(['success' => true, 'message' => 'Sub-Contractor status updated successfully']);
 } catch (PDOException $e) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
 }

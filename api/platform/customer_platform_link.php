@@ -58,7 +58,7 @@ if ($action === 'link') {
     vendorRequeueCustomer($pdo, $cid);   // paid invoices that were waiting for this link apply now
     logAudit($pdo, $me, 'vendor_customer_linked', ['entity_type' => 'customer', 'entity_id' => $cid,
         'new_values' => ['tenant_id' => (int)$t['id'], 'subdomain' => $t['subdomain']]]);
-    $out(['success' => true, 'message' => $t['subdomain'] . ' is now linked to this customer.', 'tenants' => $list()]);
+    $out(['success' => true, 'message' => $t['subdomain'] . t(' is now linked to this customer.'), 'tenants' => $list()]);
 }
 
 if ($action === 'unlink') {
@@ -70,7 +70,7 @@ if ($action === 'unlink') {
     logActivity($pdo, $me, 'Unlink platform company', "{$c['customer_code']} no longer pays for {$t['subdomain']}");
     logAudit($pdo, $me, 'vendor_customer_unlinked', ['entity_type' => 'customer', 'entity_id' => $cid,
         'old_values' => ['tenant_id' => $tid, 'subdomain' => $t['subdomain']]]);
-    $out(['success' => true, 'message' => 'Link removed.', 'tenants' => $list()]);
+    $out(['success' => true, 'message' => t('Link removed.'), 'tenants' => $list()]);
 }
 
 $out(['success' => false, 'message' => 'Unknown action'], 422);

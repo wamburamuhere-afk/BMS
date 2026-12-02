@@ -77,7 +77,7 @@ try {
     $po_no = isset($_POST['po_no']) ? trim((string)$_POST['po_no']) : null;
 
     if (empty($customer_id) || empty($order_date) || empty($items)) {
-        throw new Exception("Missing required fields (Customer, Date, or Items)");
+        throw new Exception(t("Missing required fields (Customer, Date, or Items)"));
     }
 
     // ---------------------------------------------------------------------
@@ -132,7 +132,7 @@ try {
             }
 
             if ($shortages) {
-                throw new Exception("Insufficient stock for one or more items:\n- " . implode("\n- ", $shortages));
+                throw new Exception(t("Insufficient stock for one or more items:\n- ") . implode("\n- ", $shortages));
             }
         }
     }
@@ -326,7 +326,7 @@ try {
 
     echo json_encode([
         'success' => true, 
-        'message' => 'Sales Order saved successfully', 
+        'message' => t('Sales Order saved successfully'), 
         'order_id' => $sales_order_id,
         'order_number' => $order_number ?? ($log_order_num ?? '')
     ]);

@@ -34,13 +34,13 @@ try {
             $name = trim($_POST['cycle_name'] ?? '');
             $from = trim($_POST['period_from'] ?? '');
             $to   = trim($_POST['period_to'] ?? '');
-            if ($name === '') throw new Exception('Cycle name is required');
-            if (!strtotime($from) || !strtotime($to)) throw new Exception('Valid period dates are required');
-            if (strtotime($to) < strtotime($from)) throw new Exception('Period end must be on or after the start');
+            if ($name === '') throw new Exception(t('Cycle name is required'));
+            if (!strtotime($from) || !strtotime($to)) throw new Exception(t('Valid period dates are required'));
+            if (strtotime($to) < strtotime($from)) throw new Exception(t('Period end must be on or after the start'));
             $chk = $pdo->prepare("SELECT cycle_id, status FROM appraisal_cycles WHERE cycle_name = ?");
             $chk->execute([$name]);
             $ex = $chk->fetch(PDO::FETCH_ASSOC);
-            if ($ex && $ex['status'] !== 'deleted') throw new Exception('A cycle with that name already exists');
+            if ($ex && $ex['status'] !== 'deleted') throw new Exception(t('A cycle with that name already exists'));
             if ($ex) {
                 $pdo->prepare("UPDATE appraisal_cycles SET status='open', period_from=?, period_to=? WHERE cycle_id=?")
                     ->execute([$from, $to, (int)$ex['cycle_id']]);
@@ -51,7 +51,7 @@ try {
                 $id = (int)$pdo->lastInsertId();
             }
             logActivity($pdo, $_SESSION['user_id'], 'Add appraisal cycle', "created appraisal cycle '$name'");
-            echo json_encode(['success' => true, 'message' => 'Cycle saved', 'cycle_id' => $id]);
+            echo json_encode(['success' => true, 'message' => t('Cycle saved'), 'cycle_id' => $id]);
             break;
         }
         case 'update': {
@@ -59,9 +59,9 @@ try {
             $name = trim($_POST['cycle_name'] ?? '');
             $from = trim($_POST['period_from'] ?? '');
             $to   = trim($_POST['period_to'] ?? '');
-            if (!$id || $name === '') throw new Exception('Cycle id and name are required');
-            if (!strtotime($from) || !strtotime($to)) throw new Exception('Valid period dates are required');
-            if (strtotime($to) < strtotime($from)) throw new Exception('Period end must be on or after the start');
+            if (!$id || $name === '') throw new Exception(t('Cycle id and name are required'));
+            if (!strtotime($from) || !strtotime($to)) throw new Exception(t('Valid period dates are required'));
+            if (strtotime($to) < strtotime($from)) throw new Exception(t('Period end must be on or after the start'));
             $pdo->prepare("UPDATE appraisal_cycles SET cycle_name=?, period_from=?, period_to=? WHERE cycle_id=? AND status!='deleted'")
                 ->execute([$name, $from, $to, $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Update appraisal cycle', "updated cycle #$id");
@@ -71,16 +71,16 @@ try {
         case 'close':
         case 'reopen': {
             $id = intval($_POST['cycle_id'] ?? 0);
-            if (!$id) throw new Exception('Cycle id is required');
+            if (!$id) throw new Exception(t('Cycle id is required'));
             $new = $action === 'close' ? 'closed' : 'open';
             $pdo->prepare("UPDATE appraisal_cycles SET status=? WHERE cycle_id=? AND status!='deleted'")->execute([$new, $id]);
             logActivity($pdo, $_SESSION['user_id'], ucfirst($action) . ' appraisal cycle', "$action cycle #$id");
-            echo json_encode(['success' => true, 'message' => "Cycle " . ($action === 'close' ? 'closed' : 'reopened')]);
+            echo json_encode(['success' => true, 'message' => t("Cycle ") . ($action === 'close' ? 'closed' : 'reopened')]);
             break;
         }
         case 'delete': {
             $id = intval($_POST['cycle_id'] ?? 0);
-            if (!$id) throw new Exception('Cycle id is required');
+            if (!$id) throw new Exception(t('Cycle id is required'));
             $cnt = (int)$pdo->query("SELECT COUNT(*) FROM employee_appraisals WHERE cycle_id=$id AND status!='deleted'")->fetchColumn();
             if ($cnt > 0) throw new Exception("Cannot delete a cycle with $cnt appraisal(s)");
             $pdo->prepare("UPDATE appraisal_cycles SET status='deleted' WHERE cycle_id=?")->execute([$id]);
@@ -89,7 +89,7 @@ try {
             break;
         }
         default:
-            throw new Exception('Unknown action');
+            throw new Exception(t('Unknown action'));
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

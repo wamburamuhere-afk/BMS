@@ -7,8 +7,8 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/warehouse_scope.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('lpo')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('lpo')) die(t("Access Denied"));
 
 $lpo_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 assertScopeForRecordHtml('customer_lpos', 'lpo_id', $lpo_id);
@@ -33,13 +33,13 @@ $stmt = $pdo->prepare("
 $stmt->execute([$lpo_id]);
 $lpo = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$lpo) die("LPO not found");
+if (!$lpo) die(t("LPO not found"));
 
 // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope, not just
 // project — a user granted only some of a project's warehouses shouldn't be
 // able to print an LPO drawn from a different one.
 if (!empty($lpo['warehouse_id']) && !userCan('warehouse', (int)$lpo['warehouse_id'])) {
-    die(isShopLabel() ? "Access denied: this shop is not in your assigned scope." : "Access denied: this warehouse is not in your assigned scope.");
+    die(isShopLabel() ? t("Access denied: this shop is not in your assigned scope.") : t("Access denied: this warehouse is not in your assigned scope."));
 }
 
 $stmtItems = $pdo->prepare("SELECT * FROM customer_lpo_items WHERE lpo_id = ? ORDER BY sort_order, item_id");
@@ -95,7 +95,7 @@ try {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Customer LPO #<?= htmlspecialchars($lpo['lpo_number']) ?></title>
+    <title><?= htmlspecialchars(t('Customer LPO #')) ?><?= htmlspecialchars($lpo['lpo_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 12px; color: #1a252f; line-height: 1.5; padding: 20px 20px 0 20px; background: #fff; }
@@ -138,8 +138,8 @@ try {
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= htmlspecialchars(t('Print')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= htmlspecialchars(t('Close')) ?></button>
     </div>
 
 
@@ -149,12 +149,12 @@ try {
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?><p><?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['phone'])): ?><p>Phone: <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['phone'])): ?><p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
                     <?php
                     $we = [];
                     if (!empty($comp['website'])) $we[] = 'Web: '   . htmlspecialchars($comp['website']);
@@ -169,16 +169,16 @@ try {
             </div>
         </div>
         <div class="lpo-title">
-            <h2>CUSTOMER LPO</h2>
-            <p><strong>LPO #:</strong> <?= htmlspecialchars($lpo['lpo_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($lpo['issue_date'])) ?></p>
-            <p><strong>Status:</strong> <?= strtoupper($lpo['status']) ?></p>
+            <h2><?= htmlspecialchars(t('CUSTOMER LPO')) ?></h2>
+            <p><strong><?= htmlspecialchars(t('LPO #:')) ?></strong> <?= htmlspecialchars($lpo['lpo_number']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Date:')) ?></strong> <?= date('d M Y', strtotime($lpo['issue_date'])) ?></p>
+            <p><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($lpo['status']) ?></p>
         </div>
     </div>
 
     <div class="details-grid">
         <div class="box">
-            <h3>Customer</h3>
+            <h3><?= htmlspecialchars(t('Customer')) ?></h3>
             <p><strong><?= caseFormat($lpo['customer_display_name'] ?? '') ?></strong></p>
             <?php if (!empty($lpo['c_address'])): ?><p><?= htmlspecialchars($lpo['c_address']) ?></p><?php endif; ?>
             <?php if (!empty($lpo['c_phone'])): ?><p><?= htmlspecialchars($lpo['c_phone']) ?></p><?php endif; ?>
@@ -190,24 +190,24 @@ try {
             if ($c_tv): ?><p><?= implode(' | ', $c_tv) ?></p><?php endif; ?>
         </div>
         <div class="box">
-            <h3>LPO Information</h3>
-            <p><strong>Expiry Date:</strong> <?= !empty($lpo['expiry_date']) ? date('d M Y', strtotime($lpo['expiry_date'])) : 'Not specified' ?></p>
-            <?php if (!empty($lpo['project_name'])): ?><p><strong>Project:</strong> <?= htmlspecialchars($lpo['project_name']) ?></p><?php endif; ?>
+            <h3><?= htmlspecialchars(t('LPO Information')) ?></h3>
+            <p><strong><?= htmlspecialchars(t('Expiry Date:')) ?></strong> <?= !empty($lpo['expiry_date']) ? date('d M Y', strtotime($lpo['expiry_date'])) : t('Not specified') ?></p>
+            <?php if (!empty($lpo['project_name'])): ?><p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($lpo['project_name']) ?></p><?php endif; ?>
             <?php if (!empty($lpo['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($lpo['warehouse_name']) ?></p><?php endif; ?>
-            <?php if (!empty($lpo['description'])): ?><p><strong>Description:</strong> <?= htmlspecialchars($lpo['description']) ?></p><?php endif; ?>
-            <p><strong>Created By:</strong> <?= caseFormat($lpo['username'] ?? 'N/A') ?></p>
+            <?php if (!empty($lpo['description'])): ?><p><strong><?= htmlspecialchars(t('Description:')) ?></strong> <?= htmlspecialchars($lpo['description']) ?></p><?php endif; ?>
+            <p><strong><?= htmlspecialchars(t('Created By:')) ?></strong> <?= caseFormat($lpo['username'] ?? 'N/A') ?></p>
         </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center">Item / Description</th>
-                <th class="text-right" style="width:80px;">Qty</th>
-                <th class="text-right" style="width:105px;">Unit Price</th>
-                <th class="text-right" style="width:70px;">Tax</th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
+                <th class="text-right" style="width:80px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Tax')) ?></th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -225,14 +225,14 @@ try {
     </table>
 
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
-        <div class="totals-row"><span>Total Tax:</span><span><?= $currency ?> <?= number_format($taxTotal, 2) ?></span></div>
-        <div class="totals-row grand-total"><span>GRAND TOTAL:</span><span><?= $currency ?> <?= number_format($lpo['amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Total Tax:')) ?></span><span><?= $currency ?> <?= number_format($taxTotal, 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span><span><?= $currency ?> <?= number_format($lpo['amount'], 2) ?></span></div>
     </div>
 
     <div class="notes-section">
         <?php if (!empty($lpo['notes'])): ?>
-        <div><strong>Internal Notes:</strong><p><?= nl2br(htmlspecialchars($lpo['notes'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Internal Notes:')) ?></strong><p><?= nl2br(htmlspecialchars($lpo['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

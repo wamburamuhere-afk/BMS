@@ -64,7 +64,7 @@ if ($crt_client_uuid !== '') {
             echo json_encode([
                 'success'   => true,
                 'idempotent'=> true,
-                'message'   => 'Transaction already recorded.',
+                'message'   => t('Transaction already recorded.'),
                 'shift_id'  => (int)$crtDup['shift_id'],
             ]);
             exit;
@@ -99,7 +99,7 @@ try {
     $label = $type === 'cash_in' ? 'Cash in' : 'Cash out';
     echo json_encode([
         'success'  => true,
-        'message'  => "$label of TZS " . number_format($amount, 2) . " recorded.",
+        'message'  => "$label of TZS " . number_format($amount, 2) . t(" recorded."),
         'shift_id' => (int)$shiftId,
     ]);
 

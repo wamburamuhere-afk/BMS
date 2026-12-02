@@ -32,12 +32,12 @@ try {
     $status = isset($_POST['status']) ? trim($_POST['status']) : '';
     
     if (empty($leave_ids) || !is_array($leave_ids)) {
-        throw new Exception("No leaves selected");
+        throw new Exception(t("No leaves selected"));
     }
     
     $valid_statuses = ['approved', 'rejected', 'cancelled'];
     if (!in_array($status, $valid_statuses)) {
-        throw new Exception("Invalid status");
+        throw new Exception(t("Invalid status"));
     }
 
     // Phase D — gate each leave against scope before bulk update

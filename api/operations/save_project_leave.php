@@ -20,7 +20,7 @@ try {
     $leave_id    = intval($_POST['leave_id']    ?? 0);
 
     if ($leave_id > 0 ? !canEdit('projects') : !canCreate('projects')) {
-        throw new Exception('Access Denied: you do not have permission to ' . ($leave_id > 0 ? 'edit' : 'create') . ' project leaves');
+        throw new Exception(t('Access Denied: you do not have permission to ') . ($leave_id > 0 ? 'edit' : 'create') . t(' project leaves'));
     }
     $project_id  = intval($_POST['project_id']  ?? 0);
     $employee_id = intval($_POST['employee_id'] ?? 0);
@@ -33,20 +33,20 @@ try {
     $notes       = trim($_POST['notes']         ?? '');
 
     if (!$employee_id || !$leave_type || !$start_date || !$end_date || !$reason) {
-        throw new Exception('Required fields missing');
+        throw new Exception(t('Required fields missing'));
     }
 
     // Phase B (scope) — block writes against projects not in user scope
     if ($project_id > 0 && !userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     // Verify employee belongs to this project
     $chk = $pdo->prepare("SELECT employee_id FROM employees WHERE employee_id = ? AND project_id = ?");
     $chk->execute([$employee_id, $project_id]);
     if (!$chk->fetch()) {
-        throw new Exception('Staff member does not belong to this project');
+        throw new Exception(t('Staff member does not belong to this project'));
     }
 
     // Map type names to ENUM if full name was passed
@@ -61,7 +61,7 @@ try {
     }
     $valid_enums = ['annual', 'sick', 'maternity', 'paternity', 'study', 'unpaid', 'other'];
     if (!in_array($leave_type, $valid_enums)) {
-        throw new Exception('Invalid leave type');
+        throw new Exception(t('Invalid leave type'));
     }
 
     // Handle document upload

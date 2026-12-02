@@ -25,7 +25,7 @@
 require_once __DIR__ . '/../../../../roots.php';
 if (!canView('reports')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 global $pdo;
@@ -99,15 +99,15 @@ if (!function_exists('gl_fmt')) {
     $c_logo = getSetting('company_logo', '');
     ?>
     <?php if (!empty($c_logo)): ?>
-        <div class="mb-2"><img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 70px;"></div>
+        <div class="mb-2"><img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 70px;"></div>
     <?php endif; ?>
     <h2 style="margin:0; font-size: 18pt;"><?= caseFormat($c_name) ?></h2>
-    <h3 style="margin-top: 10px; font-size: 13pt; text-transform: uppercase; letter-spacing: 2px;">General Ledger</h3>
+    <h3 style="margin-top: 10px; font-size: 13pt; text-transform: uppercase; letter-spacing: 2px;"><?= htmlspecialchars(t('General Ledger')) ?></h3>
     <?php if ($ok): ?>
-        <p style="margin:0; font-size: 10pt;">Account: <?= caseFormat($gl['data']['account']['account_name']) ?>
+        <p style="margin:0; font-size: 10pt;"><?= htmlspecialchars(t('Account:')) ?> <?= caseFormat($gl['data']['account']['account_name']) ?>
             <small>(<?= caseFormat($gl['data']['account']['account_code']) ?>)</small></p>
         <p style="margin:0; font-size: 9pt;">
-            Period <?= date('d M Y', strtotime($start_date)) ?> – <?= date('d M Y', strtotime($end_date)) ?>
+            <?= htmlspecialchars(t('Period')) ?> <?= date('d M Y', strtotime($start_date)) ?> – <?= date('d M Y', strtotime($end_date)) ?>
         </p>
     <?php endif; ?>
 </div>
@@ -115,19 +115,19 @@ if (!function_exists('gl_fmt')) {
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center d-print-none">
         <div>
-            <h5 class="mb-0 fw-bold text-info"><i class="bi bi-journal-album me-2"></i> General Ledger</h5>
-            <small class="text-muted fst-italic">Per-account audit trail — the detail backing the Trial Balance and the formal financial statements.</small>
+            <h5 class="mb-0 fw-bold text-info"><i class="bi bi-journal-album me-2"></i> <?= htmlspecialchars(t('General Ledger')) ?></h5>
+            <small class="text-muted fst-italic"><?= htmlspecialchars(t('Per-account audit trail — the detail backing the Trial Balance and the formal financial statements.')) ?></small>
         </div>
-        <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+        <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print')) ?></button>
     </div>
 
     <div class="card-body border-bottom bg-light d-print-none">
         <form method="GET" action="<?= getUrl('reports') ?>" class="row g-3 align-items-end">
             <input type="hidden" name="report" value="general_ledger">
             <div class="col-md-4">
-                <label class="form-label small fw-bold">Account <span class="text-danger">*</span></label>
+                <label class="form-label small fw-bold"><?= htmlspecialchars(t('Account')) ?> <span class="text-danger">*</span></label>
                 <select class="form-select form-select-sm" name="account_id" required>
-                    <option value="">— Select an account —</option>
+                    <option value=""><?= htmlspecialchars(t('— Select an account —')) ?></option>
                     <?php
                     $cur_stmt = ''; $cur_cat = '';
                     foreach ($account_options as $opt):
@@ -156,7 +156,7 @@ if (!function_exists('gl_fmt')) {
             <div class="col-md-3">
                 <label class="form-label small fw-bold"><?= t('Project') ?></label>
                 <select class="form-select form-select-sm" name="project_id">
-                    <option value=""><?= ($ok && empty($gl['data']['meta']['is_admin'])) ? 'All My Projects' : 'All Projects (Consolidated)' ?></option>
+                    <option value=""><?= ($ok && empty($gl['data']['meta']['is_admin'])) ? t('All My Projects') : 'All Projects (Consolidated)' ?></option>
                     <?php foreach ($projects_list as $p): ?>
                         <option value="<?= (int)$p['project_id'] ?>" <?= $project_id === (int)$p['project_id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($p['project_name']) ?>
@@ -173,7 +173,7 @@ if (!function_exists('gl_fmt')) {
     <?php if ($account_id === 0): ?>
         <div class="card-body text-center py-5 text-muted">
             <i class="bi bi-arrow-up-circle fs-1 d-block mb-3"></i>
-            <p class="fst-italic mb-0">Pick an account above to view its General Ledger.</p>
+            <p class="fst-italic mb-0"><?= htmlspecialchars(t('Pick an account above to view its General Ledger.')) ?></p>
         </div>
     <?php elseif (!$ok): ?>
         <div class="alert alert-danger m-3"><?= htmlspecialchars($err) ?></div>
@@ -191,13 +191,13 @@ if (!function_exists('gl_fmt')) {
     <?php if (!empty($meta['project_filter_active'])): ?>
         <div class="alert alert-info border-0 mx-3 mt-3 py-2 d-print-none" style="font-size: 0.85rem;">
             <i class="bi bi-info-circle me-2"></i>
-            Project filter active. Only journal entries tagged to this project are included.
+            <?= htmlspecialchars(t('Project filter active. Only journal entries tagged to this project are included.')) ?>
         </div>
     <?php endif; ?>
     <?php if (isset($meta['is_admin']) && $meta['is_admin'] === false): ?>
         <div class="alert alert-secondary border-0 mx-3 mt-3 py-2 d-print-none" style="font-size: 0.85rem;">
             <i class="bi bi-shield-lock me-2"></i>
-            Showing your scoped view: <?= count($meta['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide entries.
+            <?= htmlspecialchars(t('Showing your scoped view:')) ?> <?= count($meta['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide entries.
         </div>
     <?php endif; ?>
 
@@ -211,12 +211,12 @@ if (!function_exists('gl_fmt')) {
                 <div class="small text-muted">
                     <?= strtoupper(htmlspecialchars($account['statement'])) ?> /
                     <?= htmlspecialchars(ucfirst($account['category'])) ?> /
-                    <?= htmlspecialchars($normal === 'debit' ? 'Debit-natural' : 'Credit-natural') ?>
+                    <?= htmlspecialchars($normal === 'debit' ? t('Debit-natural') : t('Credit-natural')) ?>
                 </div>
             </div>
             <div class="col-md-5 text-md-end small">
-                Period: <strong><?= date('d M Y', strtotime($start_date)) ?></strong>
-                to <strong><?= date('d M Y', strtotime($end_date)) ?></strong>
+                <?= htmlspecialchars(t('Period:')) ?> <strong><?= date('d M Y', strtotime($start_date)) ?></strong>
+                <?= htmlspecialchars(t('to')) ?> <strong><?= date('d M Y', strtotime($end_date)) ?></strong>
             </div>
         </div>
     </div>
@@ -225,7 +225,7 @@ if (!function_exists('gl_fmt')) {
     <div class="card-body py-3 border-bottom">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <small class="text-muted text-uppercase fw-bold">Opening Balance</small>
+                <small class="text-muted text-uppercase fw-bold"><?= htmlspecialchars(t('Opening Balance')) ?></small>
                 <div class="small text-muted">as of <?= date('d M Y', strtotime($start_date)) ?></div>
             </div>
             <div class="text-end">
@@ -253,7 +253,7 @@ if (!function_exists('gl_fmt')) {
                 <tbody>
                     <?php if (empty($lines)): ?>
                         <tr><td colspan="7" class="text-center py-5 text-muted fst-italic">
-                            No posted journal entries for this account in the selected window.
+                            <?= htmlspecialchars(t('No posted journal entries for this account in the selected window.')) ?>
                         </td></tr>
                     <?php else: foreach ($lines as $l):
                         $desc = $l['description'] ?? '';
@@ -281,7 +281,7 @@ if (!function_exists('gl_fmt')) {
                 <?php if (!empty($lines)): ?>
                 <tfoot>
                     <tr class="gl-window-total bg-light">
-                        <td colspan="4" class="ps-4 text-end fst-italic small text-muted">Window totals</td>
+                        <td colspan="4" class="ps-4 text-end fst-italic small text-muted"><?= htmlspecialchars(t('Window totals')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top"><?= gl_fmt($wdr) ?></td>
                         <td class="text-end font-monospace fw-bold border-top"><?= gl_fmt($wcr) ?></td>
                         <td class="pe-4"></td>
@@ -296,7 +296,7 @@ if (!function_exists('gl_fmt')) {
     <div class="card-body py-3 border-top">
         <div class="d-flex justify-content-between align-items-center">
             <div>
-                <small class="text-muted text-uppercase fw-bold">Closing Balance</small>
+                <small class="text-muted text-uppercase fw-bold"><?= htmlspecialchars(t('Closing Balance')) ?></small>
                 <div class="small text-muted">as of <?= date('d M Y', strtotime($end_date)) ?></div>
             </div>
             <div class="text-end">
@@ -309,12 +309,12 @@ if (!function_exists('gl_fmt')) {
     <!-- Notes -->
     <div class="card-footer bg-white py-3">
         <div class="small text-muted">
-            <strong>Notes:</strong>
+            <strong><?= htmlspecialchars(t('Notes:')) ?></strong>
             <ol class="mb-0 ps-3">
-                <li>Opening balance includes <code>accounts.opening_balance</code> allocated by the account's natural side, plus the cumulative net of every posted journal entry on this account <strong>before</strong> the start date.</li>
-                <li>Running balance accumulates per line: debit-natural accounts add Dr and subtract Cr; credit-natural accounts add Cr and subtract Dr.</li>
-                <li><strong>Source</strong> shows <code>entity_type-entity_id</code> for entries auto-posted from operations, or <strong>Manual</strong> for entries posted directly to the ledger.</li>
-                <li>Source links will become clickable once Phase 4 auto-posting begins routing operational events through the canonical ledger.</li>
+                <li><?= htmlspecialchars(t('Opening balance includes')) ?> <code>accounts.opening_balance</code> <?= htmlspecialchars(t('allocated by the account\'s natural side, plus the cumulative net of every posted journal entry on this account')) ?> <strong><?= htmlspecialchars(t('before')) ?></strong> <?= htmlspecialchars(t('the start date.')) ?></li>
+                <li><?= htmlspecialchars(t('Running balance accumulates per line: debit-natural accounts add Dr and subtract Cr; credit-natural accounts add Cr and subtract Dr.')) ?></li>
+                <li><strong><?= htmlspecialchars(t('Source')) ?></strong> <?= htmlspecialchars(t('shows')) ?> <code>entity_type-entity_id</code> <?= htmlspecialchars(t('for entries auto-posted from operations, or')) ?> <strong><?= htmlspecialchars(t('Manual')) ?></strong> <?= htmlspecialchars(t('for entries posted directly to the ledger.')) ?></li>
+                <li><?= htmlspecialchars(t('Source links will become clickable once Phase 4 auto-posting begins routing operational events through the canonical ledger.')) ?></li>
             </ol>
         </div>
     </div>

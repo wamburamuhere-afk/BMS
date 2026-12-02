@@ -13,6 +13,12 @@
  * The live section creates its own fixtures and deletes them on exit.
  */
 
+// Page text is wrapped for translation; read it back as the English it shows.
+function untranslated(string $s): string
+{
+    return preg_replace('~<\?= htmlspecialchars\(t\(\'((?:[^\'\\\\]|\\\\.)*)\'\)\) \?>~', '$1', $s);
+}
+
 $root = dirname(__DIR__);
 $pdo  = null;
 if (is_file("$root/includes/config.php")) {
@@ -46,7 +52,7 @@ $others = [
 
 section('1. Default templates — static source');
 foreach ($defaults as $f) {
-    $s = file_get_contents("$root/$f");
+    $s = untranslated(file_get_contents("$root/$f"));
     check(str_contains($s, '<th class="text-center" style="width:20%;">Service Name</th>'), "$f: Service Name is 20%");
     check(!str_contains($s, 'style="width:30%;">Service Name'), "$f: old 30% Service Name width is gone");
     check(str_contains($s, '<?= $svcLayout ? 70 : 80 ?>px;">Qty'), "$f: Qty 70px for services, 80px for products");
@@ -59,7 +65,7 @@ foreach ($defaults as $f) {
 
 section('2. Other print designs untouched');
 foreach ($others as $f) {
-    $s = file_get_contents("$root/$f");
+    $s = untranslated(file_get_contents("$root/$f"));
     check(!str_contains($s, 'svc-desc'), "$f: no svc-desc change");
     check(!str_contains($s, '<?= $svcLayout ? 70 : 80 ?>'), "$f: widths unchanged");
 }

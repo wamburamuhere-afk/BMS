@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../../../../roots.php';
 if (!canView('reports')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 try {
@@ -49,7 +49,7 @@ try {
     ?>
     <?php if(!empty($c_logo)): ?>
         <div class="mb-3">
-            <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+            <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
         </div>
     <?php endif; ?>
     <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= caseFormat($c_name) ?></h1>
@@ -73,18 +73,18 @@ try {
     </p>
 
     <div class="mt-3">
-        <h3 class="fw-bold text-success text-uppercase" style="color: #198754 !important;">STOCK VALUATION REPORT</h3>
-        <h6 class="text-muted">Generated on: <?= date('d M Y H:i') ?></h6>
+        <h3 class="fw-bold text-success text-uppercase" style="color: #198754 !important;"><?= htmlspecialchars(t('STOCK VALUATION REPORT')) ?></h3>
+        <h6 class="text-muted"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('d M Y H:i') ?></h6>
         <div class="mt-2" style="border-top: 2px solid #198754; width: 100px; margin: 0 auto;"></div>
     </div>
 </div>
 
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center d-print-none">
-        <h5 class="mb-0 fw-bold text-warning-dark"><i class="bi bi-box-seam me-2"></i> Stock Valuation Report</h5>
+        <h5 class="mb-0 fw-bold text-warning-dark"><i class="bi bi-box-seam me-2"></i> <?= htmlspecialchars(t('Stock Valuation Report')) ?></h5>
         <div class="d-flex gap-2">
             <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
-                <i class="bi bi-printer"></i> Print
+                <i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print')) ?>
             </button>
         </div>
     </div>
@@ -139,7 +139,7 @@ try {
                         ?>
                     <?php endforeach; ?>
                     <tr class="table-light fw-bold fs-6">
-                        <td colspan="3" class="ps-4">GRAND TOTAL</td>
+                        <td colspan="3" class="ps-4"><?= htmlspecialchars(t('GRAND TOTAL')) ?></td>
                         <td class="text-end text-dark"><?= format_currency($grand_total_cost) ?></td>
                         <td></td>
                         <td class="text-end pe-4 text-warning-dark"><?= format_currency($grand_total_retail) ?></td>
@@ -148,7 +148,7 @@ try {
                     <tr>
                         <td colspan="6" class="text-center py-5 text-muted">
                             <i class="bi bi-box display-4 d-block mb-3 opacity-25"></i>
-                            No inventory data found.
+                            <?= htmlspecialchars(t('No inventory data found.')) ?>
                         </td>
                     </tr>
                 <?php endif; ?>

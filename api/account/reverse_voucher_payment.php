@@ -58,7 +58,7 @@ try {
 
     $result = reverseVoucherPayment($pdo, $voucher_payment_id, $uid);
     if (empty($result['reversed'])) {
-        throw new Exception('Could not reverse the payment (' . ($result['reason'] ?? 'unknown') . '). Nothing was changed.');
+        throw new Exception(t('Could not reverse the payment (') . ($result['reason'] ?? 'unknown') . t('). Nothing was changed.'));
     }
 
     $pdo->commit();
@@ -78,7 +78,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Payment reversed — the ledger and bank record have been undone.',
+        'message' => t('Payment reversed — the ledger and bank record have been undone.'),
         'voucher_new_status' => $result['voucher_new_status'] ?? null,
     ]);
 } catch (Exception $e) {

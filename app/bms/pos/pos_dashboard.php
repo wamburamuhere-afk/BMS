@@ -102,7 +102,7 @@ $company_logo = getSetting('company_logo', '');
             <div class="modal-content border-0 shadow-lg">
                 <div class="modal-header border-0 pb-0">
                     <h5 class="modal-title fw-bold"><i class="bi bi-shop-window text-primary me-2"></i><?= t('Restaurant') ?></h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
                 <div class="modal-body pt-2">
                     <div class="row g-3">
@@ -1059,7 +1059,7 @@ function initHistoryTable() {
                     );
                     $(win.document.body).append(
                         `<div style="position:fixed;bottom:0;left:0;right:0;width:100%;padding:1mm 10mm;border-top:1px solid #ddd;background:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;">
-                            <span style="font-size:8pt;color:#444;">${T.printedByFooter} <strong>${T.printedWord}</strong> by <strong>${PRINT_USER} - ${PRINT_ROLE}</strong> on ${new Date().toLocaleString()}</span>
+                            <span style="font-size:8pt;color:#444;">${T.printedByFooter} <strong>${T.printedWord}</strong> <?= htmlspecialchars(t('by')) ?> <strong>${PRINT_USER} - ${PRINT_ROLE}</strong> on ${new Date().toLocaleString()}</span>
                             <span style="font-size:7.5pt;font-weight:700;color:#0d6efd;">${T.poweredByFooter.replace('%d', PRINT_YEAR)}</span>
                         </div>`
                     );
@@ -1260,7 +1260,7 @@ function loadDashboard() {
         $('#damageShrinkage').html(errHtml);
         $('#topCashiers').html(errHtml);
         $('#salesTarget').html(errHtml);
-        $('#stat-today-net,#stat-today-count,#stat-today-aov,#stat-today-items,#stat-month-net,#stat-low-stock').text('Err');
+        $('#stat-today-net,#stat-today-count,#stat-today-aov,#stat-today-items,#stat-month-net,#stat-low-stock').text(<?= tj('Err') ?>);
     });
 }
 

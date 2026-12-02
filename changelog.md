@@ -1,5 +1,29 @@
 # BMS Changelog
 
+## 2026-12-02 — i18n(sw): Sales, Invoices and Customers sentences with names or numbers
+
+- **app/bms/sales/**, **invoice/**, **customer/**: labels before values, messages built in scripts, either/or headings and page subtitles are translated.
+- **lang/sw.php**: matching Swahili entries.
+
+## 2026-12-02 — i18n(sw): Sales, Invoices and Customers server messages
+
+- **api/** (sales, invoice, customer, payment, credit note, return, LPO endpoints) and the matching pages: messages shown to users now go through t() (322 places).
+- **lang/sw.php**: 110 new Swahili messages.
+
+## 2026-12-02 — i18n(sw): Sales, Invoices and Customers page text
+
+- **app/bms/sales/**, **app/bms/invoice/**, **app/bms/customer/** (69 files): page text and pop-up messages now go through the translation helpers.
+- **core/i18n.php**: new tj() for translated JavaScript strings. **roots.php**: print and AJAX pages use the signed-in user's language.
+- **lang/sw.php**: Swahili for the new phrases; Batch is now "Fungu".
+- **tests**: five source/English checks updated for the wrapper and wording.
+- Still English here: server (API) messages and sentences that contain names or numbers.
+
+## 2026-12-02 — i18n(sw): owner-approved common words and all missing phrases
+
+- **lang/sw.php**: applied the owner's answers for 367 common words (50 corrected, 53 added); updated longer phrases to use the same word for the same English term (Stoki, Mauzo, Idadi, Kundi, Namba, Ununuzi); added Swahili for 849 phrases that pages already requested through t() but had none; removed a conflicting duplicate.
+- **tests/test_pos_detail_pages_cli.php**, **tests/test_restaurant_focus_cli.php**: expect the approved wording.
+- Still English: text written directly into pages without t() (next phases, area by area).
+
 ## 2026-12-02 — fix: Mobile Money leftovers removed; no Restaurant menu in full BMS
 
 **Changed:** `core/mm_account_cleanup.php` (new), `migrations/tenant/2026_12_02_remove_mm_leftover_accounts.php` (new), `migrations/2026_12_02_remove_mm_leftover_accounts_legacy_db.php` (new), `core/feature_registry.php`, `core/tenant_migration_runner.php`, `header.php`, `tests/test_full_bms_cleanup_cli.php` (new)

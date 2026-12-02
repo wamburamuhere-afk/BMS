@@ -19,11 +19,11 @@ require_once __DIR__ . '/../../helpers.php';
 require_once __DIR__ . '/../../core/warehouse_scope.php';
 require_once __DIR__ . '/../../core/pos_receipt_returns.php';
 
-if (!isAuthenticated()) { die("Unauthorized"); }
-if (!canView('pos'))    { die("Permission denied"); }
+if (!isAuthenticated()) { die(t("Unauthorized")); }
+if (!canView('pos'))    { die(t("Permission denied")); }
 
 $sale_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($sale_id <= 0) { die("Invalid Sale ID"); }
+if ($sale_id <= 0) { die(t("Invalid Sale ID")); }
 
 global $pdo;
 
@@ -37,7 +37,7 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$sale_id]);
 $sale = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$sale) { die("Sale not found"); }
+if (!$sale) { die(t("Sale not found")); }
 
 // A refund row has no statement of its own — it is one refund receipt.
 if ((int)$sale['is_return_sale'] === 1) {
@@ -51,7 +51,7 @@ if (empty($sale['customer_name'])) {
 
 $wid = $sale['warehouse_id'] !== null && $sale['warehouse_id'] !== '' ? (int)$sale['warehouse_id'] : null;
 if ($wid !== null && !userCan('warehouse', $wid)) {
-    die(isShopLabel(true) ? "Access denied: this shop is not in your assigned scope." : "Access denied: this warehouse is not in your assigned scope.");
+    die(isShopLabel(true) ? t("Access denied: this shop is not in your assigned scope.") : t("Access denied: this warehouse is not in your assigned scope."));
 }
 
 $username = $_SESSION['username'] ?? 'User';

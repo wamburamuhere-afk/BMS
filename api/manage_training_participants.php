@@ -22,10 +22,10 @@ try {
         case 'add': {
             $training_id = intval($_POST['training_id'] ?? 0);
             $emp_ids = $_POST['employee_ids'] ?? [];
-            if (!$training_id) throw new Exception('Training id is required');
-            if (!is_array($emp_ids) || !count($emp_ids)) throw new Exception('Select at least one employee');
+            if (!$training_id) throw new Exception(t('Training id is required'));
+            if (!is_array($emp_ids) || !count($emp_ids)) throw new Exception(t('Select at least one employee'));
             $tr = $pdo->query("SELECT title FROM trainings WHERE training_id=$training_id AND status!='deleted'")->fetchColumn();
-            if ($tr === false) throw new Exception('Training not found');
+            if ($tr === false) throw new Exception(t('Training not found'));
 
             $ins = $pdo->prepare("INSERT IGNORE INTO training_participants (training_id, employee_id, status) VALUES (?, ?, 'enrolled')");
             $added = 0;
@@ -50,14 +50,14 @@ try {
             $status = trim($_POST['status'] ?? '');
             $score  = trim($_POST['score'] ?? '');
             $remarks = trim($_POST['remarks'] ?? '');
-            if (!$participant_id) throw new Exception('Participant id is required');
+            if (!$participant_id) throw new Exception(t('Participant id is required'));
             $valid = ['enrolled','attended','completed','failed','withdrawn'];
-            if (!in_array($status, $valid, true)) throw new Exception('Invalid status');
+            if (!in_array($status, $valid, true)) throw new Exception(t('Invalid status'));
             // scope gate follows the participant's employee
             $row = $pdo->prepare("SELECT p.employee_id FROM training_participants p WHERE p.participant_id=?");
             $row->execute([$participant_id]);
             $eid = $row->fetchColumn();
-            if ($eid === false) throw new Exception('Participant not found');
+            if ($eid === false) throw new Exception(t('Participant not found'));
             if (function_exists('assertScopeForEmployee')) assertScopeForEmployee((int)$eid);
 
             $pdo->prepare("UPDATE training_participants SET status=?, score=?, remarks=?, updated_by=? WHERE participant_id=?")
@@ -68,11 +68,11 @@ try {
         }
         case 'remove': {
             $participant_id = intval($_POST['participant_id'] ?? 0);
-            if (!$participant_id) throw new Exception('Participant id is required');
+            if (!$participant_id) throw new Exception(t('Participant id is required'));
             $row = $pdo->prepare("SELECT employee_id FROM training_participants WHERE participant_id=?");
             $row->execute([$participant_id]);
             $eid = $row->fetchColumn();
-            if ($eid === false) throw new Exception('Participant not found');
+            if ($eid === false) throw new Exception(t('Participant not found'));
             if (function_exists('assertScopeForEmployee')) assertScopeForEmployee((int)$eid);
             $pdo->prepare("DELETE FROM training_participants WHERE participant_id=?")->execute([$participant_id]);
             logActivity($pdo, $_SESSION['user_id'], 'Remove participant', "removed participant #$participant_id");
@@ -80,7 +80,7 @@ try {
             break;
         }
         default:
-            throw new Exception('Unknown action');
+            throw new Exception(t('Unknown action'));
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

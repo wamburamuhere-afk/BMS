@@ -66,7 +66,7 @@ try {
     }
 
     if (empty($items)) {
-        throw new Exception("No items to hold");
+        throw new Exception(t("No items to hold"));
     }
     
     // Get active shift — pos_held_sales.shift_id is NOT NULL, so this must be
@@ -88,7 +88,7 @@ try {
                 && restaurantShopActive($pdo, $warehouse_id);
         }
         if (!$tableOrderNoShift) {
-            throw new Exception("Please start a cash register shift before holding a sale.");
+            throw new Exception(t("Please start a cash register shift before holding a sale."));
         }
     }
 

@@ -35,7 +35,7 @@ try {
     $auto_approve        = isset($_POST['auto_approve']);
 
     if (!$project_id || !$payroll_period) {
-        throw new Exception('Project ID and payroll period are required');
+        throw new Exception(t('Project ID and payroll period are required'));
     }
 
     // Phase D — project-scope gate
@@ -65,7 +65,7 @@ try {
     $staff_list = $staff_stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (empty($staff_list)) {
-        throw new Exception('No active staff found for this project');
+        throw new Exception(t('No active staff found for this project'));
     }
 
     $processed = 0;
