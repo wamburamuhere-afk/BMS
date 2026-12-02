@@ -106,7 +106,35 @@ try {
         )";
         $searchParams[':search'] = "%$searchValue%";
     }
-    
+
+    // Exact-list filters the HR Dashboard links send (employees.php passes them through),
+    // so the list a card opens has the same rows the card counted.
+    $fEmployment = (string)($_GET['employment_status'] ?? '');
+    if (in_array($fEmployment, ['active', 'contract', 'probation'], true)) {
+        $searchQuery .= " AND e.employment_status = :f_employment";
+        $searchParams[':f_employment'] = $fEmployment;
+    }
+    $fProbation = (string)($_GET['probation'] ?? '');
+    if ($fProbation === 'overdue') {
+        $searchQuery .= " AND e.employment_status = 'probation' AND e.probation_end_date > '1900-01-01' AND e.probation_end_date < CURDATE()";
+    } elseif ($fProbation === 'nodate') {
+        $searchQuery .= " AND e.employment_status = 'probation' AND (e.probation_end_date IS NULL OR e.probation_end_date <= '1900-01-01')";
+    } elseif ($fProbation === 'ending30') {
+        $searchQuery .= " AND e.employment_status = 'probation' AND e.probation_end_date >= CURDATE() AND DATEDIFF(e.probation_end_date, CURDATE()) <= 30";
+    }
+    $fDepartment = (string)($_GET['department'] ?? '');
+    if ($fDepartment === 'none') {
+        $searchQuery .= " AND (e.department_id IS NULL OR e.department_id NOT IN (SELECT department_id FROM departments WHERE status = 'active'))";
+    } elseif (ctype_digit($fDepartment)) {
+        $searchQuery .= " AND e.department_id = :f_department";
+        $searchParams[':f_department'] = (int)$fDepartment;
+    }
+    $fJoined = (string)($_GET['joined_year'] ?? '');
+    if (preg_match('/^\d{4}$/', $fJoined)) {
+        $searchQuery .= " AND YEAR(e.hire_date) = :f_joined";
+        $searchParams[':f_joined'] = (int)$fJoined;
+    }
+
     // 1. Get total records (scope-aware: respect project assignment)
     $scopeTotal = function_exists('scopeFilterSqlNullable') ? scopeFilterSqlNullable('project', 'employees') : '';
     $stmtTotal = $pdo->query("SELECT COUNT(*) as total FROM employees WHERE status = 'active' $scopeTotal");

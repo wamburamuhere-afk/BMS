@@ -260,6 +260,45 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
         </div>
     </div>
 
+    <?php
+    // Exact list opened from an HR Dashboard number (api/get_employees.php applies the same rules).
+    $emp_link_filter = [];
+    $emp_link_labels = [];
+    $empStatusLabels = ['active' => 'Permanent', 'contract' => 'Contract', 'probation' => 'Probation'];
+    if (isset($empStatusLabels[$_GET['employment_status'] ?? ''])) {
+        $emp_link_filter['employment_status'] = $_GET['employment_status'];
+        $emp_link_labels[] = $empStatusLabels[$_GET['employment_status']];
+    }
+    $probLabels = ['overdue' => 'Probation ended, no decision', 'nodate' => 'On probation, no end date', 'ending30' => 'Probation ends within 30 days'];
+    if (isset($probLabels[$_GET['probation'] ?? ''])) {
+        $emp_link_filter['probation'] = $_GET['probation'];
+        $emp_link_labels[] = $probLabels[$_GET['probation']];
+    }
+    $qDept = (string)($_GET['department'] ?? '');
+    if ($qDept === 'none') {
+        $emp_link_filter['department'] = 'none';
+        $emp_link_labels[] = 'No department';
+    } elseif (ctype_digit($qDept)) {
+        foreach ($departments as $dRow) {
+            if ((int)$dRow['department_id'] === (int)$qDept) {
+                $emp_link_filter['department'] = (string)(int)$qDept;
+                $emp_link_labels[] = 'Department: ' . caseFormat($dRow['department_name']);
+            }
+        }
+    }
+    if (preg_match('/^\d{4}$/', (string)($_GET['joined_year'] ?? ''))) {
+        $emp_link_filter['joined_year'] = $_GET['joined_year'];
+        $emp_link_labels[] = 'Joined in ' . $_GET['joined_year'];
+    }
+    ?>
+    <?php if ($emp_link_labels): ?>
+    <div class="alert d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3" style="background:#e7f0ff;border:1px solid #b6ccfe;color:#084298;" id="empLinkFilter">
+        <span><i class="bi bi-funnel-fill me-1"></i> Showing: <strong><?= htmlspecialchars(implode(' · ', $emp_link_labels)) ?></strong></span>
+        <a href="<?= getUrl('employees') ?>" class="btn btn-sm btn-outline-primary">Show all employees</a>
+    </div>
+    <?php endif; ?>
+    <script>const EMP_LINK_FILTER = <?= json_encode((object)$emp_link_filter) ?>;</script>
+
     <!-- Filters Card -->
     <div class="card mb-4 d-print-none border-0 shadow-sm">
         <div class="card-header bg-light border-bottom">
@@ -1375,6 +1414,7 @@ $(document).ready(function() {
         ajax: {
             url: APP_URL + '/api/get_employees',
             type: 'GET',
+            data: function(d) { return Object.assign(d, EMP_LINK_FILTER); },
             error: function(xhr, error, thrown) {
                 console.error('DataTables AJAX error:', error, thrown);
                 console.log('Response:', xhr.responseText);

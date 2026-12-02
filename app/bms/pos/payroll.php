@@ -186,10 +186,16 @@ $selected_status = $_GET['status'] ?? '';
                 <div class="col-md-4">
                     <label class="form-label small fw-bold text-muted">Payroll Period</label>
                     <select id="period_picker" class="form-select">
-                        <?php for($i=0; $i<=6; $i++): ?>
-                            <?php $p = date('Y-m', strtotime("-$i month")); ?>
+                        <?php
+                        // Last 12 months, plus the month asked for in ?period= (e.g. a month
+                        // clicked on the HR Dashboard chart) so it is really the one selected.
+                        $periodOptions = [];
+                        for ($i = 0; $i <= 11; $i++) $periodOptions[] = date('Y-m', strtotime(date('Y-m-01') . " -$i month"));
+                        if (preg_match('/^\d{4}-\d{2}$/', $period) && !in_array($period, $periodOptions, true)) $periodOptions[] = $period;
+                        rsort($periodOptions);
+                        foreach ($periodOptions as $p): ?>
                             <option value="<?= $p ?>" <?= $period === $p ? 'selected' : '' ?>><?= date('F Y', strtotime($p . '-01')) ?></option>
-                        <?php endfor; ?>
+                        <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-6">
@@ -626,6 +632,13 @@ $(document).ready(function() {
     // Log modal interaction
     $('#processPayrollModal').on('shown.bs.modal', function () {
     });
+
+<?php if ($can_process_payroll): ?>
+    // ?action=process (HR Dashboard "Run Payroll") opens the Process Payroll form.
+    if (new URLSearchParams(window.location.search).get('action') === 'process' && document.getElementById('processPayrollModal')) {
+        bootstrap.Modal.getOrCreateInstance(document.getElementById('processPayrollModal')).show();
+    }
+<?php endif; ?>
 });
 
 function exportToExcel() {

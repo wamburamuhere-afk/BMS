@@ -100,13 +100,22 @@ $probation_count = (int)$pdo->query($probation_sql)->fetchColumn();
                         <option value="Consultancy">Consultancy</option>
                     </select>
                 </div>
-                <div class="col-12 col-md-4">
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1">Ending</label>
+                    <select class="form-select form-select-sm" id="f_expiring">
+                        <option value="">Any time</option>
+                        <option value="30">Within 30 days</option>
+                        <option value="60">Within 60 days</option>
+                        <option value="90">Within 90 days</option>
+                    </select>
+                </div>
+                <div class="col-6 col-md-3">
                     <label class="form-label small mb-1">Employee</label>
                     <select class="form-select form-select-sm" id="f_employee">
                         <option value="">All employees</option>
                     </select>
                 </div>
-                <div class="col-12 col-md-2">
+                <div class="col-12 col-md-1">
                     <button class="btn btn-sm btn-outline-secondary w-100" id="f_reset" title="Reset filters"><i class="bi bi-arrow-clockwise"></i></button>
                 </div>
             </div>
@@ -274,7 +283,7 @@ function actionButtons(r) {
 }
 
 function loadData() {
-    const params = { status: $('#f_status').val(), contract_type: $('#f_type').val(), employee_id: $('#f_employee').val() || '' };
+    const params = { status: $('#f_status').val(), contract_type: $('#f_type').val(), expiring_in: $('#f_expiring').val(), employee_id: $('#f_employee').val() || '' };
     $.getJSON('<?= buildUrl('api/get_contracts.php') ?>', params, function (res) {
         if (!res.success) { Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not load data.' }); return; }
         ROWS = res.data;
@@ -328,9 +337,9 @@ $(document).ready(function () {
             cache: true
         }
     });
-    $('#f_status, #f_type, #f_employee').on('change', loadData);
+    $('#f_status, #f_type, #f_expiring, #f_employee').on('change', loadData);
     $('#f_reset').on('click', function () {
-        $('#f_status, #f_type').val('');
+        $('#f_status, #f_type, #f_expiring').val('');
         $('#f_employee').val(null).trigger('change.select2');
         loadData();
     });
@@ -373,6 +382,13 @@ $(document).ready(function () {
     }
     applyView();
     $(window).on('resize', applyView);
+
+    // Deep link (e.g. HR Dashboard): ?status=active&expiring=60 — only values the filters offer are applied.
+    const qs = new URLSearchParams(window.location.search);
+    [['status', '#f_status'], ['expiring', '#f_expiring']].forEach(function (p) {
+        const v = qs.get(p[0]), sel = $(p[1]);
+        if (v && sel.find('option').filter(function () { return this.value === v; }).length) sel.val(v);
+    });
 
     loadData();
 });
