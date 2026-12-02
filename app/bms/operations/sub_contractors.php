@@ -347,7 +347,7 @@ function sc_status_label($status) {
                 </div>
                 <div class="card-body p-0">
                     <div id="tableView" class="table-responsive">
-                        <table id="scTable" class="table table-striped table-hover mb-0">
+                        <table id="scTable" data-bms-toggle="off" class="table table-striped table-hover mb-0">
                             <thead>
                                 <tr>
                                     <th class="text-center">S/NO</th>

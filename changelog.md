@@ -15,6 +15,14 @@ Layout chosen from the 6-option comparison artifact (Option A — stat cards, ch
 - **Checked:** `test_hr_dashboard_cli` 67/67 — it now RUNS each target page/API with the exact filters each link sends and compares counts (Active 31 = list 31; Permanent 18 / Contract 7 / Probation 6; probation ended 5; no end date 1; 16 pending leave rows; each department bar; HR action tiles; unacknowledged warnings; contracts; payroll month selected), checks 76 links, the ledger figures against direct SQL, and that no amount is abbreviated. `test_hr_actions_page_cli` (1, pre-existing duplicate empty `employee_number`), `test_hr_lifecycle_apis_cli` (same), `test_leaves_upgrade_cli` 49/49, `test_lifecycle_acknowledgment_cli` 21/21, `test_employee_contracts_cli`, `test_attendance_payroll_cli`, `test_payroll_process_modal_autoclose_cli`, `test_employee_inactivation_cli` 32/32, `test_company_calendar_cli` 51/51 all pass.
 - **Found, not changed here (accounting-wide):** `reversePayrollGl()` and `api/account/reverse_journal.php` mark the original entry `reversed` while also posting the mirror, so reports that read posted entries subtract a deleted payroll twice (locally the Income Statement shows Wages TSh 3,538,490 instead of TSh 33,502,383). The standard helper `reverseAccrualEntry()` keeps the original posted. Needs its own fix + data repair.
 
+## 2026-12-01 — fix(ui): one table/card switch per page on desktop
+
+**Changed:** `assets/js/bms-mobile-cards.js`, `app/bms/operations/projects.php`, `app/bms/operations/sub_contractors.php`, `app/bms/purchase/purchase_returns.php`, `includes/tables/purchase_returns_table.php`, `app/constant/accounts/payment_vouchers.php`, `app/constant/accounts/petty_cash.php`, `app/constant/document/document_library.php`, `app/constant/settings/login_history.php`, `tests/test_single_view_toggle_cli.php` (new)
+
+- **Problem:** these 7 pages showed two table/card switches: their own, plus one added automatically by the shared script.
+- **Fix:** their tables carry `data-bms-toggle="off"`, so only the page's own switch remains. A "card" choice saved by the removed buttons is ignored. Table view stays the desktop default; phone view is unchanged. Supplier Details keeps its switch.
+- **Checked:** new test; in Chrome on all 7 pages: one switch, both buttons work, phone view the same before and after. Users, Leads, Warehouses and Assets still get the automatic switch.
+
 ## 2026-12-02 — feat(hr): HR Dashboard redesign — shows what needs a decision, every number links to its exact list
 
 **Changed:** `app/bms/pos/hr_dashboard.php`, `app/bms/pos/hr_actions.php`, `api/get_lifecycle_events.php`, `tests/test_hr_dashboard_cli.php`

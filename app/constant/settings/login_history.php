@@ -223,7 +223,7 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
             <!-- Table view -->
             <div id="loginTableWrap">
                 <div class="table-responsive">
-                    <table id="loginTable" class="table table-hover align-middle mb-0 w-100">
+                    <table id="loginTable" data-bms-toggle="off" class="table table-hover align-middle mb-0 w-100">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">#</th>

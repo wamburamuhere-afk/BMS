@@ -272,7 +272,7 @@ try {
             <h5 class="mb-0 fw-bold"><?= t('Transactions History') ?></h5>
         </div>
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="transactionsTable">
+            <table class="table table-hover align-middle mb-0" id="transactionsTable" data-bms-toggle="off">
                 <thead class="bg-light">
                     <tr>
                         <th style="width:50px;" class="ps-4 text-center"><?= t('S/NO') ?></th>

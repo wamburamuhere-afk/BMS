@@ -44,6 +44,12 @@ if (typeof window.safeOutput !== 'function') {
         );
     }
 
+    // <table data-bms-toggle="off">: the page has its own table/card switch, so no
+    // second one is added on desktop. Phone behaviour is not affected.
+    function hasOwnToggle(tableEl) {
+        return !!tableEl && tableEl.getAttribute('data-bms-toggle') === 'off';
+    }
+
     // ── Column detection ─────────────────────────────────────────────
 
     var SKIP_HEADERS = ['s/no', 's/no.', '#', 'sno', 'no.', 'no', 'na.', 'sl', 'sr', 'serial', 'sr no'];
@@ -381,6 +387,7 @@ if (typeof window.safeOutput !== 'function') {
 
     function injectToggleButtons(tableEl, tableId) {
         if (document.getElementById(tableId + '-btn-tbl')) return;
+        if (hasOwnToggle(tableEl)) return;
 
         var parentCard = tableEl.closest('.card') || tableEl.closest('.main-card');
         if (!parentCard) return;
@@ -423,6 +430,13 @@ if (typeof window.safeOutput !== 'function') {
     function toggleAutoView(tableId, viewType, noStore) {
         var table = document.getElementById(tableId);
         if (!table) return;
+
+        // With the page's own switch, this script's desktop view is always the table:
+        // a "card" choice saved by the removed buttons must not hide it.
+        if (!isMobile() && hasOwnToggle(table)) {
+            viewType = 'table';
+            noStore  = true;
+        }
 
         var wrapper        = table.closest('.dataTables_wrapper') || table.closest('.table-responsive') || table.parentElement;
         var cardContainer  = document.getElementById(tableId + '-bms-cards');
