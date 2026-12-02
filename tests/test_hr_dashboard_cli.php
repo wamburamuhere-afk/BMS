@@ -16,6 +16,12 @@
  * Exit 0 = all checks pass. Exit 1 = at least one check failed.
  */
 $root = dirname(__DIR__);
+// A normal web context for both this process and the render, so getUrl()/buildUrl()
+// build the same links a browser gets ('/hr_actions', not '/tests/…') and buildUrl()
+// has a host (it read an unset HTTP_HOST under the CLI before).
+$_SERVER['HTTP_HOST'] = $_SERVER['HTTP_HOST'] ?? 'localhost';
+$_SERVER['SCRIPT_NAME'] = '/index.php';
+$_SERVER['PHP_SELF'] = '/index.php';
 
 if (($argv[1] ?? '') === 'render') {
     if (session_status() === PHP_SESSION_NONE) session_start();
@@ -110,9 +116,9 @@ strpos($adminHtml, 'TSh ' . number_format((float)$directPayroll, 0)) !== false
 head('6. Quick Links only show pages the viewer can actually reach');
 strpos($src, 'canView($key)') !== false ? ok('quick links are permission-gated per link') : bad('quick links are not gated — could show a 403 link to a restricted module');
 
-head('7. Stat cards use the standard app-wide card background (#d1e7dd), no pie/bar chart used');
-$cardBgCount = substr_count($src, 'style="background:#d1e7dd;"');
-($cardBgCount >= 7) ? ok("$cardBgCount stat cards use the standard #d1e7dd background") : bad("only $cardBgCount cards use #d1e7dd — expected at least 7");
+head('7. BMS blue look (ui-constants.md, redesign 2026-12-01), no pie/bar chart used');
+strpos($src, '#d1e7dd') === false ? ok('no green #d1e7dd cards left') : bad('green #d1e7dd card background still present');
+(strpos($src, '#e7f0ff') !== false && strpos($src, '#b6ccfe') !== false) ? ok('blue stat colours #e7f0ff / #b6ccfe used') : bad('standard blue stat colours missing');
 strpos($src, "type: 'bar'") === false ? ok('no bar chart used (as requested)') : bad('a bar chart is still present');
 strpos($src, "type: 'doughnut'") === false ? ok('no doughnut/pie chart used (as requested)') : bad('a doughnut/pie chart is still present');
 strpos($src, "type: 'line'") !== false ? ok('the headline chart is a line chart (matches app/dashboard.php style)') : bad('no line chart found');
@@ -135,6 +141,64 @@ if (!empty($m2[1])) {
 } else {
     echo "  — could not extract the headcount series from rendered output to cross-check\n";
 }
+
+head('9. Redesign figures match direct queries (admin = unfiltered)');
+$txt = html_entity_decode(strip_tags($adminHtml), ENT_QUOTES, 'UTF-8');
+$overdue = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active' AND employment_status='probation' AND probation_end_date > '1900-01-01' AND probation_end_date < CURDATE()")->fetchColumn();
+preg_match('#<span class="n[^"]*">(\d+)</span>\s*<span class="l">Probation Ended, No Decision</span>#', $adminHtml, $m) && (int)$m[1] === $overdue
+    ? ok("Probation Ended card = $overdue (probations past their end date, still on probation)") : bad("overdue probation card wrong: " . ($m[1] ?? 'missing') . " vs $overdue");
+$pendL = (int)$pdo->query("SELECT COUNT(*) FROM leaves WHERE status='pending'")->fetchColumn();
+preg_match('#<span class="n[^"]*">(\d+)</span>\s*<span class="l">Leave Requests Waiting</span>#', $adminHtml, $m) && (int)$m[1] === $pendL
+    ? ok("Leave Requests Waiting card = $pendL") : bad("pending leave card wrong: " . ($m[1] ?? 'missing') . " vs $pendL");
+$noDept = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE status='active' AND (department_id IS NULL OR department_id NOT IN (SELECT department_id FROM departments WHERE status='active'))")->fetchColumn();
+$deptSum = (int)$pdo->query("SELECT COUNT(*) FROM employees e JOIN departments d ON d.department_id=e.department_id AND d.status='active' WHERE e.status='active'")->fetchColumn();
+($deptSum + $noDept === $directActive) ? ok("departments ($deptSum) + no department ($noDept) = all active ($directActive)") : bad("department rows do not add up: $deptSum + $noDept != $directActive");
+$noDept === 0 || preg_match('#No department</span>.*?<strong[^>]*>' . $noDept . '</strong>#s', $adminHtml) ? ok("No department row shows $noDept") : bad('No department row missing');
+foreach (['promotion','demotion','transfer','award','warning','complaint','resignation','termination','leadership'] as $t) {
+    $n = (int)$pdo->query("SELECT COUNT(*) FROM employee_lifecycle_events WHERE status='approved' AND event_type='$t' AND YEAR(event_date)=$year")->fetchColumn();
+    $href = htmlspecialchars(getUrl('hr_actions') . '?' . http_build_query(['type' => $t, 'status' => 'approved', 'from' => "$year-01-01", 'to' => "$year-12-31"]), ENT_QUOTES);
+    preg_match('#href="' . preg_quote($href, '#') . '">\s*<div class="fw-bold fs-5">(\d+)</div>#', $adminHtml, $mm) && (int)$mm[1] === $n
+        ? ok("HR action tile '$t' = $n and opens HR Actions filtered to it") : bad("HR action tile '$t' wrong or link missing (" . ($mm[1] ?? 'no tile') . " vs $n)");
+}
+preg_match("/'Headcount'.*?data: \\[([\\d.,]*)\\]/s", $adminHtml, $m3);
+$ser = !empty($m3[1]) ? array_map('intval', explode(',', $m3[1])) : [];
+($ser && end($ser) === $directActive) ? ok("chart's current month = live Active Employees ($directActive), so chart and card agree") : bad('chart current month does not equal Active Employees');
+
+head('10. Every link opens a real page, with filters that page really reads');
+$s0 = strpos($adminHtml, '<div class="container-fluid mt-4 hrd"');
+$s1 = strpos($adminHtml, '<script src="https://cdn.jsdelivr.net/npm/chart.js"');
+preg_match_all('#href="([^"]+)"#', ($s0 !== false && $s1 !== false) ? substr($adminHtml, $s0, $s1 - $s0) : '', $hm);
+count($hm[1]) > 20 ? ok(count($hm[1]) . ' links found on the dashboard') : bad('dashboard links not found in the render');
+$routes = array_keys($GLOBALS['routes'] ?? []);
+$bad = []; $checked = 0;
+$hrefs = array_unique(array_map(fn($u) => html_entity_decode($u, ENT_QUOTES), $hm[1]));
+foreach ($hrefs as $u) {
+    if ($u === '#hrd-attention') { $checked++; continue; }
+    if ($u === '#' || $u === '') { $bad[] = "empty link '$u'"; continue; }
+    $path = trim((string)parse_url($u, PHP_URL_PATH), '/');
+    $base = trim((string)parse_url(getUrl(''), PHP_URL_PATH), '/');
+    if ($base !== '' && str_starts_with($path, $base . '/')) $path = substr($path, strlen($base) + 1);
+    if (!preg_match('#^[a-z_]+$#', $path)) continue;   // assets, CDN
+    $checked++;
+    if ($routes && !in_array($path, $routes, true)) { $bad[] = "no route '$path'"; continue; }
+    parse_str((string)parse_url($u, PHP_URL_QUERY), $qs);
+    $allowed = ['employee_details' => ['id'], 'leave_details' => ['id'], 'leaves' => ['status', 'start_date', 'end_date'], 'hr_actions' => ['type', 'status', 'from', 'to']];
+    foreach (array_keys($qs) as $k) if (!in_array($k, $allowed[$path] ?? [], true)) $bad[] = "$path?$k is not read by that page";
+    if ($path === 'employee_details' && !(int)$pdo->query('SELECT COUNT(*) FROM employees WHERE employee_id = ' . (int)($qs['id'] ?? 0))->fetchColumn()) $bad[] = "employee_details?id=" . ($qs['id'] ?? '') . ' does not exist';
+    if ($path === 'leave_details' && $pdo->query('SELECT status FROM leaves WHERE leave_id = ' . (int)($qs['id'] ?? 0))->fetchColumn() !== 'pending') $bad[] = 'leave_details?id=' . ($qs['id'] ?? '') . ' is not a pending leave';
+}
+$routes ? ok('route map available (' . count($routes) . ' routes)') : bad('could not read the route map');
+!$bad ? ok("$checked links checked: every one is a real route, real record, and a filter the page reads") : bad('broken links: ' . implode('; ', array_slice(array_unique($bad), 0, 6)));
+if ($pendL) {
+    [$mn, $mx] = $pdo->query("SELECT MIN(start_date), MAX(start_date) FROM leaves WHERE status='pending'")->fetch(PDO::FETCH_NUM);
+    $want = htmlspecialchars(getUrl('leaves') . '?' . http_build_query(['status' => 'pending', 'start_date' => $mn, 'end_date' => $mx]), ENT_QUOTES);
+    strpos($adminHtml, 'href="' . $want . '"') !== false ? ok("pending-leave link covers every pending request ($mn → $mx), not just this month") : bad('pending-leave link has the wrong range');
+}
+$ha = (string)file_get_contents("$root/app/bms/pos/hr_actions.php");
+(strpos($ha, "qs.get(k)") !== false && strpos($ha, "['from', 'to']") !== false) ? ok('HR Actions reads ?type, ?status, ?from, ?to from the address') : bad('HR Actions does not read the dashboard filters');
+$lvSrc = (string)file_get_contents("$root/app/bms/pos/leaves.php");
+(strpos($lvSrc, "\$_GET['status']") !== false && strpos($lvSrc, "\$_GET['start_date']") !== false && strpos($lvSrc, "\$_GET['end_date']") !== false)
+    ? ok('Leaves reads ?status, ?start_date and ?end_date') : bad('Leaves no longer reads the filters the dashboard sends');
 
 echo "\n\033[1m═══ Result ═══\033[0m\n";
 if ($failures === 0) { echo "\033[32m✅ All $passes checks passed.\033[0m\n"; exit(0); }

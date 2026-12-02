@@ -355,6 +355,18 @@ $(document).ready(function () {
     applyView();
     $(window).on('resize', applyView);
 
+    // Deep link (e.g. from the HR Dashboard): ?type=warning&status=approved&from=2026-01-01&to=2026-12-31.
+    // Only values the filters offer are applied; anything else is ignored.
+    const qs = new URLSearchParams(window.location.search);
+    ['type', 'status'].forEach(function (k) {
+        const v = qs.get(k), sel = $('#f_' + k);
+        if (v && sel.find('option').filter(function () { return this.value === v; }).length) sel.val(v);
+    });
+    ['from', 'to'].forEach(function (k) {
+        const v = qs.get(k);
+        if (v && /^\d{4}-\d{2}-\d{2}$/.test(v)) $('#f_' + k).val(v);
+    });
+
     loadData();
 });
 

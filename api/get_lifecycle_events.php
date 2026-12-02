@@ -29,7 +29,9 @@ try {
     $where  = ["ele.status != 'deleted'"];
     $params = [];
 
-    $valid_types = ['promotion', 'demotion', 'transfer', 'award', 'warning', 'complaint', 'resignation', 'termination'];
+    // Same values as the event_type ENUM and the page's Type filter ('leadership' was missing,
+    // so choosing "Department Leadership" silently showed every type).
+    $valid_types = ['promotion', 'demotion', 'transfer', 'award', 'warning', 'complaint', 'resignation', 'termination', 'leadership'];
     if ($event_type !== '' && in_array($event_type, $valid_types, true)) {
         $where[]  = "ele.event_type = ?";
         $params[] = $event_type;
