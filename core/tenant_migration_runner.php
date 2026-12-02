@@ -327,7 +327,8 @@ if (PHP_SAPI === 'cli' && isset($argv[0]) && realpath($argv[0]) === __FILE__) {
         require_once __DIR__ . '/feature_registry.php';
         $catalogue = syncFeatureCatalogue();
         if ($catalogue['ran']) {
-            $log("Feature catalogue synced" . ($catalogue['added'] ? " ({$catalogue['added']} new key(s))" : ' (no new keys)') . '.');
+            $log("Feature catalogue synced" . ($catalogue['added'] ? " ({$catalogue['added']} new key(s))" : ' (no new keys)')
+                . (!empty($catalogue['removed']) ? ", {$catalogue['removed']} retired module(s) removed" : '') . '.');
         } else {
             $log('· Feature catalogue sync skipped: ' . $catalogue['reason']);
         }
