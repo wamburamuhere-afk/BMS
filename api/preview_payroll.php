@@ -1,230 +1,126 @@
 <?php
+// Run Payroll preview — what "Execute Final Processing" would save, before saving it.
+// Uses the SAME selection and calculation as api/process_payroll.php (core/payroll_calc.php),
+// so every figure here is the figure that will be saved and posted to the books.
 require_once __DIR__ . '/../roots.php';
-require_once __DIR__ . '/../core/salary_structure.php';     // Plan H1 — component expansion
-require_once __DIR__ . '/../core/attendance_payroll.php';   // Plan H2 — attendance-driven payroll
-require_once __DIR__ . '/../core/leave_balance.php';        // Plan H3 — unpaid-leave deduction
-require_once __DIR__ . '/../core/payroll_tax.php';          // Statutory engine — PAYE (on gross−NSSF), NSSF, SDL
+require_once __DIR__ . '/../core/payroll_calc.php';
 
 header('Content-Type: application/json');
 
-// Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
     echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
     exit();
 }
-
-// DEBUG: Log session data
-error_log("Preview Payroll - Session Data: " . print_r($_SESSION, true));
-error_log("Preview Payroll - user_role: " . ($user_role ?? 'NOT SET'));
-
-// Check permissions — role_permissions is the single source of truth; a
-// hard-coded role-name list here would let a revoked role keep previewing
-// (and thus seeing computed salary data) regardless of user_roles.php.
-$can_process_payroll = canCreate('payroll');
-
-// DEBUG: Log permission check result
-error_log("Preview Payroll - Can process: " . ($can_process_payroll ? 'YES' : 'NO'));
-
-if (!$can_process_payroll) {
+// Same permission as processing: the preview shows computed salary data.
+if (!canCreate('payroll')) {
     echo json_encode(['success' => false, 'message' => 'You do not have permission to preview payroll.']);
     exit();
 }
 
 try {
-    // DEBUG: Log POST data
-    error_log("Preview Payroll - POST Data: " . print_r($_POST, true));
-
-    // Get form data
-    // Get form data - Robust fallback for both payroll_period and period names
     $payroll_period = trim($_POST['payroll_period'] ?? $_POST['period'] ?? '');
-    $department_id = trim($_POST['department_id'] ?? '');
-    $employment_status = trim($_POST['employment_status'] ?? '');
-    $include_allowances = isset($_POST['include_allowances']);
-    $include_deductions = isset($_POST['include_deductions']);
-    $include_attendance = isset($_POST['include_attendance']);
-
-    // DEBUG: Log extracted values
-    error_log("Preview Payroll - payroll_period: '" . $payroll_period . "'");
-
-    if (empty($payroll_period)) {
+    if (!preg_match('/^\d{4}-\d{2}$/', $payroll_period)) {
         echo json_encode(['success' => false, 'message' => 'Payroll period is required.']);
         exit();
     }
+    $employee_ids = isset($_POST['employee_ids']) ? json_decode((string)$_POST['employee_ids'], true) : [];
 
-    // Build employee query
-    $scopeFilter = function_exists('scopeFilterSqlNullable') ? scopeFilterSqlNullable('project', 'e') : '';
-    $query = "SELECT e.employee_id, e.first_name, e.last_name, e.basic_salary, e.department_id
-              FROM employees e
-              WHERE e.status = 'active' $scopeFilter";
+    $selection = payrollRunEmployees($pdo, $payroll_period, [
+        'employee_ids'      => is_array($employee_ids) ? $employee_ids : [],
+        'department_id'     => trim($_POST['department_id'] ?? ''),
+        'employment_status' => trim($_POST['employment_status'] ?? ''),
+    ]);
+    $skipped = array_map(fn($e) => trim($e['first_name'] . ' ' . $e['last_name']), $selection['skipped']);
 
-    $params = [];
-
-    if (!empty($department_id)) {
-        $query .= " AND e.department_id = ?";
-        $params[] = $department_id;
-    }
-
-    if (!empty($employment_status)) {
-        $query .= " AND e.employment_status = ?";
-        $params[] = $employment_status;
-    }
-
-    // DEBUG: Log Query
-    error_log("Preview Payroll - Query: " . $query);
-    error_log("Preview Payroll - Params: " . print_r($params, true));
-
-    $stmt = $pdo->prepare($query);
-    $stmt->execute($params);
-    $employees = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // DEBUG: Log Result Count
-    error_log("Preview Payroll - Employees Found: " . count($employees));
-
-    if (empty($employees)) {
-        echo json_encode(['success' => false, 'message' => 'No employees found matching the criteria']);
+    if (!$selection['employees']) {
+        echo json_encode([
+            'success' => false,
+            'message' => $selection['skipped']
+                ? 'All selected employees already have payroll for this period.'
+                : 'No employees found matching the criteria',
+            'skipped' => $skipped,
+        ]);
         exit();
     }
 
-    $preview_data = [];
+    $ctx  = payrollRunContext($pdo);
+    $opts = [
+        'include_allowances' => isset($_POST['include_allowances']),
+        'include_deductions' => isset($_POST['include_deductions']),
+        'include_attendance' => isset($_POST['include_attendance']),
+    ];
 
-    foreach ($employees as $employee) {
-        $basic_salary = floatval($employee['basic_salary']);
-        $allowances = 0;
-        $deductions = 0;
-        $tax_amount = 0;
-
-        // Calculate allowances if enabled
-        if ($include_allowances) {
-            $allowance_stmt = $pdo->prepare("
-                SELECT SUM(amount) as total
-                FROM employee_allowances
-                WHERE employee_id = ? AND status = 'active'
-            ");
-            $allowance_stmt->execute([$employee['employee_id']]);
-            $allowance_result = $allowance_stmt->fetch(PDO::FETCH_ASSOC);
-            $allowances = floatval($allowance_result['total'] ?? 0);
-        }
-        
-
-        // Plan H2 — attendance-driven mode (feature-flagged; default 'off' = legacy).
-        $att_mode = attendancePayrollMode($pdo);
-        $att_overtime = 0.0; $att_deduction = 0.0;
-
-        // Adjust for attendance if enabled
-        if ($include_attendance) {
-            if ($att_mode === 'on') {
-                $att_summary = payrollAttendanceSummary($pdo, (int)$employee['employee_id'], $payroll_period);
-                $work_days = (float)($pdo->query("SELECT setting_value FROM payroll_settings WHERE setting_key = 'working_days_per_month'")->fetchColumn() ?: 22);
-                if ($work_days <= 0) $work_days = 22;
-                $per_day = $basic_salary / $work_days;
-                $att_deduction = round($per_day * ($att_summary['absent_days'] + 0.5 * $att_summary['half_days']), 2);
-                $unpaid_leave_days = unpaidLeaveDaysInPeriod($pdo, (int)$employee['employee_id'], $payroll_period);
-                $att_deduction = round($per_day * ($att_summary['absent_days'] + 0.5 * $att_summary['half_days'] + $unpaid_leave_days), 2);
-                $att_overtime  = round($att_summary['overtime_amount'], 2);
-            } else {
-                // Legacy behaviour — unchanged.
-                $attendance_stmt = $pdo->prepare("
-                    SELECT COUNT(*) as present_days
-                    FROM attendance
-                    WHERE employee_id = ?
-                    AND DATE_FORMAT(attendance_date, '%Y-%m') = ?
-                    AND status IN ('present', 'late')
-                ");
-                $attendance_stmt->execute([$employee['employee_id'], $payroll_period]);
-                $present_days = intval(($attendance_stmt->fetch(PDO::FETCH_ASSOC))['present_days'] ?? 0);
-
-                $half_day_stmt = $pdo->prepare("
-                    SELECT COUNT(*) as half_days
-                    FROM attendance
-                    WHERE employee_id = ?
-                    AND DATE_FORMAT(attendance_date, '%Y-%m') = ?
-                    AND status = 'half_day'
-                ");
-                $half_day_stmt->execute([$employee['employee_id'], $payroll_period]);
-                $half_days = intval(($half_day_stmt->fetch(PDO::FETCH_ASSOC))['half_days'] ?? 0);
-
-                $effective_days = $present_days + ($half_days * 0.5);
-                if ($effective_days < 22) {
-                    $daily_rate = $basic_salary / 22;
-                    $basic_salary = $daily_rate * $effective_days;
-                }
-            }
-        }
-
-        // Plan H1 — component-based salary structure (preview mirrors process_payroll).
-        // When the employee has assigned components they define allowances & deductions;
-        // otherwise the legacy lump path runs unchanged.
-        $comp = resolveEmployeeSalaryComponents($pdo, (int)$employee['employee_id'], $basic_salary);
-        $use_components = $comp['has_components'];
-        if ($use_components) {
-            $allowances = $comp['allowances'];
-            $deductions = $comp['deductions'];
-        }
-
-        // Plan H2 — overtime adds to earnings, attendance shortfall to deductions (mode on).
-        if ($att_mode === 'on' && $include_attendance) {
-            if ($att_overtime > 0)  $allowances += $att_overtime;
-            if ($att_deduction > 0) $deductions += $att_deduction;
-        }
-
-        // Calculate deductions if enabled
-        // Gross = basic + allowances.
-        $gross_salary = $basic_salary + $allowances;
-
-        // Statutory: NSSF (pre-tax) + PAYE on (gross − NSSF), period-dated.
-        // Same engine as process_payroll so the preview matches the saved result.
-        $nssf_employee = 0.0;
-        if ($include_deductions) {
-            if (!$use_components) {
-                $deduction_stmt = $pdo->prepare("
-                    SELECT SUM(amount) as total
-                    FROM employee_deductions
-                    WHERE employee_id = ? AND status = 'active'
-                ");
-                $deduction_stmt->execute([$employee['employee_id']]);
-                $deduction_result = $deduction_stmt->fetch(PDO::FETCH_ASSOC);
-                $deductions = floatval($deduction_result['total'] ?? 0);
-            }
-
-            $stat = computeEmployeeStatutory($pdo, $gross_salary, $payroll_period . '-01');
-            $nssf_employee = $stat['nssf_employee'];
-            $tax_amount    = $stat['paye'];
-        }
-
-        // Net = gross − (other deductions + NSSF + PAYE).
-        $total_deductions = $deductions + $nssf_employee + $tax_amount;
-        $net_salary = $gross_salary - $total_deductions;
-
-        $preview_data[] = [
-            'employee_id' => $employee['employee_id'],
-            'employee_name' => $employee['first_name'] . ' ' . $employee['last_name'],
-            'basic_salary' => number_format($basic_salary, 2, '.', ''),
-            'allowances' => number_format($allowances, 2, '.', ''),
-            'nssf' => number_format($nssf_employee, 2, '.', ''),
-            'paye' => number_format($tax_amount, 2, '.', ''),
-            'deductions' => number_format($total_deductions, 2, '.', ''),
-            'net_salary' => number_format($net_salary, 2, '.', '')
+    $r2 = fn($v) => round((float)$v, 2);
+    $rows = [];
+    $tot = ['basic' => 0.0, 'allowances' => 0.0, 'gross' => 0.0, 'nssf_employee' => 0.0, 'paye' => 0.0, 'other' => 0.0, 'net' => 0.0, 'nssf_employer' => 0.0, 'employer_cost' => 0.0];
+    $otherNames = [];
+    foreach ($selection['employees'] as $e) {
+        $c = payrollComputeEmployee($pdo, $e, $payroll_period, $opts, $ctx);
+        $rows[] = [
+            'employee_id'     => (int)$e['employee_id'],
+            'employee_name'   => trim($e['first_name'] . ' ' . $e['last_name']),
+            'basic_salary'    => $r2($c['basic_salary']),
+            'allowances'      => $r2($c['allowances']),
+            'gross_salary'    => $r2($c['gross_salary']),
+            'nssf_employee'   => $r2($c['nssf_employee']),
+            'nssf_rate'       => (float)$c['nssf_rate'],
+            'taxable'         => $r2($c['taxable']),
+            'paye'            => $r2($c['paye']),
+            'paye_breakdown'  => $c['paye_breakdown'],
+            'other_deductions'=> $r2($c['deductions']),
+            'net_salary'      => $r2($c['net_salary']),
+            'nssf_employer'   => $r2($c['nssf_employer']),
+            'employer_cost'   => $r2($c['employer_cost']),
+            'allowance_lines' => $c['allowance_lines'],
+            'other_lines'     => $c['other_lines'],
+            'absence'         => $c['absence'],
         ];
+        $tot['basic'] += $c['basic_salary']; $tot['allowances'] += $c['allowances']; $tot['gross'] += $c['gross_salary'];
+        $tot['nssf_employee'] += $c['nssf_employee']; $tot['paye'] += $c['paye']; $tot['other'] += $c['deductions'];
+        $tot['net'] += $c['net_salary']; $tot['nssf_employer'] += $c['nssf_employer']; $tot['employer_cost'] += $c['employer_cost'];
+        foreach ($c['other_lines'] as $l) if (empty($l['absence'])) $otherNames[$l['name']] = true;
     }
+    $tot = array_map($r2, $tot);
 
-    // Log preview action
+    // SDL is charged on the period's TOTAL gross (syncStatutoryRemittances): payroll already
+    // saved for this period plus this run. Show the period amount and what this run adds.
+    $have = $pdo->prepare("SELECT COUNT(*) AS cnt, COALESCE(SUM(gross_salary), 0) AS gross FROM payroll WHERE payroll_period = ? AND payment_status NOT IN ('cancelled','voided')");
+    $have->execute([$payroll_period]);
+    $h = $have->fetch(PDO::FETCH_ASSOC) ?: ['cnt' => 0, 'gross' => 0];
+    $sdlBefore = computeSdl($pdo, (float)$h['gross'], (int)$h['cnt']);
+    $sdlAfter  = computeSdl($pdo, (float)$h['gross'] + $tot['gross'], (int)$h['cnt'] + count($rows));
+    $sdlRun    = $r2($sdlAfter['amount'] - $sdlBefore['amount']);
+
+    $totals = $tot + [
+        'count'            => count($rows),
+        'nssf_total'       => $r2($tot['nssf_employee'] + $tot['nssf_employer']),
+        'nssf_employer_rate' => (float)$ctx['nssf_employer_rate'],
+        'sdl_run'          => $sdlRun,
+        'sdl_period'       => $r2($sdlAfter['amount']),
+        'sdl_applies'      => (bool)$sdlAfter['applies'],
+        'sdl_rate'         => (float)$sdlAfter['rate'],
+        'sdl_min'          => (int)$sdlAfter['min_employees'],
+        'sdl_staff'        => (int)$sdlAfter['employee_count'],
+        'already_in_period'=> (int)$h['cnt'],
+        'company_cost'     => $r2($tot['employer_cost'] + $sdlRun),
+    ];
+
     logAudit($pdo, $_SESSION['user_id'], 'preview_payroll', [
         'activity_type' => 'view',
-        'entity_type' => 'payroll',
-        'description' => "User generated a payroll preview for period $payroll_period. Count: " . count($preview_data) . " employees."
+        'entity_type'   => 'payroll',
+        'description'   => "User generated a payroll preview for period $payroll_period. Count: " . count($rows) . ' employees.',
     ]);
 
     echo json_encode([
         'success' => true,
-        'data' => $preview_data,
-        'count' => count($preview_data)
+        'period'      => $payroll_period,
+        'data'        => $rows,
+        'totals'      => $totals,
+        'other_label' => count($otherNames) === 1 ? array_key_first($otherNames) : 'Other deductions',
+        'skipped'     => $skipped,
+        'count'       => count($rows),
     ]);
-
 } catch (Exception $e) {
-    error_log("Preview Payroll Error: " . $e->getMessage());
-    echo json_encode([
-        'success' => false,
-        'message' => 'An error occurred while generating preview: ' . $e->getMessage()
-    ]);
+    error_log('Preview Payroll Error: ' . $e->getMessage());
+    echo json_encode(['success' => false, 'message' => 'An error occurred while generating the preview.']);
 }
-?>

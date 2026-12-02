@@ -59,12 +59,15 @@ section('3. API + payroll wiring contracts');
 has(src($root, 'api/pos/save_salary_component.php'), "canEdit('payroll')", 'save gated by canEdit(payroll)');
 has(src($root, 'api/pos/save_salary_component.php'), "csrf_check()", 'save enforces CSRF');
 has(src($root, 'api/pos/assign_salary_component.php'), "assertScopeForEmployee", 'assign verifies employee scope');
+// Processing and the preview share ONE calculation (core/payroll_calc.php).
 $proc = src($root, 'api/process_payroll.php');
-has($proc, "resolveEmployeeSalaryComponents", 'process_payroll uses the component resolver');
+$calc = src($root, 'core/payroll_calc.php');
+has($proc, "payrollComputeEmployee(", 'process_payroll uses the shared payroll engine');
+has($calc, "resolveEmployeeSalaryComponents", 'the engine uses the component resolver');
 has($proc, "writePayrollItems", 'process_payroll writes payroll_items');
-has($proc, "if (\$use_components)", 'process_payroll only overrides when components exist');
-has($proc, "if (\$include_deductions && !\$use_components)", 'process_payroll keeps the legacy deduction path otherwise');
-has(src($root, 'api/preview_payroll.php'), "resolveEmployeeSalaryComponents", 'preview mirrors the component logic');
+has($calc, "if (\$useComponents)", 'the engine only overrides when components exist');
+has($calc, "if (\$incDed && !\$useComponents)", 'the engine keeps the legacy deduction path otherwise');
+has(src($root, 'api/preview_payroll.php'), "payrollComputeEmployee(", 'preview mirrors the component logic through the same engine');
 has(src($root, 'api/get_payroll_details.php'), "FROM payroll_items WHERE payroll_id", 'payslip prefers payroll_items breakdown');
 
 // ─────────────────────────────────────────────────────────────────────────

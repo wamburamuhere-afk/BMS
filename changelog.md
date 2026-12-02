@@ -1,5 +1,19 @@
 # BMS Changelog
 
+## 2026-12-02 — feat(payroll): Run Payroll preview shows every amount — NSSF, PAYE, SDL, other deductions, company cost — and always equals what is saved
+
+**Changed:** `core/payroll_calc.php` (new), `api/process_payroll.php`, `api/preview_payroll.php`, `app/bms/pos/payroll.php`, `tests/test_payroll_preview_cli.php` (new), `tests/test_attendance_payroll_cli.php`, `tests/test_leave_balance_cli.php`, `tests/test_salary_components_cli.php`
+
+Layout approved from the Now/After artifact (books panel left out on request).
+
+- **One engine:** processing and the preview now call the same `payrollRunEmployees()` + `payrollComputeEmployee()` (`core/payroll_calc.php`). The preview used to be a separate copy and had drifted:
+  - it left out NSSF and PAYE when "include deductions" was unticked (processing always applies them), so it could show a higher net than what was saved;
+  - legacy attendance counted half days in the preview but not in processing;
+  - employees who already had payroll for the month were listed in the preview although processing skips them — they are now named as "will be skipped".
+- **Bug fixed in processing:** with attendance mode on, an employee's own deductions (e.g. Welfare) overwrote the attendance shortfall, so the shortfall appeared on the payslip but was never taken off net pay. They are now added together.
+- **Preview screen:** cards for what is paid out and to whom (Gross pay · Net pay → staff · PAYE → TRA · NSSF → NSSF, staff + company · SDL → TRA, with "not charged: N staff, applies from 10" when below the threshold, and what this run adds when part of the month is already processed · other deductions · Total cost to company). Table grouped Earnings / Deducted from staff / Net / Company cost, with a TOTAL row; click an employee to see how pay was worked out (allowances by name, NSSF %, taxable pay, each PAYE band, each deduction by name, absence when attendance mode is on). When only one kind of other deduction exists the column carries its name (e.g. "Welfare"). Amounts in full; BMS blue; wider modal; the switch now reads "Include other deductions" with a note that NSSF and PAYE are always applied.
+- **Checked:** `test_payroll_preview_cli` 46/46 — previews 12 real employees for a test month (SDL charged, PAYE paid, a Welfare deduction), processes them for real, and finds every saved payroll row, payslip item and statutory remittance (PAYE / NSSF / SDL) equal to the preview, then cleans up. Payroll suites pass: attendance payroll, leave balance, items/employer cost, bulk, config memo, GL orphan heal, statutory 13/13, tx atomicity, phase-4 paid, project payroll posting, modal auto-close, HR dashboard 67/67. Two failures are pre-existing in files not touched here: `test_salary_components_cli` (save_salary_component.php has no `canEdit('payroll')`), `test_payroll_statutory_master_cli` (employee_details.php has no PAYE column).
+
 ## 2026-12-02 — feat(hr): HR Overview (layout "Option A") — salary cost from the books, every number opens the same rows, every button does its job
 
 **Changed:** `app/bms/pos/hr_dashboard.php`, `api/get_employees.php`, `app/bms/pos/employees.php`, `app/bms/pos/leaves.php`, `app/bms/pos/hr_actions.php`, `api/get_lifecycle_events.php`, `app/bms/pos/employee_contracts.php`, `app/bms/pos/recruitment.php`, `app/bms/pos/payroll.php`, `tests/test_hr_dashboard_cli.php`

@@ -301,7 +301,7 @@ $selected_status = $_GET['status'] ?? '';
 
 <!-- Process Payroll Modal -->
 <div class="modal fade" id="processPayrollModal" tabindex="-1" data-no-autoclose="true">
-    <div class="modal-dialog modal-lg">
+    <div class="modal-dialog modal-xl">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header border-0 p-4 text-white" style="background: var(--primary-gradient);">
                 <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill me-2"></i>Process Industrial Payroll</h5>
@@ -348,7 +348,8 @@ $selected_status = $_GET['status'] ?? '';
                         <div class="col-md-6">
                             <div class="form-check form-switch custom-switch">
                                 <input class="form-check-input" type="checkbox" name="include_deductions" id="check_deductions" checked onchange="previewAndCalculatePayroll()">
-                                <label class="form-check-label fw-bold text-muted small" for="check_deductions">INCLUDE DEDUCTIONS & TAX</label>
+                                <label class="form-check-label fw-bold text-muted small" for="check_deductions">INCLUDE OTHER DEDUCTIONS</label>
+                                <div class="text-muted" style="font-size:11px">Welfare, loans and other deductions. NSSF and PAYE are always applied.</div>
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -366,24 +367,31 @@ $selected_status = $_GET['status'] ?? '';
                     </div>
 
                     <div id="payrollPreview" class="mt-4 p-3 rounded-4 bg-white shadow-sm border" style="display:none;">
-                        <h6 class="fw-bold mb-3 d-flex justify-content-between text-success">
-                            <span>Calculation Preview</span>
-                            <span class="badge bg-soft-success text-success px-3 rounded-pill" id="previewCount" style="background-color: #d1e7dd;">0 Employees</span>
-                        </h6>
-                        <div class="table-responsive" style="max-height: 300px;">
-                            <table class="table table-sm align-middle">
-                                <thead class="table-light">
-                                    <tr class="small text-muted text-uppercase">
-                                        <th>Employee</th>
-                                        <th class="text-end">Basic</th>
-                                        <th class="text-end">Allowances</th>
-                                        <th class="text-end">Deductions</th>
-                                        <th class="text-end">Net</th>
+                        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                            <span class="fw-bold" style="color:#0d6efd;font-size:16px">Calculation Preview <span id="previewPeriod" class="text-muted fw-normal" style="font-size:13px"></span></span>
+                            <span class="badge rounded-pill px-3" id="previewCount" style="background:#e7f0ff;color:#084298;border:1px solid #b6ccfe">0 employees</span>
+                        </div>
+                        <div class="text-muted mb-3" style="font-size:12px">The same calculation as Execute Final Processing. NSSF and PAYE are always included.</div>
+                        <div id="previewSkipped" class="py-2 px-3 rounded-3 mb-3" style="display:none;font-size:12px;background:#fff5f5;border:1px solid #f5c2c7;color:#842029"></div>
+                        <div id="previewSummary" style="display:none">
+                            <div class="pp-label">What this payroll pays out, and to whom</div>
+                            <div id="previewCards" class="pp-cards"></div>
+                        </div>
+                        <div class="table-responsive pp-wrap">
+                            <table class="table table-sm align-middle mb-0 pp-table" data-bms-cards="off" data-bms-toggle="off">
+                                <thead>
+                                    <tr class="pp-g"><th></th><th colspan="3">Earnings</th><th colspan="3">Deducted from staff</th><th>Net</th><th colspan="2">Company cost</th></tr>
+                                    <tr class="pp-c">
+                                        <th>Employee</th><th>Basic</th><th>Allowances</th><th>Gross</th>
+                                        <th>NSSF <span class="pp-rate-emp"></span></th><th>PAYE</th><th id="ppOtherLabel">Other deductions</th>
+                                        <th>Net pay</th><th>NSSF <span class="pp-rate-emr"></span></th><th>Total cost</th>
                                     </tr>
                                 </thead>
                                 <tbody id="previewBody"></tbody>
+                                <tfoot id="previewFoot"></tfoot>
                             </table>
                         </div>
+                        <div class="text-muted mt-2" id="previewNote" style="font-size:12px"></div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 p-4 bg-light">
@@ -662,14 +670,42 @@ function printPayroll() {
 }
 
 // Comprehensive Preview Logic
+// Run Payroll preview — every figure from api/preview_payroll (the same engine that saves).
+const PP_CUR = <?= json_encode(trim(bmsCurrencySymbol())) ?>;
+function ppEsc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]); }
+function ppN(v) { return Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function ppM(v) { return PP_CUR + ' ' + ppN(v); }
+function ppCard(label, value, sub, style) {
+    return `<div class="pp-card ${style || ''}"><span class="l">${label}</span><span class="v">${value}</span><span class="s">${sub}</span></div>`;
+}
+function ppDetail(e) {
+    const earn = [`Basic salary ${ppN(e.basic_salary)}`];
+    if (e.absence && e.absence.present_days !== undefined) earn.push(`<span class="text-muted">paid for ${e.absence.present_days} of 22 days (full basic ${ppN(e.absence.full_basic)})</span>`);
+    (e.allowance_lines || []).forEach(l => earn.push(`${ppEsc(l.name)} ${ppN(l.amount)}`));
+    if (!(e.allowance_lines || []).length) earn.push('Allowances: none');
+    earn.push(`<b>Gross ${ppN(e.gross_salary)}</b>`);
+    const tax = [`NSSF staff ${ppN(e.nssf_rate)}% of ${ppN(e.gross_salary)} = ${ppN(e.nssf_employee)}`,
+                 `Taxable = ${ppN(e.gross_salary)} − ${ppN(e.nssf_employee)} = ${ppN(e.taxable)}`];
+    const bands = (e.paye_breakdown || []).filter(b => Number(b.tax) > 0);
+    if (bands.length) bands.forEach(b => tax.push(`PAYE ${ppN(b.rate)}% on ${ppN(b.taxed)} = ${ppN(b.tax)}`));
+    else tax.push('No PAYE: taxable pay is below the first taxed band');
+    tax.push(`<b>PAYE ${ppN(e.paye)}</b>`);
+    const oth = (e.other_lines || []).map(l => `${ppEsc(l.name)} ${ppN(l.amount)}`);
+    if (!oth.length) oth.push('None');
+    return `<div class="pp-detail-grid">
+        <div><div class="h">Earnings</div>${earn.join('<br>')}</div>
+        <div><div class="h">NSSF &amp; PAYE</div>${tax.join('<br>')}</div>
+        <div><div class="h">Other deductions</div>${oth.join('<br>')}</div>
+        <div><div class="h">Net &amp; company cost</div>Net pay <b>${ppN(e.net_salary)}</b><br>NSSF employer ${ppN(e.nssf_employer)}<br><b>Total cost ${ppN(e.employer_cost)}</b></div>
+    </div>`;
+}
 function previewAndCalculatePayroll() {
     const form = $('#form_process_payroll')[0];
     const formData = new FormData(form);
-    const previewSection = $('#payrollPreview');
-    const previewBody = $('#previewBody');
-    
-    previewSection.show();
-    previewBody.html('<tr><td colspan="5" class="text-center py-4"><div class="spinner-border spinner-border-sm text-success me-2"></div>Calculating projections...</td></tr>');
+    const body = $('#previewBody');
+    $('#payrollPreview').show();
+    $('#previewSummary').hide(); $('#previewFoot').empty(); $('#previewSkipped').hide(); $('#previewNote').empty();
+    body.html('<tr><td colspan="10" class="text-center py-4"><div class="spinner-border spinner-border-sm text-primary me-2"></div>Calculating…</td></tr>');
 
     $.ajax({
         url: APP_URL + '/api/preview_payroll',
@@ -677,26 +713,65 @@ function previewAndCalculatePayroll() {
         data: formData,
         processData: false,
         contentType: false,
+        dataType: 'json',
         success: function(res) {
-            if (res.success && res.data.length > 0) {
-                let html = '';
-                res.data.forEach(emp => {
-                    html += `<tr>
-                        <td class="fw-bold text-dark">${emp.employee_name}</td>
-                        <td class="text-end"><?= htmlspecialchars(bmsCurrencySymbol()) ?>${parseFloat(emp.basic_salary).toLocaleString()}</td>
-                        <td class="text-end text-success">+${parseFloat(emp.allowances).toLocaleString()}</td>
-                        <td class="text-end text-danger">-${parseFloat(emp.deductions).toLocaleString()}</td>
-                        <td class="text-end fw-bold text-success"><?= htmlspecialchars(bmsCurrencySymbol()) ?>${parseFloat(emp.net_salary).toLocaleString()}</td>
-                    </tr>`;
-                });
-                previewBody.html(html);
-                $('#previewCount').text(res.data.length + ' Employees Detected');
-            } else {
-                previewBody.html(`<tr><td colspan="5" class="text-center py-3 text-muted">${res.message || 'No matches found.'}</td></tr>`);
+            if (res.skipped && res.skipped.length) {
+                $('#previewSkipped').html(`<b>${res.skipped.length} already have payroll for this period and will be skipped:</b> ${res.skipped.map(ppEsc).join(', ')}`).show();
             }
+            if (!res.success || !res.data || !res.data.length) {
+                $('#previewCount').text('0 employees');
+                body.html(`<tr><td colspan="10" class="text-center py-3 text-muted">${ppEsc(res.message || 'No matches found.')}</td></tr>`);
+                return;
+            }
+            const t = res.totals;
+            const first = res.data[0];
+            $('.pp-rate-emp').text(ppN(first.nssf_rate) + '%');
+            $('.pp-rate-emr').text(ppN(t.nssf_employer_rate) + '%');
+            $('#ppOtherLabel').text(res.other_label || 'Other deductions');
+            $('#previewPeriod').text('· ' + new Date(res.period + '-01T00:00:00').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' }));
+            $('#previewCount').text(t.count + ' employee' + (t.count === 1 ? '' : 's'));
+
+            const sdlSub = t.sdl_applies
+                ? (t.already_in_period ? `this run adds ${ppN(t.sdl_run)} · ${ppN(t.sdl_period)} for the month` : `${ppN(t.sdl_rate)}% of total gross`)
+                : `not charged: ${t.sdl_staff} staff, applies from ${t.sdl_min}`;
+            let cards = ppCard('Gross pay', ppM(t.gross), 'basic + allowances')
+                + ppCard('Net pay → staff', ppM(t.net), 'into staff accounts', 'blue')
+                + ppCard('PAYE → TRA', ppM(t.paye), 'deducted from staff')
+                + ppCard('NSSF → NSSF', ppM(t.nssf_total), `${ppN(t.nssf_employee)} staff + ${ppN(t.nssf_employer)} company`)
+                + ppCard(`SDL ${ppN(t.sdl_rate)}% → TRA`, ppM(t.sdl_run), sdlSub);
+            if (t.other > 0) cards += ppCard(ppEsc(res.other_label || 'Other deductions'), ppM(t.other), 'deducted from staff, held by the company');
+            cards += ppCard('Total cost to company', ppM(t.company_cost), 'gross + company NSSF + SDL', 'outline');
+            $('#previewCards').html(cards);
+            $('#previewSummary').show();
+
+            let html = '';
+            res.data.forEach((e, i) => {
+                html += `<tr class="pp-row" data-i="${i}">
+                    <td><button type="button" class="pp-toggle" aria-expanded="false" aria-controls="ppd${i}"><span class="pp-caret">▸</span> ${ppEsc(e.employee_name)}</button></td>
+                    <td>${ppN(e.basic_salary)}</td><td>${ppN(e.allowances)}</td><td>${ppN(e.gross_salary)}</td>
+                    <td class="pp-ded">${ppN(e.nssf_employee)}</td><td class="pp-ded">${ppN(e.paye)}</td><td class="pp-ded">${ppN(e.other_deductions)}</td>
+                    <td class="pp-net">${ppN(e.net_salary)}</td><td>${ppN(e.nssf_employer)}</td><td>${ppN(e.employer_cost)}</td>
+                </tr>
+                <tr class="pp-detail" id="ppd${i}" style="display:none"><td colspan="10">${ppDetail(e)}</td></tr>`;
+            });
+            body.html(html);
+            $('#previewFoot').html(`<tr class="pp-total">
+                <td>TOTAL (${t.count})</td><td>${ppN(t.basic)}</td><td>${ppN(t.allowances)}</td><td>${ppN(t.gross)}</td>
+                <td class="pp-ded">${ppN(t.nssf_employee)}</td><td class="pp-ded">${ppN(t.paye)}</td><td class="pp-ded">${ppN(t.other)}</td>
+                <td class="pp-net">${ppN(t.net)}</td><td>${ppN(t.nssf_employer)}</td><td>${ppN(t.employer_cost)}</td></tr>`);
+            $('#previewNote').text(`All amounts in ${PP_CUR}. Click an employee to see how their pay was worked out. SDL is charged on the company's total gross for the month (${ppN(t.sdl_rate)}% when ${t.sdl_min} or more staff are paid), so it is in the totals, not per person.`);
+        },
+        error: function() {
+            body.html('<tr><td colspan="10" class="text-center py-3 text-danger">The preview could not be calculated. Please try again.</td></tr>');
         }
     });
 }
+$(document).on('click', '#previewBody .pp-toggle', function () {
+    const row = $(this).closest('tr'), det = row.next('.pp-detail'), open = det.is(':visible');
+    det.toggle(!open);
+    $(this).attr('aria-expanded', String(!open)).find('.pp-caret').text(open ? '▸' : '▾');
+    row.toggleClass('pp-open', !open);
+});
 
 // Processing Execution
 $('#form_process_payroll').on('submit', function(e) {
@@ -937,6 +1012,33 @@ function voidPayroll(id) {
 
 
 <style>
+/* Run Payroll preview (blue BMS look; ids raise specificity over the global centred th) */
+#payrollPreview .pp-label { font-size:11px; font-weight:700; letter-spacing:.5px; color:#5c636a; text-transform:uppercase; margin-bottom:8px; }
+#payrollPreview .pp-cards { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:14px; }
+#payrollPreview .pp-card { flex:1 1 150px; min-width:0; background:#e7f0ff; border:1px solid #b6ccfe; border-radius:12px; padding:10px 12px; display:flex; flex-direction:column; gap:3px; }
+#payrollPreview .pp-card .l { font-size:12px; font-weight:600; color:#084298; }
+#payrollPreview .pp-card .v { font-size:17px; font-weight:700; color:#212529; overflow-wrap:anywhere; }
+#payrollPreview .pp-card .s { font-size:11px; color:#5c636a; }
+#payrollPreview .pp-card.blue { background:#0d6efd; border-color:#0d6efd; }
+#payrollPreview .pp-card.blue .l, #payrollPreview .pp-card.blue .s { color:#e7f0ff; }
+#payrollPreview .pp-card.blue .v { color:#fff; }
+#payrollPreview .pp-card.outline { background:#fff; border:2px solid #0d6efd; }
+#payrollPreview .pp-wrap { max-height:440px; border:1px solid #e3e8f0; border-radius:10px; }
+#payrollPreview .pp-table { font-size:13px; }
+#payrollPreview .pp-table th, #payrollPreview .pp-table td { text-align:right !important; white-space:nowrap; padding:7px 8px; vertical-align:middle; }
+#payrollPreview .pp-table th:first-child, #payrollPreview .pp-table td:first-child { text-align:left !important; }
+#payrollPreview .pp-table thead th { position:sticky; z-index:1; }
+#payrollPreview .pp-table tr.pp-g th { top:0; background:#0d6efd; color:#fff; text-align:center !important; font-size:11px; letter-spacing:.5px; text-transform:uppercase; border-left:2px solid #fff; }
+#payrollPreview .pp-table tr.pp-c th { top:30px; background:#e7f0ff; color:#084298; font-size:12px; font-weight:600; }
+#payrollPreview .pp-ded { color:#b02a37; }
+#payrollPreview .pp-net { color:#0d6efd; font-weight:700; }
+#payrollPreview .pp-toggle { background:none; border:0; padding:0; font-weight:600; color:#212529; text-align:left; min-height:28px; cursor:pointer; }
+#payrollPreview .pp-toggle:hover { color:#0d6efd; }
+#payrollPreview tr.pp-open td { background:#f4f8ff; }
+#payrollPreview tr.pp-detail td { background:#fbfcff; white-space:normal; text-align:left !important; padding:12px 16px; }
+#payrollPreview .pp-detail-grid { display:flex; flex-wrap:wrap; gap:24px; font-size:12px; line-height:1.7; }
+#payrollPreview .pp-detail-grid .h { font-weight:700; color:#084298; margin-bottom:2px; }
+#payrollPreview tfoot tr.pp-total td { background:#f4f8ff; font-weight:700; border-top:2px solid #0d6efd; position:sticky; bottom:0; }
 .badge-status        { display:inline-block; padding:.35em .65em; border-radius:6px; font-size:.72rem; font-weight:600; line-height:1; white-space:nowrap; }
 .status-paid         { background-color:#d1e7dd; color:#0f5132; }
 .status-approved     { background-color:#cff4fc; color:#055160; }
