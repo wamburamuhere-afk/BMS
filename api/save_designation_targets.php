@@ -30,12 +30,12 @@ csrf_check();
 try {
     $designation_id = intval($_POST['designation_id'] ?? 0);
     $targets = $_POST['target'] ?? [];   // [indicator_id => rating]
-    if (!$designation_id) throw new Exception('Designation is required');
-    if (!is_array($targets)) throw new Exception('Invalid targets payload');
+    if (!$designation_id) throw new Exception(t('Designation is required'));
+    if (!is_array($targets)) throw new Exception(t('Invalid targets payload'));
 
     $chk = $pdo->prepare("SELECT designation_id FROM designations WHERE designation_id = ? AND status = 'active'");
     $chk->execute([$designation_id]);
-    if (!$chk->fetch()) throw new Exception('Designation does not exist or is inactive');
+    if (!$chk->fetch()) throw new Exception(t('Designation does not exist or is inactive'));
 
     $pdo->beginTransaction();
 

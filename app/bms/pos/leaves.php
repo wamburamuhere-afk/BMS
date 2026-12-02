@@ -138,11 +138,11 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     <!-- Professional Print Header -->
     <div class="d-none d-print-block text-center mb-1" id="printHeader" style="margin-top: 15px !important;">
        
-        <h2 style="color: #333; font-weight: 700; text-transform: uppercase; margin: 2px 0; font-size: 15pt; letter-spacing: 2px;">LEAVE MANAGEMENT REPORT</h2>
+        <h2 style="color: #333; font-weight: 700; text-transform: uppercase; margin: 2px 0; font-size: 15pt; letter-spacing: 2px;"><?= htmlspecialchars(t('LEAVE MANAGEMENT REPORT')) ?></h2>
         <?php if ($selected_on_date !== ''): ?>
-        <p class="text-muted mb-1" style="font-size: 9pt;">Leave covering: <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_on_date)) ?></span></p>
+        <p class="text-muted mb-1" style="font-size: 9pt;"><?= htmlspecialchars(t('Leave covering:')) ?> <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_on_date)) ?></span></p>
         <?php else: ?>
-        <p class="text-muted mb-1" style="font-size: 9pt;">Period: <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_start_date)) ?></span> to <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_end_date)) ?></span></p>
+        <p class="text-muted mb-1" style="font-size: 9pt;"><?= htmlspecialchars(t('Period:')) ?> <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_start_date)) ?></span> <?= htmlspecialchars(t('to')) ?> <span class="fw-bold text-dark"><?= date('d M Y', strtotime($selected_end_date)) ?></span></p>
         <?php endif; ?>
         <div style="border-bottom: 3px solid #0d6efd; width: 100px; margin: 10px auto;"></div>
     </div>
@@ -152,37 +152,37 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="row g-2 mb-4" style="page-break-inside: avoid !important; break-inside: avoid !important;">
             <div style="width: 16.66%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Total Leaves</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Total Leaves')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $stats['total_leaves'] ?? 0 ?></h3>
                 </div>
             </div>
             <div style="width: 16.66%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Pending</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Pending')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $stats['pending'] ?? 0 ?></h3>
                 </div>
             </div>
             <div style="width: 16.66%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Approved</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Approved')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $stats['approved'] ?? 0 ?></h3>
                 </div>
             </div>
             <div style="width: 16.66%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Rejected</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Rejected')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $stats['rejected'] ?? 0 ?></h3>
                 </div>
             </div>
             <div style="width: 16.66%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Total Days</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Total Days')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $stats['total_days'] ?? 0 ?></h3>
                 </div>
             </div>
             <div style="width: 16.66%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 8px; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Avg Days</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Avg Days')) ?></p>
                     <h3 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;">
                         <?= ($stats['total_leaves'] > 0) ? round($stats['total_days'] / $stats['total_leaves'], 1) : 0 ?>
                     </h3>
@@ -195,17 +195,17 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-calendar"></i> Leave Management</h2>
-                    <p class="text-muted mb-0">Manage employee leaves and approvals</p>
+                    <h2><i class="bi bi-calendar"></i> <?= htmlspecialchars(t('Leave Management')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Manage employee leaves and approvals')) ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <?php if ($can_edit_leaves || $is_viewing_own): ?>
                     <button type="button" class="btn btn-primary px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#applyLeaveModal">
-                        <i class="bi bi-plus-circle me-1"></i> Apply for Leave
+                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Apply for Leave')) ?>
                     </button>
                     <?php endif; ?>
                     <a href="<?= getUrl('leave_reports') ?>" class="btn btn-outline-warning px-4 shadow-sm">
-                        <i class="bi bi-graph-up me-1"></i> Reports
+                        <i class="bi bi-graph-up me-1"></i> <?= htmlspecialchars(t('Reports')) ?>
                     </a>
                 </div>
             </div>
@@ -219,15 +219,15 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     
     <?php if ($selected_on_date !== ''): ?>
     <div class="alert d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3 d-print-none" style="background:#e7f0ff;border:1px solid #b6ccfe;color:#084298;">
-        <span><i class="bi bi-funnel-fill me-1"></i> Showing leave that covers <strong><?= date('d M Y', strtotime($selected_on_date)) ?></strong><?= $selected_status ? ' · status <strong>' . htmlspecialchars(ucfirst($selected_status)) . '</strong>' : '' ?></span>
-        <a href="<?= getUrl('leaves') ?>" class="btn btn-sm btn-outline-primary">Show this month</a>
+        <span><i class="bi bi-funnel-fill me-1"></i> <?= htmlspecialchars(t('Showing leave that covers')) ?> <strong><?= date('d M Y', strtotime($selected_on_date)) ?></strong><?= $selected_status ? ' · status <strong>' . htmlspecialchars(ucfirst($selected_status)) . '</strong>' : '' ?></span>
+        <a href="<?= getUrl('leaves') ?>" class="btn btn-sm btn-outline-primary"><?= htmlspecialchars(t('Show this month')) ?></a>
     </div>
     <?php endif; ?>
 
     <!-- Filter Card -->
     <div class="card mb-4 d-print-none border-0 shadow-sm">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h6 class="mb-0"><i class="bi bi-funnel"></i> Leave Filters</h6>
+            <h6 class="mb-0"><i class="bi bi-funnel"></i> <?= htmlspecialchars(t('Leave Filters')) ?></h6>
             <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
                 <i class="bi bi-chevron-down"></i>
             </button>
@@ -247,18 +247,18 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-md-3">
                             <label class="form-label"><?= t('Leave Status') ?></label>
                             <select class="form-select select2-static" id="status" name="status">
-                                <option value="">All Status</option>
-                                <option value="pending" <?= ($selected_status == 'pending') ? 'selected' : '' ?>>Pending</option>
-                                <option value="approved" <?= ($selected_status == 'approved') ? 'selected' : '' ?>>Approved</option>
-                                <option value="rejected" <?= ($selected_status == 'rejected') ? 'selected' : '' ?>>Rejected</option>
-                                <option value="cancelled" <?= ($selected_status == 'cancelled') ? 'selected' : '' ?>>Cancelled</option>
-                                <option value="taken" <?= ($selected_status == 'taken') ? 'selected' : '' ?>>Taken</option>
+                                <option value=""><?= htmlspecialchars(t('All Status')) ?></option>
+                                <option value="pending" <?= ($selected_status == 'pending') ? 'selected' : '' ?>><?= htmlspecialchars(t('Pending')) ?></option>
+                                <option value="approved" <?= ($selected_status == 'approved') ? 'selected' : '' ?>><?= htmlspecialchars(t('Approved')) ?></option>
+                                <option value="rejected" <?= ($selected_status == 'rejected') ? 'selected' : '' ?>><?= htmlspecialchars(t('Rejected')) ?></option>
+                                <option value="cancelled" <?= ($selected_status == 'cancelled') ? 'selected' : '' ?>><?= htmlspecialchars(t('Cancelled')) ?></option>
+                                <option value="taken" <?= ($selected_status == 'taken') ? 'selected' : '' ?>><?= htmlspecialchars(t('Taken')) ?></option>
                             </select>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label"><?= t('Leave Type') ?></label>
                             <select class="form-select select2-static" id="type" name="type">
-                                <option value="">All Types</option>
+                                <option value=""><?= htmlspecialchars(t('All Types')) ?></option>
                                 <?php foreach ($leave_types as $type): ?>
                                 <option value="<?= (int)$type['type_id'] ?>" <?= ((int)$selected_type === (int)$type['type_id']) ? 'selected' : '' ?>>
                                     <?= caseFormat($type['type_name']) ?>
@@ -269,7 +269,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-md-3">
                             <label class="form-label"><?= t('Department') ?></label>
                             <select class="form-select select2-static" id="department" name="department">
-                                <option value="">All Departments</option>
+                                <option value=""><?= htmlspecialchars(t('All Departments')) ?></option>
                                 <?php foreach ($departments as $dept): ?>
                                 <option value="<?= $dept['department_id'] ?>" <?= ($selected_department == $dept['department_id']) ? 'selected' : '' ?>>
                                     <?= caseFormat($dept['department_name']) ?>
@@ -280,7 +280,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-md-3">
                             <label class="form-label"><?= t('Employee') ?></label>
                             <select class="form-select select2-static" id="employee" name="employee">
-                                <option value="">All Employees</option>
+                                <option value=""><?= htmlspecialchars(t('All Employees')) ?></option>
                                 <?php foreach ($employees as $emp): ?>
                                 <option value="<?= $emp['employee_id'] ?>" <?= ($selected_employee == $emp['employee_id']) ? 'selected' : '' ?>>
                                     <?= caseFormat($emp['first_name'] . ' ' . $emp['last_name']) ?> (<?= caseFormat($emp['employee_number']) ?>)
@@ -291,10 +291,10 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <!-- Search moved to actions bar -->
                         <div class="col-12 d-flex justify-content-end">
                             <button type="button" class="btn btn-outline-secondary me-2" onclick="clearFilters()">
-                                <i class="bi bi-arrow-clockwise"></i> Clear
+                                <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Clear')) ?>
                             </button>
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-filter"></i> Apply Filters
+                                <i class="bi bi-filter"></i> <?= htmlspecialchars(t('Apply Filters')) ?>
                             </button>
                         </div>
                     </div>
@@ -311,7 +311,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
             <div class="d-flex flex-wrap gap-3">
                 <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="window.print()" style="background: #fff; color: #444;">
-                        <i class="bi bi-printer text-primary me-1"></i> Print
+                        <i class="bi bi-printer text-primary me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportLeaves()" style="background: #fff; color: #444;">
@@ -320,29 +320,29 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     <?php if ($can_edit_leaves): ?>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" data-bs-toggle="modal" data-bs-target="#bulkLeaveModal" style="background: #fff; color: #444;">
-                        <i class="bi bi-upload text-info me-1"></i> Bulk
+                        <i class="bi bi-upload text-info me-1"></i> <?= htmlspecialchars(t('Bulk')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
                 
                 <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                    <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                    <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= htmlspecialchars(t('Show:')) ?></span>
                     <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#leavesTable').DataTable().page.len(this.value).draw();">
                         <option value="10">10</option>
                         <option value="25" selected>25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
-                        <option value="-1">All</option>
+                        <option value="-1"><?= htmlspecialchars(t('All')) ?></option>
                     </select>
                 </div>
                 <!-- View toggle — desktop only -->
                 <div class="btn-group shadow-sm bg-white d-none d-md-flex" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                     <button type="button" id="btn-leaves-table-view" class="btn btn-white fw-medium px-3 border-0" onclick="toggleLeavesView('table')" style="background: #fff; color: #444;">
-                        <i class="bi bi-list-task text-primary"></i> <span class="d-none d-xl-inline">List</span>
+                        <i class="bi bi-list-task text-primary"></i> <span class="d-none d-xl-inline"><?= htmlspecialchars(t('List')) ?></span>
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" id="btn-leaves-card-view" class="btn btn-white fw-medium px-3 border-0" onclick="toggleLeavesView('card')" style="background: #fff; color: #444;">
-                        <i class="bi bi-grid-3x3-gap text-primary"></i> <span class="d-none d-xl-inline">Card</span>
+                        <i class="bi bi-grid-3x3-gap text-primary"></i> <span class="d-none d-xl-inline"><?= htmlspecialchars(t('Card')) ?></span>
                     </button>
                 </div>
             </div>
@@ -365,7 +365,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                 </span>
                 <?php if ($can_edit_leaves): ?>
                 <button type="button" class="btn btn-light btn-sm" onclick="selectAllLeaves()">
-                    <i class="bi bi-check-all"></i> Select All
+                    <i class="bi bi-check-all"></i> <?= htmlspecialchars(t('Select All')) ?>
                 </button>
                 <?php endif; ?>
             </div>
@@ -518,17 +518,17 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                             <i class="bi bi-gear"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow-lg border-0">
-                                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-eye text-primary me-2"></i> View</a></li>
+                                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View')) ?></a></li>
                                             <?php if($can_edit_leaves && $leave['status'] == 'pending'): ?>
-                                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="editLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-pencil text-warning me-2"></i> Edit</a></li>
+                                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="editLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-pencil text-warning me-2"></i> <?= htmlspecialchars(t('Edit')) ?></a></li>
                                             <?php endif; ?>
                                             <?php if($can_approve_leaves && $leave['status'] == 'pending'): ?>
-                                            <li><a class="dropdown-item text-success" href="javascript:void(0)" onclick="approveLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-check-circle me-2"></i> Approve</a></li>
-                                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="rejectLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-x-circle me-2"></i> Reject</a></li>
+                                            <li><a class="dropdown-item text-success" href="javascript:void(0)" onclick="approveLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Approve')) ?></a></li>
+                                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="rejectLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-x-circle me-2"></i> <?= htmlspecialchars(t('Reject')) ?></a></li>
                                             <?php endif; ?>
                                             <?php if($can_delete_leaves): ?>
                                             <li><hr class="dropdown-divider"></li>
-                                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>
                                             <?php endif; ?>
                                         </ul>
                                     </div>
@@ -536,33 +536,33 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                     <div class="leave-details-content d-none">
                                         <div class="p-3 bg-white rounded border-start border-primary border-4 shadow-sm" style="font-size: 0.85rem;">
                                             <div class="row g-2 mb-3">
-                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block">S/NO</small><?= $sn - 1 ?></div>
-                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block">Ref</small><span class="fw-bold">LEV-<?= $leave['leave_id'] ?></span></div>
-                                                <div class="col-12 border-bottom pb-1"><small class="text-muted d-block">Employee</small><span class="fw-bold"><?= caseFormat($leave['first_name'] . ' ' . $leave['last_name']) ?></span></div>
-                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block">Dept</small><?= caseFormat($leave['department_name']) ?></div>
+                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('S/NO')) ?></small><?= $sn - 1 ?></div>
+                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('Ref')) ?></small><span class="fw-bold">LEV-<?= $leave['leave_id'] ?></span></div>
+                                                <div class="col-12 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('Employee')) ?></small><span class="fw-bold"><?= caseFormat($leave['first_name'] . ' ' . $leave['last_name']) ?></span></div>
+                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('Dept')) ?></small><?= caseFormat($leave['department_name']) ?></div>
                                                 <div class="col-6 border-bottom pb-1">
-                                                    <small class="text-muted d-block">Type</small>
+                                                    <small class="text-muted d-block"><?= htmlspecialchars(t('Type')) ?></small>
                                                     <span class="badge bg-secondary"><?= caseFormat(leaveTypeLabel($leave)) ?></span>
                                                 </div>
-                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block">Days</small><span class="badge bg-info"><?= $leave['total_days'] ?> Days</span></div>
+                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('Days')) ?></small><span class="badge bg-info"><?= $leave['total_days'] ?> Days</span></div>
                                                 <div class="col-6 border-bottom pb-1">
-                                                    <small class="text-muted d-block">Status</small>
+                                                    <small class="text-muted d-block"><?= htmlspecialchars(t('Status')) ?></small>
                                                     <span class="badge <?= $status_class ?>"><?= ucfirst($leave['status']) ?></span>
                                                 </div>
-                                                <div class="col-12 border-bottom pb-1"><small class="text-muted d-block">Applied By</small><?= caseFormat($leave['applied_by_name']) ?></div>
-                                                <div class="col-12 mt-2"><small class="text-muted d-block mb-1">Reason</small><div class="p-2 bg-light rounded shadow-sm small italic"><?= caseFormat($leave['reason']) ?></div></div>
+                                                <div class="col-12 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('Applied By')) ?></small><?= caseFormat($leave['applied_by_name']) ?></div>
+                                                <div class="col-12 mt-2"><small class="text-muted d-block mb-1"><?= htmlspecialchars(t('Reason')) ?></small><div class="p-2 bg-light rounded shadow-sm small italic"><?= caseFormat($leave['reason']) ?></div></div>
                                             </div>
                                             <div class="d-flex flex-wrap gap-2 mt-2 pt-2 border-top">
-                                                <button class="btn btn-sm btn-outline-primary" onclick="viewLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-eye"></i> View</button>
+                                                <button class="btn btn-sm btn-outline-primary" onclick="viewLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-eye"></i> <?= htmlspecialchars(t('View')) ?></button>
                                                 <?php if($can_edit_leaves && $leave['status'] == 'pending'): ?>
-                                                <button class="btn btn-sm btn-outline-warning" onclick="editLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-pencil"></i> Edit</button>
+                                                <button class="btn btn-sm btn-outline-warning" onclick="editLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit')) ?></button>
                                                 <?php endif; ?>
                                                 <?php if($can_approve_leaves && $leave['status'] == 'pending'): ?>
-                                                <button class="btn btn-sm btn-outline-success" onclick="approveLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-check-circle"></i> Approve</button>
-                                                <button class="btn btn-sm btn-outline-danger" onclick="rejectLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-x-circle"></i> Reject</button>
+                                                <button class="btn btn-sm btn-outline-success" onclick="approveLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Approve')) ?></button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="rejectLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('Reject')) ?></button>
                                                 <?php endif; ?>
                                                 <?php if($can_delete_leaves): ?>
-                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-trash"></i> Delete</button>
+                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteLeave(<?= $leave['leave_id'] ?>)"><i class="bi bi-trash"></i> <?= htmlspecialchars(t('Delete')) ?></button>
                                                 <?php endif; ?>
                                             </div>
                                         </div>
@@ -603,16 +603,16 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                 </div>
                                 <div class="card-footer bg-white" style="padding:6px 8px;">
                                     <div style="display:flex; flex-wrap:nowrap; gap:4px;">
-                                        <button class="btn btn-sm btn-outline-primary" onclick="viewLeave(<?= $leave['leave_id'] ?>)" title="View" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-eye"></i></button>
+                                        <button class="btn btn-sm btn-outline-primary" onclick="viewLeave(<?= $leave['leave_id'] ?>)" title="<?= htmlspecialchars(t('View')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-eye"></i></button>
                                         <?php if ($can_edit_leaves && $leave['status'] == 'pending'): ?>
-                                        <button class="btn btn-sm btn-outline-warning" onclick="editLeave(<?= $leave['leave_id'] ?>)" title="Edit" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-pencil"></i></button>
+                                        <button class="btn btn-sm btn-outline-warning" onclick="editLeave(<?= $leave['leave_id'] ?>)" title="<?= htmlspecialchars(t('Edit')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-pencil"></i></button>
                                         <?php endif; ?>
                                         <?php if ($can_approve_leaves && $leave['status'] == 'pending'): ?>
-                                        <button class="btn btn-sm btn-outline-success" onclick="approveLeave(<?= $leave['leave_id'] ?>)" title="Approve" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-check-circle"></i></button>
-                                        <button class="btn btn-sm btn-outline-danger" onclick="rejectLeave(<?= $leave['leave_id'] ?>)" title="Reject" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-x-circle"></i></button>
+                                        <button class="btn btn-sm btn-outline-success" onclick="approveLeave(<?= $leave['leave_id'] ?>)" title="<?= htmlspecialchars(t('Approve')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-check-circle"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="rejectLeave(<?= $leave['leave_id'] ?>)" title="<?= htmlspecialchars(t('Reject')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-x-circle"></i></button>
                                         <?php endif; ?>
                                         <?php if ($can_delete_leaves): ?>
-                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteLeave(<?= $leave['leave_id'] ?>)" title="Delete" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-trash"></i></button>
+                                        <button class="btn btn-sm btn-outline-danger" onclick="deleteLeave(<?= $leave['leave_id'] ?>)" title="<?= htmlspecialchars(t('Delete')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-trash"></i></button>
                                         <?php endif; ?>
                                     </div>
                                 </div>
@@ -627,23 +627,23 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                 <div class="mt-3 p-3 bg-light rounded">
                     <div class="row align-items-center">
                         <div class="col-md-4 mb-2">
-                            <small><span id="selectedCount">0</span> leaves selected</small>
+                            <small><span id="selectedCount">0</span> <?= htmlspecialchars(t('leaves selected')) ?></small>
                         </div>
                         <div class="col-md-8 text-end">
                             <div class="btn-group">
                                 <?php if ($can_approve_leaves): ?>
                                 <button type="button" class="btn btn-sm btn-outline-success" onclick="bulkUpdateStatus('approved')">
-                                    <i class="bi bi-check-circle"></i> Approve
+                                    <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Approve')) ?>
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-danger" onclick="bulkUpdateStatus('rejected')">
-                                    <i class="bi bi-x-circle"></i> Reject
+                                    <i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('Reject')) ?>
                                 </button>
                                 <?php endif; ?>
                                 <button type="button" class="btn btn-sm btn-outline-warning" onclick="bulkUpdateStatus('cancelled')">
-                                    <i class="bi bi-ban"></i> Cancel
+                                    <i class="bi bi-ban"></i> <?= htmlspecialchars(t('Cancel')) ?>
                                 </button>
                                 <button type="button" class="btn btn-sm btn-outline-info" onclick="bulkExportApplications()">
-                                    <i class="bi bi-download"></i> Export
+                                    <i class="bi bi-download"></i> <?= htmlspecialchars(t('Export')) ?>
                                 </button>
                             </div>
                         </div>
@@ -654,10 +654,10 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                 <div class="text-center py-5">
                     <i class="bi bi-calendar" style="font-size: 4rem; color: #6c757d;"></i>
                     <h4 class="mt-3 text-muted"><?= t('No Leaves Found') ?></h4>
-                    <p class="text-muted">No leave records found for the selected filters.</p>
+                    <p class="text-muted"><?= htmlspecialchars(t('No leave records found for the selected filters.')) ?></p>
                     <?php if ($can_edit_leaves || $is_viewing_own): ?>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#applyLeaveModal">
-                        <i class="bi bi-plus-circle"></i> Apply for Leave
+                        <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Apply for Leave')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -669,7 +669,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     <!-- Leave Balance Summary (Moved to Bottom) -->
     <div class="card mb-4 mt-4 d-print-none">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 text-primary"><i class="bi bi-pie-chart"></i> Leave Balance Summary</h5>
+            <h5 class="mb-0 text-primary"><i class="bi bi-pie-chart"></i> <?= htmlspecialchars(t('Leave Balance Summary')) ?></h5>
             <span class="badge bg-white text-dark border">
                 <?= date('F Y') ?>
             </span>
@@ -710,7 +710,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div>
                                     <h4 class="mb-0 text-primary"><?= $remaining ?></h4>
-                                    <small class="text-muted">Days Remaining</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Days Remaining')) ?></small>
                                 </div>
                                 <div class="text-end">
                                     <small class="text-muted"><?= $used ?>/<?= $max ?> days</small>
@@ -741,9 +741,9 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="applyLeaveModalLabel">
-                    <i class="bi bi-plus-circle"></i> Apply for Leave
+                    <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Apply for Leave')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="applyLeaveForm">
                 <div class="modal-body">
@@ -751,7 +751,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="apply_employee_id" class="form-label">Employee <span class="text-danger">*</span></label>
+                            <label for="apply_employee_id" class="form-label"><?= htmlspecialchars(t('Employee')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" id="apply_employee_id" name="employee_id" required <?= ($is_viewing_own && !$can_edit_leaves) ? 'disabled' : '' ?> onchange="updateLeaveBalance()">
                                 <?php if ($is_viewing_own && !$can_edit_leaves): ?>
                                 <?php 
@@ -770,7 +770,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                 </option>
                                 <input type="hidden" name="employee_id" value="<?= $current_employee['employee_id'] ?>">
                                 <?php else: ?>
-                                <option value="">Select Employee</option>
+                                <option value=""><?= htmlspecialchars(t('Select Employee')) ?></option>
                                 <?php foreach ($employees as $emp): ?>
                                 <option value="<?= $emp['employee_id'] ?>">
                                     <?= caseFormat($emp['first_name'] . ' ' . $emp['last_name']) ?> (<?= caseFormat($emp['employee_number']) ?>)
@@ -780,9 +780,9 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="apply_leave_type" class="form-label">Leave Type <span class="text-danger">*</span></label>
+                            <label for="apply_leave_type" class="form-label"><?= htmlspecialchars(t('Leave Type')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" id="apply_leave_type" name="leave_type_id" required onchange="updateLeaveTypeInfo()">
-                                <option value="">Select Type</option>
+                                <option value=""><?= htmlspecialchars(t('Select Type')) ?></option>
                                 <?php foreach ($leave_types as $type): ?>
                                 <option value="<?= (int)$type['type_id'] ?>"
                                         data-max-days="<?= (int)$type['max_days_per_year'] ?>"
@@ -799,17 +799,17 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                             <?php if (isAdmin() || canView('leave_types')): ?>
                             <small class="d-block mt-1">
                                 <a href="<?= getUrl('leave_types') ?>" target="_blank" rel="noopener">
-                                    <i class="bi bi-gear me-1"></i>Manage leave types &amp; maximum days
+                                    <i class="bi bi-gear me-1"></i><?= htmlspecialchars(t('Manage leave types & maximum days')) ?>
                                 </a>
                             </small>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="apply_start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+                            <label for="apply_start_date" class="form-label"><?= htmlspecialchars(t('Start Date')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="apply_start_date" name="start_date" required onchange="calculateDays()">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="apply_end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+                            <label for="apply_end_date" class="form-label"><?= htmlspecialchars(t('End Date')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="apply_end_date" name="end_date" required onchange="calculateDays()">
                         </div>
                         <div class="col-md-4 mb-3">
@@ -819,13 +819,13 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-md-4 mb-3">
                             <label for="apply_half_day" class="form-label"><?= t('Half Day') ?></label>
                             <select class="form-select" id="apply_half_day" name="half_day" onchange="calculateDays();">
-                                <option value="none">No</option>
-                                <option value="first_half">First Half</option>
-                                <option value="second_half">Second Half</option>
+                                <option value="none"><?= htmlspecialchars(t('No')) ?></option>
+                                <option value="first_half"><?= htmlspecialchars(t('First Half')) ?></option>
+                                <option value="second_half"><?= htmlspecialchars(t('Second Half')) ?></option>
                             </select>
                         </div>
                         <div class="col-md-12 mb-3">
-                            <label for="apply_reason" class="form-label">Reason for Leave <span class="text-danger">*</span></label>
+                            <label for="apply_reason" class="form-label"><?= htmlspecialchars(t('Reason for Leave')) ?> <span class="text-danger">*</span></label>
                             <textarea class="form-control" id="apply_reason" name="reason" rows="3" required placeholder="<?= t('Please provide a reason for your leave') ?>"></textarea>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -835,7 +835,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-md-6 mb-3">
                             <label for="apply_handover_to" class="form-label"><?= t('Handover To') ?></label>
                             <select class="form-select select2-static" id="apply_handover_to" name="handover_to">
-                                <option value="">Select Colleague</option>
+                                <option value=""><?= htmlspecialchars(t('Select Colleague')) ?></option>
                                 <?php foreach ($employees as $emp): ?>
                                 <option value="<?= $emp['employee_id'] ?>">
                                     <?= caseFormat($emp['first_name'] . ' ' . $emp['last_name']) ?>
@@ -847,7 +847,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                             <div id="documentSection" style="display: none;">
                                 <label for="apply_document" class="form-label"><?= t('Supporting Document') ?></label>
                                 <input type="file" class="form-control" id="apply_document" name="document" accept=".pdf,.jpg,.jpeg,.png">
-                                <small class="text-muted">Upload supporting document (e.g., medical certificate)</small>
+                                <small class="text-muted"><?= htmlspecialchars(t('Upload supporting document (e.g., medical certificate)')) ?></small>
                             </div>
                         </div>
                         
@@ -855,11 +855,11 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-12 mb-3">
                             <div class="card">
                                 <div class="card-header bg-light">
-                                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Leave Balance Information</h6>
+                                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Leave Balance Information')) ?></h6>
                                 </div>
                                 <div class="card-body">
                                     <div id="balanceInfo">
-                                        <p class="text-muted mb-0">Select an employee and leave type to view balance information.</p>
+                                        <p class="text-muted mb-0"><?= htmlspecialchars(t('Select an employee and leave type to view balance information.')) ?></p>
                                     </div>
                                 </div>
                             </div>
@@ -867,9 +867,9 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Submit Leave Application
+                        <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Submit Leave Application')) ?>
                     </button>
                 </div>
             </form>
@@ -885,53 +885,53 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="bulkLeaveModalLabel">
-                    <i class="bi bi-upload"></i> Bulk Leave Import
+                    <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Bulk Leave Import')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="bulkLeaveForm" enctype="multipart/form-data">
                 <div class="modal-body">
                     <div id="bulk-leave-message" class="mb-3"></div>
                     
                     <div class="alert alert-info">
-                        <h6><i class="bi bi-info-circle"></i> Import Instructions:</h6>
+                        <h6><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Import Instructions:')) ?></h6>
                         <ul class="mb-0">
-                            <li>Download the template file first</li>
-                            <li>Fill in the leave data</li>
-                            <li>Upload the completed file</li>
-                            <li>File must be in CSV format</li>
-                            <li>Maximum file size: 5MB</li>
+                            <li><?= htmlspecialchars(t('Download the template file first')) ?></li>
+                            <li><?= htmlspecialchars(t('Fill in the leave data')) ?></li>
+                            <li><?= htmlspecialchars(t('Upload the completed file')) ?></li>
+                            <li><?= htmlspecialchars(t('File must be in CSV format')) ?></li>
+                            <li><?= htmlspecialchars(t('Maximum file size: 5MB')) ?></li>
                         </ul>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="bulk_file" class="form-label">Select CSV File <span class="text-danger">*</span></label>
+                        <label for="bulk_file" class="form-label"><?= htmlspecialchars(t('Select CSV File')) ?> <span class="text-danger">*</span></label>
                         <input type="file" class="form-control" id="bulk_file" name="bulk_file" accept=".csv" required>
                     </div>
                     
                     <div class="mb-3">
                         <label for="bulk_action" class="form-label"><?= t('Import Action') ?></label>
                         <select class="form-select" id="bulk_action" name="bulk_action">
-                            <option value="add_new">Add New Leaves Only</option>
-                            <option value="update_existing">Update Existing Leaves</option>
-                            <option value="add_update">Add New & Update Existing</option>
+                            <option value="add_new"><?= htmlspecialchars(t('Add New Leaves Only')) ?></option>
+                            <option value="update_existing"><?= htmlspecialchars(t('Update Existing Leaves')) ?></option>
+                            <option value="add_update"><?= htmlspecialchars(t('Add New & Update Existing')) ?></option>
                         </select>
                     </div>
                     
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" id="bulk_skip_errors" name="skip_errors">
                         <label class="form-check-label" for="bulk_skip_errors">
-                            Skip rows with errors and continue
+                            <?= htmlspecialchars(t('Skip rows with errors and continue')) ?>
                         </label>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" onclick="downloadLeaveTemplate()">
-                        <i class="bi bi-download"></i> Download Template
+                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('Download Template')) ?>
                     </button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-info">
-                        <i class="bi bi-upload"></i> Upload & Process
+                        <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Upload & Process')) ?>
                     </button>
                 </div>
             </form>
@@ -948,9 +948,9 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="editLeaveModalLabel">
-                    <i class="bi bi-pencil"></i> Edit Leave Application
+                    <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit Leave Application')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="editLeaveForm">
                 <div class="modal-body">
@@ -959,9 +959,9 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="edit_leave_type" class="form-label">Leave Type <span class="text-danger">*</span></label>
+                            <label for="edit_leave_type" class="form-label"><?= htmlspecialchars(t('Leave Type')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" id="edit_leave_type" name="leave_type_id" required onchange="updateLeaveTypeInfo('edit')">
-                                <option value="">Select Type</option>
+                                <option value=""><?= htmlspecialchars(t('Select Type')) ?></option>
                                 <?php foreach ($leave_types as $type): ?>
                                 <option value="<?= (int)$type['type_id'] ?>"
                                         data-max-days="<?= (int)$type['max_days_per_year'] ?>"
@@ -978,17 +978,17 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                             <?php if (isAdmin() || canView('leave_types')): ?>
                             <small class="d-block mt-1">
                                 <a href="<?= getUrl('leave_types') ?>" target="_blank" rel="noopener">
-                                    <i class="bi bi-gear me-1"></i>Manage leave types &amp; maximum days
+                                    <i class="bi bi-gear me-1"></i><?= htmlspecialchars(t('Manage leave types & maximum days')) ?>
                                 </a>
                             </small>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="edit_start_date" class="form-label">Start Date <span class="text-danger">*</span></label>
+                            <label for="edit_start_date" class="form-label"><?= htmlspecialchars(t('Start Date')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="edit_start_date" name="start_date" required onchange="calculateDays()">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="edit_end_date" class="form-label">End Date <span class="text-danger">*</span></label>
+                            <label for="edit_end_date" class="form-label"><?= htmlspecialchars(t('End Date')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="edit_end_date" name="end_date" required onchange="calculateDays()">
                         </div>
                         <div class="col-md-4 mb-3">
@@ -998,13 +998,13 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-md-4 mb-3">
                             <label for="edit_half_day" class="form-label"><?= t('Half Day') ?></label>
                             <select class="form-select" id="edit_half_day" name="half_day" onchange="calculateDays();">
-                                <option value="none">No</option>
-                                <option value="first_half">First Half</option>
-                                <option value="second_half">Second Half</option>
+                                <option value="none"><?= htmlspecialchars(t('No')) ?></option>
+                                <option value="first_half"><?= htmlspecialchars(t('First Half')) ?></option>
+                                <option value="second_half"><?= htmlspecialchars(t('Second Half')) ?></option>
                             </select>
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="edit_reason" class="form-label">Reason for Leave <span class="text-danger">*</span></label>
+                            <label for="edit_reason" class="form-label"><?= htmlspecialchars(t('Reason for Leave')) ?> <span class="text-danger">*</span></label>
                             <textarea class="form-control" id="edit_reason" name="reason" rows="3" required></textarea>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -1014,7 +1014,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                         <div class="col-md-6 mb-3">
                             <label for="edit_handover_to" class="form-label"><?= t('Handover To') ?></label>
                             <select class="form-select select2-static" id="edit_handover_to" name="handover_to">
-                                <option value="">Select Colleague</option>
+                                <option value=""><?= htmlspecialchars(t('Select Colleague')) ?></option>
                                 <?php foreach ($employees as $emp): ?>
                                 <option value="<?= $emp['employee_id'] ?>">
                                     <?= caseFormat($emp['first_name'] . ' ' . $emp['last_name']) ?>
@@ -1025,9 +1025,9 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-warning">
-                        <i class="bi bi-check-circle"></i> Update Leave Application
+                        <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Update Leave Application')) ?>
                     </button>
                 </div>
             </form>
@@ -1109,12 +1109,12 @@ $(document).ready(function() {
     window.leavesTable = $('#leavesTable').DataTable({
         language: {
             search: "_INPUT_",
-            searchPlaceholder: "Search leaves...",
+            searchPlaceholder: <?= tj('Search leaves...') ?>,
             paginate: {
-                first: "First",
-                last: "Last",
-                next: "Next",
-                previous: "Previous"
+                first: <?= tj('First') ?>,
+                last: <?= tj('Last') ?>,
+                next: <?= tj('Next') ?>,
+                previous: <?= tj('Previous') ?>
             }
         },
         responsive: false, 
@@ -1164,21 +1164,21 @@ $(document).ready(function() {
                 if (response.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Submitted!',
-                        text: response.message || 'Leave application submitted successfully.',
+                        title: <?= tj('Submitted!') ?>,
+                        text: response.message || <?= tj('Leave application submitted successfully.') ?>,
                         timer: 2000,
                         showConfirmButton: false
                     }).then(() => {
                         location.reload();
                     });
                 } else {
-                    Swal.fire('Error', response.message || 'Submission failed.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Submission failed.') ?>, 'error');
                     submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Submit Leave Application');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
-                Swal.fire('Error', 'An error occurred. Please try again.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try again.') ?>, 'error');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Submit Leave Application');
             }
         });
@@ -1202,26 +1202,26 @@ $(document).ready(function() {
             dataType: 'json',
             success: function(response) {
                 if (response.success) {
-                    let resultMsg = response.message || 'Leaves imported successfully.';
+                    let resultMsg = response.message || <?= tj('Leaves imported successfully.') ?>;
                     if (response.results) {
-                        resultMsg += `<br><small>Successful: ${response.results.successful}, Failed: ${response.results.failed}</small>`;
+                        resultMsg += <?= tj('<br><small>Successful: {0}, Failed: {1}</small>') ?>.replace('{0}', response.results.successful).replace('{1}', response.results.failed);
                     }
                     Swal.fire({
                         icon: 'success',
-                        title: 'Imported!',
+                        title: <?= tj('Imported!') ?>,
                         html: resultMsg,
                         showConfirmButton: true
                     }).then(() => {
                         location.reload();
                     });
                 } else {
-                    Swal.fire('Error', response.message || 'Import failed.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Import failed.') ?>, 'error');
                     submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
-                Swal.fire('Error', 'An error occurred during import.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred during import.') ?>, 'error');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
             }
         });
@@ -1245,21 +1245,21 @@ $(document).ready(function() {
                 if (response.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Updated!',
-                        text: response.message || 'Leave application updated successfully.',
+                        title: <?= tj('Updated!') ?>,
+                        text: response.message || <?= tj('Leave application updated successfully.') ?>,
                         timer: 2000,
                         showConfirmButton: false
                     }).then(() => {
                         location.reload();
                     });
                 } else {
-                    Swal.fire('Error', response.message || 'Update failed.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Update failed.') ?>, 'error');
                     submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Leave Application');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
-                Swal.fire('Error', 'An error occurred. Please try again.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try again.') ?>, 'error');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Leave Application');
             }
         });
@@ -1326,7 +1326,7 @@ function updateLeaveTypeInfo(prefix) {
                 $('<span>').addClass('badge bg-info text-dark ms-2')
                     .html('<i class="bi bi-calendar-week"></i> Working days only')
             ).append(
-                $('<small>').addClass('text-muted ms-2').text('Weekends and public holidays are not counted.')
+                $('<small>').addClass('text-muted ms-2').text(<?= tj('Weekends and public holidays are not counted.') ?>)
             );
         }
     }
@@ -1384,17 +1384,17 @@ function selectAllLeaves() {
 function bulkUpdateStatus(status) {
     const selectedIds = getSelectedLeaveIds();
     if (selectedIds.length === 0) {
-        Swal.fire('Wait!', 'Please select at least one leave.', 'warning');
+        Swal.fire(<?= tj('Wait!') ?>, <?= tj('Please select at least one leave.') ?>, 'warning');
         return;
     }
     
     Swal.fire({
         title: `${status.charAt(0).toUpperCase() + status.slice(1)} Applications?`,
-        text: `Are you sure you want to ${status} ${selectedIds.length} leave application(s)?`,
+        text: <?= tj('Are you sure you want to set {1} leave application(s) to "{0}"?') ?>.replace('{0}', status).replace('{1}', selectedIds.length),
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Proceed',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, Proceed') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1410,7 +1410,7 @@ function bulkUpdateStatus(status) {
                         logReportAction('Bulk Updated Leave Status', `User bulk updated ${selectedIds.length} leaves to ${status}`);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Success!',
+                            title: <?= tj('Success!') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -1418,12 +1418,12 @@ function bulkUpdateStatus(status) {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error updating status. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating status. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1433,7 +1433,7 @@ function bulkUpdateStatus(status) {
 function bulkExportApplications() {
     const selectedIds = getSelectedLeaveIds();
     if (selectedIds.length === 0) {
-        Swal.fire({ icon: 'warning', title: 'Nothing Selected', text: 'Please select at least one leave.' });
+        Swal.fire({ icon: 'warning', title: <?= tj('Nothing Selected') ?>, text: <?= tj('Please select at least one leave.') ?> });
 
         return;
     }
@@ -1500,8 +1500,8 @@ function calculateDays() {
         if (totalDays === null) {
             Swal.fire({
                 icon: 'warning',
-                title: 'Invalid Date Range',
-                text: 'End date cannot be before the start date.',
+                title: <?= tj('Invalid Date Range') ?>,
+                text: <?= tj('End date cannot be before the start date.') ?>,
                 confirmButtonColor: '#3085d6'
             });
             $('#apply_total_days').val(0);
@@ -1548,19 +1548,19 @@ function updateLeaveBalance() {
                             <div class="col-md-4">
                                 <div class="text-center">
                                     <h4 class="text-primary">${remaining}</h4>
-                                    <small class="text-muted">Days Remaining</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Days Remaining')) ?></small>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="text-center">
                                     <h4>${usedDays}</h4>
-                                    <small class="text-muted">Days Used</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Days Used')) ?></small>
                                 </div>
                             </div>
                             <div class="col-md-4">
                                 <div class="text-center">
                                     <h4>${maxDays}</h4>
-                                    <small class="text-muted">Annual Limit</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Annual Limit')) ?></small>
                                 </div>
                             </div>
                         </div>
@@ -1574,8 +1574,8 @@ function updateLeaveBalance() {
                         if (afterLeave < 0) {
                             Swal.fire({
                                 icon: 'warning',
-                                title: 'Leave Limit Reached',
-                                text: `You will exceed your annual limit by ${Math.abs(afterLeave)} days. Please adjust your request.`,
+                                title: <?= tj('Leave Limit Reached') ?>,
+                                text: <?= tj('You will exceed your annual limit by {0} days. Please adjust your request.') ?>.replace('{0}', Math.abs(afterLeave)),
                                 confirmButtonColor: '#f8bb86'
                             });
                             balanceHtml += `
@@ -1648,11 +1648,11 @@ function editLeave(leaveId) {
                 // Show edit modal
                 $('#editLeaveModal').modal('show');
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: 'Error loading leave data: ' + response.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error loading leave data:') ?> + ' ' + response.message });
             }
         },
         error: function(xhr, status, error) {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Error loading leave data. Please try again.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error loading leave data. Please try again.') ?> });
             console.error('Error:', error);
         }
     });
@@ -1660,12 +1660,12 @@ function editLeave(leaveId) {
 
 function approveLeave(leaveId) {
     Swal.fire({
-        title: 'Approve Leave?',
-        text: 'Are you sure you want to approve this leave application?',
+        title: <?= tj('Approve Leave?') ?>,
+        text: <?= tj('Are you sure you want to approve this leave application?') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Approve',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, Approve') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1680,7 +1680,7 @@ function approveLeave(leaveId) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Approved!',
+                            title: <?= tj('Approved!') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -1689,12 +1689,12 @@ function approveLeave(leaveId) {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error approving leave. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error approving leave. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1703,16 +1703,16 @@ function approveLeave(leaveId) {
 
 function rejectLeave(leaveId) {
     Swal.fire({
-        title: 'Reject Application',
-        text: 'Please provide a reason for rejection:',
+        title: <?= tj('Reject Application') ?>,
+        text: <?= tj('Please provide a reason for rejection:') ?>,
         input: 'textarea',
-        inputPlaceholder: 'Reason for rejection...',
+        inputPlaceholder: <?= tj('Reason for rejection...') ?>,
         showCancelButton: true,
-        confirmButtonText: 'Reject Application',
+        confirmButtonText: <?= tj('Reject Application') ?>,
         confirmButtonColor: '#d33',
         preConfirm: (reason) => {
             if (!reason) {
-                Swal.showValidationMessage('Reason is required for rejection');
+                Swal.showValidationMessage(<?= tj('Reason is required for rejection') ?>);
             }
             return reason;
         }
@@ -1730,7 +1730,7 @@ function rejectLeave(leaveId) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Rejected!',
+                            title: <?= tj('Rejected!') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -1739,12 +1739,12 @@ function rejectLeave(leaveId) {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error rejecting leave. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error rejecting leave. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1753,11 +1753,11 @@ function rejectLeave(leaveId) {
 
 function cancelLeave(leaveId) {
     Swal.fire({
-        title: 'Cancel Application?',
-        text: 'Are you sure you want to cancel this leave application?',
+        title: <?= tj('Cancel Application?') ?>,
+        text: <?= tj('Are you sure you want to cancel this leave application?') ?>,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Cancel',
+        confirmButtonText: <?= tj('Yes, Cancel') ?>,
         cancelButtonColor: '#d33'
     }).then((result) => {
         if (result.isConfirmed) {
@@ -1770,7 +1770,7 @@ function cancelLeave(leaveId) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Cancelled!',
+                            title: <?= tj('Cancelled!') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -1778,12 +1778,12 @@ function cancelLeave(leaveId) {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error cancelling leave. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error cancelling leave. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1792,12 +1792,12 @@ function cancelLeave(leaveId) {
 
 function duplicateLeave(leave_id) {
     Swal.fire({
-        title: 'Duplicate Application?',
-        text: 'Are you sure you want to duplicate this leave application?',
+        title: <?= tj('Duplicate Application?') ?>,
+        text: <?= tj('Are you sure you want to duplicate this leave application?') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Duplicate',
-        cancelButtonText: 'No'
+        confirmButtonText: <?= tj('Yes, Duplicate') ?>,
+        cancelButtonText: <?= tj('No') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1809,7 +1809,7 @@ function duplicateLeave(leave_id) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Duplicated!',
+                            title: <?= tj('Duplicated!') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -1820,8 +1820,8 @@ function duplicateLeave(leave_id) {
                     } else {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Error',
-                            text: 'Error duplicating leave: ' + response.message
+                            title: <?= tj('Error') ?>,
+                            text: <?= tj('Error duplicating leave:') ?> + ' ' + response.message
                         });
                     }
                 },
@@ -1829,8 +1829,8 @@ function duplicateLeave(leave_id) {
                     console.error('Error:', error);
                     Swal.fire({
                         icon: 'error',
-                        title: 'Server Error',
-                        text: 'Error duplicating leave. Please try again.'
+                        title: <?= tj('Server Error') ?>,
+                        text: <?= tj('Error duplicating leave. Please try again.') ?>
                     });
                 }
             });
@@ -1840,12 +1840,12 @@ function duplicateLeave(leave_id) {
 
 function deleteLeave(leaveId) {
     Swal.fire({
-        title: 'Delete Application?',
-        text: 'Are you sure you want to delete this leave application? This action cannot be undone.',
+        title: <?= tj('Delete Application?') ?>,
+        text: <?= tj('Are you sure you want to delete this leave application? This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1857,7 +1857,7 @@ function deleteLeave(leaveId) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Deleted!',
+                            title: <?= tj('Deleted!') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -1866,12 +1866,12 @@ function deleteLeave(leaveId) {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error deleting leave. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error deleting leave. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -2158,7 +2158,7 @@ function downloadLeaveTemplate() {
     <!-- Professional Branded Print Footer -->
     <div class="fixed-print-footer d-none d-print-block">
         <p class="mb-1 text-muted" style="font-size: 9pt;">
-             This document was Printed by <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
         </p>
         <p class="mb-0 fw-bold text-primary" style="font-size: 11pt; letter-spacing: 0.5px;">
             Powered By BJP Technologies  © 2026, All Rights Reserved

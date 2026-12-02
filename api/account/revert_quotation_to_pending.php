@@ -43,7 +43,7 @@ try {
     $row = $pdo->prepare("SELECT status, order_number FROM quotations WHERE sales_order_id = ? FOR UPDATE");
     $row->execute([$qid]);
     $q = $row->fetch(PDO::FETCH_ASSOC);
-    if (!$q) throw new Exception('Quotation not found.');
+    if (!$q) throw new Exception(t('Quotation not found.'));
 
     $current = $q['status'];
     if (!in_array($current, ['reviewed', 'approved', 'cancelled'], true)) {

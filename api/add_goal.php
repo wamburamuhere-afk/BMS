@@ -23,22 +23,22 @@ try {
     $start_date  = trim($_POST['start_date'] ?? '');
     $end_date    = trim($_POST['end_date'] ?? '');
 
-    if (!$employee_id) throw new Exception('Employee is required');
-    if (!$goal_type_id) throw new Exception('Goal type is required');
-    if ($subject === '') throw new Exception('Subject is required');
-    if (!strtotime($start_date) || !strtotime($end_date)) throw new Exception('Valid start and end dates are required');
-    if (strtotime($end_date) < strtotime($start_date)) throw new Exception('End date must be on or after the start date');
+    if (!$employee_id) throw new Exception(t('Employee is required'));
+    if (!$goal_type_id) throw new Exception(t('Goal type is required'));
+    if ($subject === '') throw new Exception(t('Subject is required'));
+    if (!strtotime($start_date) || !strtotime($end_date)) throw new Exception(t('Valid start and end dates are required'));
+    if (strtotime($end_date) < strtotime($start_date)) throw new Exception(t('End date must be on or after the start date'));
 
     if (function_exists('assertScopeForEmployee')) assertScopeForEmployee($employee_id);
 
     $chkType = $pdo->prepare("SELECT goal_type_id FROM goal_types WHERE goal_type_id = ? AND status = 'active'");
     $chkType->execute([$goal_type_id]);
-    if (!$chkType->fetch()) throw new Exception('Goal type does not exist or is inactive');
+    if (!$chkType->fetch()) throw new Exception(t('Goal type does not exist or is inactive'));
 
     $emp = $pdo->prepare("SELECT first_name, last_name FROM employees WHERE employee_id = ? AND (status IS NULL OR status != 'deleted')");
     $emp->execute([$employee_id]);
     $er = $emp->fetch(PDO::FETCH_ASSOC);
-    if (!$er) throw new Exception('Employee not found');
+    if (!$er) throw new Exception(t('Employee not found'));
     $emp_name = trim($er['first_name'] . ' ' . $er['last_name']);
 
     // No future goal to track for someone no longer employed.
@@ -59,7 +59,7 @@ try {
         'new_values'    => ['subject' => $subject, 'end_date' => $end_date, 'status' => 'not_started'],
     ]);
 
-    echo json_encode(['success' => true, 'message' => 'Goal created', 'goal_id' => $goal_id]);
+    echo json_encode(['success' => true, 'message' => t('Goal created'), 'goal_id' => $goal_id]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

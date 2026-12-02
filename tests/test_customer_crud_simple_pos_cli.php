@@ -78,7 +78,7 @@ function _ccc_render(string $root, int $uid, string $file, bool $salesOff = fals
         require '$root/roots.php';
         $featuresLine
         \$_SESSION['user_id'] = $uid; \$_SESSION['role_id'] = 1; \$_SESSION['is_admin'] = true;
-        \$_SESSION['first_name'] = 'Test'; \$_SESSION['last_name'] = 'Admin'; \$_SESSION['user_role'] = 'Admin';
+        \$_SESSION['first_name'] = 'Test'; \$_SESSION['user_lang'] = 'en'; \$_SESSION['last_name'] = 'Admin'; \$_SESSION['user_role'] = 'Admin';
         ob_start();
         include '$root/$file';
         echo ob_get_clean();

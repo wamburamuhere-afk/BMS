@@ -8,11 +8,11 @@ if (!isset($_SESSION['user_role'])) {
 }
 
 // Phase 5b — print pages get a canView gate (admin auto-bypass)
-if (!canView('payslip')) die("Access Denied");
+if (!canView('payslip')) die(t("Access Denied"));
 
 $payroll_id = $_GET['id'] ?? null;
 if (!$payroll_id) {
-    die("Invalid payroll ID.");
+    die(t("Invalid payroll ID."));
 }
 
 // Fetch detailed payroll data
@@ -36,7 +36,7 @@ $stmt->execute([$payroll_id]);
 $p = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$p) {
-    die("Payroll record not found.");
+    die(t("Payroll record not found."));
 }
 
 // Fetch business settings
@@ -172,7 +172,7 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
 
 <div class="container text-end mt-4">
     <button class="btn btn-dark btn-print" onclick="logAndPrint()">
-        <i class="bi bi-printer"></i> Print Payslip
+        <i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print Payslip')) ?>
     </button>
 </div>
 
@@ -196,7 +196,7 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
 <div class="payslip-container">
     <div class="text-center">
         <?php if (!empty($company_logo)): ?>
-            <img src="<?= htmlspecialchars('../../../' . $company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;" class="mb-3">
+            <img src="<?= htmlspecialchars('../../../' . $company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;" class="mb-3">
         <?php endif; ?>
         <div class="header-logo mb-1" style="color: #0d6efd; text-transform: uppercase; font-size: 26px;"><?= $company_name ?></div>
         <p class="text-muted small mb-3"><?= $company_address ?></p>
@@ -211,35 +211,35 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
 
     <div class="row g-4">
         <div class="col-4">
-            <div class="section-title">Employee Details</div>
+            <div class="section-title"><?= htmlspecialchars(t('Employee Details')) ?></div>
             <div class="mb-2">
-                <div class="data-label">Name</div>
+                <div class="data-label"><?= htmlspecialchars(t('Name')) ?></div>
                 <div class="data-value"><?= $p['first_name'] ?> <?= $p['last_name'] ?></div>
             </div>
             <div>
-                <div class="data-label">ID Number</div>
+                <div class="data-label"><?= htmlspecialchars(t('ID Number')) ?></div>
                 <div class="data-value"><?= $p['employee_number'] ?></div>
             </div>
         </div>
         <div class="col-4 text-center">
-            <div class="section-title">Job Info</div>
+            <div class="section-title"><?= htmlspecialchars(t('Job Info')) ?></div>
             <div class="mb-2">
-                <div class="data-label">Designation</div>
+                <div class="data-label"><?= htmlspecialchars(t('Designation')) ?></div>
                 <div class="data-value"><?= $p['designation_name'] ?></div>
             </div>
             <div>
-                <div class="data-label">Department</div>
+                <div class="data-label"><?= htmlspecialchars(t('Department')) ?></div>
                 <div class="data-value"><?= $p['department_name'] ?></div>
             </div>
         </div>
         <div class="col-4 text-end">
-            <div class="section-title">Payment Info</div>
+            <div class="section-title"><?= htmlspecialchars(t('Payment Info')) ?></div>
             <div class="mb-2">
-                <div class="data-label">Period</div>
+                <div class="data-label"><?= htmlspecialchars(t('Period')) ?></div>
                 <div class="data-value"><?= date('F Y', strtotime($p['payroll_period'] . '-01')) ?></div>
             </div>
             <div>
-                <div class="data-label">Account No</div>
+                <div class="data-label"><?= htmlspecialchars(t('Account No')) ?></div>
                 <div class="data-value"><?= $p['bank_account_number'] ?: '---' ?></div>
             </div>
         </div>
@@ -249,7 +249,7 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
 
     <div class="row mt-4">
         <div class="col-6 pe-4">
-            <div class="section-title mb-3">Earnings</div>
+            <div class="section-title mb-3"><?= htmlspecialchars(t('Earnings')) ?></div>
             <table class="table table-payslip">
                 <thead>
                     <tr>
@@ -276,7 +276,7 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
             </table>
         </div>
         <div class="col-6 ps-4">
-            <div class="section-title mb-3">Deductions</div>
+            <div class="section-title mb-3"><?= htmlspecialchars(t('Deductions')) ?></div>
             <table class="table table-payslip">
                 <thead>
                     <tr>
@@ -286,7 +286,7 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
                 </thead>
                 <tbody>
                     <tr>
-                        <td>Income Tax (PAYE)</td>
+                        <td><?= htmlspecialchars(t('Income Tax (PAYE)')) ?></td>
                         <td class="text-end"><?= number_format($p['tax_amount'], 2) ?></td>
                     </tr>
                     <tr>
@@ -307,7 +307,7 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
     <div class="net-salary-box d-flex justify-content-between align-items-center">
         <div>
             <h5 class="fw-bold mb-1 text-primary"><?= t('Net Salary Distributed') ?></h5>
-            <p class="text-muted small mb-0">Paid via <?= $p['payment_method'] ?: 'Standard Transfer' ?></p>
+            <p class="text-muted small mb-0"><?= htmlspecialchars(t('Paid via')) ?> <?= $p['payment_method'] ?: t('Standard Transfer') ?></p>
         </div>
         <div class="text-end">
             <h3 class="fw-bold mb-0 text-primary"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($p['net_salary'], 2) ?></h3>
@@ -320,7 +320,7 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
     <div class="fixed-print-footer d-none d-print-block">
         <div class="mx-auto" style="width: 85%; border-top: 1px solid #eee; padding-top: 10px; text-align: center;">
             <p class="mb-0 text-muted" style="font-size: 8.5pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                 This document was Printed by <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+                 <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
             </p>
             <p class="mb-0 fw-bold text-primary" style="font-size: 10.5pt; letter-spacing: 0.5px; white-space: nowrap;">
                 Powered By BJP Technologies  © 2026, All Rights Reserved

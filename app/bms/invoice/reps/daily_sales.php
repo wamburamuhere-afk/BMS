@@ -9,7 +9,7 @@
 require_once __DIR__ . '/../../../../roots.php';
 if (!canView('reports')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 $group_by    = $_GET['g'] ?? $_GET['group_by'] ?? 'daily';
@@ -121,9 +121,9 @@ if (isset($_GET['ajax'])) {
     <div id="ajax-response">
         <!-- Part 1: Cards Update -->
         <div id="ajax-cards">
-            <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75">Total Period Revenue</h6><h2 class="fw-bold mb-0"><?= format_currency($final_total_grand) ?></h2></div></div></div>
-            <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75">Total Transactions</h6><h2 class="fw-bold mb-0"><?= number_format($final_total_qty) ?></h2></div></div></div>
-            <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75">Avg. Value per Sale</h6><h2 class="fw-bold mb-0"><?= $final_total_qty > 0 ? format_currency($final_total_grand / $final_total_qty) : bmsCompanyCurrency() . ' 0.00' ?></h2></div></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75"><?= htmlspecialchars(t('Total Period Revenue')) ?></h6><h2 class="fw-bold mb-0"><?= format_currency($final_total_grand) ?></h2></div></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75"><?= htmlspecialchars(t('Total Transactions')) ?></h6><h2 class="fw-bold mb-0"><?= number_format($final_total_qty) ?></h2></div></div></div>
+            <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75"><?= htmlspecialchars(t('Avg. Value per Sale')) ?></h6><h2 class="fw-bold mb-0"><?= $final_total_qty > 0 ? format_currency($final_total_grand / $final_total_qty) : bmsCompanyCurrency() . ' 0.00' ?></h2></div></div></div>
         </div>
 
         <!-- Part 2: Table Rows -->
@@ -143,14 +143,14 @@ if (isset($_GET['ajax'])) {
                     </tr>
                 <?php endforeach; ?>
                 <tr class="table-light fw-bold" style="border-top: 2px solid #dee2e6;">
-                    <td class="ps-4 col-sno" colspan="2">PERIOD TOTAL</td>
+                    <td class="ps-4 col-sno" colspan="2"><?= htmlspecialchars(t('PERIOD TOTAL')) ?></td>
                     <td class="text-center col-count"><?= number_format($final_total_qty) ?></td>
                     <td class="text-end col-disc"><?= format_currency($final_total_disc) ?></td>
                     <td class="text-end col-tax"><?= format_currency($final_total_tax) ?></td>
                     <td class="text-end pe-4 fs-5 text-primary col-revenue"><?= format_currency($final_total_grand) ?></td>
                 </tr>
             <?php else: ?>
-                <tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-inbox display-4 d-block mb-3 opacity-25"></i>No sales records found.</td></tr>
+                <tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-inbox display-4 d-block mb-3 opacity-25"></i><?= htmlspecialchars(t('No sales records found.')) ?></td></tr>
             <?php endif; ?>
         </div>
 
@@ -158,7 +158,7 @@ if (isset($_GET['ajax'])) {
         <div id="ajax-pagination">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="small text-muted">
-                    Showing <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
+                    <?= htmlspecialchars(t('Showing')) ?> <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
                 </div>
                 <?php if ($limit !== 'all' && $total_pages > 1): ?>
                     <nav>
@@ -224,7 +224,7 @@ if (isset($_GET['ajax'])) {
     $c_logo = getSetting('company_logo', '');
     ?>
     <?php if(!empty($c_logo)): ?>
-        <div class="mb-3"><img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 100px; width: auto;"></div>
+        <div class="mb-3"><img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 100px; width: auto;"></div>
     <?php endif; ?>
     <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= caseFormat($c_name) ?></h1>
     <h2 style="font-weight: 800; text-transform: uppercase; margin-top: 10px;"><?= strtoupper($group_by) ?> SALES REPORT</h2>
@@ -234,9 +234,9 @@ if (isset($_GET['ajax'])) {
 <div id="dynamic-report-container">
     <!-- Summary Cards Row -->
     <div class="row g-4 mb-4" id="stat-cards-area">
-        <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75">Total Period Revenue</h6><h2 class="fw-bold mb-0"><?= format_currency($final_total_grand) ?></h2></div></div></div>
-        <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75">Total Transactions</h6><h2 class="fw-bold mb-0"><?= number_format($final_total_qty) ?></h2></div></div></div>
-        <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75">Avg. Value per Sale</h6><h2 class="fw-bold mb-0"><?= $final_total_qty > 0 ? format_currency($final_total_grand / $final_total_qty) : bmsCompanyCurrency() . ' 0.00' ?></h2></div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75"><?= htmlspecialchars(t('Total Period Revenue')) ?></h6><h2 class="fw-bold mb-0"><?= format_currency($final_total_grand) ?></h2></div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75"><?= htmlspecialchars(t('Total Transactions')) ?></h6><h2 class="fw-bold mb-0"><?= number_format($final_total_qty) ?></h2></div></div></div>
+        <div class="col-md-4"><div class="card border-0 shadow-sm stat-mini-card h-100"><div class="card-body py-4"><h6 class="text-uppercase small fw-bold mb-3 opacity-75"><?= htmlspecialchars(t('Avg. Value per Sale')) ?></h6><h2 class="fw-bold mb-0"><?= $final_total_qty > 0 ? format_currency($final_total_grand / $final_total_qty) : bmsCompanyCurrency() . ' 0.00' ?></h2></div></div></div>
     </div>
 
     <div class="card shadow-sm border-0 mb-4" id="main-report-card">
@@ -257,17 +257,17 @@ if (isset($_GET['ajax'])) {
                     <!-- Sub-Actions Row (Print and Limit) -->
                     <div class="d-flex align-items-center gap-3">
                         <button class="btn btn-outline-secondary btn-sm rounded-pill px-4 fw-bold" onclick="window.print()">
-                            <i class="bi bi-printer me-2"></i>PRINT REPORT
+                            <i class="bi bi-printer me-2"></i><?= htmlspecialchars(t('PRINT REPORT')) ?>
                         </button>
                         
                         <div class="d-flex align-items-center bg-white border px-3 py-1 rounded-pill shadow-sm" style="font-size: 0.85rem;">
-                            <span class="small text-muted me-2 font-monospace text-uppercase">Show:</span>
+                            <span class="small text-muted me-2 font-monospace text-uppercase"><?= htmlspecialchars(t('Show:')) ?></span>
                             <select class="form-select form-select-sm border-0 p-0 shadow-none fw-bold" id="report_limit" style="width: auto; min-width: 60px; background: none; cursor: pointer;" onchange="updateReport()">
                                 <option value="10" <?= $limit == '10' ? 'selected' : '' ?>>10</option>
                                 <option value="25" <?= $limit == '25' ? 'selected' : '' ?>>25</option>
                                 <option value="50" <?= $limit == '50' ? 'selected' : '' ?>>50</option>
                                 <option value="100" <?= $limit == '100' ? 'selected' : '' ?>>100</option>
-                                <option value="all" <?= $limit == 'all' ? 'selected' : '' ?>>All</option>
+                                <option value="all" <?= $limit == 'all' ? 'selected' : '' ?>><?= htmlspecialchars(t('All')) ?></option>
                             </select>
                         </div>
                     </div>
@@ -277,18 +277,18 @@ if (isset($_GET['ajax'])) {
                 <div class="col-lg-6">
                     <form id="filterForm" class="row g-2 justify-content-lg-end" onsubmit="event.preventDefault(); updateReport();">
                         <?php if ($group_by === 'daily'): ?>
-                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1">Date</label><input type="date" class="form-control form-control-sm border-0 bg-light" id="f_start_date" value="<?= $start_date ?>" style="min-width: 140px;"></div>
+                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1"><?= htmlspecialchars(t('Date')) ?></label><input type="date" class="form-control form-control-sm border-0 bg-light" id="f_start_date" value="<?= $start_date ?>" style="min-width: 140px;"></div>
                         <?php elseif ($group_by === 'weekly'): ?>
-                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1">Week Starting</label><input type="date" class="form-control form-control-sm border-0 bg-light" id="f_start_date" value="<?= $start_date ?>"></div>
+                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1"><?= htmlspecialchars(t('Week Starting')) ?></label><input type="date" class="form-control form-control-sm border-0 bg-light" id="f_start_date" value="<?= $start_date ?>"></div>
                         <?php elseif ($group_by === 'monthly'): ?>
-                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1">Month</label><input type="month" class="form-control form-control-sm border-0 bg-light" id="f_month_filter" value="<?= $_GET['m'] ?? $_GET['month_filter'] ?? date('Y-m') ?>" style="min-width: 140px;"></div>
+                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1"><?= htmlspecialchars(t('Month')) ?></label><input type="month" class="form-control form-control-sm border-0 bg-light" id="f_month_filter" value="<?= $_GET['m'] ?? $_GET['month_filter'] ?? date('Y-m') ?>" style="min-width: 140px;"></div>
                         <?php elseif ($group_by === 'quarterly'): ?>
-                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1">Quarter</label><select class="form-select form-select-sm border-0 bg-light" id="f_quarter_filter"><option value="1" <?= ($quarter ?? ceil(date('n')/3)) == 1 ? 'selected' : '' ?>>Q1</option><option value="2" <?= ($quarter ?? 0) == 2 ? 'selected' : '' ?>>Q2</option><option value="3" <?= ($quarter ?? 0) == 3 ? 'selected' : '' ?>>Q3</option><option value="4" <?= ($quarter ?? 0) == 4 ? 'selected' : '' ?>>Q4</option></select></div>
-                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1">Year</label><input type="number" class="form-control form-control-sm border-0 bg-light" id="f_year_filter" value="<?= $year ?? date('Y') ?>" min="2000" style="width:80px;"></div>
+                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1"><?= htmlspecialchars(t('Quarter')) ?></label><select class="form-select form-select-sm border-0 bg-light" id="f_quarter_filter"><option value="1" <?= ($quarter ?? ceil(date('n')/3)) == 1 ? 'selected' : '' ?>>Q1</option><option value="2" <?= ($quarter ?? 0) == 2 ? 'selected' : '' ?>>Q2</option><option value="3" <?= ($quarter ?? 0) == 3 ? 'selected' : '' ?>>Q3</option><option value="4" <?= ($quarter ?? 0) == 4 ? 'selected' : '' ?>>Q4</option></select></div>
+                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1"><?= htmlspecialchars(t('Year')) ?></label><input type="number" class="form-control form-control-sm border-0 bg-light" id="f_year_filter" value="<?= $year ?? date('Y') ?>" min="2000" style="width:80px;"></div>
                         <?php elseif ($group_by === 'yearly'): ?>
-                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1">Year</label><input type="number" class="form-control form-control-sm border-0 bg-light" id="f_year_filter" value="<?= $year ?? date('Y') ?>" min="2000" style="width:100px;"></div>
+                            <div class="col-auto"><label class="small text-muted d-block fw-bold text-uppercase mb-1"><?= htmlspecialchars(t('Year')) ?></label><input type="number" class="form-control form-control-sm border-0 bg-light" id="f_year_filter" value="<?= $year ?? date('Y') ?>" min="2000" style="width:100px;"></div>
                         <?php endif; ?>
-                        <div class="col-auto align-self-end"><button type="submit" class="btn btn-primary btn-sm px-4 shadow-sm fw-bold">REFRESH</button></div>
+                        <div class="col-auto align-self-end"><button type="submit" class="btn btn-primary btn-sm px-4 shadow-sm fw-bold"><?= htmlspecialchars(t('REFRESH')) ?></button></div>
                     </form>
                 </div>
             </div>
@@ -298,12 +298,12 @@ if (isset($_GET['ajax'])) {
             <table class="table table-hover align-middle mb-0 text-dark w-100 table-stabilized">
                 <thead class="bg-light text-uppercase small fw-bold">
                     <tr>
-                        <th class="ps-4 col-sno">S/NO</th>
-                        <th class="col-ref">Transaction Ref</th>
-                        <th class="text-center col-count">Sale Count</th>
-                        <th class="text-end col-disc">Discount</th>
-                        <th class="text-end col-tax">Tax</th>
-                        <th class="text-end pe-4 col-revenue">Revenue</th>
+                        <th class="ps-4 col-sno"><?= htmlspecialchars(t('S/NO')) ?></th>
+                        <th class="col-ref"><?= htmlspecialchars(t('Transaction Ref')) ?></th>
+                        <th class="text-center col-count"><?= htmlspecialchars(t('Sale Count')) ?></th>
+                        <th class="text-end col-disc"><?= htmlspecialchars(t('Discount')) ?></th>
+                        <th class="text-end col-tax"><?= htmlspecialchars(t('Tax')) ?></th>
+                        <th class="text-end pe-4 col-revenue"><?= htmlspecialchars(t('Revenue')) ?></th>
                     </tr>
                 </thead>
                 <tbody id="table-body-area">
@@ -322,14 +322,14 @@ if (isset($_GET['ajax'])) {
                             </tr>
                         <?php endforeach; ?>
                         <tr class="table-light fw-bold" style="border-top: 2px solid #dee2e6;">
-                            <td class="ps-4 col-sno" colspan="2">PERIOD TOTAL</td>
+                            <td class="ps-4 col-sno" colspan="2"><?= htmlspecialchars(t('PERIOD TOTAL')) ?></td>
                             <td class="text-center col-count"><?= number_format($final_total_qty) ?></td>
                             <td class="text-end col-disc"><?= format_currency($final_total_disc) ?></td>
                             <td class="text-end col-tax"><?= format_currency($final_total_tax) ?></td>
                             <td class="text-end pe-4 fs-5 text-primary col-revenue"><?= format_currency($final_total_grand) ?></td>
                         </tr>
                     <?php else: ?>
-                        <tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-inbox display-4 d-block mb-3 opacity-25"></i>No sales records found.</td></tr>
+                        <tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-inbox display-4 d-block mb-3 opacity-25"></i><?= htmlspecialchars(t('No sales records found.')) ?></td></tr>
                     <?php endif; ?>
                 </tbody>
             </table>
@@ -338,7 +338,7 @@ if (isset($_GET['ajax'])) {
         <div class="card-footer bg-white py-3 pagination-area d-print-none" id="pagination-footer">
             <div class="d-flex justify-content-between align-items-center">
                 <div class="small text-muted">
-                    Showing <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
+                    <?= htmlspecialchars(t('Showing')) ?> <?= $offset + 1 ?> to <?= min($offset + (int)($limit === 'all' ? $final_total_qty : $limit), $final_total_qty) ?> of <?= number_format($final_total_qty) ?> transactions
                 </div>
                 <?php if ($limit !== 'all' && $total_pages > 1): ?>
                     <nav>

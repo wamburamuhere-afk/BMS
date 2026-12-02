@@ -32,10 +32,10 @@ try {
     $reason = isset($_POST['reason']) ? trim($_POST['reason']) : '';
     
     if (!$leave_id) {
-        throw new Exception("Leave ID is required");
+        throw new Exception(t("Leave ID is required"));
     }
     if (empty($reason)) {
-        throw new Exception("Rejection reason is required");
+        throw new Exception(t("Rejection reason is required"));
     }
 
     // Phase D — project-scope gate
@@ -53,7 +53,7 @@ try {
     $stmt->execute([$reason, $leave_id]);
 
     if ($stmt->rowCount() === 0) {
-        throw new Exception("Leave record not found or already processed");
+        throw new Exception(t("Leave record not found or already processed"));
     }
 
     logActivity($pdo, $_SESSION['user_id'], "Rejected Leave", "Leave ID: $leave_id, Reason: $reason");

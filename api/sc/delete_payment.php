@@ -46,5 +46,5 @@ try {
 
     echo json_encode(['success' => true, 'message' => 'Payment deleted successfully']);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
 }

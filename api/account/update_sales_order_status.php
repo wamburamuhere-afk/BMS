@@ -30,20 +30,20 @@ try {
     $status = $_POST['status'] ?? '';
 
     if (!$order_id || !$status) {
-        throw new Exception("Missing order ID or status");
+        throw new Exception(t("Missing order ID or status"));
     }
     assertScopeForRecord('sales_orders', 'sales_order_id', (int)$order_id);
 
     $valid_statuses = ['draft', 'pending', 'approved', 'processing', 'delivered', 'completed', 'cancelled'];
     if (!in_array($status, $valid_statuses)) {
-        throw new Exception("Invalid status");
+        throw new Exception(t("Invalid status"));
     }
 
     $stmt = $pdo->prepare("UPDATE sales_orders SET status = ?, updated_at = NOW(), updated_by = ? WHERE sales_order_id = ?");
     $stmt->execute([$status, $_SESSION['user_id'], $order_id]);
 
     if ($stmt->rowCount() === 0) {
-        throw new Exception("Order not found or status already set");
+        throw new Exception(t("Order not found or status already set"));
     }
 
     // Log Activity

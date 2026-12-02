@@ -32,7 +32,7 @@ try {
     global $pdo;
 
     if (!$pdo) {
-        throw new Exception("Database connection not available.");
+        throw new Exception(t("Database connection not available."));
     }
 
     // Get parameters

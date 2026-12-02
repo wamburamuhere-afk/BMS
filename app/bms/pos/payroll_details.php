@@ -153,11 +153,11 @@ $page_title = 'Payroll Details';
             ?>
             <?php if(!empty($c_logo)): ?>
                 <div class="mb-3">
-                    <img src="<?= getUrl($c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                    <img src="<?= getUrl($c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                 </div>
             <?php endif; ?>
             <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= caseFormat($c_name) ?></h1>
-            <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">PAYROLL DISBURSEMENT REPORT</h2>
+            <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('PAYROLL DISBURSEMENT REPORT')) ?></h2>
             <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
         </div>
 
@@ -165,14 +165,14 @@ $page_title = 'Payroll Details';
         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
             <div>
                 <a href="<?= getUrl('payroll') ?>" class="text-decoration-none text-muted mb-2 d-inline-block">
-                    <i class="bi bi-arrow-left me-1"></i> Back to Payroll
+                    <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back to Payroll')) ?>
                 </a>
-                <h2 class="fw-bold text-dark mb-0">Record Details</h2>
-                <p class="text-muted" id="payroll_number_display">Loading record...</p>
+                <h2 class="fw-bold text-dark mb-0"><?= htmlspecialchars(t('Record Details')) ?></h2>
+                <p class="text-muted" id="payroll_number_display"><?= htmlspecialchars(t('Loading record...')) ?></p>
             </div>
             <div class="d-flex gap-2">
                 <a href="<?= getUrl('payslip') ?>?id=<?= $payroll_id ?>" target="_blank" class="btn btn-clean-white">
-                    <i class="bi bi-printer me-2"></i>Print Slip
+                    <i class="bi bi-printer me-2"></i><?= htmlspecialchars(t('Print Slip')) ?>
                 </a>
                 <div id="action_buttons"></div>
             </div>
@@ -196,7 +196,7 @@ $page_title = 'Payroll Details';
                         </div>
                         <div class="col-md-6 text-md-end">
                             <div id="status_container"></div>
-                            <p class="text-muted small mt-2 mb-0">Period: <span class="fw-bold text-dark" id="payroll_period">--</span></p>
+                            <p class="text-muted small mt-2 mb-0"><?= htmlspecialchars(t('Period:')) ?> <span class="fw-bold text-dark" id="payroll_period">--</span></p>
                         </div>
                     </div>
 
@@ -205,29 +205,29 @@ $page_title = 'Payroll Details';
                     <!-- Breakdown Table -->
                     <div class="row g-4">
                         <div class="col-md-6">
-                            <h6 class="payroll-section-header mb-3"><i class="bi bi-graph-up-arrow text-success me-2"></i>Earnings</h6>
+                            <h6 class="payroll-section-header mb-3"><i class="bi bi-graph-up-arrow text-success me-2"></i><?= htmlspecialchars(t('Earnings')) ?></h6>
                             <div class="p-2 mb-3">
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span class="text-muted small">Basic Salary</span>
+                                    <span class="text-muted small"><?= htmlspecialchars(t('Basic Salary')) ?></span>
                                     <span class="fw-bold" id="basic_salary">0.00</span>
                                 </div>
                                 <div id="allowances_list"></div>
                                 <div class="d-flex justify-content-between border-top pt-3 mt-3">
-                                    <span class="fw-bold text-dark">Gross Earnings</span>
+                                    <span class="fw-bold text-dark"><?= htmlspecialchars(t('Gross Earnings')) ?></span>
                                     <span class="fw-bold text-dark fs-5" id="gross_salary">0.00</span>
                                 </div>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <h6 class="payroll-section-header mb-3"><i class="bi bi-graph-down-arrow text-danger me-2"></i>Deductions</h6>
+                            <h6 class="payroll-section-header mb-3"><i class="bi bi-graph-down-arrow text-danger me-2"></i><?= htmlspecialchars(t('Deductions')) ?></h6>
                             <div class="p-2 mb-3">
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span class="text-muted small">Income Tax (PAYE)</span>
+                                    <span class="text-muted small"><?= htmlspecialchars(t('Income Tax (PAYE)')) ?></span>
                                     <span class="text-danger fw-bold" id="tax_amount">0.00</span>
                                 </div>
                                 <div id="deductions_list"></div>
                                 <div class="d-flex justify-content-between border-top pt-3 mt-3">
-                                    <span class="fw-bold text-dark">Total Reductions</span>
+                                    <span class="fw-bold text-dark"><?= htmlspecialchars(t('Total Reductions')) ?></span>
                                     <span class="text-danger fw-bold fs-5" id="total_deductions">0.00</span>
                                 </div>
                             </div>
@@ -237,7 +237,7 @@ $page_title = 'Payroll Details';
                     <!-- Final Payout -->
                     <div class="payout-banner d-flex justify-content-between align-items-center">
                         <div>
-                            <p class="text-muted small text-uppercase fw-bold mb-1">Net Payable Amount</p>
+                            <p class="text-muted small text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Net Payable Amount')) ?></p>
                             <h1 class="fw-bold text-dark mb-0" id="net_salary" style="letter-spacing: -0.02em;">0.00</h1>
                         </div>
                         <div class="text-end">
@@ -255,7 +255,7 @@ $page_title = 'Payroll Details';
                     <h5 class="fw-bold mb-4"><?= t('Industrial Audit') ?></h5>
                     
                     <div class="mb-4">
-                        <p class="info-label mb-1">Created By</p>
+                        <p class="info-label mb-1"><?= htmlspecialchars(t('Created By')) ?></p>
                         <p class="info-value mb-0 hstack gap-2">
                             <i class="bi bi-person-circle"></i>
                             <span id="creator_name">--</span>
@@ -264,19 +264,19 @@ $page_title = 'Payroll Details';
                     </div>
 
                     <div class="mb-4">
-                        <p class="info-label mb-2">Status Progression</p>
+                        <p class="info-label mb-2"><?= htmlspecialchars(t('Status Progression')) ?></p>
                         <div class="vstack gap-3 audit-timeline ps-3 py-1 ms-2">
                             <div id="approval_info">
                                 <p class="info-value mb-0 hstack gap-2">
                                     <i class="bi bi-shield-check text-primary"></i>
-                                    <span id="approver_name">Not Approved</span>
+                                    <span id="approver_name"><?= htmlspecialchars(t('Not Approved')) ?></span>
                                 </p>
                                 <small class="text-muted" id="approved_at">--</small>
                             </div>
                             <div id="payment_info">
                                 <p class="info-value mb-0 hstack gap-2 text-success">
                                     <i class="bi bi-cash-stack"></i>
-                                    <span>Payment Completed</span>
+                                    <span><?= htmlspecialchars(t('Payment Completed')) ?></span>
                                 </p>
                                 <small class="text-muted" id="payment_date">--</small>
                             </div>
@@ -285,8 +285,8 @@ $page_title = 'Payroll Details';
 
                     <div class="mt-auto">
                         <div class="bg-light p-3 rounded-3">
-                            <p class="info-label mb-1">Notes</p>
-                            <p class="small text-muted mb-0 italic" id="notes">No notes available for this record.</p>
+                            <p class="info-label mb-1"><?= htmlspecialchars(t('Notes')) ?></p>
+                            <p class="small text-muted mb-0 italic" id="notes"><?= htmlspecialchars(t('No notes available for this record.')) ?></p>
                         </div>
                     </div>
                 </div>
@@ -317,7 +317,7 @@ function logAndPrintDetails() {
 function loadPayrollDetails() {
     $.getJSON(APP_URL + `/api/get_payroll_details?id=<?= $payroll_id ?>`, function(res) {
         if (!res.success) {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             return;
         }
 
@@ -327,7 +327,7 @@ function loadPayrollDetails() {
         // legitimate final settlement (wages earned before termination), not a
         // stray general-purpose "pay" action left visible by mistake.
         const nameHtml = `${p.first_name} ${p.last_name}` + (p.employee_status !== 'active'
-            ? ' <span class="badge bg-dark ms-1" title="Employee is inactive — this is a final settlement for a pre-termination period">Final Settlement</span>'
+            ? ' <span class="badge bg-dark ms-1" title="<?= htmlspecialchars(t('Employee is inactive — this is a final settlement for a pre-termination period')) ?>"><?= htmlspecialchars(t('Final Settlement')) ?></span>'
             : '');
         $('#employee_name').html(nameHtml);
         $('#designation_dept').text(`${p.designation_name} | ${p.department_name}`);
@@ -343,7 +343,7 @@ function loadPayrollDetails() {
         let statusHtml = `<span class="status-badge-lg ${badgeCls}">${p.payment_status}</span>`;
         if (p.payment_status === 'partial') {
             const rem = parseFloat(p.net_salary||0) - parseFloat(p.amount_paid||0);
-            statusHtml += `<div class="small text-muted mt-1">Paid: ${formatCurrency(p.amount_paid||0)} / Remaining: ${formatCurrency(rem)}</div>`;
+            statusHtml += `<div class="small text-muted mt-1"><?= htmlspecialchars(t('Paid:')) ?> ${formatCurrency(p.amount_paid||0)} / <?= htmlspecialchars(t('Remaining:')) ?> ${formatCurrency(rem)}</div>`;
         }
         $('#status_container').html(statusHtml);
 
@@ -397,12 +397,12 @@ function loadPayrollDetails() {
             $('#payment_info').hide();
         }
 
-        $('#notes').text(p.notes || 'No notes available.');
+        $('#notes').text(p.notes || <?= tj('No notes available.') ?>);
 
         // Action Buttons logic
         let btns = '';
         if (p.payment_status === 'pending') {
-            btns += `<button class="btn btn-clean-blue" onclick="approveRecord(${p.payroll_id})">Approve Record</button>`;
+            btns += `<button class="btn btn-clean-blue" onclick="approveRecord(${p.payroll_id})"><?= htmlspecialchars(t('Approve Record')) ?></button>`;
         } else if (['approved', 'processing', 'partial'].includes(p.payment_status)) {
             const btnLabel = p.payment_status === 'partial' ? 'Pay Remaining / Partial' : 'Mark as Paid';
             btns += `<button class="btn btn-clean-blue" onclick="markPaid(${p.payroll_id}, ${parseFloat(p.net_salary||0)}, ${parseFloat(p.amount_paid||0)})">${btnLabel}</button>`;
@@ -434,29 +434,28 @@ function bulkAction(status, ids, netSalary, amountPaid) {
         const remaining = parseFloat(netSalary || 0) - parseFloat(amountPaid || 0);
         const acctOpts = PR_CASH_ACCOUNTS.map(a => `<option value="${a.id}">${a.text}</option>`).join('');
         Swal.fire({
-            title: 'Pay Salary',
+            title: <?= tj('Pay Salary') ?>,
             html: `
                 <div class="text-start">
                     ${(parseFloat(amountPaid||0) > 0) ? `<div class="mb-3 p-2 bg-light rounded small">
-                        Paid so far: <strong><?= htmlspecialchars(bmsCurrencySymbol()) ?>${parseFloat(amountPaid).toLocaleString()}</strong> &nbsp;|&nbsp;
-                        Remaining: <strong class="text-success"><?= htmlspecialchars(bmsCurrencySymbol()) ?>${remaining.toLocaleString()}</strong>
+                        <?= htmlspecialchars(t('Paid so far:')) ?> <strong><?= htmlspecialchars(bmsCurrencySymbol()) ?>${parseFloat(amountPaid).toLocaleString()}</strong> &nbsp;<?= htmlspecialchars(t('| Remaining:')) ?> <strong class="text-success"><?= htmlspecialchars(bmsCurrencySymbol()) ?>${remaining.toLocaleString()}</strong>
                     </div>` : ''}
-                    <label class="form-label fw-semibold">Paid From Account <span class="text-danger">*</span></label>
+                    <label class="form-label fw-semibold"><?= htmlspecialchars(t('Paid From Account')) ?> <span class="text-danger">*</span></label>
                     <select id="pd-swal-account" class="form-select mb-3">
-                        <option value="">— choose account —</option>
+                        <option value=""><?= htmlspecialchars(t('— choose account —')) ?></option>
                         ${acctOpts}
                     </select>
                     <label class="form-label fw-semibold"><?= t('Amount to Pay') ?></label>
                     <input id="pd-swal-amount" type="number" class="form-control"
                            placeholder="<?= t('Leave blank = full remaining balance') ?>" min="1" step="0.01"${remaining > 0 ? ` max="${remaining}"` : ''}>
-                    <small class="text-muted">Leave blank to pay the full remaining balance.</small>
+                    <small class="text-muted"><?= htmlspecialchars(t('Leave blank to pay the full remaining balance.')) ?></small>
                 </div>`,
             showCancelButton: true,
-            confirmButtonText: 'Pay',
+            confirmButtonText: <?= tj('Pay') ?>,
             confirmButtonColor: '#0d6efd',
             preConfirm: () => {
                 const acct = document.getElementById('pd-swal-account').value;
-                if (!acct) { Swal.showValidationMessage('Please choose the Paid From account.'); return false; }
+                if (!acct) { Swal.showValidationMessage(<?= tj('Please choose the Paid From account.') ?>); return false; }
                 return { acct, amount: document.getElementById('pd-swal-amount').value };
             }
         }).then(r => {
@@ -474,9 +473,9 @@ function doBulkPayroll(status, ids, paidFrom, paidAmount) {
         data: { payroll_ids: ids, status: status, paid_from_account_id: paidFrom, paid_amount: paidAmount || '' },
         success: function(res) {
             if (res.success) {
-                Swal.fire('Success', res.message, 'success').then(() => loadPayrollDetails());
+                Swal.fire(<?= tj('Success') ?>, res.message, 'success').then(() => loadPayrollDetails());
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }
     });

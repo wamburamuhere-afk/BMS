@@ -45,23 +45,23 @@ try {
     $bank_acc     = (int)($_POST['received_into_account_id'] ?? 0);
     $project_id   = (isset($_POST['project_id']) && $_POST['project_id'] !== '') ? (int)$_POST['project_id'] : null;
 
-    if ($customer_id <= 0) throw new Exception('Select a customer.');
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $payment_date)) throw new Exception('A valid payment date is required.');
-    if ($amount <= 0) throw new Exception('Amount must be greater than zero.');
-    if ($bank_acc <= 0) throw new Exception('Choose the bank/cash account the advance was received into.');
+    if ($customer_id <= 0) throw new Exception(t('Select a customer.'));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $payment_date)) throw new Exception(t('A valid payment date is required.'));
+    if ($amount <= 0) throw new Exception(t('Amount must be greater than zero.'));
+    if ($bank_acc <= 0) throw new Exception(t('Choose the bank/cash account the advance was received into.'));
 
     // Validate the customer exists.
     $cust = $pdo->prepare("SELECT customer_id FROM customers WHERE customer_id = ?");
     $cust->execute([$customer_id]);
-    if (!$cust->fetchColumn()) throw new Exception('Customer not found.');
+    if (!$cust->fetchColumn()) throw new Exception(t('Customer not found.'));
 
     // Validate the received-into account is a real cash/bank account.
     $cash = [];
     foreach (cashBankAccounts($pdo) as $a) $cash[(int)$a['account_id']] = true;
-    if (!isset($cash[$bank_acc])) throw new Exception('The received-into account is not a valid cash/bank account.');
+    if (!isset($cash[$bank_acc])) throw new Exception(t('The received-into account is not a valid cash/bank account.'));
 
     if ($project_id !== null && !userCan('project', $project_id)) {
-        throw new Exception('Access denied: this project is not in your assigned scope.');
+        throw new Exception(t('Access denied: this project is not in your assigned scope.'));
     }
 
     $pdo->beginTransaction();
@@ -96,7 +96,7 @@ try {
     $post = postCustomerAdvanceReceipt($pdo, $payment_id, $bank_acc, $amount, $payment_date,
         $payment_number, "Advance $payment_number — customer #$customer_id", $project_id, (int)$_SESSION['user_id']);
     if (empty($post['posted'])) {
-        throw new Exception('Could not post the advance to the ledger (' . ($post['reason'] ?? 'unknown') . '). Check the Client Deposits account (2-1600) exists.');
+        throw new Exception(t('Could not post the advance to the ledger (') . ($post['reason'] ?? 'unknown') . t('). Check the Client Deposits account (2-1600) exists.'));
     }
 
     $pdo->commit();

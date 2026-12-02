@@ -19,11 +19,11 @@ try {
     $tax    = !empty($_POST['tax_applicable']) ? 1 : 0;
     $desc   = trim($_POST['description'] ?? '');
 
-    if ($name === '') throw new Exception('Component name is required.');
-    if (!in_array($type, ['allowance', 'deduction', 'bonus'], true)) throw new Exception('Invalid component type.');
-    if (!in_array($calc, ['fixed', 'percentage', 'formula'], true)) throw new Exception('Invalid calculation type.');
-    if ($amount < 0) throw new Exception('Default value cannot be negative.');
-    if ($calc === 'percentage' && $amount > 100) throw new Exception('A percentage cannot exceed 100%.');
+    if ($name === '') throw new Exception(t('Component name is required.'));
+    if (!in_array($type, ['allowance', 'deduction', 'bonus'], true)) throw new Exception(t('Invalid component type.'));
+    if (!in_array($calc, ['fixed', 'percentage', 'formula'], true)) throw new Exception(t('Invalid calculation type.'));
+    if ($amount < 0) throw new Exception(t('Default value cannot be negative.'));
+    if ($calc === 'percentage' && $amount > 100) throw new Exception(t('A percentage cannot exceed 100%.'));
 
     if ($id > 0) {
         $pdo->prepare("UPDATE salary_components
@@ -31,14 +31,14 @@ try {
                         WHERE component_id = ?")
             ->execute([$name, $type, $calc, $amount, $tax, ($desc !== '' ? $desc : null), $id]);
         logActivity($pdo, $_SESSION['user_id'], "Updated salary component", "$name (ID: $id)");
-        echo json_encode(['success' => true, 'message' => 'Component updated.', 'id' => $id]);
+        echo json_encode(['success' => true, 'message' => t('Component updated.'), 'id' => $id]);
     } else {
         $pdo->prepare("INSERT INTO salary_components (component_name, component_type, calculation_type, default_amount, tax_applicable, description, status, created_by, created_at)
                        VALUES (?, ?, ?, ?, ?, ?, 'active', ?, NOW())")
             ->execute([$name, $type, $calc, $amount, $tax, ($desc !== '' ? $desc : null), $_SESSION['user_id']]);
         $newId = (int)$pdo->lastInsertId();
         logActivity($pdo, $_SESSION['user_id'], "Created salary component", "$name (ID: $newId)");
-        echo json_encode(['success' => true, 'message' => 'Component created.', 'id' => $newId]);
+        echo json_encode(['success' => true, 'message' => t('Component created.'), 'id' => $newId]);
     }
 
 } catch (Exception $e) {

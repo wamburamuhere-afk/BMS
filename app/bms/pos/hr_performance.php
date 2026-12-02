@@ -29,24 +29,24 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i>Performance &amp; Development</h4>
+        <h4 class="mb-0"><i class="bi bi-graph-up-arrow me-2 text-primary"></i><?= htmlspecialchars(t('Performance & Development')) ?></h4>
     </div>
 
     <ul class="nav nav-tabs mb-3" id="perfTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="tab-appraisals" data-bs-toggle="tab" data-bs-target="#pane-appraisals" type="button" role="tab">
-                <i class="bi bi-clipboard-check me-1"></i> Appraisals
+                <i class="bi bi-clipboard-check me-1"></i> <?= htmlspecialchars(t('Appraisals')) ?>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-goals" data-bs-toggle="tab" data-bs-target="#pane-goals" type="button" role="tab">
-                <i class="bi bi-flag me-1"></i> Goals
+                <i class="bi bi-flag me-1"></i> <?= htmlspecialchars(t('Goals')) ?>
             </button>
         </li>
         <?php if ($can_edit): ?>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-indicators" data-bs-toggle="tab" data-bs-target="#pane-indicators" type="button" role="tab">
-                <i class="bi bi-sliders me-1"></i> Indicators &amp; Targets
+                <i class="bi bi-sliders me-1"></i> <?= htmlspecialchars(t('Indicators & Targets')) ?>
             </button>
         </li>
         <?php endif; ?>
@@ -57,37 +57,37 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
         <div class="tab-pane fade show active" id="pane-appraisals" role="tabpanel">
             <div class="d-flex justify-content-end gap-2 mb-3">
                 <?php if ($can_edit): ?>
-                <button class="btn btn-outline-secondary" onclick="openCyclesModal()"><i class="bi bi-calendar-range me-1"></i> Cycles</button>
+                <button class="btn btn-outline-secondary" onclick="openCyclesModal()"><i class="bi bi-calendar-range me-1"></i> <?= htmlspecialchars(t('Cycles')) ?></button>
                 <?php endif; ?>
                 <?php if ($can_create): ?>
-                <button class="btn btn-primary" onclick="openAppraisalModal()"><i class="bi bi-plus-circle me-1"></i> New Appraisal</button>
+                <button class="btn btn-primary" onclick="openAppraisalModal()"><i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Appraisal')) ?></button>
                 <?php endif; ?>
             </div>
 
             <div class="row g-3 mb-3">
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#e9ecef;border:1px solid #dee2e6"><div class="fs-4 fw-bold text-secondary" id="st_draft">0</div><div class="small text-muted">Draft</div></div></div>
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#fff3cd;border:1px solid #ffe69c"><div class="fs-4 fw-bold text-warning" id="st_submitted">0</div><div class="small text-muted">Submitted</div></div></div>
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe"><div class="fs-4 fw-bold text-primary" id="st_approved">0</div><div class="small text-muted">Approved</div></div></div>
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#d1e7dd;border:1px solid #a3cfbb"><div class="fs-4 fw-bold text-success" id="st_avg">—</div><div class="small text-muted">Avg rating</div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#e9ecef;border:1px solid #dee2e6"><div class="fs-4 fw-bold text-secondary" id="st_draft">0</div><div class="small text-muted"><?= htmlspecialchars(t('Draft')) ?></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#fff3cd;border:1px solid #ffe69c"><div class="fs-4 fw-bold text-warning" id="st_submitted">0</div><div class="small text-muted"><?= htmlspecialchars(t('Submitted')) ?></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe"><div class="fs-4 fw-bold text-primary" id="st_approved">0</div><div class="small text-muted"><?= htmlspecialchars(t('Approved')) ?></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#d1e7dd;border:1px solid #a3cfbb"><div class="fs-4 fw-bold text-success" id="st_avg">—</div><div class="small text-muted"><?= htmlspecialchars(t('Avg rating')) ?></div></div></div>
             </div>
 
             <div class="card border-0 shadow-sm mb-3"><div class="card-body py-3">
                 <div class="row g-2 align-items-end">
                     <div class="col-6 col-md-3">
                         <label class="form-label small mb-1"><?= t('Cycle') ?></label>
-                        <select class="form-select form-select-sm" id="af_cycle"><option value="">All cycles</option></select>
+                        <select class="form-select form-select-sm" id="af_cycle"><option value=""><?= htmlspecialchars(t('All cycles')) ?></option></select>
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small mb-1"><?= t('Status') ?></label>
                         <select class="form-select form-select-sm" id="af_status">
-                            <option value="">All statuses</option>
-                            <option value="draft">Draft</option><option value="submitted">Submitted</option>
-                            <option value="approved">Approved</option><option value="rejected">Rejected</option>
+                            <option value=""><?= htmlspecialchars(t('All statuses')) ?></option>
+                            <option value="draft"><?= htmlspecialchars(t('Draft')) ?></option><option value="submitted"><?= htmlspecialchars(t('Submitted')) ?></option>
+                            <option value="approved"><?= htmlspecialchars(t('Approved')) ?></option><option value="rejected"><?= htmlspecialchars(t('Rejected')) ?></option>
                         </select>
                     </div>
                     <div class="col-12 col-md-4">
                         <label class="form-label small mb-1"><?= t('Employee') ?></label>
-                        <select class="form-select form-select-sm" id="af_employee"><option value="">All employees</option></select>
+                        <select class="form-select form-select-sm" id="af_employee"><option value=""><?= htmlspecialchars(t('All employees')) ?></option></select>
                     </div>
                     <div class="col-12 col-md-2">
                         <button class="btn btn-sm btn-outline-secondary w-100" id="af_reset"><i class="bi bi-arrow-clockwise"></i></button>
@@ -110,33 +110,33 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
         <div class="tab-pane fade" id="pane-goals" role="tabpanel">
             <div class="d-flex justify-content-end mb-3">
                 <?php if ($can_create): ?>
-                <button class="btn btn-primary" onclick="openGoalModal()"><i class="bi bi-plus-circle me-1"></i> New Goal</button>
+                <button class="btn btn-primary" onclick="openGoalModal()"><i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Goal')) ?></button>
                 <?php endif; ?>
             </div>
             <div class="row g-3 mb-3">
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe"><div class="fs-4 fw-bold text-primary" id="gst_active">0</div><div class="small text-muted">Active</div></div></div>
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#d1e7dd;border:1px solid #a3cfbb"><div class="fs-4 fw-bold text-success" id="gst_completed">0</div><div class="small text-muted">Completed this year</div></div></div>
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#f8d7da;border:1px solid #f1aeb5"><div class="fs-4 fw-bold text-danger" id="gst_overdue">0</div><div class="small text-muted">Overdue</div></div></div>
-                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#fff3cd;border:1px solid #ffe69c"><div class="fs-4 fw-bold text-warning" id="gst_avg">—</div><div class="small text-muted">Avg progress</div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe"><div class="fs-4 fw-bold text-primary" id="gst_active">0</div><div class="small text-muted"><?= htmlspecialchars(t('Active')) ?></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#d1e7dd;border:1px solid #a3cfbb"><div class="fs-4 fw-bold text-success" id="gst_completed">0</div><div class="small text-muted"><?= htmlspecialchars(t('Completed this year')) ?></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#f8d7da;border:1px solid #f1aeb5"><div class="fs-4 fw-bold text-danger" id="gst_overdue">0</div><div class="small text-muted"><?= htmlspecialchars(t('Overdue')) ?></div></div></div>
+                <div class="col-6 col-md-3"><div class="card text-center p-3" style="background:#fff3cd;border:1px solid #ffe69c"><div class="fs-4 fw-bold text-warning" id="gst_avg">—</div><div class="small text-muted"><?= htmlspecialchars(t('Avg progress')) ?></div></div></div>
             </div>
             <div class="card border-0 shadow-sm mb-3"><div class="card-body py-3">
                 <div class="row g-2 align-items-end">
                     <div class="col-6 col-md-3">
                         <label class="form-label small mb-1"><?= t('Type') ?></label>
-                        <select class="form-select form-select-sm" id="gf_type"><option value="">All types</option>
+                        <select class="form-select form-select-sm" id="gf_type"><option value=""><?= htmlspecialchars(t('All types')) ?></option>
                             <?php foreach ($goal_types as $gt): ?><option value="<?= (int)$gt['goal_type_id'] ?>"><?= caseFormat($gt['type_name']) ?></option><?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-6 col-md-3">
                         <label class="form-label small mb-1"><?= t('Status') ?></label>
-                        <select class="form-select form-select-sm" id="gf_status"><option value="">All statuses</option>
-                            <option value="not_started">Not started</option><option value="in_progress">In progress</option>
-                            <option value="completed">Completed</option><option value="cancelled">Cancelled</option>
+                        <select class="form-select form-select-sm" id="gf_status"><option value=""><?= htmlspecialchars(t('All statuses')) ?></option>
+                            <option value="not_started"><?= htmlspecialchars(t('Not started')) ?></option><option value="in_progress"><?= htmlspecialchars(t('In progress')) ?></option>
+                            <option value="completed"><?= htmlspecialchars(t('Completed')) ?></option><option value="cancelled"><?= htmlspecialchars(t('Cancelled')) ?></option>
                         </select>
                     </div>
                     <div class="col-12 col-md-4">
                         <label class="form-label small mb-1"><?= t('Employee') ?></label>
-                        <select class="form-select form-select-sm" id="gf_employee"><option value="">All employees</option></select>
+                        <select class="form-select form-select-sm" id="gf_employee"><option value=""><?= htmlspecialchars(t('All employees')) ?></option></select>
                     </div>
                     <div class="col-12 col-md-2"><button class="btn btn-sm btn-outline-secondary w-100" id="gf_reset"><i class="bi bi-arrow-clockwise"></i></button></div>
                 </div>
@@ -158,14 +158,14 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 <div class="col-lg-5">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white d-flex justify-content-between align-items-center">
-                            <h6 class="mb-0"><i class="bi bi-list-check me-1"></i> Indicators</h6>
+                            <h6 class="mb-0"><i class="bi bi-list-check me-1"></i> <?= htmlspecialchars(t('Indicators')) ?></h6>
                             <div class="btn-group btn-group-sm">
-                                <button class="btn btn-outline-primary" onclick="openCategoryModal()"><i class="bi bi-folder-plus"></i> Category</button>
-                                <button class="btn btn-primary" onclick="openIndicatorModal()"><i class="bi bi-plus-circle"></i> Indicator</button>
+                                <button class="btn btn-outline-primary" onclick="openCategoryModal()"><i class="bi bi-folder-plus"></i> <?= htmlspecialchars(t('Category')) ?></button>
+                                <button class="btn btn-primary" onclick="openIndicatorModal()"><i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Indicator')) ?></button>
                             </div>
                         </div>
                         <div class="card-body" id="indicatorList">
-                            <div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> Loading...</div>
+                            <div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> <?= htmlspecialchars(t('Loading...')) ?></div>
                         </div>
                     </div>
                 </div>
@@ -174,13 +174,13 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 <div class="col-lg-7">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-header bg-white">
-                            <h6 class="mb-0"><i class="bi bi-bullseye me-1"></i> Competency Targets by Designation</h6>
+                            <h6 class="mb-0"><i class="bi bi-bullseye me-1"></i> <?= htmlspecialchars(t('Competency Targets by Designation')) ?></h6>
                         </div>
                         <div class="card-body">
                             <div class="mb-3" style="max-width:360px">
                                 <label class="form-label small mb-1"><?= t('Designation') ?></label>
                                 <select id="matrix_designation" class="form-select">
-                                    <option value="">Select a designation…</option>
+                                    <option value=""><?= htmlspecialchars(t('Select a designation…')) ?></option>
                                     <?php foreach ($designations as $d): ?>
                                     <option value="<?= (int)$d['designation_id'] ?>"><?= caseFormat($d['designation_name']) ?></option>
                                     <?php endforeach; ?>
@@ -190,10 +190,10 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                                 <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                                 <input type="hidden" name="designation_id" id="matrix_designation_hidden">
                                 <div id="matrixBody">
-                                    <p class="text-muted">Pick a designation to set its expected competency ratings.</p>
+                                    <p class="text-muted"><?= htmlspecialchars(t('Pick a designation to set its expected competency ratings.')) ?></p>
                                 </div>
                                 <div class="text-end mt-3 d-none" id="matrixSaveRow">
-                                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save Targets</button>
+                                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save Targets')) ?></button>
                                 </div>
                             </form>
                         </div>
@@ -210,7 +210,7 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 <div class="modal fade" id="categoryModal" tabindex="-1">
     <div class="modal-dialog"><div class="modal-content">
         <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title"><i class="bi bi-folder me-1"></i> <span id="categoryModalTitle">Add Category</span></h5>
+            <h5 class="modal-title"><i class="bi bi-folder me-1"></i> <span id="categoryModalTitle"><?= htmlspecialchars(t('Add Category')) ?></span></h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="categoryForm">
@@ -218,7 +218,7 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="category_id" id="cat_id">
                 <div class="mb-3">
-                    <label class="form-label">Category Name <span class="text-danger">*</span></label>
+                    <label class="form-label"><?= htmlspecialchars(t('Category Name')) ?> <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" name="category_name" id="cat_name" required>
                 </div>
                 <div class="mb-3">
@@ -227,8 +227,8 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                <button type="submit" class="btn btn-primary"><?= htmlspecialchars(t('Save')) ?></button>
             </div>
         </form>
     </div></div>
@@ -238,7 +238,7 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 <div class="modal fade" id="indicatorModal" tabindex="-1">
     <div class="modal-dialog"><div class="modal-content">
         <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title"><i class="bi bi-check2-square me-1"></i> <span id="indicatorModalTitle">Add Indicator</span></h5>
+            <h5 class="modal-title"><i class="bi bi-check2-square me-1"></i> <span id="indicatorModalTitle"><?= htmlspecialchars(t('Add Indicator')) ?></span></h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="indicatorForm">
@@ -246,11 +246,11 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                 <input type="hidden" name="indicator_id" id="ind_id">
                 <div class="mb-3">
-                    <label class="form-label">Category <span class="text-danger">*</span></label>
+                    <label class="form-label"><?= htmlspecialchars(t('Category')) ?> <span class="text-danger">*</span></label>
                     <select class="form-select" name="category_id" id="ind_category" required></select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Indicator Name <span class="text-danger">*</span></label>
+                    <label class="form-label"><?= htmlspecialchars(t('Indicator Name')) ?> <span class="text-danger">*</span></label>
                     <input type="text" class="form-control" name="indicator_name" id="ind_name" required>
                 </div>
                 <div class="mb-3">
@@ -259,8 +259,8 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                <button type="submit" class="btn btn-primary"><?= htmlspecialchars(t('Save')) ?></button>
             </div>
         </form>
     </div></div>
@@ -271,13 +271,13 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 <div class="modal fade" id="appraisalViewModal" tabindex="-1">
     <div class="modal-dialog modal-lg"><div class="modal-content">
         <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title"><i class="bi bi-clipboard-check me-1"></i> Appraisal Scorecard</h5>
+            <h5 class="modal-title"><i class="bi bi-clipboard-check me-1"></i> <?= htmlspecialchars(t('Appraisal Scorecard')) ?></h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body" id="appraisalViewBody"></div>
         <div class="modal-footer d-print-none" id="appraisalViewFooter">
-            <button type="button" class="btn btn-outline-secondary" onclick="printScorecard()"><i class="bi bi-printer me-1"></i> Print</button>
-            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            <button type="button" class="btn btn-outline-secondary" onclick="printScorecard()"><i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?></button>
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Close')) ?></button>
         </div>
     </div></div>
 </div>
@@ -287,7 +287,7 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 <div class="modal fade" id="appraisalModal" tabindex="-1">
     <div class="modal-dialog modal-lg"><div class="modal-content">
         <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> New Appraisal</h5>
+            <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Appraisal')) ?></h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="appraisalForm">
@@ -295,20 +295,20 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                 <div class="row g-3">
                     <div class="col-md-5">
-                        <label class="form-label">Cycle <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Cycle')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="cycle_id" id="ap_cycle" required></select>
                     </div>
                     <div class="col-md-5">
-                        <label class="form-label">Employee <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Employee')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="employee_id" id="ap_employee" required></select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label">Date <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Date')) ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" name="appraisal_date" value="<?= date('Y-m-d') ?>" required>
                     </div>
                 </div>
                 <div id="ap_items" class="mt-3">
-                    <p class="text-muted">Pick an employee to load the competency indicators.</p>
+                    <p class="text-muted"><?= htmlspecialchars(t('Pick an employee to load the competency indicators.')) ?></p>
                 </div>
                 <div class="mt-3">
                     <label class="form-label"><?= t('Summary Remarks') ?></label>
@@ -316,10 +316,10 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-outline-primary" name="mode" value="draft"><i class="bi bi-save me-1"></i> Save Draft</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                <button type="submit" class="btn btn-outline-primary" name="mode" value="draft"><i class="bi bi-save me-1"></i> <?= htmlspecialchars(t('Save Draft')) ?></button>
                 <?php if ($can_submit): ?>
-                <button type="submit" class="btn btn-primary" name="mode" value="submit"><i class="bi bi-send me-1"></i> Submit</button>
+                <button type="submit" class="btn btn-primary" name="mode" value="submit"><i class="bi bi-send me-1"></i> <?= htmlspecialchars(t('Submit')) ?></button>
                 <?php endif; ?>
             </div>
         </form>
@@ -332,7 +332,7 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 <div class="modal fade" id="cyclesModal" tabindex="-1">
     <div class="modal-dialog modal-lg"><div class="modal-content">
         <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title"><i class="bi bi-calendar-range me-1"></i> Appraisal Cycles</h5>
+            <h5 class="modal-title"><i class="bi bi-calendar-range me-1"></i> <?= htmlspecialchars(t('Appraisal Cycles')) ?></h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <div class="modal-body">
@@ -342,7 +342,7 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 <div class="col-md-4"><label class="form-label small mb-1"><?= t('Name') ?></label><input class="form-control form-control-sm" name="cycle_name" id="cy_name" required></div>
                 <div class="col-md-3"><label class="form-label small mb-1"><?= t('From') ?></label><input type="date" class="form-control form-control-sm" name="period_from" id="cy_from" required></div>
                 <div class="col-md-3"><label class="form-label small mb-1"><?= t('To') ?></label><input type="date" class="form-control form-control-sm" name="period_to" id="cy_to" required></div>
-                <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit"><i class="bi bi-check-circle"></i> Save</button></div>
+                <div class="col-md-2"><button class="btn btn-sm btn-primary w-100" type="submit"><i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Save')) ?></button></div>
             </form>
             <div id="cyclesList"><div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm"></span></div></div>
         </div>
@@ -355,37 +355,37 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 <div class="modal fade" id="goalModal" tabindex="-1">
     <div class="modal-dialog"><div class="modal-content">
         <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title"><i class="bi bi-flag me-1"></i> New Goal</h5>
+            <h5 class="modal-title"><i class="bi bi-flag me-1"></i> <?= htmlspecialchars(t('New Goal')) ?></h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="goalForm">
             <div class="modal-body">
                 <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                 <div class="mb-3">
-                    <label class="form-label">Employee <span class="text-danger">*</span></label>
+                    <label class="form-label"><?= htmlspecialchars(t('Employee')) ?> <span class="text-danger">*</span></label>
                     <select class="form-select" name="employee_id" id="g_employee" required></select>
                 </div>
                 <div class="row">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Type <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Type')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="goal_type_id" required>
                             <?php foreach ($goal_types as $gt): ?><option value="<?= (int)$gt['goal_type_id'] ?>"><?= caseFormat($gt['type_name']) ?></option><?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label">Subject <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Subject')) ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="subject" required maxlength="255">
                     </div>
                 </div>
                 <div class="row">
-                    <div class="col-md-6 mb-3"><label class="form-label">Start <span class="text-danger">*</span></label><input type="date" class="form-control" name="start_date" value="<?= date('Y-m-d') ?>" required></div>
-                    <div class="col-md-6 mb-3"><label class="form-label">End <span class="text-danger">*</span></label><input type="date" class="form-control" name="end_date" required></div>
+                    <div class="col-md-6 mb-3"><label class="form-label"><?= htmlspecialchars(t('Start')) ?> <span class="text-danger">*</span></label><input type="date" class="form-control" name="start_date" value="<?= date('Y-m-d') ?>" required></div>
+                    <div class="col-md-6 mb-3"><label class="form-label"><?= htmlspecialchars(t('End')) ?> <span class="text-danger">*</span></label><input type="date" class="form-control" name="end_date" required></div>
                 </div>
                 <div class="mb-3"><label class="form-label"><?= t('Description') ?></label><textarea class="form-control" name="description" rows="2"></textarea></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save')) ?></button>
             </div>
         </form>
     </div></div>
@@ -397,7 +397,7 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
 <div class="modal fade" id="goalProgressModal" tabindex="-1">
     <div class="modal-dialog"><div class="modal-content">
         <div class="modal-header bg-primary text-white">
-            <h5 class="modal-title"><i class="bi bi-graph-up me-1"></i> Update Progress</h5>
+            <h5 class="modal-title"><i class="bi bi-graph-up me-1"></i> <?= htmlspecialchars(t('Update Progress')) ?></h5>
             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
         <form id="goalProgressForm">
@@ -406,26 +406,26 @@ $goal_types = $pdo->query("SELECT goal_type_id, type_name FROM goal_types WHERE 
                 <input type="hidden" name="goal_id" id="gp_id">
                 <div class="mb-2 small text-muted" id="gp_subject"></div>
                 <div class="mb-3">
-                    <label class="form-label">Progress: <span id="gp_val">0</span>%</label>
+                    <label class="form-label"><?= htmlspecialchars(t('Progress:')) ?> <span id="gp_val">0</span>%</label>
                     <input type="range" class="form-range" min="0" max="100" step="5" name="progress" id="gp_progress" oninput="document.getElementById('gp_val').textContent=this.value">
                 </div>
                 <div class="mb-3">
                     <label class="form-label"><?= t('Status') ?></label>
                     <select class="form-select" name="status" id="gp_status">
-                        <option value="">Keep / auto</option>
-                        <option value="in_progress">In progress</option>
-                        <option value="completed">Completed</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value=""><?= htmlspecialchars(t('Keep / auto')) ?></option>
+                        <option value="in_progress"><?= htmlspecialchars(t('In progress')) ?></option>
+                        <option value="completed"><?= htmlspecialchars(t('Completed')) ?></option>
+                        <option value="cancelled"><?= htmlspecialchars(t('Cancelled')) ?></option>
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Progress Note <span class="text-danger">*</span></label>
+                    <label class="form-label"><?= htmlspecialchars(t('Progress Note')) ?> <span class="text-danger">*</span></label>
                     <textarea class="form-control" name="note" rows="2" required placeholder="<?= t('What changed? (recorded in the audit trail)') ?>"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                <button type="submit" class="btn btn-primary"><?= htmlspecialchars(t('Save')) ?></button>
             </div>
         </form>
     </div></div>
@@ -443,12 +443,12 @@ let CATS = [], INDS = [];
 
 function loadIndicators() {
     $.getJSON('<?= buildUrl('api/get_indicators.php') ?>', function (res) {
-        if (!res.success) { $('#indicatorList').html('<div class="text-danger">Could not load.</div>'); return; }
+        if (!res.success) { $('#indicatorList').html('<div class="text-danger"><?= htmlspecialchars(t('Could not load.')) ?></div>'); return; }
         CATS = res.categories; INDS = res.indicators;
         // category options for the indicator modal
         $('#ind_category').html(CATS.map(c => `<option value="${c.category_id}">${safeOutput(c.category_name)}</option>`).join(''));
         // grouped list
-        if (!CATS.length) { $('#indicatorList').html('<p class="text-muted mb-0">No categories yet. Add one to begin.</p>'); return; }
+        if (!CATS.length) { $('#indicatorList').html('<p class="text-muted mb-0"><?= htmlspecialchars(t('No categories yet. Add one to begin.')) ?></p>'); return; }
         let html = '';
         CATS.forEach(c => {
             const rows = INDS.filter(i => Number(i.category_id) === Number(c.category_id));
@@ -456,20 +456,20 @@ function loadIndicators() {
                 <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-2">
                     <strong>${safeOutput(c.category_name)}</strong>
                     <span class="btn-group btn-group-sm">
-                        <button class="btn btn-sm btn-link p-0 me-2" onclick="openCategoryModal(${c.category_id})" title="Rename"><i class="bi bi-pencil"></i></button>
-                        <button class="btn btn-sm btn-link text-danger p-0" onclick="deleteCategory(${c.category_id})" title="Delete"><i class="bi bi-trash"></i></button>
+                        <button class="btn btn-sm btn-link p-0 me-2" onclick="openCategoryModal(${c.category_id})" title="<?= htmlspecialchars(t('Rename')) ?>"><i class="bi bi-pencil"></i></button>
+                        <button class="btn btn-sm btn-link text-danger p-0" onclick="deleteCategory(${c.category_id})" title="<?= htmlspecialchars(t('Delete')) ?>"><i class="bi bi-trash"></i></button>
                     </span>
                 </div>`;
             if (!rows.length) {
-                html += '<div class="small text-muted mb-2">No indicators.</div>';
+                html += '<div class="small text-muted mb-2"><?= htmlspecialchars(t('No indicators.')) ?></div>';
             } else {
                 html += '<ul class="list-unstyled mb-0">';
                 rows.forEach(i => {
                     html += `<li class="d-flex justify-content-between align-items-center py-1">
                         <span>${safeOutput(i.indicator_name)}${i.description ? ` <small class="text-muted">— ${safeOutput(i.description)}</small>` : ''}</span>
                         <span class="btn-group btn-group-sm">
-                            <button class="btn btn-sm btn-link p-0 me-2" onclick="openIndicatorModal(${i.indicator_id})" title="Edit"><i class="bi bi-pencil"></i></button>
-                            <button class="btn btn-sm btn-link text-danger p-0" onclick="deleteIndicator(${i.indicator_id})" title="Remove"><i class="bi bi-trash"></i></button>
+                            <button class="btn btn-sm btn-link p-0 me-2" onclick="openIndicatorModal(${i.indicator_id})" title="<?= htmlspecialchars(t('Edit')) ?>"><i class="bi bi-pencil"></i></button>
+                            <button class="btn btn-sm btn-link text-danger p-0" onclick="deleteIndicator(${i.indicator_id})" title="<?= htmlspecialchars(t('Remove')) ?>"><i class="bi bi-trash"></i></button>
                         </span>
                     </li>`;
                 });
@@ -484,17 +484,17 @@ function loadIndicators() {
 function post(action, data, done) {
     $.post('<?= buildUrl('api/manage_indicators.php') ?>', Object.assign({ action, _csrf: HP_CSRF }, data), function (r) {
         if (r.success) { done && done(r); loadIndicators(); }
-        else Swal.fire({ icon: 'error', title: 'Error', text: r.message });
-    }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }));
+        else Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: r.message });
+    }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }));
 }
 
 window.openCategoryModal = function (id) {
     $('#categoryForm')[0].reset(); $('#cat_id').val('');
     if (id) {
         const c = CATS.find(x => Number(x.category_id) === id);
-        $('#categoryModalTitle').text('Rename Category'); $('#cat_id').val(id);
+        $('#categoryModalTitle').text(<?= tj('Rename Category') ?>); $('#cat_id').val(id);
         $('#cat_name').val(c ? c.category_name : ''); $('#cat_sort').val(c ? c.sort_order : 0);
-    } else { $('#categoryModalTitle').text('Add Category'); }
+    } else { $('#categoryModalTitle').text(<?= tj('Add Category') ?>); }
     new bootstrap.Modal('#categoryModal').show();
 };
 $('#categoryForm').on('submit', function (e) {
@@ -505,7 +505,7 @@ $('#categoryForm').on('submit', function (e) {
     post(id ? 'rename_category' : 'add_category', data, () => bootstrap.Modal.getInstance(document.getElementById('categoryModal')).hide());
 });
 window.deleteCategory = function (id) {
-    Swal.fire({ title: 'Delete category?', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Delete' })
+    Swal.fire({ title: <?= tj('Delete category?') ?>, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Delete') ?> })
         .then(r => { if (r.isConfirmed) post('delete_category', { category_id: id }); });
 };
 
@@ -513,9 +513,9 @@ window.openIndicatorModal = function (id) {
     $('#indicatorForm')[0].reset(); $('#ind_id').val('');
     if (id) {
         const i = INDS.find(x => Number(x.indicator_id) === id);
-        $('#indicatorModalTitle').text('Edit Indicator'); $('#ind_id').val(id);
+        $('#indicatorModalTitle').text(<?= tj('Edit Indicator') ?>); $('#ind_id').val(id);
         if (i) { $('#ind_category').val(i.category_id); $('#ind_name').val(i.indicator_name); $('#ind_desc').val(i.description || ''); }
-    } else { $('#indicatorModalTitle').text('Add Indicator'); }
+    } else { $('#indicatorModalTitle').text(<?= tj('Add Indicator') ?>); }
     new bootstrap.Modal('#indicatorModal').show();
 };
 $('#indicatorForm').on('submit', function (e) {
@@ -526,7 +526,7 @@ $('#indicatorForm').on('submit', function (e) {
     post(id ? 'update_indicator' : 'add_indicator', data, () => bootstrap.Modal.getInstance(document.getElementById('indicatorModal')).hide());
 });
 window.deleteIndicator = function (id) {
-    Swal.fire({ title: 'Remove indicator?', text: 'Past appraisals keep their recorded scores.', icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Remove' })
+    Swal.fire({ title: <?= tj('Remove indicator?') ?>, text: <?= tj('Past appraisals keep their recorded scores.') ?>, icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Remove') ?> })
         .then(r => { if (r.isConfirmed) post('delete_indicator', { indicator_id: id }); });
 };
 
@@ -534,17 +534,17 @@ window.deleteIndicator = function (id) {
 function starRow(name, value, expected) {
     let h = `<span class="star-rating" data-name="${name}"><input type="hidden" name="${name}" value="${value || 0}">`;
     for (let i = 1; i <= 5; i++) h += `<button type="button" class="star${i <= (value||0) ? ' filled' : ''}" data-val="${i}" title="${i}">&#9733;</button>`;
-    h += '<span class="star-clear" title="Clear">clear</span></span>';
+    h += '<span class="star-clear" title="<?= htmlspecialchars(t('Clear')) ?>"><?= htmlspecialchars(t('clear')) ?></span></span>';
     return h;
 }
 $('#matrix_designation').on('change', function () {
     const did = $(this).val();
     $('#matrix_designation_hidden').val(did);
-    if (!did) { $('#matrixBody').html('<p class="text-muted">Pick a designation to set its expected competency ratings.</p>'); $('#matrixSaveRow').addClass('d-none'); return; }
+    if (!did) { $('#matrixBody').html('<p class="text-muted"><?= htmlspecialchars(t('Pick a designation to set its expected competency ratings.')) ?></p>'); $('#matrixSaveRow').addClass('d-none'); return; }
     $('#matrixBody').html('<div class="text-center text-muted py-3"><span class="spinner-border spinner-border-sm"></span></div>');
     $.getJSON('<?= buildUrl('api/get_indicators.php') ?>', { designation_id: did }, function (res) {
-        if (!res.success) { $('#matrixBody').html('<div class="text-danger">Could not load.</div>'); return; }
-        if (!res.indicators.length) { $('#matrixBody').html('<p class="text-muted mb-0">Add indicators first (left panel).</p>'); $('#matrixSaveRow').addClass('d-none'); return; }
+        if (!res.success) { $('#matrixBody').html('<div class="text-danger"><?= htmlspecialchars(t('Could not load.')) ?></div>'); return; }
+        if (!res.indicators.length) { $('#matrixBody').html('<p class="text-muted mb-0"><?= htmlspecialchars(t('Add indicators first (left panel).')) ?></p>'); $('#matrixSaveRow').addClass('d-none'); return; }
         let html = '';
         res.categories.forEach(c => {
             const rows = res.indicators.filter(i => Number(i.category_id) === Number(c.category_id));
@@ -567,9 +567,9 @@ $('#matrixForm').on('submit', function (e) {
     btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
     $.ajax({ url: '<?= buildUrl('api/save_designation_targets.php') ?>', type: 'POST', data: new FormData(this), contentType: false, processData: false, dataType: 'json',
         success: r => r.success
-            ? Swal.fire({ icon: 'success', title: 'Saved!', text: r.message, timer: 1600, showConfirmButton: false })
-            : Swal.fire({ icon: 'error', title: 'Error', text: r.message }),
-        error: () => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }),
+            ? Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: r.message, timer: 1600, showConfirmButton: false })
+            : Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: r.message }),
+        error: () => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }),
         complete: () => btn.prop('disabled', false).html(orig)
     });
 });
@@ -603,10 +603,10 @@ function apStatusBadge(s) {
     return `<span class="badge" style="background:${bg};color:${fg}">${s.charAt(0).toUpperCase()+s.slice(1)}</span>`;
 }
 function apActions(r) {
-    let items = `<li><button class="dropdown-item py-2" onclick="viewAppraisal(${r.appraisal_id})"><i class="bi bi-eye text-primary me-2"></i>View</button></li>`;
-    if (r.status === 'draft' && AP_CAN_SUBMIT) items += `<li><button class="dropdown-item py-2" onclick="apAction(${r.appraisal_id},'submit')"><i class="bi bi-send text-primary me-2"></i>Submit</button></li>`;
-    if (r.status === 'submitted' && AP_CAN_APPROVE) items += `<li><button class="dropdown-item py-2" onclick="apAction(${r.appraisal_id},'approve')"><i class="bi bi-check2-all text-primary me-2"></i>Approve</button></li>`;
-    if (r.status === 'submitted' && AP_CAN_REJECT) items += `<li><button class="dropdown-item py-2 text-danger" onclick="apAction(${r.appraisal_id},'reject')"><i class="bi bi-slash-circle text-danger me-2"></i>Reject</button></li>`;
+    let items = `<li><button class="dropdown-item py-2" onclick="viewAppraisal(${r.appraisal_id})"><i class="bi bi-eye text-primary me-2"></i><?= htmlspecialchars(t('View')) ?></button></li>`;
+    if (r.status === 'draft' && AP_CAN_SUBMIT) items += `<li><button class="dropdown-item py-2" onclick="apAction(${r.appraisal_id},'submit')"><i class="bi bi-send text-primary me-2"></i><?= htmlspecialchars(t('Submit')) ?></button></li>`;
+    if (r.status === 'submitted' && AP_CAN_APPROVE) items += `<li><button class="dropdown-item py-2" onclick="apAction(${r.appraisal_id},'approve')"><i class="bi bi-check2-all text-primary me-2"></i><?= htmlspecialchars(t('Approve')) ?></button></li>`;
+    if (r.status === 'submitted' && AP_CAN_REJECT) items += `<li><button class="dropdown-item py-2 text-danger" onclick="apAction(${r.appraisal_id},'reject')"><i class="bi bi-slash-circle text-danger me-2"></i><?= htmlspecialchars(t('Reject')) ?></button></li>`;
     return `<div class="dropdown d-flex justify-content-end">
         <button class="btn btn-sm btn-outline-primary dropdown-toggle px-2" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">${items}</ul></div>`;
@@ -614,7 +614,7 @@ function apActions(r) {
 function loadAppraisals() {
     const p = { cycle_id: $('#af_cycle').val() || '', status: $('#af_status').val(), employee_id: $('#af_employee').val() || '' };
     $.getJSON('<?= buildUrl('api/get_appraisals.php') ?>', p, function (res) {
-        if (!res.success) { Swal.fire({ icon:'error', title:'Error', text:res.message || 'Could not load.' }); return; }
+        if (!res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:res.message || <?= tj('Could not load.') ?> }); return; }
         AP_ROWS = res.data;
         $('#st_draft').text(res.stats.draft); $('#st_submitted').text(res.stats.submitted);
         $('#st_approved').text(res.stats.approved); $('#st_avg').text(res.stats.avg !== null ? res.stats.avg : '—');
@@ -630,14 +630,14 @@ function loadAppraisals() {
     });
 }
 function apCards(rows) {
-    if (!rows.length) { $('#apCardView').html('<div class="col-12 text-center py-5 text-muted">No appraisals yet.</div>'); return; }
+    if (!rows.length) { $('#apCardView').html('<div class="col-12 text-center py-5 text-muted"><?= htmlspecialchars(t('No appraisals yet.')) ?></div>'); return; }
     let html = '';
     rows.forEach(r => {
         html += `<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body p-3">
             <div class="d-flex justify-content-between"><div class="fw-bold">${safeOutput(r.first_name+' '+r.last_name)}</div>${apStatusBadge(r.status)}</div>
             <div class="small text-muted mt-1">${safeOutput(r.cycle_name)} · ${safeOutput(r.appraisal_date)}</div>
-            <div class="mt-1">${r.overall_rating !== null ? starsInline(Math.round(r.overall_rating)) : '<span class="text-muted small">Not rated</span>'}</div>
-            <button class="btn btn-sm btn-outline-primary mt-2" onclick="viewAppraisal(${r.appraisal_id})"><i class="bi bi-eye"></i> View</button>
+            <div class="mt-1">${r.overall_rating !== null ? starsInline(Math.round(r.overall_rating)) : '<span class="text-muted small"><?= htmlspecialchars(t('Not rated')) ?></span>'}</div>
+            <button class="btn btn-sm btn-outline-primary mt-2" onclick="viewAppraisal(${r.appraisal_id})"><i class="bi bi-eye"></i> <?= htmlspecialchars(t('View')) ?></button>
         </div></div></div>`;
     });
     $('#apCardView').html(html);
@@ -645,7 +645,7 @@ function apCards(rows) {
 
 function viewAppraisal(id) {
     $.getJSON('<?= buildUrl('api/get_appraisal.php') ?>', { appraisal_id: id }, function (res) {
-        if (!res.success) { Swal.fire({ icon:'error', title:'Error', text:res.message }); return; }
+        if (!res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:res.message }); return; }
         const a = res.data;
         let rows = '', lastCat = null, catSum = {}, catCnt = {};
         res.items.forEach(it => {
@@ -657,8 +657,8 @@ function viewAppraisal(id) {
         let recommend = '';
         if (a.status === 'approved' && AP_CAN_RECOMMEND) {
             recommend = `<div class="d-print-none mt-2">
-                <button class="btn btn-sm btn-outline-primary" onclick="recommend('promotion', ${a.employee_id}, '${safeOutput(a.first_name+' '+a.last_name).replace(/'/g,"\\'")}', '${safeOutput(a.cycle_name).replace(/'/g,"\\'")}', ${a.overall_rating})"><i class="bi bi-arrow-up-circle me-1"></i>Recommend Promotion</button>
-                <button class="btn btn-sm btn-outline-primary ms-1" onclick="recommend('award', ${a.employee_id}, '${safeOutput(a.first_name+' '+a.last_name).replace(/'/g,"\\'")}', '${safeOutput(a.cycle_name).replace(/'/g,"\\'")}', ${a.overall_rating})"><i class="bi bi-trophy me-1"></i>Recommend Award</button>
+                <button class="btn btn-sm btn-outline-primary" onclick="recommend('promotion', ${a.employee_id}, '${safeOutput(a.first_name+' '+a.last_name).replace(/'/g,"\\'")}', '${safeOutput(a.cycle_name).replace(/'/g,"\\'")}', ${a.overall_rating})"><i class="bi bi-arrow-up-circle me-1"></i><?= htmlspecialchars(t('Recommend Promotion')) ?></button>
+                <button class="btn btn-sm btn-outline-primary ms-1" onclick="recommend('award', ${a.employee_id}, '${safeOutput(a.first_name+' '+a.last_name).replace(/'/g,"\\'")}', '${safeOutput(a.cycle_name).replace(/'/g,"\\'")}', ${a.overall_rating})"><i class="bi bi-trophy me-1"></i><?= htmlspecialchars(t('Recommend Award')) ?></button>
             </div>`;
         }
         $('#appraisalViewBody').html(`
@@ -666,11 +666,11 @@ function viewAppraisal(id) {
                 <div><div class="fs-5 fw-bold">${safeOutput(a.first_name+' '+a.last_name)}</div>
                     <div class="small text-muted">${safeOutput(a.designation_name || '—')} · ${safeOutput(a.cycle_name)}</div></div>
                 <div class="text-end">${apStatusBadge(a.status)}<div class="small text-muted mt-1">${safeOutput(a.appraisal_date)}</div>
-                    ${a.overall_rating !== null ? `<div class="mt-1">Overall: ${starsInline(Math.round(a.overall_rating))} <strong>${Number(a.overall_rating).toFixed(2)}/5</strong></div>` : ''}</div>
+                    ${a.overall_rating !== null ? `<div class="mt-1"><?= htmlspecialchars(t('Overall:')) ?> ${starsInline(Math.round(a.overall_rating))} <strong>${Number(a.overall_rating).toFixed(2)}/5</strong></div>` : ''}</div>
             </div>
             <table class="table table-sm align-middle"><thead><tr><th><?= t('Indicator') ?></th><th><?= t('Expected') ?></th><th><?= t('Actual') ?></th></tr></thead><tbody>${rows}</tbody></table>
-            ${a.remarks ? `<div><strong>Remarks:</strong> ${safeOutput(a.remarks)}</div>` : ''}
-            ${a.reject_reason ? `<div class="text-danger"><strong>Reject reason:</strong> ${safeOutput(a.reject_reason)}</div>` : ''}
+            ${a.remarks ? `<div><strong><?= htmlspecialchars(t('Remarks:')) ?></strong> ${safeOutput(a.remarks)}</div>` : ''}
+            ${a.reject_reason ? `<div class="text-danger"><strong><?= htmlspecialchars(t('Reject reason:')) ?></strong> ${safeOutput(a.reject_reason)}</div>` : ''}
             ${a.approved_by_name ? `<div class="small text-muted mt-1">${a.status==='rejected'?'Rejected':'Approved'} by ${safeOutput(a.approved_by_name)}</div>` : ''}
             ${recommend}`);
         new bootstrap.Modal(document.getElementById('appraisalViewModal')).show();
@@ -679,19 +679,19 @@ function viewAppraisal(id) {
 function printScorecard() {
     const html = $('#appraisalViewBody').html();
     const w = window.open('', '_blank');
-    w.document.write('<html><head><title>Appraisal Scorecard</title><meta charset="utf-8"><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px;text-align:left}</style></head><body>'+html+'</body></html>');
+    w.document.write('<html><head><title><?= htmlspecialchars(t('Appraisal Scorecard')) ?></title><meta charset="utf-8"><style>body{font-family:sans-serif;padding:20px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #ddd;padding:6px;text-align:left}</style></head><body>'+html+'</body></html>');
     w.document.close(); w.focus(); setTimeout(() => { w.print(); }, 250);
 }
 
 function apAction(id, action) {
     const labels = { submit:'Submit', approve:'Approve', reject:'Reject' };
-    const opts = { title: labels[action]+'?', icon: action==='approve'?'question':'warning', showCancelButton:true, confirmButtonColor: action==='reject'?'#dc3545':'#0d6efd', confirmButtonText:'Yes' };
+    const opts = { title: labels[action]+'?', icon: action==='approve'?'question':'warning', showCancelButton:true, confirmButtonColor: action==='reject'?'#dc3545':'#0d6efd', confirmButtonText:<?= tj('Yes') ?> };
     if (action === 'reject') { opts.input='text'; opts.inputPlaceholder='Reason (required)'; opts.inputValidator = v => !v ? 'A reason is required' : undefined; }
     Swal.fire(opts).then(res => {
         if (!res.isConfirmed) return;
         $.post('<?= buildUrl('api/change_appraisal_status.php') ?>', { appraisal_id:id, action, reject_reason:res.value||'', _csrf:HP_CSRF }, function (r) {
-            if (r.success) { loadAppraisals(); Swal.fire({ icon:'success', title:'Done!', text:r.message, timer:2000, showConfirmButton:false }); }
-            else Swal.fire({ icon:'error', title:'Error', text:r.message });
+            if (r.success) { loadAppraisals(); Swal.fire({ icon:'success', title:<?= tj('Done!') ?>, text:r.message, timer:2000, showConfirmButton:false }); }
+            else Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:r.message });
         }, 'json');
     });
 }
@@ -719,7 +719,7 @@ $(function () {
     apTable = $('#appraisalsTable').DataTable({
         responsive:false, scrollX:true, pageLength:25, order:[[1,'desc']], dom:'rtip',
         columnDefs: [$.extend({ targets: 0, className: 'text-center' }, BMSSerial.column())],
-        language:{ emptyTable:'No appraisals yet.', zeroRecords:'No matching records.' },
+        language:{ emptyTable:<?= tj('No appraisals yet.') ?>, zeroRecords:<?= tj('No matching records.') ?> },
         drawCallback: function () { apCards(this.api().rows({page:'current'})[0].map(i=>AP_ROWS[i]).filter(Boolean)); }
     });
 
@@ -729,14 +729,14 @@ $(function () {
             if (!res.success) return;
             AP_CYCLES = res.data;
             const opts = res.data.map(c => `<option value="${c.cycle_id}">${safeOutput(c.cycle_name)}${c.status==='closed'?' (closed)':''}</option>`).join('');
-            $('#af_cycle').html('<option value="">All cycles</option>' + opts);
-            $('#ap_cycle').html('<option value="">Select…</option>' + res.data.filter(c=>c.status==='open').map(c=>`<option value="${c.cycle_id}">${safeOutput(c.cycle_name)}</option>`).join(''));
+            $('#af_cycle').html('<option value=""><?= htmlspecialchars(t('All cycles')) ?></option>' + opts);
+            $('#ap_cycle').html('<option value=""><?= htmlspecialchars(t('Select…')) ?></option>' + res.data.filter(c=>c.status==='open').map(c=>`<option value="${c.cycle_id}">${safeOutput(c.cycle_name)}</option>`).join(''));
         });
     }
     loadCyclesInto();
     window.__reloadCycles = loadCyclesInto;
 
-    $('#af_employee').select2({ theme:'bootstrap-5', placeholder:'All employees', allowClear:true, width:'100%', minimumInputLength:1,
+    $('#af_employee').select2({ theme:'bootstrap-5', placeholder:<?= tj('All employees') ?>, allowClear:true, width:'100%', minimumInputLength:1,
         ajax:{ url:'<?= buildUrl('api/account/search_employees.php') ?>', dataType:'json', delay:300, data:p=>({q:p.term}), processResults:d=>({results:d.results}), cache:true } });
     $('#af_cycle,#af_status,#af_employee').on('change', loadAppraisals);
     $('#af_reset').on('click', function () { $('#af_cycle,#af_status').val(''); $('#af_employee').val(null).trigger('change.select2'); loadAppraisals(); });
@@ -748,26 +748,26 @@ $(function () {
 
 <?php if ($can_create): ?>
 window.openAppraisalModal = function () {
-    $('#appraisalForm')[0].reset(); $('#ap_items').html('<p class="text-muted">Pick an employee to load the competency indicators.</p>');
+    $('#appraisalForm')[0].reset(); $('#ap_items').html('<p class="text-muted"><?= htmlspecialchars(t('Pick an employee to load the competency indicators.')) ?></p>');
     const modal = new bootstrap.Modal(document.getElementById('appraisalModal'));
     modal.show();
 };
 $('#appraisalModal').on('shown.bs.modal', function () {
     if (!$('#ap_employee').hasClass('select2-hidden-accessible')) {
-        $('#ap_employee').select2({ theme:'bootstrap-5', dropdownParent:$('#appraisalModal'), placeholder:'Select employee…', width:'100%', minimumInputLength:1,
+        $('#ap_employee').select2({ theme:'bootstrap-5', dropdownParent:$('#appraisalModal'), placeholder:<?= tj('Select employee…') ?>, width:'100%', minimumInputLength:1,
             ajax:{ url:'<?= buildUrl('api/account/search_employees.php') ?>', dataType:'json', delay:300, data:p=>({q:p.term}), processResults:d=>({results:d.results}), cache:true } });
     }
 });
 $('#ap_employee').on('change', function () {
     const empId = $(this).val();
-    if (!empId) { $('#ap_items').html('<p class="text-muted">Pick an employee to load the competency indicators.</p>'); return; }
+    if (!empId) { $('#ap_items').html('<p class="text-muted"><?= htmlspecialchars(t('Pick an employee to load the competency indicators.')) ?></p>'); return; }
     $('#ap_items').html('<div class="text-center text-muted py-2"><span class="spinner-border spinner-border-sm"></span></div>');
     // resolve the employee's designation, then load indicators+targets for it
     $.getJSON('<?= buildUrl('api/get_employee.php') ?>', { id: empId }, function (er) {
         const desig = (er.success && er.data) ? (er.data.designation_id || 0) : 0;
         $.getJSON('<?= buildUrl('api/get_indicators.php') ?>', { designation_id: desig }, function (res) {
-            if (!res.success || !res.indicators.length) { $('#ap_items').html('<p class="text-warning mb-0">No active indicators to rate. Set them up in the Indicators tab first.</p>'); return; }
-            let html = '<div class="small text-muted mb-2">Rate each indicator 1–5. Blue dot = the designation\'s target.</div>';
+            if (!res.success || !res.indicators.length) { $('#ap_items').html('<p class="text-warning mb-0"><?= htmlspecialchars(t('No active indicators to rate. Set them up in the Indicators tab first.')) ?></p>'); return; }
+            let html = '<div class="small text-muted mb-2"><?= htmlspecialchars(t('Rate each indicator 1–5. Blue dot = the designation\\\'s target.')) ?></div>';
             res.categories.forEach(c => {
                 const rows = res.indicators.filter(i => Number(i.category_id) === Number(c.category_id));
                 if (!rows.length) return;
@@ -787,7 +787,7 @@ $('#ap_employee').on('change', function () {
 function apStarInput(name, expected) {
     let h = `<span class="star-rating" data-name="${name}"><input type="hidden" name="${name}" value="0">`;
     for (let i = 1; i <= 5; i++) { const mark = (expected && i === expected) ? ' expected-mark' : ''; h += `<button type="button" class="star${mark}" data-val="${i}">&#9733;</button>`; }
-    h += '<span class="star-clear">clear</span></span>';
+    h += '<span class="star-clear"><?= htmlspecialchars(t('clear')) ?></span></span>';
     return h;
 }
 $('#appraisalForm').on('submit', function (e) {
@@ -796,8 +796,8 @@ $('#appraisalForm').on('submit', function (e) {
     const fd = new FormData(this); fd.set('mode', mode);
     const btns = $(this).find('[type="submit"]'); btns.prop('disabled', true);
     $.ajax({ url:'<?= buildUrl('api/add_appraisal.php') ?>', type:'POST', data:fd, contentType:false, processData:false, dataType:'json',
-        success: r => { if (r.success) { bootstrap.Modal.getInstance(document.getElementById('appraisalModal')).hide(); loadAppraisals(); Swal.fire({icon:'success',title:'Saved!',text:r.message,timer:1800,showConfirmButton:false}); } else Swal.fire({icon:'error',title:'Error',text:r.message}); },
-        error: () => Swal.fire({icon:'error',title:'Error',text:'Server error.'}),
+        success: r => { if (r.success) { bootstrap.Modal.getInstance(document.getElementById('appraisalModal')).hide(); loadAppraisals(); Swal.fire({icon:'success',title:<?= tj('Saved!') ?>,text:r.message,timer:1800,showConfirmButton:false}); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:r.message}); },
+        error: () => Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>}),
         complete: () => btns.prop('disabled', false)
     });
 });
@@ -808,15 +808,15 @@ window.openCyclesModal = function () { loadCyclesList(); new bootstrap.Modal(doc
 function loadCyclesList() {
     $.getJSON('<?= buildUrl('api/manage_appraisal_cycles.php') ?>', { action:'list' }, function (res) {
         if (!res.success) return;
-        if (!res.data.length) { $('#cyclesList').html('<p class="text-muted mb-0">No cycles yet.</p>'); return; }
+        if (!res.data.length) { $('#cyclesList').html('<p class="text-muted mb-0"><?= htmlspecialchars(t('No cycles yet.')) ?></p>'); return; }
         let html = '<table class="table table-sm align-middle"><thead><tr><th><?= t('Name') ?></th><th><?= t('Period') ?></th><th><?= t('Appraisals') ?></th><th><?= t('Status') ?></th><th></th></tr></thead><tbody>';
         res.data.forEach(c => {
             html += `<tr><td>${safeOutput(c.cycle_name)}</td><td class="small">${safeOutput(c.period_from)} → ${safeOutput(c.period_to)}</td>
-                <td>${c.appraisal_count}</td><td>${c.status==='open'?'<span class="badge bg-success">Open</span>':'<span class="badge bg-secondary">Closed</span>'}</td>
+                <td>${c.appraisal_count}</td><td>${c.status==='open'?'<span class="badge bg-success"><?= htmlspecialchars(t('Open')) ?></span>':'<span class="badge bg-secondary"><?= htmlspecialchars(t('Closed')) ?></span>'}</td>
                 <td class="text-end"><div class="btn-group btn-group-sm">
-                    <button class="btn btn-outline-secondary" onclick="editCycle(${c.cycle_id})" title="Edit"><i class="bi bi-pencil"></i></button>
+                    <button class="btn btn-outline-secondary" onclick="editCycle(${c.cycle_id})" title="<?= htmlspecialchars(t('Edit')) ?>"><i class="bi bi-pencil"></i></button>
                     <button class="btn btn-outline-${c.status==='open'?'warning':'success'}" onclick="toggleCycle(${c.cycle_id},'${c.status==='open'?'close':'reopen'}')" title="${c.status==='open'?'Close':'Reopen'}"><i class="bi bi-${c.status==='open'?'lock':'unlock'}"></i></button>
-                    <button class="btn btn-outline-danger" onclick="deleteCycle(${c.cycle_id})" title="Delete"><i class="bi bi-trash"></i></button>
+                    <button class="btn btn-outline-danger" onclick="deleteCycle(${c.cycle_id})" title="<?= htmlspecialchars(t('Delete')) ?>"><i class="bi bi-trash"></i></button>
                 </div></td></tr>`;
         });
         $('#cyclesList').html(html + '</tbody></table>');
@@ -824,13 +824,13 @@ function loadCyclesList() {
 }
 window.editCycle = function (id) { const c = AP_CYCLES.find(x=>Number(x.cycle_id)===id); if (!c) return; $('#cy_id').val(id); $('#cy_name').val(c.cycle_name); $('#cy_from').val(c.period_from); $('#cy_to').val(c.period_to); };
 window.toggleCycle = function (id, action) { $.post('<?= buildUrl('api/manage_appraisal_cycles.php') ?>', { action, cycle_id:id, _csrf:HP_CSRF }, cycleDone, 'json'); };
-window.deleteCycle = function (id) { Swal.fire({title:'Delete cycle?',icon:'warning',showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:'Delete'}).then(r=>{ if(r.isConfirmed) $.post('<?= buildUrl('api/manage_appraisal_cycles.php') ?>',{action:'delete',cycle_id:id,_csrf:HP_CSRF},cycleDone,'json'); }); };
-function cycleDone(r) { if (r.success) { loadCyclesList(); if (window.__reloadCycles) window.__reloadCycles(); } else Swal.fire({icon:'error',title:'Error',text:r.message}); }
+window.deleteCycle = function (id) { Swal.fire({title:<?= tj('Delete cycle?') ?>,icon:'warning',showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:<?= tj('Delete') ?>}).then(r=>{ if(r.isConfirmed) $.post('<?= buildUrl('api/manage_appraisal_cycles.php') ?>',{action:'delete',cycle_id:id,_csrf:HP_CSRF},cycleDone,'json'); }); };
+function cycleDone(r) { if (r.success) { loadCyclesList(); if (window.__reloadCycles) window.__reloadCycles(); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:r.message}); }
 $('#cycleForm').on('submit', function (e) {
     e.preventDefault();
     const id = $('#cy_id').val();
     const data = { action: id ? 'update' : 'add', cycle_id:id, cycle_name:$('#cy_name').val(), period_from:$('#cy_from').val(), period_to:$('#cy_to').val(), _csrf:HP_CSRF };
-    $.post('<?= buildUrl('api/manage_appraisal_cycles.php') ?>', data, function (r) { if (r.success) { this && 0; $('#cycleForm')[0].reset(); $('#cy_id').val(''); cycleDone(r); } else Swal.fire({icon:'error',title:'Error',text:r.message}); }, 'json');
+    $.post('<?= buildUrl('api/manage_appraisal_cycles.php') ?>', data, function (r) { if (r.success) { this && 0; $('#cycleForm')[0].reset(); $('#cy_id').val(''); cycleDone(r); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:r.message}); }, 'json');
 });
 <?php endif; ?>
 
@@ -851,14 +851,14 @@ function progressBar(p, overdue) {
 function goalActions(r) {
     let items = '';
     const active = (r.status === 'not_started' || r.status === 'in_progress');
-    if (active && G_CAN_EDIT) items += `<li><button class="dropdown-item py-2" onclick="openProgress(${r.goal_id})"><i class="bi bi-graph-up text-primary me-2"></i>Update Progress</button></li>`;
-    if (!items) items = '<li><span class="dropdown-item-text small text-muted">No actions</span></li>';
+    if (active && G_CAN_EDIT) items += `<li><button class="dropdown-item py-2" onclick="openProgress(${r.goal_id})"><i class="bi bi-graph-up text-primary me-2"></i><?= htmlspecialchars(t('Update Progress')) ?></button></li>`;
+    if (!items) items = '<li><span class="dropdown-item-text small text-muted"><?= htmlspecialchars(t('No actions')) ?></span></li>';
     return `<div class="dropdown d-flex justify-content-end"><button class="btn btn-sm btn-outline-primary dropdown-toggle px-2" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button><ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">${items}</ul></div>`;
 }
 function loadGoals() {
     const p = { goal_type_id: $('#gf_type').val() || '', status: $('#gf_status').val(), employee_id: $('#gf_employee').val() || '' };
     $.getJSON('<?= buildUrl('api/get_goals.php') ?>', p, function (res) {
-        if (!res.success) { Swal.fire({ icon:'error', title:'Error', text:res.message || 'Could not load.' }); return; }
+        if (!res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:res.message || <?= tj('Could not load.') ?> }); return; }
         G_ROWS = res.data;
         $('#gst_active').text(res.stats.active); $('#gst_completed').text(res.stats.completed_year);
         $('#gst_overdue').text(res.stats.overdue); $('#gst_avg').text(res.stats.avg_progress !== null ? res.stats.avg_progress + '%' : '—');
@@ -868,7 +868,7 @@ function loadGoals() {
                 '',
                 `<a href="<?= getUrl('employee_details') ?>?id=${r.employee_id}" class="text-decoration-none fw-semibold">${safeOutput(r.first_name+' '+r.last_name)}</a>`,
                 safeOutput(r.subject), safeOutput(r.type_name || '—'),
-                safeOutput(r.end_date) + (overdue ? ' <span class="badge bg-danger">Overdue</span>' : ''),
+                safeOutput(r.end_date) + (overdue ? ' <span class="badge bg-danger"><?= htmlspecialchars(t('Overdue')) ?></span>' : ''),
                 progressBar(Number(r.progress), overdue), goalStatusBadge(r.status), goalActions(r)
             ];
         });
@@ -876,15 +876,15 @@ function loadGoals() {
     });
 }
 function gCards(rows) {
-    if (!rows.length) { $('#gCardView').html('<div class="col-12 text-center py-5 text-muted">No goals yet.</div>'); return; }
+    if (!rows.length) { $('#gCardView').html('<div class="col-12 text-center py-5 text-muted"><?= htmlspecialchars(t('No goals yet.')) ?></div>'); return; }
     let html = '';
     rows.forEach(r => {
         const overdue = (r.status === 'not_started' || r.status === 'in_progress') && Number(r.days_to_due) < 0;
         html += `<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body p-3">
             <div class="d-flex justify-content-between"><div class="fw-bold">${safeOutput(r.subject)}</div>${goalStatusBadge(r.status)}</div>
-            <div class="small text-muted mt-1">${safeOutput(r.first_name+' '+r.last_name)} · ${safeOutput(r.type_name||'—')} · due ${safeOutput(r.end_date)}${overdue?' <span class="badge bg-danger">Overdue</span>':''}</div>
+            <div class="small text-muted mt-1">${safeOutput(r.first_name+' '+r.last_name)} · ${safeOutput(r.type_name||'—')} · due ${safeOutput(r.end_date)}${overdue?' <span class="badge bg-danger"><?= htmlspecialchars(t('Overdue')) ?></span>':''}</div>
             <div class="mt-2">${progressBar(Number(r.progress), overdue)}</div>
-            ${(r.status==='not_started'||r.status==='in_progress') && G_CAN_EDIT ? `<button class="btn btn-sm btn-outline-primary mt-2" onclick="openProgress(${r.goal_id})"><i class="bi bi-graph-up"></i> Progress</button>` : ''}
+            ${(r.status==='not_started'||r.status==='in_progress') && G_CAN_EDIT ? `<button class="btn btn-sm btn-outline-primary mt-2" onclick="openProgress(${r.goal_id})"><i class="bi bi-graph-up"></i> <?= htmlspecialchars(t('Progress')) ?></button>` : ''}
         </div></div></div>`;
     });
     $('#gCardView').html(html);
@@ -893,10 +893,10 @@ $(function () {
     gTable = $('#goalsTable').DataTable({
         responsive:false, scrollX:true, pageLength:25, order:[[4,'asc']], dom:'rtip',
         columnDefs: [$.extend({ targets: 0, className: 'text-center' }, BMSSerial.column())],
-        language:{ emptyTable:'No goals yet.', zeroRecords:'No matching records.' },
+        language:{ emptyTable:<?= tj('No goals yet.') ?>, zeroRecords:<?= tj('No matching records.') ?> },
         drawCallback: function () { gCards(this.api().rows({page:'current'})[0].map(i=>G_ROWS[i]).filter(Boolean)); }
     });
-    $('#gf_employee').select2({ theme:'bootstrap-5', placeholder:'All employees', allowClear:true, width:'100%', minimumInputLength:1,
+    $('#gf_employee').select2({ theme:'bootstrap-5', placeholder:<?= tj('All employees') ?>, allowClear:true, width:'100%', minimumInputLength:1,
         ajax:{ url:'<?= buildUrl('api/account/search_employees.php') ?>', dataType:'json', delay:300, data:p=>({q:p.term}), processResults:d=>({results:d.results}), cache:true } });
     $('#gf_type,#gf_status,#gf_employee').on('change', loadGoals);
     $('#gf_reset').on('click', function () { $('#gf_type,#gf_status').val(''); $('#gf_employee').val(null).trigger('change.select2'); loadGoals(); });
@@ -914,7 +914,7 @@ window.openGoalModal = function () {
 };
 $('#goalModal').on('shown.bs.modal', function () {
     if (!$('#g_employee').hasClass('select2-hidden-accessible')) {
-        $('#g_employee').select2({ theme:'bootstrap-5', dropdownParent:$('#goalModal'), placeholder:'Select employee…', width:'100%', minimumInputLength:1,
+        $('#g_employee').select2({ theme:'bootstrap-5', dropdownParent:$('#goalModal'), placeholder:<?= tj('Select employee…') ?>, width:'100%', minimumInputLength:1,
             ajax:{ url:'<?= buildUrl('api/account/search_employees.php') ?>', dataType:'json', delay:300, data:p=>({q:p.term}), processResults:d=>({results:d.results}), cache:true } });
     }
 });
@@ -922,8 +922,8 @@ $('#goalForm').on('submit', function (e) {
     e.preventDefault();
     const btn = $(this).find('[type="submit"]'); const orig = btn.html(); btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>');
     $.ajax({ url:'<?= buildUrl('api/add_goal.php') ?>', type:'POST', data:new FormData(this), contentType:false, processData:false, dataType:'json',
-        success: r => { if (r.success) { bootstrap.Modal.getInstance(document.getElementById('goalModal')).hide(); loadGoals(); Swal.fire({icon:'success',title:'Saved!',text:r.message,timer:1600,showConfirmButton:false}); } else Swal.fire({icon:'error',title:'Error',text:r.message}); },
-        error: () => Swal.fire({icon:'error',title:'Error',text:'Server error.'}),
+        success: r => { if (r.success) { bootstrap.Modal.getInstance(document.getElementById('goalModal')).hide(); loadGoals(); Swal.fire({icon:'success',title:<?= tj('Saved!') ?>,text:r.message,timer:1600,showConfirmButton:false}); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:r.message}); },
+        error: () => Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>}),
         complete: () => btn.prop('disabled', false).html(orig) });
 });
 <?php endif; ?>
@@ -940,9 +940,9 @@ $('#goalProgressForm').on('submit', function (e) {
     e.preventDefault();
     const btn = $(this).find('[type="submit"]'); btn.prop('disabled', true);
     $.post('<?= buildUrl('api/update_goal_progress.php') ?>', $(this).serialize(), function (r) {
-        if (r.success) { bootstrap.Modal.getInstance(document.getElementById('goalProgressModal')).hide(); loadGoals(); Swal.fire({icon:'success',title:'Updated!',text:r.message,timer:1600,showConfirmButton:false}); }
-        else Swal.fire({icon:'error',title:'Error',text:r.message});
-    }, 'json').fail(() => Swal.fire({icon:'error',title:'Error',text:'Server error.'})).always(() => btn.prop('disabled', false));
+        if (r.success) { bootstrap.Modal.getInstance(document.getElementById('goalProgressModal')).hide(); loadGoals(); Swal.fire({icon:'success',title:<?= tj('Updated!') ?>,text:r.message,timer:1600,showConfirmButton:false}); }
+        else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:r.message});
+    }, 'json').fail(() => Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>})).always(() => btn.prop('disabled', false));
 });
 <?php endif; ?>
 </script>

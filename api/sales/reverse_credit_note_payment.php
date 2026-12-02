@@ -44,7 +44,7 @@ try {
 
     $rev = reverseOutflowContra($pdo, $txnId, (int)$_SESSION['user_id']);
     if (empty($rev['reversed'])) {
-        throw new Exception('Could not reverse the refund ledger entry (' . ($rev['reason'] ?? 'unknown') . ').');
+        throw new Exception(t('Could not reverse the refund ledger entry (') . ($rev['reason'] ?? 'unknown') . ').');
     }
 
     // Reverse the inventory/COGS restock leg too, if one was posted (a service /

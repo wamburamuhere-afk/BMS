@@ -47,16 +47,16 @@ $unpaid_types = $active_types - $paid_types;
 
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0"><i class="bi bi-tags me-2 text-primary"></i>Leave Types</h4>
-            <small class="text-muted">Define each leave type, its maximum days per year, and whether it is paid.</small>
+            <h4 class="mb-0"><i class="bi bi-tags me-2 text-primary"></i><?= htmlspecialchars(t('Leave Types')) ?></h4>
+            <small class="text-muted"><?= htmlspecialchars(t('Define each leave type, its maximum days per year, and whether it is paid.')) ?></small>
         </div>
         <div class="d-flex gap-2">
             <a href="<?= getUrl('leaves') ?>" class="btn btn-secondary">
-                <i class="bi bi-arrow-left me-1"></i> Back to Leaves
+                <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back to Leaves')) ?>
             </a>
             <?php if ($can_create): ?>
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTypeModal">
-                <i class="bi bi-plus-circle me-1"></i> Add Leave Type
+                <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add Leave Type')) ?>
             </button>
             <?php endif; ?>
         </div>
@@ -66,25 +66,25 @@ $unpaid_types = $active_types - $paid_types;
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
                 <div class="fs-4 fw-bold text-primary"><?= $total_types ?></div>
-                <div class="small text-muted">Total Types</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Total Types')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
                 <div class="fs-4 fw-bold text-primary"><?= $active_types ?></div>
-                <div class="small text-muted">Active</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Active')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
                 <div class="fs-4 fw-bold text-primary"><?= $paid_types ?></div>
-                <div class="small text-muted">Paid</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Paid')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
                 <div class="fs-4 fw-bold text-primary"><?= $unpaid_types ?></div>
-                <div class="small text-muted">Unpaid</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Unpaid')) ?></div>
             </div>
         </div>
     </div>
@@ -94,14 +94,14 @@ $unpaid_types = $active_types - $paid_types;
             <thead class="table-light">
                 <tr>
                     <th>#</th>
-                    <th>Leave Type</th>
-                    <th class="text-center">Max Days / Year</th>
-                    <th class="text-center">Max Consecutive</th>
-                    <th class="text-center">Notice (days)</th>
-                    <th class="text-center">Payment</th>
-                    <th class="text-center">Document</th>
-                    <th class="text-center">Status</th>
-                    <th class="text-end">Actions</th>
+                    <th><?= htmlspecialchars(t('Leave Type')) ?></th>
+                    <th class="text-center"><?= htmlspecialchars(t('Max Days / Year')) ?></th>
+                    <th class="text-center"><?= htmlspecialchars(t('Max Consecutive')) ?></th>
+                    <th class="text-center"><?= htmlspecialchars(t('Notice (days)')) ?></th>
+                    <th class="text-center"><?= htmlspecialchars(t('Payment')) ?></th>
+                    <th class="text-center"><?= htmlspecialchars(t('Document')) ?></th>
+                    <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                    <th class="text-end"><?= htmlspecialchars(t('Actions')) ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -112,7 +112,7 @@ $unpaid_types = $active_types - $paid_types;
                         <span class="d-inline-block rounded-circle me-1" style="width:10px;height:10px;background:<?= htmlspecialchars($t['color'] ?: '#0d6efd') ?>"></span>
                         <span class="fw-bold"><?= caseFormat($t['type_name']) ?></span>
                         <?php if ((int)($t['count_working_days_only'] ?? 0) === 1): ?>
-                            <i class="bi bi-calendar-week text-info ms-1" title="Counts working days only — excludes weekends & public holidays"></i>
+                            <i class="bi bi-calendar-week text-info ms-1" title="<?= htmlspecialchars(t('Counts working days only — excludes weekends & public holidays')) ?>"></i>
                         <?php endif; ?>
                         <?php if (!empty($t['description'])): ?>
                             <div class="small text-muted"><?= caseFormat($t['description']) ?></div>
@@ -123,34 +123,34 @@ $unpaid_types = $active_types - $paid_types;
                     <td class="text-center"><?= (int)$t['min_days_before_apply'] ?></td>
                     <td class="text-center">
                         <?php if ((int)$t['is_paid'] === 1): ?>
-                            <span class="badge" style="background:#0d6efd;color:#fff;">Paid</span>
+                            <span class="badge" style="background:#0d6efd;color:#fff;"><?= htmlspecialchars(t('Paid')) ?></span>
                         <?php else: ?>
-                            <span class="badge" style="background:#6c757d;color:#fff;">Unpaid</span>
+                            <span class="badge" style="background:#6c757d;color:#fff;"><?= htmlspecialchars(t('Unpaid')) ?></span>
                         <?php endif; ?>
                     </td>
                     <td class="text-center">
                         <?php if ((int)$t['requires_document'] === 1): ?>
-                            <i class="bi bi-paperclip text-primary" title="Supporting document required"></i>
+                            <i class="bi bi-paperclip text-primary" title="<?= htmlspecialchars(t('Supporting document required')) ?>"></i>
                         <?php else: ?>
                             <span class="text-muted">—</span>
                         <?php endif; ?>
                     </td>
                     <td class="text-center">
                         <?php if ($t['status'] === 'active'): ?>
-                            <span class="badge" style="background:#0d6efd;color:#fff;">Active</span>
+                            <span class="badge" style="background:#0d6efd;color:#fff;"><?= htmlspecialchars(t('Active')) ?></span>
                         <?php else: ?>
-                            <span class="badge" style="background:#6c757d;color:#fff;">Inactive</span>
+                            <span class="badge" style="background:#6c757d;color:#fff;"><?= htmlspecialchars(t('Inactive')) ?></span>
                         <?php endif; ?>
                     </td>
                     <td class="text-end">
                         <?php if ($can_edit): ?>
-                        <button class="btn btn-sm btn-outline-primary" onclick="editType(<?= (int)$t['type_id'] ?>)" title="Edit">
+                        <button class="btn btn-sm btn-outline-primary" onclick="editType(<?= (int)$t['type_id'] ?>)" title="<?= htmlspecialchars(t('Edit')) ?>">
                             <i class="bi bi-pencil"></i>
                         </button>
                         <?php endif; ?>
                         <?php if ($can_delete): ?>
                         <button class="btn btn-sm btn-outline-danger"
-                                onclick="confirmDelete(<?= (int)$t['type_id'] ?>, <?= (int)$t['usage_count'] ?>, '<?= htmlspecialchars(addslashes($t['type_name']), ENT_QUOTES) ?>')" title="Delete">
+                                onclick="confirmDelete(<?= (int)$t['type_id'] ?>, <?= (int)$t['usage_count'] ?>, '<?= htmlspecialchars(addslashes($t['type_name']), ENT_QUOTES) ?>')" title="<?= htmlspecialchars(t('Delete')) ?>">
                             <i class="bi bi-trash"></i>
                         </button>
                         <?php endif; ?>
@@ -170,59 +170,59 @@ $modalFields = function (string $p) {
     ob_start(); ?>
     <div class="row">
         <div class="col-md-8 mb-3">
-            <label class="form-label">Leave Type Name <span class="text-danger">*</span></label>
+            <label class="form-label"><?= htmlspecialchars(t('Leave Type Name')) ?> <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="type_name" id="<?= $p ?>type_name" maxlength="50" required
-                   placeholder="e.g. Compassionate Leave">
+                   placeholder="<?= htmlspecialchars(t('e.g. Compassionate Leave')) ?>">
         </div>
         <div class="col-md-4 mb-3">
-            <label class="form-label">Colour</label>
+            <label class="form-label"><?= htmlspecialchars(t('Colour')) ?></label>
             <input type="color" class="form-control form-control-color w-100" name="color" id="<?= $p ?>color" value="#0d6efd">
         </div>
 
         <div class="col-12 mb-3">
-            <label class="form-label">Description</label>
+            <label class="form-label"><?= htmlspecialchars(t('Description')) ?></label>
             <textarea class="form-control" name="description" id="<?= $p ?>description" rows="2"
-                      placeholder="Briefly describe when this leave type applies"></textarea>
+                      placeholder="<?= htmlspecialchars(t('Briefly describe when this leave type applies')) ?>"></textarea>
         </div>
 
         <div class="col-md-4 mb-3">
-            <label class="form-label">Maximum Days per Year <span class="text-danger">*</span></label>
+            <label class="form-label"><?= htmlspecialchars(t('Maximum Days per Year')) ?> <span class="text-danger">*</span></label>
             <input type="number" class="form-control" name="max_days_per_year" id="<?= $p ?>max_days_per_year"
                    min="1" max="366" required>
-            <small class="text-muted">Total entitlement in a calendar year.</small>
+            <small class="text-muted"><?= htmlspecialchars(t('Total entitlement in a calendar year.')) ?></small>
         </div>
         <div class="col-md-4 mb-3">
-            <label class="form-label">Maximum Consecutive Days</label>
+            <label class="form-label"><?= htmlspecialchars(t('Maximum Consecutive Days')) ?></label>
             <input type="number" class="form-control" name="max_consecutive_days" id="<?= $p ?>max_consecutive_days" min="1">
-            <small class="text-muted">Longest unbroken block. Defaults to the yearly maximum.</small>
+            <small class="text-muted"><?= htmlspecialchars(t('Longest unbroken block. Defaults to the yearly maximum.')) ?></small>
         </div>
         <div class="col-md-4 mb-3">
-            <label class="form-label">Notice Required (days)</label>
+            <label class="form-label"><?= htmlspecialchars(t('Notice Required (days)')) ?></label>
             <input type="number" class="form-control" name="min_days_before_apply" id="<?= $p ?>min_days_before_apply" min="0" value="0">
-            <small class="text-muted">How far ahead the employee must apply.</small>
+            <small class="text-muted"><?= htmlspecialchars(t('How far ahead the employee must apply.')) ?></small>
         </div>
 
         <div class="col-md-4 mb-3">
-            <label class="form-label">Carry-over Days</label>
+            <label class="form-label"><?= htmlspecialchars(t('Carry-over Days')) ?></label>
             <input type="number" class="form-control" name="carry_over_days" id="<?= $p ?>carry_over_days" min="0" value="0">
-            <small class="text-muted">Unused days that roll into next year.</small>
+            <small class="text-muted"><?= htmlspecialchars(t('Unused days that roll into next year.')) ?></small>
         </div>
 
         <div class="col-md-8 mb-3">
-            <label class="form-label d-block">Payment Treatment <span class="text-danger">*</span></label>
+            <label class="form-label d-block"><?= htmlspecialchars(t('Payment Treatment')) ?> <span class="text-danger">*</span></label>
             <div class="border rounded p-2">
                 <div class="form-check">
                     <input class="form-check-input" type="radio" name="is_paid" id="<?= $p ?>is_paid_yes" value="1" checked>
                     <label class="form-check-label" for="<?= $p ?>is_paid_yes">
-                        <strong>Paid Leave</strong>
-                        <div class="small text-muted">Salary is paid in full for the days taken, and the days count against the yearly entitlement above.</div>
+                        <strong><?= htmlspecialchars(t('Paid Leave')) ?></strong>
+                        <div class="small text-muted"><?= htmlspecialchars(t('Salary is paid in full for the days taken, and the days count against the yearly entitlement above.')) ?></div>
                     </label>
                 </div>
                 <div class="form-check mt-2">
                     <input class="form-check-input" type="radio" name="is_paid" id="<?= $p ?>is_paid_no" value="0">
                     <label class="form-check-label" for="<?= $p ?>is_paid_no">
-                        <strong>Unpaid Leave</strong>
-                        <div class="small text-muted">Salary is not paid for the days taken. The days are still recorded and limited by the maximum above.</div>
+                        <strong><?= htmlspecialchars(t('Unpaid Leave')) ?></strong>
+                        <div class="small text-muted"><?= htmlspecialchars(t('Salary is not paid for the days taken. The days are still recorded and limited by the maximum above.')) ?></div>
                     </label>
                 </div>
             </div>
@@ -232,8 +232,8 @@ $modalFields = function (string $p) {
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="requires_document" id="<?= $p ?>requires_document" value="1">
                 <label class="form-check-label" for="<?= $p ?>requires_document">
-                    Requires a supporting document
-                    <div class="small text-muted">e.g. a medical certificate for Sick Leave.</div>
+                    <?= htmlspecialchars(t('Requires a supporting document')) ?>
+                    <div class="small text-muted"><?= htmlspecialchars(t('e.g. a medical certificate for Sick Leave.')) ?></div>
                 </label>
             </div>
         </div>
@@ -241,16 +241,16 @@ $modalFields = function (string $p) {
             <div class="form-check">
                 <input class="form-check-input" type="checkbox" name="count_working_days_only" id="<?= $p ?>count_working_days_only" value="1">
                 <label class="form-check-label" for="<?= $p ?>count_working_days_only">
-                    Count only working days
-                    <div class="small text-muted">Excludes weekends &amp; public holidays (<a href="<?= getUrl('company_calendar') ?>" target="_blank">configure calendar</a>). Off = calendar days, the original behaviour.</div>
+                    <?= htmlspecialchars(t('Count only working days')) ?>
+                    <div class="small text-muted"><?= htmlspecialchars(t('Excludes weekends & public holidays (')) ?><a href="<?= getUrl('company_calendar') ?>" target="_blank"><?= htmlspecialchars(t('configure calendar')) ?></a><?= htmlspecialchars(t('). Off = calendar days, the original behaviour.')) ?></div>
                 </label>
             </div>
         </div>
         <div class="col-md-6 mb-3">
-            <label class="form-label">Status</label>
+            <label class="form-label"><?= htmlspecialchars(t('Status')) ?></label>
             <select class="form-select" name="status" id="<?= $p ?>status">
-                <option value="active">Active — available when applying for leave</option>
-                <option value="inactive">Inactive — hidden from the leave form</option>
+                <option value="active"><?= htmlspecialchars(t('Active — available when applying for leave')) ?></option>
+                <option value="inactive"><?= htmlspecialchars(t('Inactive — hidden from the leave form')) ?></option>
             </select>
         </div>
     </div>
@@ -263,7 +263,7 @@ $modalFields = function (string $p) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> Add Leave Type</h5>
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add Leave Type')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addTypeForm" autocomplete="off">
@@ -273,8 +273,8 @@ $modalFields = function (string $p) {
                     <?= $modalFields('add_') ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save')) ?></button>
                 </div>
             </form>
         </div>
@@ -287,7 +287,7 @@ $modalFields = function (string $p) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-pencil me-1"></i> Edit Leave Type</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil me-1"></i> <?= htmlspecialchars(t('Edit Leave Type')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editTypeForm" autocomplete="off">
@@ -299,8 +299,8 @@ $modalFields = function (string $p) {
                     <?= $modalFields('edit_') ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Update</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Update')) ?></button>
                 </div>
             </form>
         </div>
@@ -323,7 +323,7 @@ $(document).ready(function () {
             buttons: [
                 { extend: 'excelHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } }
             ],
-            language: { emptyTable: 'No records found.', zeroRecords: 'No matching records.' },
+            language: { emptyTable: <?= tj('No records found.') ?>, zeroRecords: <?= tj('No matching records.') ?> },
             drawCallback: function () {
                 renderCards(this.api().rows({ page: 'current' }).data().toArray());
             }
@@ -373,12 +373,12 @@ function submitForm(form, url, onSuccess) {
         dataType: 'json',
         success: function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Success!', text: res.message, timer: 2200, showConfirmButton: false }).then(onSuccess);
+                Swal.fire({ icon: 'success', title: <?= tj('Success!') ?>, text: res.message, timer: 2200, showConfirmButton: false }).then(onSuccess);
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Something went wrong.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Something went wrong.') ?> });
             }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
         complete: function () { btn.prop('disabled', false).html(orig); }
     });
 }
@@ -386,7 +386,7 @@ function submitForm(form, url, onSuccess) {
 function editType(id) {
     $.getJSON('<?= buildUrl('api/get_leave_type.php') ?>', { id: id }, function (res) {
         if (!res.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not load leave type.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not load leave type.') ?> });
             return;
         }
         const d = res.data;
@@ -417,15 +417,15 @@ function confirmDelete(id, usageCount, name) {
     const used = parseInt(usageCount, 10) || 0;
     const opts = used > 0
         ? {
-            title: 'Deactivate this leave type?',
-            html: `<b>${name}</b> is used by <b>${used}</b> leave record(s), so it cannot be deleted.<br><br>` +
-                  `It will be <b>deactivated</b>: it disappears from the leave form, and existing records keep working.`,
-            confirmButtonText: 'Yes, deactivate'
+            title: <?= tj('Deactivate this leave type?') ?>,
+            html: `<b>${name}</b> <?= htmlspecialchars(t('is used by')) ?> <b>${used}</b> <?= htmlspecialchars(t('leave record(s), so it cannot be deleted.')) ?><br><br>` +
+                  `It will be <b><?= htmlspecialchars(t('deactivated')) ?></b>: it disappears from the leave form, and existing records keep working.`,
+            confirmButtonText: <?= tj('Yes, deactivate') ?>
           }
         : {
-            title: 'Delete this leave type?',
-            html: `<b>${name}</b> is not used by any leave record. This cannot be undone.`,
-            confirmButtonText: 'Yes, delete'
+            title: <?= tj('Delete this leave type?') ?>,
+            html: <?= tj('<b>{0}</b> is not used by any leave record. This cannot be undone.') ?>.replace('{0}', name),
+            confirmButtonText: <?= tj('Yes, delete') ?>
           };
 
     Swal.fire({
@@ -434,10 +434,10 @@ function confirmDelete(id, usageCount, name) {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/delete_leave_type.php') ?>', { type_id: id, _csrf: '<?= csrf_token() ?>' }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Done', text: res.message, timer: 2600, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, text: res.message, timer: 2600, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json');
     });
@@ -445,7 +445,7 @@ function confirmDelete(id, usageCount, name) {
 
 function renderCards(rows) {
     if (!rows.length) {
-        $('#cardView').html('<div class="col-12 text-center py-5 text-muted">No records found.</div>');
+        $('#cardView').html('<div class="col-12 text-center py-5 text-muted"><?= htmlspecialchars(t('No records found.')) ?></div>');
         return;
     }
     let html = '';

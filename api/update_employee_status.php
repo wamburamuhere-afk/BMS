@@ -21,7 +21,7 @@ try {
     $status = $_POST['status'] ?? null;
     
     if (!$employee_id || !$status) {
-        throw new Exception("Employee ID and Status are required");
+        throw new Exception(t("Employee ID and Status are required"));
     }
 
     // Phase D — project-scope gate

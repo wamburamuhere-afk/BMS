@@ -73,6 +73,12 @@
  */
 error_reporting(E_ALL & ~E_DEPRECATED);
 
+// Page text is wrapped for translation; read it back as the English it shows.
+function untranslated(string $s): string
+{
+    return preg_replace('~<\?= htmlspecialchars\(t\(\'((?:[^\'\\\\]|\\\\.)*)\'\)\) \?>~', '$1', $s);
+}
+
 $root   = dirname(__DIR__);
 $isLive = is_file("$root/includes/config.php");
 
@@ -92,7 +98,7 @@ function check(bool $cond, string $ok, string $ko): void { $cond ? pass($ok) : f
 echo "\n\033[1m═══ Sales Orders list print layout fix ═══\033[0m\n";
 
 $file = "$root/app/bms/sales/sales_orders.php";
-$src  = file_exists($file) ? file_get_contents($file) : '';
+$src  = file_exists($file) ? untranslated(file_get_contents($file)) : '';
 
 section('1. php -l');
 $out = []; $rc = 0;

@@ -7,18 +7,18 @@ require_once __DIR__ . '/../helpers.php';
 
 if (!isAuthenticated()) {
     http_response_code(401);
-    exit('Unauthorized');
+    exit(t('Unauthorized'));
 }
 
 if (!canView('employee_documents')) {
     http_response_code(403);
-    exit('Access denied');
+    exit(t('Access denied'));
 }
 
 $emp_doc_id = intval($_GET['emp_doc_id'] ?? $_GET['id'] ?? 0);
 if (!$emp_doc_id) {
     http_response_code(400);
-    exit('Invalid document ID');
+    exit(t('Invalid document ID'));
 }
 
 if (function_exists('assertScopeForEmployeeRecord')) {
@@ -32,14 +32,14 @@ $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$row || empty($row['file_path'])) {
     http_response_code(404);
-    exit('Document not found');
+    exit(t('Document not found'));
 }
 
 $base = realpath(__DIR__ . '/../uploads/employee_docs');
 $file = realpath(__DIR__ . '/../' . $row['file_path']);
 if ($base === false || $file === false || strpos($file, $base) !== 0 || !is_file($file)) {
     http_response_code(404);
-    exit('Document file missing');
+    exit(t('Document file missing'));
 }
 
 $finfo = new finfo(FILEINFO_MIME_TYPE);

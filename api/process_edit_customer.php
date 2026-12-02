@@ -27,7 +27,7 @@ if (!canEdit('customers')) {
 try {
     $customerId = $_POST['customer_id'] ?? null;
     if (!$customerId) {
-        throw new Exception('Customer ID is required');
+        throw new Exception(t('Customer ID is required'));
     }
 
     // Phase E — project-scope gate
@@ -43,7 +43,7 @@ try {
 
     // Validate required fields
     if (empty($_POST['customer_name'])) {
-        throw new Exception('Customer name is required');
+        throw new Exception(t('Customer name is required'));
     }
 
     // ── Self-growing dropdowns: resolve "Other" → typed value, then persist. ──
@@ -266,5 +266,5 @@ try {
 
 } catch (Exception $e) {
     error_log("Customer Update Error: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }

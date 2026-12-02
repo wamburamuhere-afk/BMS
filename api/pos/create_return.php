@@ -101,17 +101,17 @@ try {
     $st = $pdo->prepare("SELECT * FROM pos_sales WHERE sale_id = ? FOR UPDATE");
     $st->execute([$original_sale_id]);
     $orig = $st->fetch(PDO::FETCH_ASSOC);
-    if (!$orig)                               { throw new Exception('Original sale not found.'); }
-    if ((int)$orig['is_return_sale'] === 1)   { throw new Exception('Cannot return a return transaction.'); }
+    if (!$orig)                               { throw new Exception(t('Original sale not found.')); }
+    if ((int)$orig['is_return_sale'] === 1)   { throw new Exception(t('Cannot return a return transaction.')); }
     if (!in_array($orig['sale_status'], ['completed', 'partially_refunded'], true)) {
-        throw new Exception('Only completed sales can be returned (status: ' . $orig['sale_status'] . ').');
+        throw new Exception(t('Only completed sales can be returned (status: ') . $orig['sale_status'] . ').');
     }
 
     $warehouse_id = $orig['warehouse_id'] !== null && $orig['warehouse_id'] !== '' ? (int)$orig['warehouse_id'] : null;
     $project_id   = $orig['project_id']   !== null && $orig['project_id']   !== '' ? (int)$orig['project_id']   : null;
 
     if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
-        throw new Exception(isShopLabel(true) ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel(true) ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     // Load the original lines being returned, with returnable balance + product flags.
@@ -126,7 +126,7 @@ try {
     // Validate each requested return against the returnable balance.
     $toReturn = [];
     foreach ($want as $iid => $rq) {
-        if (!isset($origLines[$iid])) { throw new Exception('Line not part of this sale.'); }
+        if (!isset($origLines[$iid])) { throw new Exception(t('Line not part of this sale.')); }
         $l = $origLines[$iid];
         $already    = (float)$l['returned_quantity'];
         $returnable = (float)$l['quantity'] - $already;

@@ -43,7 +43,7 @@ try {
     $row = $pdo->prepare("SELECT status, order_number FROM sales_orders WHERE sales_order_id = ? FOR UPDATE");
     $row->execute([$so_id]);
     $so = $row->fetch(PDO::FETCH_ASSOC);
-    if (!$so) throw new Exception('Sales Order not found.');
+    if (!$so) throw new Exception(t('Sales Order not found.'));
 
     $current = $so['status'];
     if (!in_array($current, ['reviewed', 'approved', 'cancelled'], true)) {

@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../roots.php';
 
 // Enforce basic authentication
 if (!isset($_SESSION['user_id'])) {
-    die("Access Denied: Please log in to view this document.");
+    die(t("Access Denied: Please log in to view this document."));
 }
 
 // Standard Header
@@ -62,7 +62,7 @@ try {
     $customers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 // Stats Calculation

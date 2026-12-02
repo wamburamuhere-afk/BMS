@@ -195,7 +195,7 @@ try {
     if ($hasBatches) ok(($grn > 0) === (strpos($pv, '>Source GRN<') !== false), 'POS: "Source GRN" column only when a batch came from a GRN');
     ok(strpos($pv, 'No reason provided') === false, 'POS: no "No reason provided" noise');
     [, $pvsw] = render('app/bms/product/product_view.php', ['id' => (string)$PRODUCT, '__lang' => 'sw'], $POS);
-    foreach (['Taarifa za Bidhaa', 'Taarifa za Bei', 'Mienendo ya Stoku ya Karibuni', 'Takwimu za Mauzo'] as $w) ok(strpos($pvsw, $w) !== false, "sw: product page shows '$w'");
+    foreach (['Taarifa za Bidhaa', 'Taarifa za Bei', 'Mienendo ya Stoki ya Karibuni', 'Takwimu za Mauzo'] as $w) ok(strpos($pvsw, $w) !== false, "sw: product page shows '$w'");
     foreach (['Basic Information<', 'Pricing Information<', 'Recent Stock Movements<', 'No reason provided', ' units<'] as $w) ok(strpos($pvsw, $w) === false, "sw: no English '" . trim($w, '<') . "'");
 
     section('B4. Services list');

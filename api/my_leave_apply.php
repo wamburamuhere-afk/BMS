@@ -26,10 +26,10 @@ try {
     $end = trim($_POST['end_date'] ?? '');
     $reason = trim($_POST['reason'] ?? '');
 
-    if ($leave_type_input === '') throw new Exception('Leave type is required');
-    if (!strtotime($start) || !strtotime($end)) throw new Exception('Valid start and end dates are required');
-    if (strtotime($end) < strtotime($start)) throw new Exception('End date must be on or after the start date');
-    if ($reason === '') throw new Exception('A reason is required');
+    if ($leave_type_input === '') throw new Exception(t('Leave type is required'));
+    if (!strtotime($start) || !strtotime($end)) throw new Exception(t('Valid start and end dates are required'));
+    if (strtotime($end) < strtotime($start)) throw new Exception(t('End date must be on or after the start date'));
+    if ($reason === '') throw new Exception(t('A reason is required'));
 
     // Same enum-mapping the admin apply_leave.php uses
     $type_map = ['Annual Leave'=>'annual','Sick Leave'=>'sick','Maternity Leave'=>'maternity','Paternity Leave'=>'paternity','Study Leave'=>'study','Unpaid Leave'=>'unpaid','Compassionate Leave'=>'other','Emergency Leave'=>'other','Other'=>'other'];
@@ -54,7 +54,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Apply for leave (ESS)', "self-service $leave_type leave for employee #$eid ($days day(s))");
 
-    echo json_encode(['success' => true, 'message' => 'Leave application submitted for approval', 'leave_id' => $leave_id]);
+    echo json_encode(['success' => true, 'message' => t('Leave application submitted for approval'), 'leave_id' => $leave_id]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

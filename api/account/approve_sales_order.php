@@ -20,7 +20,7 @@ if (!canApprove('sales_orders')) {
 try {
     global $pdo;
     $so_id = isset($_POST['sales_order_id']) ? intval($_POST['sales_order_id']) : 0;
-    if (!$so_id) throw new Exception("Invalid Sales Order ID");
+    if (!$so_id) throw new Exception(t("Invalid Sales Order ID"));
     assertScopeForRecord('sales_orders', 'sales_order_id', $so_id);
 
     $pdo->beginTransaction();
@@ -28,7 +28,7 @@ try {
     $stmt = $pdo->prepare("SELECT status FROM sales_orders WHERE sales_order_id = ? FOR UPDATE");
     $stmt->execute([$so_id]);
     $current_status = $stmt->fetchColumn();
-    if ($current_status === false) throw new Exception("Sales Order not found");
+    if ($current_status === false) throw new Exception(t("Sales Order not found"));
 
     assertApprovable($current_status);
 

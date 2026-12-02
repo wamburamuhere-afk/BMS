@@ -9,11 +9,11 @@ require_once __DIR__ . '/../../../roots.php';
 require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/workflow.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('sales_orders')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('sales_orders')) die(t("Access Denied"));
 
 $sales_order_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($sales_order_id <= 0) die("Invalid Order ID");
+if ($sales_order_id <= 0) die(t("Invalid Order ID"));
 
 assertScopeForRecordHtml('sales_orders', 'sales_order_id', $sales_order_id);
 
@@ -52,7 +52,7 @@ try {
     $stmt->execute([$sales_order_id]);
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$order) die("Order not found");
+    if (!$order) die(t("Order not found"));
 
     $user_name = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $_SESSION['user_id'], "Print Sales Order", "$user_name printed Sales Order #{$order['order_number']} (Confirmation template)");
@@ -68,9 +68,9 @@ try {
     // Every line a service = created with the Service switch on: print Service Name + Description, no Product Code.
     $svcLayout = !empty($items) && !array_filter($items, fn($r) => (int)($r['svc_is_service'] ?? 0) !== 1);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $currency = $order['currency'] ?? bmsCompanyCurrency();
@@ -121,7 +121,7 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>SALES ORDER #<?= htmlspecialchars($order['order_number']) ?></title>
+    <title><?= htmlspecialchars(t('SALES ORDER #')) ?><?= htmlspecialchars($order['order_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -211,22 +211,22 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:16px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
     <div class="print-scale-wrapper">
     <div class="letterhead">
         <?php if (!empty($comp['logo'])): ?>
-        <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+        <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
         <?php endif; ?>
         <div>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="contact">
                 <?php if (!empty($comp['address'])): ?><span><?= htmlspecialchars($comp['address']) ?></span><?php endif; ?>
-                <?php if (!empty($comp['phone'])): ?><span>Tel: <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
-                <?php if (!empty($comp['email'])): ?><span>Email: <?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
+                <?php if (!empty($comp['phone'])): ?><span><?= htmlspecialchars(t('Tel:')) ?> <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
+                <?php if (!empty($comp['email'])): ?><span><?= htmlspecialchars(t('Email:')) ?> <?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
             </div>
             <?php
             $tv = [];
@@ -241,10 +241,10 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
     <div class="dateline"><?= date('d F Y', strtotime($order['order_date'])) ?></div>
 
     <div class="to-block">
-        <p><strong>To:</strong></p>
+        <p><strong><?= htmlspecialchars(t('To:')) ?></strong></p>
         <p><?= caseFormat($order['customer_name']) ?></p>
         <?php if (!empty($order['company_name'])): ?><p><?= caseFormat($order['company_name']) ?></p><?php endif; ?>
-        <?php if (!empty($order['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($order['c_postal_address']) ?></p><?php endif; ?>
+        <?php if (!empty($order['c_postal_address'])): ?><p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($order['c_postal_address']) ?></p><?php endif; ?>
         <?php if (!empty($order['c_address'])): ?><p><?= htmlspecialchars($order['c_address']) ?></p><?php endif; ?>
         <?php if (!empty($order['c_phone'])): ?><p><?= htmlspecialchars($order['c_phone']) ?></p><?php endif; ?>
         <?php if (!empty($order['c_email'])): ?><p><?= htmlspecialchars($order['c_email']) ?></p><?php endif; ?>
@@ -257,38 +257,38 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
         <?php endif; ?>
     </div>
 
-    <div class="subject-line">Subject: Confirmation of Sales Order No. <?= htmlspecialchars($order['order_number']) ?></div>
+    <div class="subject-line"><?= htmlspecialchars(t('Subject: Confirmation of Sales Order No.')) ?> <?= htmlspecialchars($order['order_number']) ?></div>
 
     <div class="body-para">
-        Dear <?= caseFormat($order['customer_name']) ?>,<br><br>
-        We are pleased to confirm the details of your Sales Order below. Please review the items and terms, and contact us should you have any questions.
+        <?= htmlspecialchars(t('Dear')) ?> <?= caseFormat($order['customer_name']) ?>,<br><br>
+        <?= htmlspecialchars(t('We are pleased to confirm the details of your Sales Order below. Please review the items and terms, and contact us should you have any questions.')) ?>
     </div>
 
     <div class="order-facts">
-        <div><strong>Order Number:</strong> <?= htmlspecialchars($order['order_number']) ?></div>
-        <div><strong>Order Date:</strong> <?= date('d M Y', strtotime($order['order_date'])) ?></div>
-        <div><strong>Status:</strong> <?= strtoupper($order['status']) ?></div>
-        <?php if (!empty($order['project_contract_no'])): ?><div><strong>Contract No:</strong> <?= htmlspecialchars($order['project_contract_no']) ?></div><?php endif; ?>
-        <?php if (!empty($order['project_name'])): ?><div><strong>Project:</strong> <?= htmlspecialchars($order['project_name']) ?></div><?php endif; ?>
+        <div><strong><?= htmlspecialchars(t('Order Number:')) ?></strong> <?= htmlspecialchars($order['order_number']) ?></div>
+        <div><strong><?= htmlspecialchars(t('Order Date:')) ?></strong> <?= date('d M Y', strtotime($order['order_date'])) ?></div>
+        <div><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($order['status']) ?></div>
+        <?php if (!empty($order['project_contract_no'])): ?><div><strong><?= htmlspecialchars(t('Contract No:')) ?></strong> <?= htmlspecialchars($order['project_contract_no']) ?></div><?php endif; ?>
+        <?php if (!empty($order['project_name'])): ?><div><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($order['project_name']) ?></div><?php endif; ?>
         <?php if (!empty($order['warehouse_name'])): ?><div><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($order['warehouse_name']) ?></div><?php endif; ?>
-        <div><strong>Salesperson:</strong> <?= !empty($order['salesperson_name']) ? caseFormat($order['salesperson_name']) : 'N/A' ?></div>
-        <div><strong>Prepared By:</strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></div>
+        <div><strong><?= htmlspecialchars(t('Salesperson:')) ?></strong> <?= !empty($order['salesperson_name']) ? caseFormat($order['salesperson_name']) : 'N/A' ?></div>
+        <div><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: t('System')) ?></div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:34px;">S/NO</th>
+                <th class="text-center" style="width:34px;"><?= htmlspecialchars(t('S/NO')) ?></th>
                 <?php if ($svcLayout): ?>
-                <th class="text-center" style="width:30%;">Service Name</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:30%;"><?= htmlspecialchars(t('Service Name')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php else: ?>
-                <th class="text-center" style="width:90px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
+                <th class="text-center" style="width:90px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
                 <?php endif; ?>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:95px;">Unit Price</th>
-                <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -315,29 +315,29 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
     </table>
 
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
         <?php if (floatval($order['discount_amount']) > 0): ?>
-        <div class="totals-row"><span>Discount:</span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
         <?php endif; ?>
         <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span></div>
         <?php if (floatval($order['shipping_cost']) > 0): ?>
-        <div class="totals-row"><span>Shipping:</span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Shipping:')) ?></span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
         <?php endif; ?>
-        <div class="totals-row grand-total"><span>GRAND TOTAL:</span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
     </div>
 
     <div class="notes-section">
         <?php if (!empty($order['notes'])): ?>
-        <div><strong>Notes:</strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Notes:')) ?></strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
         <?php endif; ?>
         <?php if (!empty($order['terms_conditions'])): ?>
-        <div><strong>Terms &amp; Conditions:</strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Terms & Conditions:')) ?></strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
         <?php endif; ?>
     </div>
 
     <div class="closing">
-        <p>We appreciate your business and look forward to fulfilling this order promptly.</p>
-        <p>Yours sincerely,</p>
+        <p><?= htmlspecialchars(t('We appreciate your business and look forward to fulfilling this order promptly.')) ?></p>
+        <p><?= htmlspecialchars(t('Yours sincerely,')) ?></p>
     </div>
 
     <?php require ROOT_DIR . '/includes/workflow_draft_watermark.php'; ?>

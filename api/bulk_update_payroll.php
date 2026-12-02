@@ -25,11 +25,11 @@ try {
     $payroll_ids = json_decode($payroll_ids_json, true);
     
     if (empty($action)) {
-        throw new Exception('Action is required');
+        throw new Exception(t('Action is required'));
     }
     
     if (empty($payroll_ids) || !is_array($payroll_ids)) {
-        throw new Exception('No payroll records selected');
+        throw new Exception(t('No payroll records selected'));
     }
 
     // Phase D — gate each payroll record against scope
@@ -47,7 +47,7 @@ try {
         case 'update_status':
             $status = $_POST['status'] ?? '';
             if (empty($status)) {
-                throw new Exception('Status is required');
+                throw new Exception(t('Status is required'));
             }
             
             $stmt = $pdo->prepare("UPDATE payroll SET payment_status = ? WHERE payroll_id = ?");
@@ -60,7 +60,7 @@ try {
         case 'update_payment_method':
             $method = $_POST['payment_method'] ?? '';
             if (empty($method)) {
-                throw new Exception('Payment method is required');
+                throw new Exception(t('Payment method is required'));
             }
             
             $stmt = $pdo->prepare("UPDATE payroll SET payment_method = ? WHERE payroll_id = ?");
@@ -75,7 +75,7 @@ try {
             $description = $_POST['description'] ?? 'Bulk Allowance';
             
             if ($amount <= 0) {
-                throw new Exception('Valid amount is required');
+                throw new Exception(t('Valid amount is required'));
             }
             
             // Get current allowances and update
@@ -104,7 +104,7 @@ try {
             $description = $_POST['description'] ?? 'Bulk Deduction';
             
             if ($amount <= 0) {
-                throw new Exception('Valid amount is required');
+                throw new Exception(t('Valid amount is required'));
             }
             
             // Get current deductions and update
@@ -126,7 +126,7 @@ try {
             break;
             
         default:
-            throw new Exception('Invalid action');
+            throw new Exception(t('Invalid action'));
     }
     
     $pdo->commit();

@@ -69,19 +69,19 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
     <div class="page-sticky-header py-2 mb-3 d-md-block">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0 small">
-                <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="<?= getUrl('invoices') ?>">Invoices</a></li>
-                <li class="breadcrumb-item active">Bills</li>
+                <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+                <li class="breadcrumb-item"><a href="<?= getUrl('invoices') ?>"><?= htmlspecialchars(t('Invoices')) ?></a></li>
+                <li class="breadcrumb-item active"><?= htmlspecialchars(t('Bills')) ?></li>
             </ol>
         </nav>
     </div>
 
     <!-- Page header -->
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0 fw-bold"><i class="bi bi-inbox-fill text-primary me-2"></i>Bills</h4>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-inbox-fill text-primary me-2"></i><?= htmlspecialchars(t('Bills')) ?></h4>
         <?php if ($can_create): ?>
         <button class="btn btn-primary" onclick="openAddModal()">
-            <i class="bi bi-plus-circle me-1"></i> Record Invoice
+            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Record Invoice')) ?>
         </button>
         <?php endif; ?>
     </div>
@@ -91,25 +91,25 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm stat-card text-center p-3">
                 <div class="fs-4 fw-bold text-primary" id="stat-total">0</div>
-                <div class="small text-muted">Total Invoices</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Total Invoices')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm stat-card text-center p-3">
                 <div class="fs-4 fw-bold text-primary" id="stat-amount">0</div>
-                <div class="small text-muted">Total Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Total Amount (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm stat-card text-center p-3">
                 <div class="fs-4 fw-bold text-info" id="stat-suppliers">0</div>
-                <div class="small text-muted">From Suppliers</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('From Suppliers')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm stat-card text-center p-3">
                 <div class="fs-4 fw-bold text-primary" id="stat-sc">0</div>
-                <div class="small text-muted">From Sub-Contractors</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('From Sub-Contractors')) ?></div>
             </div>
         </div>
     </div>
@@ -121,20 +121,20 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                 <div class="col-6 col-md-2">
                     <label class="form-label small fw-bold text-uppercase text-muted mb-1"><?= t('Type') ?></label>
                     <select id="f-type" class="form-select form-select-sm">
-                        <option value="">All Types</option>
-                        <option value="supplier">Supplier</option>
-                        <option value="sub_contractor">Sub-Contractor</option>
+                        <option value=""><?= htmlspecialchars(t('All Types')) ?></option>
+                        <option value="supplier"><?= htmlspecialchars(t('Supplier')) ?></option>
+                        <option value="sub_contractor"><?= htmlspecialchars(t('Sub-Contractor')) ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
                     <label class="form-label small fw-bold text-uppercase text-muted mb-1"><?= t('Status') ?></label>
                     <select id="f-status" class="form-select form-select-sm">
-                        <option value="">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="reviewed">Reviewed</option>
-                        <option value="approved">Approved</option>
-                        <option value="partial">Partial</option>
-                        <option value="paid">Paid</option>
+                        <option value=""><?= htmlspecialchars(t('All Statuses')) ?></option>
+                        <option value="pending"><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="reviewed"><?= htmlspecialchars(t('Reviewed')) ?></option>
+                        <option value="approved"><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="partial"><?= htmlspecialchars(t('Partial')) ?></option>
+                        <option value="paid"><?= htmlspecialchars(t('Paid')) ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
@@ -147,10 +147,10 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                 </div>
                 <div class="col-12 col-md-4 d-flex gap-2">
                     <button class="btn btn-sm btn-primary flex-fill" onclick="loadInvoices()">
-                        <i class="bi bi-filter me-1"></i> Filter
+                        <i class="bi bi-filter me-1"></i> <?= htmlspecialchars(t('Filter')) ?>
                     </button>
                     <button class="btn btn-sm btn-outline-secondary flex-fill" onclick="clearFilters()">
-                        <i class="bi bi-arrow-counterclockwise"></i> Clear
+                        <i class="bi bi-arrow-counterclockwise"></i> <?= htmlspecialchars(t('Clear')) ?>
                     </button>
                 </div>
             </div>
@@ -195,7 +195,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white" id="modalHeader">
-                <h5 class="modal-title" id="modalTitle"><i class="bi bi-inbox me-2"></i>Record Bill</h5>
+                <h5 class="modal-title" id="modalTitle"><i class="bi bi-inbox me-2"></i><?= htmlspecialchars(t('Record Bill')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="invoiceForm" autocomplete="off" enctype="multipart/form-data">
@@ -206,15 +206,15 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
 
                     <!-- Type toggle -->
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Invoice From <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold"><?= htmlspecialchars(t('Invoice From')) ?> <span class="text-danger">*</span></label>
                         <div class="btn-group w-100" role="group">
                             <input type="radio" class="btn-check" name="invoice_type" id="type-supplier" value="supplier" checked>
                             <label class="btn btn-outline-primary" for="type-supplier">
-                                <i class="bi bi-building me-1"></i> Supplier
+                                <i class="bi bi-building me-1"></i> <?= htmlspecialchars(t('Supplier')) ?>
                             </label>
                             <input type="radio" class="btn-check" name="invoice_type" id="type-sc" value="sub_contractor">
                             <label class="btn btn-outline-success" for="type-sc">
-                                <i class="bi bi-people me-1"></i> Sub-Contractor
+                                <i class="bi bi-people me-1"></i> <?= htmlspecialchars(t('Sub-Contractor')) ?>
                             </label>
                         </div>
                     </div>
@@ -222,29 +222,29 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                     <div class="row g-3">
                         <!-- 1. Who (Supplier / Sub-contractor) -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold" id="who-label">Supplier <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold" id="who-label"><?= htmlspecialchars(t('Supplier')) ?> <span class="text-danger">*</span></label>
                             <select name="supplier_id" id="f-supplier" class="form-select select2-static" required></select>
                         </div>
 
                         <!-- Invoice Ref -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Invoice Reference No. <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= htmlspecialchars(t('Invoice Reference No.')) ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="text" class="form-control" name="invoice_ref" id="f-ref" placeholder="<?= t('Auto-generating...') ?>" required>
-                                <button type="button" class="btn btn-outline-secondary" id="btnRefresh" onclick="generateInvoiceRef()" title="Regenerate reference"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button type="button" class="btn btn-outline-secondary" id="btnRefresh" onclick="generateInvoiceRef()" title="<?= htmlspecialchars(t('Regenerate reference')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
                             </div>
                             <div id="dup-alert" class="d-none mt-1" style="font-size:0.85rem"></div>
                         </div>
 
                         <!-- Date Raised -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Date Raised <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= htmlspecialchars(t('Date Raised')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date_raised" id="f-raised" required>
                         </div>
 
                         <!-- Date Recorded -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Date Recorded <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= htmlspecialchars(t('Date Recorded')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date_recorded" id="f-recorded" value="<?= date('Y-m-d') ?>" required>
                         </div>
 
@@ -255,47 +255,47 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                             <input type="hidden" name="payment_terms" id="f-payment-terms-value">
                             <!-- Dropdown mode (default) -->
                             <select id="f-payment-terms" class="form-select">
-                                <option value="">— Not specified —</option>
-                                <option value="COD">COD (Due on Receipt)</option>
-                                <option value="Net7">Net 7 Days</option>
-                                <option value="Net14">Net 14 Days</option>
-                                <option value="Net30">Net 30 Days</option>
-                                <option value="Net45">Net 45 Days</option>
-                                <option value="Net60">Net 60 Days</option>
-                                <option value="Custom">Custom (pick date)</option>
-                                <option value="__other__">Other (specify days…)</option>
+                                <option value=""><?= htmlspecialchars(t('— Not specified —')) ?></option>
+                                <option value="COD"><?= htmlspecialchars(t('COD (Due on Receipt)')) ?></option>
+                                <option value="Net7"><?= htmlspecialchars(t('Net 7 Days')) ?></option>
+                                <option value="Net14"><?= htmlspecialchars(t('Net 14 Days')) ?></option>
+                                <option value="Net30"><?= htmlspecialchars(t('Net 30 Days')) ?></option>
+                                <option value="Net45"><?= htmlspecialchars(t('Net 45 Days')) ?></option>
+                                <option value="Net60"><?= htmlspecialchars(t('Net 60 Days')) ?></option>
+                                <option value="Custom"><?= htmlspecialchars(t('Custom (pick date)')) ?></option>
+                                <option value="__other__"><?= htmlspecialchars(t('Other (specify days…)')) ?></option>
                             </select>
                             <!-- Input mode — shown when "Other" is selected -->
                             <div id="payment-terms-input" class="d-none input-group mt-1">
                                 <input type="number" id="f-payment-terms-days" class="form-control"
                                        min="1" max="999" placeholder="e.g. 21">
-                                <span class="input-group-text text-muted">days</span>
+                                <span class="input-group-text text-muted"><?= htmlspecialchars(t('days')) ?></span>
                                 <button type="button" class="btn btn-outline-secondary" id="btn-terms-back"
-                                        title="Back to list"><i class="bi bi-arrow-left-circle"></i></button>
+                                        title="<?= htmlspecialchars(t('Back to list')) ?>"><i class="bi bi-arrow-left-circle"></i></button>
                             </div>
                         </div>
 
                         <!-- Due Date -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Due Date
-                                <small class="text-muted fw-normal" id="due-date-hint">(auto-set from Payment Terms + Date Raised)</small>
+                            <label class="form-label fw-bold"><?= htmlspecialchars(t('Due Date')) ?>
+                                <small class="text-muted fw-normal" id="due-date-hint"><?= htmlspecialchars(t('(auto-set from Payment Terms + Date Raised)')) ?></small>
                             </label>
                             <input type="date" class="form-control" name="due_date" id="f-due-date">
                         </div>
 
                         <!-- 2. Project (shown for both supplier and SC) -->
                         <div class="col-md-6" id="sc-project-wrap">
-                            <label class="form-label fw-bold" id="project-label">Project <small class="text-muted fw-normal">(optional)</small></label>
+                            <label class="form-label fw-bold" id="project-label"><?= htmlspecialchars(t('Project')) ?> <small class="text-muted fw-normal"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <select name="project_id" id="f-project" class="form-select select2-static">
-                                <option value="">— Select Project —</option>
+                                <option value=""><?= htmlspecialchars(t('— Select Project —')) ?></option>
                             </select>
                         </div>
 
                         <!-- 3. Warehouse (supplier only) — filtered by project -->
                         <div class="col-md-6 both-types" id="warehouse-wrap">
-                            <label class="form-label fw-bold"><?= wLabel('Warehouse', 'Shop') ?> <small class="text-muted fw-normal">(optional)</small></label>
+                            <label class="form-label fw-bold"><?= wLabel('Warehouse', 'Shop') ?> <small class="text-muted fw-normal"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <select name="warehouse_id" id="f-warehouse" class="form-select select2-static">
-                                <option value="">— All / None —</option>
+                                <option value=""><?= htmlspecialchars(t('— All / None —')) ?></option>
                             </select>
                         </div>
 
@@ -303,41 +303,41 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                         <div class="col-12 supplier-only" id="supplier-fields">
                             <label class="form-label fw-bold"><?= t('PO Reference') ?></label>
                             <select name="po_id" id="f-po" class="form-select select2-static">
-                                <option value="">— Select PO (optional) —</option>
+                                <option value=""><?= htmlspecialchars(t('— Select PO (optional) —')) ?></option>
                             </select>
                         </div>
 
                         <!-- 4b. Cost Account (supplier only, optional) — where the cost is booked in the GL -->
                         <div class="col-md-6 supplier-only" id="cost-account-wrap">
-                            <label class="form-label fw-bold">Cost Account <small class="text-muted fw-normal">(optional)</small></label>
+                            <label class="form-label fw-bold"><?= htmlspecialchars(t('Cost Account')) ?> <small class="text-muted fw-normal"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <select name="cost_account_id" id="f-cost-account" class="form-select select2-static">
-                                <option value="">— Default: Inventory —</option>
+                                <option value=""><?= htmlspecialchars(t('— Default: Inventory —')) ?></option>
                             </select>
-                            <small class="text-muted">GL account this cost is recorded to (e.g. an expense account). Leave blank to default to Inventory.</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('GL account this cost is recorded to (e.g. an expense account). Leave blank to default to Inventory.')) ?></small>
                         </div>
 
                         <!-- PO Summary panel (visible when PO selected) -->
                         <div class="col-12 d-none" id="po-summary-wrap">
                             <div class="border rounded p-3" style="background:#f8fafc;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold text-primary"><i class="bi bi-clipboard-data me-1"></i>PO Summary</span>
+                                    <span class="fw-bold text-primary"><i class="bi bi-clipboard-data me-1"></i><?= htmlspecialchars(t('PO Summary')) ?></span>
                                     <span class="badge" id="po-summary-status">—</span>
                                 </div>
                                 <div class="row g-2 small">
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">PO Total</div>
+                                        <div class="text-muted"><?= htmlspecialchars(t('PO Total')) ?></div>
                                         <div class="fw-bold" id="po-sum-total">—</div>
                                     </div>
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">Previously Invoiced</div>
+                                        <div class="text-muted"><?= htmlspecialchars(t('Previously Invoiced')) ?></div>
                                         <div class="fw-bold" id="po-sum-invoiced">—</div>
                                     </div>
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">Remaining Capacity</div>
+                                        <div class="text-muted"><?= htmlspecialchars(t('Remaining Capacity')) ?></div>
                                         <div class="fw-bold text-success" id="po-sum-remaining">—</div>
                                     </div>
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">After This Invoice</div>
+                                        <div class="text-muted"><?= htmlspecialchars(t('After This Invoice')) ?></div>
                                         <div class="fw-bold" id="po-sum-after">—</div>
                                     </div>
                                 </div>
@@ -365,11 +365,11 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                                     <tfoot>
                                         <tr>
                                             <td colspan="7" class="p-2">
-                                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="riAddItemRow()"><i class="bi bi-plus-circle me-1"></i> Add Item</button>
+                                                <button type="button" class="btn btn-sm btn-outline-primary" onclick="riAddItemRow()"><i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add Item')) ?></button>
                                             </td>
                                         </tr>
                                         <tr class="border-top">
-                                            <td colspan="5" class="text-end fw-semibold">Subtotal</td>
+                                            <td colspan="5" class="text-end fw-semibold"><?= htmlspecialchars(t('Subtotal')) ?></td>
                                             <td class="text-end fw-semibold" id="ri-subtotal">0.00</td><td></td>
                                         </tr>
                                         <tr>
@@ -377,7 +377,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                                             <td class="text-end" id="ri-tax-total">0.00</td><td></td>
                                         </tr>
                                         <tr class="table-primary">
-                                            <td colspan="5" class="text-end fw-bold">Grand Total</td>
+                                            <td colspan="5" class="text-end fw-bold"><?= htmlspecialchars(t('Grand Total')) ?></td>
                                             <td class="text-end fw-bold" id="ri-grand-total">0.00</td><td></td>
                                         </tr>
                                     </tfoot>
@@ -392,7 +392,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
 
                         <!-- 6. Attachment (below items, per requirement) -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Attachment <small class="text-muted fw-normal">(PDF / Image, max 5 MB)</small></label>
+                            <label class="form-label fw-bold"><?= htmlspecialchars(t('Attachment')) ?> <small class="text-muted fw-normal"><?= htmlspecialchars(t('(PDF / Image, max 5 MB)')) ?></small></label>
                             <input type="file" class="form-control" name="attachment" id="f-attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                             <small id="current-attachment" class="text-muted d-none"></small>
                         </div>
@@ -405,9 +405,9 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-primary" id="saveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Save Invoice
+                        <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save Invoice')) ?>
                     </button>
                 </div>
             </form>
@@ -420,17 +420,17 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title"><i class="bi bi-eye me-2"></i>Invoice Details</h5>
+                <h5 class="modal-title"><i class="bi bi-eye me-2"></i><?= htmlspecialchars(t('Invoice Details')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="viewBody">
                 <div class="text-center py-4"><span class="spinner-border text-info"></span></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Close')) ?></button>
                 <div id="viewStatusActions" class="d-flex gap-2"></div>
                 <button type="button" class="btn btn-outline-primary d-none" id="viewEditBtn" onclick="viewToEdit()">
-                    <i class="bi bi-pencil me-1"></i> Edit
+                    <i class="bi bi-pencil me-1"></i> <?= htmlspecialchars(t('Edit')) ?>
                 </button>
             </div>
         </div>
@@ -442,7 +442,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> Record Payment</h5>
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> <?= htmlspecialchars(t('Record Payment')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="paymentForm" autocomplete="off">
@@ -458,20 +458,20 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                         <input type="text" class="form-control" id="pay-balance" readonly>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Amount to Pay (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold"><?= htmlspecialchars(t('Amount to Pay (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" name="payment_amount" id="pay-amount-input"
                                min="0.01" step="0.01" required>
-                        <small class="text-muted" id="pay-amount-hint">Enter the amount you are paying now. Can be less than the full balance.</small>
+                        <small class="text-muted" id="pay-amount-hint"><?= htmlspecialchars(t('Enter the amount you are paying now. Can be less than the full balance.')) ?></small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold"><?= t('Withholding Tax (WHT)') ?></label>
                         <select class="form-select" name="wht_rate_id" id="pay-wht-rate" onchange="recalcPayNet()">
-                            <option value="" data-rate="0">No withholding tax</option>
+                            <option value="" data-rate="0"><?= htmlspecialchars(t('No withholding tax')) ?></option>
                             <?php foreach ($ri_wht_rates as $w): $pct = rtrim(rtrim(number_format((float)$w['rate_percentage'], 2), '0'), '.'); ?>
                             <option value="<?= (int)$w['rate_id'] ?>" data-rate="<?= htmlspecialchars($w['rate_percentage']) ?>"><?= caseFormat($w['rate_name']) ?> (<?= $pct ?>%)</option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">Deducted from the supplier and remitted to TRA. Computed on the VAT-exclusive amount.</small>
+                        <small class="text-muted"><?= htmlspecialchars(t('Deducted from the supplier and remitted to TRA. Computed on the VAT-exclusive amount.')) ?></small>
                     </div>
                     <div class="mb-3 row g-2">
                         <div class="col-6">
@@ -484,38 +484,38 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Payment Date <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold"><?= htmlspecialchars(t('Payment Date')) ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" name="payment_date" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Payment Method <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold"><?= htmlspecialchars(t('Payment Method')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="payment_method" required>
-                            <option value="">-- Select --</option>
-                            <option value="Bank Transfer">Bank Transfer</option>
-                            <option value="Cash">Cash</option>
-                            <option value="Cheque">Cheque</option>
-                            <option value="Mobile Money">Mobile Money</option>
+                            <option value=""><?= htmlspecialchars(t('-- Select --')) ?></option>
+                            <option value="Bank Transfer"><?= htmlspecialchars(t('Bank Transfer')) ?></option>
+                            <option value="Cash"><?= htmlspecialchars(t('Cash')) ?></option>
+                            <option value="Cheque"><?= htmlspecialchars(t('Cheque')) ?></option>
+                            <option value="Mobile Money"><?= htmlspecialchars(t('Mobile Money')) ?></option>
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold">Paid From <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold"><?= htmlspecialchars(t('Paid From')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="payment_account_id" required>
-                            <option value="">Select account…</option>
+                            <option value=""><?= htmlspecialchars(t('Select account…')) ?></option>
                             <?php foreach ($ri_cash_accounts as $acc): ?>
                             <option value="<?= (int)$acc['account_id'] ?>"><?= caseFormat(($acc['account_code'] ? $acc['account_code'] . ' — ' : '') . $acc['account_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">Cash/bank account the money is paid from.</small>
+                        <small class="text-muted"><?= htmlspecialchars(t('Cash/bank account the money is paid from.')) ?></small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold"><?= t('Payment Reference') ?></label>
-                        <input type="text" class="form-control" name="payment_ref" placeholder="e.g. transaction no., cheque no.">
+                        <input type="text" class="form-control" name="payment_ref" placeholder="<?= htmlspecialchars(t('e.g. transaction no., cheque no.')) ?>">
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-primary" id="payBtn">
-                        <i class="bi bi-check-circle me-1"></i> Confirm Payment
+                        <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Confirm Payment')) ?>
                     </button>
                 </div>
             </form>
@@ -578,7 +578,7 @@ $(document).ready(function () {
         const raised = $('#f-raised').val();
         if (terms === 'Custom') {
             $('#f-due-date').removeAttr('readonly');
-            $('#due-date-hint').text('Pick the due date manually.');
+            $('#due-date-hint').text(<?= tj('Pick the due date manually.') ?>);
             return;
         }
         let offset = null;
@@ -593,10 +593,10 @@ $(document).ready(function () {
             const d = new Date(raised);
             d.setDate(d.getDate() + offset);
             $('#f-due-date').val(d.toISOString().split('T')[0]).attr('readonly', true);
-            $('#due-date-hint').text('Auto-computed from Payment Terms.');
+            $('#due-date-hint').text(<?= tj('Auto-computed from Payment Terms.') ?>);
         } else {
             $('#f-due-date').val('').removeAttr('readonly');
-            $('#due-date-hint').text('Auto-set from Payment Terms + Date Raised.');
+            $('#due-date-hint').text(<?= tj('Auto-set from Payment Terms + Date Raised.') ?>);
         }
     }
 
@@ -610,7 +610,7 @@ $(document).ready(function () {
             $('#f-payment-terms-days').val('').focus();
             $('#f-payment-terms-value').val('');
             $('#f-due-date').val('').removeAttr('readonly');
-            $('#due-date-hint').text('Type the number of days — due date auto-computes.');
+            $('#due-date-hint').text(<?= tj('Type the number of days — due date auto-computes.') ?>);
             return;
         }
         $('#f-payment-terms-value').val(val);
@@ -636,7 +636,7 @@ $(document).ready(function () {
         $('#f-payment-terms-days').val('');
         $('#f-payment-terms-value').val('');
         $('#f-due-date').val('').removeAttr('readonly');
-        $('#due-date-hint').text('Auto-set from Payment Terms + Date Raised.');
+        $('#due-date-hint').text(<?= tj('Auto-set from Payment Terms + Date Raised.') ?>);
     });
 
     $('#f-raised').on('change', recalcDueDate);
@@ -689,13 +689,13 @@ $(document).ready(function () {
             if (after > total) {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Exceeds PO Amount',
+                    title: <?= tj('Exceeds PO Amount') ?>,
                     html: 'This invoice (<strong>' + formatTZS(amt) + '</strong>) plus previous invoices ' +
                           '(<strong>' + formatTZS(_poSummaryCache.invoiced_total) + '</strong>) totals ' +
                           '<strong>' + formatTZS(after) + '</strong>, which is over the PO Total of ' +
                           '<strong>' + formatTZS(total) + '</strong>.<br><br>' +
                           'Return the invoice to the supplier so they can issue a corrected amount.',
-                    confirmButtonText: 'OK'
+                    confirmButtonText: <?= tj('OK') ?>
                 });
                 return;
             }
@@ -723,17 +723,17 @@ $(document).ready(function () {
                     if (modal) modal.hide();
                     // Opened from a project's Bills tab → return there after saving.
                     if (RI_RETURN_URL) {
-                        Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, timer: 1400, showConfirmButton: false })
+                        Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, timer: 1400, showConfirmButton: false })
                             .then(function () { window.location.href = RI_RETURN_URL; });
                         return;
                     }
                     loadInvoices();
-                    Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, showConfirmButton: true });
+                    Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, showConfirmButton: true });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
@@ -754,7 +754,7 @@ $(document).ready(function () {
                 const $sel = $('#f-project');
                 $sel.empty().append($('<option>').val(RI_LOCK_PROJECT).text(RI_LOCK_PROJECT_NAME))
                     .val(RI_LOCK_PROJECT).prop('disabled', true).trigger('change.select2');
-                $('#project-label').html('Project <span class="badge bg-primary ms-1"><i class="bi bi-lock-fill me-1"></i>Auto-set</span>');
+                $('#project-label').html('Project <span class="badge bg-primary ms-1"><i class="bi bi-lock-fill me-1"></i><?= htmlspecialchars(t('Auto-set')) ?></span>');
             }
         }
         // Cost-account options don't change per supplier — load once and cache.
@@ -777,7 +777,7 @@ $(document).ready(function () {
         $('#f-payment-terms-days').val('');
         $('#f-payment-terms-value').val('');
         $('#f-due-date').removeAttr('readonly');
-        $('#due-date-hint').text('Auto-set from Payment Terms + Date Raised.');
+        $('#due-date-hint').text(<?= tj('Auto-set from Payment Terms + Date Raised.') ?>);
         riClearItems();
         _riEditLoading = false;
         hidePoSummary();
@@ -807,9 +807,9 @@ $(document).ready(function () {
                 if (pm) pm.hide();
                 if (vm) vm.hide();
                 loadInvoices();
-                Swal.fire({ icon: 'success', title: 'Payment Recorded!', text: res.message, showConfirmButton: true });
+                Swal.fire({ icon: 'success', title: <?= tj('Payment Recorded!') ?>, text: res.message, showConfirmButton: true });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json').always(function () { btn.prop('disabled', false).html(orig); });
     });
@@ -835,15 +835,15 @@ function initDataTable() {
             BMSSerial.column({ className: 'ps-3 text-muted small' }),
             { data: 'invoice_ref', render: v => `<span class="fw-bold">${safeOutput(v)}</span>` },
             { data: 'invoice_type', render: v => v === 'supplier'
-                ? '<span class="badge badge-supplier"><i class="bi bi-building me-1"></i>Supplier</span>'
-                : '<span class="badge badge-sc"><i class="bi bi-people me-1"></i>Sub-Contractor</span>' },
+                ? '<span class="badge badge-supplier"><i class="bi bi-building me-1"></i><?= htmlspecialchars(t('Supplier')) ?></span>'
+                : '<span class="badge badge-sc"><i class="bi bi-people me-1"></i><?= htmlspecialchars(t('Sub-Contractor')) ?></span>' },
             { data: 'party_name', render: v => safeOutput(v) },
             { data: 'date_raised' },
             { data: 'due_date', render: (v, t, row) => {
                 if (!v) return '<span class="text-muted small">—</span>';
                 const today = new Date().toISOString().split('T')[0];
                 const overdue = row.status === 'approved' && v < today;
-                return v + (overdue ? ' <span class="badge bg-danger ms-1" style="font-size:.63rem">Overdue</span>' : '');
+                return v + (overdue ? ' <span class="badge bg-danger ms-1" style="font-size:.63rem"><?= htmlspecialchars(t('Overdue')) ?></span>' : '');
             }},
             { data: null, render: (d, t, row) => row.invoice_type === 'supplier'
                 ? (row.po_number ? `<span class="badge bg-light text-dark border">${safeOutput(row.po_number)}</span>` : '—')
@@ -884,7 +884,7 @@ function loadInvoices(callback) {
     }).fail(function (xhr) {
         $('#list-message').html(
             '<div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i>' +
-            'Could not load invoices — HTTP ' + xhr.status + ': ' +
+            <?= tj('Could not load invoices') ?> + ' — HTTP ' + xhr.status + ': ' +
             (xhr.responseText ? xhr.responseText.substring(0, 300) : 'no response') +
             '</div>'
         );
@@ -920,9 +920,9 @@ function openAddModal() {
 // own Actions menu would (accurate amount_paid / subtotal / WHT default).
 function deepLinkPay(id) {
     const row = (allRows || []).find(r => String(r.id) === String(id));
-    if (!row) { Swal.fire({ icon: 'error', title: 'Not found', text: 'Bill not found.' }); return; }
+    if (!row) { Swal.fire({ icon: 'error', title: <?= tj('Not found') ?>, text: <?= tj('Bill not found.') ?> }); return; }
     if (row.status !== 'approved' && row.status !== 'partial') {
-        Swal.fire({ icon: 'info', title: 'Not payable', text: 'This bill is not in an approved or partial state.' });
+        Swal.fire({ icon: 'info', title: <?= tj('Not payable') ?>, text: <?= tj('This bill is not in an approved or partial state.') ?> });
         return;
     }
     openPaymentModal(row.id, row.invoice_ref, row.amount, row.subtotal || 0, row.default_wht_rate_id || 0, row.amount_paid || 0);
@@ -930,7 +930,7 @@ function deepLinkPay(id) {
 
 function editRow(id) {
     $.getJSON(RI_API, { action: 'get', id: id }, function (res) {
-        if (!res.success) { Swal.fire('Error', 'Could not load invoice data.', 'error'); return; }
+        if (!res.success) { Swal.fire(<?= tj('Error') ?>, <?= tj('Could not load invoice data.') ?>, 'error'); return; }
         const d = res.data;
         $('#f-id').val(d.id);
         $('#f-ref').val(d.invoice_ref);
@@ -940,15 +940,15 @@ function editRow(id) {
         $('#f-due-date').val(d.due_date || '');
         if (d.payment_terms && d.payment_terms !== 'Custom') {
             $('#f-due-date').attr('readonly', true);
-            $('#due-date-hint').text('Auto-computed from Payment Terms.');
+            $('#due-date-hint').text(<?= tj('Auto-computed from Payment Terms.') ?>);
         } else {
             $('#f-due-date').removeAttr('readonly');
-            $('#due-date-hint').text('Auto-set from Payment Terms + Date Raised.');
+            $('#due-date-hint').text(<?= tj('Auto-set from Payment Terms + Date Raised.') ?>);
         }
         $('#f-amount').val(d.amount);
         $('#f-notes').val(d.notes);
         if (d.attachment) {
-            $('#current-attachment').removeClass('d-none').text('Current: ' + d.attachment.split('/').pop());
+            $('#current-attachment').removeClass('d-none').text(<?= tj('Current:') ?> + ' ' + d.attachment.split('/').pop());
         }
         setTypeMode(d.invoice_type);
         $('[name=invoice_type][value=' + d.invoice_type + ']').prop('checked', true);
@@ -992,20 +992,20 @@ function editRow(id) {
 
 function confirmDelete(id, ref) {
     Swal.fire({
-        title: 'Delete Invoice?',
-        text: 'Invoice "' + ref + '" will be deleted. This cannot be undone.',
+        title: <?= tj('Delete Invoice?') ?>,
+        text: <?= tj('Invoice "') ?> + ref + '" will be deleted. This cannot be undone.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(RI_API + '?action=delete', { id: id, _csrf: CSRF_TOKEN }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, showConfirmButton: true })
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, showConfirmButton: true })
                     .then(() => loadInvoices());
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }, 'json');
     });
@@ -1021,31 +1021,31 @@ function viewRow(id) {
 
     $.getJSON(RI_API, { action: 'get', id: id }, function (res) {
         if (!res.success) {
-            $('#viewBody').html('<div class="alert alert-danger">Could not load invoice data.</div>');
+            $('#viewBody').html('<div class="alert alert-danger"><?= htmlspecialchars(t('Could not load invoice data.')) ?></div>');
             return;
         }
         const d = res.data;
         const typeBadge = d.invoice_type === 'supplier'
-            ? '<span class="badge badge-supplier"><i class="bi bi-building me-1"></i>Supplier</span>'
-            : '<span class="badge badge-sc"><i class="bi bi-people me-1"></i>Sub-Contractor</span>';
+            ? '<span class="badge badge-supplier"><i class="bi bi-building me-1"></i><?= htmlspecialchars(t('Supplier')) ?></span>'
+            : '<span class="badge badge-sc"><i class="bi bi-people me-1"></i><?= htmlspecialchars(t('Sub-Contractor')) ?></span>';
 
         let refRow = '';
         if (d.invoice_type === 'supplier' && d.po_number) {
-            refRow = `<div class="col-md-6"><div class="text-muted small">PO Reference</div><div class="fw-bold">${safeOutput(d.po_number)}</div></div>`;
+            refRow = `<div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('PO Reference')) ?></div><div class="fw-bold">${safeOutput(d.po_number)}</div></div>`;
         }
         if (d.project_name) {
-            refRow += `<div class="col-md-6"><div class="text-muted small">Project</div><div class="fw-bold">${safeOutput(d.project_name)}</div></div>`;
+            refRow += `<div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Project')) ?></div><div class="fw-bold">${safeOutput(d.project_name)}</div></div>`;
         }
         // Basis fields are legacy — show only when an older record still has them.
         let scRows = '';
         if (d.invoice_type === 'sub_contractor' && (d.sc_invoice_basis || d.sc_basis_ref)) {
             scRows = `
-            <div class="col-md-6"><div class="text-muted small">Invoice Basis</div><div class="fw-bold">${safeOutput(d.sc_invoice_basis) || '—'}</div></div>
-            <div class="col-md-6"><div class="text-muted small">Basis Reference</div><div class="fw-bold">${safeOutput(d.sc_basis_ref) || '—'}</div></div>`;
+            <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Invoice Basis')) ?></div><div class="fw-bold">${safeOutput(d.sc_invoice_basis) || '—'}</div></div>
+            <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Basis Reference')) ?></div><div class="fw-bold">${safeOutput(d.sc_basis_ref) || '—'}</div></div>`;
         }
         const attachmentHtml = d.attachment
-            ? `<a href="#" onclick="viewAttachment('${d.attachment}'); return false;" class="btn btn-sm btn-outline-secondary"><i class="bi bi-paperclip me-1"></i>View Attachment</a>`
-            : `<span class="text-muted small">No attachment</span>`;
+            ? `<a href="#" onclick="viewAttachment('${d.attachment}'); return false;" class="btn btn-sm btn-outline-secondary"><i class="bi bi-paperclip me-1"></i><?= htmlspecialchars(t('View Attachment')) ?></a>`
+            : `<span class="text-muted small"><?= htmlspecialchars(t('No attachment')) ?></span>`;
 
         // Line items (supplier invoices that have them).
         let itemsHtml = '';
@@ -1062,14 +1062,14 @@ function viewRow(id) {
                     <td class="text-end">${parseFloat(it.tax_rate)||0}%</td>
                     <td class="text-end">${formatCurrency(lt)}</td></tr>`;
             });
-            itemsHtml = `<div class="col-12"><div class="text-muted small mb-1">Items</div>
+            itemsHtml = `<div class="col-12"><div class="text-muted small mb-1"><?= htmlspecialchars(t('Items')) ?></div>
                 <div class="table-responsive border rounded"><table class="table table-sm mb-0">
                 <thead class="table-light"><tr><th><?= t('Product/Item') ?></th><th class="text-end"><?= t('Qty') ?></th><th><?= t('Unit') ?></th><th class="text-end"><?= t('Unit Price') ?></th><th class="text-end"><?= t('Tax') ?></th><th class="text-end"><?= t('Total') ?></th></tr></thead>
                 <tbody>${rows}</tbody>
                 <tfoot>
-                    <tr><td colspan="5" class="text-end fw-semibold">Subtotal</td><td class="text-end fw-semibold">${formatCurrency(sub)}</td></tr>
+                    <tr><td colspan="5" class="text-end fw-semibold"><?= htmlspecialchars(t('Subtotal')) ?></td><td class="text-end fw-semibold">${formatCurrency(sub)}</td></tr>
                     <tr><td colspan="5" class="text-end">VAT</td><td class="text-end">${formatCurrency(vat)}</td></tr>
-                    <tr class="table-primary"><td colspan="5" class="text-end fw-bold">Grand Total</td><td class="text-end fw-bold">${formatCurrency(sub+vat)}</td></tr>
+                    <tr class="table-primary"><td colspan="5" class="text-end fw-bold"><?= htmlspecialchars(t('Grand Total')) ?></td><td class="text-end fw-bold">${formatCurrency(sub+vat)}</td></tr>
                 </tfoot></table></div></div>`;
         }
 
@@ -1080,16 +1080,16 @@ function viewRow(id) {
                     ${statusBadge(d.status)}
                     ${typeBadge}
                 </div>
-                <div class="col-md-6"><div class="text-muted small">From</div><div class="fw-bold">${safeOutput(d.party_name)}</div></div>
-                <div class="col-md-6"><div class="text-muted small">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div><div class="fw-bold text-primary fs-5"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${formatCurrency(d.amount)}</div></div>
-                <div class="col-md-6"><div class="text-muted small">Date Raised</div><div class="fw-bold">${safeOutput(d.date_raised)}</div></div>
-                <div class="col-md-6"><div class="text-muted small">Date Recorded</div><div class="fw-bold">${safeOutput(d.date_recorded)}</div></div>
+                <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('From')) ?></div><div class="fw-bold">${safeOutput(d.party_name)}</div></div>
+                <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Amount (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div><div class="fw-bold text-primary fs-5"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${formatCurrency(d.amount)}</div></div>
+                <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Date Raised')) ?></div><div class="fw-bold">${safeOutput(d.date_raised)}</div></div>
+                <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Date Recorded')) ?></div><div class="fw-bold">${safeOutput(d.date_recorded)}</div></div>
                 ${refRow}
                 ${scRows}
                 ${itemsHtml}
-                <div class="col-md-6"><div class="text-muted small">Recorded By</div><div class="fw-bold">${safeOutput(d.recorded_by_name) || '—'}</div></div>
-                <div class="col-md-6"><div class="text-muted small">Created At</div><div class="fw-bold">${safeOutput(d.created_at)}</div></div>
-                ${d.notes ? `<div class="col-12"><div class="text-muted small">Notes</div><div class="border rounded p-2 bg-light">${safeOutput(d.notes)}</div></div>` : ''}
+                <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Recorded By')) ?></div><div class="fw-bold">${safeOutput(d.recorded_by_name) || '—'}</div></div>
+                <div class="col-md-6"><div class="text-muted small"><?= htmlspecialchars(t('Created At')) ?></div><div class="fw-bold">${safeOutput(d.created_at)}</div></div>
+                ${d.notes ? `<div class="col-12"><div class="text-muted small"><?= htmlspecialchars(t('Notes')) ?></div><div class="border rounded p-2 bg-light">${safeOutput(d.notes)}</div></div>` : ''}
                 <div class="col-12 pt-1">${attachmentHtml}</div>
             </div>
         `);
@@ -1098,11 +1098,11 @@ function viewRow(id) {
         // Status action buttons in footer
         let statusHtml = '';
         if (RI_CAN_REVIEW && d.status === 'pending')
-            statusHtml = `<button class="btn btn-outline-info" onclick="changeStatus(${d.id},'reviewed','${safeOutput(d.invoice_ref)}')"><i class="bi bi-check2 me-1"></i> Mark Reviewed</button>`;
+            statusHtml = `<button class="btn btn-outline-info" onclick="changeStatus(${d.id},'reviewed','${safeOutput(d.invoice_ref)}')"><i class="bi bi-check2 me-1"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></button>`;
         if (RI_CAN_APPROVE && d.status === 'reviewed')
-            statusHtml = `<button class="btn btn-primary" onclick="changeStatus(${d.id},'approved','${safeOutput(d.invoice_ref)}')"><i class="bi bi-check-circle me-1"></i> Approve</button>`;
+            statusHtml = `<button class="btn btn-primary" onclick="changeStatus(${d.id},'approved','${safeOutput(d.invoice_ref)}')"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Approve')) ?></button>`;
         if (RI_CAN_APPROVE && (d.status === 'approved' || d.status === 'partial'))
-            statusHtml = `<button class="btn btn-primary" onclick="openPaymentModal(${d.id},'${safeOutput(d.invoice_ref)}',${d.amount},${d.subtotal||0},${d.default_wht_rate_id||0},${d.amount_paid||0})"><i class="bi bi-cash-coin me-1"></i> Record Payment</button>`;
+            statusHtml = `<button class="btn btn-primary" onclick="openPaymentModal(${d.id},'${safeOutput(d.invoice_ref)}',${d.amount},${d.subtotal||0},${d.default_wht_rate_id||0},${d.amount_paid||0})"><i class="bi bi-cash-coin me-1"></i> <?= htmlspecialchars(t('Record Payment')) ?></button>`;
         $('#viewStatusActions').html(statusHtml);
     });
 }
@@ -1113,7 +1113,7 @@ function viewToEdit() {
 }
 
 function viewAttachment(path) {
-    if (!path) { Swal.fire('No Attachment', 'This invoice has no attachment.', 'info'); return; }
+    if (!path) { Swal.fire(<?= tj('No Attachment') ?>, <?= tj('This invoice has no attachment.') ?>, 'info'); return; }
     window.open(APP_URL + '/' + path, '_blank');
 }
 
@@ -1141,7 +1141,7 @@ function setTypeMode(type) {
     if (type === 'supplier') {
         $('#who-label').html('Supplier <span class="text-danger">*</span>');
         $('.supplier-only').removeClass('d-none');     // PO Reference
-        $('#project-label').html('Project <small class="text-muted fw-normal">(optional)</small>');
+        $('#project-label').html('Project <small class="text-muted fw-normal"><?= htmlspecialchars(t('(optional)')) ?></small>');
         $('#f-project').removeAttr('required');
     } else {
         $('#who-label').html('Sub-Contractor <span class="text-danger">*</span>');
@@ -1186,7 +1186,7 @@ function checkDuplicate() {
                 const e = res.exact;
                 html += `<div class="alert alert-danger py-2 px-3 mb-0">
                     <i class="bi bi-exclamation-octagon-fill me-1"></i>
-                    <strong>Duplicate reference —</strong>
+                    <strong><?= htmlspecialchars(t('Duplicate reference —')) ?></strong>
                     <a href="${RI_VIEW_URL}?id=${e.id}" target="_blank" class="alert-link fw-bold">${safeOutput(e.invoice_ref)}</a>
                     already exists for this supplier
                     (<?= htmlspecialchars(bmsCompanyCurrency()) ?> ${formatCurrency(e.amount)}&ensp;&bull;&ensp;${safeOutput(e.date_raised)}&ensp;&bull;&ensp;<em>${safeOutput(e.status)}</em>).
@@ -1199,7 +1199,7 @@ function checkDuplicate() {
                 }).join('; &ensp;');
                 html += `<div class="alert alert-warning py-2 px-3 mb-0${res.exact ? ' mt-1' : ''}">
                     <i class="bi bi-exclamation-triangle-fill me-1"></i>
-                    <strong>Similar invoice(s) found:</strong> ${rows}.
+                    <strong><?= htmlspecialchars(t('Similar invoice(s) found:')) ?></strong> ${rows}.
                     Verify these are not duplicates.
                 </div>`;
             }
@@ -1232,7 +1232,7 @@ function loadPOs(supplierId, cb) {
     };
     $.getJSON(RI_API, params, function (res) {
         const $sel = $('#f-po');
-        $sel.empty().append('<option value="">— Select PO (optional) —</option>');
+        $sel.empty().append('<option value=""><?= htmlspecialchars(t('— Select PO (optional) —')) ?></option>');
         (res.data || []).forEach(function (item) {
             $sel.append($('<option>').val(item.id).text(item.text));
         });
@@ -1246,7 +1246,7 @@ function loadWarehouses(projectId, cb) {
     $.getJSON(RI_API, { action: 'get_warehouses', project_id: projectId || '' }, function (res) {
         const $sel = $('#f-warehouse');
         const cur = $sel.val();
-        $sel.empty().append('<option value="">— All / None —</option>');
+        $sel.empty().append('<option value=""><?= htmlspecialchars(t('— All / None —')) ?></option>');
         (res.data || []).forEach(function (w) { $sel.append($('<option>').val(w.id).text(w.text)); });
         if (cur) $sel.val(cur);
         if ($sel.hasClass('select2-hidden-accessible')) $sel.trigger('change.select2');
@@ -1274,7 +1274,7 @@ function riAddItemRow(item) {
                 </select>
             </td>
             <td class="text-end fw-bold ri-item-total">0.00</td>
-            <td class="text-center"><button type="button" class="btn btn-sm btn-danger ri-del-btn" onclick="riRemoveItemRow(this)" title="Remove item"><i class="bi bi-trash3-fill"></i></button></td>
+            <td class="text-center"><button type="button" class="btn btn-sm btn-danger ri-del-btn" onclick="riRemoveItemRow(this)" title="<?= htmlspecialchars(t('Remove item')) ?>"><i class="bi bi-trash3-fill"></i></button></td>
         </tr>`;
     $('#ri-itemsBody').append(tr);
     riCalcTotals();
@@ -1381,18 +1381,18 @@ function recalcPoAfter() {
 
     if (after > total) {
         const over = after - total;
-        $st.removeClass().addClass('badge bg-danger').text('Exceeds PO');
+        $st.removeClass().addClass('badge bg-danger').text(<?= tj('Exceeds PO') ?>);
         $war.removeClass('d-none')
             .html('<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>' +
                   '<strong>This invoice exceeds the PO by ' + formatTZS(over) + '.</strong> ' +
                   'Return it to the supplier to issue a corrected amount.');
         $fb.removeClass('d-none').addClass('text-danger').text('Amount exceeds PO remaining capacity by ' + formatTZS(over));
     } else if (after === total) {
-        $st.removeClass().addClass('badge bg-success').text('Fully Billed');
+        $st.removeClass().addClass('badge bg-success').text(<?= tj('Fully Billed') ?>);
     } else if (after > total * 0.9) {
-        $st.removeClass().addClass('badge bg-warning text-dark').text('Near Cap');
+        $st.removeClass().addClass('badge bg-warning text-dark').text(<?= tj('Near Cap') ?>);
     } else {
-        $st.removeClass().addClass('badge bg-primary').text('Within Capacity');
+        $st.removeClass().addClass('badge bg-primary').text(<?= tj('Within Capacity') ?>);
     }
 }
 
@@ -1400,7 +1400,7 @@ function loadProjects(supplierId, type, cb) {
     if (!supplierId) return;
     $.getJSON(RI_API, { action: 'get_projects', supplier_id: supplierId, type: type || 'sub_contractor' }, function (res) {
         const $sel = $('#f-project');
-        $sel.empty().append('<option value="">— Select Project —</option>');
+        $sel.empty().append('<option value=""><?= htmlspecialchars(t('— Select Project —')) ?></option>');
         (res.data || []).forEach(function (item) {
             $sel.append($('<option>').val(item.id).text(item.text));
         });
@@ -1442,7 +1442,7 @@ function initSelect2InModal() {
     const $modal = $('#invoiceModal');
     $modal.find('.select2-static').each(function () {
         if (!$(this).hasClass('select2-hidden-accessible')) {
-            $(this).select2({ theme: 'bootstrap-5', dropdownParent: $modal, placeholder: 'Select...', allowClear: true, width: '100%' });
+            $(this).select2({ theme: 'bootstrap-5', dropdownParent: $modal, placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
         }
     });
 }
@@ -1465,20 +1465,20 @@ function actionButtons(row) {
                 <i class="bi bi-gear"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow">
-                <li><a class="dropdown-item py-2" href="${RI_VIEW_URL}?id=${row.id}"><i class="bi bi-eye text-primary me-2"></i> View</a></li>
-                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewAttachment('${row.attachment || ''}')"><i class="bi bi-paperclip text-secondary me-2"></i> View/Download Attachment</a></li>`;
+                <li><a class="dropdown-item py-2" href="${RI_VIEW_URL}?id=${row.id}"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View')) ?></a></li>
+                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewAttachment('${row.attachment || ''}')"><i class="bi bi-paperclip text-secondary me-2"></i> <?= htmlspecialchars(t('View/Download Attachment')) ?></a></li>`;
     if (RI_CAN_REVIEW && row.status === 'pending')
-        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'reviewed','${ref}')"><i class="bi bi-check2 text-info me-2"></i> Mark Reviewed</a></li>`;
+        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'reviewed','${ref}')"><i class="bi bi-check2 text-info me-2"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></a></li>`;
     if (RI_CAN_APPROVE && row.status === 'reviewed')
-        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'approved','${ref}')"><i class="bi bi-check-circle text-primary me-2"></i> Approve</a></li>`;
+        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'approved','${ref}')"><i class="bi bi-check-circle text-primary me-2"></i> <?= htmlspecialchars(t('Approve')) ?></a></li>`;
     if (RI_CAN_APPROVE && (row.status === 'approved' || row.status === 'partial'))
-        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openPaymentModal(${row.id},'${ref}',${row.amount},${row.subtotal||0},${row.default_wht_rate_id||0},${row.amount_paid||0})"><i class="bi bi-cash-coin text-primary me-2"></i> Record Payment</a></li>`;
+        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openPaymentModal(${row.id},'${ref}',${row.amount},${row.subtotal||0},${row.default_wht_rate_id||0},${row.amount_paid||0})"><i class="bi bi-cash-coin text-primary me-2"></i> <?= htmlspecialchars(t('Record Payment')) ?></a></li>`;
     if (RI_CAN_EDIT)
-        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="editRow(${row.id})"><i class="bi bi-pencil text-info me-2"></i> Edit</a></li>`;
+        btns += `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="editRow(${row.id})"><i class="bi bi-pencil text-info me-2"></i> <?= htmlspecialchars(t('Edit')) ?></a></li>`;
     // Hide Delete once a Bill has any payment — deleting would corrupt AP (the
     // payment's Dr AP / Cr Bank would remain after the accrual is reversed).
     if (RI_CAN_DELETE && !((parseFloat(row.amount_paid) > 0) || row.status === 'partial' || row.status === 'paid'))
-        btns += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmDelete(${row.id}, '${ref}')"><i class="bi bi-trash me-2"></i> Delete</a></li>`;
+        btns += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmDelete(${row.id}, '${ref}')"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>`;
     btns += `</ul></div>`;
     return btns;
 }
@@ -1495,7 +1495,7 @@ function changeStatus(id, newStatus, ref) {
     const labels = { reviewed: 'Mark Reviewed', approved: 'Approve' };
     Swal.fire({
         title: labels[newStatus] + '?',
-        text: 'Invoice: ' + ref,
+        text: <?= tj('Invoice:') ?> + ' ' + ref,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
@@ -1508,9 +1508,9 @@ function changeStatus(id, newStatus, ref) {
                 if (res.success) {
                     if (vm) vm.hide();
                     loadInvoices();
-                    Swal.fire({ icon: 'success', title: 'Done!', text: res.message, showConfirmButton: true });
+                    Swal.fire({ icon: 'success', title: <?= tj('Done!') ?>, text: res.message, showConfirmButton: true });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             }, 'json');
     });
@@ -1573,14 +1573,14 @@ function setPaymentTermsUI(terms) {
 
 function renderCards(rows) {
     if (!rows.length) {
-        $('#cardView').html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-2"></i>No received invoices found</div>');
+        $('#cardView').html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-2"></i><?= htmlspecialchars(t('No received invoices found')) ?></div>');
         return;
     }
     let html = '';
     rows.forEach(function (row) {
         const typeLabel = row.invoice_type === 'supplier'
-            ? '<span class="badge badge-supplier">Supplier</span>'
-            : '<span class="badge badge-sc">Sub-Contractor</span>';
+            ? '<span class="badge badge-supplier"><?= htmlspecialchars(t('Supplier')) ?></span>'
+            : '<span class="badge badge-sc"><?= htmlspecialchars(t('Sub-Contractor')) ?></span>';
         const ref = row.po_number || row.project_name || '—';
         html += `
         <div class="col-12">
@@ -1592,7 +1592,7 @@ function renderCards(rows) {
                     </div>
                     <div style="font-size:0.8rem" class="text-muted">${typeLabel} &nbsp; ${safeOutput(row.party_name)}</div>
                     <div style="font-size:0.8rem" class="text-muted">Raised: ${row.date_raised} &nbsp;|&nbsp; ${safeOutput(ref)}</div>
-                    ${(()=>{ const today=new Date().toISOString().split('T')[0]; const overdue=row.status==='approved'&&row.due_date&&row.due_date<today; return row.due_date ? `<div style="font-size:0.78rem" class="${overdue?'text-danger fw-bold':'text-muted'}">Due: ${row.due_date}${overdue?' <span class=\'badge bg-danger\' style=\'font-size:.6rem\'>Overdue</span>':''}</div>` : ''; })()}
+                    ${(()=>{ const today=new Date().toISOString().split('T')[0]; const overdue=row.status==='approved'&&row.due_date&&row.due_date<today; return row.due_date ? `<div style="font-size:0.78rem" class="${overdue?'text-danger fw-bold':'text-muted'}"><?= htmlspecialchars(t('Due:')) ?> ${row.due_date}${overdue?' <span class=\'badge bg-danger\' style=\'font-size:.6rem\'><?= htmlspecialchars(t('Overdue')) ?></span>':''}</div>` : ''; })()}
                     <div class="fw-bold text-primary" style="font-size:0.85rem"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${formatCurrency(row.amount)}</div>
                 </div>
                 <div class="card-footer bg-white p-2 border-top d-flex justify-content-end">
@@ -1601,13 +1601,13 @@ function renderCards(rows) {
                             <i class="bi bi-gear"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li><a class="dropdown-item py-2" href="${RI_VIEW_URL}?id=${row.id}"><i class="bi bi-eye text-primary me-2"></i> View</a></li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewAttachment('${row.attachment || ''}')"><i class="bi bi-paperclip text-secondary me-2"></i> View/Download Attachment</a></li>
-                            ${RI_CAN_REVIEW && row.status === 'pending' ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'reviewed','${safeOutput(row.invoice_ref)}')"><i class="bi bi-check2 text-info me-2"></i> Mark Reviewed</a></li>` : ''}
-                            ${RI_CAN_APPROVE && row.status === 'reviewed' ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'approved','${safeOutput(row.invoice_ref)}')"><i class="bi bi-check-circle text-primary me-2"></i> Approve</a></li>` : ''}
-                            ${RI_CAN_APPROVE && (row.status === 'approved' || row.status === 'partial') ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openPaymentModal(${row.id},'${safeOutput(row.invoice_ref)}',${row.amount},${row.subtotal||0},${row.default_wht_rate_id||0},${row.amount_paid||0})"><i class="bi bi-cash-coin text-primary me-2"></i> Record Payment</a></li>` : ''}
-                            ${RI_CAN_EDIT   ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="editRow(${row.id})"><i class="bi bi-pencil text-info me-2"></i> Edit</a></li>` : ''}
-                            ${RI_CAN_DELETE && !((parseFloat(row.amount_paid) > 0) || row.status === 'partial' || row.status === 'paid') ? `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmDelete(${row.id},'${safeOutput(row.invoice_ref)}')"><i class="bi bi-trash me-2"></i> Delete</a></li>` : ''}
+                            <li><a class="dropdown-item py-2" href="${RI_VIEW_URL}?id=${row.id}"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View')) ?></a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewAttachment('${row.attachment || ''}')"><i class="bi bi-paperclip text-secondary me-2"></i> <?= htmlspecialchars(t('View/Download Attachment')) ?></a></li>
+                            ${RI_CAN_REVIEW && row.status === 'pending' ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'reviewed','${safeOutput(row.invoice_ref)}')"><i class="bi bi-check2 text-info me-2"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></a></li>` : ''}
+                            ${RI_CAN_APPROVE && row.status === 'reviewed' ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeStatus(${row.id},'approved','${safeOutput(row.invoice_ref)}')"><i class="bi bi-check-circle text-primary me-2"></i> <?= htmlspecialchars(t('Approve')) ?></a></li>` : ''}
+                            ${RI_CAN_APPROVE && (row.status === 'approved' || row.status === 'partial') ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openPaymentModal(${row.id},'${safeOutput(row.invoice_ref)}',${row.amount},${row.subtotal||0},${row.default_wht_rate_id||0},${row.amount_paid||0})"><i class="bi bi-cash-coin text-primary me-2"></i> <?= htmlspecialchars(t('Record Payment')) ?></a></li>` : ''}
+                            ${RI_CAN_EDIT   ? `<li><hr class="dropdown-divider opacity-50"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="editRow(${row.id})"><i class="bi bi-pencil text-info me-2"></i> <?= htmlspecialchars(t('Edit')) ?></a></li>` : ''}
+                            ${RI_CAN_DELETE && !((parseFloat(row.amount_paid) > 0) || row.status === 'partial' || row.status === 'paid') ? `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmDelete(${row.id},'${safeOutput(row.invoice_ref)}')"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>` : ''}
                         </ul>
                     </div>
                 </div>

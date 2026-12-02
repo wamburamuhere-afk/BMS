@@ -71,7 +71,7 @@ try {
                                 WHERE ipc_id=? AND invoice_id IS NULL");
         $link->execute([$invoice_id, $ipc_id]);
         if ($link->rowCount() === 0) {
-            throw new Exception('An invoice already exists for this IPC');
+            throw new Exception(t('An invoice already exists for this IPC'));
         }
 
         $pdo->commit();
@@ -83,5 +83,5 @@ try {
     logActivity($pdo, $_SESSION['user_id'], "Created invoice {$invoice_number} from IPC {$ipc['ipc_number']}");
     echo json_encode(['success'=>true,'message'=>"Invoice {$invoice_number} created successfully",'invoice_id'=>$invoice_id,'invoice_number'=>$invoice_number]);
 } catch (Throwable $e) {
-    echo json_encode(['success'=>false,'message'=>'DB error: '.$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>t('DB error: ').$e->getMessage()]);
 }

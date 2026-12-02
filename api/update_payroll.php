@@ -26,7 +26,7 @@ try {
 try {
     $payroll_id = $_POST['payroll_id'] ?? null;
     if (!$payroll_id) {
-        throw new Exception('Payroll ID is required');
+        throw new Exception(t('Payroll ID is required'));
     }
 
     // Phase D — project-scope gate
@@ -39,7 +39,7 @@ try {
     $cur = $pdo->prepare("SELECT * FROM payroll WHERE payroll_id = ?");
     $cur->execute([$payroll_id]);
     $existing = $cur->fetch(PDO::FETCH_ASSOC);
-    if (!$existing) { throw new Exception('Payroll record not found'); }
+    if (!$existing) { throw new Exception(t('Payroll record not found')); }
 
     // Calculate gross and net (net now correctly nets out NSSF as well).
     $basic_salary = floatval($_POST['basic_salary'] ?? 0);
@@ -96,7 +96,7 @@ try {
             if (in_array($new_status, ['approved', 'processing'], true)) {
                 $txn = ensurePayrollAccrued($pdo, (int)$payroll_id, (int)$_SESSION['user_id']);
                 if (!$txn) {
-                    throw new Exception('GL accrual could not be re-posted — check the payroll account mapping in System Settings. The edit was not saved.');
+                    throw new Exception(t('GL accrual could not be re-posted — check the payroll account mapping in System Settings. The edit was not saved.'));
                 }
             }
         }

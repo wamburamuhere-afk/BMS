@@ -29,7 +29,7 @@ try {
 
     $quotation_id = intval($_POST['quotation_id'] ?? $_POST['order_id'] ?? 0);
     if (!$quotation_id) {
-        throw new Exception("Missing quotation ID");
+        throw new Exception(t("Missing quotation ID"));
     }
 
     // Phase C — block deletes against quotations on projects not in user scope
@@ -40,7 +40,7 @@ try {
     $quotation = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$quotation) {
-        throw new Exception("Quotation not found");
+        throw new Exception(t("Quotation not found"));
     }
 
     $pdo->beginTransaction();

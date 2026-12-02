@@ -26,15 +26,15 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 try {
     // Validate required fields
     if (empty($_POST['employee_ids']) || !is_array($_POST['employee_ids'])) {
-        throw new Exception('Please select at least one employee');
+        throw new Exception(t('Please select at least one employee'));
     }
     
     if (empty($_POST['attendance_date'])) {
-        throw new Exception('Attendance date is required');
+        throw new Exception(t('Attendance date is required'));
     }
     
     if (empty($_POST['status'])) {
-        throw new Exception('Status is required');
+        throw new Exception(t('Status is required'));
     }
     
     $employee_ids = $_POST['employee_ids'];
@@ -182,7 +182,7 @@ try {
         $first_error = !empty($errors) ? $errors[0] : 'Unknown error';
         error_log("All Bulk Attendance Attempts Failed. First error: " . $first_error);
         
-        throw new Exception('Failed to mark attendance for all selected employees. Error: ' . $first_error);
+        throw new Exception(t('Failed to mark attendance for all selected employees. Error: ') . $first_error);
     }
     
 } catch (Exception $e) {

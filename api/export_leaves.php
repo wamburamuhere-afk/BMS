@@ -22,7 +22,7 @@ $can_view_leaves = canView('leaves');
 $is_employee = (strtolower($user_role) == 'employee');
 
 if (!$can_view_leaves && !$is_employee) {
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 // Helper function for outputting CSV

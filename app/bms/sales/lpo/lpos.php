@@ -45,8 +45,8 @@ if (isAdmin()) {
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 lpo-list-sticky-nav">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item active">Customer LPOs</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Customer LPOs')) ?></li>
         </ol>
     </nav>
 
@@ -54,12 +54,12 @@ if (isAdmin()) {
         <div class="col-12">
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
                 <div class="d-print-none flex-grow-1">
-                    <h2 class="fw-bold mb-0 fs-4 fs-md-3 text-nowrap"><i class="bi bi-file-earmark-text text-success me-2"></i>Customer LPOs</h2>
-                    <p class="text-muted mb-0 small d-none d-md-block">Local Purchase Orders received from customers</p>
+                    <h2 class="fw-bold mb-0 fs-4 fs-md-3 text-nowrap"><i class="bi bi-file-earmark-text text-success me-2"></i><?= htmlspecialchars(t('Customer LPOs')) ?></h2>
+                    <p class="text-muted mb-0 small d-none d-md-block"><?= htmlspecialchars(t('Local Purchase Orders received from customers')) ?></p>
                 </div>
                 <div class="d-flex align-items-center gap-2 d-print-none">
                     <a href="<?= getUrl('lpo_create') ?>" class="btn btn-primary btn-sm shadow-sm px-3 text-nowrap" style="border-radius: 6px;">
-                        <i class="bi bi-plus-circle me-1"></i> New LPO
+                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New LPO')) ?>
                     </a>
                 </div>
             </div>
@@ -74,7 +74,7 @@ if (isAdmin()) {
                     <div class="stats-icon flex-shrink-0 d-none d-sm-flex"><i class="bi bi-file-earmark-text"></i></div>
                     <div class="flex-grow-1 overflow-hidden text-center text-sm-start">
                         <h4 class="mb-0 fw-bold text-nowrap" id="stat-total-lpos" style="font-size: 1.1rem;">0</h4>
-                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;">Total LPOs</small>
+                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Total LPOs')) ?></small>
                     </div>
                 </div>
             </div>
@@ -85,7 +85,7 @@ if (isAdmin()) {
                     <div class="stats-icon flex-shrink-0 d-none d-sm-flex"><i class="bi bi-cash-stack"></i></div>
                     <div class="flex-grow-1 overflow-hidden text-center text-sm-start">
                         <h4 class="mb-0 fw-bold" id="stat-total-amount" style="font-size: 1.1rem; word-break: break-word;"><?= htmlspecialchars(bmsCurrencySymbol()) ?>0.00</h4>
-                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;">Total Value</small>
+                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Total Value')) ?></small>
                     </div>
                 </div>
             </div>
@@ -96,7 +96,7 @@ if (isAdmin()) {
                     <div class="stats-icon flex-shrink-0 d-none d-sm-flex"><i class="bi bi-clock-history"></i></div>
                     <div class="flex-grow-1 overflow-hidden text-center text-sm-start">
                         <h4 class="mb-0 fw-bold text-nowrap" id="stat-pending-lpos" style="font-size: 1.1rem;">0</h4>
-                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;">Pending</small>
+                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Pending')) ?></small>
                     </div>
                 </div>
             </div>
@@ -107,7 +107,7 @@ if (isAdmin()) {
                     <div class="stats-icon flex-shrink-0 d-none d-sm-flex"><i class="bi bi-check-circle"></i></div>
                     <div class="flex-grow-1 overflow-hidden text-center text-sm-start">
                         <h4 class="mb-0 fw-bold" id="stat-approved-amount" style="font-size: 1.1rem; word-break: break-word;"><?= htmlspecialchars(bmsCurrencySymbol()) ?>0.00</h4>
-                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;">Approved</small>
+                        <small class="text-uppercase small fw-bold text-muted d-block text-truncate" style="font-size: 0.65rem;"><?= htmlspecialchars(t('Approved')) ?></small>
                     </div>
                 </div>
             </div>
@@ -117,26 +117,26 @@ if (isAdmin()) {
     <!-- Filters Card -->
     <div class="card mb-4 border-0 shadow-sm d-print-none">
         <div class="card-header bg-light py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i>Filters & Search</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i><?= htmlspecialchars(t('Filters & Search')) ?></h6>
         </div>
         <div class="card-body">
             <form id="filterForm" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Status')) ?></label>
                     <select class="form-select select2-static" id="lpo_filter_status" name="status">
-                        <option value="" <?= !$status ? 'selected' : '' ?>>All Statuses</option>
-                        <option value="pending" <?= $status == 'pending' ? 'selected' : '' ?>>Pending</option>
-                        <option value="reviewed" <?= $status == 'reviewed' ? 'selected' : '' ?>>Reviewed</option>
-                        <option value="approved" <?= $status == 'approved' ? 'selected' : '' ?>>Approved</option>
-                        <option value="partially_fulfilled" <?= $status == 'partially_fulfilled' ? 'selected' : '' ?>>Partially Fulfilled</option>
-                        <option value="fulfilled" <?= $status == 'fulfilled' ? 'selected' : '' ?>>Fulfilled</option>
-                        <option value="cancelled" <?= $status == 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
+                        <option value="" <?= !$status ? 'selected' : '' ?>><?= htmlspecialchars(t('All Statuses')) ?></option>
+                        <option value="pending" <?= $status == 'pending' ? 'selected' : '' ?>><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="reviewed" <?= $status == 'reviewed' ? 'selected' : '' ?>><?= htmlspecialchars(t('Reviewed')) ?></option>
+                        <option value="approved" <?= $status == 'approved' ? 'selected' : '' ?>><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="partially_fulfilled" <?= $status == 'partially_fulfilled' ? 'selected' : '' ?>><?= htmlspecialchars(t('Partially Fulfilled')) ?></option>
+                        <option value="fulfilled" <?= $status == 'fulfilled' ? 'selected' : '' ?>><?= htmlspecialchars(t('Fulfilled')) ?></option>
+                        <option value="cancelled" <?= $status == 'cancelled' ? 'selected' : '' ?>><?= htmlspecialchars(t('Cancelled')) ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Customer</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Customer')) ?></label>
                     <select class="form-select select2-static" id="lpo_filter_customer" name="customer">
-                        <option value="">All Customers</option>
+                        <option value=""><?= htmlspecialchars(t('All Customers')) ?></option>
                         <?php foreach ($customers as $c):
                             $cname = ($c['customer_type'] === 'business' && !empty($c['company_name'])) ? $c['company_name'] : $c['customer_name'];
                         ?>
@@ -145,19 +145,19 @@ if (isAdmin()) {
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('From')) ?></label>
                     <input type="date" class="form-control" name="date_from">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('To')) ?></label>
                     <input type="date" class="form-control" name="date_to">
                 </div>
                 <div class="col-12 d-flex justify-content-end gap-2 mt-3">
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-filter me-1"></i> Apply Filter
+                        <i class="bi bi-filter me-1"></i> <?= htmlspecialchars(t('Apply Filter')) ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary px-4" onclick="clearFilters()">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Clear')) ?>
                     </button>
                 </div>
             </form>
@@ -173,7 +173,7 @@ if (isAdmin()) {
                     <!-- Action Buttons -->
                     <div class="d-flex flex-wrap shadow-sm bg-white" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                         <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="copyLposTable()" style="background: #fff; height: 38px;">
-                            <i class="bi bi-clipboard text-info me-1"></i> Copy
+                            <i class="bi bi-clipboard text-info me-1"></i> <?= htmlspecialchars(t('Copy')) ?>
                         </button>
                         <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                         <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="exportLpos()" style="background: #fff; height: 38px;">
@@ -181,25 +181,25 @@ if (isAdmin()) {
                         </button>
                         <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                         <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="printLposTable()" style="background: #fff; height: 38px;">
-                            <i class="bi bi-printer text-primary me-1"></i> Print
+                            <i class="bi bi-printer text-primary me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                         </button>
                     </div>
 
                     <!-- Toolbar -->
                     <div class="d-flex align-items-center gap-2 flex-grow-1">
                         <div class="d-flex align-items-center bg-white shadow-sm px-2 py-1" style="border: 1px solid #dee2e6; border-radius: 8px; height: 38px;">
-                            <span class="small text-muted me-2 text-nowrap">Show:</span>
+                            <span class="small text-muted me-2 text-nowrap"><?= htmlspecialchars(t('Show:')) ?></span>
                             <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 45px; background: transparent;" onchange="$('#lposTable').DataTable().page.len(this.value).draw();">
                                 <option value="10">10</option>
                                 <option value="25" selected>25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
-                                <option value="-1">All</option>
+                                <option value="-1"><?= htmlspecialchars(t('All')) ?></option>
                             </select>
                         </div>
                         <div class="input-group input-group-sm shadow-sm flex-grow-1" style="border-radius: 8px; overflow: hidden; border: 1px solid #dee2e6; height: 38px; min-width: 150px; max-width: 350px;">
                             <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-                            <input type="text" class="form-control border-0" id="searchLpos" placeholder="Search LPOs..." onkeyup="quickSearchLpos()">
+                            <input type="text" class="form-control border-0" id="searchLpos" placeholder="<?= htmlspecialchars(t('Search LPOs...')) ?>" onkeyup="quickSearchLpos()">
                         </div>
                     </div>
                 </div>
@@ -211,12 +211,12 @@ if (isAdmin()) {
     <div id="tableView" class="view-section">
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white border-bottom d-flex align-items-center py-2 px-3 d-print-none">
-                <span class="fw-bold text-muted small">LPO Records</span>
+                <span class="fw-bold text-muted small"><?= htmlspecialchars(t('LPO Records')) ?></span>
                 <div class="btn-group shadow-sm ms-auto d-none d-md-flex" role="group">
-                    <button type="button" class="btn btn-primary btn-sm text-white" id="btn-table-view" onclick="toggleView('table')" title="Table View">
+                    <button type="button" class="btn btn-primary btn-sm text-white" id="btn-table-view" onclick="toggleView('table')" title="<?= htmlspecialchars(t('Table View')) ?>">
                         <i class="bi bi-table"></i>
                     </button>
-                    <button type="button" class="btn btn-light btn-sm border" id="btn-card-view" onclick="toggleView('card')" title="Card View">
+                    <button type="button" class="btn btn-light btn-sm border" id="btn-card-view" onclick="toggleView('card')" title="<?= htmlspecialchars(t('Card View')) ?>">
                         <i class="bi bi-grid-3x3-gap"></i>
                     </button>
                 </div>
@@ -226,13 +226,13 @@ if (isAdmin()) {
                     <table class="table table-hover align-middle mb-0" id="lposTable" style="width: 100%;">
                         <thead class="bg-light text-uppercase small fw-bold">
                             <tr>
-                                <th style="width:50px;" class="ps-4">S/NO</th>
-                                <th class="ps-4">LPO #</th>
-                                <th>Customer</th>
-                                <th>Issue Date</th>
-                                <th class="text-end">Amount</th>
-                                <th>Status</th>
-                                <th class="text-end pe-4 d-print-none">Actions</th>
+                                <th style="width:50px;" class="ps-4"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                <th class="ps-4"><?= htmlspecialchars(t('LPO #')) ?></th>
+                                <th><?= htmlspecialchars(t('Customer')) ?></th>
+                                <th><?= htmlspecialchars(t('Issue Date')) ?></th>
+                                <th class="text-end"><?= htmlspecialchars(t('Amount')) ?></th>
+                                <th><?= htmlspecialchars(t('Status')) ?></th>
+                                <th class="text-end pe-4 d-print-none"><?= htmlspecialchars(t('Actions')) ?></th>
                             </tr>
                         </thead>
                         <tbody class="border-top-0">
@@ -320,11 +320,11 @@ $(document).ready(function() {
                                 <i class="bi bi-gear"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                                <li><a class="dropdown-item py-2" href="<?= getUrl('lpo_view') ?>?id=${row.lpo_id}"><i class="bi bi-eye text-primary me-2"></i> View Details</a></li>
-                                ${(isPending && LPO_CAN_REVIEW) ? `<li><a class="dropdown-item py-2 text-primary fw-bold" href="#" onclick="reviewLpo(${row.lpo_id}, '${row.lpo_number}')"><i class="bi bi-check2 me-2"></i> Mark Reviewed</a></li>` : ''}
-                                ${(isReviewed && LPO_CAN_APPROVE) ? `<li><a class="dropdown-item py-2 text-success fw-bold" href="#" onclick="approveLpo(${row.lpo_id}, '${row.lpo_number}')"><i class="bi bi-check-circle me-2"></i> Approve LPO</a></li>` : ''}
-                                ${canEditNow ? `<li><a class="dropdown-item py-2" href="<?= getUrl('lpo_create') ?>?edit=${row.lpo_id}"><i class="bi bi-pencil text-info me-2"></i> Edit</a></li>` : ''}
-                                <li><a class="dropdown-item py-2" href="<?= getUrl('print_lpo') ?>?id=${row.lpo_id}" target="_blank"><i class="bi bi-printer text-dark me-2"></i> Print</a></li>
+                                <li><a class="dropdown-item py-2" href="<?= getUrl('lpo_view') ?>?id=${row.lpo_id}"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View Details')) ?></a></li>
+                                ${(isPending && LPO_CAN_REVIEW) ? `<li><a class="dropdown-item py-2 text-primary fw-bold" href="#" onclick="reviewLpo(${row.lpo_id}, '${row.lpo_number}')"><i class="bi bi-check2 me-2"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></a></li>` : ''}
+                                ${(isReviewed && LPO_CAN_APPROVE) ? `<li><a class="dropdown-item py-2 text-success fw-bold" href="#" onclick="approveLpo(${row.lpo_id}, '${row.lpo_number}')"><i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Approve LPO')) ?></a></li>` : ''}
+                                ${canEditNow ? `<li><a class="dropdown-item py-2" href="<?= getUrl('lpo_create') ?>?edit=${row.lpo_id}"><i class="bi bi-pencil text-info me-2"></i> <?= htmlspecialchars(t('Edit')) ?></a></li>` : ''}
+                                <li><a class="dropdown-item py-2" href="<?= getUrl('print_lpo') ?>?id=${row.lpo_id}" target="_blank"><i class="bi bi-printer text-dark me-2"></i> <?= htmlspecialchars(t('Print')) ?></a></li>
                             </ul>
                         </div>
                     `;
@@ -356,15 +356,15 @@ $(document).ready(function() {
                                     <span class="badge ${statusColor} text-uppercase small">${row.status.replace(/_/g, ' ')}</span>
                                 </div>
                                 <div class="mb-3">
-                                    <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Date:</span><span class="fw-medium">${row.issue_date}</span></div>
-                                    <div class="d-flex justify-content-between small mb-1"><span class="text-muted">Amount:</span><span class="fw-bold text-dark">${formatCurrency(row.amount)} ${row.currency}</span></div>
+                                    <div class="d-flex justify-content-between small mb-1"><span class="text-muted"><?= htmlspecialchars(t('Date:')) ?></span><span class="fw-medium">${row.issue_date}</span></div>
+                                    <div class="d-flex justify-content-between small mb-1"><span class="text-muted"><?= htmlspecialchars(t('Amount:')) ?></span><span class="fw-bold text-dark">${formatCurrency(row.amount)} ${row.currency}</span></div>
                                 </div>
                                 <div style="display:flex;flex-wrap:nowrap;gap:4px;padding-top:0.65rem;border-top:1px solid #dee2e6;margin-top:0.5rem;">
-                                    <a class="btn btn-sm btn-outline-primary" href="<?= getUrl('lpo_view') ?>?id=${row.lpo_id}" title="View" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-eye"></i></a>
-                                    ${(row.status === 'pending' && LPO_CAN_REVIEW) ? `<button class="btn btn-sm btn-outline-primary" onclick="reviewLpo(${row.lpo_id}, '${row.lpo_number}')" title="Mark Reviewed" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-check2"></i></button>` : ''}
-                                    ${(row.status === 'reviewed' && LPO_CAN_APPROVE) ? `<button class="btn btn-sm btn-outline-success" onclick="approveLpo(${row.lpo_id}, '${row.lpo_number}')" title="Approve" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-check-circle"></i></button>` : ''}
-                                    <a class="btn btn-sm btn-outline-warning" href="<?= getUrl('lpo_create') ?>?edit=${row.lpo_id}" title="Edit" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-pencil"></i></a>
-                                    <a class="btn btn-sm btn-outline-dark" href="<?= getUrl('print_lpo') ?>?id=${row.lpo_id}" target="_blank" title="Print" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-printer"></i></a>
+                                    <a class="btn btn-sm btn-outline-primary" href="<?= getUrl('lpo_view') ?>?id=${row.lpo_id}" title="<?= htmlspecialchars(t('View')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-eye"></i></a>
+                                    ${(row.status === 'pending' && LPO_CAN_REVIEW) ? `<button class="btn btn-sm btn-outline-primary" onclick="reviewLpo(${row.lpo_id}, '${row.lpo_number}')" title="<?= htmlspecialchars(t('Mark Reviewed')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-check2"></i></button>` : ''}
+                                    ${(row.status === 'reviewed' && LPO_CAN_APPROVE) ? `<button class="btn btn-sm btn-outline-success" onclick="approveLpo(${row.lpo_id}, '${row.lpo_number}')" title="<?= htmlspecialchars(t('Approve')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-check-circle"></i></button>` : ''}
+                                    <a class="btn btn-sm btn-outline-warning" href="<?= getUrl('lpo_create') ?>?edit=${row.lpo_id}" title="<?= htmlspecialchars(t('Edit')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-pencil"></i></a>
+                                    <a class="btn btn-sm btn-outline-dark" href="<?= getUrl('print_lpo') ?>?id=${row.lpo_id}" target="_blank" title="<?= htmlspecialchars(t('Print')) ?>" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;"><i class="bi bi-printer"></i></a>
                                 </div>
                             </div>
                         </div>
@@ -422,8 +422,8 @@ function copyLposTable() {
     $('#lposTable').DataTable().button('.buttons-copy').trigger();
     Swal.fire({
         icon: 'success',
-        title: 'Copied!',
-        text: 'Table data copied to clipboard',
+        title: <?= tj('Copied!') ?>,
+        text: <?= tj('Table data copied to clipboard') ?>,
         timer: 1500,
         showConfirmButton: false
     });
@@ -441,39 +441,39 @@ function printLposTable() {
 
 function reviewLpo(id, lpoNumber) {
     Swal.fire({
-        title: 'Mark as Reviewed?',
-        text: 'LPO ' + lpoNumber + ' will move to "Reviewed" and become approvable.',
+        title: <?= tj('Mark as Reviewed?') ?>,
+        text: <?= tj('LPO {0} will move to "Reviewed" and become approvable.') ?>.replace('{0}', lpoNumber),
         icon: 'question', showCancelButton: true,
-        confirmButtonColor: '#0d6efd', confirmButtonText: 'Yes, mark reviewed', cancelButtonText: 'Cancel'
+        confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Yes, mark reviewed') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (!result.isConfirmed) return;
         $.post('<?= getUrl('api/review_lpo') ?>', { lpo_id: id }, function(response) {
             if (response.success) {
-                Swal.fire({ icon: 'success', title: 'Reviewed!', text: response.message, timer: 1800, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Reviewed!') ?>, text: response.message, timer: 1800, showConfirmButton: false });
                 $('#lposTable').DataTable().ajax.reload();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: response.message || 'Failed to mark reviewed' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: response.message || <?= tj('Failed to mark reviewed') ?> });
             }
-        }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Communication error. Please try again.' }));
+        }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Communication error. Please try again.') ?> }));
     });
 }
 
 function approveLpo(id, lpoNumber) {
     Swal.fire({
-        title: 'Approve LPO?',
-        text: 'Are you sure you want to approve LPO ' + lpoNumber + '?',
+        title: <?= tj('Approve LPO?') ?>,
+        text: <?= tj('Are you sure you want to approve LPO') ?> + ' ' + lpoNumber + '?',
         icon: 'question', showCancelButton: true,
-        confirmButtonColor: '#198754', confirmButtonText: 'Yes, approve it!', cancelButtonText: 'Cancel'
+        confirmButtonColor: '#198754', confirmButtonText: <?= tj('Yes, approve it!') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (!result.isConfirmed) return;
         $.post('<?= getUrl('api/approve_lpo') ?>', { lpo_id: id }, function(response) {
             if (response.success) {
-                Swal.fire({ icon: 'success', title: 'Approved!', text: 'LPO has been approved.', timer: 2000, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Approved!') ?>, text: <?= tj('LPO has been approved.') ?>, timer: 2000, showConfirmButton: false });
                 $('#lposTable').DataTable().ajax.reload();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: response.message || 'Failed to approve LPO' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: response.message || <?= tj('Failed to approve LPO') ?> });
             }
-        }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Communication error. Please try again.' }));
+        }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Communication error. Please try again.') ?> }));
     });
 }
 </script>

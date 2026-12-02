@@ -98,19 +98,19 @@ sort($filter_customers);
     <!-- Header -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-            <li class="breadcrumb-item active">Credit Notes</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Credit Notes')) ?></li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-receipt text-primary me-2"></i>Credit Notes</h4>
-            <p class="text-muted small mb-0">Customer credit notes — issue, approve and refund</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-receipt text-primary me-2"></i><?= htmlspecialchars(t('Credit Notes')) ?></h4>
+            <p class="text-muted small mb-0"><?= htmlspecialchars(t('Customer credit notes — issue, approve and refund')) ?></p>
         </div>
         <?php if ($can_create): ?>
         <a href="<?= getUrl('credit_note_create') ?>" class="btn btn-primary shadow-sm px-4">
-            <i class="bi bi-plus-circle me-1"></i> New Credit Note
+            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Credit Note')) ?>
         </a>
         <?php endif; ?>
     </div>
@@ -120,19 +120,19 @@ sort($filter_customers);
         <div class="col-6 col-md-3">
             <div class="card cn-stat-card text-center p-3 h-100">
                 <div class="stat-num text-primary"><?= number_format($stat_total) ?></div>
-                <div class="small text-muted">Total Notes</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Total Notes')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card cn-stat-card text-center p-3 h-100">
                 <div class="stat-num text-secondary"><?= number_format($stat_pending) ?></div>
-                <div class="small text-muted">Pending</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Pending')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card cn-stat-card text-center p-3 h-100">
                 <div class="stat-num text-primary"><?= number_format($stat_approved) ?></div>
-                <div class="small text-muted">Approved</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Approved')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
@@ -148,32 +148,32 @@ sort($filter_customers);
         <div class="card-body py-3">
             <div class="row g-2 align-items-end">
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold text-muted">Customer</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('Customer')) ?></label>
                     <select id="filterCustomer" class="form-select">
-                        <option value="">All Customers</option>
+                        <option value=""><?= htmlspecialchars(t('All Customers')) ?></option>
                         <?php foreach ($filter_customers as $cust): ?>
                             <option value="<?= htmlspecialchars($cust, ENT_QUOTES) ?>"><?= caseFormat($cust) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted">Status</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('Status')) ?></label>
                     <select id="filterStatus" class="form-select">
-                        <option value="">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="reviewed">Reviewed</option>
-                        <option value="approved">Approved</option>
-                        <option value="paid">Paid</option>
-                        <option value="rejected">Rejected</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value=""><?= htmlspecialchars(t('All Statuses')) ?></option>
+                        <option value="pending"><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="reviewed"><?= htmlspecialchars(t('Reviewed')) ?></option>
+                        <option value="approved"><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="paid"><?= htmlspecialchars(t('Paid')) ?></option>
+                        <option value="rejected"><?= htmlspecialchars(t('Rejected')) ?></option>
+                        <option value="cancelled"><?= htmlspecialchars(t('Cancelled')) ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted">Search</label>
-                    <input type="text" id="filterSearch" class="form-control" placeholder="Number / origin...">
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('Search')) ?></label>
+                    <input type="text" id="filterSearch" class="form-control" placeholder="<?= htmlspecialchars(t('Number / origin...')) ?>">
                 </div>
                 <div class="col-md-2">
-                    <button id="btnResetFilters" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-clockwise me-1"></i> Reset</button>
+                    <button id="btnResetFilters" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-clockwise me-1"></i> <?= htmlspecialchars(t('Reset')) ?></button>
                 </div>
             </div>
         </div>
@@ -186,13 +186,13 @@ sort($filter_customers);
                 <thead class="table-light">
                     <tr>
                         <th style="width:60px;">#</th>
-                        <th>Credit Note #</th>
-                        <th>Date</th>
-                        <th>Customer</th>
-                        <th>Origin</th>
-                        <th class="text-end">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-end">Actions</th>
+                        <th><?= htmlspecialchars(t('Credit Note #')) ?></th>
+                        <th><?= htmlspecialchars(t('Date')) ?></th>
+                        <th><?= htmlspecialchars(t('Customer')) ?></th>
+                        <th><?= htmlspecialchars(t('Origin')) ?></th>
+                        <th class="text-end"><?= htmlspecialchars(t('Amount (')) ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
+                        <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                        <th class="text-end"><?= htmlspecialchars(t('Actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -236,13 +236,13 @@ function cnBadge(status) {
 function cnMoney(v) { return Number(v || 0).toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2}); }
 
 function cnActions(row) {
-    let items = `<li><a class="dropdown-item py-2 rounded" href="${CN_VIEW}?id=${row.id}"><i class="bi bi-eye text-primary me-2"></i> View</a></li>`;
-    items += `<li><a class="dropdown-item py-2 rounded" href="${CN_PRINT}?id=${row.id}" target="_blank"><i class="bi bi-printer text-primary me-2"></i> Print</a></li>`;
+    let items = `<li><a class="dropdown-item py-2 rounded" href="${CN_VIEW}?id=${row.id}"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View')) ?></a></li>`;
+    items += `<li><a class="dropdown-item py-2 rounded" href="${CN_PRINT}?id=${row.id}" target="_blank"><i class="bi bi-printer text-primary me-2"></i> <?= htmlspecialchars(t('Print')) ?></a></li>`;
     if (CN_PERMS.edit && row.status === 'pending') {
-        items += `<li><a class="dropdown-item py-2 rounded" href="${CN_EDIT}?id=${row.id}"><i class="bi bi-pencil text-primary me-2"></i> Edit</a></li>`;
+        items += `<li><a class="dropdown-item py-2 rounded" href="${CN_EDIT}?id=${row.id}"><i class="bi bi-pencil text-primary me-2"></i> <?= htmlspecialchars(t('Edit')) ?></a></li>`;
     }
     if (CN_PERMS.del && row.status !== 'paid') {
-        items += `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 rounded text-danger" onclick="cnDelete(${row.id})"><i class="bi bi-trash text-danger me-2"></i> Delete</button></li>`;
+        items += `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 rounded text-danger" onclick="cnDelete(${row.id})"><i class="bi bi-trash text-danger me-2"></i> <?= htmlspecialchars(t('Delete')) ?></button></li>`;
     }
     return `<div class="dropdown d-flex justify-content-end">
         <button class="btn btn-sm btn-outline-primary dropdown-toggle shadow-sm px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear-fill"></i></button>
@@ -261,7 +261,7 @@ $(document).ready(function () {
         pageLength: 25,
         order: [[1, 'desc']],
         dom: 'rtip',
-        language: { emptyTable: 'No credit notes found.', zeroRecords: 'No matching credit notes.' },
+        language: { emptyTable: <?= tj('No credit notes found.') ?>, zeroRecords: <?= tj('No matching credit notes.') ?> },
         columns: [
             BMSSerial.column(),
             { data: 'number' },
@@ -280,8 +280,8 @@ $(document).ready(function () {
     });
 
     // Searchable Select2 filters (ui-constants §UI-3)
-    $('#filterCustomer').select2({ theme: 'bootstrap-5', placeholder: 'All Customers', allowClear: true, width: '100%' });
-    $('#filterStatus').select2({ theme: 'bootstrap-5', placeholder: 'All Statuses', allowClear: true, width: '100%' });
+    $('#filterCustomer').select2({ theme: 'bootstrap-5', placeholder: <?= tj('All Customers') ?>, allowClear: true, width: '100%' });
+    $('#filterStatus').select2({ theme: 'bootstrap-5', placeholder: <?= tj('All Statuses') ?>, allowClear: true, width: '100%' });
 
     $('#filterCustomer').on('change', function () {
         const v = this.value ? '^' + $.fn.dataTable.util.escapeRegex(this.value) + '$' : '';
@@ -303,7 +303,7 @@ $(document).ready(function () {
 
 function cnRenderCards(rows) {
     const $cv = $('#cnCardView');
-    if (!rows.length) { $cv.html('<div class="col-12 text-center py-5 text-muted">No credit notes found.</div>'); return; }
+    if (!rows.length) { $cv.html('<div class="col-12 text-center py-5 text-muted"><?= htmlspecialchars(t('No credit notes found.')) ?></div>'); return; }
     let html = '';
     rows.forEach(r => {
         const esc = s => $('<div>').text(s == null ? '' : s).html();
@@ -337,12 +337,12 @@ function cnRenderCards(rows) {
 
 function cnDelete(id) {
     Swal.fire({
-        title: 'Delete Credit Note?',
-        text: 'This cannot be undone.',
+        title: <?= tj('Delete Credit Note?') ?>,
+        text: <?= tj('This cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -354,12 +354,12 @@ function cnDelete(id) {
                 if (res.success) {
                     const idx = cnTable.rows().indexes().toArray().find(i => cnTable.row(i).data().id === id);
                     if (idx !== undefined) cnTable.row(idx).remove().draw(false);
-                    Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1800, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1800, showConfirmButton: false });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
         });
     });
 }

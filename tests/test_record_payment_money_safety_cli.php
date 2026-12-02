@@ -7,6 +7,12 @@
  * COMPLETED payment silently: the received-into account is mandatory and the AR
  * post fails loudly with the real reason.
  */
+// Page text is wrapped for translation; read it back as the English it shows.
+function untranslated(string $s): string
+{
+    return preg_replace('~<\?= htmlspecialchars\(t\(\'((?:[^\'\\\\]|\\\\.)*)\'\)\) \?>~', '$1', $s);
+}
+
 $root = dirname(__DIR__);
 require_once "$root/roots.php";
 require_once "$root/core/money_in_posting.php";   // depositPostReasonMessage
@@ -23,7 +29,7 @@ register_shutdown_function(function () {
 });
 
 $handler = file_get_contents("$root/api/account/record_payment.php");
-$form    = file_get_contents("$root/app/bms/invoice/payment_create.php");
+$form    = untranslated(file_get_contents("$root/app/bms/invoice/payment_create.php"));
 
 // ── 1. Lint ──────────────────────────────────────────────────────────────────
 section('1. Files lint-clean');

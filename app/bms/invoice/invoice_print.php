@@ -7,13 +7,13 @@ require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/workflow.php';
 require_once __DIR__ . '/../../../core/warehouse_scope.php';
 
-if (!defined('BMS_CUSTOMER_COPY') && !isAuthenticated()) die("Unauthorized");
+if (!defined('BMS_CUSTOMER_COPY') && !isAuthenticated()) die(t("Unauthorized"));
 
 // Phase 5a — print pages get a canView gate (admin auto-bypass)
-if (!defined('BMS_CUSTOMER_COPY') && !canView('invoices')) die("Access Denied");
+if (!defined('BMS_CUSTOMER_COPY') && !canView('invoices')) die(t("Access Denied"));
 
 $invoice_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($invoice_id <= 0) die("Invalid Invoice ID");
+if ($invoice_id <= 0) die(t("Invalid Invoice ID"));
 
 // Phase C — block printing invoices on projects not in user scope (HTML-safe)
 if (!defined('BMS_CUSTOMER_COPY')) assertScopeForRecordHtml('invoices', 'invoice_id', $invoice_id);
@@ -52,14 +52,14 @@ try {
     $stmt->execute([$invoice_id]);
     $invoice = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$invoice) die("Invoice Not Found");
+    if (!$invoice) die(t("Invoice Not Found"));
 
     // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope, not
     // just project — a user granted only some of a project's warehouses
     // shouldn't be able to print an invoice drawn from a different one.
     if (!defined('BMS_CUSTOMER_COPY') && !empty($invoice['warehouse_id']) && !userCan('warehouse', (int)$invoice['warehouse_id'])) {
         http_response_code(403);
-        die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     // Fetch Invoice Items
@@ -74,9 +74,9 @@ try {
     // Every line a service = created with the Service switch on: print Service Name + Description, no Product Code.
     $svcLayout = !empty($items) && !array_filter($items, fn($r) => (int)($r['svc_is_service'] ?? 0) !== 1);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $currency = $invoice['currency'] ?? bmsCompanyCurrency();
@@ -144,7 +144,7 @@ $wf = [
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Tax Invoice #<?= htmlspecialchars($invoice['invoice_number']) ?></title>
+    <title><?= htmlspecialchars(t('Tax Invoice #')) ?><?= htmlspecialchars($invoice['invoice_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -409,8 +409,8 @@ $wf = [
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -421,17 +421,17 @@ $wf = [
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= htmlspecialchars(t('P.O. Box')) ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= htmlspecialchars(t('Phone:')) ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -452,19 +452,19 @@ $wf = [
         </div>
 
         <div class="doc-title-box">
-            <h2>TAX INVOICE</h2>
-            <p><strong>Invoice #:</strong> <?= htmlspecialchars($invoice['invoice_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($invoice['invoice_date'])) ?></p>
-            <p><strong>Due Date:</strong> <?= date('d M Y', strtotime($invoice['due_date'])) ?></p>
+            <h2><?= htmlspecialchars(t('TAX INVOICE')) ?></h2>
+            <p><strong><?= htmlspecialchars(t('Invoice #:')) ?></strong> <?= htmlspecialchars($invoice['invoice_number']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Date:')) ?></strong> <?= date('d M Y', strtotime($invoice['invoice_date'])) ?></p>
+            <p><strong><?= htmlspecialchars(t('Due Date:')) ?></strong> <?= date('d M Y', strtotime($invoice['due_date'])) ?></p>
             <?php if (!empty($invoice['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($invoice['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Status:</strong> <?= strtoupper($invoice['status']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($invoice['status']) ?></p>
         </div>
     </div>
 
     <!-- CUSTOMER + INVOICE INFO -->
     <div class="details-grid">
         <div class="box">
-            <h3>Bill To</h3>
+            <h3><?= htmlspecialchars(t('Bill To')) ?></h3>
             <p><strong><?= caseFormat($invoice['customer_name']) ?></strong></p>
             <?php if (!empty($invoice['company_name'])): ?>
             <p><?= caseFormat($invoice['company_name']) ?></p>
@@ -490,34 +490,34 @@ $wf = [
             <?php endif; ?>
         </div>
         <div class="box">
-            <h3>Invoice Details</h3>
+            <h3><?= htmlspecialchars(t('Invoice Details')) ?></h3>
             <?php if (!empty($invoice['reference_number'])): ?>
-            <p><strong>Reference:</strong> <?= htmlspecialchars($invoice['reference_number']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Reference:')) ?></strong> <?= htmlspecialchars($invoice['reference_number']) ?></p>
             <?php endif; ?>
             <?php if (!empty($invoice['payment_terms'])): ?>
-            <p><strong>Payment Terms:</strong> <?= htmlspecialchars(ucwords(str_replace('_', ' ', $invoice['payment_terms']))) ?></p>
+            <p><strong><?= htmlspecialchars(t('Payment Terms:')) ?></strong> <?= htmlspecialchars(ucwords(str_replace('_', ' ', $invoice['payment_terms']))) ?></p>
             <?php endif; ?>
             <?php if (!empty($invoice['delivery_id'])):
                 $dnNumStmt = $pdo->prepare("SELECT delivery_number FROM deliveries WHERE delivery_id = ?");
                 $dnNumStmt->execute([$invoice['delivery_id']]);
                 $dn_ref = $dnNumStmt->fetchColumn();
             ?>
-            <p><strong>DN Ref:</strong> <?= htmlspecialchars($dn_ref ?: ('#' . $invoice['delivery_id'])) ?></p>
+            <p><strong><?= htmlspecialchars(t('DN Ref:')) ?></strong> <?= htmlspecialchars($dn_ref ?: ('#' . $invoice['delivery_id'])) ?></p>
             <?php endif; ?>
             <?php if (!empty($invoice['customer_lpo_id'])):
                 $lpoNumStmt = $pdo->prepare("SELECT lpo_number FROM customer_lpos WHERE lpo_id = ?");
                 $lpoNumStmt->execute([$invoice['customer_lpo_id']]);
                 $lpo_ref = $lpoNumStmt->fetchColumn();
             ?>
-            <p><strong>LPO Ref:</strong> <?= htmlspecialchars($lpo_ref ?: ('#' . $invoice['customer_lpo_id'])) ?></p>
+            <p><strong><?= htmlspecialchars(t('LPO Ref:')) ?></strong> <?= htmlspecialchars($lpo_ref ?: ('#' . $invoice['customer_lpo_id'])) ?></p>
             <?php endif; ?>
-            <p><strong>Created By:</strong> <?= htmlspecialchars($creator_label) ?></p>
+            <p><strong><?= htmlspecialchars(t('Created By:')) ?></strong> <?= htmlspecialchars($creator_label) ?></p>
             <?php
             $paid = floatval($invoice['paid_amount'] ?? 0);
             $balance = floatval($invoice['balance_due'] ?? 0);
             if ($paid > 0): ?>
-            <p style="margin-top:8px; padding-top:8px; border-top:1px solid #dee2e6;"><strong>Paid Amount:</strong> <span style="color:#27ae60; font-weight:700;"><?= $currency ?> <?= number_format($paid, 2) ?></span></p>
-            <p><strong>Balance Due:</strong> <span style="color:#e74c3c; font-weight:700;"><?= $currency ?> <?= number_format($balance, 2) ?></span></p>
+            <p style="margin-top:8px; padding-top:8px; border-top:1px solid #dee2e6;"><strong><?= htmlspecialchars(t('Paid Amount:')) ?></strong> <span style="color:#27ae60; font-weight:700;"><?= $currency ?> <?= number_format($paid, 2) ?></span></p>
+            <p><strong><?= htmlspecialchars(t('Balance Due:')) ?></strong> <span style="color:#e74c3c; font-weight:700;"><?= $currency ?> <?= number_format($balance, 2) ?></span></p>
             <?php endif; ?>
         </div>
     </div>
@@ -526,17 +526,17 @@ $wf = [
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
                 <?php if ($svcLayout): ?>
-                <th class="text-center" style="width:20%;">Service Name</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:20%;"><?= htmlspecialchars(t('Service Name')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php else: ?>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
+                <th class="text-center" style="width:100px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
                 <?php endif; ?>
-                <th class="text-right" style="width:<?= $svcLayout ? 70 : 80 ?>px;">Qty</th>
-                <th class="text-right" style="width:<?= $svcLayout ? 100 : 105 ?>px;">Unit Price</th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:<?= $svcLayout ? 70 : 80 ?>px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:<?= $svcLayout ? 100 : 105 ?>px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                <th class="text-right" style="width:115px;"><?= htmlspecialchars(t('Total (')) ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -556,7 +556,7 @@ $wf = [
                 <?php else: ?>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
                 <td>
-                    <?= $item['product_name'] ? caseFormat($item['product_name']) : 'Unknown Product' ?>
+                    <?= $item['product_name'] ? caseFormat($item['product_name']) : t('Unknown Product') ?>
                     <?php if (!empty($item['description'])): ?>
                     <br><small style="color:#6c757d; font-size:10px;"><?= htmlspecialchars($item['description']) ?></small>
                     <?php endif; ?>
@@ -576,7 +576,7 @@ $wf = [
         <!-- Bank Details (left) -->
         <?php if ($has_bank): ?>
         <div class="bank-details">
-            <h3>Bank Details</h3>
+            <h3><?= htmlspecialchars(t('Bank Details')) ?></h3>
             <?= renderPaymentAccountsBlock($pa) ?>
         </div>
         <?php else: ?>
@@ -586,7 +586,7 @@ $wf = [
         <!-- Amounts (right) -->
         <div class="totals">
             <div class="totals-row">
-                <span>Subtotal:</span>
+                <span><?= htmlspecialchars(t('Subtotal:')) ?></span>
                 <span><?= $currency ?> <?= number_format($subtotal, 2) ?></span>
             </div>
             <?php
@@ -594,7 +594,7 @@ $wf = [
             // Stored header VAT (charged after line discounts); older rows fall back to the difference.
             $tax_amount = isset($invoice['tax_amount']) ? floatval($invoice['tax_amount']) : floatval($invoice['grand_total'] ?? 0) - $subtotal + $discount_amount;
             if ($discount_amount > 0.004): ?>
-            <div class="totals-row"><span>Discount:</span><span>- <?= $currency ?> <?= number_format($discount_amount, 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>- <?= $currency ?> <?= number_format($discount_amount, 2) ?></span></div>
             <?php endif;
             if ($tax_amount > 0): ?>
             <div class="totals-row">
@@ -603,7 +603,7 @@ $wf = [
             </div>
             <?php endif; ?>
             <div class="totals-row grand-total">
-                <span>GRAND TOTAL:</span>
+                <span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span>
                 <span><?= $currency ?> <?= number_format($invoice['grand_total'], 2) ?></span>
             </div>
             <?php
@@ -611,11 +611,11 @@ $wf = [
             $balance_due = floatval($invoice['balance_due'] ?? $invoice['grand_total']);
             if ($paid_amount > 0): ?>
             <div class="totals-row paid-row">
-                <span>Paid:</span>
+                <span><?= htmlspecialchars(t('Paid:')) ?></span>
                 <span>-<?= $currency ?> <?= number_format($paid_amount, 2) ?></span>
             </div>
             <div class="totals-row balance-due">
-                <span>BALANCE DUE:</span>
+                <span><?= htmlspecialchars(t('BALANCE DUE:')) ?></span>
                 <span><?= $currency ?> <?= number_format($balance_due, 2) ?></span>
             </div>
             <?php endif; ?>
@@ -627,13 +627,13 @@ $wf = [
     <div class="notes-section">
         <?php if (!empty($invoice['notes'])): ?>
         <div>
-            <strong>Notes:</strong>
+            <strong><?= htmlspecialchars(t('Notes:')) ?></strong>
             <p><?= nl2br(htmlspecialchars($invoice['notes'])) ?></p>
         </div>
         <?php endif; ?>
         <?php if (!empty($invoice['terms_conditions'])): ?>
         <div>
-            <strong>Terms &amp; Conditions:</strong>
+            <strong><?= htmlspecialchars(t('Terms & Conditions:')) ?></strong>
             <p><?= nl2br(htmlspecialchars($invoice['terms_conditions'])) ?></p>
         </div>
         <?php endif; ?>

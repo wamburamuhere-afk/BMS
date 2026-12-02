@@ -49,7 +49,7 @@ try {
             'receipt_number' => $receipt_number
         ]);
     } else {
-        throw new Exception("Failed to generate unique receipt number");
+        throw new Exception(t("Failed to generate unique receipt number"));
     }
     
 } catch (Exception $e) {

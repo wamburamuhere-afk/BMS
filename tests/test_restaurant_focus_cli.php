@@ -518,7 +518,7 @@ $h = preg_replace('#<!--.*?-->#s', '', body($pg)); preg_match_all('#<script(?![^
 foreach ($mm[1] as $js) { if (trim($js) === '' || strpos($js, 'application/ld+json') !== false) continue; $tmp = tempnam(sys_get_temp_dir(), 'pjs') . '.js'; file_put_contents($tmp, $js); exec('node --check ' . escapeshellarg($tmp) . ' 2>&1', $oo, $rc); @unlink($tmp); if ($rc !== 0) { $bad++; echo '     ' . implode(' ', array_slice($oo, 0, 2)) . "\n"; } $oo = []; }
 ok($bad === 0, 'Purchases page: every inline script parses (' . count($mm[1]) . ' scripts)');
 $pgSw = runWorker(['page' => 'app/bms/restaurant/purchases.php'], $ON, $onlyRest, '1', 'sw'); $bsw = body($pgSw);
-foreach (['Buy stock & ingredients' => 'Nunua bidhaa na viungo', 'Total paid' => 'Jumla uliyolipa', 'Recent purchases' => 'Manunuzi ya hivi karibuni', 'Save purchase' => 'Hifadhi ununuzi', 'How it works' => 'Jinsi Inavyofanya Kazi', 'Counted item' => 'Bidhaa inayohesabiwa', 'Something else' => 'Kitu kingine', 'Summary' => 'Muhtasari'] as $en => $swt) {
+foreach (['Buy stock & ingredients' => 'Nunua bidhaa na viungo', 'Total paid' => 'Jumla uliyolipa', 'Recent purchases' => 'Ununuzi wa hivi karibuni', 'Save purchase' => 'Hifadhi ununuzi', 'How it works' => 'Jinsi Inavyofanya Kazi', 'Counted item' => 'Bidhaa inayohesabiwa', 'Something else' => 'Kitu kingine', 'Summary' => 'Muhtasari'] as $en => $swt) {
     ok(strpos($bsw, $swt) !== false && strpos($bsw, '>' . $en) === false && strpos($bsw, '> ' . $en) === false, "Swahili page: '$en' is '$swt' — no English left in its place");
 }
 $pgRetail = runWorker(['page' => 'app/bms/restaurant/purchases.php'], $ON, $retailAll, '1');

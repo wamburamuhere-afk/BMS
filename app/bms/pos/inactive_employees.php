@@ -188,8 +188,8 @@ require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
         // Only the report-specific title block belongs on this page.
     ?>
     <div class="ie-report-head d-none d-print-block">
-        <h2 class="bph-title">Inactive Employees Report</h2>
-        <p class="bph-sub">Generated on: <?= date('d M Y, H:i') ?></p>
+        <h2 class="bph-title"><?= htmlspecialchars(t('Inactive Employees Report')) ?></h2>
+        <p class="bph-sub"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('d M Y, H:i') ?></p>
         <div class="bph-bar"></div>
     </div>
 
@@ -197,11 +197,11 @@ require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
         <div class="col-12">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                 <div>
-                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-person-x-fill text-primary"></i> Inactive Employees</h2>
-                    <p class="text-muted mb-0">Deactivated staff — no data lost, reactivate anytime</p>
+                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-person-x-fill text-primary"></i> <?= htmlspecialchars(t('Inactive Employees')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Deactivated staff — no data lost, reactivate anytime')) ?></p>
                 </div>
                 <a href="<?= getUrl('employees') ?>" class="btn btn-outline-primary px-4 shadow-sm" style="font-weight: 600;">
-                    <i class="bi bi-arrow-left me-1"></i> Back to Employees
+                    <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back to Employees')) ?>
                 </a>
             </div>
         </div>
@@ -211,7 +211,7 @@ require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= count($inactiveEmployees) ?></div>
-                <div class="small text-muted">Total Inactive</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Total Inactive')) ?></div>
             </div>
         </div>
     </div>
@@ -222,7 +222,7 @@ require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
             <div class="d-flex flex-wrap align-items-center gap-2">
                 <div class="d-flex flex-wrap shadow-sm bg-white" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                     <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="copyTable()" style="background: #fff; height: 38px;">
-                        <i class="bi bi-clipboard text-info me-1"></i> Copy
+                        <i class="bi bi-clipboard text-info me-1"></i> <?= htmlspecialchars(t('Copy')) ?>
                     </button>
                     <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                     <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="exportInactiveEmployees()" style="background: #fff; height: 38px;">
@@ -230,7 +230,7 @@ require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
                     </button>
                     <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                     <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="printTable()" style="background: #fff; height: 38px;">
-                        <i class="bi bi-printer text-primary me-1"></i> Print
+                        <i class="bi bi-printer text-primary me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                     </button>
                 </div>
             </div>
@@ -271,14 +271,14 @@ require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                 <li>
                                     <a class="dropdown-item py-2 rounded" href="<?= getUrl('employee_details') ?>?id=<?= (int)$emp['employee_id'] ?>">
-                                        <i class="bi bi-person-badge-fill text-primary me-2"></i> View Full Profile
+                                        <i class="bi bi-person-badge-fill text-primary me-2"></i> <?= htmlspecialchars(t('View Full Profile')) ?>
                                     </a>
                                 </li>
                                 <?php if ($can_reactivate): ?>
                                 <li><hr class="dropdown-divider"></li>
                                 <li>
                                     <button class="dropdown-item py-2 rounded text-primary" onclick="confirmReactivate(<?= (int)$emp['employee_id'] ?>, '<?= addslashes(trim($emp['first_name'] . ' ' . $emp['last_name'])) ?>')">
-                                        <i class="bi bi-arrow-counterclockwise me-2"></i> Reactivate
+                                        <i class="bi bi-arrow-counterclockwise me-2"></i> <?= htmlspecialchars(t('Reactivate')) ?>
                                     </button>
                                 </li>
                                 <?php endif; ?>
@@ -314,11 +314,11 @@ $(document).ready(function () {
                 // Hidden DataTables buttons — driven by the visible toolbar above.
                 // ':not(:last-child)' drops the Actions column from every export.
                 { extend: 'copyHtml5',  className: 'd-none', exportOptions: { columns: ':not(:last-child)' } },
-                { extend: 'csvHtml5',   className: 'd-none', title: 'Inactive Employees',
+                { extend: 'csvHtml5',   className: 'd-none', title: <?= tj('Inactive Employees') ?>,
                   exportOptions: { columns: ':not(:last-child)' } },
                 { extend: 'excelHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } }
             ],
-            language: { emptyTable: 'No inactive employees.', zeroRecords: 'No matching records.' },
+            language: { emptyTable: <?= tj('No inactive employees.') ?>, zeroRecords: <?= tj('No matching records.') ?> },
             drawCallback: function () {
                 renderCards(this.api().rows({ page: 'current' }).data().toArray());
             }
@@ -374,7 +374,7 @@ function printTable() {
 
 function renderCards(rows) {
     if (!rows.length) {
-        $('#cardView').html('<div class="col-12 text-center py-5 text-muted">No inactive employees</div>');
+        $('#cardView').html('<div class="col-12 text-center py-5 text-muted"><?= htmlspecialchars(t('No inactive employees')) ?></div>');
         return;
     }
     let html = '';
@@ -401,13 +401,13 @@ function renderCards(rows) {
 function confirmReactivate(employeeId, employeeName) {
     var safeName = $('<div>').text(employeeName).html();
     Swal.fire({
-        title: 'Reactivate Employee?',
-        html: '<p class="text-start mb-0">This restores <strong>' + safeName + '</strong> to active — they will reappear in attendance, leave, payroll, and reporting pickers immediately.</p>',
+        title: <?= tj('Reactivate Employee?') ?>,
+        html: '<p class="text-start mb-0"><?= htmlspecialchars(t('This restores')) ?> <strong>' + safeName + '</strong> <?= htmlspecialchars(t('to active — they will reappear in attendance, leave, payroll, and reporting pickers immediately.')) ?></p>',
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
         cancelButtonColor: '#aaa',
-        confirmButtonText: 'Yes, reactivate'
+        confirmButtonText: <?= tj('Yes, reactivate') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -420,12 +420,12 @@ function confirmReactivate(employeeId, employeeName) {
                         if (response.has_live_contract === false) {
                             Swal.fire({
                                 icon: 'warning',
-                                title: 'Reactivated — no contract on file',
-                                html: '<p class="text-start mb-2">' + safeName + ' is active again and will now appear in attendance, leave, and payroll pickers — but they have <strong>no active or draft contract</strong> on record.</p>'
-                                    + '<p class="text-start mb-0">Create one before running payroll for them.</p>',
-                                confirmButtonText: 'Create Contract',
+                                title: <?= tj('Reactivated — no contract on file') ?>,
+                                html: '<p class="text-start mb-2">' + safeName + ' is active again and will now appear in attendance, leave, and payroll pickers — but they have <strong><?= htmlspecialchars(t('no active or draft contract')) ?></strong> <?= htmlspecialchars(t('on record.')) ?></p>'
+                                    + '<p class="text-start mb-0"><?= htmlspecialchars(t('Create one before running payroll for them.')) ?></p>',
+                                confirmButtonText: <?= tj('Create Contract') ?>,
                                 showCancelButton: true,
-                                cancelButtonText: 'Later',
+                                cancelButtonText: <?= tj('Later') ?>,
                                 confirmButtonColor: '#ffc107'
                             }).then((r) => {
                                 if (r.isConfirmed) {
@@ -437,18 +437,18 @@ function confirmReactivate(employeeId, employeeName) {
                         } else {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'Success!',
-                                text: 'Employee has been reactivated.',
-                                confirmButtonText: 'OK',
+                                title: <?= tj('Success!') ?>,
+                                text: <?= tj('Employee has been reactivated.') ?>,
+                                confirmButtonText: <?= tj('OK') ?>,
                                 confirmButtonColor: '#0d6efd'
                             }).then(() => location.reload());
                         }
                     } else {
-                        Swal.fire({ icon: 'error', title: 'Reactivate Failed', text: response.message });
+                        Swal.fire({ icon: 'error', title: <?= tj('Reactivate Failed') ?>, text: response.message });
                     }
                 },
                 error: function () {
-                    Swal.fire({ icon: 'error', title: 'Server Error', text: 'Error reactivating employee. Please try again.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Server Error') ?>, text: <?= tj('Error reactivating employee. Please try again.') ?> });
                 }
             });
         }

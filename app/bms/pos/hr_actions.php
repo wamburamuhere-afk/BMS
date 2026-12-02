@@ -43,10 +43,10 @@ $stats = $pdo->query($stats_sql)->fetch(PDO::FETCH_ASSOC) ?: [];
 <div class="container-fluid mt-4">
     <!-- Page header -->
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0"><i class="bi bi-person-lines-fill me-2 text-primary"></i>HR Actions</h4>
+        <h4 class="mb-0"><i class="bi bi-person-lines-fill me-2 text-primary"></i><?= htmlspecialchars(t('HR Actions')) ?></h4>
         <?php if ($can_create): ?>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#lifecycleModal">
-            <i class="bi bi-plus-circle me-1"></i> New Action
+            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Action')) ?>
         </button>
         <?php endif; ?>
     </div>
@@ -56,37 +56,37 @@ $stats = $pdo->query($stats_sql)->fetch(PDO::FETCH_ASSOC) ?: [];
         <div class="col-6 col-md-2">
             <div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe">
                 <div class="fs-4 fw-bold text-primary"><?= (int)($stats['pending_count'] ?? 0) ?></div>
-                <div class="small text-muted">Pending Approval</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Pending Approval')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-2">
             <div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe">
                 <div class="fs-4 fw-bold text-primary"><?= (int)($stats['promotions'] ?? 0) ?></div>
-                <div class="small text-muted">Promotions</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Promotions')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-2">
             <div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe">
                 <div class="fs-4 fw-bold text-primary"><?= (int)($stats['transfers'] ?? 0) ?></div>
-                <div class="small text-muted">Transfers</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Transfers')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-2">
             <div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe">
                 <div class="fs-4 fw-bold text-primary"><?= (int)($stats['awards'] ?? 0) ?></div>
-                <div class="small text-muted">Awards</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Awards')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-2">
             <div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe">
                 <div class="fs-4 fw-bold text-primary"><?= (int)($stats['warnings'] ?? 0) ?></div>
-                <div class="small text-muted">Warnings</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Warnings')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-2">
             <div class="card text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe">
                 <div class="fs-4 fw-bold text-primary"><?= (int)($stats['exits'] ?? 0) ?></div>
-                <div class="small text-muted">Exits</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Exits')) ?></div>
             </div>
         </div>
     </div>
@@ -96,54 +96,54 @@ $stats = $pdo->query($stats_sql)->fetch(PDO::FETCH_ASSOC) ?: [];
         <div class="card-body py-3">
             <div class="row g-2 align-items-end">
                 <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1">Type</label>
+                    <label class="form-label small mb-1"><?= htmlspecialchars(t('Type')) ?></label>
                     <select class="form-select form-select-sm" id="f_type">
-                        <option value="">All types</option>
-                        <option value="promotion">Promotion</option>
-                        <option value="demotion">Demotion</option>
-                        <option value="transfer">Transfer</option>
-                        <option value="award">Award</option>
-                        <option value="warning">Warning</option>
-                        <option value="complaint">Complaint</option>
-                        <option value="resignation">Resignation</option>
-                        <option value="termination">Termination</option>
-                        <option value="leadership">Department Leadership</option>
+                        <option value=""><?= htmlspecialchars(t('All types')) ?></option>
+                        <option value="promotion"><?= htmlspecialchars(t('Promotion')) ?></option>
+                        <option value="demotion"><?= htmlspecialchars(t('Demotion')) ?></option>
+                        <option value="transfer"><?= htmlspecialchars(t('Transfer')) ?></option>
+                        <option value="award"><?= htmlspecialchars(t('Award')) ?></option>
+                        <option value="warning"><?= htmlspecialchars(t('Warning')) ?></option>
+                        <option value="complaint"><?= htmlspecialchars(t('Complaint')) ?></option>
+                        <option value="resignation"><?= htmlspecialchars(t('Resignation')) ?></option>
+                        <option value="termination"><?= htmlspecialchars(t('Termination')) ?></option>
+                        <option value="leadership"><?= htmlspecialchars(t('Department Leadership')) ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1">Status</label>
+                    <label class="form-label small mb-1"><?= htmlspecialchars(t('Status')) ?></label>
                     <select class="form-select form-select-sm" id="f_status">
-                        <option value="">All statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="approved">Approved</option>
-                        <option value="rejected">Rejected</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value=""><?= htmlspecialchars(t('All statuses')) ?></option>
+                        <option value="pending"><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="approved"><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="rejected"><?= htmlspecialchars(t('Rejected')) ?></option>
+                        <option value="cancelled"><?= htmlspecialchars(t('Cancelled')) ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-1">
-                    <label class="form-label small mb-1">Acknowledged</label>
+                    <label class="form-label small mb-1"><?= htmlspecialchars(t('Acknowledged')) ?></label>
                     <select class="form-select form-select-sm" id="f_ack">
-                        <option value="">Any</option>
-                        <option value="no">Not yet</option>
-                        <option value="yes">Yes</option>
+                        <option value=""><?= htmlspecialchars(t('Any')) ?></option>
+                        <option value="no"><?= htmlspecialchars(t('Not yet')) ?></option>
+                        <option value="yes"><?= htmlspecialchars(t('Yes')) ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1">Employee</label>
+                    <label class="form-label small mb-1"><?= htmlspecialchars(t('Employee')) ?></label>
                     <select class="form-select form-select-sm" id="f_employee">
-                        <option value="">All employees</option>
+                        <option value=""><?= htmlspecialchars(t('All employees')) ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1">From</label>
+                    <label class="form-label small mb-1"><?= htmlspecialchars(t('From')) ?></label>
                     <input type="date" class="form-control form-control-sm" id="f_from">
                 </div>
                 <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1">To</label>
+                    <label class="form-label small mb-1"><?= htmlspecialchars(t('To')) ?></label>
                     <input type="date" class="form-control form-control-sm" id="f_to">
                 </div>
                 <div class="col-12 col-md-1">
-                    <button class="btn btn-sm btn-outline-secondary w-100" id="f_reset" title="Reset filters"><i class="bi bi-arrow-clockwise"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary w-100" id="f_reset" title="<?= htmlspecialchars(t('Reset filters')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
                 </div>
             </div>
         </div>
@@ -155,14 +155,14 @@ $stats = $pdo->query($stats_sql)->fetch(PDO::FETCH_ASSOC) ?: [];
             <table id="hrActionsTable" class="table table-hover align-middle w-100">
                 <thead style="--bs-table-color:#fff;--bs-table-bg:#0d6efd;">
                     <tr>
-                        <th class="text-center">S/NO</th>
-                        <th>Date</th>
-                        <th>Employee</th>
-                        <th>Type</th>
-                        <th>Title</th>
-                        <th>Change</th>
-                        <th>Status</th>
-                        <th class="text-end">Actions</th>
+                        <th class="text-center"><?= htmlspecialchars(t('S/NO')) ?></th>
+                        <th><?= htmlspecialchars(t('Date')) ?></th>
+                        <th><?= htmlspecialchars(t('Employee')) ?></th>
+                        <th><?= htmlspecialchars(t('Type')) ?></th>
+                        <th><?= htmlspecialchars(t('Title')) ?></th>
+                        <th><?= htmlspecialchars(t('Change')) ?></th>
+                        <th><?= htmlspecialchars(t('Status')) ?></th>
+                        <th class="text-end"><?= htmlspecialchars(t('Actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -179,12 +179,12 @@ $stats = $pdo->query($stats_sql)->fetch(PDO::FETCH_ASSOC) ?: [];
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-eye me-1"></i> HR Action Details</h5>
+                <h5 class="modal-title"><i class="bi bi-eye me-1"></i> <?= htmlspecialchars(t('HR Action Details')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="viewBody"></div>
             <div class="modal-footer" id="viewFooter">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Close')) ?></button>
             </div>
         </div>
     </div>
@@ -236,7 +236,7 @@ function ackIndicator(r) {
     if (!['warning', 'complaint'].includes(r.event_type) || r.status !== 'approved') return '';
     return r.acknowledged_at
         ? ' <i class="bi bi-check-circle-fill text-success" title="Acknowledged by employee on ' + safeOutput(r.acknowledged_at) + '"></i>'
-        : ' <i class="bi bi-exclamation-circle-fill text-warning" title="Not yet acknowledged by employee"></i>';
+        : ' <i class="bi bi-exclamation-circle-fill text-warning" title="<?= htmlspecialchars(t('Not yet acknowledged by employee')) ?>"></i>';
 }
 function changeSummary(r) {
     switch (r.event_type) {
@@ -249,7 +249,7 @@ function changeSummary(r) {
         case 'transfer': {
             const bits = [];
             if (r.new_department_id) bits.push(`${safeOutput(r.old_department_name || '—')} → ${safeOutput(r.new_department_name || '—')}`);
-            if (r.new_project_id) bits.push(`<small class="text-muted">${safeOutput(r.old_project_name || 'No project')} → ${safeOutput(r.new_project_name || '—')}</small>`);
+            if (r.new_project_id) bits.push(`<small class="text-muted">${safeOutput(r.old_project_name || <?= tj('No project') ?>)} → ${safeOutput(r.new_project_name || '—')}</small>`);
             return bits.join('<br>') || '—';
         }
         case 'award':       return safeOutput(r.award_type || '—') + (r.award_amount ? ` <small class="text-muted">(${Number(r.award_amount).toLocaleString()})</small>` : '');
@@ -267,21 +267,21 @@ function changeSummary(r) {
 }
 
 function actionButtons(r) {
-    let items = `<li><button class="dropdown-item py-2 rounded" onclick="viewEvent(${r.event_id})"><i class="bi bi-eye text-primary me-2"></i> View</button></li>`;
+    let items = `<li><button class="dropdown-item py-2 rounded" onclick="viewEvent(${r.event_id})"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View')) ?></button></li>`;
     if (r.status === 'pending') {
         if (CAN_APPROVE) {
-            items += `<li><button class="dropdown-item py-2 rounded" onclick="doAction(${r.event_id}, 'approve')"><i class="bi bi-check2-all text-primary me-2"></i> Approve</button></li>`;
-            items += `<li><button class="dropdown-item py-2 rounded" onclick="doAction(${r.event_id}, 'reject')"><i class="bi bi-slash-circle text-danger me-2"></i> Reject</button></li>`;
+            items += `<li><button class="dropdown-item py-2 rounded" onclick="doAction(${r.event_id}, 'approve')"><i class="bi bi-check2-all text-primary me-2"></i> <?= htmlspecialchars(t('Approve')) ?></button></li>`;
+            items += `<li><button class="dropdown-item py-2 rounded" onclick="doAction(${r.event_id}, 'reject')"><i class="bi bi-slash-circle text-danger me-2"></i> <?= htmlspecialchars(t('Reject')) ?></button></li>`;
         }
         if (Number(r.created_by) === MY_USER_ID || CAN_EDIT) {
-            items += `<li><button class="dropdown-item py-2 rounded" onclick="doAction(${r.event_id}, 'cancel')"><i class="bi bi-x-circle me-2"></i> Cancel</button></li>`;
+            items += `<li><button class="dropdown-item py-2 rounded" onclick="doAction(${r.event_id}, 'cancel')"><i class="bi bi-x-circle me-2"></i> <?= htmlspecialchars(t('Cancel')) ?></button></li>`;
         }
     }
     if (r.attachment_path) {
-        items += `<li><a class="dropdown-item py-2 rounded" href="<?= buildUrl('api/download_lifecycle_attachment.php') ?>?event_id=${r.event_id}"><i class="bi bi-download text-primary me-2"></i> Attachment</a></li>`;
+        items += `<li><a class="dropdown-item py-2 rounded" href="<?= buildUrl('api/download_lifecycle_attachment.php') ?>?event_id=${r.event_id}"><i class="bi bi-download text-primary me-2"></i> <?= htmlspecialchars(t('Attachment')) ?></a></li>`;
     }
     if (CAN_DELETE && r.status !== 'approved') {
-        items += `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 rounded text-danger" onclick="confirmDelete(${r.event_id})"><i class="bi bi-trash text-danger me-2"></i> Delete</button></li>`;
+        items += `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 rounded text-danger" onclick="confirmDelete(${r.event_id})"><i class="bi bi-trash text-danger me-2"></i> <?= htmlspecialchars(t('Delete')) ?></button></li>`;
     }
     return `<div class="dropdown d-flex justify-content-end">
         <button class="btn btn-sm btn-outline-primary dropdown-toggle shadow-sm px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -297,7 +297,7 @@ function loadData() {
         employee_id: $('#f_employee').val() || '', date_from: $('#f_from').val(), date_to: $('#f_to').val()
     };
     $.getJSON('<?= buildUrl('api/get_lifecycle_events.php') ?>', params, function (res) {
-        if (!res.success) { Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not load data.' }); return; }
+        if (!res.success) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not load data.') ?> }); return; }
         ROWS = res.data;
         const data = res.data.map(r => [
             '',
@@ -322,7 +322,7 @@ $(document).ready(function () {
         dom: 'rtipB',
         columnDefs: [$.extend({ targets: 0, className: 'text-center' }, BMSSerial.column())],
         buttons: [{ extend: 'excelHtml5', className: 'd-none', exportOptions: { columns: ':not(:first-child):not(:last-child)' } }],
-        language: { emptyTable: 'No HR actions recorded yet.', zeroRecords: 'No matching records.' },
+        language: { emptyTable: <?= tj('No HR actions recorded yet.') ?>, zeroRecords: <?= tj('No matching records.') ?> },
         drawCallback: function () {
             const pageRows = this.api().rows({ page: 'current' })[0].map(i => ROWS[i]).filter(Boolean);
             renderCards(pageRows);
@@ -331,7 +331,7 @@ $(document).ready(function () {
 
     // Employee filter — AJAX Select2 (page-level, no modal parent)
     $('#f_employee').select2({
-        theme: 'bootstrap-5', placeholder: 'All employees', allowClear: true, width: '100%',
+        theme: 'bootstrap-5', placeholder: <?= tj('All employees') ?>, allowClear: true, width: '100%',
         minimumInputLength: 1,
         ajax: {
             url: '<?= buildUrl('api/account/search_employees.php') ?>',
@@ -396,26 +396,26 @@ function viewEvent(id) {
                 <div>${typeBadge(r.event_type)} ${statusBadge(r.status)}</div>
             </div>
             <div class="text-end small text-muted">
-                Effective: <strong>${safeOutput(r.event_date)}</strong><br>
+                <?= htmlspecialchars(t('Effective:')) ?> <strong>${safeOutput(r.event_date)}</strong><br>
                 ${r.end_date ? 'End date: <strong>' + safeOutput(r.end_date) + '</strong><br>' : ''}
                 ${r.notice_date ? 'Notice: <strong>' + safeOutput(r.notice_date) + '</strong>' : ''}
             </div>
         </div>
         <table class="table table-sm">
-            <tr><th style="width:35%">Employee</th><td><a href="<?= getUrl('employee_details') ?>?id=${r.employee_id}">${safeOutput(r.first_name + ' ' + r.last_name)}</a></td></tr>
-            <tr><th>Change</th><td>${changeSummary(r)}</td></tr>
-            ${r.description ? `<tr><th>Details</th><td>${safeOutput(r.description)}</td></tr>` : ''}
-            ${r.resolution ? `<tr><th>Resolution</th><td>${safeOutput(r.resolution)}</td></tr>` : ''}
-            ${r.reject_reason ? `<tr><th class="text-danger">Reject reason</th><td class="text-danger">${safeOutput(r.reject_reason)}</td></tr>` : ''}
-            <tr><th>Recorded by</th><td>${safeOutput(r.created_by_name || '—')} <small class="text-muted">on ${safeOutput((r.created_at || '').substring(0, 10))}</small></td></tr>
+            <tr><th style="width:35%"><?= htmlspecialchars(t('Employee')) ?></th><td><a href="<?= getUrl('employee_details') ?>?id=${r.employee_id}">${safeOutput(r.first_name + ' ' + r.last_name)}</a></td></tr>
+            <tr><th><?= htmlspecialchars(t('Change')) ?></th><td>${changeSummary(r)}</td></tr>
+            ${r.description ? `<tr><th><?= htmlspecialchars(t('Details')) ?></th><td>${safeOutput(r.description)}</td></tr>` : ''}
+            ${r.resolution ? `<tr><th><?= htmlspecialchars(t('Resolution')) ?></th><td>${safeOutput(r.resolution)}</td></tr>` : ''}
+            ${r.reject_reason ? `<tr><th class="text-danger"><?= htmlspecialchars(t('Reject reason')) ?></th><td class="text-danger">${safeOutput(r.reject_reason)}</td></tr>` : ''}
+            <tr><th><?= htmlspecialchars(t('Recorded by')) ?></th><td>${safeOutput(r.created_by_name || '—')} <small class="text-muted">on ${safeOutput((r.created_at || '').substring(0, 10))}</small></td></tr>
             ${r.approved_by_name ? `<tr><th>${r.status === 'rejected' ? 'Rejected' : 'Approved'} by</th><td>${safeOutput(r.approved_by_name)} <small class="text-muted">on ${safeOutput((r.approved_at || '').substring(0, 10))}</small></td></tr>` : ''}
-            ${r.effect_applied_at ? `<tr><th>Effect applied</th><td>${safeOutput(r.effect_applied_at)}</td></tr>` : ''}
-            ${['warning', 'complaint'].includes(r.event_type) ? `<tr><th>Employee acknowledgment</th><td>${
+            ${r.effect_applied_at ? `<tr><th><?= htmlspecialchars(t('Effect applied')) ?></th><td>${safeOutput(r.effect_applied_at)}</td></tr>` : ''}
+            ${['warning', 'complaint'].includes(r.event_type) ? `<tr><th><?= htmlspecialchars(t('Employee acknowledgment')) ?></th><td>${
                 r.acknowledged_at
-                    ? `<span class="badge bg-success">Acknowledged</span> <small class="text-muted">on ${safeOutput(r.acknowledged_at)}</small>${r.acknowledgment_note ? `<div class="small text-muted mt-1">"${safeOutput(r.acknowledgment_note)}"</div>` : ''}`
-                    : `<span class="badge bg-warning text-dark">Pending — not yet acknowledged</span>`
+                    ? `<span class="badge bg-success"><?= htmlspecialchars(t('Acknowledged')) ?></span> <small class="text-muted">on ${safeOutput(r.acknowledged_at)}</small>${r.acknowledgment_note ? `<div class="small text-muted mt-1">"${safeOutput(r.acknowledgment_note)}"</div>` : ''}`
+                    : `<span class="badge bg-warning text-dark"><?= htmlspecialchars(t('Pending — not yet acknowledged')) ?></span>`
             }</td></tr>` : ''}
-            ${r.attachment_path ? `<tr><th>Attachment</th><td><a href="<?= buildUrl('api/download_lifecycle_attachment.php') ?>?event_id=${r.event_id}"><i class="bi bi-download me-1"></i>${safeOutput(r.attachment_name || 'Download')}</a></td></tr>` : ''}
+            ${r.attachment_path ? `<tr><th><?= htmlspecialchars(t('Attachment')) ?></th><td><a href="<?= buildUrl('api/download_lifecycle_attachment.php') ?>?event_id=${r.event_id}"><i class="bi bi-download me-1"></i>${safeOutput(r.attachment_name || 'Download')}</a></td></tr>` : ''}
         </table>`;
     $('#viewBody').html(html);
     new bootstrap.Modal(document.getElementById('viewModal')).show();
@@ -444,9 +444,9 @@ function doAction(id, action) {
             function (r) {
                 if (r.success) {
                     loadData();
-                    Swal.fire({ icon: 'success', title: 'Done!', text: r.message, timer: 2000, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Done!') ?>, text: r.message, timer: 2000, showConfirmButton: false });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: r.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: r.message });
                 }
             }, 'json');
     });
@@ -454,16 +454,16 @@ function doAction(id, action) {
 
 function confirmDelete(id) {
     Swal.fire({
-        title: 'Delete?', text: 'This cannot be undone.', icon: 'warning',
-        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, Delete'
+        title: <?= tj('Delete?') ?>, text: <?= tj('This cannot be undone.') ?>, icon: 'warning',
+        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(res => {
         if (!res.isConfirmed) return;
         $.post('<?= buildUrl('api/delete_lifecycle_event.php') ?>', { event_id: id, _csrf: CSRF }, function (r) {
             if (r.success) {
                 loadData();
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: r.message, timer: 1800, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: r.message, timer: 1800, showConfirmButton: false });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: r.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: r.message });
             }
         }, 'json');
     });
@@ -472,7 +472,7 @@ function confirmDelete(id) {
 // Mobile card renderer
 function renderCards(rows) {
     if (!rows.length) {
-        $('#cardView').html('<div class="col-12 text-center py-5 text-muted">No HR actions recorded yet.</div>');
+        $('#cardView').html('<div class="col-12 text-center py-5 text-muted"><?= htmlspecialchars(t('No HR actions recorded yet.')) ?></div>');
         return;
     }
     let html = '';

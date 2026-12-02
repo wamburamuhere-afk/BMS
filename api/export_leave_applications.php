@@ -4,17 +4,17 @@ require_once __DIR__ . '/../roots.php';
 
 // Check permissions
 if (!isset($_SESSION['user_id'])) {
-    die("Unauthorized access");
+    die(t("Unauthorized access"));
 }
 if (!canView('leaves')) {
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 $leave_ids_raw = $_POST['leave_ids'] ?? '[]';
 $leave_ids = json_decode($leave_ids_raw, true);
 
 if (empty($leave_ids) || !is_array($leave_ids)) {
-    die("No leaves selected for export");
+    die(t("No leaves selected for export"));
 }
 
 global $pdo;
@@ -45,7 +45,7 @@ $stmt->execute($leave_ids);
 $leaves = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if (!$leaves) {
-    die("No leaves found matching selection");
+    die(t("No leaves found matching selection"));
 }
 
 // Generate CSV

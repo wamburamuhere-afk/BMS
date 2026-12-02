@@ -30,7 +30,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 
 try {
     if (!isset($_FILES['bulk_file']) || $_FILES['bulk_file']['error'] !== UPLOAD_ERR_OK) {
-        throw new Exception("Please upload a valid CSV file");
+        throw new Exception(t("Please upload a valid CSV file"));
     }
 
     $file = $_FILES['bulk_file']['tmp_name'];
@@ -53,7 +53,7 @@ try {
         
         try {
             if (count($row) < 5) {
-                throw new Exception("Insufficient columns at row " . ($results['total_rows'] + 1));
+                throw new Exception(t("Insufficient columns at row ") . ($results['total_rows'] + 1));
             }
 
             $employee_id = intval($row[0]);
@@ -103,7 +103,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'CSV file processed',
+        'message' => t('CSV file processed'),
         'results' => $results
     ]);
 

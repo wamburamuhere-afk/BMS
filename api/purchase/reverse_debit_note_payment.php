@@ -43,7 +43,7 @@ try {
 
     $rev = reverseInflowContra($pdo, $txnId, (int)$_SESSION['user_id']);
     if (empty($rev['reversed'])) {
-        throw new Exception('Could not reverse the settlement ledger entry (' . ($rev['reason'] ?? 'unknown') . ').');
+        throw new Exception(t('Could not reverse the settlement ledger entry (') . ($rev['reason'] ?? 'unknown') . ').');
     }
 
     $pdo->prepare("

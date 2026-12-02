@@ -5,11 +5,11 @@ require_once __DIR__ . '/../../../roots.php';
 
 // Check permissions
 if (!isset($_SESSION['user_id'])) {
-    die("Unauthorized access");
+    die(t("Unauthorized access"));
 }
 
 // Phase 5b — print pages get a canView gate (admin auto-bypass)
-if (!canView('leaves')) die("Access Denied");
+if (!canView('leaves')) die(t("Access Denied"));
 
 // Get current user name for the footer
 $user_stmt = $pdo->prepare("SELECT username FROM users WHERE user_id = ?");
@@ -20,7 +20,7 @@ $current_username = $user_stmt->fetchColumn() ?: 'System';
 $leave_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($leave_id <= 0) {
-    die("Invalid Leave ID");
+    die(t("Invalid Leave ID"));
 }
 
 // Fetch Leave Details
@@ -52,7 +52,7 @@ $stmt->execute([$leave_id]);
 $leave = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$leave) {
-    die("Leave Application Not Found");
+    die(t("Leave Application Not Found"));
 }
 
 // Get company details
@@ -65,7 +65,7 @@ $company_logo = $settings['company_logo'] ?? '';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Leave form - #<?= $leave['leave_id'] ?></title>
+    <title><?= htmlspecialchars(t('Leave form - #')) ?><?= $leave['leave_id'] ?></title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <style>
         * { box-sizing: border-box; -webkit-print-color-adjust: exact; }
@@ -131,7 +131,7 @@ $company_logo = $settings['company_logo'] ?? '';
 
 <div class="no-print" style="position: fixed; top: 20px; right: 20px; z-index: 100;">
     <button onclick="window.print()" style="background: #0f172a; color: white; border: none; padding: 12px 24px; border-radius: 8px; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.2);">
-        PRINT
+        <?= htmlspecialchars(t('PRINT')) ?>
     </button>
 </div>
 
@@ -143,33 +143,33 @@ $company_logo = $settings['company_logo'] ?? '';
     <div style="text-align: center; margin-bottom: 2rem;">
         <?php if(!empty($company_logo)): ?>
             <div style="margin-bottom: 1rem;">
-                <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt; font-family: sans-serif;"><?= caseFormat($company_name) ?></h1>
-        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px; font-family: sans-serif;">LEAVE APPLICATION REPORT</h2>
+        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px; font-family: sans-serif;"><?= htmlspecialchars(t('LEAVE APPLICATION REPORT')) ?></h2>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
-        <p style="text-align: right; font-weight: 600; color: #475569; margin-bottom: 20px; font-size: 12px; font-family: sans-serif;">REFERENCE: #LEV-<?= $leave['leave_id'] ?> &nbsp;|&nbsp; DATE: <?= date('d M Y') ?></p>
+        <p style="text-align: right; font-weight: 600; color: #475569; margin-bottom: 20px; font-size: 12px; font-family: sans-serif;"><?= htmlspecialchars(t('REFERENCE:')) ?> #LEV-<?= $leave['leave_id'] ?> &nbsp;|&nbsp; DATE: <?= date('d M Y') ?></p>
     </div>
 
     <!-- Employee Section -->
     <div class="section">
-        <div class="section-header">Employee Snapshot</div>
+        <div class="section-header"><?= htmlspecialchars(t('Employee Snapshot')) ?></div>
         <div class="grid">
             <div class="field">
-                <div class="label">Employee Name</div>
+                <div class="label"><?= htmlspecialchars(t('Employee Name')) ?></div>
                 <div class="value"><?= caseFormat($leave['first_name'] . ' ' . $leave['last_name']) ?></div>
             </div>
             <div class="field">
-                <div class="label">Employee ID</div>
+                <div class="label"><?= htmlspecialchars(t('Employee ID')) ?></div>
                 <div class="value"><?= caseFormat($leave['employee_number']) ?></div>
             </div>
             <div class="field">
-                <div class="label">Department / Unit</div>
+                <div class="label"><?= htmlspecialchars(t('Department / Unit')) ?></div>
                 <div class="value"><?= caseFormat($leave['department_name']) ?></div>
             </div>
             <div class="field">
-                <div class="label">Designation</div>
+                <div class="label"><?= htmlspecialchars(t('Designation')) ?></div>
                 <div class="value"><?= caseFormat($leave['designation'] ?? 'N/A') ?></div>
             </div>
         </div>
@@ -177,28 +177,28 @@ $company_logo = $settings['company_logo'] ?? '';
 
     <!-- Leave Section -->
     <div class="section">
-        <div class="section-header">Leave Information</div>
+        <div class="section-header"><?= htmlspecialchars(t('Leave Information')) ?></div>
         <div class="grid">
             <div class="field">
-                <div class="label">Leave Category</div>
+                <div class="label"><?= htmlspecialchars(t('Leave Category')) ?></div>
                 <div class="value"><?= caseFormat($leave['official_type'] ?? '', '—') ?></div>
             </div>
             <div class="field">
-                <div class="label">Total Duration</div>
-                <div class="value"><?= $leave['total_days'] ?> Official Days</div>
+                <div class="label"><?= htmlspecialchars(t('Total Duration')) ?></div>
+                <div class="value"><?= htmlspecialchars(sprintf(t('%s Official Days'), $leave['total_days'])) ?></div>
             </div>
             <div class="field">
-                <div class="label">Commencement Date</div>
+                <div class="label"><?= htmlspecialchars(t('Commencement Date')) ?></div>
                 <div class="value"><?= date('l, d M Y', strtotime($leave['start_date'])) ?></div>
             </div>
             <div class="field">
-                <div class="label">Resumption Date</div>
+                <div class="label"><?= htmlspecialchars(t('Resumption Date')) ?></div>
                 <div class="value"><?= date('l, d M Y', strtotime($leave['end_date'])) ?></div>
             </div>
         </div>
         
         <div class="full-field">
-            <div class="label">Justification / Reason</div>
+            <div class="label"><?= htmlspecialchars(t('Justification / Reason')) ?></div>
             <div class="reason-text">
                 <?= nl2br(caseFormat($leave['reason'])) ?>
             </div>
@@ -207,14 +207,14 @@ $company_logo = $settings['company_logo'] ?? '';
 
     <!-- Approval Section -->
     <div class="section">
-        <div class="section-header">Approval Timeline</div>
+        <div class="section-header"><?= htmlspecialchars(t('Approval Timeline')) ?></div>
         <div class="grid">
             <div class="field">
-                <div class="label">Application Submitted</div>
+                <div class="label"><?= htmlspecialchars(t('Application Submitted')) ?></div>
                 <div class="value"><?= date('d/m/Y H:i', strtotime($leave['created_at'])) ?></div>
             </div>
             <div class="field">
-                <div class="label">Authorized By</div>
+                <div class="label"><?= htmlspecialchars(t('Authorized By')) ?></div>
                 <div class="value"><?= caseFormat($leave['approved_by_name'] ?? 'PENDING REVIEW') ?></div>
             </div>
         </div>
@@ -223,13 +223,13 @@ $company_logo = $settings['company_logo'] ?? '';
     <!-- Signatures -->
     <div class="signatures">
         <div class="sig-box">
-            <div class="sig-line">APPLICANT SIGNATURE</div>
+            <div class="sig-line"><?= htmlspecialchars(t('APPLICANT SIGNATURE')) ?></div>
         </div>
         <div class="sig-box">
-            <div class="sig-line">HR MANAGER</div>
+            <div class="sig-line"><?= htmlspecialchars(t('HR MANAGER')) ?></div>
         </div>
         <div class="sig-box">
-            <div class="sig-line">MANAGING DIRECTOR</div>
+            <div class="sig-line"><?= htmlspecialchars(t('MANAGING DIRECTOR')) ?></div>
         </div>
     </div>
 

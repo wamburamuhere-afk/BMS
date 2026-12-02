@@ -60,18 +60,18 @@ $statusBadge = function ($s) {
     <!-- Print header -->
     <div class="d-none d-print-block text-center mb-2">
         <h4 style="margin:0;text-transform:uppercase;"><?= t('PAYE Register') ?></h4>
-        <div class="small text-muted">Period: <?= caseFormat($rangeLabel) ?> · Generated <?= date('d M Y') ?></div>
+        <div class="small text-muted"><?= htmlspecialchars(t('Period:')) ?> <?= caseFormat($rangeLabel) ?> · Generated <?= date('d M Y') ?></div>
     </div>
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4 d-print-none">
         <div>
-            <h2 class="fw-bold text-dark mb-1"><i class="bi bi-person-vcard text-primary"></i> PAYE Register</h2>
-            <p class="text-muted mb-0">Per-employee PAYE (on gross − NSSF) — supporting schedule for the TRA PAYE return</p>
+            <h2 class="fw-bold text-dark mb-1"><i class="bi bi-person-vcard text-primary"></i> <?= htmlspecialchars(t('PAYE Register')) ?></h2>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('Per-employee PAYE (on gross − NSSF) — supporting schedule for the TRA PAYE return')) ?></p>
         </div>
         <div class="d-flex gap-2">
-            <button onclick="window.print()" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i> Print</button>
-            <a href="<?= getUrl('statutory_remittances') ?>" class="btn btn-outline-primary"><i class="bi bi-receipt me-1"></i> Remittances</a>
-            <a href="<?= getUrl('payroll') ?>" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i> Payroll</a>
+            <button onclick="window.print()" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?></button>
+            <a href="<?= getUrl('statutory_remittances') ?>" class="btn btn-outline-primary"><i class="bi bi-receipt me-1"></i> <?= htmlspecialchars(t('Remittances')) ?></a>
+            <a href="<?= getUrl('payroll') ?>" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Payroll')) ?></a>
         </div>
     </div>
 
@@ -90,7 +90,7 @@ $statusBadge = function ($s) {
                 <div class="col-6 col-md-2">
                     <label class="form-label small fw-bold text-muted"><?= t('Department') ?></label>
                     <select name="dept" class="form-select">
-                        <option value="">All</option>
+                        <option value=""><?= htmlspecialchars(t('All')) ?></option>
                         <?php foreach ($departments as $d): ?>
                             <option value="<?= (int)$d['department_id'] ?>" <?= $f_dept===(int)$d['department_id']?'selected':'' ?>><?= caseFormat($d['department_name']) ?></option>
                         <?php endforeach; ?>
@@ -99,14 +99,14 @@ $statusBadge = function ($s) {
                 <div class="col-6 col-md-2">
                     <label class="form-label small fw-bold text-muted"><?= t('Status') ?></label>
                     <select name="st" class="form-select">
-                        <option value="">All</option>
-                        <option value="pending"  <?= $f_status==='pending' ?'selected':'' ?>>Pending</option>
-                        <option value="approved" <?= $f_status==='approved'?'selected':'' ?>>Approved</option>
-                        <option value="paid"     <?= $f_status==='paid'    ?'selected':'' ?>>Paid</option>
+                        <option value=""><?= htmlspecialchars(t('All')) ?></option>
+                        <option value="pending"  <?= $f_status==='pending' ?'selected':'' ?>><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="approved" <?= $f_status==='approved'?'selected':'' ?>><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="paid"     <?= $f_status==='paid'    ?'selected':'' ?>><?= htmlspecialchars(t('Paid')) ?></option>
                     </select>
                 </div>
                 <div class="col-12 col-md-2">
-                    <button class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i> Filter</button>
+                    <button class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i> <?= htmlspecialchars(t('Filter')) ?></button>
                 </div>
             </div>
         </div>
@@ -116,22 +116,22 @@ $statusBadge = function ($s) {
     <div class="row g-3 mb-4 d-print-none">
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
-                <div class="fs-5 fw-bold text-primary"><?= count($rows) ?></div><div class="small text-muted">Records</div>
+                <div class="fs-5 fw-bold text-primary"><?= count($rows) ?></div><div class="small text-muted"><?= htmlspecialchars(t('Records')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
-                <div class="fs-5 fw-bold text-dark"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($t_taxable,0) ?></div><div class="small text-muted">Total taxable</div>
+                <div class="fs-5 fw-bold text-dark"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($t_taxable,0) ?></div><div class="small text-muted"><?= htmlspecialchars(t('Total taxable')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
-                <div class="fs-5 fw-bold" style="color:#052c65;"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($t_paye,0) ?></div><div class="small text-muted">Total PAYE</div>
+                <div class="fs-5 fw-bold" style="color:#052c65;"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($t_paye,0) ?></div><div class="small text-muted"><?= htmlspecialchars(t('Total PAYE')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
-                <div class="fs-5 fw-bold text-dark"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($t_nssf,0) ?></div><div class="small text-muted">Total NSSF</div>
+                <div class="fs-5 fw-bold text-dark"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($t_nssf,0) ?></div><div class="small text-muted"><?= htmlspecialchars(t('Total NSSF')) ?></div>
             </div>
         </div>
     </div>
@@ -175,7 +175,7 @@ $statusBadge = function ($s) {
                     <?php if ($rows): ?>
                     <tfoot>
                         <tr class="fw-bold table-light">
-                            <td colspan="4" class="text-end">Totals</td>
+                            <td colspan="4" class="text-end"><?= htmlspecialchars(t('Totals')) ?></td>
                             <td class="text-end"><?= number_format($t_gross,0) ?></td>
                             <td class="text-end"><?= number_format($t_nssf,0) ?></td>
                             <td class="text-end"><?= number_format($t_taxable,0) ?></td>
@@ -198,7 +198,7 @@ $(function () {
         responsive: false, autoWidth: false, paging: false, info: false, order: [],
         dom: '<"d-print-none"f>rt',
         columnDefs: [{ type: 'num', targets: [0, 4, 5, 6, 7, 8] }],
-        language: { emptyTable: 'No payroll records for this range.' }
+        language: { emptyTable: <?= tj('No payroll records for this range.') ?> }
     });
 });
 </script>

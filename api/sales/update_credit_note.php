@@ -45,7 +45,7 @@ try {
         $subtotal += $base; $total_tax += $tax;
         $clean[] = ['pid'=>$pid,'desc'=>$desc,'qty'=>$qty,'price'=>$price,'rate'=>$rate,'tax'=>$tax,'total'=>$base+$tax];
     }
-    if (count($clean) === 0) { throw new Exception('No valid line items.'); }
+    if (count($clean) === 0) { throw new Exception(t('No valid line items.')); }
     $grand_total = $subtotal + $total_tax;
 
     $pdo->prepare("

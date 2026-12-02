@@ -58,7 +58,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Shift closed successfully',
+        'message' => t('Shift closed successfully'),
         'cash_difference' => $cash_difference
     ]);
     

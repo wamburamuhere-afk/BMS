@@ -36,8 +36,8 @@ try {
         echo json_encode([
             'success' => false,
             'message' => $selection['skipped']
-                ? 'All selected employees already have payroll for this period.'
-                : 'No employees found matching the criteria',
+                ? t('All selected employees already have payroll for this period.')
+                : t('No employees found matching the criteria'),
             'skipped' => $skipped,
         ]);
         exit();

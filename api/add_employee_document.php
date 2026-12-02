@@ -41,13 +41,13 @@ try {
     $expire_date   = trim($_POST['expire_date'] ?? '');
     $notes         = trim($_POST['notes'] ?? '');
 
-    if (!$employee_id) throw new Exception('Employee is required');
-    if (!$doc_type_id) throw new Exception('Document type is required');
-    if ($document_name === '') throw new Exception('Document name is required');
-    if ($issue_date !== '' && !strtotime($issue_date)) throw new Exception('Issue date is not a valid date');
-    if ($expire_date !== '' && !strtotime($expire_date)) throw new Exception('Expiry date is not a valid date');
+    if (!$employee_id) throw new Exception(t('Employee is required'));
+    if (!$doc_type_id) throw new Exception(t('Document type is required'));
+    if ($document_name === '') throw new Exception(t('Document name is required'));
+    if ($issue_date !== '' && !strtotime($issue_date)) throw new Exception(t('Issue date is not a valid date'));
+    if ($expire_date !== '' && !strtotime($expire_date)) throw new Exception(t('Expiry date is not a valid date'));
     if ($issue_date !== '' && $expire_date !== '' && strtotime($expire_date) < strtotime($issue_date)) {
-        throw new Exception('Expiry date must be on or after the issue date');
+        throw new Exception(t('Expiry date must be on or after the issue date'));
     }
 
     // Project-scope gate
@@ -58,23 +58,23 @@ try {
     $stmt = $pdo->prepare("SELECT first_name, last_name, project_id FROM employees WHERE employee_id = ? AND (status IS NULL OR status != 'deleted')");
     $stmt->execute([$employee_id]);
     $employee = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$employee) throw new Exception('Employee not found');
+    if (!$employee) throw new Exception(t('Employee not found'));
 
     $stmt = $pdo->prepare("SELECT type_name, requires_expiry FROM employee_document_types WHERE doc_type_id = ? AND status = 'active'");
     $stmt->execute([$doc_type_id]);
     $doc_type = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$doc_type) throw new Exception('Document type not found or inactive');
+    if (!$doc_type) throw new Exception(t('Document type not found or inactive'));
     if ((int)$doc_type['requires_expiry'] === 1 && $expire_date === '') {
         throw new Exception("'{$doc_type['type_name']}' documents require an expiry date");
     }
 
     // File is mandatory — §19 5-step
-    if (empty($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) throw new Exception('A file is required');
-    if ($_FILES['file']['error'] !== UPLOAD_ERR_OK) throw new Exception('File upload failed');
+    if (empty($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) throw new Exception(t('A file is required'));
+    if ($_FILES['file']['error'] !== UPLOAD_ERR_OK) throw new Exception(t('File upload failed'));
 
     $ext = strtolower(pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION));
     $allowed_ext = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'gif'];
-    if (!in_array($ext, $allowed_ext, true)) throw new Exception('File type not allowed');
+    if (!in_array($ext, $allowed_ext, true)) throw new Exception(t('File type not allowed'));
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $real_mime = $finfo->file($_FILES['file']['tmp_name']);
@@ -85,16 +85,16 @@ try {
         'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         'image/jpeg', 'image/png', 'image/gif'
     ];
-    if (!in_array($real_mime, $allowed_mime, true)) throw new Exception('File content does not match allowed types');
+    if (!in_array($real_mime, $allowed_mime, true)) throw new Exception(t('File content does not match allowed types'));
 
-    if ($_FILES['file']['size'] > 10 * 1024 * 1024) throw new Exception('File exceeds the 10MB size limit');
+    if ($_FILES['file']['size'] > 10 * 1024 * 1024) throw new Exception(t('File exceeds the 10MB size limit'));
 
     $safe_name = bin2hex(random_bytes(16)) . '.' . $ext;
     $target_dir = __DIR__ . '/../uploads/employee_docs/';
     if (!is_dir($target_dir)) mkdir($target_dir, 0755, true);
     assertUploadWithinQuota($pdo, (int)$_FILES['file']['size']);
     if (!move_uploaded_file($_FILES['file']['tmp_name'], $target_dir . $safe_name)) {
-        throw new Exception('Upload failed');
+        throw new Exception(t('Upload failed'));
     }
     $file_rel = 'uploads/employee_docs/' . $safe_name;
 
@@ -151,7 +151,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Document uploaded', 'emp_doc_id' => $emp_doc_id]);
+    echo json_encode(['success' => true, 'message' => t('Document uploaded'), 'emp_doc_id' => $emp_doc_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

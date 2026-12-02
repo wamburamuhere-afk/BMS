@@ -20,10 +20,10 @@ $is_admin_user = isAdmin();
     <!-- Professional Print Header -->
     <div class="print-header d-none d-print-block text-center mb-4">
         <div class="mt-3 text-center">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">PROFIT OR LOSS STATEMENT</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Official document summarizing operational performance and net profitability.</p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Period: <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= htmlspecialchars(t('PROFIT OR LOSS STATEMENT')) ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Official document summarizing operational performance and net profitability.')) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Period:')) ?> <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Generated At:')) ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -33,25 +33,25 @@ $is_admin_user = isAdmin();
         <div class="row g-2">
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Total Revenue</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= htmlspecialchars(t('Total Revenue')) ?></p>
                     <h4 style="color: #0d6efd; font-weight: 800; margin: 0; font-size: 14pt;" id="printTotalRev">0.00</h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Cost of Sales</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= htmlspecialchars(t('Cost of Sales')) ?></p>
                     <h4 style="color: #e67e22; font-weight: 800; margin: 0; font-size: 14pt;" id="printTotalCogs">0.00</h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Expenses</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= htmlspecialchars(t('Expenses')) ?></p>
                     <h4 style="color: #e74c3c; font-weight: 800; margin: 0; font-size: 14pt;" id="printTotalExp">0.00</h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Net Income</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= htmlspecialchars(t('Net Income')) ?></p>
                     <h4 style="color: #2ecc71; font-weight: 800; margin: 0; font-size: 14pt;" id="printNetIncome">0.00</h4>
                 </div>
             </div>
@@ -60,16 +60,16 @@ $is_admin_user = isAdmin();
     <!-- Header -->
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Income Statement</h2>
-            <p class="text-muted mb-0">Profit or Loss analysis for the current fiscal period</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-graph-up-arrow me-2"></i><?= htmlspecialchars(t('Income Statement')) ?></h2>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('Profit or Loss analysis for the current fiscal period')) ?></p>
         </div>
         <div class="col-md-6 text-end">
             <div class="btn-group shadow-sm">
                 <button class="btn btn-outline-primary fw-bold" onclick="window.print()">
-                    <i class="bi bi-printer me-1"></i> Print
+                    <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
                 <button class="btn btn-primary fw-bold" onclick="exportExcel()">
-                    <i class="bi bi-file-earmark-excel me-1"></i> Export
+                    <i class="bi bi-file-earmark-excel me-1"></i> <?= htmlspecialchars(t('Export')) ?>
                 </button>
             </div>
         </div>
@@ -80,18 +80,18 @@ $is_admin_user = isAdmin();
         <div class="card-body p-4">
             <form id="filterForm" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Period Start</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= htmlspecialchars(t('Period Start')) ?></label>
                     <input type="date" class="form-control rounded-3 border-light shadow-sm" id="start_date" name="start_date" value="<?= $start_date ?>">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Period End</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= htmlspecialchars(t('Period End')) ?></label>
                     <input type="date" class="form-control rounded-3 border-light shadow-sm" id="end_date" name="end_date" value="<?= $end_date ?>">
                 </div>
                 <?php if (projectsModuleActive()): ?>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Project</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= htmlspecialchars(t('Project')) ?></label>
                     <select class="form-select rounded-3 border-light shadow-sm" id="project_id" name="project_id">
-                        <option value=""><?= $is_admin_user ? 'All Projects (Consolidated)' : 'All My Projects' ?></option>
+                        <option value=""><?= $is_admin_user ? 'All Projects (Consolidated)' : t('All My Projects') ?></option>
                     </select>
                 </div>
                 <?php endif; ?>
@@ -103,7 +103,7 @@ $is_admin_user = isAdmin();
                 </div>
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-dark w-100 py-2 fw-bold shadow-sm rounded-3">
-                        <i class="bi bi-filter me-1"></i> Update Analysis
+                        <i class="bi bi-filter me-1"></i> <?= htmlspecialchars(t('Update Analysis')) ?>
                     </button>
                 </div>
             </form>
@@ -115,7 +115,7 @@ $is_admin_user = isAdmin();
         <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background-color: #d1e7dd !important;">
                 <div class="card-body p-4">
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Total Revenue</p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Total Revenue')) ?></p>
                     <h3 class="fw-bold mb-0 text-dark" id="totalRevenue">0.00</h3>
                 </div>
             </div>
@@ -123,7 +123,7 @@ $is_admin_user = isAdmin();
         <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background-color: #d1e7dd !important;">
                 <div class="card-body p-4">
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Cost of Sales</p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Cost of Sales')) ?></p>
                     <h3 class="fw-bold mb-0 text-dark" id="totalCOGS">0.00</h3>
                 </div>
             </div>
@@ -131,7 +131,7 @@ $is_admin_user = isAdmin();
         <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background-color: #d1e7dd !important;">
                 <div class="card-body p-4">
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Expenses</p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Expenses')) ?></p>
                     <h3 class="fw-bold mb-0 text-dark" id="totalExpenses">0.00</h3>
                 </div>
             </div>
@@ -139,7 +139,7 @@ $is_admin_user = isAdmin();
         <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 15px; background-color: #d1e7dd !important;">
                 <div class="card-body p-4">
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Net Income</p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Net Income')) ?></p>
                     <h3 class="fw-bold mb-0 text-dark" id="netIncome">0.00</h3>
                 </div>
             </div>
@@ -152,7 +152,7 @@ $is_admin_user = isAdmin();
     </div>
     <div id="projectFilterNotice" class="alert alert-info border-0 py-2 px-3 mb-3 d-print-none d-none" style="font-size: 0.85rem;">
         <i class="bi bi-info-circle me-2"></i>
-        Project filter is active. Manual journal entries (no project tag) and company-wide salaries are <strong>excluded</strong> from this view.
+        <?= htmlspecialchars(t('Project filter is active. Manual journal entries (no project tag) and company-wide salaries are')) ?> <strong><?= htmlspecialchars(t('excluded')) ?></strong> <?= htmlspecialchars(t('from this view.')) ?>
     </div>
     <div id="scopedAccessNotice" class="alert alert-secondary border-0 py-2 px-3 mb-3 d-print-none d-none" style="font-size: 0.85rem;">
         <i class="bi bi-shield-lock me-2"></i>
@@ -170,7 +170,7 @@ $is_admin_user = isAdmin();
     <!-- Detailed breakdown — structured P&L with server-side totals -->
     <div class="card border-0 shadow-lg print-flow-card" style="border-radius: 15px; overflow: hidden;">
         <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold">Statement of Profit or Loss</h5>
+            <h5 class="mb-0 fw-bold"><?= htmlspecialchars(t('Statement of Profit or Loss')) ?></h5>
             <small class="text-muted" id="periodLabel"></small>
         </div>
         <div class="card-body p-0">
@@ -178,62 +178,62 @@ $is_admin_user = isAdmin();
                 <table class="table align-middle mb-0 pl-table" id="reportTable">
                     <thead class="bg-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.78rem;">
-                            <th class="ps-4 py-2">Account Description</th>
-                            <th class="text-end py-2">Previous Period</th>
-                            <th class="text-end pe-4 py-2">Current Period</th>
-                            <th class="text-center py-2 d-print-none" style="width:48px;">View</th>
+                            <th class="ps-4 py-2"><?= htmlspecialchars(t('Account Description')) ?></th>
+                            <th class="text-end py-2"><?= htmlspecialchars(t('Previous Period')) ?></th>
+                            <th class="text-end pe-4 py-2"><?= htmlspecialchars(t('Current Period')) ?></th>
+                            <th class="text-center py-2 d-print-none" style="width:48px;"><?= htmlspecialchars(t('View')) ?></th>
                         </tr>
                     </thead>
                     <tbody id="reportContent">
                         <!-- Revenue -->
-                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;">REVENUE</td></tr>
+                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;"><?= htmlspecialchars(t('REVENUE')) ?></td></tr>
                         <tbody id="revenueBody"></tbody>
-                        <tr class="pl-subtotal"><td class="ps-4 py-2" style="font-size: 0.9rem;">Total Revenue</td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="revenuePrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="revenueSubtotal">0.00</td></tr>
+                        <tr class="pl-subtotal"><td class="ps-4 py-2" style="font-size: 0.9rem;"><?= htmlspecialchars(t('Total Revenue')) ?></td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="revenuePrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="revenueSubtotal">0.00</td></tr>
 
                         <!-- (Informational) Sales Returns processed this period — hidden when zero -->
                         <tr class="pl-info-row d-none" id="salesReturnsRow">
                             <td class="ps-5 py-1 fst-italic text-muted" style="font-size: 0.82rem;">
                                 <i class="bi bi-info-circle me-1"></i>
-                                Sales returns processed (for reference; already netted within Revenue)
+                                <?= htmlspecialchars(t('Sales returns processed (for reference; already netted within Revenue)')) ?>
                             </td>
                             <td class="text-end font-monospace text-muted py-1" style="font-size: 0.8rem;" id="salesReturnsPrev">0.00</td>
                             <td class="text-end pe-4 font-monospace text-muted py-1" style="font-size: 0.82rem;" id="salesReturnsCurrent">0.00</td>
                         </tr>
 
                         <!-- COGS -->
-                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;">LESS: COST OF GOODS SOLD</td></tr>
+                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;"><?= htmlspecialchars(t('LESS: COST OF GOODS SOLD')) ?></td></tr>
                         <tbody id="cogsBody"></tbody>
-                        <tr class="pl-subtotal"><td class="ps-4 py-2" style="font-size: 0.9rem;">Total Cost of Goods Sold</td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="cogsPrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="cogsSubtotal">0.00</td></tr>
+                        <tr class="pl-subtotal"><td class="ps-4 py-2" style="font-size: 0.9rem;"><?= htmlspecialchars(t('Total Cost of Goods Sold')) ?></td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="cogsPrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="cogsSubtotal">0.00</td></tr>
 
                         <!-- Gross Profit -->
-                        <tr class="pl-gross-profit"><td class="ps-4 fw-bold text-uppercase py-2" style="font-size: 0.92rem; letter-spacing: 0.5px;">GROSS PROFIT <small class="text-muted ms-2 fw-normal" id="grossMarginLabel"></small></td><td class="text-end font-monospace fw-semibold py-2" style="font-size: 0.95rem;" id="grossProfitPrev">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 1.0rem; border-top: 2px solid #0d6efd; border-bottom: 1px solid #dee2e6;" id="grossProfit">0.00</td></tr>
+                        <tr class="pl-gross-profit"><td class="ps-4 fw-bold text-uppercase py-2" style="font-size: 0.92rem; letter-spacing: 0.5px;"><?= htmlspecialchars(t('GROSS PROFIT')) ?> <small class="text-muted ms-2 fw-normal" id="grossMarginLabel"></small></td><td class="text-end font-monospace fw-semibold py-2" style="font-size: 0.95rem;" id="grossProfitPrev">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 1.0rem; border-top: 2px solid #0d6efd; border-bottom: 1px solid #dee2e6;" id="grossProfit">0.00</td></tr>
 
                         <!-- Operating Expenses -->
-                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;">LESS: OPERATING EXPENSES</td></tr>
+                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;"><?= htmlspecialchars(t('LESS: OPERATING EXPENSES')) ?></td></tr>
                         <tbody id="expensesBody"></tbody>
-                        <tr class="pl-subtotal"><td class="ps-4 py-2" style="font-size: 0.9rem;">Total Operating Expenses</td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="expensesPrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="expensesSubtotal">0.00</td></tr>
+                        <tr class="pl-subtotal"><td class="ps-4 py-2" style="font-size: 0.9rem;"><?= htmlspecialchars(t('Total Operating Expenses')) ?></td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="expensesPrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="expensesSubtotal">0.00</td></tr>
 
                         <!-- Operating Profit (EBIT) -->
-                        <tr class="pl-operating-profit"><td class="ps-4 fw-bold text-uppercase py-2" style="font-size: 0.92rem; letter-spacing: 0.5px;">OPERATING PROFIT (EBIT) <small class="text-muted ms-2 fw-normal" id="operatingMarginLabel"></small></td><td class="text-end font-monospace fw-semibold py-2" style="font-size: 0.95rem;" id="operatingProfitPrev">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 1.0rem; border-top: 2px solid #0d6efd; border-bottom: 1px solid #dee2e6;" id="operatingProfit">0.00</td></tr>
+                        <tr class="pl-operating-profit"><td class="ps-4 fw-bold text-uppercase py-2" style="font-size: 0.92rem; letter-spacing: 0.5px;"><?= htmlspecialchars(t('OPERATING PROFIT (EBIT)')) ?> <small class="text-muted ms-2 fw-normal" id="operatingMarginLabel"></small></td><td class="text-end font-monospace fw-semibold py-2" style="font-size: 0.95rem;" id="operatingProfitPrev">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 1.0rem; border-top: 2px solid #0d6efd; border-bottom: 1px solid #dee2e6;" id="operatingProfit">0.00</td></tr>
 
                         <!-- Other Income (non-operating) -->
-                        <tr class="pl-section-header" id="otherIncomeSection"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;">OTHER INCOME</td></tr>
+                        <tr class="pl-section-header" id="otherIncomeSection"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;"><?= htmlspecialchars(t('OTHER INCOME')) ?></td></tr>
                         <tbody id="otherIncomeBody"></tbody>
-                        <tr class="pl-subtotal" id="otherIncomeSubtotalRow"><td class="ps-4 py-2" style="font-size: 0.9rem;">Total Other Income</td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="otherIncomePrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="otherIncomeSubtotal">0.00</td></tr>
+                        <tr class="pl-subtotal" id="otherIncomeSubtotalRow"><td class="ps-4 py-2" style="font-size: 0.9rem;"><?= htmlspecialchars(t('Total Other Income')) ?></td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="otherIncomePrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="otherIncomeSubtotal">0.00</td></tr>
 
                         <!-- Finance Costs (required on face per IAS 1) -->
-                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;">FINANCE COSTS</td></tr>
+                        <tr class="pl-section-header"><td colspan="4" class="ps-3 py-2 bg-light fw-bold text-uppercase" style="letter-spacing: 1px; font-size: 0.8rem; color: #495057;"><?= htmlspecialchars(t('FINANCE COSTS')) ?></td></tr>
                         <tbody id="financeBody"></tbody>
-                        <tr class="pl-subtotal" id="financeSubtotalRow"><td class="ps-4 py-2" style="font-size: 0.9rem;">Total Finance Costs</td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="financePrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="financeSubtotal">0.00</td></tr>
+                        <tr class="pl-subtotal" id="financeSubtotalRow"><td class="ps-4 py-2" style="font-size: 0.9rem;"><?= htmlspecialchars(t('Total Finance Costs')) ?></td><td class="text-end font-monospace py-2" style="font-size: 0.9rem; border-top: 1.5px solid #dee2e6;" id="financePrevSubtotal">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-2" style="font-size: 0.95rem; border-top: 1.5px solid #dee2e6;" id="financeSubtotal">0.00</td></tr>
 
                         <!-- Income Tax (provision) -->
-                        <tr class="pl-info-row" id="incomeTaxRow"><td class="ps-4 py-2 text-muted" style="font-size: 0.88rem;">Less: Income Tax (provision) <small class="text-muted fst-italic ms-1">— post monthly via Finance → Journal Entries</small></td><td class="text-end font-monospace text-muted py-2" style="font-size: 0.88rem;" id="incomeTaxPrev">0.00</td><td class="text-end pe-4 font-monospace py-2" style="font-size: 0.9rem;" id="incomeTax">0.00</td></tr>
+                        <tr class="pl-info-row" id="incomeTaxRow"><td class="ps-4 py-2 text-muted" style="font-size: 0.88rem;"><?= htmlspecialchars(t('Less: Income Tax (provision)')) ?> <small class="text-muted fst-italic ms-1"><?= htmlspecialchars(t('— post monthly via Finance → Journal Entries')) ?></small></td><td class="text-end font-monospace text-muted py-2" style="font-size: 0.88rem;" id="incomeTaxPrev">0.00</td><td class="text-end pe-4 font-monospace py-2" style="font-size: 0.9rem;" id="incomeTax">0.00</td></tr>
 
                         <!-- Profit Before Tax -->
-                        <tr class="pl-info-row" id="profitBeforeTaxRow"><td class="ps-4 fw-semibold text-uppercase py-2" style="font-size: 0.9rem; letter-spacing: 0.5px;">PROFIT BEFORE TAX</td><td class="text-end font-monospace fw-semibold py-2" style="font-size: 0.9rem;" id="profitBeforeTaxPrev">0.00</td><td class="text-end pe-4 fw-semibold font-monospace py-2" style="font-size: 0.95rem; border-top: 1px solid #dee2e6;" id="profitBeforeTax">0.00</td></tr>
+                        <tr class="pl-info-row" id="profitBeforeTaxRow"><td class="ps-4 fw-semibold text-uppercase py-2" style="font-size: 0.9rem; letter-spacing: 0.5px;"><?= htmlspecialchars(t('PROFIT BEFORE TAX')) ?></td><td class="text-end font-monospace fw-semibold py-2" style="font-size: 0.9rem;" id="profitBeforeTaxPrev">0.00</td><td class="text-end pe-4 fw-semibold font-monospace py-2" style="font-size: 0.95rem; border-top: 1px solid #dee2e6;" id="profitBeforeTax">0.00</td></tr>
 
                         <!-- Net Profit For Period -->
-                        <tr class="pl-net-profit"><td class="ps-4 fw-bold text-uppercase py-3" style="font-size: 1.0rem; letter-spacing: 1px;">NET PROFIT FOR PERIOD <small class="text-muted ms-2 fw-normal" id="netMarginLabel"></small></td><td class="text-end font-monospace fw-semibold py-3" style="font-size: 1.0rem;" id="netIncomePrev">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-3" style="font-size: 1.15rem; border-top: 3px double #0d6efd;" id="netIncomeFinal">0.00</td></tr>
+                        <tr class="pl-net-profit"><td class="ps-4 fw-bold text-uppercase py-3" style="font-size: 1.0rem; letter-spacing: 1px;"><?= htmlspecialchars(t('NET PROFIT FOR PERIOD')) ?> <small class="text-muted ms-2 fw-normal" id="netMarginLabel"></small></td><td class="text-end font-monospace fw-semibold py-3" style="font-size: 1.0rem;" id="netIncomePrev">0.00</td><td class="text-end pe-4 fw-bold font-monospace py-3" style="font-size: 1.15rem; border-top: 3px double #0d6efd;" id="netIncomeFinal">0.00</td></tr>
                     </tbody>
                 </table>
             </div>
@@ -246,30 +246,30 @@ $is_admin_user = isAdmin();
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-list-ul me-2"></i><span id="drillTitle">Contributing records</span></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><i class="bi bi-list-ul me-2"></i><span id="drillTitle"><?= htmlspecialchars(t('Contributing records')) ?></span></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body p-0">
                 <div class="px-3 pt-2"><small class="text-muted" id="drillCount"></small></div>
-                <div class="text-center py-4 d-none" id="drillLoading"><div class="spinner-border spinner-border-sm text-primary"></div> Loading…</div>
+                <div class="text-center py-4 d-none" id="drillLoading"><div class="spinner-border spinner-border-sm text-primary"></div> <?= htmlspecialchars(t('Loading…')) ?></div>
                 <div class="table-responsive" id="drillTableWrap">
                     <table class="table table-hover table-sm align-middle mb-0" id="drillTable" style="width:100%;">
                         <thead class="table-light">
                             <tr>
-                                <th class="ps-3">S/NO</th>
-                                <th class="text-center">GL</th>
-                                <th>Type</th>
-                                <th>Doc Reference</th>
-                                <th>Date</th>
-                                <th>Party / Detail</th>
-                                <th class="text-center">Status</th>
-                                <th class="text-end pe-3">Amount</th>
+                                <th class="ps-3"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                <th class="text-center"><?= htmlspecialchars(t('GL')) ?></th>
+                                <th><?= htmlspecialchars(t('Type')) ?></th>
+                                <th><?= htmlspecialchars(t('Doc Reference')) ?></th>
+                                <th><?= htmlspecialchars(t('Date')) ?></th>
+                                <th><?= htmlspecialchars(t('Party / Detail')) ?></th>
+                                <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                                <th class="text-end pe-3"><?= htmlspecialchars(t('Amount')) ?></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
                         <tfoot>
                             <tr class="fw-bold border-top">
-                                <td colspan="7" class="text-end">GL Total (recognised)</td>
+                                <td colspan="7" class="text-end"><?= htmlspecialchars(t('GL Total (recognised)')) ?></td>
                                 <td class="text-end pe-3 font-monospace" id="drillTotal">0.00</td>
                             </tr>
                         </tfoot>
@@ -277,7 +277,7 @@ $is_admin_user = isAdmin();
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Close')) ?></button>
             </div>
         </div>
     </div>
@@ -291,7 +291,7 @@ $(document).ready(function() {
     $(document).on('click', '.drill-btn', function () {
         let drill = {};
         try { drill = JSON.parse(decodeURIComponent($(this).data('drill'))); } catch (e) { return; }
-        openDrill(drill, $(this).data('name') || 'Contributing records');
+        openDrill(drill, $(this).data('name') || <?= tj('Contributing records') ?>);
     });
 
     $('#filterForm').on('submit', function(e) {
@@ -311,7 +311,7 @@ function loadProjectsThenReport() {
     }).always(function() {
         // Searchable dropdown (per ui-constants §UI-3). Reloads the report on change.
         if ($.fn.select2) {
-            $('#project_id').select2({ theme: 'bootstrap-5', width: '100%', placeholder: 'Select project…', allowClear: true })
+            $('#project_id').select2({ theme: 'bootstrap-5', width: '100%', placeholder: <?= tj('Select project…') ?>, allowClear: true })
                             .on('change', function () { loadWarehouses($(this).val() || ''); });
         } else {
             $('#project_id').on('change', function () { loadWarehouses($(this).val() || ''); });
@@ -338,7 +338,7 @@ function loadWarehouses(projectId) {
             $sel.val(currentVal);
         }
         if ($.fn.select2 && !$sel.hasClass('select2-hidden-accessible')) {
-            $sel.select2({ theme: 'bootstrap-5', width: '100%', placeholder: 'Select warehouse…', allowClear: true })
+            $sel.select2({ theme: 'bootstrap-5', width: '100%', placeholder: <?= tj('Select warehouse…') ?>, allowClear: true })
                 .on('change', loadReport);
         }
         if ($.fn.select2) $sel.trigger('change.select2');
@@ -366,12 +366,12 @@ function loadReport() {
             if (response.success) {
                 renderReport(response.data);
             } else {
-                Swal.fire('Error', response.message || 'Failed to load report', 'error');
+                Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Failed to load report') ?>, 'error');
             }
             $('body').css('cursor', 'default');
         },
         error: function() {
-            Swal.fire('Error', 'Failed to reach API', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Failed to reach API') ?>, 'error');
             $('body').css('cursor', 'default');
         }
     });
@@ -386,7 +386,7 @@ function renderReport(data) {
     const renderLines = ($body, lines) => {
         $body.empty();
         if (!lines || !lines.length) {
-            $body.append(`<tr><td colspan="4" class="ps-5 text-muted fst-italic py-2" style="font-size: 0.85rem;">— No activity in this period —</td></tr>`);
+            $body.append(`<tr><td colspan="4" class="ps-5 text-muted fst-italic py-2" style="font-size: 0.85rem;"><?= htmlspecialchars(t('— No activity in this period —')) ?></td></tr>`);
             return;
         }
         lines.forEach(line => {
@@ -410,7 +410,7 @@ function renderReport(data) {
                 const d  = encodeURIComponent(JSON.stringify(line.drill));
                 const nm = String(line.account_name || '').replace(/"/g, '&quot;');
                 viewCell = `<td class="text-center py-1 d-print-none">
-                    <button class="btn btn-sm btn-link text-primary p-0 drill-btn" data-drill="${d}" data-name="${nm}" title="View contributing records">
+                    <button class="btn btn-sm btn-link text-primary p-0 drill-btn" data-drill="${d}" data-name="${nm}" title="<?= htmlspecialchars(t('View contributing records')) ?>">
                         <i class="bi bi-eye"></i>
                     </button></td>`;
             }
@@ -569,7 +569,7 @@ function renderReport(data) {
         const ids = Array.isArray(meta.scoped_project_ids) ? meta.scoped_project_ids : [];
         const label = ids.length === 0
             ? 'You have no projects assigned. Only company-wide untagged activity is included.'
-            : `Viewing your scoped data: ${ids.length} assigned project${ids.length === 1 ? '' : 's'} + company-wide untagged activity. Manual journal entries are excluded.`;
+            : <?= tj('Viewing your scoped data: {0} assigned project(s) + company-wide untagged activity. Manual journal entries are excluded.') ?>.replace('{0}', ids.length);
         $('#scopedAccessText').text(label);
         $('#scopedAccessNotice').removeClass('d-none');
     } else {
@@ -579,7 +579,7 @@ function renderReport(data) {
     // Completeness warnings — surfaced from meta the engine already computes.
     const drafts = (meta.draft_count | 0);
     if (drafts > 0) {
-        $('#draftJournalsText').html(`<strong>${drafts}</strong> manual journal entr${drafts === 1 ? 'y is' : 'ies are'} still in draft for this period — their amounts are <strong>excluded</strong> until posted (Finance → Journal Entries).`);
+        $('#draftJournalsText').html(<?= tj('<strong>{0}</strong> manual journal entries still in draft for this period — their amounts are excluded until posted (Finance → Journal Entries).') ?>.replace('{0}', drafts));
         $('#draftJournalsNotice').removeClass('d-none');
     } else {
         $('#draftJournalsNotice').addClass('d-none');
@@ -587,7 +587,7 @@ function renderReport(data) {
 
     const unpaidPay = (meta.unpaid_payroll_count | 0);
     if (unpaidPay > 0) {
-        $('#unpaidPayrollText').html(`<strong>${unpaidPay}</strong> payroll record${unpaidPay === 1 ? ' is' : 's are'} unpaid for this period — recognised here on an accrual basis and carried on the Balance Sheet as <strong>Salaries Payable</strong> until paid.`);
+        $('#unpaidPayrollText').html(<?= tj('<strong>{0}</strong> unpaid payroll records for this period — recognised here on an accrual basis and carried on the Balance Sheet as Salaries Payable until paid.') ?>.replace('{0}', unpaidPay));
         $('#unpaidPayrollNotice').removeClass('d-none');
     } else {
         $('#unpaidPayrollNotice').addClass('d-none');
@@ -620,14 +620,14 @@ function drillStatus(s) {
 // GL-posted badge for a drill-down row.
 function drillGlBadge(posted) {
     return posted
-        ? `<span class="badge" style="background:#d1e7dd;color:#0a3622;font-size:0.68rem;padding:3px 6px;border-radius:20px;" title="Journal entry posted">✓ Posted</span>`
-        : `<span class="badge" style="background:#fff3cd;color:#664d03;font-size:0.68rem;padding:3px 6px;border-radius:20px;" title="No journal entry yet — not recognised on P&L">⏳ Pending</span>`;
+        ? `<span class="badge" style="background:#d1e7dd;color:#0a3622;font-size:0.68rem;padding:3px 6px;border-radius:20px;" title="<?= htmlspecialchars(t('Journal entry posted')) ?>"><?= htmlspecialchars(t('✓ Posted')) ?></span>`
+        : `<span class="badge" style="background:#fff3cd;color:#664d03;font-size:0.68rem;padding:3px 6px;border-radius:20px;" title="<?= htmlspecialchars(t('No journal entry yet — not recognised on P&L')) ?>"><?= htmlspecialchars(t('⏳ Pending')) ?></span>`;
 }
 // Group label appended to the Type badge (invoices source only: collected/recognized/pipeline).
 function drillGroupLabel(group) {
-    if (group === 'collected')  return '<br><small class="text-success" style="font-size:0.68rem;"><i class="bi bi-check-circle-fill me-1"></i>Collected</small>';
-    if (group === 'recognized') return '<br><small class="text-warning-emphasis" style="font-size:0.68rem;"><i class="bi bi-hourglass-split me-1"></i>Recognized</small>';
-    if (group === 'pipeline')   return '<br><small class="text-muted fst-italic" style="font-size:0.68rem;"><i class="bi bi-clock me-1"></i>Pipeline</small>';
+    if (group === 'collected')  return '<br><small class="text-success" style="font-size:0.68rem;"><i class="bi bi-check-circle-fill me-1"></i><?= htmlspecialchars(t('Collected')) ?></small>';
+    if (group === 'recognized') return '<br><small class="text-warning-emphasis" style="font-size:0.68rem;"><i class="bi bi-hourglass-split me-1"></i><?= htmlspecialchars(t('Recognized')) ?></small>';
+    if (group === 'pipeline')   return '<br><small class="text-muted fst-italic" style="font-size:0.68rem;"><i class="bi bi-clock me-1"></i><?= htmlspecialchars(t('Pipeline')) ?></small>';
     return '';
 }
 
@@ -644,8 +644,8 @@ function ensureDrillTable() {
         order: [],
         dom: 'frtip',
         language: {
-            emptyTable: 'No contributing records found for this period.',
-            zeroRecords: 'No matching records.'
+            emptyTable: <?= tj('No contributing records found for this period.') ?>,
+            zeroRecords: <?= tj('No matching records.') ?>
         },
         // Every render() below is type-aware: DataTables calls render() separately for
         // 'display' (what's shown), 'sort', 'filter' (search index), and 'type' (auto
@@ -710,7 +710,7 @@ function openDrill(drill, name) {
         $('#drillLoading').addClass('d-none');
         $('#drillTableWrap').removeClass('d-none');
         if (!res.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Failed to load contributing records.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Failed to load contributing records.') ?> });
             return;
         }
         if (res.title) $('#drillTitle').text(res.title);
@@ -726,7 +726,7 @@ function openDrill(drill, name) {
         $('#drillLoading').addClass('d-none');
         $('#drillTableWrap').removeClass('d-none');
         table.clear().draw();
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Server error while loading contributing records.' });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error while loading contributing records.') ?> });
     });
 }
 

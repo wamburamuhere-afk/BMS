@@ -120,9 +120,9 @@ $warehouses = warehousesForSelect($pdo);
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('invoices') ?>">Invoices</a></li>
-            <li class="breadcrumb-item active">Edit Invoice</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('invoices') ?>"><?= htmlspecialchars(t('Invoices')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Edit Invoice')) ?></li>
         </ol>
     </nav>
 
@@ -131,17 +131,17 @@ $warehouses = warehousesForSelect($pdo);
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2 class="fw-bold"><i class="bi bi-pencil-square text-primary"></i> Edit Invoice</h2>
-                    <p class="text-muted mb-0">Modify invoice #<?= caseFormat($invoice['invoice_number']) ?></p>
+                    <h2 class="fw-bold"><i class="bi bi-pencil-square text-primary"></i> <?= htmlspecialchars(t('Edit Invoice')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Modify invoice #')) ?><?= caseFormat($invoice['invoice_number']) ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <?php if ($enable_projects && !empty($invoice['project_id'])): ?>
                     <a href="<?= getUrl('project_view') ?>?id=<?= $invoice['project_id'] ?>" class="btn btn-outline-primary btn-sm shadow-sm">
-                        <i class="bi bi-kanban"></i> Back to Project
+                        <i class="bi bi-kanban"></i> <?= htmlspecialchars(t('Back to Project')) ?>
                     </a>
                     <?php endif; ?>
                     <a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>" class="btn btn-outline-secondary btn-sm shadow-sm">
-                        <i class="bi bi-arrow-left"></i> Back to Details
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Details')) ?>
                     </a>
                 </div>
             </div>
@@ -151,7 +151,7 @@ $warehouses = warehousesForSelect($pdo);
     <!-- Main Form -->
     <div class="card shadow-sm border-0">
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0"><i class="bi bi-file-text"></i> Invoice Details</h5>
+            <h5 class="mb-0"><i class="bi bi-file-text"></i> <?= htmlspecialchars(t('Invoice Details')) ?></h5>
         </div>
         <div class="card-body">
             <form id="invoiceForm">
@@ -160,15 +160,15 @@ $warehouses = warehousesForSelect($pdo);
                 <!-- Basic Information -->
                 <div class="row mb-4">
                     <div class="col-md-4 mb-3">
-                        <label class="form-label small fw-bold">Invoice #</label>
+                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Invoice #')) ?></label>
                         <input type="text" class="form-control" name="invoice_number" value="<?= safe_output($invoice['invoice_number']) ?>" required readonly>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label small fw-bold">Invoice Date</label>
+                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Invoice Date')) ?></label>
                         <input type="date" class="form-control" id="invoice_date" name="invoice_date" value="<?= $invoice['invoice_date'] ?>" required onchange="updateDueDate()">
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label small fw-bold">Due Date</label>
+                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Due Date')) ?></label>
                         <input type="date" class="form-control" id="due_date" name="due_date" value="<?= $invoice['due_date'] ?>" required>
                     </div>
                 </div>
@@ -176,9 +176,9 @@ $warehouses = warehousesForSelect($pdo);
                 <!-- Customer Information -->
                 <div class="row mb-4">
                     <div class="col-md-6 mb-3">
-                        <label class="form-label small fw-bold">Customer <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Customer')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select select2" id="customer_id" name="customer_id" required>
-                            <option value="">Select Customer</option>
+                            <option value=""><?= htmlspecialchars(t('Select Customer')) ?></option>
                             <?php foreach ($customers as $cust): ?>
                                 <option value="<?= $cust['customer_id'] ?>" <?= ($cust['customer_id'] == $invoice['customer_id']) ? 'selected' : '' ?>>
                                     <?= caseFormat($cust['customer_name']) ?> <?= !empty($cust['company_name']) ? '('.caseFormat($cust['company_name']).')' : '' ?>
@@ -189,9 +189,9 @@ $warehouses = warehousesForSelect($pdo);
 
                     <?php if ($enable_projects): ?>
                     <div class="col-md-6 mb-3">
-                        <label class="form-label small fw-bold">Project</label>
+                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Project')) ?></label>
                         <select class="form-select select2" name="project_id" id="project_id">
-                            <option value="">Select Project</option>
+                            <option value=""><?= htmlspecialchars(t('Select Project')) ?></option>
                             <?php foreach ($projects as $proj): ?>
                                 <option value="<?= $proj['project_id'] ?>" <?= (isset($invoice['project_id']) && $invoice['project_id'] == $proj['project_id']) ? 'selected' : '' ?>>
                                     <?= caseFormat($proj['project_name']) ?>
@@ -202,32 +202,32 @@ $warehouses = warehousesForSelect($pdo);
                     <?php endif; ?>
 
                     <div class="col-md-6 mb-3">
-                        <label class="form-label small fw-bold">Warehouse</label>
+                        <label class="form-label small fw-bold"><?= htmlspecialchars(t('Warehouse')) ?></label>
                         <select class="form-select" id="warehouse_id" name="warehouse_id">
-                            <option value="">Select Warehouse</option>
+                            <option value=""><?= htmlspecialchars(t('Select Warehouse')) ?></option>
                             <?= renderWarehouseOptions($warehouses, $invoice['warehouse_id'] ?? 0) ?>
                         </select>
-                        <div class="form-text">Stock for inventory items is checked against this warehouse.</div>
+                        <div class="form-text"><?= htmlspecialchars(t('Stock for inventory items is checked against this warehouse.')) ?></div>
                     </div>
                 </div>
                 
                 <!-- Invoice Items -->
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                        <h6 class="mb-0 fw-bold">Invoice Items</h6>                       
+                        <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Invoice Items')) ?></h6>                       
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0" id="itemsTable">
                                 <thead class="bg-light small fw-bold text-muted">
                                     <tr>
-                                        <th width="35%" class="ps-3">Product/Item</th>
-                                        <th width="12%">Quantity</th>
-                                        <th width="8%">Unit</th>
-                                        <th width="15%">Unit Price</th>
-                                        <th width="12%">Discount</th>
-                                        <th width="10%">Tax</th>
-                                        <th width="10%" class="text-end">Total</th>
+                                        <th width="35%" class="ps-3"><?= htmlspecialchars(t('Product/Item')) ?></th>
+                                        <th width="12%"><?= htmlspecialchars(t('Quantity')) ?></th>
+                                        <th width="8%"><?= htmlspecialchars(t('Unit')) ?></th>
+                                        <th width="15%"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                        <th width="12%"><?= htmlspecialchars(t('Discount')) ?></th>
+                                        <th width="10%"><?= htmlspecialchars(t('Tax')) ?></th>
+                                        <th width="10%" class="text-end"><?= htmlspecialchars(t('Total')) ?></th>
                                         <th width="5%" class="text-center"></th>
                                     </tr>
                                 </thead>
@@ -238,7 +238,7 @@ $warehouses = warehousesForSelect($pdo);
                                 
                             </table>
                              <button type="button" class="btn btn-sm btn-success" onclick="addItemRow()">
-                            <i class="bi bi-plus-circle"></i> Add Item
+                            <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Add Item')) ?>
                         </button>
                         </div>
                     </div>
@@ -249,19 +249,19 @@ $warehouses = warehousesForSelect($pdo);
                 <div class="row">
                     <div class="col-md-7">
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">Notes</label>
-                            <textarea class="form-control" name="notes" rows="3" placeholder="Additional information..."><?= safe_output($invoice['notes']) ?></textarea>
+                            <label class="form-label small fw-bold"><?= htmlspecialchars(t('Notes')) ?></label>
+                            <textarea class="form-control" name="notes" rows="3" placeholder="<?= htmlspecialchars(t('Additional information...')) ?>"><?= safe_output($invoice['notes']) ?></textarea>
                         </div>
                     </div>
                     <div class="col-md-5">
                         <div class="card bg-light border-0">
                             <div class="card-body">
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>Subtotal:</span>
+                                    <span><?= htmlspecialchars(t('Subtotal:')) ?></span>
                                     <span id="subtotal" class="fw-bold">0.00</span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>Discount:</span>
+                                    <span><?= htmlspecialchars(t('Discount:')) ?></span>
                                     <span id="discount-total" class="fw-bold text-danger">0.00</span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
@@ -270,7 +270,7 @@ $warehouses = warehousesForSelect($pdo);
                                 </div>
                                 <hr>
                                 <div class="d-flex justify-content-between mb-0 fs-5">
-                                    <span class="fw-bold">Grand Total:</span>
+                                    <span class="fw-bold"><?= htmlspecialchars(t('Grand Total:')) ?></span>
                                     <span id="grand-total" class="fw-bold text-success">0.00</span>
                                 </div>
                             </div>
@@ -281,10 +281,10 @@ $warehouses = warehousesForSelect($pdo);
                 <!-- Form Actions -->
                 <div class="d-flex justify-content-end gap-2 mt-4">
                     <button type="submit" class="btn btn-primary px-4 shadow-sm">
-                        <i class="bi bi-save me-1"></i> Save Changes
+                        <i class="bi bi-save me-1"></i> <?= htmlspecialchars(t('Save Changes')) ?>
                     </button>
                     <a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>" class="btn btn-outline-secondary px-4">
-                        Cancel
+                        <?= htmlspecialchars(t('Cancel')) ?>
                     </a>
                 </div>
             </form>
@@ -301,10 +301,10 @@ $warehouses = warehousesForSelect($pdo);
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">
                 <tr>
-                    <th>Product</th>
+                    <th><?= htmlspecialchars(t('Product')) ?></th>
                     <th>SKU</th>
-                    <th>Stock</th>
-                    <th>Price</th>
+                    <th><?= htmlspecialchars(t('Stock')) ?></th>
+                    <th><?= htmlspecialchars(t('Price')) ?></th>
                 </tr>
             </thead>
             <tbody id="productsSearchBody">
@@ -377,7 +377,7 @@ function addItemRow(item = null) {
             <td class="ps-3">
                 <div class="input-group input-group-sm">
                     <input type="text" class="form-control item-name" name="items[${idx}][product_name]" 
-                           value="${item ? item.product_name : ''}" placeholder="Type to search..." required
+                           value="${item ? item.product_name : ''}" placeholder="<?= htmlspecialchars(t('Type to search...')) ?>" required
                            oninput="openProductSearch(${idx}, this.value)"
                            onclick="openProductSearch(${idx}, this.value)"
                            autocomplete="off">
@@ -387,9 +387,9 @@ function addItemRow(item = null) {
                         <i class="bi bi-search"></i>
                     </button>
                 </div>
-                ${fromOrder ? `<div class="form-text small text-primary"><i class="bi bi-link-45deg"></i> From sales order</div>` : ''}
+                ${fromOrder ? `<div class="form-text small text-primary"><i class="bi bi-link-45deg"></i> <?= htmlspecialchars(t('From sales order')) ?></div>` : ''}
                 <textarea class="form-control form-control-sm item-description mt-1 d-none" name="items[${idx}][description]" rows="3"
-                          placeholder="Description — printed on the invoice">${item ? escAttr(item.description) : ''}</textarea>
+                          placeholder="<?= htmlspecialchars(t('Description — printed on the invoice')) ?>">${item ? escAttr(item.description) : ''}</textarea>
             </td>
             <td>
                 <input type="number" class="form-control form-control-sm item-qty" name="items[${idx}][quantity]" 
@@ -494,7 +494,7 @@ function saveInvoice(status) {
         if (!overDiscount && BmsLineDiscount.overLimit($(this), gross)) overDiscount = $(this).find('.item-name').val() || 'a line';
     });
     if (overDiscount) {
-        Swal.fire({ icon: 'warning', title: 'Discount too large', text: `The discount on "${overDiscount}" is more than the line amount.` });
+        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: <?= tj('The discount on "{0}" is more than the line amount.') ?>.replace('{0}', overDiscount) });
         return;
     }
     const data = $('#invoiceForm').serialize() + '&status=' + status;
@@ -504,20 +504,20 @@ function saveInvoice(status) {
             logReportAction('Updated Invoice', 'User updated invoice #<?= $invoice['invoice_number'] ?>');
             Swal.fire({
                 icon: 'success',
-                title: 'Success!',
-                text: res.message || 'Invoice updated successfully.',
+                title: <?= tj('Success!') ?>,
+                text: res.message || <?= tj('Invoice updated successfully.') ?>,
                 confirmButtonColor: '#198754',
-                confirmButtonText: 'OK',
+                confirmButtonText: <?= tj('OK') ?>,
                 timer: 2000,
                 showConfirmButton: true
             }).then(() => {
                 window.location.href = '<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>';
             });
         } else {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
         }
     }, 'json').fail(function(xhr) {
-        Swal.fire('Error', 'Request failed', 'error');
+        Swal.fire(<?= tj('Error') ?>, <?= tj('Request failed') ?>, 'error');
     });
 }
 
@@ -546,7 +546,7 @@ function openProductSearch(index, term = '') {
     });
     
     if (productsCache.length === 0) {
-        $('#productsSearchBody').html('<tr><td colspan="4" class="text-center p-3"><div class="spinner-border spinner-border-sm text-primary"></div> Loading...</td></tr>');
+        $('#productsSearchBody').html('<tr><td colspan="4" class="text-center p-3"><div class="spinner-border spinner-border-sm text-primary"></div> <?= htmlspecialchars(t('Loading...')) ?></td></tr>');
         loadProductsCache(() => searchProducts(term));
     } else {
         searchProducts(term);
@@ -569,7 +569,7 @@ function searchProducts(term = '') {
     }
     
     if (results.length === 0) {
-        tbody.append(`<tr><td colspan="4" class="text-center text-danger p-3">No products found</td></tr>`);
+        tbody.append(`<tr><td colspan="4" class="text-center text-danger p-3"><?= htmlspecialchars(t('No products found')) ?></td></tr>`);
         return;
     }
     

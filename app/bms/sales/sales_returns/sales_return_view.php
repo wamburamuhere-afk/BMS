@@ -115,58 +115,58 @@ $can_create_cn = canCreate('credit_notes');
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Return #<?= caseFormat($return['return_number']) ?></h1>
+            <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Return #')) ?><?= caseFormat($return['return_number']) ?></h1>
             <div class="mt-2">
                 <span class="badge bg-<?= $status_color ?> fs-6"><?= ucfirst($return['status']) ?></span>
-                <span class="text-muted ms-2">Created on <?= date('d M, Y', strtotime($return['return_date'])) ?></span>
+                <span class="text-muted ms-2"><?= htmlspecialchars(t('Created on')) ?> <?= date('d M, Y', strtotime($return['return_date'])) ?></span>
             </div>
         </div>
         <div>
             <?php if ($return['status'] == 'pending' && $can_review_sr): ?>
                 <button onclick="sendForReview(<?= $return['return_id'] ?>)" class="btn btn-warning me-2">
-                    <i class="bi bi-send-check"></i> Send for Review
+                    <i class="bi bi-send-check"></i> <?= htmlspecialchars(t('Send for Review')) ?>
                 </button>
             <?php endif; ?>
             <?php if ($return['status'] == 'reviewed' && $can_approve_sr): ?>
                 <button onclick="approveReturn(<?= $return['return_id'] ?>)" class="btn btn-success me-2">
-                    <i class="bi bi-check-circle"></i> Approve
+                    <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Approve')) ?>
                 </button>
             <?php endif; ?>
             <?php if ($return['status'] == 'approved'): ?>
                 <?php if ($existing_cn): ?>
                     <a href="<?= getUrl('credit_note_view') ?>?id=<?= (int)$existing_cn['credit_note_id'] ?>" class="btn btn-primary me-2">
-                        <i class="bi bi-receipt"></i> View Credit Note <?= caseFormat($existing_cn['credit_note_number']) ?>
+                        <i class="bi bi-receipt"></i> <?= htmlspecialchars(t('View Credit Note')) ?> <?= caseFormat($existing_cn['credit_note_number']) ?>
                     </a>
                 <?php else: ?>
                     <?php if ($can_create_cn): ?>
                     <a href="<?= getUrl('credit_note_create') ?>?sales_return_id=<?= $return['return_id'] ?>" class="btn btn-primary me-2">
-                        <i class="bi bi-receipt"></i> Create Credit Note
+                        <i class="bi bi-receipt"></i> <?= htmlspecialchars(t('Create Credit Note')) ?>
                     </a>
                     <?php endif; ?>
                     <button onclick="markRefunded(<?= $return['return_id'] ?>)" class="btn btn-outline-primary me-2">
-                        <i class="bi bi-cash-coin"></i> Mark Refunded
+                        <i class="bi bi-cash-coin"></i> <?= htmlspecialchars(t('Mark Refunded')) ?>
                     </button>
                 <?php endif; ?>
             <?php endif; ?>
             
             <div class="btn-group shadow-sm me-2">
                 <button onclick="printReturn()" class="btn btn-secondary btn-sm px-3">
-                    <i class="bi bi-printer"></i> Print
+                    <i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
                 <button type="button" class="btn btn-secondary btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="visually-hidden">Toggle Dropdown</span>
+                    <span class="visually-hidden"><?= htmlspecialchars(t('Toggle Dropdown')) ?></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><h6 class="dropdown-header">Print Template</h6></li>
-                    <li><a class="dropdown-item" href="#" onclick="printReturn('standard'); return false;"><i class="bi bi-check2 me-2"></i>Standard (default)</a></li>
+                    <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
+                    <li><a class="dropdown-item" href="#" onclick="printReturn('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printReturn('intake'); return false;">Intake</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printReturn('register'); return false;">Register</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printReturn('register'); return false;"><?= htmlspecialchars(t('Register')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printReturn('meridian'); return false;">Meridian</a></li>
                 </ul>
             </div>
             
             <a href="<?= getUrl('sales_returns') ?>" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back
+                <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back')) ?>
             </a>
         </div>
     </div>
@@ -177,17 +177,17 @@ $can_create_cn = canCreate('credit_notes');
             <!-- Items Table -->
             <div class="card shadow mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-primary">Returned Items</h6>
+                    <h6 class="m-0 font-weight-bold text-primary"><?= htmlspecialchars(t('Returned Items')) ?></h6>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
                             <thead class="bg-light">
                                 <tr>
-                                    <th class="ps-4">Item Details</th>
-                                    <th class="text-center">Qty</th>
-                                    <th class="text-end">Unit Price</th>
-                                    <th class="text-end pe-4">Total</th>
+                                    <th class="ps-4"><?= htmlspecialchars(t('Item Details')) ?></th>
+                                    <th class="text-center"><?= htmlspecialchars(t('Qty')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                    <th class="text-end pe-4"><?= htmlspecialchars(t('Total')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -205,7 +205,7 @@ $can_create_cn = canCreate('credit_notes');
                             </tbody>
                             <tfoot class="bg-light">
                                 <tr>
-                                    <td colspan="3" class="text-end text-muted pt-3">Subtotal:</td>
+                                    <td colspan="3" class="text-end text-muted pt-3"><?= htmlspecialchars(t('Subtotal:')) ?></td>
                                     <td class="text-end pe-4 pt-3 font-monospace">
                                         <?= number_format($return['subtotal_amount'], 2) ?>
                                     </td>
@@ -217,7 +217,7 @@ $can_create_cn = canCreate('credit_notes');
                                     </td>
                                 </tr>
                                 <tr class="border-top border-2">
-                                    <td colspan="3" class="text-end fw-bold">Total Refund Amount:</td>
+                                    <td colspan="3" class="text-end fw-bold"><?= htmlspecialchars(t('Total Refund Amount:')) ?></td>
                                     <td class="text-end fw-bold pe-4 text-danger">
                                         <?= number_format($return['grand_total'], 2) ?>
                                     </td>
@@ -232,7 +232,7 @@ $can_create_cn = canCreate('credit_notes');
             <?php if ($return['reason']): ?>
             <div class="card shadow mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-secondary">Return Reason</h6>
+                    <h6 class="m-0 font-weight-bold text-secondary"><?= htmlspecialchars(t('Return Reason')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0 text-muted"><?= nl2br(caseFormat($return['reason'])) ?></p>
@@ -246,7 +246,7 @@ $can_create_cn = canCreate('credit_notes');
             <!-- Customer Info -->
             <div class="card shadow mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-info">Customer Details</h6>
+                    <h6 class="m-0 font-weight-bold text-info"><?= htmlspecialchars(t('Customer Details')) ?></h6>
                 </div>
                 <div class="card-body">
                     <h5 class="h6 fw-bold mb-1"><?= caseFormat($return['customer_name']) ?></h5>
@@ -275,22 +275,22 @@ $can_create_cn = canCreate('credit_notes');
             <!-- Order Info -->
             <div class="card shadow mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="m-0 font-weight-bold text-secondary">Order Reference</h6>
+                    <h6 class="m-0 font-weight-bold text-secondary"><?= htmlspecialchars(t('Order Reference')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
-                        <span>Original Order:</span>
+                        <span><?= htmlspecialchars(t('Original Order:')) ?></span>
                         <a href="<?= getUrl('sales_order_view') ?>?id=<?= $return['sales_order_id'] ?>" class="text-decoration-none fw-bold">
                             #<?= caseFormat($return['order_number']) ?>
                         </a>
                     </div>
                     <div class="d-flex justify-content-between">
-                        <span>Processed By:</span>
+                        <span><?= htmlspecialchars(t('Processed By:')) ?></span>
                         <span class="text-muted"><?= caseFormat($return['created_by_name']) ?></span>
                     </div>
                     <?php if (!empty($return['warehouse_name'])): ?>
                     <div class="d-flex justify-content-between mt-2">
-                        <span>Warehouse:</span>
+                        <span><?= htmlspecialchars(t('Warehouse:')) ?></span>
                         <span class="text-muted"><?= caseFormat($return['warehouse_name']) ?></span>
                     </div>
                     <?php endif; ?>
@@ -308,15 +308,15 @@ $can_create_cn = canCreate('credit_notes');
 // through the canonical Send-for-Review / Approve buttons.
 function markRefunded(id) {
     Swal.fire({
-        title: 'Mark as Refunded?',
-        text: 'This will mark the approved return as refunded.',
+        title: <?= tj('Mark as Refunded?') ?>,
+        text: <?= tj('This will mark the approved return as refunded.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Mark Refunded',
+        confirmButtonText: <?= tj('Yes, Mark Refunded') ?>,
         confirmButtonColor: '#0d6efd'
     }).then((result) => {
         if (!result.isConfirmed) return;
-        Swal.fire({ title: 'Processing...', didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: <?= tj('Processing...') ?>, didOpen: () => Swal.showLoading() });
 
         $.ajax({
             url: '<?= buildUrl('api/sales/update_return_status.php') ?>',
@@ -327,13 +327,13 @@ function markRefunded(id) {
                 if (response.success) {
                     location.reload();
                 } else {
-                    Swal.fire('Error', response.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                 }
             },
             error: function(xhr) {
                 var msg = 'Server error.';
                 try { var r = JSON.parse(xhr.responseText); if (r && r.message) msg = r.message; } catch (e) {}
-                Swal.fire('Error', msg, 'error');
+                Swal.fire(<?= tj('Error') ?>, msg, 'error');
             }
         });
     });
@@ -354,56 +354,56 @@ function printReturn(template) {
 // ── Three-approval workflow action handlers (returns three-approval slice) ──
 function sendForReview(id) {
     Swal.fire({
-        title: 'Send for Review?',
-        text: 'This will mark the return as reviewed and capture your e-signature.',
+        title: <?= tj('Send for Review?') ?>,
+        text: <?= tj('This will mark the return as reviewed and capture your e-signature.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, send for review',
+        confirmButtonText: <?= tj('Yes, send for review') ?>,
         confirmButtonColor: '#ffc107'
     }).then((result) => {
         if (!result.isConfirmed) return;
-        Swal.fire({ title: 'Processing...', didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: <?= tj('Processing...') ?>, didOpen: () => Swal.showLoading() });
         $.post('<?= buildUrl("api/sales/review_return.php") ?>',
             { return_id: id },
             function(response) {
                 if (response.success) {
                     location.reload();
                 } else {
-                    Swal.fire('Error', response.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                 }
             }, 'json'
         ).fail(function(xhr) {
             var msg = 'Server error.';
             try { var r = JSON.parse(xhr.responseText); if (r && r.message) msg = r.message; } catch (e) {}
-            Swal.fire('Error', msg, 'error');
+            Swal.fire(<?= tj('Error') ?>, msg, 'error');
         });
     });
 }
 
 function approveReturn(id) {
     Swal.fire({
-        title: 'Approve Sales Return?',
-        text: 'This will capture your e-signature as the approver.',
+        title: <?= tj('Approve Sales Return?') ?>,
+        text: <?= tj('This will capture your e-signature as the approver.') ?>,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, approve',
+        confirmButtonText: <?= tj('Yes, approve') ?>,
         confirmButtonColor: '#198754'
     }).then((result) => {
         if (!result.isConfirmed) return;
-        Swal.fire({ title: 'Processing...', didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: <?= tj('Processing...') ?>, didOpen: () => Swal.showLoading() });
         $.post('<?= buildUrl("api/sales/approve_return.php") ?>',
             { return_id: id },
             function(response) {
                 if (response.success) {
                     location.reload();
                 } else {
-                    Swal.fire('Error', response.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                 }
             }, 'json'
         ).fail(function(xhr) {
             var msg = 'Server error.';
             try { var r = JSON.parse(xhr.responseText); if (r && r.message) msg = r.message; } catch (e) {}
-            Swal.fire('Error', msg, 'error');
+            Swal.fire(<?= tj('Error') ?>, msg, 'error');
         });
     });
 }

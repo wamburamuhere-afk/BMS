@@ -1,8 +1,8 @@
 <?php
 require_once __DIR__ . '/../roots.php';
 
-if (!isAuthenticated()) { http_response_code(401); exit('Unauthorized'); }
-if (!canView('attendance')) { http_response_code(403); exit('Access Denied'); }
+if (!isAuthenticated()) { http_response_code(401); exit(t('Unauthorized')); }
+if (!canView('attendance')) { http_response_code(403); exit(t('Access Denied')); }
 
 // Log export action
 logAudit($pdo, $_SESSION['user_id'], 'export_attendance', [

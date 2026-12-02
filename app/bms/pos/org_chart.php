@@ -40,15 +40,15 @@ details[open] > summary::before { content: "\25BC"; }
 
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0"><i class="bi bi-diagram-3 me-2 text-primary"></i>Organisation Chart</h4>
+        <h4 class="mb-0"><i class="bi bi-diagram-3 me-2 text-primary"></i><?= htmlspecialchars(t('Organisation Chart')) ?></h4>
         <button onclick="window.print()" class="btn btn-outline-secondary d-print-none">
-            <i class="bi bi-printer me-1"></i> Print
+            <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
         </button>
     </div>
 
     <div class="card border-0 shadow-sm">
         <div class="card-body" id="chartRoot">
-            <div class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span> Loading...</div>
+            <div class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span> <?= htmlspecialchars(t('Loading...')) ?></div>
         </div>
     </div>
 </div>
@@ -99,7 +99,7 @@ function renderNode(n, depth, isRoot) {
         return `<div class="${wrap}">${card}</div>`;
     }
     if (depth >= MAX_DEPTH) {
-        return `<div class="${wrap}">${card}<div class="small text-muted ms-4">&hellip; (more levels not shown)</div></div>`;
+        return `<div class="${wrap}">${card}<div class="small text-muted ms-4"><?= htmlspecialchars(t('… (more levels not shown)')) ?></div></div>`;
     }
     const childrenHtml = n.children.map(c => renderNode(c, depth + 1, false)).join('');
     return `<div class="${wrap}"><details open><summary>${card}</summary>${childrenHtml}</details></div>`;
@@ -108,17 +108,17 @@ function renderNode(n, depth, isRoot) {
 $(document).ready(function () {
     $.getJSON('<?= buildUrl('api/get_org_chart.php') ?>', function (res) {
         if (!res.success) {
-            $('#chartRoot').html('<div class="text-danger text-center py-4">' + safeOutput(res.message || 'Could not load the org chart.') + '</div>');
+            $('#chartRoot').html('<div class="text-danger text-center py-4">' + safeOutput(res.message || <?= tj('Could not load the org chart.') ?>) + '</div>');
             return;
         }
         if (!res.data.length) {
-            $('#chartRoot').html('<div class="text-muted text-center py-5">No employees to display.</div>');
+            $('#chartRoot').html('<div class="text-muted text-center py-5"><?= htmlspecialchars(t('No employees to display.')) ?></div>');
             return;
         }
         const roots = buildTree(res.data);
         $('#chartRoot').html(roots.map(r => renderNode(r, 0, true)).join(''));
     }).fail(function () {
-        $('#chartRoot').html('<div class="text-danger text-center py-4">Server error loading the org chart.</div>');
+        $('#chartRoot').html('<div class="text-danger text-center py-4"><?= htmlspecialchars(t('Server error loading the org chart.')) ?></div>');
     });
 });
 </script>

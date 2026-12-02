@@ -67,7 +67,7 @@ if (!$invoice) {
 // able to open an invoice drawn from a different one.
 if (!empty($invoice['warehouse_id']) && !userCan('warehouse', (int)$invoice['warehouse_id'])) {
     if (!headers_sent()) http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 // Edit/Delete gating per three_approval.md: once approved, only admin can edit.
@@ -173,33 +173,33 @@ includeHeader();
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Invoice Details</h1>
-            <p class="text-muted mb-0">View details for Invoice #<?= caseFormat($invoice['invoice_number']) ?></p>
+            <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Invoice Details')) ?></h1>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('View details for Invoice #')) ?><?= caseFormat($invoice['invoice_number']) ?></p>
         </div>
         <div class="d-flex gap-2">
             <a href="<?= getUrl('invoices') ?>" class="btn btn-outline-primary">
-                <i class="bi bi-arrow-left"></i> Back to List
+                <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to List')) ?>
             </a>
             <?php if ($enable_projects && !empty($invoice['project_id'])): ?>
                 <a href="<?= getUrl('project_view') ?>?id=<?= $invoice['project_id'] ?>" class="btn btn-outline-primary">
-                    <i class="bi bi-kanban"></i> Back to Project
+                    <i class="bi bi-kanban"></i> <?= htmlspecialchars(t('Back to Project')) ?>
                 </a>
             <?php endif; ?>
             <?php if ($inv_can_edit_now): ?>
                 <a href="<?= getUrl('invoice_edit') ?>?id=<?= $invoice['invoice_id'] ?>" class="btn btn-primary">
-                    <i class="bi bi-pencil"></i> Edit Invoice
+                    <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit Invoice')) ?>
                 </a>
             <?php endif; ?>
             <div class="btn-group shadow-sm">
                 <button onclick="printInvoiceDoc()" class="btn btn-outline-primary btn-sm px-3">
-                    <i class="bi bi-printer me-1"></i> Print Invoice
+                    <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print Invoice')) ?>
                 </button>
                 <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="visually-hidden">Toggle Dropdown</span>
+                    <span class="visually-hidden"><?= htmlspecialchars(t('Toggle Dropdown')) ?></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><h6 class="dropdown-header">Print Template</h6></li>
-                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i>Standard (default)</a></li>
+                    <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
+                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('summit'); return false;">Summit</a></li>
                     <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('wave'); return false;">Wave</a></li>
                     <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('onyx'); return false;">Onyx</a></li>
@@ -213,11 +213,11 @@ includeHeader();
                 if ($invoice['status'] === 'pending'):
             ?>
                 <button type="button" id="btnReviewInvoice" class="btn btn-primary fw-bold" onclick="reviewThisInvoice()">
-                    <i class="bi bi-check2 me-1"></i> Mark Reviewed
+                    <i class="bi bi-check2 me-1"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?>
                 </button>
             <?php else: ?>
-                <button type="button" class="btn btn-outline-secondary" disabled title="Already reviewed">
-                    <i class="bi bi-check2 me-1"></i> Mark Reviewed
+                <button type="button" class="btn btn-outline-secondary" disabled title="<?= htmlspecialchars(t('Already reviewed')) ?>">
+                    <i class="bi bi-check2 me-1"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?>
                 </button>
             <?php
                 endif;
@@ -226,11 +226,11 @@ includeHeader();
                 if ($invoice['status'] === 'reviewed'):
             ?>
                 <button type="button" id="btnApproveInvoice" class="btn btn-success fw-bold" onclick="approveThisInvoice()">
-                    <i class="bi bi-check-circle me-1"></i> Approve
+                    <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Approve')) ?>
                 </button>
             <?php else: ?>
-                <button type="button" class="btn btn-outline-secondary" disabled title="Must be reviewed before approval">
-                    <i class="bi bi-check-circle me-1"></i> Approve
+                <button type="button" class="btn btn-outline-secondary" disabled title="<?= htmlspecialchars(t('Must be reviewed before approval')) ?>">
+                    <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Approve')) ?>
                 </button>
             <?php
                 endif;
@@ -238,17 +238,17 @@ includeHeader();
             ?>
             <?php if (in_array($invoice['status'], ['approved','overdue','partial'], true) && $invoice['balance_due'] > 0): ?>
                 <a href="<?= getUrl('payment_create') ?>?invoice=<?= $invoice['invoice_id'] ?>" class="btn btn-success">
-                    <i class="bi bi-cash-coin"></i> Record Payment
+                    <i class="bi bi-cash-coin"></i> <?= htmlspecialchars(t('Record Payment')) ?>
                 </a>
             <?php endif; ?>
             <?php if ($inv_can_revert && in_array($invoice['status'], ['reviewed','approved'], true)): ?>
                 <button type="button" class="btn btn-outline-warning" onclick="revertToPending(<?= $invoice['invoice_id'] ?>, '<?= addslashes($invoice['invoice_number']) ?>', '<?= $invoice['status'] ?>')">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i> Send Back to Pending
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Send Back to Pending')) ?>
                 </button>
             <?php endif; ?>
             <?php if ($inv_can_revert && in_array($invoice['status'], ['pending','reviewed','approved','overdue','partial'], true)): ?>
                 <button type="button" class="btn btn-outline-danger" onclick="cancelInvoice(<?= $invoice['invoice_id'] ?>, '<?= addslashes($invoice['invoice_number']) ?>', '<?= $invoice['status'] ?>')">
-                    <i class="bi bi-x-circle me-1"></i> Cancel Invoice
+                    <i class="bi bi-x-circle me-1"></i> <?= htmlspecialchars(t('Cancel Invoice')) ?>
                 </button>
             <?php endif; ?>
         </div>
@@ -279,7 +279,7 @@ includeHeader();
                             <i class="bi bi-info-circle-fill text-<?= $st['bg'] ?> fs-4"></i>
                         </div>
                         <div>
-                            <p class="text-muted small mb-0 text-uppercase fw-bold">Invoice Status</p>
+                            <p class="text-muted small mb-0 text-uppercase fw-bold"><?= htmlspecialchars(t('Invoice Status')) ?></p>
                             <h4 class="fw-bold mb-0 text-<?= $st['bg'] ?>"><?= strtoupper(str_replace('_', ' ', $invoice['status'])) ?></h4>
                         </div>
                     </div>
@@ -300,7 +300,7 @@ includeHeader();
                         </div>
                         <div class="flex-grow-1">
                             <div class="d-flex justify-content-between align-items-center mb-1">
-                                <p class="text-muted small mb-0 text-uppercase fw-bold">Payment</p>
+                                <p class="text-muted small mb-0 text-uppercase fw-bold"><?= htmlspecialchars(t('Payment')) ?></p>
                                 <?= $pay_chip ?>
                             </div>
                             <div class="progress mb-1" style="height:6px;">
@@ -323,7 +323,7 @@ includeHeader();
             <div class="card shadow-sm mb-4 border-0">
                 <div class="card-header bg-white py-3 border-bottom">
                     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-                        <h5 class="mb-0 fw-bold text-success"><i class="bi bi-list-check"></i> Invoice Items</h5>
+                        <h5 class="mb-0 fw-bold text-success"><i class="bi bi-list-check"></i> <?= htmlspecialchars(t('Invoice Items')) ?></h5>
                         <div class="d-flex gap-1 flex-wrap align-items-center">
                             <?php
                             $kpi_count = count($invoiceItems);
@@ -332,11 +332,11 @@ includeHeader();
                             <span class="badge bg-secondary bg-opacity-10 text-secondary border" style="font-size:0.68rem;"><?= $kpi_count ?> item<?= $kpi_count != 1 ? 's' : '' ?></span>
                             <span class="badge bg-info bg-opacity-10 text-info border" style="font-size:0.68rem;"><?= number_format($kpi_units, 0) ?> units</span>
                             <?php if (floatval($invoice['tax_amount']) > 0): ?>
-                            <span class="badge bg-warning bg-opacity-10 text-warning border font-monospace" style="font-size:0.68rem;">Tax <?= number_format($invoice['tax_amount'], 2) ?></span>
+                            <span class="badge bg-warning bg-opacity-10 text-warning border font-monospace" style="font-size:0.68rem;"><?= htmlspecialchars(t('Tax')) ?> <?= number_format($invoice['tax_amount'], 2) ?></span>
                             <?php endif; ?>
                             <span class="badge bg-success bg-opacity-10 text-success border font-monospace" style="font-size:0.68rem;"><?= caseFormat($invoice['currency']) ?> <?= number_format($invoice['grand_total'], 2) ?></span>
                         </div>
-                        <span class="text-muted small">Issued: <?= date('M d, Y', strtotime($invoice['invoice_date'])) ?></span>
+                        <span class="text-muted small"><?= htmlspecialchars(t('Issued:')) ?> <?= date('M d, Y', strtotime($invoice['invoice_date'])) ?></span>
                     </div>
                 </div>
                 <div class="card-body p-0">
@@ -344,11 +344,11 @@ includeHeader();
                         <table class="table table-hover align-middle mb-0">
                             <thead class="bg-light text-secondary small text-uppercase">
                                 <tr>
-                                    <th class="ps-4 py-3">Item Description</th>
-                                    <th class="text-center py-3">Qty</th>
-                                    <th class="text-end py-3">Unit Price</th>
-                                    <th class="text-end py-3">Tax</th>
-                                    <th class="text-end pe-4 py-3">Total</th>
+                                    <th class="ps-4 py-3"><?= htmlspecialchars(t('Item Description')) ?></th>
+                                    <th class="text-center py-3"><?= htmlspecialchars(t('Qty')) ?></th>
+                                    <th class="text-end py-3"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                    <th class="text-end py-3"><?= htmlspecialchars(t('Tax')) ?></th>
+                                    <th class="text-end pe-4 py-3"><?= htmlspecialchars(t('Total')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -379,7 +379,7 @@ includeHeader();
                             </tbody>
                             <tfoot class="bg-light">
                                 <tr>
-                                    <td colspan="4" class="text-end text-muted pt-3">Subtotal:</td>
+                                    <td colspan="4" class="text-end text-muted pt-3"><?= htmlspecialchars(t('Subtotal:')) ?></td>
                                     <td class="text-end pe-4 font-monospace pt-3"><?= number_format($subtotal, 2) ?></td>
                                 </tr>
                                 <tr>
@@ -388,18 +388,18 @@ includeHeader();
                                 </tr>
                                 <?php if (floatval($invoice['discount_amount']) > 0): ?>
                                 <tr>
-                                    <td colspan="4" class="text-end text-muted">Discount:</td>
+                                    <td colspan="4" class="text-end text-muted"><?= htmlspecialchars(t('Discount:')) ?></td>
                                     <td class="text-end pe-4 font-monospace text-danger">-<?= number_format($invoice['discount_amount'], 2) ?></td>
                                 </tr>
                                 <?php endif; ?>
                                 <?php if (floatval($invoice['shipping_cost']) > 0): ?>
                                 <tr>
-                                    <td colspan="4" class="text-end text-muted">Shipping:</td>
+                                    <td colspan="4" class="text-end text-muted"><?= htmlspecialchars(t('Shipping:')) ?></td>
                                     <td class="text-end pe-4 font-monospace"><?= number_format($invoice['shipping_cost'], 2) ?></td>
                                 </tr>
                                 <?php endif; ?>
                                 <tr class="border-top border-2">
-                                    <td colspan="4" class="text-end fw-bold fs-5 text-dark">Grand Total:</td>
+                                    <td colspan="4" class="text-end fw-bold fs-5 text-dark"><?= htmlspecialchars(t('Grand Total:')) ?></td>
                                     <td class="text-end pe-4 fw-bold fs-5 text-success font-monospace">
                                         <?= number_format($invoice['grand_total'], 2) ?> <?= caseFormat($invoice['currency']) ?>
                                     </td>
@@ -414,19 +414,19 @@ includeHeader();
             <?php if (count($payments) > 0): ?>
             <div class="card shadow-sm mb-4 border-0">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history"></i> Payment History</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history"></i> <?= htmlspecialchars(t('Payment History')) ?></h6>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                        <table class="table table-sm table-hover mb-0">
                            <thead class="bg-light">
                                <tr>
-                                   <th class="ps-4">Date</th>
-                                   <th>Reference</th>
-                                   <th>Received Method</th>
-                                   <th class="text-end">Amount</th>
-                                   <th class="text-end">Balance After</th>
-                                   <?php if ($inv_can_void_payment): ?><th class="text-center pe-4">Action</th><?php endif; ?>
+                                   <th class="ps-4"><?= htmlspecialchars(t('Date')) ?></th>
+                                   <th><?= htmlspecialchars(t('Reference')) ?></th>
+                                   <th><?= htmlspecialchars(t('Received Method')) ?></th>
+                                   <th class="text-end"><?= htmlspecialchars(t('Amount')) ?></th>
+                                   <th class="text-end"><?= htmlspecialchars(t('Balance After')) ?></th>
+                                   <?php if ($inv_can_void_payment): ?><th class="text-center pe-4"><?= htmlspecialchars(t('Action')) ?></th><?php endif; ?>
                                </tr>
                            </thead>
                            <tbody>
@@ -461,7 +461,7 @@ includeHeader();
                                    <td><?= caseFormat($pmt_method_display) ?></td>
                                    <td class="text-end font-monospace <?= $is_completed ? 'text-success fw-bold' : 'text-decoration-line-through text-muted' ?>">
                                        <?= number_format($payment['amount'], 2) ?>
-                                       <?php if (!$is_completed): ?><br><small class="badge bg-secondary fw-normal">Voided</small><?php endif; ?>
+                                       <?php if (!$is_completed): ?><br><small class="badge bg-secondary fw-normal"><?= htmlspecialchars(t('Voided')) ?></small><?php endif; ?>
                                    </td>
                                    <td class="text-end font-monospace <?= $is_completed ? ($running_bal <= 0 ? 'text-success fw-bold' : 'text-warning fw-semibold') : 'text-muted' ?>">
                                        <?= $is_completed ? number_format(max(0, $running_bal), 2) : '—' ?>
@@ -470,7 +470,7 @@ includeHeader();
                                    <td class="text-center pe-4">
                                        <?php if ($is_completed): ?>
                                        <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="voidPayment(<?= $payment['payment_id'] ?>, '<?= addslashes($payment['reference_number'] ?? '') ?>')">
-                                           <i class="bi bi-x-octagon me-1"></i>Void
+                                           <i class="bi bi-x-octagon me-1"></i><?= htmlspecialchars(t('Void')) ?>
                                        </button>
                                        <?php else: ?>
                                        <span class="text-muted small">—</span>
@@ -482,7 +482,7 @@ includeHeader();
                            </tbody>
                            <tfoot class="bg-light">
                                <tr>
-                                   <td colspan="3" class="ps-4 text-end fw-bold text-muted">Total Paid:</td>
+                                   <td colspan="3" class="ps-4 text-end fw-bold text-muted"><?= htmlspecialchars(t('Total Paid:')) ?></td>
                                    <td class="text-end font-monospace fw-bold text-success"><?= number_format($total_pmt_sum, 2) ?></td>
                                    <td class="<?= $inv_can_void_payment ? '' : 'pe-4' ?>"></td>
                                    <?php if ($inv_can_void_payment): ?><td class="pe-4"></td><?php endif; ?>
@@ -498,7 +498,7 @@ includeHeader();
             <?php if (!empty($invoice['notes'])): ?>
             <div class="card shadow-sm mb-4 border-0">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Notes</h6>
+                    <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Notes')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0 text-muted"><?= nl2br(caseFormat($invoice['notes'])) ?></p>
@@ -510,7 +510,7 @@ includeHeader();
             <?php if (!empty($invoice['terms_conditions'])): ?>
             <div class="card shadow-sm mb-4 border-0">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-text me-1"></i>Terms &amp; Conditions</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-text me-1"></i><?= htmlspecialchars(t('Terms & Conditions')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0 text-muted small"><?= nl2br(caseFormat($invoice['terms_conditions'])) ?></p>
@@ -524,7 +524,7 @@ includeHeader();
             <!-- Customer Info -->
             <div class="card shadow-sm mb-4 border-0">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-building"></i> Customer Information</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-building"></i> <?= htmlspecialchars(t('Customer Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <h5 class="fw-bold mb-1 text-dark"><?= caseFormat($invoice['customer_name']) ?></h5>
@@ -560,11 +560,11 @@ includeHeader();
             <!-- Invoice Info -->
             <div class="card shadow-sm mb-4 border-0">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle"></i> Invoice Info</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Invoice Info')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">Invoice Date:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Invoice Date:')) ?></span>
                         <span class="fw-medium"><?= date('M d, Y', strtotime($invoice['invoice_date'])) ?></span>
                     </div>
                     
@@ -575,64 +575,64 @@ includeHeader();
                     $overdue_days = $inv_overdue ? (int)(($today_ts - $due_ts) / 86400) : 0;
                     ?>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">Due Date:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Due Date:')) ?></span>
                         <span>
                             <span class="fw-medium <?= $inv_overdue ? 'text-danger' : '' ?>"><?= date('M d, Y', $due_ts) ?></span>
                             <?php if ($inv_overdue): ?>
-                            <span class="badge bg-danger ms-1" style="font-size:0.6rem;">Overdue <?= $overdue_days ?>d</span>
+                            <span class="badge bg-danger ms-1" style="font-size:0.6rem;"><?= htmlspecialchars(t('Overdue')) ?> <?= $overdue_days ?>d</span>
                             <?php endif; ?>
                         </span>
                     </div>
 
                     <?php if (!empty($invoice['order_id'])): ?>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">Sales Order:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Sales Order:')) ?></span>
                         <a href="<?= getUrl('sales_order_view') ?>?id=<?= $invoice['order_id'] ?>" class="text-decoration-none fw-medium">
-                            <?= caseFormat($so_order_number ?: 'View Order') ?> <i class="bi bi-box-arrow-up-right small"></i>
+                            <?= caseFormat($so_order_number ?: t('View Order')) ?> <i class="bi bi-box-arrow-up-right small"></i>
                         </a>
                     </div>
                     <?php endif; ?>
 
                     <?php if (!empty($invoice['delivery_id'])): ?>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">DN Ref:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('DN Ref:')) ?></span>
                         <a href="<?= getUrl('dn_view') ?>?id=<?= $invoice['delivery_id'] ?>" class="text-decoration-none fw-medium">
-                            <?= caseFormat($dn_reference_number ?: 'View DN') ?> <i class="bi bi-box-arrow-up-right small"></i>
+                            <?= caseFormat($dn_reference_number ?: t('View DN')) ?> <i class="bi bi-box-arrow-up-right small"></i>
                         </a>
                     </div>
                     <?php endif; ?>
 
                     <?php if (!empty($invoice['customer_lpo_id'])): ?>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">LPO Ref:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('LPO Ref:')) ?></span>
                         <a href="<?= getUrl('lpo_view') ?>?id=<?= $invoice['customer_lpo_id'] ?>" class="text-decoration-none fw-medium">
-                            <?= caseFormat($lpo_reference_number ?: 'View LPO') ?> <i class="bi bi-box-arrow-up-right small"></i>
+                            <?= caseFormat($lpo_reference_number ?: t('View LPO')) ?> <i class="bi bi-box-arrow-up-right small"></i>
                         </a>
                     </div>
                     <?php endif; ?>
 
                     <?php if (!empty($invoice['project_name'])): ?>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">Project:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Project:')) ?></span>
                         <span class="fw-medium text-primary"><?= caseFormat($invoice['project_name']) ?></span>
                     </div>
                     <?php endif; ?>
 
                     <?php if (!empty($invoice['warehouse_name'])): ?>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">Warehouse:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Warehouse:')) ?></span>
                         <span class="fw-medium text-success"><?= caseFormat($invoice['warehouse_name']) ?></span>
                     </div>
                     <?php endif; ?>
 
                     <?php if (!empty($invoice['payment_terms'])): ?>
                     <div class="d-flex justify-content-between mb-2 border-bottom pb-2">
-                        <span class="text-muted">Payment Terms:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Payment Terms:')) ?></span>
                         <span class="fw-medium"><?= caseFormat(ucwords(str_replace('_', ' ', $invoice['payment_terms']))) ?></span>
                     </div>
                     <?php endif; ?>
                     <div class="d-flex justify-content-between mb-0">
-                        <span class="text-muted">Created By:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Created By:')) ?></span>
                         <span class="fw-medium"><?= caseFormat($invoice['created_by_name'] ?? 'N/A') ?></span>
                     </div>
                 </div>
@@ -642,16 +642,16 @@ includeHeader();
             <div class="card shadow-sm border-0 bg-light">
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
-                        <span>Total Amount:</span>
+                        <span><?= htmlspecialchars(t('Total Amount:')) ?></span>
                         <span class="fw-bold"><?= number_format($invoice['grand_total'], 2) ?></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2 text-success">
-                        <span>Paid Amount:</span>
+                        <span><?= htmlspecialchars(t('Paid Amount:')) ?></span>
                         <span class="fw-bold">-<?= number_format($invoice['paid_amount'], 2) ?></span>
                     </div>
                     <hr>
                     <div class="d-flex justify-content-between mb-0 fs-5 pb-1">
-                        <span class="fw-bold text-danger">Balance Due:</span>
+                        <span class="fw-bold text-danger"><?= htmlspecialchars(t('Balance Due:')) ?></span>
                         <span class="fw-bold text-danger"><?= number_format($invoice['balance_due'], 2) ?></span>
                     </div>
                 </div>
@@ -661,7 +661,7 @@ includeHeader();
             <?php if (count($paymentAttachments) > 0): ?>
             <div class="card shadow-sm mt-4 border-0 d-print-none">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip"></i> Payment Documents</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip"></i> <?= htmlspecialchars(t('Payment Documents')) ?></h6>
                 </div>
                 <div class="card-body p-2">
                     <div class="d-grid gap-2">
@@ -672,7 +672,7 @@ includeHeader();
                                     <i class="bi bi-file-earmark-pdf me-1"></i> 
                                     <span class="fw-bold small"><?= caseFormat($att['file_name']) ?></span>
                                     <div class="text-muted" style="font-size: 0.7rem;">
-                                        Ref: <?= caseFormat($att['reference_number'] ?: date('d/m/Y', strtotime($att['payment_date']))) ?>
+                                        <?= htmlspecialchars(t('Ref:')) ?> <?= caseFormat($att['reference_number'] ?: date('d/m/Y', strtotime($att['payment_date']))) ?>
                                     </div>
                                 </div>
                                 <i class="bi bi-eye"></i>
@@ -813,28 +813,28 @@ function printInvoiceDoc(template) {
 
 function revertToPending(invId, invNum, currentStatus) {
     const glWarning = currentStatus === 'approved'
-        ? '<br><br><strong>The GL revenue entry will be reversed</strong> (Dr Revenue / Cr AR) until the invoice is re-approved.'
+        ? '<br><br><strong><?= htmlspecialchars(t('The GL revenue entry will be reversed')) ?></strong> (Dr Revenue / Cr AR) until the invoice is re-approved.'
         : '';
     Swal.fire({
-        title: 'Send Back to Pending?',
-        html: `Invoice <strong>${invNum}</strong> will return to <strong>Pending</strong>.<br>
+        title: <?= tj('Send Back to Pending?') ?>,
+        html: `Invoice <strong>${invNum}</strong> will return to <strong><?= htmlspecialchars(t('Pending')) ?></strong>.<br>
                The Reviewed By and Approved By stamps will be cleared.${glWarning}`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#fd7e14',
-        confirmButtonText: 'Yes, send back',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, send back') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/revert_invoice_to_pending.php') ?>', { invoice_id: invId }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Sent Back to Pending', text: res.message, timer: 2500, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Sent Back to Pending') ?>, text: res.message, timer: 2500, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }, 'json').fail(function(xhr) {
-            Swal.fire('Error', 'Request failed (' + xhr.status + '). Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, 'Request failed (' + xhr.status + '). Please try again.', 'error');
         });
     });
 }
@@ -844,74 +844,74 @@ function cancelInvoice(invId, invNum, currentStatus) {
         ? '<br><br>The GL revenue entry will be reversed and any linked Sales Order quantities will be freed.'
         : '';
     Swal.fire({
-        title: 'Cancel Invoice?',
-        html: `Invoice <strong>${invNum}</strong> will be marked <strong>Cancelled</strong>.<br>
+        title: <?= tj('Cancel Invoice?') ?>,
+        html: `Invoice <strong>${invNum}</strong> <?= htmlspecialchars(t('will be marked')) ?> <strong><?= htmlspecialchars(t('Cancelled')) ?></strong>.<br>
                This cannot be undone.${glNote}`,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, cancel it',
-        cancelButtonText: 'Keep Invoice'
+        confirmButtonText: <?= tj('Yes, cancel it') ?>,
+        cancelButtonText: <?= tj('Keep Invoice') ?>
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/update_invoice_status.php') ?>', { invoice_id: invId, status: 'cancelled' }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Invoice Cancelled', text: res.message, timer: 2500, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Invoice Cancelled') ?>, text: res.message, timer: 2500, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }, 'json').fail(function(xhr) {
-            Swal.fire('Error', 'Request failed (' + xhr.status + '). Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, 'Request failed (' + xhr.status + '). Please try again.', 'error');
         });
     });
 }
 
 function voidPayment(paymentId, ref) {
     Swal.fire({
-        title: 'Void this payment?',
+        title: <?= tj('Void this payment?') ?>,
         html: ref ? `Reference: <strong>${ref}</strong><br><br>` : '' +
-            'This will reverse the GL receipt entry, restore the invoice balance, and unwind the bank register.<br><br><strong>This cannot be undone.</strong>',
+            'This will reverse the GL receipt entry, restore the invoice balance, and unwind the bank register.<br><br><strong><?= htmlspecialchars(t('This cannot be undone.')) ?></strong>',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, void it',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, void it') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/void_payment.php') ?>', { payment_id: paymentId }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Payment Voided', text: res.message, timer: 2500, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Payment Voided') ?>, text: res.message, timer: 2500, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }, 'json').fail(function(xhr) {
-            Swal.fire('Error', 'Request failed (' + xhr.status + '). Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, 'Request failed (' + xhr.status + '). Please try again.', 'error');
         });
     });
 }
 
 function reviewThisInvoice() {
-    Swal.fire({ title: 'Mark as Reviewed?', text: 'Invoice will move to "Reviewed" and become approvable.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, mark reviewed', confirmButtonColor: '#0d6efd' }).then(function(result) {
+    Swal.fire({ title: <?= tj('Mark as Reviewed?') ?>, text: <?= tj('Invoice will move to "Reviewed" and become approvable.') ?>, icon: 'question', showCancelButton: true, confirmButtonText: <?= tj('Yes, mark reviewed') ?>, confirmButtonColor: '#0d6efd' }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/review_invoice.php') ?>', { invoice_id: INV_ID }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Reviewed!', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Reviewed!') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => location.reload());
-            } else { Swal.fire('Error', res.message, 'error'); }
+            } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
 
 function approveThisInvoice() {
-    Swal.fire({ title: 'Approve this Invoice?', text: 'Status will change to Approved.', icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, approve it!', confirmButtonColor: '#198754' }).then(function(result) {
+    Swal.fire({ title: <?= tj('Approve this Invoice?') ?>, text: <?= tj('Status will change to Approved.') ?>, icon: 'question', showCancelButton: true, confirmButtonText: <?= tj('Yes, approve it!') ?>, confirmButtonColor: '#198754' }).then(function(result) {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/approve_invoice.php') ?>', { invoice_id: INV_ID }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Approved!', text: res.message, timer: 2000, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Approved!') ?>, text: res.message, timer: 2000, showConfirmButton: false })
                     .then(() => location.reload());
-            } else { Swal.fire('Error', res.message, 'error'); }
+            } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }

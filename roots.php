@@ -103,6 +103,11 @@ if (in_array($bms_timezone, timezone_identifiers_list(), true)) {
 }
 
 require_once ROOT_DIR . '/core/i18n.php'; // Load UI translation engine (t()/te()) — defaults to English
+// Standalone pages (print views, AJAX) never include header.php, so apply the
+// signed-in user's language here too.
+if (isset($_SESSION['user_lang'])) {
+    loadLanguage($_SESSION['user_lang']);
+}
 require_once ROOT_DIR . '/core/permissions.php'; // Load permissions
 require_once ROOT_DIR . '/core/terminology.php'; // Tenant-conditional Warehouse/Shop display labels (wLabel/wLabelE)
 require_once ROOT_DIR . '/core/tenant_quotas.php'; // Phase 12 — usage quotas (assertUploadWithinQuota, tenantWithinUserLimit)

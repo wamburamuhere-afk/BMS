@@ -20,7 +20,7 @@ try {
     $consider_attendance = isset($_POST['consider_attendance']);
 
     if (!$project_id || !$payroll_period) {
-        throw new Exception('Project ID and payroll period are required');
+        throw new Exception(t('Project ID and payroll period are required'));
     }
 
     // Phase D — project-scope gate

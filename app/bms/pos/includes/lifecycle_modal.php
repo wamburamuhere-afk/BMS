@@ -29,7 +29,7 @@ if (projectsModuleActive()) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-person-lines-fill me-1"></i> New HR Action</h5>
+                <h5 class="modal-title"><i class="bi bi-person-lines-fill me-1"></i> <?= htmlspecialchars(t('New HR Action')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="lifecycleForm" autocomplete="off" enctype="multipart/form-data">
@@ -39,62 +39,62 @@ if (projectsModuleActive()) {
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label" id="lc_employee_label">Employee <span class="text-danger">*</span></label>
+                            <label class="form-label" id="lc_employee_label"><?= htmlspecialchars(t('Employee')) ?> <span class="text-danger">*</span></label>
                             <?php if ($lifecycle_preselect): ?>
                             <input type="hidden" name="employee_id" id="lc_employee" value="<?= (int)$lifecycle_preselect['employee_id'] ?>">
                             <input type="text" class="form-control" value="<?= safe_output($lifecycle_preselect['name']) ?>" disabled>
                             <?php else: ?>
                             <select class="form-select" name="employee_id" id="lc_employee" required>
-                                <option value="">Type to search...</option>
+                                <option value=""><?= htmlspecialchars(t('Type to search...')) ?></option>
                             </select>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Action Type <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Action Type')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="event_type" id="lc_type" required>
-                                <option value="">-- Select --</option>
-                                <option value="promotion">Promotion</option>
-                                <option value="transfer">Transfer</option>
-                                <option value="award">Award</option>
-                                <option value="warning">Warning</option>
-                                <option value="complaint">Complaint</option>
-                                <option value="resignation">Resignation</option>
-                                <option value="termination">Termination</option>
-                                <option value="leadership">Department Leadership</option>
+                                <option value=""><?= htmlspecialchars(t('-- Select --')) ?></option>
+                                <option value="promotion"><?= htmlspecialchars(t('Promotion')) ?></option>
+                                <option value="transfer"><?= htmlspecialchars(t('Transfer')) ?></option>
+                                <option value="award"><?= htmlspecialchars(t('Award')) ?></option>
+                                <option value="warning"><?= htmlspecialchars(t('Warning')) ?></option>
+                                <option value="complaint"><?= htmlspecialchars(t('Complaint')) ?></option>
+                                <option value="resignation"><?= htmlspecialchars(t('Resignation')) ?></option>
+                                <option value="termination"><?= htmlspecialchars(t('Termination')) ?></option>
+                                <option value="leadership"><?= htmlspecialchars(t('Department Leadership')) ?></option>
                             </select>
                         </div>
                     </div>
 
                     <!-- Current ("From") snapshot — read-only, loaded on employee pick -->
                     <div id="lc_current" class="mt-3 p-2 rounded d-none" style="background:#e7f0ff;border:1px solid #b6ccfe">
-                        <div class="small text-muted mb-1">Current position</div>
+                        <div class="small text-muted mb-1"><?= htmlspecialchars(t('Current position')) ?></div>
                         <div class="small" id="lc_current_body">—</div>
                     </div>
 
                     <div class="row g-3 mt-0">
                         <div class="col-md-6">
-                            <label class="form-label">Effective Date <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Effective Date')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="event_date" id="lc_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Title <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="title" id="lc_title" placeholder="e.g. Promoted to Senior Accountant" required maxlength="255">
+                            <label class="form-label"><?= htmlspecialchars(t('Title')) ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="title" id="lc_title" placeholder="<?= htmlspecialchars(t('e.g. Promoted to Senior Accountant')) ?>" required maxlength="255">
                         </div>
                     </div>
 
                     <!-- Promotion / Demotion -->
                     <div class="row g-3 mt-0 lc-group lc-promotion lc-demotion d-none">
                         <div class="col-md-6">
-                            <label class="form-label">New Designation <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('New Designation')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="new_designation_id" id="lc_new_designation">
-                                <option value="">-- Select --</option>
+                                <option value=""><?= htmlspecialchars(t('-- Select --')) ?></option>
                                 <?php foreach ($lc_designations as $d): ?>
                                 <option value="<?= (int)$d['designation_id'] ?>"><?= caseFormat($d['designation_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">New Basic Salary <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('New Basic Salary')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <input type="number" class="form-control" name="new_salary" id="lc_new_salary" min="0" step="0.01" placeholder="<?= t('Leave blank to keep current') ?>">
                         </div>
                     </div>
@@ -104,25 +104,25 @@ if (projectsModuleActive()) {
                         <div class="col-md-<?= projectsModuleActive() ? 6 : 12 ?>">
                             <label class="form-label"><?= t('New Department') ?></label>
                             <select class="form-select select2-static" name="new_department_id" id="lc_new_department">
-                                <option value="">-- Keep current --</option>
+                                <option value=""><?= htmlspecialchars(t('-- Keep current --')) ?></option>
                                 <?php foreach ($lc_departments as $d): ?>
                                 <option value="<?= (int)$d['department_id'] ?>"><?= caseFormat($d['department_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <?php if (!projectsModuleActive()): ?>
-                            <div class="form-text">Pick a new department.</div>
+                            <div class="form-text"><?= htmlspecialchars(t('Pick a new department.')) ?></div>
                             <?php endif; ?>
                         </div>
                         <?php if (projectsModuleActive()): ?>
                         <div class="col-md-6">
                             <label class="form-label"><?= t('New Project') ?></label>
                             <select class="form-select select2-static" name="new_project_id" id="lc_new_project">
-                                <option value="">-- Keep current --</option>
+                                <option value=""><?= htmlspecialchars(t('-- Keep current --')) ?></option>
                                 <?php foreach ($lc_projects as $p): ?>
                                 <option value="<?= (int)$p['project_id'] ?>"><?= caseFormat($p['project_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text">Pick a department, a project, or both.</div>
+                            <div class="form-text"><?= htmlspecialchars(t('Pick a department, a project, or both.')) ?></div>
                         </div>
                         <?php endif; ?>
                     </div>
@@ -130,15 +130,15 @@ if (projectsModuleActive()) {
                     <!-- Award -->
                     <div class="row g-3 mt-0 lc-group lc-award d-none">
                         <div class="col-md-4">
-                            <label class="form-label">Award Type <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="award_type" id="lc_award_type" placeholder="e.g. Employee of the Month" maxlength="100">
+                            <label class="form-label"><?= htmlspecialchars(t('Award Type')) ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="award_type" id="lc_award_type" placeholder="<?= htmlspecialchars(t('e.g. Employee of the Month')) ?>" maxlength="100">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Gift <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Gift')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <input type="text" class="form-control" name="award_gift" maxlength="255">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label">Cash Amount <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Cash Amount')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <input type="number" class="form-control" name="award_amount" min="0" step="0.01">
                         </div>
                     </div>
@@ -146,16 +146,16 @@ if (projectsModuleActive()) {
                     <!-- Warning -->
                     <div class="row g-3 mt-0 lc-group lc-warning d-none">
                         <div class="col-md-6">
-                            <label class="form-label">Severity <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Severity')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="severity" id="lc_severity">
-                                <option value="">-- Select --</option>
-                                <option value="verbal">Verbal</option>
-                                <option value="written">Written</option>
-                                <option value="final">Final</option>
+                                <option value=""><?= htmlspecialchars(t('-- Select --')) ?></option>
+                                <option value="verbal"><?= htmlspecialchars(t('Verbal')) ?></option>
+                                <option value="written"><?= htmlspecialchars(t('Written')) ?></option>
+                                <option value="final"><?= htmlspecialchars(t('Final')) ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Valid Until <small class="text-muted">(optional expiry)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Valid Until')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional expiry)')) ?></small></label>
                             <input type="date" class="form-control" name="end_date" id="lc_warning_end">
                         </div>
                     </div>
@@ -163,11 +163,11 @@ if (projectsModuleActive()) {
                     <!-- Complaint -->
                     <div class="row g-3 mt-0 lc-group lc-complaint d-none">
                         <div class="col-md-6">
-                            <label class="form-label">Complainant <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Complainant')) ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="complainant" id="lc_complainant" placeholder="<?= t('Employee or external party') ?>" maxlength="255">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Resolution <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Resolution')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <input type="text" class="form-control" name="resolution" maxlength="500">
                         </div>
                     </div>
@@ -175,32 +175,32 @@ if (projectsModuleActive()) {
                     <!-- Resignation -->
                     <div class="row g-3 mt-0 lc-group lc-resignation d-none">
                         <div class="col-md-6">
-                            <label class="form-label">Notice Date <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Notice Date')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <input type="date" class="form-control" name="notice_date" id="lc_notice_date">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Last Working Day <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Last Working Day')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="end_date" id="lc_resignation_end">
-                            <div class="form-text">The employee stays active until this date passes.</div>
+                            <div class="form-text"><?= htmlspecialchars(t('The employee stays active until this date passes.')) ?></div>
                         </div>
                     </div>
 
                     <!-- Termination -->
                     <div class="row g-3 mt-0 lc-group lc-termination d-none">
                         <div class="col-md-6">
-                            <label class="form-label">Termination Type <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Termination Type')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="termination_type" id="lc_termination_type">
-                                <option value="">-- Select --</option>
-                                <option value="misconduct">Misconduct</option>
-                                <option value="poor_performance">Poor Performance</option>
-                                <option value="redundancy">Redundancy</option>
-                                <option value="contract_end">End of Contract</option>
-                                <option value="probation_failed">Failed Probation</option>
-                                <option value="other">Other</option>
+                                <option value=""><?= htmlspecialchars(t('-- Select --')) ?></option>
+                                <option value="misconduct"><?= htmlspecialchars(t('Misconduct')) ?></option>
+                                <option value="poor_performance"><?= htmlspecialchars(t('Poor Performance')) ?></option>
+                                <option value="redundancy"><?= htmlspecialchars(t('Redundancy')) ?></option>
+                                <option value="contract_end"><?= htmlspecialchars(t('End of Contract')) ?></option>
+                                <option value="probation_failed"><?= htmlspecialchars(t('Failed Probation')) ?></option>
+                                <option value="other"><?= htmlspecialchars(t('Other')) ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Notice Date <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Notice Date')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <input type="date" class="form-control" name="notice_date" id="lc_term_notice">
                         </div>
                     </div>
@@ -208,42 +208,42 @@ if (projectsModuleActive()) {
                     <!-- Department Leadership — the top "Employee" picker is the new LEADER -->
                     <div class="row g-3 mt-0 lc-group lc-leadership d-none">
                         <div class="col-md-6">
-                            <label class="form-label">Department <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Department')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="new_department_id" id="lc_ldr_department">
-                                <option value="">-- Select --</option>
+                                <option value=""><?= htmlspecialchars(t('-- Select --')) ?></option>
                                 <?php foreach ($lc_departments as $d): ?>
                                 <option value="<?= (int)$d['department_id'] ?>"><?= caseFormat($d['department_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Assistant Leader <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Assistant Leader')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <select class="form-select" name="leadership_assistant_id" id="lc_ldr_assistant" style="width:100%">
-                                <option value="">Type to search...</option>
+                                <option value=""><?= htmlspecialchars(t('Type to search...')) ?></option>
                             </select>
                         </div>
                         <div class="col-12">
                             <div class="p-2 rounded small" id="lc_ldr_current" style="background:#fff8e1;border:1px solid #ffe08a">
-                                Pick a department to see its current leadership.
+                                <?= htmlspecialchars(t('Pick a department to see its current leadership.')) ?>
                             </div>
-                            <div class="form-text">Choose the department, then set its leader (the “Employee” above) and, optionally, an assistant leader. Applied immediately — the previous holder is replaced.</div>
+                            <div class="form-text"><?= htmlspecialchars(t('Choose the department, then set its leader (the “Employee” above) and, optionally, an assistant leader. Applied immediately — the previous holder is replaced.')) ?></div>
                         </div>
                     </div>
 
                     <div class="row g-3 mt-0">
                         <div class="col-12">
-                            <label class="form-label">Reason / Details <small class="text-muted">(optional)</small></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Reason / Details')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
                             <textarea class="form-control" name="description" rows="2" placeholder="<?= t('Narrative, citation or reason') ?>"></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label"><i class="bi bi-paperclip me-1"></i>Attachment <small class="text-muted">(letter / certificate / evidence — optional)</small></label>
+                            <label class="form-label"><i class="bi bi-paperclip me-1"></i><?= htmlspecialchars(t('Attachment')) ?> <small class="text-muted"><?= htmlspecialchars(t('(letter / certificate / evidence — optional)')) ?></small></label>
                             <input type="file" class="form-control" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif">
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save for Approval</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save for Approval')) ?></button>
                 </div>
             </form>
         </div>
@@ -288,10 +288,10 @@ if (projectsModuleActive()) {
             if (!res.success) return;
             const d = res.data;
             const parts = [];
-            if (d.designation_name || d.designation_id) parts.push('<strong>Designation:</strong> ' + safeOutput(d.designation_name || ('#' + d.designation_id)));
-            if (d.department_name || d.department) parts.push('<strong>Department:</strong> ' + safeOutput(d.department_name || d.department));
-            if (d.basic_salary) parts.push('<strong>Basic salary:</strong> ' + Number(d.basic_salary).toLocaleString());
-            parts.push('<strong>Status:</strong> ' + safeOutput(d.employment_status));
+            if (d.designation_name || d.designation_id) parts.push('<strong><?= htmlspecialchars(t('Designation:')) ?></strong> ' + safeOutput(d.designation_name || ('#' + d.designation_id)));
+            if (d.department_name || d.department) parts.push('<strong><?= htmlspecialchars(t('Department:')) ?></strong> ' + safeOutput(d.department_name || d.department));
+            if (d.basic_salary) parts.push('<strong><?= htmlspecialchars(t('Basic salary:')) ?></strong> ' + Number(d.basic_salary).toLocaleString());
+            parts.push('<strong><?= htmlspecialchars(t('Status:')) ?></strong> ' + safeOutput(d.employment_status));
             $('#lc_current_body').html(parts.join(' &nbsp;•&nbsp; '));
             $('#lc_current').removeClass('d-none');
         });
@@ -302,13 +302,13 @@ if (projectsModuleActive()) {
         // Static selects
         modal.find('.select2-static').each(function () {
             if (!$(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2({ theme: 'bootstrap-5', dropdownParent: modal, placeholder: 'Select...', allowClear: true, width: '100%' });
+                $(this).select2({ theme: 'bootstrap-5', dropdownParent: modal, placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
             }
         });
         // Employee AJAX picker
         if (!PRESELECTED && !$('#lc_employee').hasClass('select2-hidden-accessible')) {
             $('#lc_employee').select2({
-                theme: 'bootstrap-5', dropdownParent: modal, placeholder: 'Type to search...',
+                theme: 'bootstrap-5', dropdownParent: modal, placeholder: <?= tj('Type to search...') ?>,
                 allowClear: true, width: '100%', minimumInputLength: 1,
                 ajax: {
                     url: '<?= buildUrl('api/account/search_employees.php') ?>',
@@ -322,7 +322,7 @@ if (projectsModuleActive()) {
         // Assistant Leader AJAX picker (Department Leadership)
         if (!$('#lc_ldr_assistant').hasClass('select2-hidden-accessible')) {
             $('#lc_ldr_assistant').select2({
-                theme: 'bootstrap-5', dropdownParent: modal, placeholder: 'Type to search...',
+                theme: 'bootstrap-5', dropdownParent: modal, placeholder: <?= tj('Type to search...') ?>,
                 allowClear: true, width: '100%', minimumInputLength: 1,
                 ajax: {
                     url: '<?= buildUrl('api/account/search_employees.php') ?>',
@@ -360,8 +360,8 @@ if (projectsModuleActive()) {
             if (!res || !res.success) return;
             const leader = res.leader, asst = res.assistant;
             const bits = [];
-            bits.push('<strong>Current Leader:</strong> ' + (leader ? safeOutput(leader.name) : '<em>none set</em>'));
-            bits.push('<strong>Assistant:</strong> ' + (asst ? safeOutput(asst.name) : '<em>none set</em>'));
+            bits.push('<strong><?= htmlspecialchars(t('Current Leader:')) ?></strong> ' + (leader ? safeOutput(leader.name) : '<em><?= htmlspecialchars(t('none set')) ?></em>'));
+            bits.push('<strong><?= htmlspecialchars(t('Assistant:')) ?></strong> ' + (asst ? safeOutput(asst.name) : '<em><?= htmlspecialchars(t('none set')) ?></em>'));
             $('#lc_ldr_current').html(bits.join(' &nbsp;•&nbsp; '));
             setEmpPicker('#lc_employee', leader);
             setEmpPicker('#lc_ldr_assistant', asst);
@@ -386,11 +386,11 @@ if (projectsModuleActive()) {
             const transferMsg = $('#lc_new_project').length
                 ? 'A transfer needs a new department and/or a new project.'
                 : 'A transfer needs a new department.';
-            Swal.fire({ icon: 'error', title: 'Error', text: transferMsg });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: transferMsg });
             return;
         }
         if (t === 'leadership' && !$('#lc_employee').val()) {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Choose the employee who will be the department leader.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Choose the employee who will be the department leader.') ?> });
             return;
         }
         const btn = $(this).find('[type="submit"]');
@@ -407,12 +407,12 @@ if (projectsModuleActive()) {
                 if (res.success) {
                     bootstrap.Modal.getInstance(modalEl).hide();
                     if (typeof window.onLifecycleSaved === 'function') window.onLifecycleSaved();
-                    Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, timer: 2000, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, timer: 2000, showConfirmButton: false });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Something went wrong.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Something went wrong.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });

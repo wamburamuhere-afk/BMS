@@ -29,7 +29,7 @@ try {
     $order_id = $_POST['order_id'] ?? 0;
 
     if (!$order_id) {
-        throw new Exception("Missing order ID");
+        throw new Exception(t("Missing order ID"));
     }
 
     // Phase C — block deletes against sales orders on projects not in user scope
@@ -41,11 +41,11 @@ try {
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$order) {
-        throw new Exception("Order/Quotation not found");
+        throw new Exception(t("Order/Quotation not found"));
     }
 
     if ($order['is_quote'] != 1 && !in_array($order['status'], ['draft', 'pending'], true)) {
-        throw new Exception("Only pending or draft orders can be deleted. Quotations can be deleted at any time.");
+        throw new Exception(t("Only pending or draft orders can be deleted. Quotations can be deleted at any time."));
     }
 
     $pdo->beginTransaction();

@@ -41,7 +41,7 @@ try {
     $stmt = $pdo->prepare("SELECT * FROM employee_documents WHERE emp_doc_id = ? AND status != 'deleted' FOR UPDATE");
     $stmt->execute([$emp_doc_id]);
     $doc = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$doc) throw new Exception('Document not found');
+    if (!$doc) throw new Exception(t('Document not found'));
 
     $pdo->prepare("UPDATE employee_documents SET status = 'deleted', updated_by = ? WHERE emp_doc_id = ?")
         ->execute([$_SESSION['user_id'], $emp_doc_id]);
