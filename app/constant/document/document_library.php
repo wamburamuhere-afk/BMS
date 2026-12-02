@@ -444,7 +444,7 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
         <div class="card-body">
             <div id="docsTableView">
             <div class="table-responsive">
-                <table id="documentsTable" class="table table-hover align-middle" style="width:100%">
+                <table id="documentsTable" data-bms-toggle="off" class="table table-hover align-middle" style="width:100%">
                     <thead class="bg-light text-muted small uppercase">
                         <tr>
                             <th>S/NO</th>

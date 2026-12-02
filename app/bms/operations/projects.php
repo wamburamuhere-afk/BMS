@@ -262,7 +262,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
     <div class="card shadow-sm border-0 mb-4" id="projectsTableView" style="border-radius: 12px; overflow: hidden;">
         <div class="card-body p-0 p-md-3">
             <div>
-                <table id="projectsTable" class="table table-hover align-middle mb-0" style="width:100% !important;">
+                <table id="projectsTable" data-bms-toggle="off" class="table table-hover align-middle mb-0" style="width:100% !important;">
                     <thead class="bg-light text-muted small text-uppercase">
                         <tr>
                             <th style="width:20px;"></th> <!-- Control Column -->
