@@ -24,6 +24,7 @@ $tbl = array_merge([
     'page_length' => 25,
     'dom'         => 'rtip',
     'defer_pane'  => null,
+    'own_toggle'  => false,  // true: the host page has its own table/card switch
 ], $tbl ?? []);
 
 $pr_tbl_hide = array_values(array_unique($tbl['hide']));
@@ -55,7 +56,7 @@ $pr_tbl_columns = [
 ];
 ?>
 <div class="table-responsive">
-    <table id="<?= htmlspecialchars($tbl['id']) ?>" class="table table-striped table-hover w-100">
+    <table id="<?= htmlspecialchars($tbl['id']) ?>" class="table table-striped table-hover w-100"<?= $tbl['own_toggle'] ? ' data-bms-toggle="off"' : '' ?>>
         <thead>
             <tr>
                 <?php foreach ($pr_tbl_columns as $key => $col): ?>

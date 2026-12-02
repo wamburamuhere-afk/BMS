@@ -471,6 +471,7 @@ $initial_stats = [
                 // Returns tab in supplier_details.
                 $tbl = [
                     'id'          => 'returnsTable',
+                    'own_toggle'  => true,
                     'card'        => '#prCardGrid',
                     'page_length' => 25,
                     'on_count'    => 'function (n) { $("#returns-count-badge").html(\'<i class="bi bi-check-circle-fill me-1"></i> \' + n + \' records found\'); }',
