@@ -195,7 +195,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <ol class="breadcrumb mb-0" style="font-size: 0.75rem;">
             <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none text-muted">Dashboard</a></li>
             <li class="breadcrumb-item"><a href="<?= getUrl('projects') ?>" class="text-decoration-none text-muted">Projects</a></li>
-            <li class="breadcrumb-item active text-primary fw-bold">Details</li>
+            <li class="breadcrumb-item active text-primary fw-bold"><?= t('Details') ?></li>
         </ol>
     </nav>
 
@@ -845,22 +845,22 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
             <div class="d-none d-md-flex gap-2 d-print-none flex-wrap justify-content-end">
                 <?php if ($sc_mode): ?>
                 <a href="<?= getUrl('sub_contractors/view') ?>?id=<?= $sc_id ?>" class="btn btn-outline-primary px-3 px-lg-4 shadow-sm">
-                    <i class="bi bi-arrow-left"></i> Back to Sub-Contractor
+                    <i class="bi bi-arrow-left"></i> <?= t('Back to Sub-Contractor') ?>
                 </a>
                 <?php elseif ($supplier_mode): ?>
                 <a href="<?= getUrl('suppliers/view') ?>?id=<?= $view_supplier_id ?>" class="btn btn-outline-primary px-3 px-lg-4 shadow-sm">
-                    <i class="bi bi-arrow-left"></i> Back to Supplier
+                    <i class="bi bi-arrow-left"></i> <?= t('Back to Supplier') ?>
                 </a>
                 <?php else: ?>
                 <a href="<?= getUrl('projects') ?>" class="btn btn-outline-primary px-3 px-lg-4 shadow-sm">
-                    <i class="bi bi-arrow-left"></i> Back
+                    <i class="bi bi-arrow-left"></i> <?= t('Back') ?>
                 </a>
                 <a href="projects?edit_id=<?= $project_id ?>" class="btn btn-primary px-3 px-lg-4 shadow-sm">
-                    <i class="bi bi-pencil"></i> Edit
+                    <i class="bi bi-pencil"></i> <?= t('Edit') ?>
                 </a>
                 <?php endif; ?>
                 <button id="globalPrintBtn" onclick="smartPrint()" class="btn btn-outline-primary px-3 px-lg-4 shadow-sm">
-                    <i class="bi bi-printer"></i> Print
+                    <i class="bi bi-printer"></i> <?= t('Print') ?>
                 </button>
             </div>
             <div class="d-flex d-md-none d-print-none w-100">
@@ -870,16 +870,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 w-100 text-center text-md-start">
                         <?php if (!$restricted_mode): ?>
-                        <li><button class="dropdown-item py-2" onclick="$('#editProjectBtn').click()"><i class="bi bi-pencil me-2 text-primary"></i> Edit Project</button></li>
+                        <li><button class="dropdown-item py-2" onclick="$('#editProjectBtn').click()"><i class="bi bi-pencil me-2 text-primary"></i> <?= t('Edit Project') ?></button></li>
                         <?php endif; ?>
-                        <li><button class="dropdown-item py-2" onclick="smartPrint()"><i class="bi bi-printer me-2 text-info"></i> Print Report</button></li>
+                        <li><button class="dropdown-item py-2" onclick="smartPrint()"><i class="bi bi-printer me-2 text-info"></i> <?= t('Print Report') ?></button></li>
                         <li><hr class="dropdown-divider"></li>
                         <?php if ($sc_mode): ?>
-                        <li><a class="dropdown-item py-2" href="<?= getUrl('sub_contractors/view') ?>?id=<?= $sc_id ?>"><i class="bi bi-arrow-left me-2"></i> Back to Sub-Contractor</a></li>
+                        <li><a class="dropdown-item py-2" href="<?= getUrl('sub_contractors/view') ?>?id=<?= $sc_id ?>"><i class="bi bi-arrow-left me-2"></i> <?= t('Back to Sub-Contractor') ?></a></li>
                         <?php elseif ($supplier_mode): ?>
-                        <li><a class="dropdown-item py-2" href="<?= getUrl('suppliers/view') ?>?id=<?= $view_supplier_id ?>"><i class="bi bi-arrow-left me-2"></i> Back to Supplier</a></li>
+                        <li><a class="dropdown-item py-2" href="<?= getUrl('suppliers/view') ?>?id=<?= $view_supplier_id ?>"><i class="bi bi-arrow-left me-2"></i> <?= t('Back to Supplier') ?></a></li>
                         <?php else: ?>
-                        <li><a class="dropdown-item py-2" href="<?= getUrl('projects') ?>"><i class="bi bi-list me-2"></i> All Projects</a></li>
+                        <li><a class="dropdown-item py-2" href="<?= getUrl('projects') ?>"><i class="bi bi-list me-2"></i> <?= t('All Projects') ?></a></li>
                         <?php endif; ?>
                     </ul>
                 </div>
@@ -923,20 +923,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Supplier view: Purchase Orders first (no Scope tab) -->
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active px-4 py-3 text-nowrap" id="supplier-purchases-tab" data-bs-toggle="tab" data-bs-target="#purchases" type="button">
-                                <i class="bi bi-bag"></i> Purchase Orders
+                                <i class="bi bi-bag"></i> <?= t('Purchase Orders') ?>
                             </button>
                         </li>
 <?php else: ?>
                         <!-- SC view: keep Scope tab -->
                         <li class="nav-item dropdown">
                             <button class="nav-link active dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-compass"></i> Scope
+                                <i class="bi bi-compass"></i> <?= t('Scope') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> Original Scope</button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> Revised Scopes</button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> Variation Scope</button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> Additional Scopes</button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Original Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> <?= t('Revised Scopes') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> <?= t('Variation Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> <?= t('Additional Scopes') ?></button></li>
                             </ul>
                         </li>
                         <li class="d-none"><button id="trigger-scope-original" data-bs-toggle="tab" data-bs-target="#scope-original" type="button"></button></li>
@@ -948,33 +948,33 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-cart"></i> Sales
+                                <i class="bi bi-cart"></i> <?= t('Sales') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
                                 <li><button class="dropdown-item py-2" id="proj-ipc-tab" data-bs-toggle="tab" data-bs-target="#proj-ipc" type="button"><i class="bi bi-file-earmark-check me-2 text-warning"></i> IPC</button></li>
-                                <li><button class="dropdown-item py-2" id="proj-ri-tab-sc" data-bs-toggle="tab" data-bs-target="#proj-received-invoices" type="button"><i class="bi bi-file-invoice-dollar me-2 text-info"></i> Bills</button></li>
+                                <li><button class="dropdown-item py-2" id="proj-ri-tab-sc" data-bs-toggle="tab" data-bs-target="#proj-received-invoices" type="button"><i class="bi bi-file-invoice-dollar me-2 text-info"></i> <?= t('Bills') ?></button></li>
                             </ul>
                         </li>
 
                         <li class="nav-item" role="presentation">
                             <button class="nav-link px-4 py-3" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button">
-                                <i class="bi bi-box-seam"></i> Inventory
+                                <i class="bi bi-box-seam"></i> <?= t('Inventory') ?>
                             </button>
                         </li>
 
                         <li class="nav-item" role="presentation">
                             <button class="nav-link px-4 py-3 text-nowrap" id="proj-inspections-tab" data-bs-toggle="tab" data-bs-target="#proj-inspections" type="button">
-                                <i class="bi bi-clipboard-check"></i> Inspections
+                                <i class="bi bi-clipboard-check"></i> <?= t('Inspections') ?>
                             </button>
                         </li>
 
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3 text-nowrap" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-graph-up"></i> Reports
+                                <i class="bi bi-graph-up"></i> <?= t('Reports') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0" style="min-width:200px;">
-                                <li><button class="dropdown-item py-2" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> Project Milestones</button></li>
-                                <li><button class="dropdown-item py-2" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> Reporting</button></li>
+                                <li><button class="dropdown-item py-2" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> <?= t('Project Milestones') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> <?= t('Reporting') ?></button></li>
                             </ul>
                         </li>
                         <li class="d-none"><button id="trigger-milestones" data-bs-toggle="tab" data-bs-target="#milestones" type="button"></button></li>
@@ -983,7 +983,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <li class="nav-item" role="presentation">
                             <button class="nav-link px-4 py-3 text-nowrap" id="sc-payments-tab" data-bs-toggle="tab" data-bs-target="#sc-payments" type="button">
-                                <i class="bi bi-cash-stack"></i> Payments
+                                <i class="bi bi-cash-stack"></i> <?= t('Payments') ?>
                             </button>
                         </li>
 
@@ -991,20 +991,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Full Mode — all tabs -->
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active px-4 py-3" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button">
-                                <i class="bi bi-speedometer2"></i> Overview
+                                <i class="bi bi-speedometer2"></i> <?= t('Overview') ?>
                             </button>
                         </li>
 
                         <!-- Scope -->
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-compass"></i> Scope
+                                <i class="bi bi-compass"></i> <?= t('Scope') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> Original Scope</button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> Revised Scopes</button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> Variation Scope</button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> Additional Scopes</button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Original Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> <?= t('Revised Scopes') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> <?= t('Variation Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> <?= t('Additional Scopes') ?></button></li>
                             </ul>
                         </li>
                         <li class="d-none"><button id="trigger-scope-original" data-bs-toggle="tab" data-bs-target="#scope-original" type="button"></button></li>
@@ -1016,46 +1016,46 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Planning Group -->
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-calendar3"></i> Planning
+                                <i class="bi bi-calendar3"></i> <?= t('Planning') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" id="planning-tab" data-bs-toggle="tab" data-bs-target="#planning" type="button"><i class="bi bi-gear me-2"></i> Planning</button></li>
-                                <li><button class="dropdown-item py-2" id="review-tab-trigger" data-bs-toggle="tab" data-bs-target="#review" type="button"><i class="bi bi-search me-2"></i> Review</button></li>
-                                <li><button class="dropdown-item py-2" id="schedules-tab-trigger" data-bs-toggle="tab" data-bs-target="#schedules" type="button"><i class="bi bi-calendar-week me-2"></i> Schedules</button></li>
+                                <li><button class="dropdown-item py-2" id="planning-tab" data-bs-toggle="tab" data-bs-target="#planning" type="button"><i class="bi bi-gear me-2"></i> <?= t('Planning') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="review-tab-trigger" data-bs-toggle="tab" data-bs-target="#review" type="button"><i class="bi bi-search me-2"></i> <?= t('Review') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="schedules-tab-trigger" data-bs-toggle="tab" data-bs-target="#schedules" type="button"><i class="bi bi-calendar-week me-2"></i> <?= t('Schedules') ?></button></li>
                             </ul>
                         </li>
 
                         <!-- Sales Group -->
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-cart"></i> Sales
+                                <i class="bi bi-cart"></i> <?= t('Sales') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales" type="button"><i class="bi bi-cart me-2"></i> Sales Orders</button></li>
+                                <li><button class="dropdown-item py-2" id="sales-tab" data-bs-toggle="tab" data-bs-target="#sales" type="button"><i class="bi bi-cart me-2"></i> <?= t('Sales Orders') ?></button></li>
                                 <li><button class="dropdown-item py-2" id="proj-ipc-tab" data-bs-toggle="tab" data-bs-target="#proj-ipc" type="button"><i class="bi bi-file-earmark-check me-2 text-warning"></i> IPC</button></li>
-                                <li><button class="dropdown-item py-2" id="invoices-tab" data-bs-toggle="tab" data-bs-target="#invoices" type="button"><i class="bi bi-receipt me-2"></i> Invoices</button></li>
+                                <li><button class="dropdown-item py-2" id="invoices-tab" data-bs-toggle="tab" data-bs-target="#invoices" type="button"><i class="bi bi-receipt me-2"></i> <?= t('Invoices') ?></button></li>
                             </ul>
                         </li>
 
                         <!-- Procurements Group -->
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-boxes"></i> Procurements
+                                <i class="bi bi-boxes"></i> <?= t('Procurements') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" id="suppliers-tab" data-bs-toggle="tab" data-bs-target="#suppliers-project" type="button"><i class="bi bi-truck me-2"></i> Suppliers</button></li>
+                                <li><button class="dropdown-item py-2" id="suppliers-tab" data-bs-toggle="tab" data-bs-target="#suppliers-project" type="button"><i class="bi bi-truck me-2"></i> <?= t('Suppliers') ?></button></li>
                                 <li><button class="dropdown-item py-2" id="proc-rfq-tab" data-bs-toggle="tab" data-bs-target="#proc-rfq" type="button"><i class="bi bi-file-earmark-ruled me-2"></i> RFQ</button></li>
-                                <li><button class="dropdown-item py-2" id="purchases-tab" data-bs-toggle="tab" data-bs-target="#proc-orders" type="button"><i class="bi bi-bag me-2"></i> Purchase Orders</button></li>
+                                <li><button class="dropdown-item py-2" id="purchases-tab" data-bs-toggle="tab" data-bs-target="#proc-orders" type="button"><i class="bi bi-bag me-2"></i> <?= t('Purchase Orders') ?></button></li>
                                 <li><button class="dropdown-item py-2" id="proc-grn-tab" data-bs-toggle="tab" data-bs-target="#proc-grn" type="button"><i class="bi bi-check2-square me-2"></i> GRN</button></li>
-                                <li><button class="dropdown-item py-2" id="proj-ri-tab" data-bs-toggle="tab" data-bs-target="#proj-received-invoices" type="button"><i class="bi bi-file-invoice-dollar me-2 text-info"></i> Bills</button></li>
-                                <li><button class="dropdown-item py-2" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button"><i class="bi bi-box-seam me-2"></i> Inventory</button></li>
-                                <li><button class="dropdown-item py-2" id="proc-do-tab" data-bs-toggle="tab" data-bs-target="#proc-do" type="button"><i class="bi bi-file-earmark-check me-2"></i> Delivery Order</button></li>
-                                <li><button class="dropdown-item py-2" id="proc-dn-tab" data-bs-toggle="tab" data-bs-target="#proc-dn" type="button"><i class="bi bi-truck-flatbed me-2"></i> Delivery Note</button></li>
-                                <li><button class="dropdown-item py-2" id="proc-returns-tab" data-bs-toggle="tab" data-bs-target="#proc-returns" type="button"><i class="bi bi-arrow-return-left me-2"></i> Return Note</button></li>
-                                <li><button class="dropdown-item py-2" id="proc-debit-notes-tab" data-bs-toggle="tab" data-bs-target="#proc-debit-notes" type="button"><i class="bi bi-receipt-cutoff me-2"></i> Debit Notes</button></li>
-                                <li><button class="dropdown-item py-2" id="proc-materials-tab" data-bs-toggle="tab" data-bs-target="#proc-materials" type="button"><i class="bi bi-boxes me-2"></i> Materials</button></li>
-                                <li><button class="dropdown-item py-2" id="proc-nip-products-tab" data-bs-toggle="tab" data-bs-target="#proc-nip-products" type="button"><i class="bi bi-gear me-2"></i> Non-inventory Products</button></li>
-                                <li><button class="dropdown-item py-2" id="proj-sc-tab" data-bs-toggle="tab" data-bs-target="#proj-sub-contractors" type="button"><i class="bi bi-person-workspace me-2 text-info"></i> Sub-Contractors</button></li>
+                                <li><button class="dropdown-item py-2" id="proj-ri-tab" data-bs-toggle="tab" data-bs-target="#proj-received-invoices" type="button"><i class="bi bi-file-invoice-dollar me-2 text-info"></i> <?= t('Bills') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="inventory-tab" data-bs-toggle="tab" data-bs-target="#inventory" type="button"><i class="bi bi-box-seam me-2"></i> <?= t('Inventory') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="proc-do-tab" data-bs-toggle="tab" data-bs-target="#proc-do" type="button"><i class="bi bi-file-earmark-check me-2"></i> <?= t('Delivery Order') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="proc-dn-tab" data-bs-toggle="tab" data-bs-target="#proc-dn" type="button"><i class="bi bi-truck-flatbed me-2"></i> <?= t('Delivery Note') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="proc-returns-tab" data-bs-toggle="tab" data-bs-target="#proc-returns" type="button"><i class="bi bi-arrow-return-left me-2"></i> <?= t('Return Note') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="proc-debit-notes-tab" data-bs-toggle="tab" data-bs-target="#proc-debit-notes" type="button"><i class="bi bi-receipt-cutoff me-2"></i> <?= t('Debit Notes') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="proc-materials-tab" data-bs-toggle="tab" data-bs-target="#proc-materials" type="button"><i class="bi bi-boxes me-2"></i> <?= t('Materials') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="proc-nip-products-tab" data-bs-toggle="tab" data-bs-target="#proc-nip-products" type="button"><i class="bi bi-gear me-2"></i> <?= t('Non-inventory Products') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="proj-sc-tab" data-bs-toggle="tab" data-bs-target="#proj-sub-contractors" type="button"><i class="bi bi-person-workspace me-2 text-info"></i> <?= t('Sub-Contractors') ?></button></li>
                                 <li><hr class="dropdown-divider"></li>
                             </ul>
                         </li>
@@ -1063,23 +1063,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Finance Group -->
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-cash-coin"></i> Finance
+                                <i class="bi bi-cash-coin"></i> <?= t('Finance') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" id="budget-tab" data-bs-toggle="tab" data-bs-target="#budget" type="button"><i class="bi bi-piggy-bank me-2"></i> Budget</button></li>
-                                <li><button class="dropdown-item py-2" id="vouchers-tab" data-bs-toggle="tab" data-bs-target="#vouchers" type="button"><i class="bi bi-wallet me-2"></i> Vouchers</button></li>
-                                <li><button class="dropdown-item py-2" id="expenses-tab" data-bs-toggle="tab" data-bs-target="#expenses" type="button"><i class="bi bi-credit-card me-2"></i> Expenses</button></li>
+                                <li><button class="dropdown-item py-2" id="budget-tab" data-bs-toggle="tab" data-bs-target="#budget" type="button"><i class="bi bi-piggy-bank me-2"></i> <?= t('Budget') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="vouchers-tab" data-bs-toggle="tab" data-bs-target="#vouchers" type="button"><i class="bi bi-wallet me-2"></i> <?= t('Vouchers') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="expenses-tab" data-bs-toggle="tab" data-bs-target="#expenses" type="button"><i class="bi bi-credit-card me-2"></i> <?= t('Expenses') ?></button></li>
                             </ul>
                         </li>
 
                         <li class="nav-item" role="presentation">
                             <button class="nav-link px-4 py-3 text-nowrap" id="proj-inspections-tab" data-bs-toggle="tab" data-bs-target="#proj-inspections" type="button">
-                                <i class="bi bi-clipboard-check"></i> Inspections
+                                <i class="bi bi-clipboard-check"></i> <?= t('Inspections') ?>
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link px-4 py-3 text-nowrap" id="communications-tab" data-bs-toggle="tab" data-bs-target="#communications" type="button">
-                                <i class="bi bi-chat-dots"></i> Notes
+                                <i class="bi bi-chat-dots"></i> <?= t('Notes') ?>
                             </button>
                         </li>
                         <!-- HR Group -->
@@ -1088,37 +1088,37 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <i class="bi bi-people-fill"></i> HR
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" id="staff-tab" data-bs-toggle="tab" data-bs-target="#staff-project" type="button"><i class="bi bi-people me-2"></i> Project Staff</button></li>
-                                <li><button class="dropdown-item py-2" id="hr-attendance-tab" data-bs-toggle="tab" data-bs-target="#hr-attendance" type="button"><i class="bi bi-calendar-check me-2"></i> Attendance</button></li>
-                                <li><button class="dropdown-item py-2" id="hr-leaves-tab" data-bs-toggle="tab" data-bs-target="#hr-leaves" type="button"><i class="bi bi-calendar-x me-2"></i> Leaves</button></li>
-                                <li><button class="dropdown-item py-2" id="hr-payroll-tab" data-bs-toggle="tab" data-bs-target="#hr-payroll" type="button"><i class="bi bi-cash-coin me-2"></i> Payroll</button></li>
+                                <li><button class="dropdown-item py-2" id="staff-tab" data-bs-toggle="tab" data-bs-target="#staff-project" type="button"><i class="bi bi-people me-2"></i> <?= t('Project Staff') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="hr-attendance-tab" data-bs-toggle="tab" data-bs-target="#hr-attendance" type="button"><i class="bi bi-calendar-check me-2"></i> <?= t('Attendance') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="hr-leaves-tab" data-bs-toggle="tab" data-bs-target="#hr-leaves" type="button"><i class="bi bi-calendar-x me-2"></i> <?= t('Leaves') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="hr-payroll-tab" data-bs-toggle="tab" data-bs-target="#hr-payroll" type="button"><i class="bi bi-cash-coin me-2"></i> <?= t('Payroll') ?></button></li>
                             </ul>
                         </li>
                         <!-- Docs Group -->
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3" data-bs-toggle="dropdown" type="button" aria-expanded="false" id="docs-main-tab">
-                                <i class="bi bi-file-earmark-text"></i> Docs
+                                <i class="bi bi-file-earmark-text"></i> <?= t('Docs') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" id="docs-view-tab" data-bs-toggle="tab" data-bs-target="#docs" type="button"><i class="bi bi-eye me-2"></i> Docs Library</button></li>
-                                <li><button class="dropdown-item py-2" id="docs-add-tab" data-bs-toggle="tab" data-bs-target="#docs-add" type="button"><i class="bi bi-plus-circle me-2"></i> Add Doc</button></li>
-                                <li><a class="dropdown-item py-2" href="<?= getUrl('new_document') ?>?project_id=<?= (int)$project_id ?>"><i class="bi bi-file-earmark-plus me-2"></i> Create Doc</a></li>
+                                <li><button class="dropdown-item py-2" id="docs-view-tab" data-bs-toggle="tab" data-bs-target="#docs" type="button"><i class="bi bi-eye me-2"></i> <?= t('Docs Library') ?></button></li>
+                                <li><button class="dropdown-item py-2" id="docs-add-tab" data-bs-toggle="tab" data-bs-target="#docs-add" type="button"><i class="bi bi-plus-circle me-2"></i> <?= t('Add Doc') ?></button></li>
+                                <li><a class="dropdown-item py-2" href="<?= getUrl('new_document') ?>?project_id=<?= (int)$project_id ?>"><i class="bi bi-file-earmark-plus me-2"></i> <?= t('Create Doc') ?></a></li>
                             </ul>
                         </li>
                         <!-- Reports Group -->
                         <li class="nav-item dropdown">
                             <button class="nav-link dropdown-toggle px-4 py-3 text-nowrap" id="reports-main-tab" data-bs-toggle="dropdown" type="button" aria-expanded="false">
-                                <i class="bi bi-graph-up"></i> Reports
+                                <i class="bi bi-graph-up"></i> <?= t('Reports') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0" style="min-width: 220px;">
-                                <li class="dropdown-header text-uppercase small fw-bold text-primary opacity-75">Project Progress Report</li>
-                                <li><button class="dropdown-item py-2 ps-4" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> Project Milestones</button></li>
-                                <li><button class="dropdown-item py-2 ps-4" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> Reporting</button></li>
-                                <li><button class="dropdown-item py-2 ps-4" onclick="openPerformanceTab()"><i class="bi bi-speedometer2 me-2 text-success"></i> Reports</button></li>
+                                <li class="dropdown-header text-uppercase small fw-bold text-primary opacity-75"><?= t('Project Progress Report') ?></li>
+                                <li><button class="dropdown-item py-2 ps-4" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> <?= t('Project Milestones') ?></button></li>
+                                <li><button class="dropdown-item py-2 ps-4" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> <?= t('Reporting') ?></button></li>
+                                <li><button class="dropdown-item py-2 ps-4" onclick="openPerformanceTab()"><i class="bi bi-speedometer2 me-2 text-success"></i> <?= t('Reports') ?></button></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li class="dropdown-header text-uppercase small fw-bold text-info opacity-75">Financial & Budget</li>
-                                <li><button class="dropdown-item py-2" onclick="generateFinancialReport()"><i class="bi bi-file-earmark-bar-graph me-2 text-info"></i> Financial Summary</button></li>
-                                <li><button class="dropdown-item py-2" onclick="generateBudgetReport()"><i class="bi bi-graph-up-arrow me-2 text-warning"></i> Budget Analysis</button></li>
+                                <li class="dropdown-header text-uppercase small fw-bold text-info opacity-75"><?= t('Financial Summary') ?></li>
+                                <li><button class="dropdown-item py-2" onclick="generateFinancialReport()"><i class="bi bi-file-earmark-bar-graph me-2 text-info"></i> <?= t('Financial Summary') ?></button></li>
+                                <li><button class="dropdown-item py-2" onclick="generateBudgetReport()"><i class="bi bi-graph-up-arrow me-2 text-warning"></i> <?= t('Budget Analysis') ?></button></li>
                             </ul>
                         </li>
                         <!-- Hidden tab triggers inside the nav so Bootstrap can resolve tab-content -->
@@ -1132,7 +1132,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="tab-content border-top" id="projectWorkspaceContent">
                     <!-- Overview Tab -->
                     <div class="tab-pane fade <?= !$restricted_mode ? 'show active' : '' ?> p-4" id="overview" role="tabpanel">
-                        <h5 class="fw-bold mb-4 d-print-none"><i class="bi bi-speedometer2 me-2 text-primary"></i>Project Activities Summary</h5>
+                        <h5 class="fw-bold mb-4 d-print-none"><i class="bi bi-speedometer2 me-2 text-primary"></i><?= t('Project Activities Summary') ?></h5>
                         <div class="row g-2 g-md-4 d-print-none row-cols-2 row-cols-md-3 row-cols-lg-5">
                             <div class="col">
                                 <div class="card border-0 shadow-sm h-100 bg-white" style="border-radius: 12px; border: 1px solid rgba(13, 110, 253, 0.1) !important;">

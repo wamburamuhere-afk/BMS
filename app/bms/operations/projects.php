@@ -113,12 +113,12 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-start flex-nowrap gap-2 d-print-none">
                 <div>
-                    <h2 class="mb-0 fs-4 fs-md-2 fw-bold text-primary"><i class="bi bi-briefcase"></i> Project Management</h2>
-                    <p class="mb-0 text-muted d-none d-md-block small mt-1">Oversee business projects, timelines, and budgets</p>
+                    <h2 class="mb-0 fs-4 fs-md-2 fw-bold text-primary"><i class="bi bi-briefcase"></i> <?= t('Project Management') ?></h2>
+                    <p class="mb-0 text-muted d-none d-md-block small mt-1"><?= t('Oversee business projects, timelines, and budgets') ?></p>
                 </div>
                 <div class="ms-auto flex-shrink-0 pt-1 pt-md-2">
                     <button type="button" class="btn btn-primary btn-sm px-1 px-md-3 shadow-sm fw-bold" style="border-radius: 6px;" data-bs-toggle="modal" data-bs-target="#projectModal">
-                        <i class="bi bi-plus-circle"></i> <span class="d-none d-sm-inline">New Project</span><span class="d-inline d-sm-none text-uppercase" style="font-size: 0.7rem;">New Project</span>
+                        <i class="bi bi-plus-circle"></i> <span class="d-none d-sm-inline"><?= t('New Project') ?></span><span class="d-inline d-sm-none text-uppercase" style="font-size: 0.7rem;"><?= t('New Project') ?></span>
                     </button>
                 </div>
             </div>
@@ -134,7 +134,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="overflow-hidden">
                             <h4 class="mb-0 fs-5 fs-md-4" id="stat-active">0</h4>
-                            <p class="small mb-0 text-muted opacity-75">Active</p>
+                            <p class="small mb-0 text-muted opacity-75"><?= t('Active') ?></p>
                         </div>
                         <div class="d-none d-sm-block">
                             <i class="bi bi-activity" style="font-size: 1.5rem;"></i>
@@ -149,7 +149,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="overflow-hidden">
                             <h4 class="mb-0 fs-5 fs-md-4" id="stat-pending">0</h4>
-                            <p class="small mb-0 text-muted opacity-75">Planning</p>
+                            <p class="small mb-0 text-muted opacity-75"><?= t('Planning') ?></p>
                         </div>
                         <div class="d-none d-sm-block">
                             <i class="bi bi-pause-circle" style="font-size: 1.5rem;"></i>
@@ -164,7 +164,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="overflow-hidden">
                             <h4 class="mb-0 fs-6 fs-md-5 text-truncate" id="stat-budget" style="max-width: 100px;">0</h4>
-                            <p class="small mb-0 text-muted opacity-75">Budget</p>
+                            <p class="small mb-0 text-muted opacity-75"><?= t('Budget') ?></p>
                         </div>
                         <div class="d-none d-sm-block">
                             <i class="bi bi-cash-stack" style="font-size: 1.5rem;"></i>
@@ -179,7 +179,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="overflow-hidden">
                             <h4 class="mb-0 fs-5 fs-md-4" id="stat-avg-progress">0%</h4>
-                            <p class="small mb-0 text-muted opacity-75">Progress</p>
+                            <p class="small mb-0 text-muted opacity-75"><?= t('Progress') ?></p>
                         </div>
                         <div class="d-none d-sm-block">
                             <i class="bi bi-graph-up-arrow" style="font-size: 1.5rem;"></i>
@@ -197,12 +197,12 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                 <div class="col-6 col-md-3">
                     <label for="statusFilter" class="form-label small fw-bold text-muted mb-1" style="font-size: 0.7rem;"><?= t('Status Filter') ?></label>
                     <select class="form-select bg-light border-0 form-select-sm" id="statusFilter" style="border-radius: 8px; height: 38px;">
-                        <option value="">All Status</option>
-                        <option value="planning">Planning</option>
-                        <option value="active">Active</option>
-                        <option value="on_hold">On Hold</option>
-                        <option value="completed">Completed</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value=""><?= t('All Status') ?></option>
+                        <option value="planning"><?= t('Planning') ?></option>
+                        <option value="active"><?= t('Active') ?></option>
+                        <option value="on_hold"><?= t('On Hold') ?></option>
+                        <option value="completed"><?= t('Completed') ?></option>
+                        <option value="cancelled"><?= t('Cancelled') ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-4">
@@ -214,10 +214,10 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                 </div>
                 <div class="col-12 col-md-5 d-flex align-items-end gap-2 mt-2 mt-md-0">
                     <button type="button" class="btn btn-primary btn-sm flex-fill shadow-sm" onclick="refreshTable()" style="border-radius: 8px; height: 38px;">
-                        <i class="bi bi-funnel"></i> Apply Filter
+                        <i class="bi bi-funnel"></i> <?= t('Apply Filter') ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary btn-sm flex-fill" onclick="clearFilters()" style="border-radius: 8px; height: 38px;">
-                        <i class="bi bi-arrow-clockwise"></i> Reset
+                        <i class="bi bi-arrow-clockwise"></i> <?= t('Reset') ?>
                     </button>
                 </div>
             </div>
@@ -229,30 +229,30 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printProjects()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportProjects()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-excel text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-excel text-success me-1"></i> <?= t('Excel') ?>
                 </button>
             </div>
 
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <label for="pageLengthSelect" class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</label>
+                <label for="pageLengthSelect" class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></label>
                 <select id="pageLengthSelect" class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#projectsTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
-                    <option value="-1">All</option>
+                    <option value="-1"><?= t('All') ?></option>
                 </select>
             </div>
         </div>
         <div class="d-none d-md-flex btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
-            <button type="button" id="projectsTableViewBtn" class="btn btn-sm btn-primary fw-medium px-3 border-0" onclick="toggleProjectsView('table')" title="Table View">
+            <button type="button" id="projectsTableViewBtn" class="btn btn-sm btn-primary fw-medium px-3 border-0" onclick="toggleProjectsView('table')" title="<?= t('Table View') ?>">
                 <i class="bi bi-table"></i>
             </button>
-            <button type="button" id="projectsCardViewBtn" class="btn btn-sm fw-medium px-3 border-0" onclick="toggleProjectsView('card')" title="Card View" style="background:#fff;color:#444;">
+            <button type="button" id="projectsCardViewBtn" class="btn btn-sm fw-medium px-3 border-0" onclick="toggleProjectsView('card')" title="<?= t('Card View') ?>" style="background:#fff;color:#444;">
                 <i class="bi bi-grid"></i>
             </button>
         </div>
@@ -293,7 +293,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white p-4">
-                <h5 class="modal-title" id="projectModalLabel"><i class="bi bi-briefcase me-2"></i>New Project</h5>
+                <h5 class="modal-title" id="projectModalLabel"><i class="bi bi-briefcase me-2"></i><?= t('New Project') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="projectForm">
@@ -302,15 +302,15 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     <!-- Section 1: General Info -->
                     <div class="mb-4">
                         <h6 class="text-primary fw-bold mb-3 d-flex align-items-center">
-                            <i class="bi bi-info-circle me-2"></i> General Information
+                            <i class="bi bi-info-circle me-2"></i> <?= t('General Information') ?>
                         </h6>
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label for="project_name" class="form-label fw-bold small">Project Name <span class="text-danger">*</span></label>
+                                <label for="project_name" class="form-label fw-bold small"><?= t('Project Name') ?> <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" name="project_name" id="project_name" required placeholder="<?= t('Enter project name') ?>">
                             </div>
                             <div class="col-md-6">
-                                <label for="customerSelect" class="form-label fw-bold small">Client/Employer <span class="text-danger">*</span></label>
+                                <label for="customerSelect" class="form-label fw-bold small"><?= t('Client/Employer') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select select2-static" name="customer_id" id="customerSelect" required>
                                     <option value="">Select Customer</option>
                                     <?php foreach ($customers as $c): ?>
@@ -322,7 +322,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                                 <input type="hidden" name="client_name" id="client_name_hidden">
                             </div>
                             <div class="col-md-6">
-                                <label for="disciplineSelect" class="form-label fw-bold small">Discipline <span class="text-danger">*</span></label>
+                                <label for="disciplineSelect" class="form-label fw-bold small"><?= t('Discipline') ?> <span class="text-danger">*</span></label>
                                 <div class="modern-other-container" id="disciplineContainer">
                                     <select class="form-select" name="discipline" id="disciplineSelect" onchange="handleModernOther(this)" required>
                                         <option value="">Select Discipline</option>
@@ -344,7 +344,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                                 </div>
                             </div>
                             <div class="col-md-6">
-                                <label for="positionSelect" class="form-label fw-bold small">Position <span class="text-danger">*</span></label>
+                                <label for="positionSelect" class="form-label fw-bold small"><?= t('Position') ?> <span class="text-danger">*</span></label>
                                 <div class="modern-other-container" id="positionContainer">
                                     <select class="form-select" name="role_position" id="positionSelect" onchange="handleModernOther(this)" required>
                                         <option value="">Select Position</option>
@@ -368,7 +368,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     <!-- Section 2: Contract Details -->
                     <div class="mb-4">
                         <h6 class="text-primary fw-bold mb-3 d-flex align-items-center">
-                            <i class="bi bi-file-earmark-text me-2"></i> Contract Details
+                            <i class="bi bi-file-earmark-text me-2"></i> <?= t('Contract Details') ?>
                         </h6>
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -382,10 +382,10 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                             <div class="col-md-6">
                                 <label for="prioritySelect" class="form-label fw-bold small"><?= t('Priority') ?></label>
                                 <select class="form-select" name="priority" id="prioritySelect">
-                                    <option value="low">Low</option>
-                                    <option value="medium" selected>Medium</option>
-                                    <option value="high">High</option>
-                                    <option value="urgent">Urgent</option>
+                                    <option value="low"><?= t('Low') ?></option>
+                                    <option value="medium" selected><?= t('Medium') ?></option>
+                                    <option value="high"><?= t('High') ?></option>
+                                    <option value="urgent"><?= t('Urgent') ?></option>
                                 </select>
                             </div>
                         </div>
@@ -394,7 +394,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     <!-- Section 3: Schedule & Management -->
                     <div class="mb-4">
                         <h6 class="text-primary fw-bold mb-3 d-flex align-items-center">
-                            <i class="bi bi-calendar-event me-2"></i> Schedule & Management
+                            <i class="bi bi-calendar-event me-2"></i> <?= t('Schedule & Management') ?>
                         </h6>
                         <div class="row g-3">
                             <div class="col-md-6">
@@ -404,20 +404,20 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                             <div class="col-md-6" id="project_status_container">
                                 <label for="statusSelect" class="form-label fw-bold small"><?= t('Status') ?></label>
                                 <select class="form-select" name="status" id="statusSelect">
-                                    <option value="draft">Draft</option>
-                                    <option value="planning">Planning</option>
-                                    <option value="active">Active</option>
-                                    <option value="on_hold">On Hold</option>
-                                    <option value="completed">Completed</option>
-                                    <option value="cancelled">Cancelled</option>
+                                    <option value="draft"><?= t('Draft') ?></option>
+                                    <option value="planning"><?= t('Planning') ?></option>
+                                    <option value="active"><?= t('Active') ?></option>
+                                    <option value="on_hold"><?= t('On Hold') ?></option>
+                                    <option value="completed"><?= t('Completed') ?></option>
+                                    <option value="cancelled"><?= t('Cancelled') ?></option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label for="project_start_date" class="form-label fw-bold small">Start Date <span class="text-danger">*</span></label>
+                                <label for="project_start_date" class="form-label fw-bold small"><?= t('Start Date') ?> <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" name="start_date" id="project_start_date" value="<?= date('Y-m-d') ?>" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="project_days_total" class="form-label fw-bold small">Duration <span class="text-muted">(Total Days)</span> <span class="text-danger">*</span></label>
+                                <label for="project_days_total" class="form-label fw-bold small"><?= t('Duration') ?> <span class="text-muted">(Total Days)</span> <span class="text-danger">*</span></label>
                                 <input type="number" class="form-control" name="duration_days" id="project_days_total" placeholder="<?= t('Enter number of days') ?>" required>
                                 <input type="hidden" name="deadline" id="project_deadline">
                             </div>
@@ -426,7 +426,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                                 <textarea class="form-control" name="description" id="description" rows="3" placeholder="<?= t('Project details...') ?>"></textarea>
                             </div>
                             <div class="col-12 mt-3 p-3 bg-light border-dashed rounded-3">
-                                <label for="contractFile" class="form-label fw-bold small"><i class="bi bi-cloud-arrow-up me-1"></i> Contract Attachment <span class="text-danger">*</span></label>
+                                <label for="contractFile" class="form-label fw-bold small"><i class="bi bi-cloud-arrow-up me-1"></i> <?= t('Contract Attachment') ?> <span class="text-danger">*</span></label>
                                 <input type="file" class="form-control" name="contract_file" id="contractFile" accept=".pdf,.doc,.docx,.jpg,.png" required>
                                 <small class="text-muted" style="font-size:0.7rem">Max 5MB (PDF, Microsoft Word, or Images)</small>
                             </div>
@@ -434,8 +434,8 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-4">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4">Save Project</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-4"><?= t('Save Project') ?></button>
                 </div>
             </form>
         </div>
@@ -452,7 +452,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
             </div>
             <div class="modal-body p-4" id="viewDetailsContent"></div>
             <div class="modal-footer border-0">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Close') ?></button>
             </div>
         </div>
     </div>

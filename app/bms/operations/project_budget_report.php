@@ -185,7 +185,7 @@ try {
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h1>
-        <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">Budget Variance Analysis</h3>
+        <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('Budget Variance Analysis') ?></h3>
         <div class="mx-auto bg-primary mb-3" style="width: 60px; height: 3px; border-radius: 2px;"></div>
         
         <div class="d-flex justify-content-center gap-4 mt-3">
@@ -194,7 +194,7 @@ try {
                 <div class="small text-muted">Project ID: #<?= $project['project_id'] ?></div>
             </div>
             <div class="text-end border-start ps-4">
-                <div class="small text-muted text-uppercase fw-bold">Analysis Date</div>
+                <div class="small text-muted text-uppercase fw-bold"><?= t('Analysis Date') ?></div>
                 <div class="fw-bold"><?= date('M d, Y') ?></div>
             </div>
         </div>
@@ -203,22 +203,22 @@ try {
     <div class="summary-box">
         <div class="row g-4 text-center">
             <div class="col-3 border-end">
-                <div class="small text-muted text-uppercase fw-bold mb-1">Total Budget</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><?= t('Total Budget') ?></div>
                 <div class="h4 fw-bold mb-0 text-dark"><?= format_currency($grand_allocated) ?></div>
             </div>
             <div class="col-3 border-end">
-                <div class="small text-muted text-uppercase fw-bold mb-1">Actual Spent</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><?= t('Actual Spent') ?></div>
                 <div class="h4 fw-bold mb-0 text-dark"><?= format_currency($grand_actual) ?></div>
             </div>
             <div class="col-3 border-end">
-                <div class="small text-muted text-uppercase fw-bold mb-1">Overall Variance</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><?= t('Overall Variance') ?></div>
                 <?php $total_variance = $grand_allocated - $grand_actual; ?>
                 <div class="h4 fw-bold mb-0 text-dark">
                     <?= $total_variance >= 0 ? '+' : '' ?><?= format_currency($total_variance) ?>
                 </div>
             </div>
             <div class="col-3">
-                <div class="small text-muted text-uppercase fw-bold mb-1">Utilization</div>
+                <div class="small text-muted text-uppercase fw-bold mb-1"><?= t('Utilization') ?></div>
                 <?php $total_util = $grand_allocated > 0 ? ($grand_actual / $grand_allocated) * 100 : 0; ?>
                 <div class="h4 fw-bold mb-0 text-dark">
                     <?= round($total_util, 1) ?>%
@@ -227,7 +227,7 @@ try {
         </div>
     </div>
 
-    <h5 class="fw-bold mb-4 mt-5"><i class="bi bi-list-check me-2 text-primary"></i>Category-wise Performance</h5>
+    <h5 class="fw-bold mb-4 mt-5"><i class="bi bi-list-check me-2 text-primary"></i><?= t('Category-wise Performance') ?></h5>
     <div class="table-responsive">
         <table class="table">
             <thead>
@@ -244,7 +244,7 @@ try {
                 <?php $i = 1; foreach ($analysis as $row): ?>
                     <tr>
                         <td><?= $i++ ?></td>
-                        <td class="fw-bold"><?= htmlspecialchars($row['category'] ?: 'Uncategorized') ?></td>
+                        <td class="fw-bold"><?= htmlspecialchars($row['category'] ?: t('Uncategorized')) ?></td>
                         <td class="text-end"><?= format_currency($row['allocated']) ?></td>
                         <td class="text-end"><?= format_currency($row['actual']) ?></td>
                         <td class="text-end <?= $row['variance'] >= 0 ? 'variance-positive' : 'variance-negative' ?>">
@@ -264,7 +264,7 @@ try {
                     </tr>
                 <?php endforeach; ?>
                 <?php if (empty($analysis)): ?>
-                    <tr><td colspan="6" class="text-center py-5 text-muted">No budget items found for analysis.</td></tr>
+                    <tr><td colspan="6" class="text-center py-5 text-muted"><?= t('No budget items found for analysis.') ?></td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -273,21 +273,21 @@ try {
     <div class="row mt-5">
         <div class="col-md-6">
             <div class="p-4 rounded border-start border-4 border-warning bg-light">
-                <h6 class="fw-bold text-uppercase small mb-3"><i class="bi bi-info-circle me-2"></i>Summary Findings</h6>
+                <h6 class="fw-bold text-uppercase small mb-3"><i class="bi bi-info-circle me-2"></i><?= t('Summary Findings') ?></h6>
                 <p class="small text-muted mb-0">
                     <?php if ($total_util > 100): ?>
-                        <span class="text-danger fw-bold">CRITICAL:</span> The project has exceeded the total allocated budget by <?= format_currency(abs($total_variance)) ?>. Urgent cost containment measures are required.
+                        <span class="text-danger fw-bold"><?= t('CRITICAL:') ?></span> The project has exceeded the total allocated budget by <?= format_currency(abs($total_variance)) ?>. Urgent cost containment measures are required.
                     <?php elseif ($total_util > 90): ?>
-                        <span class="text-warning fw-bold">WARNING:</span> Budget utilization is at <?= round($total_util) ?>%. Very limited funds remaining for the remaining project scope.
+                        <span class="text-warning fw-bold"><?= t('WARNING:') ?></span> Budget utilization is at <?= round($total_util) ?>%. Very limited funds remaining for the remaining project scope.
                     <?php else: ?>
-                        <span class="text-success fw-bold">HEALTHY:</span> Current spending is within the allocated budget. Total savings/buffer of <?= format_currency($total_variance) ?> identified.
+                        <span class="text-success fw-bold"><?= t('HEALTHY:') ?></span> Current spending is within the allocated budget. Total savings/buffer of <?= format_currency($total_variance) ?> identified.
                     <?php endif; ?>
                 </p>
             </div>
         </div>
         <div class="col-md-6">
             <div class="p-4 rounded border-start border-4 border-primary bg-light h-100">
-                <h6 class="fw-bold text-uppercase small mb-3"><i class="bi bi-lightning-charge me-2"></i>Action Items</h6>
+                <h6 class="fw-bold text-uppercase small mb-3"><i class="bi bi-lightning-charge me-2"></i><?= t('Action Items') ?></h6>
                 <ul class="small text-muted ps-3 mb-0">
                     <?php if ($total_util > 85): ?>
                         <li>Re-evaluate category allocations.</li>
