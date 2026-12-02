@@ -20,13 +20,13 @@ if (isset($_SESSION['user_lang'])) {
 require_once __DIR__ . '/../../../core/pos_shift_reporting.php';
 require_once __DIR__ . '/../../../core/pos_denominations.php';
 
-if (!isAuthenticated()) { die('Unauthorized'); }
-if (!canView('pos'))    { die('Permission denied'); }
+if (!isAuthenticated()) { die(t('Unauthorized')); }
+if (!canView('pos'))    { die(t('Permission denied')); }
 
 global $pdo;
 
 $shift_id = isset($_GET['shift_id']) ? (int)$_GET['shift_id'] : 0;
-if ($shift_id <= 0) { die('Invalid shift ID'); }
+if ($shift_id <= 0) { die(t('Invalid shift ID')); }
 
 $stmt = $pdo->prepare("
     SELECT sh.*, u.username AS cashier_name, r.register_name, r.register_code,
@@ -39,13 +39,13 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$shift_id]);
 $shift = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$shift) { die('Shift not found'); }
+if (!$shift) { die(t('Shift not found')); }
 
 // A cashier may only view their own shift's Z-report; anyone with edit rights
 // on POS (supervisor/admin) may view any shift — cash reconciliation is
 // sensitive, not something every POS user should be able to browse for others.
 if ((int)$shift['user_id'] !== (int)$_SESSION['user_id'] && !canEdit('pos')) {
-    die('Access denied: you may only view your own shift reports.');
+    die(t('Access denied: you may only view your own shift reports.'));
 }
 
 // Phase 20 (pos_upgrade_plan.md §8) — cash denomination breakdown, if the

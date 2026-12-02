@@ -119,7 +119,7 @@ try {
     // Re-use the body already read above.
     $input = $_posEarlyInput;
     if (empty($input)) {
-        throw new Exception("Invalid input data", 422);
+        throw new Exception(t("Invalid input data"), 422);
     }
 
     $user_id = $_SESSION['user_id'];
@@ -152,7 +152,7 @@ try {
     // accepted as-is; idempotency is handled above via client_uuid.
     // A platform subscription extends the company only through a paid invoice (service_plans_plan.md Phase 6).
     if (is_array($items) && ($mapped = spPlatformMappedNames($pdo, array_column(array_filter($items, 'is_array'), 'product_id')))) {
-        throw new Exception('"' . reset($mapped) . '" is a system subscription. Sell this through an invoice so the company\'s subscription is extended.', 422);
+        throw new Exception('"' . reset($mapped) . t('" is a system subscription. Sell this through an invoice so the company\'s subscription is extended.'), 422);
     }
     // Allocated below, once the sale's own date is known (an old sale numbers on its day).
     $receipt_number = $input['receipt_number'] ?? null;
@@ -240,7 +240,7 @@ try {
         : ($is_credit ? 0.0 : ($amount_tendered > 0 ? $amount_tendered : $total));
     if ($amount_paid_now < 0) $amount_paid_now = 0.0;
     if ($is_credit && empty($customer_id)) {
-        throw new Exception('Credit sales require a customer — you cannot sell on credit to a walk-in.', 422);
+        throw new Exception(t('Credit sales require a customer — you cannot sell on credit to a walk-in.'), 422);
     }
     // 2026-11-17 — how the part paid now on a credit sale came in (cash / mobile money / bank /
     // card). Drives the payment record, the account it is booked to, the bank register and the
@@ -255,15 +255,15 @@ try {
     $receipt_method = $is_credit ? $deposit_method : $payment_method;
 
     if (empty($items)) {
-        throw new Exception("No items in cart", 422);
+        throw new Exception(t("No items in cart"), 422);
     }
 
     // Warehouse is compulsory — a sale must be drawn from a specific warehouse.
     if (empty($warehouse_id)) {
-        throw new Exception("A warehouse must be selected for the sale.", 422);
+        throw new Exception(t("A warehouse must be selected for the sale."), 422);
     }
     if (!userCan('warehouse', $warehouse_id)) {
-        throw new Exception(isShopLabel(true) ? "Access denied: this shop is not in your assigned scope." : "Access denied: this warehouse is not in your assigned scope.", 403);
+        throw new Exception(isShopLabel(true) ? t("Access denied: this shop is not in your assigned scope.") : t("Access denied: this warehouse is not in your assigned scope."), 403);
     }
 
     // Phase 30 — a table_id must genuinely belong to the sale's own
@@ -302,7 +302,7 @@ try {
     }
     $shift_id = $shift['shift_id'] ?? null;
     if (!$shift_id) {
-        throw new Exception("Please start a cash register shift before completing a sale.", 409);
+        throw new Exception(t("Please start a cash register shift before completing a sale."), 409);
     }
 
     // Shop scope (2026-09-16): a shift opened on a shop-assigned register is

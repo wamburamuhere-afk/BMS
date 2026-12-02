@@ -31,7 +31,7 @@ try {
     $leave_id = isset($_POST['leave_id']) ? intval($_POST['leave_id']) : 0;
     
     if (!$leave_id) {
-        throw new Exception("Leave ID is required");
+        throw new Exception(t("Leave ID is required"));
     }
 
     // Phase D — project-scope gate
@@ -45,7 +45,7 @@ try {
     $leave = $stmt->fetch();
 
     if (!$leave) {
-        throw new Exception("Leave record not found");
+        throw new Exception(t("Leave record not found"));
     }
 
     // Role check simplified: in root or session
@@ -63,7 +63,7 @@ try {
     $stmt->execute([$leave_id]);
 
     if ($stmt->rowCount() === 0) {
-        throw new Exception("Leave could not be cancelled (possibly already started or rejected)");
+        throw new Exception(t("Leave could not be cancelled (possibly already started or rejected)"));
     }
 
     logActivity($pdo, $_SESSION['user_id'], "Cancelled Leave", "Leave ID: $leave_id");

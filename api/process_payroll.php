@@ -78,11 +78,11 @@ try {
 
     // Validate required fields
     if (empty($payroll_period)) {
-        throw new Exception('Payroll period is required');
+        throw new Exception(t('Payroll period is required'));
     }
 
     if (empty($payroll_date)) {
-        throw new Exception('Payroll date is required');
+        throw new Exception(t('Payroll date is required'));
     }
 
     // Check if we are processing specific employees
@@ -104,10 +104,10 @@ try {
     ]);
     $employees = $selection['employees'];
     if (!$employees && !$selection['skipped']) {
-        throw new Exception('No employees found matching the criteria');
+        throw new Exception(t('No employees found matching the criteria'));
     }
     if (!$employees) {
-        throw new Exception('All selected employees already have payroll records for this period.');
+        throw new Exception(t('All selected employees already have payroll records for this period.'));
     }
 
     $pdo->beginTransaction();

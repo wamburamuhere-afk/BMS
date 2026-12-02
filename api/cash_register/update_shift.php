@@ -15,7 +15,7 @@ try {
     $status = trim($_POST['status'] ?? 'active');
 
     if (!$shift_id) {
-        throw new Exception("Shift ID is required.");
+        throw new Exception(t("Shift ID is required."));
     }
 
     // Check if shift exists
@@ -24,7 +24,7 @@ try {
     $shift = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$shift) {
-        throw new Exception("Shift record not found.");
+        throw new Exception(t("Shift record not found."));
     }
 
     // Special validation: If changing status to 'active', ensure the user doesn't already have one
@@ -32,7 +32,7 @@ try {
         $checkStmt = $pdo->prepare("SELECT shift_id FROM cash_register_shifts WHERE user_id = ? AND status = 'active'");
         $checkStmt->execute([$shift['user_id']]);
         if ($checkStmt->rowCount() > 0) {
-            throw new Exception("Cannot reopen shift. This user already has another active shift.");
+            throw new Exception(t("Cannot reopen shift. This user already has another active shift."));
         }
     }
 

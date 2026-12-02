@@ -30,7 +30,7 @@ try {
     $value = trim($_POST['value']);
     
     if (!$employee_id || !$attendance_date || !$field) {
-        throw new Exception('Missing required fields');
+        throw new Exception(t('Missing required fields'));
     }
 
     // Phase D — project-scope gate

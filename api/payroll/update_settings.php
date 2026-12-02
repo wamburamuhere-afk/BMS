@@ -18,17 +18,17 @@ if (!canEdit('payroll')) {
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     
     $settings_json = $_POST['settings'] ?? '';
     if (empty($settings_json)) {
-        throw new Exception('No settings provided');
+        throw new Exception(t('No settings provided'));
     }
     
     $settings = json_decode($settings_json, true);
     if (!is_array($settings)) {
-        throw new Exception('Invalid settings format');
+        throw new Exception(t('Invalid settings format'));
     }
     
     $pdo->beginTransaction();

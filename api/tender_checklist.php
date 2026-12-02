@@ -78,7 +78,7 @@ try {
                 ->execute([$tender_id, $text, $nextOrder]);
 
             logActivity($pdo, $user_id, 'CREATE', "[Tender Checklist] Added custom item '$text' to tender #$tender_id");
-            echo json_encode(['success' => true, 'message' => 'Item added.', 'counts' => tenderChecklistCounts($pdo, $tender_id)]);
+            echo json_encode(['success' => true, 'message' => t('Item added.'), 'counts' => tenderChecklistCounts($pdo, $tender_id)]);
             break;
 
         case 'DELETE_ITEM':
@@ -94,7 +94,7 @@ try {
             }
             $pdo->prepare("DELETE FROM tender_checklist_items WHERE item_id = ?")->execute([$itemId]);
 
-            echo json_encode(['success' => true, 'message' => 'Item removed.', 'counts' => tenderChecklistCounts($pdo, $tender_id)]);
+            echo json_encode(['success' => true, 'message' => t('Item removed.'), 'counts' => tenderChecklistCounts($pdo, $tender_id)]);
             break;
 
         default:

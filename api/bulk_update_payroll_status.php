@@ -138,7 +138,7 @@ try {
                 // so a payroll can never be marked paid without its ledger entry.
                 $txn = postPayrollPayment($pdo, $p, (int)$paid_from_account_id, (int)$_SESSION['user_id'], $thisPayment);
                 if (!$txn) {
-                    throw new Exception('GL payment posting failed — check the payroll account mapping in System Settings.');
+                    throw new Exception(t('GL payment posting failed — check the payroll account mapping in System Settings.'));
                 }
                 $pdo->prepare("UPDATE payroll SET payment_transaction_id = ? WHERE payroll_id = ?")
                     ->execute([$txn, $p['payroll_id']]);
@@ -227,6 +227,6 @@ try {
         'failures' => $payment_failures,
     ]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }
 ?>

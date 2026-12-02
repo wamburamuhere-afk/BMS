@@ -27,11 +27,11 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 try {
     // Validate required fields
     if (empty($_POST['employee_id'])) {
-        throw new Exception('Employee is required');
+        throw new Exception(t('Employee is required'));
     }
 
     if (empty($_POST['attendance_date'])) {
-        throw new Exception('Attendance date is required');
+        throw new Exception(t('Attendance date is required'));
     }
 
     $employee_id = intval($_POST['employee_id']);
@@ -60,7 +60,7 @@ try {
     // check-out call doesn't need to (and shouldn't have to) restate the status the
     // check-in call already set.
     if (empty($_POST['status']) && !$existing) {
-        throw new Exception('Status is required');
+        throw new Exception(t('Status is required'));
     }
     $status = !empty($_POST['status']) ? trim($_POST['status']) : ($existing['status'] ?? 'present');
 

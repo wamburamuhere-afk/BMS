@@ -381,11 +381,11 @@ if ($employees) {
     <?php if ($back_to_project_id): ?>
     <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
         <div>
-            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i>Attendance History</h5>
+            <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i><?= htmlspecialchars(t('Attendance History')) ?></h5>
             <p class="text-muted small mb-0">Viewing history for this staff member, from project "<?= caseFormat($back_to_project_name) ?>"</p>
         </div>
         <a href="<?= getUrl('project_view') ?>?id=<?= $back_to_project_id ?>" class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-kanban"></i> Back to Project
+            <i class="bi bi-kanban"></i> <?= htmlspecialchars(t('Back to Project')) ?>
         </a>
     </div>
     <?php endif; ?>
@@ -393,16 +393,16 @@ if ($employees) {
     <div class="print-header d-none d-print-block text-center mb-4" style="visibility: visible !important;">
         <?php if(!empty($c_logo)): ?>
             <div class="mb-3 text-center">
-                <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;" class="text-center"><?= caseFormat($c_name) ?></h1>
         
         <div class="mt-3 text-center">
             <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= ($view_mode == 'day') ? 'DAILY ATTENDANCE REPORT' : strtoupper($view_mode) . ' ATTENDANCE SUMMARY' ?></h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Consolidated log of employee presence, punctuality, and working hours for administrative review.</p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Period: <?= date('d M Y', strtotime($start_date)) ?> <?= ($view_mode != 'day') ? ' to ' . date('d M Y', strtotime($end_date)) : '' ?></p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Consolidated log of employee presence, punctuality, and working hours for administrative review.')) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Period:')) ?> <?= date('d M Y', strtotime($start_date)) ?> <?= ($view_mode != 'day') ? ' to ' . date('d M Y', strtotime($end_date)) : '' ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Generated At:')) ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -411,19 +411,19 @@ if ($employees) {
     <div class="d-none d-print-block mb-4" style="visibility: visible !important;">
         <div style="display: flex !important; flex-direction: row !important; gap: 10px !important; align-items: stretch !important;">
             <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Present</p>
+                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Present')) ?></p>
                 <h3 style="color: #000 !important; font-weight: 800; margin: 0; font-size: 16pt;"><?= $attendance_summary['present'] ?></h3>
             </div>
             <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Absent</p>
+                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Absent')) ?></p>
                 <h3 style="color: #000 !important; font-weight: 800; margin: 0; font-size: 16pt;"><?= $attendance_summary['absent'] ?></h3>
             </div>
             <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Late</p>
+                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Late')) ?></p>
                 <h3 style="color: #000 !important; font-weight: 800; margin: 0; font-size: 16pt;"><?= $attendance_summary['late'] ?></h3>
             </div>
             <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Half Day</p>
+                <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars(t('Half Day')) ?></p>
                 <h3 style="color: #000 !important; font-weight: 800; margin: 0; font-size: 16pt;"><?= $attendance_summary['half_day'] ?></h3>
             </div>
         </div>
@@ -456,7 +456,7 @@ if ($employees) {
                                     <?= round(($attendance_summary['present'] / $denominator) * 100, 1) ?>%
                                 <?php endif; ?>
                             </h4>
-                            <p class="mb-0 small text-uppercase fw-bold">Present</p>
+                            <p class="mb-0 small text-uppercase fw-bold"><?= htmlspecialchars(t('Present')) ?></p>
                         </div>
                         <div class="align-self-center d-none d-sm-block">
                             <i class="bi bi-check-circle" style="font-size: 1.5rem;"></i>
@@ -477,7 +477,7 @@ if ($employees) {
                                     <?= round(($attendance_summary['absent'] / $denominator) * 100, 1) ?>%
                                 <?php endif; ?>
                             </h4>
-                            <p class="mb-0 small text-uppercase fw-bold">Absent</p>
+                            <p class="mb-0 small text-uppercase fw-bold"><?= htmlspecialchars(t('Absent')) ?></p>
                         </div>
                         <div class="align-self-center d-none d-sm-block">
                             <i class="bi bi-x-circle" style="font-size: 1.5rem;"></i>
@@ -498,7 +498,7 @@ if ($employees) {
                                     <?= round(($attendance_summary['late'] / $denominator) * 100, 1) ?>%
                                 <?php endif; ?>
                             </h4>
-                            <p class="mb-0 small text-uppercase fw-bold">Late</p>
+                            <p class="mb-0 small text-uppercase fw-bold"><?= htmlspecialchars(t('Late')) ?></p>
                         </div>
                         <div class="align-self-center d-none d-sm-block">
                             <i class="bi bi-clock-history" style="font-size: 1.5rem;"></i>
@@ -519,7 +519,7 @@ if ($employees) {
                                     <?= round(($attendance_summary['half_day'] / $denominator) * 100, 1) ?>%
                                 <?php endif; ?>
                             </h4>
-                            <p class="mb-0 small text-uppercase fw-bold">Half Day</p>
+                            <p class="mb-0 small text-uppercase fw-bold"><?= htmlspecialchars(t('Half Day')) ?></p>
                         </div>
                         <div class="align-self-center d-none d-sm-block">
                             <i class="bi bi-hourglass-split" style="font-size: 1.5rem;"></i>
@@ -533,7 +533,7 @@ if ($employees) {
     <!-- Date Navigation    <!-- Filters Card -->
     <div class="card mb-4 d-print-none border-0 shadow-sm">
         <div class="card-header bg-light d-flex justify-content-between align-items-center">
-            <h6 class="mb-0"><i class="bi bi-calendar"></i> Attendance Date & Filters</h6>
+            <h6 class="mb-0"><i class="bi bi-calendar"></i> <?= htmlspecialchars(t('Attendance Date & Filters')) ?></h6>
             <button class="btn btn-sm btn-outline-secondary" type="button" data-bs-toggle="collapse" data-bs-target="#filterCollapse">
                 <i class="bi bi-chevron-down"></i>
             </button>
@@ -550,7 +550,7 @@ if ($employees) {
 
                     <div class="row g-3">
                         <div class="col-md-3">
-                            <label class="form-label">Select Period <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Select Period')) ?> <span class="text-danger">*</span></label>
                             
                             <?php if ($view_mode == 'day'): ?>
                             <input type="date" class="form-control" id="date" name="date" value="<?= $selected_date ?>" max="<?= date('Y-m-d') ?>" onchange="this.form.submit()">
@@ -563,7 +563,7 @@ if ($employees) {
                         <div class="col-md-3">
                             <label class="form-label"><?= t('Department') ?></label>
                             <select class="form-select" id="department" name="department">
-                                <option value="">All Departments</option>
+                                <option value=""><?= htmlspecialchars(t('All Departments')) ?></option>
                                 <?php foreach ($departments as $dept): ?>
                                 <option value="<?= $dept['department_id'] ?>" <?= ($selected_department == $dept['department_id']) ? 'selected' : '' ?>>
                                     <?= caseFormat($dept['department_name']) ?>
@@ -575,12 +575,12 @@ if ($employees) {
                         <div class="col-md-3">
                             <label class="form-label"><?= t('Attendance Status') ?></label>
                             <select class="form-select" id="status" name="status">
-                                <option value="">All Status</option>
-                                <option value="present" <?= ($selected_status == 'present') ? 'selected' : '' ?>>Present</option>
-                                <option value="absent" <?= ($selected_status == 'absent') ? 'selected' : '' ?>>Absent</option>
-                                <option value="late" <?= ($selected_status == 'late') ? 'selected' : '' ?>>Late</option>
-                                <option value="half_day" <?= ($selected_status == 'half_day') ? 'selected' : '' ?>>Half Day</option>
-                                <option value="leave" <?= ($selected_status == 'leave') ? 'selected' : '' ?>>Leave</option>
+                                <option value=""><?= htmlspecialchars(t('All Status')) ?></option>
+                                <option value="present" <?= ($selected_status == 'present') ? 'selected' : '' ?>><?= htmlspecialchars(t('Present')) ?></option>
+                                <option value="absent" <?= ($selected_status == 'absent') ? 'selected' : '' ?>><?= htmlspecialchars(t('Absent')) ?></option>
+                                <option value="late" <?= ($selected_status == 'late') ? 'selected' : '' ?>><?= htmlspecialchars(t('Late')) ?></option>
+                                <option value="half_day" <?= ($selected_status == 'half_day') ? 'selected' : '' ?>><?= htmlspecialchars(t('Half Day')) ?></option>
+                                <option value="leave" <?= ($selected_status == 'leave') ? 'selected' : '' ?>><?= htmlspecialchars(t('Leave')) ?></option>
                             </select>
                         </div>
                         <?php endif; ?>
@@ -592,13 +592,13 @@ if ($employees) {
                         <div class="col-md-4 d-flex align-items-end">
                             <div class="btn-group w-100">
                                 <button type="button" class="btn btn-outline-secondary" onclick="changeDate(-1)">
-                                    <i class="bi bi-chevron-left"></i> Previous
+                                    <i class="bi bi-chevron-left"></i> <?= htmlspecialchars(t('Previous')) ?>
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" onclick="goToToday()">
-                                    <i class="bi bi-calendar-check"></i> Today
+                                    <i class="bi bi-calendar-check"></i> <?= htmlspecialchars(t('Today')) ?>
                                 </button>
                                 <button type="button" class="btn btn-outline-secondary" onclick="changeDate(1)">
-                                    Next <i class="bi bi-chevron-right"></i>
+                                    <?= htmlspecialchars(t('Next')) ?> <i class="bi bi-chevron-right"></i>
                                 </button>
                             </div>
                         </div>
@@ -607,10 +607,10 @@ if ($employees) {
                     <div class="row mt-3">
                         <div class="col-12 text-end">
                             <button type="button" class="btn btn-outline-secondary me-2" onclick="clearFilters()">
-                                <i class="bi bi-arrow-clockwise"></i> Clear
+                                <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Clear')) ?>
                             </button>
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-filter"></i> Apply Filters
+                                <i class="bi bi-filter"></i> <?= htmlspecialchars(t('Apply Filters')) ?>
                             </button>
                         </div>
                     </div>
@@ -625,7 +625,7 @@ if ($employees) {
             <div class="d-flex flex-wrap align-items-center gap-2 w-100 w-md-auto">
                 <div class="btn-group shadow-sm flex-grow-1 flex-md-grow-0" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                     <button type="button" class="btn btn-white fw-medium px-3 border-0 py-2" onclick="printAttendance()" style="background: #fff; color: #444;">
-                        <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline">Print</span>
+                        <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline"><?= htmlspecialchars(t('Print')) ?></span>
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0 py-2" onclick="exportAttendance()" style="background: #fff; color: #444;">
@@ -640,7 +640,7 @@ if ($employees) {
                         <option value="25">25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
-                        <option value="-1">All</option>
+                        <option value="-1"><?= htmlspecialchars(t('All')) ?></option>
                     </select>
                 </div>
 
@@ -652,9 +652,9 @@ if ($employees) {
             
             <div class="btn-group shadow-sm w-100 w-md-auto" role="group">
                 <?php $employee_qs = $selected_employee ? '&employee=' . $selected_employee : ''; ?>
-                <a href="?view=day&date=<?= $selected_date . $employee_qs ?>" class="btn btn-sm py-2 <?= $view_mode == 'day' ? 'btn-primary' : 'btn-light border' ?>">Daily</a>
-                <a href="?view=week&week=<?= $selected_week . $employee_qs ?>" class="btn btn-sm py-2 <?= $view_mode == 'week' ? 'btn-primary' : 'btn-light border' ?>">Weekly</a>
-                <a href="?view=month&month=<?= $selected_month . $employee_qs ?>" class="btn btn-sm py-2 <?= $view_mode == 'month' ? 'btn-primary' : 'btn-light border' ?>">Monthly</a>
+                <a href="?view=day&date=<?= $selected_date . $employee_qs ?>" class="btn btn-sm py-2 <?= $view_mode == 'day' ? 'btn-primary' : 'btn-light border' ?>"><?= htmlspecialchars(t('Daily')) ?></a>
+                <a href="?view=week&week=<?= $selected_week . $employee_qs ?>" class="btn btn-sm py-2 <?= $view_mode == 'week' ? 'btn-primary' : 'btn-light border' ?>"><?= htmlspecialchars(t('Weekly')) ?></a>
+                <a href="?view=month&month=<?= $selected_month . $employee_qs ?>" class="btn btn-sm py-2 <?= $view_mode == 'month' ? 'btn-primary' : 'btn-light border' ?>"><?= htmlspecialchars(t('Monthly')) ?></a>
             </div>
         </div>
     </div>
@@ -683,7 +683,7 @@ if ($employees) {
                             <tr class="text-uppercase small text-muted">
                                 <th style="width: 50px;"><?= t('S/NO') ?></th>
                                 <th><?= t('Employee ID') ?></th>
-                                <th>(Name) Employee Name</th>
+                                <th><?= htmlspecialchars(t('(Name) Employee Name')) ?></th>
                                 <th><?= t('Department') ?></th>
                                 
                                 <?php if ($view_mode == 'day'): ?>
@@ -750,7 +750,7 @@ if ($employees) {
                                 </td>
                                 <td>
                                     <div class="text-center">
-                                        <strong><?= $record['total_hours'] ?></strong> hrs
+                                        <strong><?= $record['total_hours'] ?></strong> <?= htmlspecialchars(t('hrs')) ?>
                                     </div>
                                 </td>
                                 <td class="text-center">
@@ -764,7 +764,7 @@ if ($employees) {
                                                     data-employee-id="<?= $record['employee_id'] ?>"
                                                     data-status="present"
                                                     onclick="quickMarkAttendance(<?= $record['employee_id'] ?>, 'present', '09:00', '17:00')"
-                                                    title="Mark Present (09:00-17:00)">
+                                                    title="<?= htmlspecialchars(t('Mark Present (09:00-17:00)')) ?>">
                                                 <i class="bi bi-check-circle"></i> P
                                             </button>
                                             <button type="button" 
@@ -772,7 +772,7 @@ if ($employees) {
                                                     data-employee-id="<?= $record['employee_id'] ?>"
                                                     data-status="late"
                                                     onclick="quickMarkAttendance(<?= $record['employee_id'] ?>, 'late', '10:00', '17:00')"
-                                                    title="Mark Late (10:00-17:00)">
+                                                    title="<?= htmlspecialchars(t('Mark Late (10:00-17:00)')) ?>">
                                                 <i class="bi bi-clock"></i> L
                                             </button>
                                             <button type="button" 
@@ -780,7 +780,7 @@ if ($employees) {
                                                     data-employee-id="<?= $record['employee_id'] ?>"
                                                     data-status="absent"
                                                     onclick="quickMarkAttendance(<?= $record['employee_id'] ?>, 'absent', '', '')"
-                                                    title="Mark Absent">
+                                                    title="<?= htmlspecialchars(t('Mark Absent')) ?>">
                                                 <i class="bi bi-x-circle"></i> A
                                             </button>
                                             <button type="button" 
@@ -788,7 +788,7 @@ if ($employees) {
                                                     data-employee-id="<?= $record['employee_id'] ?>"
                                                     data-status="half_day"
                                                     onclick="quickMarkAttendance(<?= $record['employee_id'] ?>, 'half_day', '09:00', '13:00')"
-                                                    title="Mark Half Day (09:00-13:00)">
+                                                    title="<?= htmlspecialchars(t('Mark Half Day (09:00-13:00)')) ?>">
                                                 <i class="bi bi-dash-circle"></i> H
                                             </button>
                                         </div>
@@ -820,23 +820,23 @@ if ($employees) {
                                         <ul class="dropdown-menu">
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('attendance') ?>?employee=<?= $record['employee_id'] ?>">
-                                                    <i class="bi bi-clock-history"></i> View History
+                                                    <i class="bi bi-clock-history"></i> <?= htmlspecialchars(t('View History')) ?>
                                                 </a>
                                             </li>
                                             <?php if ($can_edit_attendance): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="quickMarkPresent(<?= $record['employee_id'] ?>)">
-                                                    <i class="bi bi-check-circle"></i> Mark Present
+                                                    <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Mark Present')) ?>
                                                 </a>
                                             </li>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="quickMarkAbsent(<?= $record['employee_id'] ?>)">
-                                                    <i class="bi bi-x-circle"></i> Mark Absent
+                                                    <i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('Mark Absent')) ?>
                                                 </a>
                                             </li>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="quickMarkLate(<?= $record['employee_id'] ?>)">
-                                                    <i class="bi bi-clock"></i> Mark Late
+                                                    <i class="bi bi-clock"></i> <?= htmlspecialchars(t('Mark Late')) ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -844,7 +844,7 @@ if ($employees) {
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item text-danger" href="#" onclick="deleteAttendanceRecord(<?= $record['employee_id'] ?>, '<?= $selected_date ?>')">
-                                                    <i class="bi bi-trash"></i> Delete Record
+                                                    <i class="bi bi-trash"></i> <?= htmlspecialchars(t('Delete Record')) ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -865,7 +865,7 @@ if ($employees) {
                                         <ul class="dropdown-menu">
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('attendance') ?>?employee=<?= $record['employee_id'] ?>">
-                                                    <i class="bi bi-clock-history"></i> View History
+                                                    <i class="bi bi-clock-history"></i> <?= htmlspecialchars(t('View History')) ?>
                                                 </a>
                                             </li>
                                         </ul>
@@ -905,15 +905,15 @@ if ($employees) {
                                     ?>
                                     <ul class="list-group list-group-flush">
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Total Employees
+                                            <?= htmlspecialchars(t('Total Employees')) ?>
                                             <span class="badge bg-primary"><?= $total_emp ?></span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Present Rate
+                                            <?= htmlspecialchars(t('Present Rate')) ?>
                                             <span class="badge bg-success"><?= round(($attendance_summary['present'] / $denom) * 100, 1) ?>%</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Absence Rate
+                                            <?= htmlspecialchars(t('Absence Rate')) ?>
                                             <span class="badge bg-danger"><?= round(($attendance_summary['absent'] / $denom) * 100, 1) ?>%</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
@@ -927,19 +927,19 @@ if ($employees) {
                                     <h6><?= t('Working Hours Summary') ?></h6>
                                     <ul class="list-group list-group-flush">
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Standard Hours
-                                            <span class="badge bg-info">8.00 hrs</span>
+                                            <?= htmlspecialchars(t('Standard Hours')) ?>
+                                            <span class="badge bg-info"><?= htmlspecialchars(t('8.00 hrs')) ?></span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Average Hours
+                                            <?= htmlspecialchars(t('Average Hours')) ?>
                                             <span class="badge bg-info"><?= calculate_average_hours($attendance_data) ?> hrs</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Early Departures
+                                            <?= htmlspecialchars(t('Early Departures')) ?>
                                             <span class="badge bg-warning"><?= count_early_departures($attendance_data) ?></span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Total Overtime
+                                            <?= htmlspecialchars(t('Total Overtime')) ?>
                                             <span class="badge bg-success"><?= calculate_overtime($attendance_data) ?> hrs</span>
                                         </li>
                                     </ul>
@@ -952,9 +952,9 @@ if ($employees) {
                 <div class="text-center py-5">
                     <i class="bi bi-people" style="font-size: 4rem; color: #6c757d;"></i>
                     <h4 class="mt-3 text-muted"><?= t('No Employees Found') ?></h4>
-                    <p class="text-muted">No active employees found for the selected filters.</p>
+                    <p class="text-muted"><?= htmlspecialchars(t('No active employees found for the selected filters.')) ?></p>
                     <button type="button" class="btn btn-primary mt-2" onclick="clearFilters()">
-                        <i class="bi bi-arrow-clockwise"></i> Clear Filters
+                        <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Clear Filters')) ?>
                     </button>
                 </div>
             <?php endif; ?>
@@ -964,7 +964,7 @@ if ($employees) {
     <!-- Professional Branded Print Footer -->
     <div class="print-footer d-none d-print-block mt-5 pt-3 border-top text-center">
         <p class="mb-1 text-muted" style="font-size: 9pt;">
-             This document was Printed by <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
         </p>
         <p class="mb-0 fw-bold text-primary" style="font-size: 11pt; letter-spacing: 0.5px;">
             Powered By BJP Technologies  © 2026, All Rights Reserved
@@ -979,9 +979,9 @@ if ($employees) {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="markAttendanceModalLabel">
-                    <i class="bi bi-check-circle"></i> Mark Attendance
+                    <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Mark Attendance')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="markAttendanceForm">
                 <div class="modal-body">
@@ -989,13 +989,13 @@ if ($employees) {
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="mark_date" class="form-label">Date <span class="text-danger">*</span></label>
+                            <label for="mark_date" class="form-label"><?= htmlspecialchars(t('Date')) ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="mark_date" name="attendance_date" value="<?= $selected_date ?>" max="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="mark_employee" class="form-label">Employee <span class="text-danger">*</span></label>
+                            <label for="mark_employee" class="form-label"><?= htmlspecialchars(t('Employee')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="mark_employee" name="employee_id" required>
-                                <option value="">Select Employee</option>
+                                <option value=""><?= htmlspecialchars(t('Select Employee')) ?></option>
                                 <?php foreach ($employees as $employee): ?>
                                 <option value="<?= $employee['employee_id'] ?>">
                                     <?= caseFormat($employee['first_name'] . ' ' . $employee['last_name']) ?> (<?= caseFormat($employee['employee_number']) ?>)
@@ -1012,15 +1012,15 @@ if ($employees) {
                             <input type="time" class="form-control" id="mark_check_out" name="check_out_time">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="mark_status" class="form-label">Status <span class="text-danger">*</span></label>
+                            <label for="mark_status" class="form-label"><?= htmlspecialchars(t('Status')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="mark_status" name="status" required>
-                                <option value="present" selected>Present</option>
-                                <option value="absent">Absent</option>
-                                <option value="late">Late</option>
-                                <option value="half_day">Half Day</option>
-                                <option value="leave">Leave</option>
-                                <option value="holiday">Holiday</option>
-                                <option value="weekend">Weekend</option>
+                                <option value="present" selected><?= htmlspecialchars(t('Present')) ?></option>
+                                <option value="absent"><?= htmlspecialchars(t('Absent')) ?></option>
+                                <option value="late"><?= htmlspecialchars(t('Late')) ?></option>
+                                <option value="half_day"><?= htmlspecialchars(t('Half Day')) ?></option>
+                                <option value="leave"><?= htmlspecialchars(t('Leave')) ?></option>
+                                <option value="holiday"><?= htmlspecialchars(t('Holiday')) ?></option>
+                                <option value="weekend"><?= htmlspecialchars(t('Weekend')) ?></option>
                             </select>
                         </div>
                         
@@ -1031,9 +1031,9 @@ if ($employees) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Save Attendance
+                        <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Save Attendance')) ?>
                     </button>
                 </div>
             </form>
@@ -1049,53 +1049,53 @@ if ($employees) {
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
                 <h5 class="modal-title" id="bulkAttendanceModalLabel">
-                    <i class="bi bi-upload"></i> Bulk Attendance Update
+                    <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Bulk Attendance Update')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="bulkAttendanceForm" enctype="multipart/form-data">
                 <div class="modal-body">
                     <div id="bulk-attendance-message" class="mb-3"></div>
                     
                     <div class="alert alert-info">
-                        <h6><i class="bi bi-info-circle"></i> Import Instructions:</h6>
+                        <h6><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Import Instructions:')) ?></h6>
                         <ul class="mb-0">
-                            <li>Download the template file first</li>
-                            <li>Fill in the attendance data</li>
-                            <li>Upload the completed file</li>
-                            <li>File must be in CSV format</li>
-                            <li>Maximum file size: 5MB</li>
+                            <li><?= htmlspecialchars(t('Download the template file first')) ?></li>
+                            <li><?= htmlspecialchars(t('Fill in the attendance data')) ?></li>
+                            <li><?= htmlspecialchars(t('Upload the completed file')) ?></li>
+                            <li><?= htmlspecialchars(t('File must be in CSV format')) ?></li>
+                            <li><?= htmlspecialchars(t('Maximum file size: 5MB')) ?></li>
                         </ul>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="bulk_file" class="form-label">Select CSV File <span class="text-danger">*</span></label>
+                        <label for="bulk_file" class="form-label"><?= htmlspecialchars(t('Select CSV File')) ?> <span class="text-danger">*</span></label>
                         <input type="file" class="form-control" id="bulk_file" name="bulk_file" accept=".csv" required>
                     </div>
                     
                     <div class="mb-3">
                         <label for="bulk_action" class="form-label"><?= t('Import Action') ?></label>
                         <select class="form-select" id="bulk_action" name="bulk_action">
-                            <option value="add_new">Add New Records Only</option>
-                            <option value="update_existing">Update Existing Records</option>
-                            <option value="add_update">Add New & Update Existing</option>
+                            <option value="add_new"><?= htmlspecialchars(t('Add New Records Only')) ?></option>
+                            <option value="update_existing"><?= htmlspecialchars(t('Update Existing Records')) ?></option>
+                            <option value="add_update"><?= htmlspecialchars(t('Add New & Update Existing')) ?></option>
                         </select>
                     </div>
                     
                     <div class="form-check mb-3">
                         <input class="form-check-input" type="checkbox" id="bulk_skip_errors" name="skip_errors">
                         <label class="form-check-label" for="bulk_skip_errors">
-                            Skip rows with errors and continue
+                            <?= htmlspecialchars(t('Skip rows with errors and continue')) ?>
                         </label>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" onclick="downloadAttendanceTemplate()">
-                        <i class="bi bi-download"></i> Download Template
+                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('Download Template')) ?>
                     </button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-info">
-                        <i class="bi bi-upload"></i> Upload & Process
+                        <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Upload & Process')) ?>
                     </button>
                 </div>
             </form>
@@ -1181,21 +1181,21 @@ $(document).ready(function() {
                 if (response.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success!',
-                        text: response.message || 'Attendance marked successfully.',
+                        title: <?= tj('Success!') ?>,
+                        text: response.message || <?= tj('Attendance marked successfully.') ?>,
                         timer: 1500,
                         showConfirmButton: false
                     }).then(() => {
                         location.reload();
                     });
                 } else {
-                    Swal.fire('Error', response.message || 'Saving failed.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Saving failed.') ?>, 'error');
                     submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Attendance');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
-                Swal.fire('Error', 'An error occurred. Please try again.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try again.') ?>, 'error');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Attendance');
             }
         });
@@ -1219,26 +1219,26 @@ $(document).ready(function() {
             dataType: 'json',
             success: function(response) {
                 if (response.success) {
-                    let resultMsg = response.message || 'Attendance imported successfully.';
+                    let resultMsg = response.message || <?= tj('Attendance imported successfully.') ?>;
                     if (response.results) {
-                        resultMsg += `<br><small>Successful: ${response.results.successful}, Failed: ${response.results.failed}</small>`;
+                        resultMsg += <?= tj('<br><small>Successful: {0}, Failed: {1}</small>') ?>.replace('{0}', response.results.successful).replace('{1}', response.results.failed);
                     }
                     Swal.fire({
                         icon: 'success',
-                        title: 'Imported!',
+                        title: <?= tj('Imported!') ?>,
                         html: resultMsg,
                         showConfirmButton: true
                     }).then(() => {
                         location.reload();
                     });
                 } else {
-                    Swal.fire('Error', response.message || 'Import failed.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Import failed.') ?>, 'error');
                     submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
-                Swal.fire('Error', 'An error occurred during import.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred during import.') ?>, 'error');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
             }
         });
@@ -1392,17 +1392,17 @@ function selectAllAttendance() {
 function bulkMarkStatus(status) {
     const selectedIds = getSelectedEmployeeIds();
     if (selectedIds.length === 0) {
-        Swal.fire('Wait!', 'Please select at least one employee.', 'warning');
+        Swal.fire(<?= tj('Wait!') ?>, <?= tj('Please select at least one employee.') ?>, 'warning');
         return;
     }
     
     const statusName = status.replace('_', ' ');
     Swal.fire({
-        title: 'Bulk Update?',
-        text: `Are you sure you want to mark ${selectedIds.length} employee(s) as ${statusName}?`,
+        title: <?= tj('Bulk Update?') ?>,
+        text: <?= tj('Are you sure you want to mark {0} employee(s) as {1}?') ?>.replace('{0}', selectedIds.length).replace('{1}', statusName),
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Proceed',
+        confirmButtonText: <?= tj('Yes, Proceed') ?>,
         confirmButtonColor: '#0d6efd',
         cancelButtonColor: '#6c757d'
     }).then((result) => {
@@ -1427,20 +1427,20 @@ function bulkMarkStatus(status) {
 
                         Swal.fire({
                             icon: 'success',
-                            title: 'Success!',
+                            title: <?= tj('Success!') ?>,
                             text: response.message,
-                            confirmButtonText: 'OK',
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('AJAX Error:', error);
-                    Swal.fire('Error', 'Error marking attendance. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error marking attendance. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1462,16 +1462,16 @@ function updateAttendanceTime(employeeId, field, value) {
             if (response.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Time Updated!',
-                    confirmButtonText: 'OK',
+                    title: <?= tj('Time Updated!') ?>,
+                    confirmButtonText: <?= tj('OK') ?>,
                     confirmButtonColor: '#0d6efd'
                 });
             } else {
-                Swal.fire('Error', 'Error updating time: ' + response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, 'Error updating time: ' + response.message, 'error');
             }
         },
         error: function(xhr, status, error) {
-            Swal.fire('Error', 'Error updating time. Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating time. Please try again.') ?>, 'error');
             console.error('Error:', error);
         }
     });
@@ -1491,16 +1491,16 @@ function updateAttendanceStatus(employeeId, status) {
             if (response.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Status Updated!',
-                    confirmButtonText: 'OK',
+                    title: <?= tj('Status Updated!') ?>,
+                    confirmButtonText: <?= tj('OK') ?>,
                     confirmButtonColor: '#0d6efd'
                 });
             } else {
-                Swal.fire('Error', 'Error updating status: ' + response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, 'Error updating status: ' + response.message, 'error');
             }
         },
         error: function(xhr, status, error) {
-            Swal.fire('Error', 'Error updating status. Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating status. Please try again.') ?>, 'error');
             console.error('Error:', error);
         }
     });
@@ -1520,16 +1520,16 @@ function updateAttendanceNotes(employeeId, notes) {
             if (response.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Notes Updated!',
-                    confirmButtonText: 'OK',
+                    title: <?= tj('Notes Updated!') ?>,
+                    confirmButtonText: <?= tj('OK') ?>,
                     confirmButtonColor: '#0d6efd'
                 });
             } else {
-                Swal.fire('Error', 'Error updating notes: ' + response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, 'Error updating notes: ' + response.message, 'error');
             }
         },
         error: function(xhr, status, error) {
-            Swal.fire('Error', 'Error updating notes. Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating notes. Please try again.') ?>, 'error');
             console.error('Error:', error);
         }
     });
@@ -1567,21 +1567,21 @@ function quickMarkAttendance(employeeId, status, checkInTime, checkOutTime) {
             if (response.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Attendance Marked!',
-                    confirmButtonText: 'OK',
+                    title: <?= tj('Attendance Marked!') ?>,
+                    confirmButtonText: <?= tj('OK') ?>,
                     confirmButtonColor: '#0d6efd'
                 }).then(() => {
                     location.reload();
                 });
             } else {
-                Swal.fire('Error', response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                 buttons.forEach(btn => btn.disabled = false);
             }
         },
         error: function(xhr, status, error) {
             console.error('Error:', error);
             console.error('Response:', xhr.responseText);
-            Swal.fire('Error', 'Error marking attendance. Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Error marking attendance. Please try again.') ?>, 'error');
             buttons.forEach(btn => btn.disabled = false);
         }
     });
@@ -1589,11 +1589,11 @@ function quickMarkAttendance(employeeId, status, checkInTime, checkOutTime) {
 
 function quickMarkPresent(employeeId) {
     Swal.fire({
-        title: 'Mark Present?',
-        text: 'Mark this employee as present for today?',
+        title: <?= tj('Mark Present?') ?>,
+        text: <?= tj('Mark this employee as present for today?') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Mark Present',
+        confirmButtonText: <?= tj('Yes, Mark Present') ?>,
         confirmButtonColor: '#0d6efd',
         cancelButtonColor: '#6c757d'
     }).then((result) => {
@@ -1628,19 +1628,19 @@ function quickMarkPresent(employeeId) {
 
                         Swal.fire({
                             icon: 'success',
-                            title: 'Marked Present!',
-                            confirmButtonText: 'OK',
+                            title: <?= tj('Marked Present!') ?>,
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error marking attendance. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error marking attendance. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1649,11 +1649,11 @@ function quickMarkPresent(employeeId) {
 
 function quickMarkAbsent(employeeId) {
     Swal.fire({
-        title: 'Mark Absent?',
-        text: 'Mark this employee as absent for today?',
+        title: <?= tj('Mark Absent?') ?>,
+        text: <?= tj('Mark this employee as absent for today?') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Mark Absent',
+        confirmButtonText: <?= tj('Yes, Mark Absent') ?>,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#6c757d'
     }).then((result) => {
@@ -1680,19 +1680,19 @@ function quickMarkAbsent(employeeId) {
 
                         Swal.fire({
                             icon: 'success',
-                            title: 'Marked Absent!',
-                            confirmButtonText: 'OK',
+                            title: <?= tj('Marked Absent!') ?>,
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error marking attendance. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error marking attendance. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1701,11 +1701,11 @@ function quickMarkAbsent(employeeId) {
 
 function quickMarkLate(employeeId) {
     Swal.fire({
-        title: 'Mark Late?',
-        text: 'Mark this employee as late for today?',
+        title: <?= tj('Mark Late?') ?>,
+        text: <?= tj('Mark this employee as late for today?') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Mark Late',
+        confirmButtonText: <?= tj('Yes, Mark Late') ?>,
         confirmButtonColor: '#ffc107',
         cancelButtonColor: '#6c757d'
     }).then((result) => {
@@ -1740,19 +1740,19 @@ function quickMarkLate(employeeId) {
 
                         Swal.fire({
                             icon: 'success',
-                            title: 'Marked Late!',
-                            confirmButtonText: 'OK',
+                            title: <?= tj('Marked Late!') ?>,
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error marking attendance. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error marking attendance. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1761,14 +1761,14 @@ function quickMarkLate(employeeId) {
 
 function deleteAttendanceRecord(employeeId, date) {
     Swal.fire({
-        title: 'Delete Record?',
-        text: 'Are you sure you want to delete this attendance record?',
+        title: <?= tj('Delete Record?') ?>,
+        text: <?= tj('Are you sure you want to delete this attendance record?') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, Delete',
-        cancelButtonText: 'No, Cancel'
+        confirmButtonText: <?= tj('Yes, Delete') ?>,
+        cancelButtonText: <?= tj('No, Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1792,20 +1792,20 @@ function deleteAttendanceRecord(employeeId, date) {
 
                         Swal.fire({
                             icon: 'success',
-                            title: 'Deleted!',
+                            title: <?= tj('Deleted!') ?>,
                             text: response.message,
-                            confirmButtonText: 'OK',
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
                     console.error('Error:', error);
-                    Swal.fire('Error', 'Error deleting record. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error deleting record. Please try again.') ?>, 'error');
                 }
             });
         }

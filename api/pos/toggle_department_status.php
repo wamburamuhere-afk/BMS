@@ -20,8 +20,8 @@ if (!canDelete('departments')) { http_response_code(403); echo json_encode(['suc
 try {
     $id     = (int)($_POST['department_id'] ?? 0);
     $status = $_POST['status'] ?? '';
-    if ($id <= 0) throw new Exception('Missing department.');
-    if (!in_array($status, ['active', 'inactive'], true)) throw new Exception('Invalid status.');
+    if ($id <= 0) throw new Exception(t('Missing department.'));
+    if (!in_array($status, ['active', 'inactive'], true)) throw new Exception(t('Invalid status.'));
 
     if ($status === 'inactive') {
         $chk = $pdo->prepare("SELECT COUNT(*) FROM employees WHERE department_id = ? AND status = 'active'");

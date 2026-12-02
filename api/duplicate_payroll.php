@@ -18,7 +18,7 @@ if (!canCreate('payroll')) {
 try {
     $payroll_id = $_POST['payroll_id'] ?? null;
     if (!$payroll_id) {
-        throw new Exception('Payroll ID is required');
+        throw new Exception(t('Payroll ID is required'));
     }
 
     // Phase D — project-scope gate
@@ -32,7 +32,7 @@ try {
     $payroll = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$payroll) {
-        throw new Exception('Original payroll record not found');
+        throw new Exception(t('Original payroll record not found'));
     }
 
     // Generate new payroll number
@@ -74,7 +74,7 @@ try {
         'description' => "Duplicated payroll record #{$payroll['payroll_number']} as #$new_payroll_number"
     ]);
 
-    echo json_encode(['success' => true, 'message' => 'Payroll record duplicated successfully as ' . $new_payroll_number]);
+    echo json_encode(['success' => true, 'message' => t('Payroll record duplicated successfully as ') . $new_payroll_number]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

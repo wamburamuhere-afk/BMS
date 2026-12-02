@@ -15,7 +15,7 @@ try {
     $item_id = intval($_POST['item_id'] ?? 0);
     $done = (int)($_POST['is_done'] ?? 1) ? 1 : 0;
     $note = trim($_POST['notes'] ?? '');
-    if (!$item_id) throw new Exception('Item id is required');
+    if (!$item_id) throw new Exception(t('Item id is required'));
 
     // scope: follow the item → its checklist → the employee
     $row = $pdo->prepare("SELECT eci.checklist_id, ec.employee_id, eci.item_text
@@ -24,7 +24,7 @@ try {
                           WHERE eci.item_id = ?");
     $row->execute([$item_id]);
     $r = $row->fetch(PDO::FETCH_ASSOC);
-    if (!$r) throw new Exception('Item not found');
+    if (!$r) throw new Exception(t('Item not found'));
     if (function_exists('assertScopeForEmployee')) assertScopeForEmployee((int)$r['employee_id']);
 
     if ($done) {
@@ -34,7 +34,7 @@ try {
         $pdo->prepare("UPDATE employee_checklist_items SET is_done=0, done_by=NULL, done_at=NULL WHERE item_id=?")->execute([$item_id]);
     }
     logActivity($pdo, $_SESSION['user_id'], 'Tick checklist item', ($done ? 'completed' : 'reopened') . " '{$r['item_text']}'" . ($note !== '' ? ": $note" : ''));
-    echo json_encode(['success' => true, 'message' => $done ? 'Item completed' : 'Item reopened']);
+    echo json_encode(['success' => true, 'message' => $done ? t('Item completed') : 'Item reopened']);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

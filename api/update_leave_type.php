@@ -73,7 +73,7 @@ try {
         'new_values'    => $data,
     ]);
 
-    echo json_encode(['success' => true, 'message' => 'Leave type updated successfully.' . $note]);
+    echo json_encode(['success' => true, 'message' => t('Leave type updated successfully.') . $note]);
 
 } catch (InvalidArgumentException $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

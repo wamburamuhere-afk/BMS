@@ -43,17 +43,17 @@ try {
     $basic_salary     = trim($_POST['basic_salary'] ?? '');
     $terms            = trim($_POST['terms'] ?? '');
 
-    if (!$employee_id) throw new Exception('Employee is required');
-    if ($contract_type === '') throw new Exception('Contract type is required');
-    if ($start_date === '' || !strtotime($start_date)) throw new Exception('A valid start date is required');
+    if (!$employee_id) throw new Exception(t('Employee is required'));
+    if ($contract_type === '') throw new Exception(t('Contract type is required'));
+    if ($start_date === '' || !strtotime($start_date)) throw new Exception(t('A valid start date is required'));
     if ($end_date !== '' && (!strtotime($end_date) || strtotime($end_date) < strtotime($start_date))) {
-        throw new Exception('End date must be a valid date on or after the start date');
+        throw new Exception(t('End date must be a valid date on or after the start date'));
     }
     if ($probation_months !== '' && (!ctype_digit($probation_months) || (int)$probation_months < 0)) {
-        throw new Exception('Probation months must be a non-negative number');
+        throw new Exception(t('Probation months must be a non-negative number'));
     }
     if ($basic_salary !== '' && (!is_numeric($basic_salary) || (float)$basic_salary < 0)) {
-        throw new Exception('Basic salary must be a non-negative number');
+        throw new Exception(t('Basic salary must be a non-negative number'));
     }
 
     // Project-scope gate
@@ -64,7 +64,7 @@ try {
     $stmt = $pdo->prepare("SELECT first_name, last_name, project_id FROM employees WHERE employee_id = ? AND (status IS NULL OR status != 'deleted')");
     $stmt->execute([$employee_id]);
     $employee = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$employee) throw new Exception('Employee not found');
+    if (!$employee) throw new Exception(t('Employee not found'));
     $emp_name = trim($employee['first_name'] . ' ' . $employee['last_name']);
 
     // No new contract to issue for someone no longer employed. The employee
@@ -73,11 +73,11 @@ try {
 
     // Optional signed-copy upload — §19 5-step
     if (!empty($_FILES['attachment']) && $_FILES['attachment']['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK) throw new Exception('Attachment upload failed');
+        if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK) throw new Exception(t('Attachment upload failed'));
 
         $ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
         $allowed_ext = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'gif'];
-        if (!in_array($ext, $allowed_ext, true)) throw new Exception('Attachment file type not allowed');
+        if (!in_array($ext, $allowed_ext, true)) throw new Exception(t('Attachment file type not allowed'));
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $real_mime = $finfo->file($_FILES['attachment']['tmp_name']);
@@ -88,16 +88,16 @@ try {
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'image/jpeg', 'image/png', 'image/gif'
         ];
-        if (!in_array($real_mime, $allowed_mime, true)) throw new Exception('Attachment content does not match allowed types');
+        if (!in_array($real_mime, $allowed_mime, true)) throw new Exception(t('Attachment content does not match allowed types'));
 
-        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception('Attachment exceeds the 10MB size limit');
+        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception(t('Attachment exceeds the 10MB size limit'));
 
         $safe_name = bin2hex(random_bytes(16)) . '.' . $ext;
         $target_dir = __DIR__ . '/../uploads/contracts/';
         if (!is_dir($target_dir)) mkdir($target_dir, 0755, true);
         assertUploadWithinQuota($pdo, (int)$_FILES['attachment']['size']);
         if (!move_uploaded_file($_FILES['attachment']['tmp_name'], $target_dir . $safe_name)) {
-            throw new Exception('Attachment upload failed');
+            throw new Exception(t('Attachment upload failed'));
         }
         $attachment_path = 'uploads/contracts/' . $safe_name;
         $attachment_name = $_FILES['attachment']['name'];
@@ -149,7 +149,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Contract created as draft', 'contract_id' => $contract_id]);
+    echo json_encode(['success' => true, 'message' => t('Contract created as draft'), 'contract_id' => $contract_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

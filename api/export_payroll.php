@@ -7,7 +7,7 @@ require_once __DIR__ . '/../roots.php';
 // Basic Authentication Check
 if (!isset($_SESSION['user_id'])) {
     http_response_code(401);
-    exit('Unauthorized');
+    exit(t('Unauthorized'));
 }
 
 // Check permissions — role_permissions is the single source of truth; a
@@ -15,7 +15,7 @@ if (!isset($_SESSION['user_id'])) {
 // salary data regardless of what user_roles.php says.
 if (!canView('payroll')) {
     http_response_code(403);
-    exit('Forbidden');
+    exit(t('Forbidden'));
 }
 
 // Helper function for outputting CSV

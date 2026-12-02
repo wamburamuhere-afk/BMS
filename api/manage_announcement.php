@@ -40,14 +40,14 @@ try {
             $proj = ($_POST['project_id'] ?? '') !== '' ? (int)$_POST['project_id'] : null;
             $pub  = trim($_POST['publish_date'] ?? date('Y-m-d'));
             $exp  = trim($_POST['expire_date'] ?? '');
-            if ($title === '') throw new Exception('Title is required');
-            if ($body === '') throw new Exception('Body is required');
-            if (!strtotime($pub)) throw new Exception('A valid publish date is required');
-            if ($exp !== '' && (!strtotime($exp) || strtotime($exp) < strtotime($pub))) throw new Exception('Expiry must be on or after the publish date');
-            if ($audience === 'department' && !$dept) throw new Exception('Pick a department for a department-scoped announcement');
+            if ($title === '') throw new Exception(t('Title is required'));
+            if ($body === '') throw new Exception(t('Body is required'));
+            if (!strtotime($pub)) throw new Exception(t('A valid publish date is required'));
+            if ($exp !== '' && (!strtotime($exp) || strtotime($exp) < strtotime($pub))) throw new Exception(t('Expiry must be on or after the publish date'));
+            if ($audience === 'department' && !$dept) throw new Exception(t('Pick a department for a department-scoped announcement'));
             if ($audience === 'project') {
-                if (!$proj) throw new Exception('Pick a project for a project-scoped announcement');
-                if (function_exists('userCan') && !userCan('project', $proj)) throw new Exception('That project is not in your scope');
+                if (!$proj) throw new Exception(t('Pick a project for a project-scoped announcement'));
+                if (function_exists('userCan') && !userCan('project', $proj)) throw new Exception(t('That project is not in your scope'));
             }
             if ($audience !== 'department') $dept = null;
             if ($audience !== 'project') $proj = null;
@@ -58,9 +58,9 @@ try {
                     ->execute([$title, $body, $priority, $audience, $dept, $proj, $pub, ($exp !== '' ? $exp : null), $_SESSION['user_id']]);
                 $id = (int)$pdo->lastInsertId();
                 logActivity($pdo, $_SESSION['user_id'], 'Add announcement', "drafted announcement '$title'");
-                echo json_encode(['success' => true, 'message' => 'Announcement saved as draft', 'announcement_id' => $id]);
+                echo json_encode(['success' => true, 'message' => t('Announcement saved as draft'), 'announcement_id' => $id]);
             } else {
-                if (!$id) throw new Exception('Announcement id is required');
+                if (!$id) throw new Exception(t('Announcement id is required'));
                 $pdo->prepare("UPDATE announcements SET title=?, body=?, priority=?, audience_type=?, department_id=?, project_id=?, publish_date=?, expire_date=?, updated_by=?
                                WHERE announcement_id=? AND status!='deleted'")
                     ->execute([$title, $body, $priority, $audience, $dept, $proj, $pub, ($exp !== '' ? $exp : null), $_SESSION['user_id'], $id]);
@@ -71,11 +71,11 @@ try {
         }
         case 'publish': {
             $id = intval($_POST['announcement_id'] ?? 0);
-            if (!$id) throw new Exception('Announcement id is required');
+            if (!$id) throw new Exception(t('Announcement id is required'));
             $a = $pdo->prepare("SELECT * FROM announcements WHERE announcement_id=? AND status!='deleted'");
             $a->execute([$id]);
             $ann = $a->fetch(PDO::FETCH_ASSOC);
-            if (!$ann) throw new Exception('Announcement not found');
+            if (!$ann) throw new Exception(t('Announcement not found'));
 
             $pdo->prepare("UPDATE announcements SET status='published', updated_by=? WHERE announcement_id=?")->execute([$_SESSION['user_id'], $id]);
 
@@ -114,7 +114,7 @@ try {
         }
         case 'archive': {
             $id = intval($_POST['announcement_id'] ?? 0);
-            if (!$id) throw new Exception('Announcement id is required');
+            if (!$id) throw new Exception(t('Announcement id is required'));
             $pdo->prepare("UPDATE announcements SET status='archived', updated_by=? WHERE announcement_id=? AND status!='deleted'")->execute([$_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Archive announcement', "archived announcement #$id");
             echo json_encode(['success' => true, 'message' => 'Announcement archived']);
@@ -122,14 +122,14 @@ try {
         }
         case 'delete': {
             $id = intval($_POST['announcement_id'] ?? 0);
-            if (!$id) throw new Exception('Announcement id is required');
+            if (!$id) throw new Exception(t('Announcement id is required'));
             $pdo->prepare("UPDATE announcements SET status='deleted', updated_by=? WHERE announcement_id=?")->execute([$_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete announcement', "deleted announcement #$id");
             echo json_encode(['success' => true, 'message' => 'Announcement deleted']);
             break;
         }
         default:
-            throw new Exception('Unknown action');
+            throw new Exception(t('Unknown action'));
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

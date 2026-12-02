@@ -55,10 +55,10 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
     <!-- Header -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4">
         <div>
-            <h2 class="fw-bold text-dark mb-1"><i class="bi bi-receipt text-primary"></i> Statutory Remittances</h2>
-            <p class="text-muted mb-0">PAYE, NSSF &amp; SDL owed to the authorities — due 7 days after month-end</p>
+            <h2 class="fw-bold text-dark mb-1"><i class="bi bi-receipt text-primary"></i> <?= htmlspecialchars(t('Statutory Remittances')) ?></h2>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('PAYE, NSSF & SDL owed to the authorities — due 7 days after month-end')) ?></p>
         </div>
-        <a href="<?= getUrl('payroll') ?>" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i> Back to Payroll</a>
+        <a href="<?= getUrl('payroll') ?>" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back to Payroll')) ?></a>
     </div>
 
     <!-- Time-scale filter -->
@@ -66,32 +66,32 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
         <div class="card-body">
             <div class="row g-2 align-items-end">
                 <div class="col-6 col-md-3">
-                    <label class="form-label small fw-bold text-muted">From (month)</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('From (month)')) ?></label>
                     <input type="month" name="from" value="<?= safe_output($f_from) ?>" class="form-control">
                 </div>
                 <div class="col-6 col-md-3">
-                    <label class="form-label small fw-bold text-muted">To (month)</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('To (month)')) ?></label>
                     <input type="month" name="to" value="<?= safe_output($f_to) ?>" class="form-control">
                 </div>
                 <div class="col-6 col-md-2">
-                    <label class="form-label small fw-bold text-muted">Tax</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('Tax')) ?></label>
                     <select name="tax" class="form-select">
-                        <option value="">All</option>
+                        <option value=""><?= htmlspecialchars(t('All')) ?></option>
                         <option value="paye" <?= $f_tax==='paye'?'selected':'' ?>>PAYE</option>
                         <option value="nssf" <?= $f_tax==='nssf'?'selected':'' ?>>NSSF</option>
                         <option value="sdl"  <?= $f_tax==='sdl' ?'selected':'' ?>>SDL</option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
-                    <label class="form-label small fw-bold text-muted">Status</label>
+                    <label class="form-label small fw-bold text-muted"><?= htmlspecialchars(t('Status')) ?></label>
                     <select name="st" class="form-select">
-                        <option value="">All</option>
-                        <option value="pending" <?= $f_status==='pending'?'selected':'' ?>>Pending</option>
-                        <option value="paid"    <?= $f_status==='paid'   ?'selected':'' ?>>Remitted</option>
+                        <option value=""><?= htmlspecialchars(t('All')) ?></option>
+                        <option value="pending" <?= $f_status==='pending'?'selected':'' ?>><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="paid"    <?= $f_status==='paid'   ?'selected':'' ?>><?= htmlspecialchars(t('Remitted')) ?></option>
                     </select>
                 </div>
                 <div class="col-12 col-md-2">
-                    <button class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i> Filter</button>
+                    <button class="btn btn-primary w-100"><i class="bi bi-funnel me-1"></i> <?= htmlspecialchars(t('Filter')) ?></button>
                 </div>
             </div>
         </div>
@@ -100,7 +100,7 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
     <?php if ($count_overdue > 0): ?>
     <div class="alert alert-danger d-flex align-items-center mb-4" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-2"></i>
-        <div><strong><?= $count_overdue ?> obligation(s) overdue.</strong> Late filing/payment to TRA attracts penalties (e.g. a TZS 30,000 late-return penalty plus interest). Remit overdue items promptly to avoid charges.</div>
+        <div><strong><?= htmlspecialchars(sprintf(t('%s obligation(s) overdue.'), $count_overdue)) ?></strong> <?= htmlspecialchars(t('Late filing/payment to TRA attracts penalties (e.g. a TZS 30,000 late-return penalty plus interest). Remit overdue items promptly to avoid charges.')) ?></div>
     </div>
     <?php endif; ?>
 
@@ -109,25 +109,25 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
                 <div class="fs-5 fw-bold text-primary">TSh <?= number_format($sum_pending, 0) ?></div>
-                <div class="small text-muted">Pending total</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Pending total')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-5 fw-bold text-danger">TSh <?= number_format($sum_overdue, 0) ?></div>
-                <div class="small text-muted">Overdue (<?= $count_overdue ?>)</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Overdue (')) ?><?= $count_overdue ?>)</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-5 fw-bold text-dark"><?= count($rows) ?></div>
-                <div class="small text-muted">Obligations</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Obligations')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-5 fw-bold" style="color:#052c65;">TSh <?= number_format($sum_paid, 0) ?></div>
-                <div class="small text-muted">Remitted to date</div>
+                <div class="small text-muted"><?= htmlspecialchars(t('Remitted to date')) ?></div>
             </div>
         </div>
     </div>
@@ -138,12 +138,12 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
             <ul class="nav nav-tabs card-header-tabs" id="remitTabs" role="tablist">
                 <li class="nav-item" role="presentation">
                     <button class="nav-link active" id="tab-schedule-btn" data-bs-toggle="tab" data-bs-target="#tab-schedule" type="button" role="tab">
-                        <i class="bi bi-list-ul me-1"></i> Remittance Schedule
+                        <i class="bi bi-list-ul me-1"></i> <?= htmlspecialchars(t('Remittance Schedule')) ?>
                     </button>
                 </li>
                 <li class="nav-item" role="presentation">
                     <button class="nav-link" id="tab-summary-btn" data-bs-toggle="tab" data-bs-target="#tab-summary" type="button" role="tab">
-                        <i class="bi bi-bar-chart me-1"></i> Summary by Tax
+                        <i class="bi bi-bar-chart me-1"></i> <?= htmlspecialchars(t('Summary by Tax')) ?>
                     </button>
                 </li>
             </ul>
@@ -156,13 +156,13 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
                         <table id="remitTable" class="table table-hover align-middle" style="width:100%">
                             <thead>
                                 <tr>
-                                    <th class="ps-3" style="width:60px;">S/NO</th>
-                                    <th>Period</th>
-                                    <th>Tax</th>
-                                    <th class="text-end">Amount</th>
-                                    <th>Due date</th>
-                                    <th class="text-center">Status</th>
-                                    <th class="text-end">Actions</th>
+                                    <th class="ps-3" style="width:60px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                    <th><?= htmlspecialchars(t('Period')) ?></th>
+                                    <th><?= htmlspecialchars(t('Tax')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Amount')) ?></th>
+                                    <th><?= htmlspecialchars(t('Due date')) ?></th>
+                                    <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Actions')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -196,14 +196,14 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
                                     <td class="text-end">
                                         <?php if (!$isPaid && $amount > 0 && $can_edit): ?>
                                             <button class="btn btn-sm btn-primary" onclick="remit(<?= (int)$r['remittance_id'] ?>, '<?= safe_output($labels[$r['tax_type']] ?? $r['tax_type']) ?>', <?= $amount ?>)">
-                                                <i class="bi bi-cash-coin me-1"></i> Remit
+                                                <i class="bi bi-cash-coin me-1"></i> <?= htmlspecialchars(t('Remit')) ?>
                                             </button>
                                         <?php elseif ($isPaid && $can_edit): ?>
                                             <button class="btn btn-sm btn-outline-danger" onclick="reverseRemittance(<?= (int)$r['remittance_id'] ?>, '<?= safe_output($labels[$r['tax_type']] ?? $r['tax_type']) ?>')">
-                                                <i class="bi bi-arrow-counterclockwise me-1"></i> Reverse
+                                                <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Reverse')) ?>
                                             </button>
                                         <?php else: ?>
-                                            <span class="text-muted small"><?= $isPaid ? 'Done' : ($amount <= 0 ? 'Nil' : '—') ?></span>
+                                            <span class="text-muted small"><?= $isPaid ? t('Done') : ($amount <= 0 ? t('Nil') : '—') ?></span>
                                         <?php endif; ?>
                                     </td>
                                 </tr>
@@ -220,11 +220,11 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th class="ps-3" style="width:60px;">S/NO</th>
-                                    <th>Tax</th>
-                                    <th class="text-end">Accrued (owed)</th>
-                                    <th class="text-end">Remitted</th>
-                                    <th class="text-end pe-3">Outstanding</th>
+                                    <th class="ps-3" style="width:60px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                    <th><?= htmlspecialchars(t('Tax')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Accrued (owed)')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Remitted')) ?></th>
+                                    <th class="text-end pe-3"><?= htmlspecialchars(t('Outstanding')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -259,7 +259,7 @@ $(function () {
     if (!$.fn.DataTable.isDataTable('#remitTable')) {
         $('#remitTable').DataTable({
             responsive: false, scrollX: true, pageLength: 25, order: [],
-            language: { emptyTable: 'No statutory obligations yet — process a payroll first.' }
+            language: { emptyTable: <?= tj('No statutory obligations yet — process a payroll first.') ?> }
         });
     }
 });
@@ -268,47 +268,47 @@ function remit(id, label, amount) {
     const opts = {};
     (window.PR_CASH_ACCOUNTS || []).forEach(a => opts[a.id] = a.text);
     Swal.fire({
-        title: 'Remit ' + label,
+        title: <?= tj('Remit') ?> + ' ' + label,
         html: 'Amount: <b>TSh ' + Number(amount).toLocaleString() + '</b>',
         input: 'select',
         inputOptions: opts,
-        inputPlaceholder: 'Paid From account…',
-        text: 'Choose the cash/bank account the tax is paid from.',
+        inputPlaceholder: <?= tj('Paid From account…') ?>,
+        text: <?= tj('Choose the cash/bank account the tax is paid from.') ?>,
         showCancelButton: true,
-        confirmButtonText: 'Remit',
+        confirmButtonText: <?= tj('Remit') ?>,
         confirmButtonColor: '#0d6efd',
         inputValidator: v => (!v ? 'Please choose the Paid From account.' : undefined)
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(APP_URL + '/api/remit_statutory', { remittance_id: id, paid_from_account_id: r.value }, res => {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Done!', text: res.message, showConfirmButton: true })
+                Swal.fire({ icon: 'success', title: <?= tj('Done!') ?>, text: res.message, showConfirmButton: true })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
-        }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }));
+        }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }));
     });
 }
 
 function reverseRemittance(id, label) {
     Swal.fire({
-        title: 'Reverse ' + label + ' remittance?',
-        text: 'Posts a reversing ledger entry and returns this obligation to Pending so it can be re-remitted.',
+        title: <?= tj('Reverse') ?> + ' ' + label + ' remittance?',
+        text: <?= tj('Posts a reversing ledger entry and returns this obligation to Pending so it can be re-remitted.') ?>,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, reverse',
+        confirmButtonText: <?= tj('Yes, reverse') ?>,
         confirmButtonColor: '#dc3545'
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(APP_URL + '/api/reverse_statutory_remittance', { remittance_id: id }, res => {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Reversed!', text: res.message, showConfirmButton: true })
+                Swal.fire({ icon: 'success', title: <?= tj('Reversed!') ?>, text: res.message, showConfirmButton: true })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
-        }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }));
+        }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }));
     });
 }
 </script>

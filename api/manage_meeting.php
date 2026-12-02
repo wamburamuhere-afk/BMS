@@ -146,19 +146,19 @@ try {
             $zoomParticipantVideo = !empty($_POST['zoom_participant_video']) ? 1 : 0;
             $zoomWaitingRoom = isset($_POST['zoom_waiting_room']) ? (!empty($_POST['zoom_waiting_room']) ? 1 : 0) : 1;
             $zoomAutoRecording = !empty($_POST['zoom_auto_recording']) ? 1 : 0;
-            if ($title === '') throw new Exception('Title is required');
-            if (!strtotime($date)) throw new Exception('A valid meeting date is required');
+            if ($title === '') throw new Exception(t('Title is required'));
+            if (!strtotime($date)) throw new Exception(t('A valid meeting date is required'));
             if (!is_array($attendees)) $attendees = [];
-            if ($meetingType === 'zoom' && !zoomConfigured()) throw new Exception('Zoom is not enabled. Ask an administrator to configure it in Zoom Integration settings.');
+            if ($meetingType === 'zoom' && !zoomConfigured()) throw new Exception(t('Zoom is not enabled. Ask an administrator to configure it in Zoom Integration settings.'));
             $zoomSyncStatus = $meetingType === 'zoom' ? 'pending' : null;
 
             $oldRow = ['meeting_type' => 'in_person', 'zoom_meeting_id' => null, 'host_user_id' => null];
             if ($action === 'update') {
-                if (!$id) throw new Exception('Meeting id is required');
+                if (!$id) throw new Exception(t('Meeting id is required'));
                 $chk = $pdo->prepare("SELECT meeting_type, zoom_meeting_id, host_user_id FROM meetings WHERE meeting_id=? AND status!='deleted'");
                 $chk->execute([$id]);
                 $found = $chk->fetch(PDO::FETCH_ASSOC);
-                if (!$found) throw new Exception('Meeting not found');
+                if (!$found) throw new Exception(t('Meeting not found'));
                 $oldRow = $found;
             }
 
@@ -239,13 +239,13 @@ try {
                 : null;
             notifyMeetingAttendees($pdo, $id, $title, 'scheduled', $joinUrlForNotify);
             logActivity($pdo, $_SESSION['user_id'], ($action==='add'?'Add':'Update').' meeting', "meeting '$title' (#$id)");
-            echo json_encode(['success' => true, 'message' => 'Meeting ' . ($action==='add'?'scheduled':'updated') . $zoomMessage, 'meeting_id' => $id]);
+            echo json_encode(['success' => true, 'message' => t('Meeting ') . ($action==='add'?'scheduled':'updated') . $zoomMessage, 'meeting_id' => $id]);
             break;
         }
         case 'mark_attendance': {
             $id = intval($_POST['meeting_id'] ?? 0);
             $present = $_POST['present'] ?? [];   // [employee_id => 1]
-            if (!$id) throw new Exception('Meeting id is required');
+            if (!$id) throw new Exception(t('Meeting id is required'));
             if (!is_array($present)) $present = [];
             $pdo->prepare("UPDATE meeting_attendees SET attended = 0 WHERE meeting_id = ?")->execute([$id]);
             $upd = $pdo->prepare("UPDATE meeting_attendees SET attended = 1 WHERE meeting_id = ? AND employee_id = ?");
@@ -257,9 +257,9 @@ try {
         case 'complete': {
             $id = intval($_POST['meeting_id'] ?? 0);
             $minutes = trim($_POST['minutes'] ?? '');
-            if (!$id) throw new Exception('Meeting id is required');
+            if (!$id) throw new Exception(t('Meeting id is required'));
             $cur = $pdo->query("SELECT status FROM meetings WHERE meeting_id=$id AND status!='deleted'")->fetchColumn();
-            if ($cur !== 'scheduled') throw new Exception('Only a scheduled meeting can be completed');
+            if ($cur !== 'scheduled') throw new Exception(t('Only a scheduled meeting can be completed'));
             $pdo->prepare("UPDATE meetings SET status='completed', minutes=?, updated_by=? WHERE meeting_id=?")->execute([($minutes!==''?$minutes:null), $_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Complete meeting', "meeting #$id completed");
             echo json_encode(['success' => true, 'message' => 'Meeting completed']);
@@ -267,9 +267,9 @@ try {
         }
         case 'cancel': {
             $id = intval($_POST['meeting_id'] ?? 0);
-            if (!$id) throw new Exception('Meeting id is required');
+            if (!$id) throw new Exception(t('Meeting id is required'));
             $cur = $pdo->query("SELECT title, status, meeting_type, zoom_meeting_id FROM meetings WHERE meeting_id=$id AND status!='deleted'")->fetch(PDO::FETCH_ASSOC);
-            if (!$cur || $cur['status'] !== 'scheduled') throw new Exception('Only a scheduled meeting can be cancelled');
+            if (!$cur || $cur['status'] !== 'scheduled') throw new Exception(t('Only a scheduled meeting can be cancelled'));
 
             // Zoom's side is deleted BEFORE the local cancel commits (plan 0.4) — but a
             // Zoom failure still never blocks the local cancel (plan 4.3); it's recorded
@@ -287,18 +287,18 @@ try {
                 'entity_type' => 'meeting', 'entity_id' => $id,
                 'description' => "Zoom meeting #$id cancelled: " . ($zoomMessage ? 'zoom delete failed' : 'zoom delete ok'),
             ]);
-            echo json_encode(['success' => true, 'message' => 'Meeting cancelled' . $zoomMessage]);
+            echo json_encode(['success' => true, 'message' => t('Meeting cancelled') . $zoomMessage]);
             break;
         }
         case 'retry_zoom': {
             $id = intval($_POST['meeting_id'] ?? 0);
-            if (!$id) throw new Exception('Meeting id is required');
+            if (!$id) throw new Exception(t('Meeting id is required'));
             $rowStmt = $pdo->prepare("SELECT * FROM meetings WHERE meeting_id=? AND status!='deleted'");
             $rowStmt->execute([$id]);
             $m = $rowStmt->fetch(PDO::FETCH_ASSOC);
-            if (!$m) throw new Exception('Meeting not found');
-            if ($m['meeting_type'] !== 'zoom') throw new Exception('This meeting is not a Zoom meeting.');
-            if ($m['zoom_sync_status'] !== 'failed') throw new Exception('Nothing to retry — Zoom sync is not in a failed state.');
+            if (!$m) throw new Exception(t('Meeting not found'));
+            if ($m['meeting_type'] !== 'zoom') throw new Exception(t('This meeting is not a Zoom meeting.'));
+            if ($m['zoom_sync_status'] !== 'failed') throw new Exception(t('Nothing to retry — Zoom sync is not in a failed state.'));
 
             if ($m['status'] === 'cancelled') {
                 if (empty($m['zoom_meeting_id'])) {
@@ -316,19 +316,19 @@ try {
                 ]);
             }
             logActivity($pdo, $_SESSION['user_id'], 'Retry Zoom sync', "meeting #$id: " . ($res['ok'] ? 'succeeded' : 'failed again — ' . $res['message']));
-            echo json_encode(['success' => $res['ok'], 'message' => $res['ok'] ? 'Zoom sync succeeded.' : ('Retry failed: ' . $res['message'])]);
+            echo json_encode(['success' => $res['ok'], 'message' => $res['ok'] ? t('Zoom sync succeeded.') : ('Retry failed: ' . $res['message'])]);
             break;
         }
         case 'delete': {
             $id = intval($_POST['meeting_id'] ?? 0);
-            if (!$id) throw new Exception('Meeting id is required');
+            if (!$id) throw new Exception(t('Meeting id is required'));
             $pdo->prepare("UPDATE meetings SET status='deleted', updated_by=? WHERE meeting_id=?")->execute([$_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete meeting', "meeting #$id deleted");
             echo json_encode(['success' => true, 'message' => 'Meeting deleted']);
             break;
         }
         default:
-            throw new Exception('Unknown action');
+            throw new Exception(t('Unknown action'));
     }
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

@@ -36,11 +36,11 @@ try {
     $payroll = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$payroll) {
-        throw new Exception('Payroll record not found');
+        throw new Exception(t('Payroll record not found'));
     }
 
     if (($payroll['payment_status'] ?? '') === 'voided') {
-        throw new Exception('This payroll record is already voided.');
+        throw new Exception(t('This payroll record is already voided.'));
     }
 
     // Reverse all GL entries (accrual + payment) before marking voided.
@@ -77,6 +77,6 @@ try {
 
     echo json_encode(['success' => true, 'message' => 'Payroll record voided and GL reversed. Record preserved for audit.']);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }
 ?>

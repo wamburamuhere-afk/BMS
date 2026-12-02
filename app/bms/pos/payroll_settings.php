@@ -76,11 +76,11 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h2 class="fw-bold text-dark mb-1">Payroll Configuration</h2>
-            <p class="text-muted mb-0">Industrial-standard tax brackets and statutory logic</p>
+            <h2 class="fw-bold text-dark mb-1"><?= htmlspecialchars(t('Payroll Configuration')) ?></h2>
+            <p class="text-muted mb-0"><?= htmlspecialchars(t('Industrial-standard tax brackets and statutory logic')) ?></p>
         </div>
         <a href="<?= getUrl('payroll') ?>" class="btn btn-light border shadow-sm">
-            <i class="bi bi-arrow-left me-2"></i>Back to Payroll
+            <i class="bi bi-arrow-left me-2"></i><?= htmlspecialchars(t('Back to Payroll')) ?>
         </a>
     </div>
 
@@ -91,17 +91,17 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
         <ul class="nav nav-tabs-custom shadow-sm" id="settingsTabs" role="tablist">
             <li class="nav-item" role="presentation">
                 <button class="nav-link active" id="tax-tab" data-bs-toggle="tab" data-bs-target="#tax" type="button">
-                    <i class="bi bi-calculator me-2"></i>Tax Brackets
+                    <i class="bi bi-calculator me-2"></i><?= htmlspecialchars(t('Tax Brackets')) ?>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="general-tab" data-bs-toggle="tab" data-bs-target="#general" type="button">
-                    <i class="bi bi-sliders me-2"></i>General Settings
+                    <i class="bi bi-sliders me-2"></i><?= htmlspecialchars(t('General Settings')) ?>
                 </button>
             </li>
             <li class="nav-item" role="presentation">
                 <button class="nav-link" id="statutory-tab" data-bs-toggle="tab" data-bs-target="#statutory" type="button">
-                    <i class="bi bi-shield-check me-2"></i>Statutory Rates
+                    <i class="bi bi-shield-check me-2"></i><?= htmlspecialchars(t('Statutory Rates')) ?>
                 </button>
             </li>
         </ul>
@@ -114,12 +114,12 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="card-header bg-transparent border-0 pt-4 px-4 d-flex justify-content-between align-items-center">
                     <h5 class="fw-bold mb-0"><?= t('Tax Brackets') ?></h5>
                     <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addTaxBracketModal">
-                        <i class="bi bi-plus-lg me-2"></i>Add Bracket
+                        <i class="bi bi-plus-lg me-2"></i><?= htmlspecialchars(t('Add Bracket')) ?>
                     </button>
                 </div>
                 <div class="card-body p-4">
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> Configure progressive tax rates. The system will automatically calculate tax based on these brackets.
+                        <i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Configure progressive tax rates. The system will automatically calculate tax based on these brackets.')) ?>
                     </div>
                     
                     <div class="table-responsive">
@@ -148,7 +148,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <td><?= date('d M Y', strtotime($bracket['effective_from'])) ?></td>
                                         <td>
                                             <span class="badge bg-<?= $bracket['is_active'] ? 'success' : 'secondary' ?>">
-                                                <?= $bracket['is_active'] ? 'Active' : 'Inactive' ?>
+                                                <?= $bracket['is_active'] ? t('Active') : t('Inactive') ?>
                                             </span>
                                         </td>
                                         <td>
@@ -164,7 +164,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <?php else: ?>
                                     <tr>
                                         <td colspan="8" class="text-center text-muted py-4">
-                                            No tax brackets configured. Add one to get started.
+                                            <?= htmlspecialchars(t('No tax brackets configured. Add one to get started.')) ?>
                                         </td>
                                     </tr>
                                 <?php endif; ?>
@@ -202,7 +202,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                         
                         <div class="mt-4">
                             <button type="submit" class="btn btn-primary shadow-sm px-4">
-                                <i class="bi bi-check2-circle me-2"></i>Save General Settings
+                                <i class="bi bi-check2-circle me-2"></i><?= htmlspecialchars(t('Save General Settings')) ?>
                             </button>
                         </div>
                     </form>
@@ -240,7 +240,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                         
                         <div class="mt-4">
                             <button type="submit" class="btn btn-primary shadow-sm px-4">
-                                <i class="bi bi-check2-circle me-2"></i>Save Statutory Rates
+                                <i class="bi bi-check2-circle me-2"></i><?= htmlspecialchars(t('Save Statutory Rates')) ?>
                             </button>
                         </div>
                     </form>
@@ -261,7 +261,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
             <form id="addTaxBracketForm">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Bracket Name <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Bracket Name')) ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="bracket_name" required>
                     </div>
                     <div class="mb-3">
@@ -270,7 +270,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label class="form-label">Min Income <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= htmlspecialchars(t('Min Income')) ?> <span class="text-danger">*</span></label>
                             <input type="number" step="0.01" class="form-control" name="min_income" required>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -279,18 +279,18 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Tax Rate (%) <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Tax Rate (%)')) ?> <span class="text-danger">*</span></label>
                         <input type="number" step="0.01" class="form-control" name="tax_rate" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Effective From <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Effective From')) ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" name="effective_from" value="<?= date('Y-m-d') ?>" required>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-plus-circle"></i> Add Bracket
+                        <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Add Bracket')) ?>
                     </button>
                 </div>
             </form>
@@ -327,7 +327,7 @@ $(document).ready(function() {
                 if (response.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success!',
+                        title: <?= tj('Success!') ?>,
                         text: response.message,
                         timer: 1500,
                         showConfirmButton: false
@@ -335,11 +335,11 @@ $(document).ready(function() {
                         location.reload();
                     });
                 } else {
-                    Swal.fire('Error', response.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                 }
             },
             error: function() {
-                Swal.fire('Error', 'Error adding tax bracket', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Error adding tax bracket') ?>, 'error');
             }
         });
     });
@@ -367,33 +367,33 @@ function saveSettings(form, category) {
             if (response.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Settings Saved',
+                    title: <?= tj('Settings Saved') ?>,
                     text: response.message,
                     timer: 1500,
                     showConfirmButton: false
                 });
             } else {
-                Swal.fire('Error', response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error');
             }
         },
         error: function() {
-            Swal.fire('Error', 'Error updating settings', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating settings') ?>, 'error');
         }
     });
 }
 
 function editTaxBracket(id) {
-    Swal.fire('Information', 'Edit functionality coming soon', 'info');
+    Swal.fire(<?= tj('Information') ?>, <?= tj('Edit functionality coming soon') ?>, 'info');
 }
 
 function deleteTaxBracket(id) {
     Swal.fire({
-        title: 'Delete Bracket?',
-        text: 'Are you sure you want to delete this tax bracket?',
+        title: <?= tj('Delete Bracket?') ?>,
+        text: <?= tj('Are you sure you want to delete this tax bracket?') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -405,7 +405,7 @@ function deleteTaxBracket(id) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Deleted!',
+                            title: <?= tj('Deleted!') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -413,11 +413,11 @@ function deleteTaxBracket(id) {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function() {
-                    Swal.fire('Error', 'Error deleting tax bracket', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error deleting tax bracket') ?>, 'error');
                 }
             });
         }

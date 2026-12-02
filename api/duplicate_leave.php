@@ -31,7 +31,7 @@ try {
     $leave_id = isset($_POST['leave_id']) ? intval($_POST['leave_id']) : 0;
     
     if (!$leave_id) {
-        throw new Exception("Leave ID is required");
+        throw new Exception(t("Leave ID is required"));
     }
 
     // Phase D — project-scope gate
@@ -44,7 +44,7 @@ try {
     $leave = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$leave) {
-        throw new Exception("Leave record not found");
+        throw new Exception(t("Leave record not found"));
     }
 
     // Prepare duplicated data

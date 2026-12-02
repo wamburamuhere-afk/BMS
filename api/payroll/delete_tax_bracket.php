@@ -18,13 +18,13 @@ if (!canDelete('payroll')) {
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     
     $tax_bracket_id = $_POST['tax_bracket_id'] ?? 0;
     
     if (empty($tax_bracket_id)) {
-        throw new Exception('Tax bracket ID is required');
+        throw new Exception(t('Tax bracket ID is required'));
     }
     
     // Soft delete by setting is_active to 0
@@ -38,7 +38,7 @@ try {
             'message' => 'Tax bracket deleted successfully'
         ]);
     } else {
-        throw new Exception('Tax bracket not found');
+        throw new Exception(t('Tax bracket not found'));
     }
     
 } catch (Exception $e) {

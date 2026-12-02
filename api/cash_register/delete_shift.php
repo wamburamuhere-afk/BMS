@@ -12,7 +12,7 @@ try {
     $shift_id = intval($_POST['shift_id'] ?? 0);
 
     if (!$shift_id) {
-        throw new Exception("Shift ID is required.");
+        throw new Exception(t("Shift ID is required."));
     }
 
     // Check if shift exists
@@ -21,7 +21,7 @@ try {
     $shift = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$shift) {
-        throw new Exception("Shift record not found.");
+        throw new Exception(t("Shift record not found."));
     }
 
     // Start transaction to delete shift and its transactions

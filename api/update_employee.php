@@ -22,7 +22,7 @@ if (!canEdit('employees')) {
 try {
     $employee_id = $_POST['employee_id'] ?? null;
     if (!$employee_id) {
-        throw new Exception("Employee ID is required");
+        throw new Exception(t("Employee ID is required"));
     }
 
     // Phase D — gate: current employee's project
@@ -38,7 +38,7 @@ try {
     // Same gate for the optional warehouse assignment.
     if (!empty($_POST['warehouse_id']) && function_exists('userCan') && !userCan('warehouse', (int)$_POST['warehouse_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: target shop not in your scope.' : 'Access denied: target warehouse not in your scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: target shop not in your scope.') : 'Access denied: target warehouse not in your scope.']);
         exit();
     }
 
@@ -54,7 +54,7 @@ try {
     $old_values = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$old_values) {
-        throw new Exception("Employee not found");
+        throw new Exception(t("Employee not found"));
     }
 
     // Re-code on edit (employees are always editable): upgrade a legacy "EMP-###"
@@ -87,7 +87,7 @@ try {
         $stmt->execute([$check_code, $check_number, $check_email, $employee_id]);
         
         if ($stmt->fetchColumn() > 0) {
-            throw new Exception("Employee code, employee number, or email already exists. Please use unique values.");
+            throw new Exception(t("Employee code, employee number, or email already exists. Please use unique values."));
         }
     }
 
@@ -107,21 +107,21 @@ try {
         $photo_ext = strtolower(pathinfo($_FILES['photo_file']['name'], PATHINFO_EXTENSION));
         $allowed_photo_ext = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
         if (!in_array($photo_ext, $allowed_photo_ext, true)) {
-            throw new Exception("Profile photo must be JPG, PNG, GIF or WEBP.");
+            throw new Exception(t("Profile photo must be JPG, PNG, GIF or WEBP."));
         }
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $photo_mime = $finfo->file($_FILES['photo_file']['tmp_name']);
         $allowed_photo_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         if (!in_array($photo_mime, $allowed_photo_mime, true)) {
-            throw new Exception("That file is not a valid image (detected type: " . htmlspecialchars($photo_mime ?: 'unknown') . ").");
+            throw new Exception(t("That file is not a valid image (detected type: ") . htmlspecialchars($photo_mime ?: 'unknown') . ").");
         }
         if ($_FILES['photo_file']['size'] > 2 * 1024 * 1024) {
-            throw new Exception("Profile photo must be under 2MB.");
+            throw new Exception(t("Profile photo must be under 2MB."));
         }
         $photo_filename = 'photo_' . bin2hex(random_bytes(8)) . '.' . $photo_ext;
         assertUploadWithinQuota($pdo, (int)$_FILES['photo_file']['size']);
         if (!move_uploaded_file($_FILES['photo_file']['tmp_name'], $upload_dir . $photo_filename)) {
-            throw new Exception("Failed to upload profile photo.");
+            throw new Exception(t("Failed to upload profile photo."));
         }
         $photo_rel_path = 'uploads/hr/employees/' . $photo_filename;
         $photo_uploaded = true;
@@ -181,12 +181,12 @@ try {
                         $_SESSION['user_id']
                     ]);
                 } else {
-                    throw new Exception("Failed to upload " . strtoupper($key) . " document.");
+                    throw new Exception(t("Failed to upload ") . strtoupper($key) . t(" document."));
                 }
             } else if ($is_mandatory && !isset($existing_docs[$key])) {
                 // It's mandatory but not in DB and not uploaded now
                 $label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? 'ID Copy' : 'Certificates'));
-                throw new Exception("Document is compulsory: Please upload " . $label);
+                throw new Exception(t("Document is compulsory: Please upload ") . $label);
             }
         }
     }
@@ -217,8 +217,8 @@ try {
             $mgrStmt = $pdo->prepare("SELECT first_name, last_name FROM employees WHERE employee_id = ? AND status = 'active'");
             $mgrStmt->execute([$new_reporting_to_id]);
             $mgrRow = $mgrStmt->fetch(PDO::FETCH_ASSOC);
-            if (!$mgrRow) throw new Exception('Selected manager does not exist');
-            if ($new_reporting_to_id === (int)$employee_id) throw new Exception('An employee cannot report to themselves');
+            if (!$mgrRow) throw new Exception(t('Selected manager does not exist'));
+            if ($new_reporting_to_id === (int)$employee_id) throw new Exception(t('An employee cannot report to themselves'));
             $_POST['reporting_to'] = trim($mgrRow['first_name'] . ' ' . $mgrRow['last_name']);
         } else {
             $_POST['reporting_to'] = '';
@@ -290,7 +290,7 @@ try {
     }
 
     if (empty($update_fields)) {
-        throw new Exception("No fields to update");
+        throw new Exception(t("No fields to update"));
     }
 
     $update_fields[] = "updated_by = ?";

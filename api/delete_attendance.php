@@ -27,7 +27,7 @@ try {
     $attendance_date = trim($_POST['attendance_date'] ?? '');
     
     if (!$employee_id || !$attendance_date) {
-        throw new Exception('Missing required fields');
+        throw new Exception(t('Missing required fields'));
     }
 
     // Phase D — project-scope gate
@@ -44,7 +44,7 @@ try {
     $existing = $check_stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$existing) {
-        throw new Exception('Attendance record not found');
+        throw new Exception(t('Attendance record not found'));
     }
     
     // Delete record
@@ -73,7 +73,7 @@ try {
 
         echo json_encode(['success' => true, 'message' => 'Attendance record deleted successfully']);
     } else {
-        throw new Exception('Failed to delete attendance record');
+        throw new Exception(t('Failed to delete attendance record'));
     }
     
 } catch (Exception $e) {

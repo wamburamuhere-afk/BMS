@@ -16,13 +16,13 @@ require_once __DIR__ . '/../../helpers.php';
 require_once __DIR__ . '/../../core/warehouse_scope.php';
 require_once __DIR__ . '/../../core/pos_nav.php';
 
-if (!isAuthenticated()) { die("Unauthorized"); }
-if (!canView('pos'))    { die("Permission denied"); }
+if (!isAuthenticated()) { die(t("Unauthorized")); }
+if (!canView('pos'))    { die(t("Permission denied")); }
 
 $sale_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($sale_id <= 0) {
-    die("Invalid Sale ID");
+    die(t("Invalid Sale ID"));
 }
 
 global $pdo;
@@ -53,7 +53,7 @@ $stmt->execute([$sale_id]);
 $sale = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$sale) {
-    die("Sale not found");
+    die(t("Sale not found"));
 }
 
 // A walk-in sale has no customer_id at all (see process_sale.php), so the
@@ -68,7 +68,7 @@ if (empty($sale['customer_name'])) {
 // drawn from their assigned warehouse(s).
 $wid = $sale['warehouse_id'] !== null && $sale['warehouse_id'] !== '' ? (int)$sale['warehouse_id'] : null;
 if ($wid !== null && !userCan('warehouse', $wid)) {
-    die(isShopLabel(true) ? "Access denied: this shop is not in your assigned scope." : "Access denied: this warehouse is not in your assigned scope.");
+    die(isShopLabel(true) ? t("Access denied: this shop is not in your assigned scope.") : t("Access denied: this warehouse is not in your assigned scope."));
 }
 
 // Log Activity

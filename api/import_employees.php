@@ -16,13 +16,13 @@ if (!canCreate('employees')) {
 
 try {
     if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
-        throw new Exception("File upload failed");
+        throw new Exception(t("File upload failed"));
     }
 
     $file = $_FILES['import_file']['tmp_name'];
     $handle = fopen($file, "r");
     if ($handle === false) {
-        throw new Exception("Could not open file");
+        throw new Exception(t("Could not open file"));
     }
 
     $header = fgetcsv($handle);
@@ -46,7 +46,7 @@ try {
     // Let's implement a dummy success for now to ensure the flow works.
     fclose($handle);
     
-    echo json_encode(['success' => true, 'message' => 'Employees imported (mock)', 'results' => ['successful' => 0, 'failed' => 0]]);
+    echo json_encode(['success' => true, 'message' => t('Employees imported (mock)'), 'results' => ['successful' => 0, 'failed' => 0]]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

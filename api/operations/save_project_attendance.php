@@ -28,20 +28,20 @@ try {
     $status         = trim($_POST['status'] ?? '');
 
     if (!$project_id || !$employee_id || !$attendance_date || !$status) {
-        throw new Exception('Required fields missing');
+        throw new Exception(t('Required fields missing'));
     }
 
     // Phase B (scope) — block writes against projects not in user scope
     if (!userCan('project', (int)$project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     // Verify employee belongs to this project
     $chk = $pdo->prepare("SELECT employee_id FROM employees WHERE employee_id = ? AND project_id = ?");
     $chk->execute([$employee_id, $project_id]);
     if (!$chk->fetch()) {
-        throw new Exception('Staff member does not belong to this project');
+        throw new Exception(t('Staff member does not belong to this project'));
     }
 
     $check_in_time  = !empty($_POST['check_in_time'])  ? trim($_POST['check_in_time'])  : null;

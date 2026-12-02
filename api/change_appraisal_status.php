@@ -30,7 +30,7 @@ $verbPerm = ['submit' => 'canSubmit', 'approve' => 'canApprove', 'reject' => 'ca
 $fn = $verbPerm[$action];
 if (!$fn('hr_performance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'You do not have permission to ' . $action . ' appraisals']);
+    echo json_encode(['success' => false, 'message' => t('You do not have permission to ') . $action . ' appraisals']);
     exit;
 }
 
@@ -45,7 +45,7 @@ try {
     $stmt = $pdo->prepare("SELECT * FROM employee_appraisals WHERE appraisal_id = ? AND status != 'deleted' FOR UPDATE");
     $stmt->execute([$appraisal_id]);
     $ap = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$ap) throw new Exception('Appraisal not found');
+    if (!$ap) throw new Exception(t('Appraisal not found'));
 
     $cur = $ap['status'];
     if (!isset($transitions[$cur][$action])) throw new Exception("Cannot $action an appraisal that is '$cur'");
@@ -53,7 +53,7 @@ try {
 
     // Segregation of duties — cannot approve your own appraisal (admins exempt)
     if ($action === 'approve' && (int)$ap['created_by'] === (int)$_SESSION['user_id'] && !isAdmin()) {
-        throw new Exception('You cannot approve an appraisal you created yourself');
+        throw new Exception(t('You cannot approve an appraisal you created yourself'));
     }
 
     $emp = $pdo->prepare("SELECT first_name, last_name FROM employees WHERE employee_id = ?");

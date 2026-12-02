@@ -59,7 +59,7 @@ try {
 
     $b = leaveBalanceFor($pdo, $employee_id, $leave_type, (int)date('Y'));
     if (!$b['tracked']) {
-        throw new Exception("Leave type not found or inactive");
+        throw new Exception(t("Leave type not found or inactive"));
     }
 
     echo json_encode([

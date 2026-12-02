@@ -16,7 +16,7 @@ if (!canView('payroll')) {
 try {
     $payroll_id = $_GET['id'] ?? null;
     if (!$payroll_id) {
-        throw new Exception('Payroll ID is required');
+        throw new Exception(t('Payroll ID is required'));
     }
 
     // Phase D — gate via the employee's project

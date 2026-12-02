@@ -185,7 +185,7 @@ try {
     header('Content-Type: application/json');
     echo json_encode([
         'success' => true, 
-        'message' => 'Sub-Contractor added successfully',
+        'message' => t('Sub-Contractor added successfully'),
         'sub_contractor_id' => $supplier_id,
         'sub_contractor_code' => $supplier_code
     ]);
@@ -193,5 +193,5 @@ try {
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }

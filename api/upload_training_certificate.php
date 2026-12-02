@@ -21,8 +21,8 @@ $file_rel = null;
 try {
     $participant_id = intval($_POST['participant_id'] ?? 0);
     $expire_date    = trim($_POST['certificate_expire_date'] ?? '');
-    if (!$participant_id) throw new Exception('Participant is required');
-    if ($expire_date !== '' && !strtotime($expire_date)) throw new Exception('Expiry date is not a valid date');
+    if (!$participant_id) throw new Exception(t('Participant is required'));
+    if ($expire_date !== '' && !strtotime($expire_date)) throw new Exception(t('Expiry date is not a valid date'));
 
     $row = $pdo->prepare("
         SELECT p.participant_id, p.employee_id, e.first_name, e.last_name, e.project_id, t.title
@@ -33,31 +33,31 @@ try {
     ");
     $row->execute([$participant_id]);
     $p = $row->fetch(PDO::FETCH_ASSOC);
-    if (!$p) throw new Exception('Participant not found');
+    if (!$p) throw new Exception(t('Participant not found'));
     if (function_exists('assertScopeForEmployee')) assertScopeForEmployee((int)$p['employee_id']);
     $emp_name = trim($p['first_name'] . ' ' . $p['last_name']);
 
-    if (empty($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) throw new Exception('A file is required');
-    if ($_FILES['file']['error'] !== UPLOAD_ERR_OK) throw new Exception('File upload failed');
+    if (empty($_FILES['file']) || $_FILES['file']['error'] === UPLOAD_ERR_NO_FILE) throw new Exception(t('A file is required'));
+    if ($_FILES['file']['error'] !== UPLOAD_ERR_OK) throw new Exception(t('File upload failed'));
 
     $ext = strtolower(pathinfo($_FILES['file']['name'], PATHINFO_EXTENSION));
     $allowed_ext = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'gif'];
-    if (!in_array($ext, $allowed_ext, true)) throw new Exception('File type not allowed');
+    if (!in_array($ext, $allowed_ext, true)) throw new Exception(t('File type not allowed'));
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $real_mime = $finfo->file($_FILES['file']['tmp_name']);
     $allowed_mime = ['application/pdf', 'application/msword',
         'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
         'image/jpeg', 'image/png', 'image/gif'];
-    if (!in_array($real_mime, $allowed_mime, true)) throw new Exception('File content does not match allowed types');
+    if (!in_array($real_mime, $allowed_mime, true)) throw new Exception(t('File content does not match allowed types'));
 
-    if ($_FILES['file']['size'] > 10 * 1024 * 1024) throw new Exception('File exceeds the 10MB size limit');
+    if ($_FILES['file']['size'] > 10 * 1024 * 1024) throw new Exception(t('File exceeds the 10MB size limit'));
 
     $safe_name = bin2hex(random_bytes(16)) . '.' . $ext;
     $target_dir = __DIR__ . '/../uploads/training_certs/';
     if (!is_dir($target_dir)) mkdir($target_dir, 0755, true);
     assertUploadWithinQuota($pdo, (int)$_FILES['file']['size']);
-    if (!move_uploaded_file($_FILES['file']['tmp_name'], $target_dir . $safe_name)) throw new Exception('Upload failed');
+    if (!move_uploaded_file($_FILES['file']['tmp_name'], $target_dir . $safe_name)) throw new Exception(t('Upload failed'));
     $file_rel = 'uploads/training_certs/' . $safe_name;
 
     $pdo->beginTransaction();

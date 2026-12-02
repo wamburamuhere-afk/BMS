@@ -94,7 +94,7 @@ foreach ($shifts as $s) {
         <table id="shiftHistoryTable" class="table table-hover align-middle w-100">
             <thead style="--bs-table-color:#fff;--bs-table-bg:#0d6efd;">
                 <tr>
-                    <th class="text-center no-sort" style="width:56px;">S/No</th>
+                    <th class="text-center no-sort" style="width:56px;"><?= htmlspecialchars(t('S/No')) ?></th>
                     <th><?= t('Shift') ?></th><th><?= t('Register') ?></th><?php if ($show_shop): ?><th><?= wLabel('Warehouse', 'Shop') ?></th><?php endif; ?><?php if ($can_view_all): ?><th><?= t('Cashier') ?></th><?php endif; ?>
                     <th><?= t('Opened') ?></th><th><?= t('Closed') ?></th><th class="text-end"><?= t('Total Sales') ?></th><th class="text-end"><?= t('Difference') ?></th><th><?= t('Status') ?></th><th class="text-end no-sort no-export"><?= t('Actions') ?></th>
                 </tr>

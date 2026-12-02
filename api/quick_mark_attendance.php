@@ -31,7 +31,7 @@ try {
     $check_out_time = !empty($_POST['check_out_time']) ? trim($_POST['check_out_time']) : null;
 
     if (!$employee_id || !$attendance_date || !$status) {
-        throw new Exception('Missing required fields');
+        throw new Exception(t('Missing required fields'));
     }
 
     // Phase D — project-scope gate

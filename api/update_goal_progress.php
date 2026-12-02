@@ -24,9 +24,9 @@ try {
     $note     = trim($_POST['note'] ?? '');
     $new_status = trim($_POST['status'] ?? '');   // optional explicit transition
 
-    if (!$goal_id) throw new Exception('Goal ID is required');
-    if ($progress < 0 || $progress > 100) throw new Exception('Progress must be between 0 and 100');
-    if ($note === '') throw new Exception('A progress note is required');
+    if (!$goal_id) throw new Exception(t('Goal ID is required'));
+    if ($progress < 0 || $progress > 100) throw new Exception(t('Progress must be between 0 and 100'));
+    if ($note === '') throw new Exception(t('A progress note is required'));
 
     if (function_exists('assertScopeForEmployeeRecord')) {
         assertScopeForEmployeeRecord('employee_goals', 'goal_id', $goal_id);
@@ -37,7 +37,7 @@ try {
     $stmt = $pdo->prepare("SELECT * FROM employee_goals WHERE goal_id = ? AND status != 'deleted' FOR UPDATE");
     $stmt->execute([$goal_id]);
     $goal = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$goal) throw new Exception('Goal not found');
+    if (!$goal) throw new Exception(t('Goal not found'));
 
     $cur = $goal['status'];
     if (in_array($cur, ['completed', 'cancelled'], true)) throw new Exception("This goal is $cur and can no longer be updated");

@@ -147,7 +147,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Leave application submitted successfully. Reference: ' . $reference_number,
+        'message' => t('Leave application submitted successfully. Reference: ') . $reference_number,
         'leave_id' => $leave_id
     ]);
 

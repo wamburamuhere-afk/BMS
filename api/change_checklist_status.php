@@ -13,12 +13,12 @@ csrf_check();
 try {
     $cid = intval($_POST['checklist_id'] ?? 0);
     $new = trim($_POST['status'] ?? '');
-    if (!$cid) throw new Exception('Checklist id is required');
-    if (!in_array($new, ['completed', 'cancelled'], true)) throw new Exception('Invalid status');
+    if (!$cid) throw new Exception(t('Checklist id is required'));
+    if (!in_array($new, ['completed', 'cancelled'], true)) throw new Exception(t('Invalid status'));
     if (function_exists('assertScopeForEmployeeRecord')) assertScopeForEmployeeRecord('employee_checklists', 'checklist_id', $cid);
 
     $cur = $pdo->query("SELECT status FROM employee_checklists WHERE checklist_id=$cid AND status!='deleted'")->fetchColumn();
-    if ($cur === false) throw new Exception('Checklist not found');
+    if ($cur === false) throw new Exception(t('Checklist not found'));
     if ($cur !== 'in_progress') throw new Exception("This checklist is already $cur");
 
     if ($new === 'completed') {

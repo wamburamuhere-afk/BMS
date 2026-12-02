@@ -32,7 +32,7 @@ try {
     $leave_id = isset($_POST['leave_id']) ? intval($_POST['leave_id']) : 0;
     
     if (!$leave_id) {
-        throw new Exception("Leave ID is required");
+        throw new Exception(t("Leave ID is required"));
     }
 
     // Phase D — project-scope gate
@@ -52,9 +52,9 @@ try {
         if ($bal['tracked'] && $bal['is_paid'] && ($bal['used'] + $requested) > ($bal['entitled'] + $bal['carried_over'] + 0.001)) {
             echo json_encode([
                 'success' => false,
-                'message' => 'Cannot approve: this would exceed the leave balance. Available '
-                    . number_format($bal['available'], 1) . ' day(s), requested ' . number_format($requested, 1)
-                    . '. Reduce the days, or record it as Unpaid Leave.',
+                'message' => t('Cannot approve: this would exceed the leave balance. Available ')
+                    . number_format($bal['available'], 1) . t(' day(s), requested ') . number_format($requested, 1)
+                    . t('. Reduce the days, or record it as Unpaid Leave.'),
             ]);
             exit();
         }
@@ -74,7 +74,7 @@ try {
     $stmt->execute([$_SESSION['user_id'], $leave_id]);
 
     if ($stmt->rowCount() === 0) {
-        throw new Exception("Leave record not found or already processed");
+        throw new Exception(t("Leave record not found or already processed"));
     }
 
     $pdo->commit();

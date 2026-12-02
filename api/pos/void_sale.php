@@ -52,16 +52,16 @@ try {
     $st = $pdo->prepare("SELECT * FROM pos_sales WHERE sale_id = ? FOR UPDATE");
     $st->execute([$sale_id]);
     $sale = $st->fetch(PDO::FETCH_ASSOC);
-    if (!$sale)                              { throw new Exception('Sale not found.'); }
-    if ((int)$sale['is_return_sale'] === 1)  { throw new Exception('A return transaction cannot be voided.'); }
-    if ($sale['sale_status'] === 'voided')   { throw new Exception('This sale is already voided.'); }
-    if ($sale['sale_status'] !== 'completed'){ throw new Exception('Only completed sales can be voided (status: ' . $sale['sale_status'] . ').'); }
+    if (!$sale)                              { throw new Exception(t('Sale not found.')); }
+    if ((int)$sale['is_return_sale'] === 1)  { throw new Exception(t('A return transaction cannot be voided.')); }
+    if ($sale['sale_status'] === 'voided')   { throw new Exception(t('This sale is already voided.')); }
+    if ($sale['sale_status'] !== 'completed'){ throw new Exception(t('Only completed sales can be voided (status: ') . $sale['sale_status'] . ').'); }
 
     $warehouse_id = $sale['warehouse_id'] !== null && $sale['warehouse_id'] !== '' ? (int)$sale['warehouse_id'] : null;
     $project_id   = $sale['project_id']   !== null && $sale['project_id']   !== '' ? (int)$sale['project_id']   : null;
 
     if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
-        throw new Exception(isShopLabel(true) ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel(true) ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     // Reverse every line back into stock (mirrors process_sale.php in reverse).

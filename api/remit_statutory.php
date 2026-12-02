@@ -61,7 +61,7 @@ try {
     ][$rem['tax_type']] ?? '';
     $debit_account = (int)getSetting($debit_setting, 0);
     if (!$debit_account) {
-        echo json_encode(['success' => false, 'message' => 'Statutory account not configured for ' . strtoupper($rem['tax_type']) . '. Run the payroll foundation migration.']);
+        echo json_encode(['success' => false, 'message' => t('Statutory account not configured for ') . strtoupper($rem['tax_type']) . '. Run the payroll foundation migration.']);
         exit;
     }
 
@@ -89,7 +89,7 @@ try {
     if (empty($res['success'])) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('remit_statutory: ledger post failed — ' . ($res['error'] ?? 'unknown'));
-        echo json_encode(['success' => false, 'message' => 'Failed to post the remittance to the ledger: ' . ($res['error'] ?? 'unknown error')]);
+        echo json_encode(['success' => false, 'message' => t('Failed to post the remittance to the ledger: ') . ($res['error'] ?? 'unknown error')]);
         exit;
     }
     $txn = (int)$res['transaction_id'];
@@ -119,5 +119,5 @@ try {
     echo json_encode(['success' => true, 'message' => $msg, 'funds_warning' => $funds_warn]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }

@@ -49,7 +49,7 @@ if (function_exists('assertScopeForEmployeeRecord')) {
 // 5. Permission gate — both transitions are approval-grade actions
 if (!canApprove('employee_contracts')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to ' . $action . ' contracts']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to ') . $action . ' contracts']);
     exit;
 }
 
@@ -59,7 +59,7 @@ try {
     $stmt = $pdo->prepare("SELECT * FROM employee_contracts WHERE contract_id = ? AND status != 'deleted' FOR UPDATE");
     $stmt->execute([$contract_id]);
     $contract = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$contract) throw new Exception('Contract not found');
+    if (!$contract) throw new Exception(t('Contract not found'));
 
     $emp = $pdo->prepare("SELECT first_name, last_name FROM employees WHERE employee_id = ?");
     $emp->execute([(int)$contract['employee_id']]);
@@ -68,7 +68,7 @@ try {
 
     if ($action === 'activate') {
         if ($contract['status'] !== 'draft') {
-            throw new Exception('Only a draft contract can be activated — this one is ' . $contract['status']);
+            throw new Exception(t('Only a draft contract can be activated — this one is ') . $contract['status']);
         }
 
         // At most one active contract per employee — lock any existing active row.
@@ -130,7 +130,7 @@ try {
 
     } else { // terminate
         if ($contract['status'] !== 'active') {
-            throw new Exception('Only an active contract can be terminated — this one is ' . $contract['status']);
+            throw new Exception(t('Only an active contract can be terminated — this one is ') . $contract['status']);
         }
 
         $pdo->prepare("UPDATE employee_contracts SET status = 'terminated', updated_by = ? WHERE contract_id = ?")

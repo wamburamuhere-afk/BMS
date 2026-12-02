@@ -45,7 +45,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Shift opened successfully',
+        'message' => t('Shift opened successfully'),
         'shift_id' => $new_shift_id
     ]);
     

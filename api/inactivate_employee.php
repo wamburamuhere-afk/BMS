@@ -29,12 +29,12 @@ csrf_check();
 try {
     $employee_id = intval($_POST['employee_id'] ?? 0);
     if (!$employee_id) {
-        throw new Exception("Employee ID is required");
+        throw new Exception(t("Employee ID is required"));
     }
 
     $outcome = $_POST['outcome'] ?? 'terminated';
     if (!in_array($outcome, ['terminated', 'resigned', 'failed_probation'], true)) {
-        throw new Exception("Invalid reason selected.");
+        throw new Exception(t("Invalid reason selected."));
     }
     $reason = trim($_POST['reason'] ?? '');
 
@@ -47,10 +47,10 @@ try {
     $stmt->execute([$employee_id]);
     $emp = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$emp) {
-        throw new Exception("Employee not found.");
+        throw new Exception(t("Employee not found."));
     }
     if ($emp['status'] !== 'active') {
-        throw new Exception("This employee is already inactive.");
+        throw new Exception(t("This employee is already inactive."));
     }
 
     $pdo->beginTransaction();
