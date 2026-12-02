@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-02 — i18n(sw): Sales, Invoices and Customers page text
+
+- **app/bms/sales/**, **app/bms/invoice/**, **app/bms/customer/** (69 files): page text and pop-up messages now go through the translation helpers.
+- **core/i18n.php**: new tj() for translated JavaScript strings. **roots.php**: print and AJAX pages use the signed-in user's language.
+- **lang/sw.php**: Swahili for the new phrases; Batch is now "Fungu".
+- **tests**: five source/English checks updated for the wrapper and wording.
+- Still English here: server (API) messages and sentences that contain names or numbers.
+
 ## 2026-12-02 — i18n(sw): owner-approved common words and all missing phrases
 
 - **lang/sw.php**: applied the owner's answers for 367 common words (50 corrected, 53 added); updated longer phrases to use the same word for the same English term (Stoki, Mauzo, Idadi, Kundi, Namba, Ununuzi); added Swahili for 849 phrases that pages already requested through t() but had none; removed a conflicting duplicate.

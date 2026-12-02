@@ -348,8 +348,8 @@ try {
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -360,7 +360,7 @@ try {
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
@@ -395,16 +395,16 @@ try {
             <p><strong><?= $doc_label ?></strong> <?= htmlspecialchars($order['order_number']) ?></p>
             <p><strong><?= $date_label ?></strong> <?= date('d M Y', strtotime($order['order_date'])) ?></p>
             <?php if ($is_quote && !empty($order['quote_valid_until'])): ?>
-            <p><strong>Valid Until:</strong> <?= date('d M Y', strtotime($order['quote_valid_until'])) ?></p>
+            <p><strong><?= htmlspecialchars(t('Valid Until:')) ?></strong> <?= date('d M Y', strtotime($order['quote_valid_until'])) ?></p>
             <?php endif; ?>
-            <p><strong>Status:</strong> <?= strtoupper($order['status']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($order['status']) ?></p>
         </div>
     </div>
 
     <!-- CUSTOMER + ORDER INFO -->
     <div class="details-grid">
         <div class="box">
-            <h3>Customer</h3>
+            <h3><?= htmlspecialchars(t('Customer')) ?></h3>
             <p><strong><?= caseFormat($order['customer_name']) ?></strong></p>
             <?php if (!empty($order['company_name'])): ?>
             <p><?= caseFormat($order['company_name']) ?></p>
@@ -430,18 +430,18 @@ try {
             <?php endif; ?>
         </div>
         <div class="box">
-            <h3>Order Information</h3>
+            <h3><?= htmlspecialchars(t('Order Information')) ?></h3>
             <?php if (!empty($order['project_contract_no'])): ?>
-            <p><strong>Contract No:</strong> <?= htmlspecialchars($order['project_contract_no']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Contract No:')) ?></strong> <?= htmlspecialchars($order['project_contract_no']) ?></p>
             <?php endif; ?>
             <?php if (!empty($order['project_name'])): ?>
-            <p><strong>Project:</strong> <?= htmlspecialchars($order['project_name']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($order['project_name']) ?></p>
             <?php endif; ?>
             <?php if (!empty($order['warehouse_name'])): ?>
             <p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($order['warehouse_name']) ?></p>
             <?php endif; ?>
-            <p><strong>Salesperson:</strong> <?= !empty($order['salesperson_name']) ? caseFormat($order['salesperson_name']) : 'N/A' ?></p>
-            <p><strong>Prepared By:</strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Salesperson:')) ?></strong> <?= !empty($order['salesperson_name']) ? caseFormat($order['salesperson_name']) : 'N/A' ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= htmlspecialchars(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></p>
         </div>
     </div>
 
@@ -449,16 +449,16 @@ try {
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
                 <?php if ($svcLayout): ?>
-                <th class="text-center" style="width:20%;">Service Name</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:20%;"><?= htmlspecialchars(t('Service Name')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php else: ?>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
+                <th class="text-center" style="width:100px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
                 <?php endif; ?>
-                <th class="text-right" style="width:<?= $svcLayout ? 70 : 80 ?>px;">Qty</th>
-                <th class="text-right" style="width:<?= $svcLayout ? 100 : 105 ?>px;">Unit Price</th>
+                <th class="text-right" style="width:<?= $svcLayout ? 70 : 80 ?>px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:<?= $svcLayout ? 100 : 105 ?>px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
             </tr>
         </thead>
@@ -489,12 +489,12 @@ try {
     <div style="display:flex; justify-content:flex-end; margin-bottom:20px;">
         <div class="totals">
             <div class="totals-row">
-                <span>Subtotal:</span>
+                <span><?= htmlspecialchars(t('Subtotal:')) ?></span>
                 <span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span>
             </div>
             <?php if (floatval($order['discount_amount']) > 0): ?>
             <div class="totals-row">
-                <span>Discount:</span>
+                <span><?= htmlspecialchars(t('Discount:')) ?></span>
                 <span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span>
             </div>
             <?php endif; ?>
@@ -504,12 +504,12 @@ try {
             </div>
             <?php if (floatval($order['shipping_cost']) > 0): ?>
             <div class="totals-row">
-                <span>Shipping:</span>
+                <span><?= htmlspecialchars(t('Shipping:')) ?></span>
                 <span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span>
             </div>
             <?php endif; ?>
             <div class="totals-row grand-total">
-                <span>GRAND TOTAL:</span>
+                <span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span>
                 <span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span>
             </div>
         </div>
@@ -519,13 +519,13 @@ try {
     <div class="notes-section">
         <?php if (!empty($order['notes'])): ?>
         <div>
-            <strong>Notes:</strong>
+            <strong><?= htmlspecialchars(t('Notes:')) ?></strong>
             <p><?= nl2br(htmlspecialchars($order['notes'])) ?></p>
         </div>
         <?php endif; ?>
         <?php if (!empty($order['terms_conditions'])): ?>
         <div>
-            <strong>Terms &amp; Conditions:</strong>
+            <strong><?= htmlspecialchars(t('Terms & Conditions:')) ?></strong>
             <p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p>
         </div>
         <?php endif; ?>

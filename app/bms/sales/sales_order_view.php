@@ -142,50 +142,50 @@ require_once 'header.php';
         <div class="d-flex gap-2">
             <?php if ($enable_projects && !empty($order['project_id'])): ?>
                 <a href="<?= getUrl('project_view') ?>?id=<?= $order['project_id'] ?>" class="btn btn-outline-primary">
-                    <i class="bi bi-kanban"></i> Back to Project
+                    <i class="bi bi-kanban"></i> <?= htmlspecialchars(t('Back to Project')) ?>
                 </a>
             <?php endif; ?>
             <a href="<?= getUrl('sales_orders') ?>" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to List
+                <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to List')) ?>
             </a>
             <?php if ($so_can_edit_now): ?>
                 <a href="<?= getUrl('sales_order_edit') ?>?id=<?= $order['sales_order_id'] ?>" class="btn btn-outline-info">
-                    <i class="bi bi-pencil"></i> Edit
+                    <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit')) ?>
                 </a>
             <?php endif; ?>
             <?php if (in_array($order['status'], ['approved', 'processing', 'shipped'], true)): ?>
                 <a href="<?= getUrl('dn_outbound') ?>?order=<?= $order['sales_order_id'] ?>" class="btn btn-info text-white">
-                    <i class="bi bi-box-arrow-up-right"></i> Create Delivery Note
+                    <i class="bi bi-box-arrow-up-right"></i> <?= htmlspecialchars(t('Create Delivery Note')) ?>
                 </a>
             <?php endif; ?>
             <?php if ($order['status'] === 'approved' || $order['status'] === 'processing'): ?>
                 <a href="<?= getUrl('invoice_create') ?>?order=<?= $order['sales_order_id'] ?>" class="btn btn-success">
-                    <i class="bi bi-receipt"></i> Create Invoice
+                    <i class="bi bi-receipt"></i> <?= htmlspecialchars(t('Create Invoice')) ?>
                 </a>
             <?php endif; ?>
             <div class="btn-group shadow-sm">
                 <button onclick="printSalesOrderDoc()" class="btn btn-primary btn-sm px-3">
-                    <i class="bi bi-printer me-1"></i> Print
+                    <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
                 <button type="button" class="btn btn-primary btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="visually-hidden">Toggle Dropdown</span>
+                    <span class="visually-hidden"><?= htmlspecialchars(t('Toggle Dropdown')) ?></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><h6 class="dropdown-header">Print Template</h6></li>
-                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i>Standard (default)</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('confirmation'); return false;">Confirmation</a></li>
+                    <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
+                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('confirmation'); return false;"><?= htmlspecialchars(t('Confirmation')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('ledger'); return false;">Ledger</a></li>
                     <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('studio'); return false;">Studio</a></li>
                 </ul>
             </div>
             <?php if ($so_can_edit_now && in_array($order['status'], ['pending','reviewed','approved','processing'])): ?>
             <button type="button" class="btn btn-outline-danger" onclick="cancelThisOrder()">
-                <i class="bi bi-x-circle"></i> Cancel Order
+                <i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('Cancel Order')) ?>
             </button>
             <?php endif; ?>
             <?php if ($so_is_admin && in_array($order['status'], ['reviewed','approved','cancelled'], true)): ?>
             <button type="button" class="btn btn-outline-warning" onclick="revertSalesOrderToPending()">
-                <i class="bi bi-arrow-counterclockwise me-1"></i> Send Back to Pending
+                <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Send Back to Pending')) ?>
             </button>
             <?php endif; ?>
         </div>
@@ -195,7 +195,7 @@ require_once 'header.php';
     <div class="alert alert-<?= get_status_color($order['status']) ?> d-flex align-items-center" role="alert">
         <i class="bi bi-info-circle-fill me-2"></i>
         <div>
-            <strong>Current Status:</strong> <?= ucfirst(str_replace('_', ' ', $order['status'])) ?>
+            <strong><?= htmlspecialchars(t('Current Status:')) ?></strong> <?= ucfirst(str_replace('_', ' ', $order['status'])) ?>
         </div>
     </div>
 
@@ -212,17 +212,17 @@ require_once 'header.php';
     <div class="d-flex gap-2 mb-4">
         <?php if ($show_review): ?>
             <button type="button" class="btn btn-primary" onclick="reviewThisOrder()">
-                <i class="bi bi-check2 me-1"></i> Mark Reviewed
+                <i class="bi bi-check2 me-1"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?>
             </button>
         <?php endif; ?>
         <?php if ($show_approve): ?>
             <button type="button" class="btn btn-success" onclick="approveThisOrder()">
-                <i class="bi bi-check-circle me-1"></i> Approve Order
+                <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Approve Order')) ?>
             </button>
         <?php endif; ?>
         <?php if ($show_revert): ?>
             <button type="button" class="btn btn-outline-warning" onclick="revertSalesOrderToPending()">
-                <i class="bi bi-arrow-counterclockwise me-1"></i> Send Back to Pending
+                <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Send Back to Pending')) ?>
             </button>
         <?php endif; ?>
     </div>
@@ -251,7 +251,7 @@ require_once 'header.php';
         <div class="card-body py-3">
             <div class="row g-0 text-center">
                 <div class="col-6 col-md-3 py-2">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Grand Total</div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Grand Total')) ?></div>
                     <div class="fw-bold text-primary font-monospace"><?= $fin_currency ?> <?= number_format($fin_grand, 2) ?></div>
                 </div>
                 <div class="col-6 col-md-3 border-start py-2">
@@ -259,11 +259,11 @@ require_once 'header.php';
                     <div class="fw-bold text-info font-monospace"><?= $fin_currency ?> <?= number_format($fin_invoiced, 2) ?></div>
                 </div>
                 <div class="col-6 col-md-3 border-start py-2">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Paid</div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Paid')) ?></div>
                     <div class="fw-bold text-success font-monospace"><?= $fin_currency ?> <?= number_format($fin_paid, 2) ?></div>
                 </div>
                 <div class="col-6 col-md-3 border-start py-2">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Outstanding <span class="badge bg-<?= $billing_color ?> bg-opacity-10 text-<?= $billing_color ?> border" style="font-size:0.6rem;"><?= $billing_label ?></span></div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1"><?= htmlspecialchars(t('Outstanding')) ?> <span class="badge bg-<?= $billing_color ?> bg-opacity-10 text-<?= $billing_color ?> border" style="font-size:0.6rem;"><?= $billing_label ?></span></div>
                     <div class="fw-bold <?= $fin_outstanding > 0 ? 'text-danger' : 'text-muted' ?> font-monospace"><?= $fin_currency ?> <?= number_format($fin_outstanding, 2) ?></div>
                 </div>
             </div>
@@ -275,7 +275,7 @@ require_once 'header.php';
         <div class="col-lg-8">
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h5 class="mb-0 fw-bold text-primary">Order Items</h5>
+                    <h5 class="mb-0 fw-bold text-primary"><?= htmlspecialchars(t('Order Items')) ?></h5>
                     <div class="d-flex gap-2 flex-wrap">
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-box me-1"></i><?= count($orderItems) ?> item<?= count($orderItems) !== 1 ? 's' : '' ?></span>
                         <span class="badge bg-light text-dark border px-2 py-1"><i class="bi bi-layers me-1"></i><?= number_format(array_sum(array_column($orderItems, 'quantity')), 0) ?> units</span>
@@ -290,12 +290,12 @@ require_once 'header.php';
                         <table class="table table-hover align-middle mb-0">
                             <thead class="bg-light">
                                 <tr>
-                                    <th class="ps-4">Product / Description</th>
-                                    <th class="text-center">Ordered</th>
-                                    <th class="text-center">Delivered</th>
-                                    <th class="text-end">Unit Price</th>
-                                    <th class="text-end">Tax</th>
-                                    <th class="text-end pe-4">Total</th>
+                                    <th class="ps-4"><?= htmlspecialchars(t('Product / Description')) ?></th>
+                                    <th class="text-center"><?= htmlspecialchars(t('Ordered')) ?></th>
+                                    <th class="text-center"><?= htmlspecialchars(t('Delivered')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                    <th class="text-end"><?= htmlspecialchars(t('Tax')) ?></th>
+                                    <th class="text-end pe-4"><?= htmlspecialchars(t('Total')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -348,12 +348,12 @@ require_once 'header.php';
                             ?>
                             <tfoot class="bg-light">
                                 <tr>
-                                    <td colspan="5" class="text-end text-muted">Subtotal:</td>
+                                    <td colspan="5" class="text-end text-muted"><?= htmlspecialchars(t('Subtotal:')) ?></td>
                                     <td class="text-end pe-4 font-monospace"><?= number_format($subtotal, 2) ?></td>
                                 </tr>
                                 <?php if ((float)($order['discount_amount'] ?? 0) > 0): ?>
                                 <tr>
-                                    <td colspan="5" class="text-end text-success">Discount:</td>
+                                    <td colspan="5" class="text-end text-success"><?= htmlspecialchars(t('Discount:')) ?></td>
                                     <td class="text-end pe-4 font-monospace text-success">- <?= number_format($order['discount_amount'], 2) ?></td>
                                 </tr>
                                 <?php endif; ?>
@@ -362,7 +362,7 @@ require_once 'header.php';
                                     <td class="text-end pe-4 font-monospace"><?= number_format($total_tax, 2) ?></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="5" class="text-end fw-bold fs-5">Grand Total:</td>
+                                    <td colspan="5" class="text-end fw-bold fs-5"><?= htmlspecialchars(t('Grand Total:')) ?></td>
                                     <td class="text-end pe-4 fw-bold fs-5 text-primary font-monospace">
                                         <?= number_format($order['grand_total'], 2) ?>
                                     </td>
@@ -371,7 +371,7 @@ require_once 'header.php';
                                 <tr>
                                     <td colspan="6" class="pt-2 pb-2">
                                         <div class="d-flex align-items-center gap-2">
-                                            <small class="text-muted text-nowrap fw-bold">Delivery:</small>
+                                            <small class="text-muted text-nowrap fw-bold"><?= htmlspecialchars(t('Delivery:')) ?></small>
                                             <div class="progress flex-grow-1" style="height:6px;border-radius:3px;">
                                                 <div class="progress-bar <?= $del_bar ?>" style="width:<?= $del_pct ?>%"></div>
                                             </div>
@@ -390,7 +390,7 @@ require_once 'header.php';
             <?php if (!empty($order['notes'])): ?>
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Order Notes</h6>
+                    <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Order Notes')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0 text-muted"><?= nl2br(caseFormat($order['notes'])) ?></p>
@@ -401,7 +401,7 @@ require_once 'header.php';
             <?php if (!empty($order['terms_conditions'])): ?>
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-text me-1"></i>Terms &amp; Conditions</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-file-text me-1"></i><?= htmlspecialchars(t('Terms & Conditions')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0 text-muted small"><?= nl2br(caseFormat($order['terms_conditions'])) ?></p>
@@ -415,7 +415,7 @@ require_once 'header.php';
             <!-- Customer Info -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Customer Information</h6>
+                    <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Customer Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <h5 class="fw-bold mb-1"><?= caseFormat($order['customer_name']) ?></h5>
@@ -444,16 +444,16 @@ require_once 'header.php';
             <!-- Order Info -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Order Information</h6>
+                    <h6 class="mb-0 fw-bold"><?= htmlspecialchars(t('Order Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Order Date:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Order Date:')) ?></span>
                         <span class="fw-medium"><?= date('M d, Y', strtotime($order['order_date'])) ?></span>
                     </div>
                     <?php if ($source_quote): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Source Quote:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Source Quote:')) ?></span>
                         <a href="<?= getUrl('quotation_view') ?>?id=<?= $source_quote['sales_order_id'] ?>" class="fw-medium text-primary text-decoration-none">
                             <?= caseFormat($source_quote['order_number']) ?> <i class="bi bi-box-arrow-up-right" style="font-size:0.7rem;"></i>
                         </a>
@@ -461,24 +461,24 @@ require_once 'header.php';
                     <?php endif; ?>
                     <?php if (!empty($order['quote_valid_until'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Valid Until:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Valid Until:')) ?></span>
                         <span class="fw-medium text-danger"><?= date('M d, Y', strtotime($order['quote_valid_until'])) ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($order['project_name'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Project:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Project:')) ?></span>
                         <span class="fw-medium text-primary"><?= caseFormat($order['project_name']) ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($order['warehouse_name'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Warehouse:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Warehouse:')) ?></span>
                         <span class="fw-medium text-success"><?= caseFormat($order['warehouse_name']) ?></span>
                     </div>
                     <?php endif; ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Salesperson:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Salesperson:')) ?></span>
                         <span class="fw-medium"><?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></span>
                     </div>
                     <?php if (!empty($order['delivery_date'])):
@@ -488,7 +488,7 @@ require_once 'header.php';
                         $del_overdue   = $del_due_ts < $del_today_ts && !in_array($order['status'], ['delivered','completed','cancelled']);
                     ?>
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <span class="text-muted">Delivery Date:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Delivery Date:')) ?></span>
                         <div class="text-end">
                             <?php if ($del_overdue): ?>
                                 <span class="badge bg-danger">Overdue <?= $del_days_over ?>d</span>
@@ -501,19 +501,19 @@ require_once 'header.php';
                     <?php endif; ?>
                     <?php if (!empty($order['payment_terms'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Payment Terms:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Payment Terms:')) ?></span>
                         <span class="fw-medium"><?= caseFormat($order['payment_terms']) ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($order['reference'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Reference:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Reference:')) ?></span>
                         <span class="fw-medium text-info"><?= caseFormat($order['reference']) ?></span>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($order['currency'])): ?>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted">Currency:</span>
+                        <span class="text-muted"><?= htmlspecialchars(t('Currency:')) ?></span>
                         <span class="fw-medium"><?= caseFormat($order['currency']) ?></span>
                     </div>
                     <?php endif; ?>
@@ -523,7 +523,7 @@ require_once 'header.php';
             <!-- Related Invoices -->
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-receipt me-1"></i>Related Invoices</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-receipt me-1"></i><?= htmlspecialchars(t('Related Invoices')) ?></h6>
                     <?php if (!empty($linked_invoices)): ?>
                     <span class="badge bg-info bg-opacity-10 text-info border"><?= count($linked_invoices) ?></span>
                     <?php endif; ?>
@@ -534,7 +534,7 @@ require_once 'header.php';
                         No invoices yet.
                         <?php if (in_array($order['status'], ['approved','processing','partially_delivered'])): ?>
                         <br><a href="<?= getUrl('invoice_create') ?>?order=<?= $order['sales_order_id'] ?>" class="btn btn-sm btn-outline-success mt-2">
-                            <i class="bi bi-plus-circle me-1"></i>Create Invoice
+                            <i class="bi bi-plus-circle me-1"></i><?= htmlspecialchars(t('Create Invoice')) ?>
                         </a>
                         <?php endif; ?>
                     </div>
@@ -592,21 +592,21 @@ function printSalesOrderDoc(template) {
 
 function reviewThisOrder() {
     Swal.fire({
-        title: 'Mark as Reviewed?',
-        text: 'This Sales Order will move to "Reviewed" and become approvable.',
+        title: <?= tj('Mark as Reviewed?') ?>,
+        text: <?= tj('This Sales Order will move to "Reviewed" and become approvable.') ?>,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
-        confirmButtonText: 'Yes, mark reviewed',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, mark reviewed') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/account/review_sales_order.php') ?>', { sales_order_id: SO_ID }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Reviewed!', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Reviewed!') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json');
     });
@@ -614,46 +614,46 @@ function reviewThisOrder() {
 
 function cancelThisOrder() {
     Swal.fire({
-        title: 'Cancel Sales Order?',
-        text: 'This will cancel the order. This action cannot be undone.',
+        title: <?= tj('Cancel Sales Order?') ?>,
+        text: <?= tj('This will cancel the order. This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Cancel Order',
-        cancelButtonText: 'No, Keep It'
+        confirmButtonText: <?= tj('Yes, Cancel Order') ?>,
+        cancelButtonText: <?= tj('No, Keep It') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
-        Swal.fire({ title: 'Cancelling...', didOpen: () => { Swal.showLoading(); } });
+        Swal.fire({ title: <?= tj('Cancelling...') ?>, didOpen: () => { Swal.showLoading(); } });
         $.post('<?= buildUrl('api/account/update_sales_order_status.php') ?>', { order_id: SO_ID, status: 'cancelled' }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Cancelled', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Cancelled') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json').fail(function() {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Communication with server failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Communication with server failed.') ?> });
         });
     });
 }
 
 function approveThisOrder() {
     Swal.fire({
-        title: 'Approve Sales Order?',
-        text: 'Are you sure you want to approve this order?',
+        title: <?= tj('Approve Sales Order?') ?>,
+        text: <?= tj('Are you sure you want to approve this order?') ?>,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#198754',
-        confirmButtonText: 'Yes, Approve',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, Approve') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/account/approve_sales_order.php') ?>', { sales_order_id: SO_ID }, function(res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Approved!', text: res.message, timer: 2000, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Approved!') ?>, text: res.message, timer: 2000, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json');
     });
@@ -661,28 +661,28 @@ function approveThisOrder() {
 
 function revertSalesOrderToPending() {
     Swal.fire({
-        title: 'Send Back to Pending?',
-        text: 'The review and approval stamps will be removed. The order will return to Pending and can be reviewed again by the correct user.',
+        title: <?= tj('Send Back to Pending?') ?>,
+        text: <?= tj('The review and approval stamps will be removed. The order will return to Pending and can be reviewed again by the correct user.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#ffc107',
-        confirmButtonText: 'Yes, Send Back',
-        cancelButtonText: 'No, Keep It'
+        confirmButtonText: <?= tj('Yes, Send Back') ?>,
+        cancelButtonText: <?= tj('No, Keep It') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
-        Swal.fire({ title: 'Processing...', didOpen: () => { Swal.showLoading(); } });
+        Swal.fire({ title: <?= tj('Processing...') ?>, didOpen: () => { Swal.showLoading(); } });
         $.post('<?= buildUrl('api/account/revert_sales_order_to_pending.php') ?>',
             { sales_order_id: SO_ID, _csrf: CSRF_TOKEN },
             function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Sent Back!', text: res.message, timer: 2000, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Sent Back!') ?>, text: res.message, timer: 2000, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             }, 'json'
         ).fail(function() {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server communication failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server communication failed.') ?> });
         });
     });
 }

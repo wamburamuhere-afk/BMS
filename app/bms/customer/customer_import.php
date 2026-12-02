@@ -14,15 +14,15 @@ autoEnforcePermission('customer_import');
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-upload"></i> Import Customers</h2>
-                    <p class="text-muted mb-0">Bulk import customers from CSV or Excel files</p>
+                    <h2><i class="bi bi-upload"></i> <?= htmlspecialchars(t('Import Customers')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Bulk import customers from CSV or Excel files')) ?></p>
                 </div>
                 <div>
                     <a href="<?= getUrl('customers') ?>" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-left"></i> Back to Customers
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Customers')) ?>
                     </a>
                     <a href="<?= getUrl('customers') ?>?action=add" class="btn btn-primary btn-sm">
-                        <i class="bi bi-person-plus"></i> Add Single Customer
+                        <i class="bi bi-person-plus"></i> <?= htmlspecialchars(t('Add Single Customer')) ?>
                     </a>
                 </div>
             </div>
@@ -34,28 +34,28 @@ autoEnforcePermission('customer_import');
         <div class="col-md-4 mb-4">
             <div class="card">
                 <div class="card-header bg-info text-white">
-                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Import Instructions</h6>
+                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Import Instructions')) ?></h6>
                 </div>
                 <div class="card-body">
-                    <h6>Supported Formats:</h6>
+                    <h6><?= htmlspecialchars(t('Supported Formats:')) ?></h6>
                     <ul class="list-unstyled mb-3">
-                        <li><i class="bi bi-filetype-csv text-success"></i> CSV Files (.csv)</li>
-                        <li><i class="bi bi-filetype-xlsx text-primary"></i> Excel Files (.xlsx, .xls)</li>
+                        <li><i class="bi bi-filetype-csv text-success"></i> <?= htmlspecialchars(t('CSV Files (.csv)')) ?></li>
+                        <li><i class="bi bi-filetype-xlsx text-primary"></i> <?= htmlspecialchars(t('Excel Files (.xlsx, .xls)')) ?></li>
                     </ul>
 
-                    <h6>File Requirements:</h6>
+                    <h6><?= htmlspecialchars(t('File Requirements:')) ?></h6>
                     <ul class="small">
-                        <li>Maximum file size: 10MB</li>
-                        <li>First row should contain headers</li>
-                        <li>Required fields: <code>entity_type</code>, <code>first_name</code> or <code>company_name</code></li>
+                        <li><?= htmlspecialchars(t('Maximum file size: 10MB')) ?></li>
+                        <li><?= htmlspecialchars(t('First row should contain headers')) ?></li>
+                        <li><?= htmlspecialchars(t('Required fields:')) ?> <code>entity_type</code>, <code>first_name</code> <?= htmlspecialchars(t('or')) ?> <code>company_name</code></li>
                     </ul>
 
-                    <h6>Download Template:</h6>
+                    <h6><?= htmlspecialchars(t('Download Template:')) ?></h6>
                     <a href="downloads/customer_import_template.csv" class="btn btn-outline-primary btn-sm w-100 mb-2">
-                        <i class="bi bi-download"></i> CSV Template
+                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('CSV Template')) ?>
                     </a>
                     <a href="downloads/customer_import_template.xlsx" class="btn btn-outline-success btn-sm w-100">
-                        <i class="bi bi-download"></i> Excel Template
+                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('Excel Template')) ?>
                     </a>
                 </div>
             </div>
@@ -63,63 +63,63 @@ autoEnforcePermission('customer_import');
             <!-- Field Mapping Guide -->
             <div class="card mt-4">
                 <div class="card-header bg-warning text-dark">
-                    <h6 class="mb-0"><i class="bi bi-list-check"></i> Field Mapping Guide</h6>
+                    <h6 class="mb-0"><i class="bi bi-list-check"></i> <?= htmlspecialchars(t('Field Mapping Guide')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table class="table table-sm table-bordered">
                             <thead class="table-light">
                                 <tr>
-                                    <th>Field Name</th>
-                                    <th>Required</th>
-                                    <th>Description</th>
+                                    <th><?= htmlspecialchars(t('Field Name')) ?></th>
+                                    <th><?= htmlspecialchars(t('Required')) ?></th>
+                                    <th><?= htmlspecialchars(t('Description')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr>
                                     <td><code>entity_type</code></td>
-                                    <td><span class="badge bg-danger">Yes</span></td>
-                                    <td>"individual" or "company"</td>
+                                    <td><span class="badge bg-danger"><?= htmlspecialchars(t('Yes')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('"individual" or "company"')) ?></td>
                                 </tr>
                                 <tr>
                                     <td><code>first_name</code></td>
-                                    <td><span class="badge bg-warning">Conditional</span></td>
-                                    <td>Required if entity_type = "individual"</td>
+                                    <td><span class="badge bg-warning"><?= htmlspecialchars(t('Conditional')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('Required if entity_type = "individual"')) ?></td>
                                 </tr>
                                 <tr>
                                     <td><code>last_name</code></td>
-                                    <td><span class="badge bg-warning">Conditional</span></td>
-                                    <td>Required if entity_type = "individual"</td>
+                                    <td><span class="badge bg-warning"><?= htmlspecialchars(t('Conditional')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('Required if entity_type = "individual"')) ?></td>
                                 </tr>
                                 <tr>
                                     <td><code>company_name</code></td>
-                                    <td><span class="badge bg-warning">Conditional</span></td>
-                                    <td>Required if entity_type = "company"</td>
+                                    <td><span class="badge bg-warning"><?= htmlspecialchars(t('Conditional')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('Required if entity_type = "company"')) ?></td>
                                 </tr>
                                 <tr>
                                     <td><code>phone_number</code></td>
-                                    <td><span class="badge bg-success">No</span></td>
-                                    <td>Phone number</td>
+                                    <td><span class="badge bg-success"><?= htmlspecialchars(t('No')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('Phone number')) ?></td>
                                 </tr>
                                 <tr>
                                     <td><code>email_address</code></td>
-                                    <td><span class="badge bg-success">No</span></td>
-                                    <td>Email address</td>
+                                    <td><span class="badge bg-success"><?= htmlspecialchars(t('No')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('Email address')) ?></td>
                                 </tr>
                                 <tr>
-                                    <td><code>address</code></td>
-                                    <td><span class="badge bg-success">No</span></td>
-                                    <td>Postal address</td>
+                                    <td><code><?= htmlspecialchars(t('address')) ?></code></td>
+                                    <td><span class="badge bg-success"><?= htmlspecialchars(t('No')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('Postal address')) ?></td>
                                 </tr>
                                 <tr>
                                     <td><code>id_number</code></td>
-                                    <td><span class="badge bg-success">No</span></td>
-                                    <td>ID number for individuals</td>
+                                    <td><span class="badge bg-success"><?= htmlspecialchars(t('No')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('ID number for individuals')) ?></td>
                                 </tr>
                                 <tr>
                                     <td><code>id_type</code></td>
-                                    <td><span class="badge bg-success">No</span></td>
-                                    <td>ID type for individuals</td>
+                                    <td><span class="badge bg-success"><?= htmlspecialchars(t('No')) ?></span></td>
+                                    <td><?= htmlspecialchars(t('ID type for individuals')) ?></td>
                                 </tr>
                             </tbody>
                         </table>
@@ -132,7 +132,7 @@ autoEnforcePermission('customer_import');
         <div class="col-md-8">
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h6 class="mb-0"><i class="bi bi-cloud-upload"></i> Upload Customer File</h6>
+                    <h6 class="mb-0"><i class="bi bi-cloud-upload"></i> <?= htmlspecialchars(t('Upload Customer File')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div id="form-message" class="mb-3"></div>
@@ -140,32 +140,32 @@ autoEnforcePermission('customer_import');
                     <form id="import-form" method="POST" enctype="multipart/form-data">
                         <div class="row">
                             <div class="col-md-12 mb-3">
-                                <label for="import_file" class="form-label">Select File <span class="text-danger">*</span></label>
+                                <label for="import_file" class="form-label"><?= htmlspecialchars(t('Select File')) ?> <span class="text-danger">*</span></label>
                                 <input type="file" name="import_file" id="import_file" class="form-control" accept=".csv,.xlsx,.xls" required>
-                                <div class="form-text">Supported formats: CSV, Excel (.xlsx, .xls)</div>
+                                <div class="form-text"><?= htmlspecialchars(t('Supported formats: CSV, Excel (.xlsx, .xls)')) ?></div>
                             </div>
 
                             <div class="col-md-6 mb-3">
-                                <label for="file_type" class="form-label">File Type <span class="text-danger">*</span></label>
+                                <label for="file_type" class="form-label"><?= htmlspecialchars(t('File Type')) ?> <span class="text-danger">*</span></label>
                                 <select name="file_type" id="file_type" class="form-select" required>
-                                    <option value="">Select file type</option>
-                                    <option value="csv">CSV File</option>
-                                    <option value="excel">Excel File</option>
+                                    <option value=""><?= htmlspecialchars(t('Select file type')) ?></option>
+                                    <option value="csv"><?= htmlspecialchars(t('CSV File')) ?></option>
+                                    <option value="excel"><?= htmlspecialchars(t('Excel File')) ?></option>
                                 </select>
                             </div>
 
                             <div class="col-md-6 mb-3">
-                                <label for="has_headers" class="form-label">File Contains Headers</label>
+                                <label for="has_headers" class="form-label"><?= htmlspecialchars(t('File Contains Headers')) ?></label>
                                 <select name="has_headers" id="has_headers" class="form-select">
-                                    <option value="1" selected>Yes, first row contains headers</option>
-                                    <option value="0">No, first row contains data</option>
+                                    <option value="1" selected><?= htmlspecialchars(t('Yes, first row contains headers')) ?></option>
+                                    <option value="0"><?= htmlspecialchars(t('No, first row contains data')) ?></option>
                                 </select>
                             </div>
 
                             <!-- Preview Section -->
                             <div class="col-12 mb-3">
                                 <div id="file-preview" class="d-none">
-                                    <h6 class="border-bottom pb-2">File Preview</h6>
+                                    <h6 class="border-bottom pb-2"><?= htmlspecialchars(t('File Preview')) ?></h6>
                                     <div class="table-responsive">
                                         <table id="preview-table" class="table table-sm table-striped">
                                             <thead id="preview-headers"></thead>
@@ -180,17 +180,17 @@ autoEnforcePermission('customer_import');
                             <div class="col-12 mb-3">
                                 <div class="card bg-light">
                                     <div class="card-body">
-                                        <h6 class="card-title">Import Options</h6>
+                                        <h6 class="card-title"><?= htmlspecialchars(t('Import Options')) ?></h6>
                                         <div class="form-check">
                                             <input class="form-check-input" type="checkbox" name="skip_duplicates" id="skip_duplicates" value="1" checked>
                                             <label class="form-check-label" for="skip_duplicates">
-                                                Skip duplicate customers (based on phone number or ID number)
+                                                <?= htmlspecialchars(t('Skip duplicate customers (based on phone number or ID number)')) ?>
                                             </label>
                                         </div>
                                         <div class="form-check mt-2">
                                             <input class="form-check-input" type="checkbox" name="send_welcome_email" id="send_welcome_email" value="1">
                                             <label class="form-check-label" for="send_welcome_email">
-                                                Send welcome email to new customers
+                                                <?= htmlspecialchars(t('Send welcome email to new customers')) ?>
                                             </label>
                                         </div>
                                     </div>
@@ -201,11 +201,11 @@ autoEnforcePermission('customer_import');
                             <div class="col-12 mb-3 d-none" id="progress-section">
                                 <div class="card">
                                     <div class="card-body">
-                                        <h6 class="card-title">Import Progress</h6>
+                                        <h6 class="card-title"><?= htmlspecialchars(t('Import Progress')) ?></h6>
                                         <div class="progress mb-2">
                                             <div id="import-progress" class="progress-bar" role="progressbar" style="width: 0%"></div>
                                         </div>
-                                        <div class="small text-muted" id="progress-text">Preparing import...</div>
+                                        <div class="small text-muted" id="progress-text"><?= htmlspecialchars(t('Preparing import...')) ?></div>
                                     </div>
                                 </div>
                             </div>
@@ -213,10 +213,10 @@ autoEnforcePermission('customer_import');
                             <!-- Form Actions -->
                             <div class="col-12 text-center">
                                 <button type="submit" class="btn btn-primary btn-lg me-3" id="submit-btn">
-                                    <i class="bi bi-upload"></i> Start Import
+                                    <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Start Import')) ?>
                                 </button>
                                 <button type="reset" class="btn btn-outline-secondary btn-lg">
-                                    <i class="bi bi-arrow-clockwise"></i> Reset
+                                    <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Reset')) ?>
                                 </button>
                             </div>
                         </div>
@@ -227,7 +227,7 @@ autoEnforcePermission('customer_import');
             <!-- Recent Imports -->
             <div class="card mt-4">
                 <div class="card-header bg-secondary text-white">
-                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> Recent Imports</h6>
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> <?= htmlspecialchars(t('Recent Imports')) ?></h6>
                 </div>
                 <div class="card-body">
                     <?php
@@ -246,11 +246,11 @@ autoEnforcePermission('customer_import');
                             <table class="table table-sm">
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
-                                        <th>File Name</th>
-                                        <th>Records</th>
-                                        <th>Status</th>
-                                        <th>By</th>
+                                        <th><?= htmlspecialchars(t('Date')) ?></th>
+                                        <th><?= htmlspecialchars(t('File Name')) ?></th>
+                                        <th><?= htmlspecialchars(t('Records')) ?></th>
+                                        <th><?= htmlspecialchars(t('Status')) ?></th>
+                                        <th><?= htmlspecialchars(t('By')) ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -272,7 +272,7 @@ autoEnforcePermission('customer_import');
                         </div>
                     <?php else: ?>
                         <div class="alert alert-info mb-0">
-                            <i class="bi bi-info-circle"></i> No recent imports found.
+                            <i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('No recent imports found.')) ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -297,7 +297,7 @@ $(document).ready(function() {
 
         // Validate file size (max 10MB)
         if (file.size > 10 * 1024 * 1024) {
-            $('#form-message').html('<div class="alert alert-danger">File size must be less than 10MB</div>');
+            $('#form-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('File size must be less than 10MB')) ?></div>');
             return;
         }
 
@@ -388,14 +388,14 @@ $(document).ready(function() {
         // Validate file type
         const fileType = $('#file_type').val();
         if (!fileType) {
-            $('#form-message').html('<div class="alert alert-danger">Please select file type</div>');
+            $('#form-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('Please select file type')) ?></div>');
             return;
         }
 
         // Validate file
         const fileInput = $('#import_file')[0];
         if (!fileInput.files.length) {
-            $('#form-message').html('<div class="alert alert-danger">Please select a file to import</div>');
+            $('#form-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('Please select a file to import')) ?></div>');
             return;
         }
 
@@ -441,7 +441,7 @@ $(document).ready(function() {
                 if (response.success) {
                     $('#form-message').html('<div class="alert alert-success">' + response.message + '</div>');
                     $('#import-progress').css('width', '100%').addClass('bg-success');
-                    $('#progress-text').text('Import completed successfully!');
+                    $('#progress-text').text(<?= tj('Import completed successfully!') ?>);
                     
                     // Redirect to customers page after 2 seconds
                     setTimeout(function() {

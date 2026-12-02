@@ -306,19 +306,19 @@ function checkExpiredDocuments($pdo, $customer_id) {
 <div class="container-fluid">
     <div class="row">
         <div class="col-md-12">
-            <h1 class="h3 mb-4">Customer Documents Management</h1>
+            <h1 class="h3 mb-4"><?= htmlspecialchars(t('Customer Documents Management')) ?></h1>
             
             <!-- Customer Selection Card -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">Select Customer</h5>
+                    <h5 class="card-title mb-0"><?= htmlspecialchars(t('Select Customer')) ?></h5>
                 </div>
                 <div class="card-body">
                     <form method="GET" class="row g-3">
                         <div class="col-md-8">
-                            <label for="customer_id" class="form-label">Customer</label>
+                            <label for="customer_id" class="form-label"><?= htmlspecialchars(t('Customer')) ?></label>
                             <select class="form-control" id="customer_id" name="customer_id" required onchange="this.form.submit()">
-                                <option value="">Select a customer...</option>
+                                <option value=""><?= htmlspecialchars(t('Select a customer...')) ?></option>
                                 <?php foreach ($customers as $customer_item): ?>
                                     <option value="<?= $customer_item['customer_id'] ?>" 
                                         <?= $customer_id == $customer_item['customer_id'] ? 'selected' : '' ?>>
@@ -330,7 +330,7 @@ function checkExpiredDocuments($pdo, $customer_id) {
                         </div>
                         <div class="col-md-4 d-flex align-items-end">
                             <?php if ($customer_id > 0): ?>
-                                <a href="<?= getUrl('customers/documents') ?>" class="btn btn-secondary">Clear Selection</a>
+                                <a href="<?= getUrl('customers/documents') ?>" class="btn btn-secondary"><?= htmlspecialchars(t('Clear Selection')) ?></a>
                             <?php endif; ?>
                         </div>
                     </form>
@@ -347,23 +347,23 @@ function checkExpiredDocuments($pdo, $customer_id) {
                     </h5>
                     <div>
                         <a href="<?= getUrl('customers/details') ?>?id=<?= $customer_id ?>" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-eye"></i> View Customer Details
+                            <i class="bi bi-eye"></i> <?= htmlspecialchars(t('View Customer Details')) ?>
                         </a>
                     </div>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-3">
-                            <strong>Email:</strong> <?= htmlspecialchars($customer['email'] ?? 'N/A') ?>
+                            <strong><?= htmlspecialchars(t('Email:')) ?></strong> <?= htmlspecialchars($customer['email'] ?? 'N/A') ?>
                         </div>
                         <div class="col-md-3">
-                            <strong>Phone:</strong> <?= htmlspecialchars($customer['phone'] ?? 'N/A') ?>
+                            <strong><?= htmlspecialchars(t('Phone:')) ?></strong> <?= htmlspecialchars($customer['phone'] ?? 'N/A') ?>
                         </div>
                         <div class="col-md-3">
-                            <strong>Customer ID:</strong> <?= htmlspecialchars($customer['customer_id']) ?>
+                            <strong><?= htmlspecialchars(t('Customer ID:')) ?></strong> <?= htmlspecialchars($customer['customer_id']) ?>
                         </div>
                         <div class="col-md-3">
-                            <strong>Documents:</strong> 
+                            <strong><?= htmlspecialchars(t('Documents:')) ?></strong> 
                             <span class="badge bg-primary"><?= count($documents) ?></span>
                             <?php
                             $expired_count = checkExpiredDocuments($pdo, $customer_id);
@@ -378,7 +378,7 @@ function checkExpiredDocuments($pdo, $customer_id) {
             <!-- Upload Document Card -->
             <div class="card mb-4">
                 <div class="card-header">
-                    <h5 class="card-title mb-0">Upload New Document</h5>
+                    <h5 class="card-title mb-0"><?= htmlspecialchars(t('Upload New Document')) ?></h5>
                 </div>
                 <div class="card-body">
                     <form method="POST" enctype="multipart/form-data" id="uploadForm">
@@ -386,77 +386,77 @@ function checkExpiredDocuments($pdo, $customer_id) {
                         
                         <div class="row g-3">
                             <div class="col-md-3">
-                                <label for="document_type" class="form-label">Document Type</label>
+                                <label for="document_type" class="form-label"><?= htmlspecialchars(t('Document Type')) ?></label>
                                 <select class="form-control" id="document_type" name="document_type" required>
-                                    <option value="">Select Document Type</option>
-                                    <option value="national_id">National ID</option>
-                                    <option value="passport">Passport</option>
-                                    <option value="driving_license">Driving License</option>
-                                    <option value="birth_certificate">Birth Certificate</option>
-                                    <option value="utility_bill">Utility Bill</option>
-                                    <option value="bank_statement">Bank Statement</option>
-                                    <option value="pay_slip">Pay Slip</option>
-                                    <option value="tax_return">Tax Return</option>
-                                    <option value="business_license">Business License</option>
-                                    <option value="company_registration">Company Registration</option>
-                                    <option value="credit_report">Credit Report</option>
-                                    <option value="reference_letter">Reference Letter</option>
-                                    <option value="employment_letter">Employment Letter</option>
-                                    <option value="rental_agreement">Rental Agreement</option>
-                                    <option value="property_deed">Property Deed</option>
-                                    <option value="academic_certificate">Academic Certificate</option>
-                                    <option value="other">Other</option>
+                                    <option value=""><?= htmlspecialchars(t('Select Document Type')) ?></option>
+                                    <option value="national_id"><?= htmlspecialchars(t('National ID')) ?></option>
+                                    <option value="passport"><?= htmlspecialchars(t('Passport')) ?></option>
+                                    <option value="driving_license"><?= htmlspecialchars(t('Driving License')) ?></option>
+                                    <option value="birth_certificate"><?= htmlspecialchars(t('Birth Certificate')) ?></option>
+                                    <option value="utility_bill"><?= htmlspecialchars(t('Utility Bill')) ?></option>
+                                    <option value="bank_statement"><?= htmlspecialchars(t('Bank Statement')) ?></option>
+                                    <option value="pay_slip"><?= htmlspecialchars(t('Pay Slip')) ?></option>
+                                    <option value="tax_return"><?= htmlspecialchars(t('Tax Return')) ?></option>
+                                    <option value="business_license"><?= htmlspecialchars(t('Business License')) ?></option>
+                                    <option value="company_registration"><?= htmlspecialchars(t('Company Registration')) ?></option>
+                                    <option value="credit_report"><?= htmlspecialchars(t('Credit Report')) ?></option>
+                                    <option value="reference_letter"><?= htmlspecialchars(t('Reference Letter')) ?></option>
+                                    <option value="employment_letter"><?= htmlspecialchars(t('Employment Letter')) ?></option>
+                                    <option value="rental_agreement"><?= htmlspecialchars(t('Rental Agreement')) ?></option>
+                                    <option value="property_deed"><?= htmlspecialchars(t('Property Deed')) ?></option>
+                                    <option value="academic_certificate"><?= htmlspecialchars(t('Academic Certificate')) ?></option>
+                                    <option value="other"><?= htmlspecialchars(t('Other')) ?></option>
                                 </select>
                             </div>
                             
                             <div class="col-md-3">
-                                <label for="document_name" class="form-label">Document Name</label>
+                                <label for="document_name" class="form-label"><?= htmlspecialchars(t('Document Name')) ?></label>
                                 <input type="text" class="form-control" id="document_name" name="document_name" 
-                                       placeholder="e.g., Passport Copy, Salary Slip" required>
+                                       placeholder="<?= htmlspecialchars(t('e.g., Passport Copy, Salary Slip')) ?>" required>
                             </div>
                             
                             <div class="col-md-3">
-                                <label for="document_date" class="form-label">Document Date</label>
+                                <label for="document_date" class="form-label"><?= htmlspecialchars(t('Document Date')) ?></label>
                                 <input type="date" class="form-control" id="document_date" name="document_date" 
                                        value="<?= date('Y-m-d') ?>">
                             </div>
 
                             <div class="col-md-3">
-                                <label for="expiry_date" class="form-label">Expiry Date (if applicable)</label>
+                                <label for="expiry_date" class="form-label"><?= htmlspecialchars(t('Expiry Date (if applicable)')) ?></label>
                                 <input type="date" class="form-control" id="expiry_date" name="expiry_date">
-                                <div class="form-text">Leave blank if no expiry</div>
+                                <div class="form-text"><?= htmlspecialchars(t('Leave blank if no expiry')) ?></div>
                             </div>
                             
                             <div class="col-md-12">
-                                <label for="description" class="form-label">Description</label>
+                                <label for="description" class="form-label"><?= htmlspecialchars(t('Description')) ?></label>
                                 <textarea class="form-control" id="description" name="description" 
-                                          rows="2" placeholder="Optional description of the document"></textarea>
+                                          rows="2" placeholder="<?= htmlspecialchars(t('Optional description of the document')) ?>"></textarea>
                             </div>
                             
                             <div class="col-md-6">
-                                <label for="document_file" class="form-label">Document File</label>
+                                <label for="document_file" class="form-label"><?= htmlspecialchars(t('Document File')) ?></label>
                                 <input type="file" class="form-control" id="document_file" name="document_file" 
                                        accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.txt,.xls,.xlsx" required>
                                 <div class="form-text">
-                                    Allowed files: PDF, Word, Excel, Images (JPG, PNG, GIF), Text. Max size: 10MB
+                                    <?= htmlspecialchars(t('Allowed files: PDF, Word, Excel, Images (JPG, PNG, GIF), Text. Max size: 10MB')) ?>
                                 </div>
                             </div>
                             
                             <div class="col-md-6">
-                                <label for="tags" class="form-label">Tags</label>
+                                <label for="tags" class="form-label"><?= htmlspecialchars(t('Tags')) ?></label>
                                 <input type="text" class="form-control" id="tags" name="tags" 
-                                       placeholder="e.g., verified, pending_review, important">
+                                       placeholder="<?= htmlspecialchars(t('e.g., verified, pending_review, important')) ?>">
                                 <div class="form-text">
-                                    Separate multiple tags with commas
+                                    <?= htmlspecialchars(t('Separate multiple tags with commas')) ?>
                                 </div>
                             </div>
                             
                             <div class="col-12">
                                 <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-upload"></i> Upload Document
+                                    <i class="bi bi-upload"></i> <?= htmlspecialchars(t('Upload Document')) ?>
                                 </button>
                                 <button type="button" class="btn btn-secondary" onclick="resetUploadForm()">
-                                    <i class="bi bi-arrow-clockwise"></i> Reset
+                                    <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Reset')) ?>
                                 </button>
                             </div>
                         </div>
@@ -470,10 +470,10 @@ function checkExpiredDocuments($pdo, $customer_id) {
                     <h5 class="card-title mb-0">Customer Documents (<?= count($documents) ?>)</h5>
                     <div>
                         <button type="button" class="btn btn-sm btn-success" onclick="exportDocumentList()">
-                            <i class="bi bi-download"></i> Export List
+                            <i class="bi bi-download"></i> <?= htmlspecialchars(t('Export List')) ?>
                         </button>
                         <button type="button" class="btn btn-sm btn-info" onclick="toggleExpiryFilter()">
-                            <i class="bi bi-clock"></i> Show Expired
+                            <i class="bi bi-clock"></i> <?= htmlspecialchars(t('Show Expired')) ?>
                         </button>
                     </div>
                 </div>
@@ -483,16 +483,16 @@ function checkExpiredDocuments($pdo, $customer_id) {
                             <table class="table table-striped table-bordered" id="documentsTable">
                                 <thead>
                                     <tr>
-                                        <th>Document Name</th>
-                                        <th>Type</th>
-                                        <th>File</th>
-                                        <th>Size</th>
-                                        <th>Document Date</th>
-                                        <th>Expiry Date</th>
-                                        <th>Uploaded By</th>
-                                        <th>Upload Date</th>
-                                        <th>Tags</th>
-                                        <th>Actions</th>
+                                        <th><?= htmlspecialchars(t('Document Name')) ?></th>
+                                        <th><?= htmlspecialchars(t('Type')) ?></th>
+                                        <th><?= htmlspecialchars(t('File')) ?></th>
+                                        <th><?= htmlspecialchars(t('Size')) ?></th>
+                                        <th><?= htmlspecialchars(t('Document Date')) ?></th>
+                                        <th><?= htmlspecialchars(t('Expiry Date')) ?></th>
+                                        <th><?= htmlspecialchars(t('Uploaded By')) ?></th>
+                                        <th><?= htmlspecialchars(t('Upload Date')) ?></th>
+                                        <th><?= htmlspecialchars(t('Tags')) ?></th>
+                                        <th><?= htmlspecialchars(t('Actions')) ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -507,7 +507,7 @@ function checkExpiredDocuments($pdo, $customer_id) {
                                                     <br><small class="text-muted"><?= htmlspecialchars($doc['description']) ?></small>
                                                 <?php endif; ?>
                                                 <?php if ($is_expired): ?>
-                                                    <br><small class="text-danger"><i class="bi bi-exclamation-triangle"></i> Expired</small>
+                                                    <br><small class="text-danger"><i class="bi bi-exclamation-triangle"></i> <?= htmlspecialchars(t('Expired')) ?></small>
                                                 <?php endif; ?>
                                             </td>
                                             <td>
@@ -553,20 +553,20 @@ function checkExpiredDocuments($pdo, $customer_id) {
                                                     <a href="<?= htmlspecialchars(getUrl(customerDocWebPath($doc['file_path']))) ?>"
                                                        class="btn btn-outline-primary"
                                                        target="_blank"
-                                                       title="View Document">
+                                                       title="<?= htmlspecialchars(t('View Document')) ?>">
                                                         <i class="bi bi-eye"></i>
                                                     </a>
                                                     <a href="<?= htmlspecialchars(getUrl(customerDocWebPath($doc['file_path']))) ?>"
                                                        class="btn btn-outline-success"
                                                        download="<?= htmlspecialchars($doc['original_filename']) ?>"
-                                                       title="Download">
+                                                       title="<?= htmlspecialchars(t('Download')) ?>">
                                                         <i class="bi bi-download"></i>
                                                     </a>
                                                     <?php if ($_SESSION['user_role'] === 'Admin'): ?>
                                                     <button type="button" 
                                                             class="btn btn-outline-danger" 
                                                             onclick="confirmDelete(<?= $doc['id'] ?>, '<?= htmlspecialchars($doc['document_name']) ?>')"
-                                                            title="Delete Document">
+                                                            title="<?= htmlspecialchars(t('Delete Document')) ?>">
                                                         <i class="bi bi-trash"></i>
                                                     </button>
                                                     <?php endif; ?>
@@ -579,7 +579,7 @@ function checkExpiredDocuments($pdo, $customer_id) {
                         </div>
                     <?php else: ?>
                         <div class="alert alert-info text-center">
-                            <i class="bi bi-info-circle"></i> No documents found for this customer. Upload documents using the form above.
+                            <i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('No documents found for this customer. Upload documents using the form above.')) ?>
                         </div>
                     <?php endif; ?>
                 </div>
@@ -587,11 +587,11 @@ function checkExpiredDocuments($pdo, $customer_id) {
 
             <?php elseif ($customer_id > 0): ?>
                 <div class="alert alert-danger text-center">
-                    <i class="bi bi-exclamation-triangle"></i> Customer not found.
+                    <i class="bi bi-exclamation-triangle"></i> <?= htmlspecialchars(t('Customer not found.')) ?>
                 </div>
             <?php else: ?>
                 <div class="alert alert-info text-center">
-                    <i class="bi bi-info-circle"></i> Please select a customer to manage documents.
+                    <i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Please select a customer to manage documents.')) ?>
                 </div>
             <?php endif; ?>
         </div>
@@ -603,16 +603,16 @@ function checkExpiredDocuments($pdo, $customer_id) {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Confirm Delete</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><?= htmlspecialchars(t('Confirm Delete')) ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
-                <p>Are you sure you want to delete document "<span id="deleteDocName"></span>"?</p>
-                <p class="text-danger"><strong>This action cannot be undone.</strong></p>
+                <p><?= htmlspecialchars(t('Are you sure you want to delete document "')) ?><span id="deleteDocName"></span>"?</p>
+                <p class="text-danger"><strong><?= htmlspecialchars(t('This action cannot be undone.')) ?></strong></p>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <a href="#" id="confirmDeleteBtn" class="btn btn-danger">Delete Document</a>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                <a href="#" id="confirmDeleteBtn" class="btn btn-danger"><?= htmlspecialchars(t('Delete Document')) ?></a>
             </div>
         </div>
     </div>
@@ -653,10 +653,10 @@ $(document).ready(function() {
             { targets: [9], orderable: false }
         ],
         language: {
-            search: "Search documents:",
-            lengthMenu: "Show _MENU_ documents per page",
-            info: "Showing _START_ to _END_ of _TOTAL_ documents",
-            infoEmpty: "No documents available",
+            search: <?= tj('Search documents:') ?>,
+            lengthMenu: <?= tj('Show _MENU_ documents per page') ?>,
+            info: <?= tj('Showing _START_ to _END_ of _TOTAL_ documents') ?>,
+            infoEmpty: <?= tj('No documents available') ?>,
             infoFiltered: "(filtered from _MAX_ total documents)"
         }
     });
@@ -668,7 +668,7 @@ document.getElementById('document_file').addEventListener('change', function(e) 
     if (file) {
         const fileSize = file.size / 1024 / 1024; // MB
         if (fileSize > 10) {
-            alert('File size exceeds 10MB limit. Please choose a smaller file.');
+            alert(<?= tj('File size exceeds 10MB limit. Please choose a smaller file.') ?>);
             e.target.value = '';
         }
         
@@ -686,7 +686,7 @@ document.getElementById('uploadForm').addEventListener('submit', function(e) {
     const fileInput = document.getElementById('document_file');
     if (fileInput.files.length === 0) {
         e.preventDefault();
-        alert('Please select a file to upload.');
+        alert(<?= tj('Please select a file to upload.') ?>);
         return;
     }
     
@@ -694,7 +694,7 @@ document.getElementById('uploadForm').addEventListener('submit', function(e) {
     const fileSize = file.size / 1024 / 1024;
     if (fileSize > 10) {
         e.preventDefault();
-        alert('File size exceeds 10MB limit. Please choose a smaller file.');
+        alert(<?= tj('File size exceeds 10MB limit. Please choose a smaller file.') ?>);
         return;
     }
 });

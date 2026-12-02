@@ -241,8 +241,8 @@ $accent = getSetting('print_template_color_qt_meadow', '#2f7d4f');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:16px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -250,7 +250,7 @@ $accent = getSetting('print_template_color_qt_meadow', '#2f7d4f');
     <div class="header">
         <div class="company-block">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars(getUrl($comp['logo'])) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars(getUrl($comp['logo'])) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <div>
                 <h1><?= htmlspecialchars($comp['name']) ?></h1>
@@ -269,21 +269,21 @@ $accent = getSetting('print_template_color_qt_meadow', '#2f7d4f');
                 </div>
             </div>
         </div>
-        <div class="doc-title-pill"><h2>QUOTATION</h2></div>
+        <div class="doc-title-pill"><h2><?= htmlspecialchars(t('QUOTATION')) ?></h2></div>
     </div>
 
     <div class="meta-strip">
-        <div class="meta-chip"><div class="lbl">Quote #</div><div class="val"><?= htmlspecialchars($order['order_number']) ?></div></div>
-        <div class="meta-chip"><div class="lbl">Quote Date</div><div class="val"><?= date('d M Y', strtotime($order['order_date'])) ?></div></div>
+        <div class="meta-chip"><div class="lbl"><?= htmlspecialchars(t('Quote #')) ?></div><div class="val"><?= htmlspecialchars($order['order_number']) ?></div></div>
+        <div class="meta-chip"><div class="lbl"><?= htmlspecialchars(t('Quote Date')) ?></div><div class="val"><?= date('d M Y', strtotime($order['order_date'])) ?></div></div>
         <?php if (!empty($order['quote_valid_until'])): ?>
-        <div class="meta-chip valid-until"><div class="lbl">Valid Until</div><div class="val"><?= date('d M Y', strtotime($order['quote_valid_until'])) ?></div></div>
+        <div class="meta-chip valid-until"><div class="lbl"><?= htmlspecialchars(t('Valid Until')) ?></div><div class="val"><?= date('d M Y', strtotime($order['quote_valid_until'])) ?></div></div>
         <?php endif; ?>
-        <div class="meta-chip"><div class="lbl">Status</div><div class="val"><?= strtoupper($order['status']) ?></div></div>
+        <div class="meta-chip"><div class="lbl"><?= htmlspecialchars(t('Status')) ?></div><div class="val"><?= strtoupper($order['status']) ?></div></div>
     </div>
 
     <div class="panel-row">
         <div class="panel">
-            <h3>Customer</h3>
+            <h3><?= htmlspecialchars(t('Customer')) ?></h3>
             <p><strong><?= caseFormat($order['customer_name']) ?></strong></p>
             <?php foreach ($addr_lines as $addr_line): ?>
             <p><?= htmlspecialchars($addr_line) ?></p>
@@ -299,28 +299,28 @@ $accent = getSetting('print_template_color_qt_meadow', '#2f7d4f');
             <?php endif; ?>
         </div>
         <div class="panel">
-            <h3>Quotation Information</h3>
-            <?php if (!empty($order['project_contract_no'])): ?><p><strong>Contract No:</strong> <?= htmlspecialchars($order['project_contract_no']) ?></p><?php endif; ?>
-            <?php if (!empty($order['project_name'])): ?><p><strong>Project:</strong> <?= htmlspecialchars($order['project_name']) ?></p><?php endif; ?>
+            <h3><?= htmlspecialchars(t('Quotation Information')) ?></h3>
+            <?php if (!empty($order['project_contract_no'])): ?><p><strong><?= htmlspecialchars(t('Contract No:')) ?></strong> <?= htmlspecialchars($order['project_contract_no']) ?></p><?php endif; ?>
+            <?php if (!empty($order['project_name'])): ?><p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($order['project_name']) ?></p><?php endif; ?>
             <?php if (!empty($order['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($order['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Salesperson:</strong> <?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></p>
-            <p><strong>Prepared By:</strong> <?= htmlspecialchars($creator_label) ?></p>
+            <p><strong><?= htmlspecialchars(t('Salesperson:')) ?></strong> <?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= htmlspecialchars($creator_label) ?></p>
         </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:34px;">S/NO</th>
+                <th class="text-center" style="width:34px;"><?= htmlspecialchars(t('S/NO')) ?></th>
                 <?php if ($svcLayout): ?>
-                <th class="text-center" style="width:30%;">Service Name</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:30%;"><?= htmlspecialchars(t('Service Name')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php else: ?>
-                <th class="text-center" style="width:90px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
+                <th class="text-center" style="width:90px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
                 <?php endif; ?>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:95px;">Unit Price</th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
             </tr>
         </thead>
@@ -350,7 +350,7 @@ $accent = getSetting('print_template_color_qt_meadow', '#2f7d4f');
     <div class="totals-section">
         <?php if ($has_bank): ?>
         <div class="bank-details">
-            <h3>Account Details</h3>
+            <h3><?= htmlspecialchars(t('Account Details')) ?></h3>
             <?= renderPaymentAccountsBlock($pa) ?>
         </div>
         <?php else: ?>
@@ -358,24 +358,24 @@ $accent = getSetting('print_template_color_qt_meadow', '#2f7d4f');
         <?php endif; ?>
 
         <div class="totals">
-            <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
             <?php if (floatval($order['discount_amount']) > 0): ?>
-            <div class="totals-row"><span>Discount:</span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
             <?php endif; ?>
             <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span></div>
             <?php if (floatval($order['shipping_cost']) > 0): ?>
-            <div class="totals-row"><span>Shipping:</span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Shipping:')) ?></span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
             <?php endif; ?>
-            <div class="totals-row grand-total"><span>GRAND TOTAL:</span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
+            <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
         </div>
     </div>
 
     <div class="notes-section">
         <?php if (!empty($order['notes'])): ?>
-        <div><strong>Notes:</strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Notes:')) ?></strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
         <?php endif; ?>
         <?php if (!empty($order['terms_conditions'])): ?>
-        <div><strong>Terms &amp; Conditions:</strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Terms & Conditions:')) ?></strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
         <?php endif; ?>
     </div>
 

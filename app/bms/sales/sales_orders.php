@@ -407,7 +407,7 @@ foreach ($orders as $order) {
             </p>
 
             <div class="py-2 mt-2">
-                <h3 class="fw-bold mb-1 text-dark text-uppercase">SALES ORDERS LIST</h3>
+                <h3 class="fw-bold mb-1 text-dark text-uppercase"><?= htmlspecialchars(t('SALES ORDERS LIST')) ?></h3>
                 <p class="text-dark mb-0 small text-uppercase">
                     <?php if (!empty($filtered_customer_name)) echo "CUSTOMER: " . htmlspecialchars($filtered_customer_name) . " | "; ?>
                     PRINTED ON: <?= date('M d, Y h:i A') ?>
@@ -425,8 +425,8 @@ foreach ($orders as $order) {
                     <!-- Breadcrumbs -->
                     <nav aria-label="breadcrumb" class="mb-2">
                         <ol class="breadcrumb mb-0">
-                            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-                            <li class="breadcrumb-item active">Sales Orders</li>
+                            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+                            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Sales Orders')) ?></li>
                         </ol>
                     </nav>
                     <h2 class="fw-bold mb-1">
@@ -434,7 +434,7 @@ foreach ($orders as $order) {
                         <?php if (!empty($filtered_customer_name)): ?>
                             <span class="text-primary small fw-normal ms-2">| <?= caseFormat($filtered_customer_name) ?></span>
                             <a href="<?= getUrl('sales_orders') ?>" class="btn btn-sm btn-outline-secondary ms-2 rounded-pill shadow-sm">
-                                <i class="bi bi-x-circle"></i> View All
+                                <i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('View All')) ?>
                             </a>
                         <?php endif; ?>
                     </h2>
@@ -449,7 +449,7 @@ foreach ($orders as $order) {
                 <div class="d-flex gap-2">
                     <?php if ($can_create_sales_orders): ?>
                     <a href="<?= getUrl('sales_order_create') ?>" class="btn btn-primary btn-sm shadow-sm">
-                        <i class="bi bi-plus-circle me-1"></i> New Sales Order
+                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Sales Order')) ?>
                     </a>
                     <?php endif; ?>
                 </div>
@@ -467,28 +467,28 @@ foreach ($orders as $order) {
                         <div class="col-auto bg-primary d-flex align-items-center px-4 py-3">
                             <div class="text-white text-center">
                                 <i class="bi bi-person-vcard fs-1"></i>
-                                <div class="small fw-bold mt-1 text-uppercase opacity-75">Customer</div>
+                                <div class="small fw-bold mt-1 text-uppercase opacity-75"><?= htmlspecialchars(t('Customer')) ?></div>
                             </div>
                         </div>
                         <div class="col p-4">
                             <div class="row g-3">
                                 <div class="col-md-3">
-                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1">Customer Code</label>
+                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Customer Code')) ?></label>
                                     <span class="fw-bold fs-5 custom-code"><?= caseFormat($filtered_customer['customer_code']) ?></span>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1">Name & Company</label>
+                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Name & Company')) ?></label>
                                     <span class="fw-bold fs-6 d-block"><?= caseFormat($filtered_customer['customer_name'] ?? '') ?></span>
                                     <?php if (!empty($filtered_customer['company_name'])): ?>
                                         <small class="text-muted"><?= caseFormat($filtered_customer['company_name']) ?></small>
                                     <?php endif; ?>
                                 </div>
                                 <div class="col-md-2">
-                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1">Tax ID (TIN)</label>
+                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Tax ID (TIN)')) ?></label>
                                     <span class="badge bg-info text-dark fw-bold"><?= !empty($filtered_customer['tax_id']) ? caseFormat($filtered_customer['tax_id']) : 'N/A' ?></span>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1">Contact Info</label>
+                                    <label class="text-muted small fw-bold text-uppercase d-block mb-1"><?= htmlspecialchars(t('Contact Info')) ?></label>
                                     <div class="d-flex flex-wrap gap-3">
                                         <?php if (!empty($filtered_customer['email'])): ?>
                                             <span><i class="bi bi-envelope text-primary me-1"></i> <?= caseFormat($filtered_customer['email']) ?></span>
@@ -518,7 +518,7 @@ foreach ($orders as $order) {
                     <div class="stats-icon"><i class="bi bi-cart"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold" id="stat-total-orders">0</h4>
-                        <small class="text-uppercase small fw-bold">Total Orders</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Total Orders')) ?></small>
                     </div>
                 </div>
             </div>
@@ -529,7 +529,7 @@ foreach ($orders as $order) {
                     <div class="stats-icon"><i class="bi bi-clock-history"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold" id="stat-pending-orders">0</h4>
-                        <small class="text-uppercase small fw-bold">Pending Orders</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Pending Orders')) ?></small>
                     </div>
                 </div>
             </div>
@@ -540,7 +540,7 @@ foreach ($orders as $order) {
                     <div class="stats-icon"><i class="bi bi-hourglass-split"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold" id="stat-outstanding">0.00</h4>
-                        <small class="text-uppercase small fw-bold">Outstanding</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Outstanding')) ?></small>
                         <div class="text-muted" id="stat-collected-sub" style="font-size:0.7rem;line-height:1.3;"></div>
                     </div>
                 </div>
@@ -552,7 +552,7 @@ foreach ($orders as $order) {
                     <div class="stats-icon"><i class="bi bi-cash-stack"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold" id="stat-total-value">0.00</h4>
-                        <small class="text-uppercase small fw-bold">Total Sales Value</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Total Sales Value')) ?></small>
                     </div>
                 </div>
             </div>
@@ -562,28 +562,28 @@ foreach ($orders as $order) {
     <!-- Filters & Search Card -->
     <div class="card mb-4 border-0 shadow-sm d-print-none">
         <div class="card-header bg-light py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i>Filters & Search</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i><?= htmlspecialchars(t('Filters & Search')) ?></h6>
         </div>
         <div class="card-body">
             <form id="filterForm" class="row g-3">
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Status')) ?></label>
                     <select class="form-select border-0 bg-light" name="status">
-                        <option value="">All Statuses</option>
-                        <option value="pending" <?= $status_filter == 'pending' ? 'selected' : '' ?>>Pending</option>
-                        <option value="reviewed" <?= $status_filter == 'reviewed' ? 'selected' : '' ?>>Reviewed</option>
-                        <option value="approved" <?= $status_filter == 'approved' ? 'selected' : '' ?>>Approved</option>
-                        <option value="processing" <?= $status_filter == 'processing' ? 'selected' : '' ?>>Processing</option>
-                        <option value="partially_delivered" <?= $status_filter == 'partially_delivered' ? 'selected' : '' ?>>Partially Delivered</option>
-                        <option value="delivered" <?= $status_filter == 'delivered' ? 'selected' : '' ?>>Delivered</option>
-                        <option value="completed" <?= $status_filter == 'completed' ? 'selected' : '' ?>>Completed</option>
-                        <option value="cancelled" <?= $status_filter == 'cancelled' ? 'selected' : '' ?>>Cancelled</option>
+                        <option value=""><?= htmlspecialchars(t('All Statuses')) ?></option>
+                        <option value="pending" <?= $status_filter == 'pending' ? 'selected' : '' ?>><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="reviewed" <?= $status_filter == 'reviewed' ? 'selected' : '' ?>><?= htmlspecialchars(t('Reviewed')) ?></option>
+                        <option value="approved" <?= $status_filter == 'approved' ? 'selected' : '' ?>><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="processing" <?= $status_filter == 'processing' ? 'selected' : '' ?>><?= htmlspecialchars(t('Processing')) ?></option>
+                        <option value="partially_delivered" <?= $status_filter == 'partially_delivered' ? 'selected' : '' ?>><?= htmlspecialchars(t('Partially Delivered')) ?></option>
+                        <option value="delivered" <?= $status_filter == 'delivered' ? 'selected' : '' ?>><?= htmlspecialchars(t('Delivered')) ?></option>
+                        <option value="completed" <?= $status_filter == 'completed' ? 'selected' : '' ?>><?= htmlspecialchars(t('Completed')) ?></option>
+                        <option value="cancelled" <?= $status_filter == 'cancelled' ? 'selected' : '' ?>><?= htmlspecialchars(t('Cancelled')) ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Customer</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Customer')) ?></label>
                     <select class="form-select border-0 bg-light" name="customer">
-                        <option value="">All Customers</option>
+                        <option value=""><?= htmlspecialchars(t('All Customers')) ?></option>
                         <?php foreach ($customers as $customer): ?>
                             <option value="<?= $customer['customer_id'] ?>" <?= $customer_filter == $customer['customer_id'] ? 'selected' : '' ?>>
                                 <?= caseFormat($customer['customer_name']) ?>
@@ -595,9 +595,9 @@ foreach ($orders as $order) {
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Salesperson</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Salesperson')) ?></label>
                     <select class="form-select border-0 bg-light" name="salesperson">
-                        <option value="">All Salespeople</option>
+                        <option value=""><?= htmlspecialchars(t('All Salespeople')) ?></option>
                         <?php foreach ($salespeople as $salesperson): ?>
                             <option value="<?= $salesperson['user_id'] ?>" <?= $salesperson_filter == $salesperson['user_id'] ? 'selected' : '' ?>>
                                 <?= caseFormat($salesperson['username']) ?>
@@ -606,28 +606,28 @@ foreach ($orders as $order) {
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Payment</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Payment')) ?></label>
                     <select class="form-select border-0 bg-light" name="payment_status">
-                        <option value="">All Payments</option>
-                        <option value="unpaid" <?= $payment_filter == 'unpaid' ? 'selected' : '' ?>>Unpaid</option>
-                        <option value="partial" <?= $payment_filter == 'partial' ? 'selected' : '' ?>>Partial</option>
-                        <option value="paid" <?= $payment_filter == 'paid' ? 'selected' : '' ?>>Paid</option>
+                        <option value=""><?= htmlspecialchars(t('All Payments')) ?></option>
+                        <option value="unpaid" <?= $payment_filter == 'unpaid' ? 'selected' : '' ?>><?= htmlspecialchars(t('Unpaid')) ?></option>
+                        <option value="partial" <?= $payment_filter == 'partial' ? 'selected' : '' ?>><?= htmlspecialchars(t('Partial')) ?></option>
+                        <option value="paid" <?= $payment_filter == 'paid' ? 'selected' : '' ?>><?= htmlspecialchars(t('Paid')) ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('From')) ?></label>
                     <input type="date" class="form-control border-0 bg-light" name="date_from" value="<?= $date_from ?>">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('To')) ?></label>
                     <input type="date" class="form-control border-0 bg-light" name="date_to" value="<?= $date_to ?>">
                 </div>
                 <div class="col-12 d-flex justify-content-end gap-2 mt-3">
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-filter me-1"></i> Apply Filter
+                        <i class="bi bi-filter me-1"></i> <?= htmlspecialchars(t('Apply Filter')) ?>
                     </button>
                     <a href="<?= getUrl('sales_orders') ?>" class="btn btn-outline-primary px-4">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Clear')) ?>
                     </a>
                 </div>
             </form>
@@ -637,7 +637,7 @@ foreach ($orders as $order) {
     <!-- Actions Bar -->
     <div class="mb-3 d-print-none text-start">
         <span class="badge bg-white text-dark border border-light-subtle px-3 py-2 fs-6 rounded-2 shadow-sm">
-            <i class="bi bi-check-circle-fill text-success me-1"></i> Sales Order Records
+            <i class="bi bi-check-circle-fill text-success me-1"></i> <?= htmlspecialchars(t('Sales Order Records')) ?>
         </span>
     </div>
 
@@ -645,18 +645,18 @@ foreach ($orders as $order) {
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm border rounded-2 overflow-hidden">
                 <button type="button" class="btn btn-outline-primary fw-medium px-3 border-0" onclick="copyTable()">
-                    <i class="bi bi-clipboard me-1"></i> Copy
+                    <i class="bi bi-clipboard me-1"></i> <?= htmlspecialchars(t('Copy')) ?>
                 </button>
                 <button type="button" class="btn btn-outline-primary fw-medium px-3 border-0 border-start" onclick="exportExcel()">
-                    <i class="bi bi-file-earmark-spreadsheet me-1"></i> Export
+                    <i class="bi bi-file-earmark-spreadsheet me-1"></i> <?= htmlspecialchars(t('Export')) ?>
                 </button>
                 <button type="button" class="btn btn-outline-primary fw-medium px-3 border-0 border-start" onclick="window.print()">
-                    <i class="bi bi-printer me-1"></i> Print
+                    <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
             </div>
             
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= htmlspecialchars(t('Show:')) ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" id="filter_limit" style="width: 60px; box-shadow: none; background: transparent;" onchange="loadOrders()">
                     <option value="10" selected>10</option>
                     <option value="25">25</option>
@@ -673,19 +673,19 @@ foreach ($orders as $order) {
             <table class="table table-hover align-middle mb-0" id="salesOrdersTable" style="width:100%">
                 <thead class="bg-light text-uppercase small fw-bold">
                     <tr>
-                        <th style="width:50px;" class="ps-4">S/NO</th>
-                        <th class="ps-4">Order #</th>
-                        <th>Date</th>
-                        <th>Customer</th>
-                        <?php if ($enable_projects): ?><th>Project</th><?php endif; ?>
-                        <th>Warehouse</th>
-                        <th class="text-center">Type</th>
-                        <th class="text-center d-print-none">Items</th>
-                        <th class="text-end">Total Amount</th>
-                        <th class="text-center d-print-none">Payment</th>
-                        <th class="text-center d-print-none">Delivery</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-end pe-4 d-print-none">Actions</th>
+                        <th style="width:50px;" class="ps-4"><?= htmlspecialchars(t('S/NO')) ?></th>
+                        <th class="ps-4"><?= htmlspecialchars(t('Order #')) ?></th>
+                        <th><?= htmlspecialchars(t('Date')) ?></th>
+                        <th><?= htmlspecialchars(t('Customer')) ?></th>
+                        <?php if ($enable_projects): ?><th><?= htmlspecialchars(t('Project')) ?></th><?php endif; ?>
+                        <th><?= htmlspecialchars(t('Warehouse')) ?></th>
+                        <th class="text-center"><?= htmlspecialchars(t('Type')) ?></th>
+                        <th class="text-center d-print-none"><?= htmlspecialchars(t('Items')) ?></th>
+                        <th class="text-end"><?= htmlspecialchars(t('Total Amount')) ?></th>
+                        <th class="text-center d-print-none"><?= htmlspecialchars(t('Payment')) ?></th>
+                        <th class="text-center d-print-none"><?= htmlspecialchars(t('Delivery')) ?></th>
+                        <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                        <th class="text-end pe-4 d-print-none"><?= htmlspecialchars(t('Actions')) ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -817,7 +817,7 @@ function initTable() {
                         const isOverdue = due < today && !['delivered','completed','cancelled'].includes(row.status);
                         html += `<br><small class="${isOverdue ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size:0.65rem;">`;
                         html += `Due: ${row.delivery_date}`;
-                        if (isOverdue) html += ` <span class="badge bg-danger py-0 px-1" style="font-size:0.55rem;line-height:1.4;">LATE</span>`;
+                        if (isOverdue) html += ` <span class="badge bg-danger py-0 px-1" style="font-size:0.55rem;line-height:1.4;"><?= htmlspecialchars(t('LATE')) ?></span>`;
                         html += `</small>`;
                     }
                     return html;
@@ -883,9 +883,9 @@ function initTable() {
                         return '<span class="text-muted small">—</span>';
                     }
                     const pct = paid / total;
-                    if (pct >= 0.999) return '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 py-1" style="font-size:0.6rem;">PAID</span>';
-                    if (pct > 0.001)  return '<span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 py-1" style="font-size:0.6rem;">PARTIAL</span>';
-                    return '<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 py-1" style="font-size:0.6rem;">UNPAID</span>';
+                    if (pct >= 0.999) return '<span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 py-1" style="font-size:0.6rem;"><?= htmlspecialchars(t('PAID')) ?></span>';
+                    if (pct > 0.001)  return '<span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-25 py-1" style="font-size:0.6rem;"><?= htmlspecialchars(t('PARTIAL')) ?></span>';
+                    return '<span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 py-1" style="font-size:0.6rem;"><?= htmlspecialchars(t('UNPAID')) ?></span>';
                 }
             },
             {
@@ -936,18 +936,18 @@ function initTable() {
                                 <i class="bi bi-gear"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                                <li><a class="dropdown-item py-2" href="sales_order_view?id=${row.sales_order_id}"><i class="bi bi-eye text-primary me-2"></i> View Details</a></li>
+                                <li><a class="dropdown-item py-2" href="sales_order_view?id=${row.sales_order_id}"><i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View Details')) ?></a></li>
                                 <li>
                                     <div class="d-flex align-items-center dropdown-item py-0 pe-1">
-                                        <a class="flex-grow-1 py-2 text-decoration-none text-dark" href="#" onclick="printSalesOrderRow(${row.sales_order_id}); return false;"><i class="bi bi-printer text-dark me-2"></i> Print Order</a>
-                                        <button type="button" class="btn btn-sm border-0 p-1 text-muted" title="Choose a different template" onclick="event.stopPropagation(); $('#soTplSub${row.sales_order_id}').toggleClass('d-none'); $(this).find('i').toggleClass('bi-chevron-down bi-chevron-up');">
+                                        <a class="flex-grow-1 py-2 text-decoration-none text-dark" href="#" onclick="printSalesOrderRow(${row.sales_order_id}); return false;"><i class="bi bi-printer text-dark me-2"></i> <?= htmlspecialchars(t('Print Order')) ?></a>
+                                        <button type="button" class="btn btn-sm border-0 p-1 text-muted" title="<?= htmlspecialchars(t('Choose a different template')) ?>" onclick="event.stopPropagation(); $('#soTplSub${row.sales_order_id}').toggleClass('d-none'); $(this).find('i').toggleClass('bi-chevron-down bi-chevron-up');">
                                             <i class="bi bi-chevron-down"></i>
                                         </button>
                                     </div>
                                     <ul class="list-unstyled ms-4 mb-1 d-none" id="soTplSub${row.sales_order_id}">
-                                        <li><a class="dropdown-item py-1 small text-muted" href="#" onclick="printSalesOrderRow(${row.sales_order_id}, 'confirmation'); return false;">Confirmation Template</a></li>
-                                        <li><a class="dropdown-item py-1 small text-muted" href="#" onclick="printSalesOrderRow(${row.sales_order_id}, 'ledger'); return false;">Ledger Template</a></li>
-                                        <li><a class="dropdown-item py-1 small text-muted" href="#" onclick="printSalesOrderRow(${row.sales_order_id}, 'studio'); return false;">Studio Template</a></li>
+                                        <li><a class="dropdown-item py-1 small text-muted" href="#" onclick="printSalesOrderRow(${row.sales_order_id}, 'confirmation'); return false;"><?= htmlspecialchars(t('Confirmation Template')) ?></a></li>
+                                        <li><a class="dropdown-item py-1 small text-muted" href="#" onclick="printSalesOrderRow(${row.sales_order_id}, 'ledger'); return false;"><?= htmlspecialchars(t('Ledger Template')) ?></a></li>
+                                        <li><a class="dropdown-item py-1 small text-muted" href="#" onclick="printSalesOrderRow(${row.sales_order_id}, 'studio'); return false;"><?= htmlspecialchars(t('Studio Template')) ?></a></li>
                                     </ul>
                                 </li>
                     `;
@@ -958,35 +958,35 @@ function initTable() {
                     // active only after the order has been reviewed.
                     if (inWorkflow && SO_CAN_REVIEW) {
                         if (isPending) {
-                            actions += `<li><a class="dropdown-item py-2 text-primary fw-bold" href="javascript:void(0)" onclick="reviewSalesOrder(${row.sales_order_id}, '${row.order_number}')"><i class="bi bi-check2 me-2"></i> Mark Reviewed</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2 text-primary fw-bold" href="javascript:void(0)" onclick="reviewSalesOrder(${row.sales_order_id}, '${row.order_number}')"><i class="bi bi-check2 me-2"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></a></li>`;
                         } else {
-                            actions += `<li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="Already reviewed" tabindex="-1" aria-disabled="true"><i class="bi bi-check2 me-2"></i> Mark Reviewed</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="<?= htmlspecialchars(t('Already reviewed')) ?>" tabindex="-1" aria-disabled="true"><i class="bi bi-check2 me-2"></i> <?= htmlspecialchars(t('Mark Reviewed')) ?></a></li>`;
                         }
                     }
                     if (inWorkflow && SO_CAN_APPROVE) {
                         if (isReviewed) {
-                            actions += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveSalesOrder(${row.sales_order_id}, '${row.order_number}')"><i class="bi bi-check-circle me-2"></i> Approve Order</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveSalesOrder(${row.sales_order_id}, '${row.order_number}')"><i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Approve Order')) ?></a></li>`;
                         } else {
-                            actions += `<li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="Must be reviewed before approval" tabindex="-1" aria-disabled="true"><i class="bi bi-check-circle me-2"></i> Approve Order</a></li>`;
+                            actions += `<li><a class="dropdown-item py-2 text-muted disabled" href="javascript:void(0)" title="<?= htmlspecialchars(t('Must be reviewed before approval')) ?>" tabindex="-1" aria-disabled="true"><i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Approve Order')) ?></a></li>`;
                         }
                     }
 
                     if (canEditNow && ['pending', 'reviewed', 'approved', 'processing'].includes(row.status)) {
-                        actions += `<li><a class="dropdown-item py-2" href="sales_order_edit?id=${row.sales_order_id}"><i class="bi bi-pencil text-info me-2"></i> Edit Order</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2" href="sales_order_edit?id=${row.sales_order_id}"><i class="bi bi-pencil text-info me-2"></i> <?= htmlspecialchars(t('Edit Order')) ?></a></li>`;
                     }
 
                     // Conversion: only an approved SO can produce an invoice
                     if (canEdit && (isApproved || row.status === 'processing' || row.status === 'partially_delivered')) {
-                        actions += `<li><a class="dropdown-item py-2" href="invoice_create?order=${row.sales_order_id}"><i class="bi bi-receipt text-success me-2"></i> Create Invoice</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2" href="invoice_create?order=${row.sales_order_id}"><i class="bi bi-receipt text-success me-2"></i> <?= htmlspecialchars(t('Create Invoice')) ?></a></li>`;
                     }
 
                     if (canEditNow && ['pending', 'reviewed', 'approved', 'processing'].includes(row.status)) {
-                        actions += `<li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateOrderStatus(${row.sales_order_id}, 'cancelled')"><i class="bi bi-x-octagon me-2"></i> Cancel Order</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateOrderStatus(${row.sales_order_id}, 'cancelled')"><i class="bi bi-x-octagon me-2"></i> <?= htmlspecialchars(t('Cancel Order')) ?></a></li>`;
                     }
 
                     if (canDeleteNow) {
                         actions += `<li><hr class="dropdown-divider opacity-50"></li>`;
-                        actions += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmDeleteOrder(${row.sales_order_id})"><i class="bi bi-trash me-2"></i> Delete Order</a></li>`;
+                        actions += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmDeleteOrder(${row.sales_order_id})"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete Order')) ?></a></li>`;
                     }
 
                     actions += `</ul></div>`;
@@ -1057,17 +1057,17 @@ function changeOrderStatus(id, currentStatus) {
     }
 
     Swal.fire({
-        title: 'Change Order Status',
+        title: <?= tj('Change Order Status') ?>,
         html: `
             <div class="text-start mb-3">
-                <label class="form-label small fw-bold">Select New Status:</label>
+                <label class="form-label small fw-bold"><?= htmlspecialchars(t('Select New Status:')) ?></label>
                 <select id="swal-order-status" class="form-select">
                     ${options}
                 </select>
             </div>
         `,
         showCancelButton: true,
-        confirmButtonText: 'Update Status',
+        confirmButtonText: <?= tj('Update Status') ?>,
         preConfirm: () => {
             return document.getElementById('swal-order-status').value;
         }
@@ -1091,14 +1091,14 @@ function printSalesOrderRow(id, template) {
 
 function reviewSalesOrder(id, orderNumber) {
     Swal.fire({
-        title: 'Mark as Reviewed?',
+        title: <?= tj('Mark as Reviewed?') ?>,
         text: `Sales Order ${orderNumber} will move to "Reviewed" and become approvable.`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, mark reviewed',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, mark reviewed') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (!result.isConfirmed) return;
         $.ajax({
@@ -1109,27 +1109,27 @@ function reviewSalesOrder(id, orderNumber) {
             success: function(response) {
                 if (response.success) {
                     logReportAction('Reviewed Sales Order', 'User marked sales order ' + orderNumber + ' as reviewed');
-                    Swal.fire({ icon: 'success', title: 'Reviewed!', text: response.message, timer: 1800, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Reviewed!') ?>, text: response.message, timer: 1800, showConfirmButton: false });
                     ordersTable.ajax.reload();
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: response.message || 'Failed to mark reviewed' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: response.message || <?= tj('Failed to mark reviewed') ?> });
                 }
             },
-            error: function() { Swal.fire({ icon: 'error', title: 'Error', text: 'Communication error. Please try again.' }); }
+            error: function() { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Communication error. Please try again.') ?> }); }
         });
     });
 }
 
 function approveSalesOrder(id, orderNumber) {
     Swal.fire({
-        title: 'Approve Sales Order?',
+        title: <?= tj('Approve Sales Order?') ?>,
         text: `Are you sure you want to approve ${orderNumber}?`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#198754',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, approve it!',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, approve it!') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (!result.isConfirmed) return;
         $.ajax({
@@ -1140,24 +1140,24 @@ function approveSalesOrder(id, orderNumber) {
             success: function(response) {
                 if (response.success) {
                     logReportAction('Approved Sales Order', 'User approved sales order ' + orderNumber);
-                    Swal.fire({ icon: 'success', title: 'Approved!', text: response.message, timer: 2000, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Approved!') ?>, text: response.message, timer: 2000, showConfirmButton: false });
                     ordersTable.ajax.reload();
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: response.message || 'Failed to approve order' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: response.message || <?= tj('Failed to approve order') ?> });
                 }
             },
-            error: function() { Swal.fire({ icon: 'error', title: 'Error', text: 'Communication error. Please try again.' }); }
+            error: function() { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Communication error. Please try again.') ?> }); }
         });
     });
 }
 
 function updateOrderStatus(orderId, status) {
     Swal.fire({
-        title: 'Update Status?',
+        title: <?= tj('Update Status?') ?>,
         text: `Are you sure you want to change order status to ${status}?`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Update'
+        confirmButtonText: <?= tj('Yes, Update') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1169,17 +1169,17 @@ function updateOrderStatus(orderId, status) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Success',
+                            title: <?= tj('Success') ?>,
                             text: response.message,
                             confirmButtonColor: '#28a745',
-                            confirmButtonText: 'OK',
+                            confirmButtonText: <?= tj('OK') ?>,
                             timer: 3000
                         });
                         loadOrders();
                     } else {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Error',
+                            title: <?= tj('Error') ?>,
                             text: response.message
                         });
                     }
@@ -1187,8 +1187,8 @@ function updateOrderStatus(orderId, status) {
                 error: function() {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: 'An error occurred. Please try again.'
+                        title: <?= tj('Error') ?>,
+                        text: <?= tj('An error occurred. Please try again.') ?>
                     });
                 }
             });
@@ -1198,12 +1198,12 @@ function updateOrderStatus(orderId, status) {
 
 function confirmDeleteOrder(orderId) {
     Swal.fire({
-        title: 'Delete Order?',
-        text: "You won't be able to revert this!",
+        title: <?= tj('Delete Order?') ?>,
+        text: <?= tj('You won\'t be able to revert this!') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1215,8 +1215,8 @@ function confirmDeleteOrder(orderId) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Deleted!',
-                            text: 'Order has been deleted.',
+                            title: <?= tj('Deleted!') ?>,
+                            text: <?= tj('Order has been deleted.') ?>,
                             timer: 2000,
                             showConfirmButton: false
                         });
@@ -1224,7 +1224,7 @@ function confirmDeleteOrder(orderId) {
                     } else {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Error',
+                            title: <?= tj('Error') ?>,
                             text: response.message
                         });
                     }
@@ -1232,8 +1232,8 @@ function confirmDeleteOrder(orderId) {
                 error: function() {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: 'An error occurred. Please try again.'
+                        title: <?= tj('Error') ?>,
+                        text: <?= tj('An error occurred. Please try again.') ?>
                     });
                 }
             });
@@ -1267,7 +1267,7 @@ function copyTable() {
     document.execCommand('copy');
     window.getSelection().removeAllRanges();
     logReportAction('Copied Sales Orders Table', 'User copied sales orders table to clipboard');
-    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Table data copied to clipboard', timer: 1000, showConfirmButton: false });
+    Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, timer: 1000, showConfirmButton: false });
 }
 
 function exportExcel() {

@@ -80,7 +80,7 @@ $badge = [
 <div class="container-fluid mt-4" style="background:#fff;">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('credit_notes') ?>" class="text-decoration-none">Credit Notes</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('credit_notes') ?>" class="text-decoration-none"><?= htmlspecialchars(t('Credit Notes')) ?></a></li>
             <li class="breadcrumb-item active"><?= htmlspecialchars($cn['credit_note_number']) ?></li>
         </ol>
     </nav>
@@ -94,52 +94,52 @@ $badge = [
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <?php if ($status === 'pending' && $can_review): ?>
-                <button class="btn btn-primary" onclick="cnReview()"><i class="bi bi-send-check me-1"></i> Send for Review</button>
+                <button class="btn btn-primary" onclick="cnReview()"><i class="bi bi-send-check me-1"></i> <?= htmlspecialchars(t('Send for Review')) ?></button>
             <?php endif; ?>
             <?php if ($status === 'reviewed' && $can_approve): ?>
-                <button class="btn btn-primary" onclick="cnApprove()"><i class="bi bi-check2-all me-1"></i> Approve</button>
+                <button class="btn btn-primary" onclick="cnApprove()"><i class="bi bi-check2-all me-1"></i> <?= htmlspecialchars(t('Approve')) ?></button>
             <?php endif; ?>
             <?php if ($status === 'approved' && $can_approve): ?>
-                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#payModal"><i class="bi bi-cash-coin me-1"></i> Record Payment</button>
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#payModal"><i class="bi bi-cash-coin me-1"></i> <?= htmlspecialchars(t('Record Payment')) ?></button>
             <?php endif; ?>
             <?php if ($status === 'paid' && $can_approve): ?>
-                <button class="btn btn-outline-danger" onclick="cnReversePayment()"><i class="bi bi-arrow-counterclockwise me-1"></i> Reverse Payment</button>
+                <button class="btn btn-outline-danger" onclick="cnReversePayment()"><i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Reverse Payment')) ?></button>
             <?php endif; ?>
             <?php if ($status === 'pending' && $can_edit): ?>
-                <a class="btn btn-outline-primary" href="<?= getUrl('credit_note_edit') ?>?id=<?= $id ?>"><i class="bi bi-pencil me-1"></i> Edit</a>
+                <a class="btn btn-outline-primary" href="<?= getUrl('credit_note_edit') ?>?id=<?= $id ?>"><i class="bi bi-pencil me-1"></i> <?= htmlspecialchars(t('Edit')) ?></a>
             <?php endif; ?>
             <div class="btn-group shadow-sm">
                 <button onclick="printCreditNoteDoc()" class="btn btn-outline-primary btn-sm px-3">
-                    <i class="bi bi-printer me-1"></i> Print
+                    <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
                 <button type="button" class="btn btn-outline-primary btn-sm dropdown-toggle dropdown-toggle-split" data-bs-toggle="dropdown" aria-expanded="false">
-                    <span class="visually-hidden">Toggle Dropdown</span>
+                    <span class="visually-hidden"><?= htmlspecialchars(t('Toggle Dropdown')) ?></span>
                 </button>
                 <ul class="dropdown-menu dropdown-menu-end">
-                    <li><h6 class="dropdown-header">Print Template</h6></li>
-                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i>Standard (default)</a></li>
+                    <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
+                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('ledger'); return false;">Ledger</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('horizon'); return false;">Horizon</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('horizon'); return false;"><?= htmlspecialchars(t('Horizon')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('ember'); return false;">Ember</a></li>
                 </ul>
             </div>
-            <a class="btn btn-outline-secondary" href="<?= getUrl('credit_notes') ?>"><i class="bi bi-arrow-left me-1"></i> Back</a>
+            <a class="btn btn-outline-secondary" href="<?= getUrl('credit_notes') ?>"><i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back')) ?></a>
         </div>
     </div>
 
     <div class="row g-3">
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-list-ul text-primary me-1"></i> Credited Items</div>
+                <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-list-ul text-primary me-1"></i> <?= htmlspecialchars(t('Credited Items')) ?></div>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Description</th>
-                                <th class="text-center">Qty</th>
-                                <th class="text-end">Unit Price</th>
+                                <th><?= htmlspecialchars(t('Description')) ?></th>
+                                <th class="text-center"><?= htmlspecialchars(t('Qty')) ?></th>
+                                <th class="text-end"><?= htmlspecialchars(t('Unit Price')) ?></th>
                                 <th class="text-center">VAT</th>
-                                <th class="text-end">Total</th>
+                                <th class="text-end"><?= htmlspecialchars(t('Total')) ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -154,9 +154,9 @@ $badge = [
                             <?php endforeach; ?>
                         </tbody>
                         <tfoot class="table-light">
-                            <tr><td colspan="4" class="text-end text-muted">Subtotal</td><td class="text-end"><?= number_format($cn['subtotal_amount'], 2) ?></td></tr>
+                            <tr><td colspan="4" class="text-end text-muted"><?= htmlspecialchars(t('Subtotal')) ?></td><td class="text-end"><?= number_format($cn['subtotal_amount'], 2) ?></td></tr>
                             <tr><td colspan="4" class="text-end text-muted">VAT (18%)</td><td class="text-end"><?= number_format($cn['total_tax'], 2) ?></td></tr>
-                            <tr><td colspan="4" class="text-end fw-bold">Total Credit</td><td class="text-end fw-bold text-primary"><?= number_format($cn['grand_total'], 2) ?></td></tr>
+                            <tr><td colspan="4" class="text-end fw-bold"><?= htmlspecialchars(t('Total Credit')) ?></td><td class="text-end fw-bold text-primary"><?= number_format($cn['grand_total'], 2) ?></td></tr>
                         </tfoot>
                     </table>
                 </div>
@@ -165,8 +165,8 @@ $badge = [
             <?php if (!empty($cn['reason']) || !empty($cn['notes'])): ?>
             <div class="card border-0 shadow-sm mb-3">
                 <div class="card-body">
-                    <?php if (!empty($cn['reason'])): ?><p class="mb-1"><strong>Reason:</strong> <?= caseFormat($cn['reason']) ?></p><?php endif; ?>
-                    <?php if (!empty($cn['notes'])): ?><p class="mb-0 text-muted"><strong>Notes:</strong> <?= nl2br(caseFormat($cn['notes'])) ?></p><?php endif; ?>
+                    <?php if (!empty($cn['reason'])): ?><p class="mb-1"><strong><?= htmlspecialchars(t('Reason:')) ?></strong> <?= caseFormat($cn['reason']) ?></p><?php endif; ?>
+                    <?php if (!empty($cn['notes'])): ?><p class="mb-0 text-muted"><strong><?= htmlspecialchars(t('Notes:')) ?></strong> <?= nl2br(caseFormat($cn['notes'])) ?></p><?php endif; ?>
                 </div>
             </div>
             <?php endif; ?>
@@ -174,20 +174,20 @@ $badge = [
 
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-primary text-white py-2"><i class="bi bi-person me-1"></i> Customer</div>
+                <div class="card-header bg-primary text-white py-2"><i class="bi bi-person me-1"></i> <?= htmlspecialchars(t('Customer')) ?></div>
                 <div class="card-body">
                     <h6 class="fw-bold mb-1"><?= caseFormat($cn['customer_name']) ?></h6>
                     <?php if (!empty($cn['company_name'])): ?><p class="text-muted small mb-2"><?= caseFormat($cn['company_name']) ?></p><?php endif; ?>
                     <?php if (!empty($cn['c_email'])): ?><div class="small"><i class="bi bi-envelope text-muted me-1"></i><?= caseFormat($cn['c_email']) ?></div><?php endif; ?>
                     <?php if (!empty($cn['c_phone'])): ?><div class="small"><i class="bi bi-telephone text-muted me-1"></i><?= caseFormat($cn['c_phone']) ?></div><?php endif; ?>
                     <hr>
-                    <div class="small"><strong>Origin:</strong>
+                    <div class="small"><strong><?= htmlspecialchars(t('Origin:')) ?></strong>
                         <?php if (!empty($cn['sales_return_id'])): ?>
                             <a href="<?= getUrl('sales_return_view') ?>?id=<?= (int)$cn['sales_return_id'] ?>" class="text-decoration-none"><?= caseFormat($cn['return_number'] ?: ('Return #' . $cn['sales_return_id'])) ?></a>
                         <?php elseif (!empty($cn['invoice_id'])): ?>
                             Invoice #<?= (int)$cn['invoice_id'] ?>
                         <?php else: ?>
-                            <span class="text-muted">Standalone</span>
+                            <span class="text-muted"><?= htmlspecialchars(t('Standalone')) ?></span>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -195,7 +195,7 @@ $badge = [
 
             <?php if (!empty($attachments)): ?>
             <div class="card border-0 shadow-sm mb-3 d-print-none">
-                <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-paperclip text-primary me-1"></i> Attachments &amp; Documents</div>
+                <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-paperclip text-primary me-1"></i> <?= htmlspecialchars(t('Attachments & Documents')) ?></div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush">
                         <?php foreach ($attachments as $att):
@@ -220,18 +220,18 @@ $badge = [
             <?php endif; ?>
 
             <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-shield-check text-primary me-1"></i> Approval Trail</div>
+                <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-shield-check text-primary me-1"></i> <?= htmlspecialchars(t('Approval Trail')) ?></div>
                 <div class="card-body small">
-                    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Created</span><span><?= caseFormat($cn['created_by_name'] ?: '—') ?><?= $cn['created_at'] ? ' · ' . date('d M', strtotime($cn['created_at'])) : '' ?></span></div>
-                    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Reviewed</span><span><?= $cn['reviewed_by'] ? caseFormat($cn['reviewer_name']) . ($cn['reviewed_at'] ? ' · ' . date('d M', strtotime($cn['reviewed_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
-                    <div class="d-flex justify-content-between mb-2"><span class="text-muted">Approved</span><span><?= $cn['approved_by'] ? caseFormat($cn['approver_name']) . ($cn['approved_at'] ? ' · ' . date('d M', strtotime($cn['approved_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
-                    <div class="d-flex justify-content-between"><span class="text-muted">Refunded</span><span><?php if ($status === 'paid'): ?><?= caseFormat($cn['paid_from_name'] ?: 'Paid') ?><?= $cn['paid_at'] ? ' · ' . date('d M', strtotime($cn['paid_at'])) : '' ?><?php else: ?><span class="text-muted">—</span><?php endif; ?></span></div>
+                    <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Created')) ?></span><span><?= caseFormat($cn['created_by_name'] ?: '—') ?><?= $cn['created_at'] ? ' · ' . date('d M', strtotime($cn['created_at'])) : '' ?></span></div>
+                    <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Reviewed')) ?></span><span><?= $cn['reviewed_by'] ? caseFormat($cn['reviewer_name']) . ($cn['reviewed_at'] ? ' · ' . date('d M', strtotime($cn['reviewed_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
+                    <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Approved')) ?></span><span><?= $cn['approved_by'] ? caseFormat($cn['approver_name']) . ($cn['approved_at'] ? ' · ' . date('d M', strtotime($cn['approved_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
+                    <div class="d-flex justify-content-between"><span class="text-muted"><?= htmlspecialchars(t('Refunded')) ?></span><span><?php if ($status === 'paid'): ?><?= caseFormat($cn['paid_from_name'] ?: 'Paid') ?><?= $cn['paid_at'] ? ' · ' . date('d M', strtotime($cn['paid_at'])) : '' ?><?php else: ?><span class="text-muted">—</span><?php endif; ?></span></div>
                 </div>
             </div>
 
             <?php if ($status === 'paid'): ?>
             <div class="alert" style="background:#052c65;color:#fff;border:0;">
-                <i class="bi bi-check-circle me-1"></i> Refund of <strong><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($cn['grand_total'], 2) ?></strong> paid from <strong><?= caseFormat($cn['paid_from_name'] ?: 'account') ?></strong>.
+                <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Refund of')) ?> <strong><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($cn['grand_total'], 2) ?></strong> <?= htmlspecialchars(t('paid from')) ?> <strong><?= caseFormat($cn['paid_from_name'] ?: 'account') ?></strong>.
                 <?php if (!empty($cn['payment_reference'])): ?><div class="small mt-1">Ref: <?= caseFormat($cn['payment_reference']) ?></div><?php endif; ?>
             </div>
             <?php endif; ?>
@@ -245,29 +245,29 @@ $badge = [
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> Record Refund Payment</h5>
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> <?= htmlspecialchars(t('Record Refund Payment')) ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="payForm">
                 <div class="modal-body">
                     <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                     <input type="hidden" name="credit_note_id" value="<?= $id ?>">
-                    <p class="mb-3">Refund <strong class="text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($cn['grand_total'], 2) ?></strong> to <strong><?= caseFormat($cn['customer_name']) ?></strong>.</p>
+                    <p class="mb-3"><?= htmlspecialchars(t('Refund')) ?> <strong class="text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($cn['grand_total'], 2) ?></strong> <?= htmlspecialchars(t('to')) ?> <strong><?= caseFormat($cn['customer_name']) ?></strong>.</p>
                     <div class="mb-3">
-                        <label class="form-label">Paid From <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= htmlspecialchars(t('Paid From')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="paid_from_account_id" id="pay_account" required style="width:100%">
-                            <option value="">-- Select cash/bank account --</option>
+                            <option value=""><?= htmlspecialchars(t('-- Select cash/bank account --')) ?></option>
                             <?= paidFromSelectOptions($pdo) ?>
                         </select>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label">Payment Reference <small class="text-muted">(optional)</small></label>
-                        <input type="text" class="form-control" name="payment_reference" placeholder="Cheque / transfer ref...">
+                        <label class="form-label"><?= htmlspecialchars(t('Payment Reference')) ?> <small class="text-muted"><?= htmlspecialchars(t('(optional)')) ?></small></label>
+                        <input type="text" class="form-control" name="payment_reference" placeholder="<?= htmlspecialchars(t('Cheque / transfer ref...')) ?>">
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Pay & Mark Refunded</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Pay & Mark Refunded')) ?></button>
                 </div>
             </form>
         </div>
@@ -290,54 +290,54 @@ function printCreditNoteDoc(template) {
 }
 
 function cnPost(url, okTitle){
-    Swal.fire({ title:'Processing...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
+    Swal.fire({ title:<?= tj('Processing...') ?>, allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
     $.post(url, { credit_note_id: CN_ID, _csrf: (typeof CSRF_TOKEN!=='undefined'?CSRF_TOKEN:'') }, function(res){
         if(res.success){
             Swal.fire({icon:'success',title:okTitle,text:(res.sig_warning||res.message),showConfirmButton:true})
                 .then(()=>location.reload());
-        } else { Swal.fire({icon:'error',title:'Error',text:res.message}); }
+        } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); }
     }, 'json').fail(function(xhr){
         let msg='Server error.'; try{ const r=JSON.parse(xhr.responseText); if(r&&r.message) msg=r.message; }catch(e){}
-        Swal.fire({icon:'error',title:'Error',text:msg});
+        Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:msg});
     });
 }
 function cnReview(){
-    Swal.fire({title:'Send for Review?',text:'Marks the note reviewed and captures your e-signature.',icon:'question',showCancelButton:true,confirmButtonColor:'#0d6efd',confirmButtonText:'Yes, send'})
+    Swal.fire({title:<?= tj('Send for Review?') ?>,text:<?= tj('Marks the note reviewed and captures your e-signature.') ?>,icon:'question',showCancelButton:true,confirmButtonColor:'#0d6efd',confirmButtonText:<?= tj('Yes, send') ?>})
         .then(r=>{ if(r.isConfirmed) cnPost('<?= buildUrl('api/sales/review_credit_note.php') ?>','Reviewed'); });
 }
 function cnApprove(){
-    Swal.fire({title:'Approve Credit Note?',text:'Captures your e-signature as approver.',icon:'question',showCancelButton:true,confirmButtonColor:'#0d6efd',confirmButtonText:'Yes, approve'})
+    Swal.fire({title:<?= tj('Approve Credit Note?') ?>,text:<?= tj('Captures your e-signature as approver.') ?>,icon:'question',showCancelButton:true,confirmButtonColor:'#0d6efd',confirmButtonText:<?= tj('Yes, approve') ?>})
         .then(r=>{ if(r.isConfirmed) cnPost('<?= buildUrl('api/sales/approve_credit_note.php') ?>','Approved'); });
 }
 function cnReversePayment(){
-    Swal.fire({title:'Reverse this refund?',text:'Posts a reversing ledger entry and returns the note to Approved so it can be re-refunded.',icon:'warning',showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:'Yes, reverse'})
+    Swal.fire({title:<?= tj('Reverse this refund?') ?>,text:<?= tj('Posts a reversing ledger entry and returns the note to Approved so it can be re-refunded.') ?>,icon:'warning',showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:<?= tj('Yes, reverse') ?>})
         .then(r=>{
             if(!r.isConfirmed) return;
             $.post('<?= buildUrl('api/sales/reverse_credit_note_payment.php') ?>', { credit_note_id: <?= (int)$id ?>, _csrf: CSRF_TOKEN }, function(res){
-                if(res.success){ Swal.fire({icon:'success',title:'Reversed!',text:res.message}).then(()=>location.reload()); }
-                else { Swal.fire({icon:'error',title:'Error',text:res.message}); }
-            }, 'json').fail(function(){ Swal.fire({icon:'error',title:'Error',text:'Server error.'}); });
+                if(res.success){ Swal.fire({icon:'success',title:<?= tj('Reversed!') ?>,text:res.message}).then(()=>location.reload()); }
+                else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); }
+            }, 'json').fail(function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>}); });
         });
 }
 
 $(document).ready(function(){
     $('#payModal').on('shown.bs.modal', function(){
         if(!$('#pay_account').hasClass('select2-hidden-accessible')){
-            $('#pay_account').select2({ theme:'bootstrap-5', dropdownParent:$('#payModal'), placeholder:'Select cash/bank account', allowClear:true, width:'100%' });
+            $('#pay_account').select2({ theme:'bootstrap-5', dropdownParent:$('#payModal'), placeholder:<?= tj('Select cash/bank account') ?>, allowClear:true, width:'100%' });
         }
     });
     $('#payForm').on('submit', function(e){
         e.preventDefault();
-        if(!$('#pay_account').val()){ Swal.fire({icon:'error',title:'Account required',text:'Choose the Paid From account.'}); return; }
+        if(!$('#pay_account').val()){ Swal.fire({icon:'error',title:<?= tj('Account required') ?>,text:<?= tj('Choose the Paid From account.') ?>}); return; }
         const btn=$(this).find('[type="submit"]'); const orig=btn.html();
         btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> Paying...');
         $.ajax({ url:'<?= buildUrl('api/sales/pay_credit_note.php') ?>', type:'POST', dataType:'json', data:$(this).serialize(),
             success:function(res){
                 if(res.success){ bootstrap.Modal.getInstance(document.getElementById('payModal')).hide();
-                    Swal.fire({icon:'success',title:'Refund recorded!',text:res.message,showConfirmButton:true}).then(()=>location.reload()); }
-                else { Swal.fire({icon:'error',title:'Error',text:res.message}); }
+                    Swal.fire({icon:'success',title:<?= tj('Refund recorded!') ?>,text:res.message,showConfirmButton:true}).then(()=>location.reload()); }
+                else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); }
             },
-            error:function(){ Swal.fire({icon:'error',title:'Error',text:'Server error.'}); },
+            error:function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>}); },
             complete:function(){ btn.prop('disabled',false).html(orig); }
         });
     });

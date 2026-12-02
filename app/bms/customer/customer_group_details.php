@@ -101,19 +101,19 @@ $operator_display = [
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-people-fill"></i> Group Details</h2>
+                    <h2><i class="bi bi-people-fill"></i> <?= htmlspecialchars(t('Group Details')) ?></h2>
                     <p class="text-muted mb-0">Detailed information about <?= caseFormat($group['group_name']) ?> group</p>
                 </div>
                 <div>
                     <a href="<?= getUrl('customers/groups') ?>" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-left"></i> Back to Groups
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Groups')) ?>
                     </a>
                     <a href="<?= getUrl('customers/group_members') ?>?id=<?= $group_id ?>" class="btn btn-primary btn-sm">
-                        <i class="bi bi-people"></i> Manage Members
+                        <i class="bi bi-people"></i> <?= htmlspecialchars(t('Manage Members')) ?>
                     </a>
                     <?php if ($can_edit): ?>
                     <a href="<?= getUrl('customers/groups') ?>?edit=<?= $group_id ?>" class="btn btn-warning btn-sm">
-                        <i class="bi bi-pencil"></i> Edit Group
+                        <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit Group')) ?>
                     </a>
                     <?php endif; ?>
                 </div>
@@ -127,7 +127,7 @@ $operator_display = [
             <!-- Group Summary Card -->
             <div class="card mb-4">
                 <div class="card-header text-white" style="background-color: <?= caseFormat($group['color']) ?>">
-                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> Group Summary</h6>
+                    <h6 class="mb-0"><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Group Summary')) ?></h6>
                 </div>
                 <div class="card-body text-center">
                     <div class="group-color mb-3 mx-auto" 
@@ -138,11 +138,11 @@ $operator_display = [
                     <div class="row text-center mt-4">
                         <div class="col-6">
                             <h5 class="mb-0"><?= $group['customer_count'] ?></h5>
-                            <small class="text-muted">Members</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('Members')) ?></small>
                         </div>
                         <div class="col-6">
                             <h5 class="mb-0"><?= $member_percentage ?>%</h5>
-                            <small class="text-muted">Coverage</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('Coverage')) ?></small>
                         </div>
                     </div>
                 </div>
@@ -151,29 +151,29 @@ $operator_display = [
             <!-- Quick Actions Card -->
             <div class="card">
                 <div class="card-header bg-primary text-white">
-                    <h6 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h6>
+                    <h6 class="mb-0"><i class="bi bi-lightning"></i> <?= htmlspecialchars(t('Quick Actions')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="d-grid gap-2">
                         <a href="<?= getUrl('customers/group_members') ?>?id=<?= $group_id ?>" class="btn btn-outline-primary btn-sm">
-                            <i class="bi bi-people"></i> Manage Members
+                            <i class="bi bi-people"></i> <?= htmlspecialchars(t('Manage Members')) ?>
                         </a>
                         <?php if ($can_edit): ?>
                         <a href="<?= getUrl('customers/groups') ?>?edit=<?= $group_id ?>" class="btn btn-outline-warning btn-sm">
-                            <i class="bi bi-pencil"></i> Edit Group
+                            <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Edit Group')) ?>
                         </a>
                         <?php endif; ?>
                         <?php if ($group['group_type'] === 'dynamic' && $rules && $can_edit): ?>
                         <button type="button" class="btn btn-outline-info btn-sm" onclick="refreshDynamicGroup(<?= $group_id ?>)">
-                            <i class="bi bi-arrow-clockwise"></i> Refresh Members
+                            <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Refresh Members')) ?>
                         </button>
                         <?php endif; ?>
                         <button type="button" class="btn btn-outline-success btn-sm" onclick="exportGroupMembers(<?= $group_id ?>)">
-                            <i class="bi bi-download"></i> Export Members
+                            <i class="bi bi-download"></i> <?= htmlspecialchars(t('Export Members')) ?>
                         </button>
                         <?php if ($can_delete): ?>
                         <button type="button" class="btn btn-outline-danger btn-sm" onclick="confirmDelete(<?= $group_id ?>)">
-                            <i class="bi bi-trash"></i> Delete Group
+                            <i class="bi bi-trash"></i> <?= htmlspecialchars(t('Delete Group')) ?>
                         </button>
                         <?php endif; ?>
                     </div>
@@ -186,7 +186,7 @@ $operator_display = [
             <!-- Group Information -->
             <div class="card mb-4">
                 <div class="card-header bg-primary text-white">
-                    <h6 class="mb-0"><i class="bi bi-card-checklist"></i> Group Information</h6>
+                    <h6 class="mb-0"><i class="bi bi-card-checklist"></i> <?= htmlspecialchars(t('Group Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -230,7 +230,7 @@ $operator_display = [
             <?php if ($group['group_type'] === 'dynamic' && $rules): ?>
             <div class="card mb-4">
                 <div class="card-header bg-info text-white">
-                    <h6 class="mb-0"><i class="bi bi-diagram-3"></i> Dynamic Group Rules</h6>
+                    <h6 class="mb-0"><i class="bi bi-diagram-3"></i> <?= htmlspecialchars(t('Dynamic Group Rules')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -248,7 +248,7 @@ $operator_display = [
                         </div>
                     </div>
                     <div class="alert alert-info mb-0">
-                        <i class="bi bi-info-circle"></i> This group automatically includes customers where 
+                        <i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('This group automatically includes customers where')) ?> 
                         <strong><?= htmlspecialchars($rule_field_label) ?></strong>
                         <?= htmlspecialchars(strtolower($operator_display[$rules['operator'] ?? ''] ?? (string)($rules['operator'] ?? ''))) ?>
                         "<strong><?= htmlspecialchars((string)($rules['value'] ?? '')) ?></strong>"
@@ -260,20 +260,20 @@ $operator_display = [
             <!-- Member Statistics -->
             <div class="card mb-4">
                 <div class="card-header bg-success text-white">
-                    <h6 class="mb-0"><i class="bi bi-bar-chart"></i> Member Statistics</h6>
+                    <h6 class="mb-0"><i class="bi bi-bar-chart"></i> <?= htmlspecialchars(t('Member Statistics')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <div class="col-md-3 mb-3 text-center">
                             <div class="border rounded p-3">
                                 <h3 class="text-primary mb-0"><?= $group['customer_count'] ?></h3>
-                                <small class="text-muted">Total Members</small>
+                                <small class="text-muted"><?= htmlspecialchars(t('Total Members')) ?></small>
                             </div>
                         </div>
                         <div class="col-md-3 mb-3 text-center">
                             <div class="border rounded p-3">
                                 <h3 class="text-success mb-0"><?= $member_percentage ?>%</h3>
-                                <small class="text-muted">Customer Coverage</small>
+                                <small class="text-muted"><?= htmlspecialchars(t('Customer Coverage')) ?></small>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
@@ -300,9 +300,9 @@ $operator_display = [
             <div class="card mb-4">
                 <div class="card-header bg-secondary text-white">
                     <div class="d-flex justify-content-between align-items-center">
-                        <h6 class="mb-0"><i class="bi bi-people"></i> Recent Members</h6>
+                        <h6 class="mb-0"><i class="bi bi-people"></i> <?= htmlspecialchars(t('Recent Members')) ?></h6>
                         <a href="<?= getUrl('customers/group_members') ?>?id=<?= $group_id ?>" class="btn btn-sm btn-light">
-                            View All Members
+                            <?= htmlspecialchars(t('View All Members')) ?>
                         </a>
                     </div>
                 </div>
@@ -359,13 +359,13 @@ $operator_display = [
                                             <div class="btn-group btn-group-sm">
                                                 <a href="<?= getUrl('customers/details') ?>?id=<?= (int)$member['customer_id'] ?>" 
                                                    class="btn btn-outline-primary" 
-                                                   title="View Customer">
+                                                   title="<?= htmlspecialchars(t('View Customer')) ?>">
                                                     <i class="bi bi-eye"></i>
                                                 </a>
                                                 <?php if ($group['group_type'] === 'static' && $can_edit): ?>
                                                 <button type="button" 
                                                         class="btn btn-outline-danger" 
-                                                        title="Remove from Group"
+                                                        title="<?= htmlspecialchars(t('Remove from Group')) ?>"
                                                         onclick="removeMember(<?= $group_id ?>, <?= (int)$member['customer_id'] ?>, <?= htmlspecialchars(json_encode(html_entity_decode($customer_name, ENT_QUOTES)), ENT_QUOTES) ?>)">
                                                     <i class="bi bi-person-dash"></i>
                                                 </button>
@@ -396,7 +396,7 @@ $operator_display = [
                                 <?php endif; ?>
                             </p>
                             <a href="<?= getUrl('customers/group_members') ?>?id=<?= $group_id ?>" class="btn btn-primary">
-                                <i class="bi bi-person-plus"></i> Add Members
+                                <i class="bi bi-person-plus"></i> <?= htmlspecialchars(t('Add Members')) ?>
                             </a>
                         </div>
                     <?php endif; ?>
@@ -406,7 +406,7 @@ $operator_display = [
             <!-- System Information -->
             <div class="card">
                 <div class="card-header bg-dark text-white">
-                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> System Information</h6>
+                    <h6 class="mb-0"><i class="bi bi-clock-history"></i> <?= htmlspecialchars(t('System Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -445,14 +445,14 @@ const GROUP_URLS = {
 
 function refreshDynamicGroup(groupId) {
     Swal.fire({
-        title: 'Refresh Members?',
-        text: 'This will refresh the group members based on current rules. Continue?',
+        title: <?= tj('Refresh Members?') ?>,
+        text: <?= tj('This will refresh the group members based on current rules. Continue?') ?>,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, refresh!',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, refresh!') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -465,15 +465,15 @@ function refreshDynamicGroup(groupId) {
                         Swal.fire({
                             icon: 'success',
                             title: response.message,
-                            confirmButtonText: 'OK',
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => { location.reload(); });
                     } else {
-                        Swal.fire({ icon: 'error', title: 'Error', text: 'Error refreshing group: ' + response.message });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: 'Error refreshing group: ' + response.message });
                     }
                 },
                 error: function() {
-                    Swal.fire({ icon: 'error', title: 'Error', text: 'Error refreshing group. Please try again.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error refreshing group. Please try again.') ?> });
                 }
             });
         }
@@ -487,14 +487,14 @@ function exportGroupMembers(groupId) {
 
 function removeMember(groupId, customerId, customerName) {
     Swal.fire({
-        title: 'Remove Member?',
+        title: <?= tj('Remove Member?') ?>,
         text: 'Remove ' + customerName + ' from this group?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, remove!',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, remove!') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -510,15 +510,15 @@ function removeMember(groupId, customerId, customerName) {
                         Swal.fire({
                             icon: 'success',
                             title: response.message,
-                            confirmButtonText: 'OK',
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => { location.reload(); });
                     } else {
-                        Swal.fire({ icon: 'error', title: 'Error', text: 'Error removing member: ' + response.message });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: 'Error removing member: ' + response.message });
                     }
                 },
                 error: function() {
-                    Swal.fire({ icon: 'error', title: 'Error', text: 'Error removing member. Please try again.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error removing member. Please try again.') ?> });
                 }
             });
         }
@@ -527,14 +527,14 @@ function removeMember(groupId, customerId, customerName) {
 
 function confirmDelete(groupId) {
     Swal.fire({
-        title: 'Delete Group?',
-        text: 'Are you sure you want to delete this customer group?',
+        title: <?= tj('Delete Group?') ?>,
+        text: <?= tj('Are you sure you want to delete this customer group?') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'No, keep it'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>,
+        cancelButtonText: <?= tj('No, keep it') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -546,16 +546,16 @@ function confirmDelete(groupId) {
                     if (response.success) {
                         Swal.fire({
                             icon: 'success',
-                            title: 'Group Deleted!',
-                            confirmButtonText: 'OK',
+                            title: <?= tj('Group Deleted!') ?>,
+                            confirmButtonText: <?= tj('OK') ?>,
                             confirmButtonColor: '#0d6efd'
                         }).then(() => { window.location.href = '<?= getUrl('customers/groups') ?>'; });
                     } else {
-                        Swal.fire({ icon: 'error', title: 'Error', text: 'Error deleting group: ' + response.message });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: 'Error deleting group: ' + response.message });
                     }
                 },
                 error: function() {
-                    Swal.fire({ icon: 'error', title: 'Error', text: 'Error deleting group. Please try again.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Error deleting group. Please try again.') ?> });
                 }
             });
         }

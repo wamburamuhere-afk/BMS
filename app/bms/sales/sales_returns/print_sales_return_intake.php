@@ -192,8 +192,8 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin:16px 0; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -203,10 +203,10 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
         <span><?php if (!empty($comp['website'])): ?><?= htmlspecialchars($comp['website']) ?><?php elseif (!empty($comp['email'])): ?><?= htmlspecialchars($comp['email']) ?><?php endif; ?></span>
     </div>
 
-    <div class="title-bar">SALES RETURN</div>
+    <div class="title-bar"><?= htmlspecialchars(t('SALES RETURN')) ?></div>
 
     <div class="company-block">
-        <?php if (!empty($comp['logo'])): ?><img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo"><?php endif; ?>
+        <?php if (!empty($comp['logo'])): ?><img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>"><?php endif; ?>
         <div>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div style="font-size:9.5px; color:#6b6b6b;">
@@ -226,43 +226,43 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
 
     <div class="panel-row">
         <div class="panel">
-            <h3>Returned By</h3>
-            <div class="field-line"><span class="flabel">Name:</span> <?= caseFormat($return['customer_name']) ?></div>
-            <?php if (!empty($return['company_name'])): ?><div class="field-line"><span class="flabel">Company:</span> <?= caseFormat($return['company_name']) ?></div><?php endif; ?>
-            <div class="field-line"><span class="flabel">Address:</span> <?= htmlspecialchars($return['c_address'] ?: '') ?></div>
-            <div class="field-line"><span class="flabel">Phone:</span> <?= htmlspecialchars($return['c_phone'] ?: '') ?></div>
-            <?php if (!empty($return['c_email'])): ?><div class="field-line"><span class="flabel">E-mail:</span> <?= htmlspecialchars($return['c_email']) ?></div><?php endif; ?>
+            <h3><?= htmlspecialchars(t('Returned By')) ?></h3>
+            <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Name:')) ?></span> <?= caseFormat($return['customer_name']) ?></div>
+            <?php if (!empty($return['company_name'])): ?><div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Company:')) ?></span> <?= caseFormat($return['company_name']) ?></div><?php endif; ?>
+            <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Address:')) ?></span> <?= htmlspecialchars($return['c_address'] ?: '') ?></div>
+            <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Phone:')) ?></span> <?= htmlspecialchars($return['c_phone'] ?: '') ?></div>
+            <?php if (!empty($return['c_email'])): ?><div class="field-line"><span class="flabel"><?= htmlspecialchars(t('E-mail:')) ?></span> <?= htmlspecialchars($return['c_email']) ?></div><?php endif; ?>
         </div>
         <div class="panel">
-            <h3>Received By (Company)</h3>
-            <div class="field-line"><span class="flabel">Name:</span> <?= htmlspecialchars($comp['name']) ?></div>
-            <div class="field-line"><span class="flabel">Address:</span> <?= htmlspecialchars($comp['address'] ?: '') ?></div>
-            <div class="field-line"><span class="flabel">Phone:</span> <?= htmlspecialchars($comp['phone'] ?: '') ?></div>
+            <h3><?= htmlspecialchars(t('Received By (Company)')) ?></h3>
+            <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Name:')) ?></span> <?= htmlspecialchars($comp['name']) ?></div>
+            <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Address:')) ?></span> <?= htmlspecialchars($comp['address'] ?: '') ?></div>
+            <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Phone:')) ?></span> <?= htmlspecialchars($comp['phone'] ?: '') ?></div>
         </div>
     </div>
 
     <div class="panel">
-        <h3>Return Details</h3>
-        <div class="field-line"><span class="flabel">Return #:</span> <?= htmlspecialchars($return['return_number']) ?></div>
-        <div class="field-line"><span class="flabel">Date:</span> <?= date('d M Y', strtotime($return['return_date'])) ?></div>
-        <?php if (!empty($return['order_number'])): ?><div class="field-line"><span class="flabel">Ref Order:</span> <?= htmlspecialchars($return['order_number']) ?></div><?php endif; ?>
-        <?php if (!empty($return['invoice_number'])): ?><div class="field-line"><span class="flabel">Ref Invoice:</span> <?= htmlspecialchars($return['invoice_number']) ?></div><?php endif; ?>
+        <h3><?= htmlspecialchars(t('Return Details')) ?></h3>
+        <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Return #:')) ?></span> <?= htmlspecialchars($return['return_number']) ?></div>
+        <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Date:')) ?></span> <?= date('d M Y', strtotime($return['return_date'])) ?></div>
+        <?php if (!empty($return['order_number'])): ?><div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Ref Order:')) ?></span> <?= htmlspecialchars($return['order_number']) ?></div><?php endif; ?>
+        <?php if (!empty($return['invoice_number'])): ?><div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Ref Invoice:')) ?></span> <?= htmlspecialchars($return['invoice_number']) ?></div><?php endif; ?>
         <?php if (!empty($return['warehouse_name'])): ?><div class="field-line"><span class="flabel"><?= wLabel('Warehouse:', 'Shop:') ?></span> <?= caseFormat($return['warehouse_name']) ?></div><?php endif; ?>
-        <div class="field-line"><span class="flabel">Status:</span> <?= strtoupper($return['status']) ?></div>
-        <?php if ($refund_status): ?><div class="field-line"><span class="flabel">Refund:</span> <?= htmlspecialchars($refund_status) ?></div><?php endif; ?>
-        <div class="field-line"><span class="flabel">Prepared By:</span> <?= caseFormat($creator_name ?: 'System') ?></div>
-        <div class="field-line"><span class="flabel">Currency:</span> <?= htmlspecialchars($currency) ?></div>
+        <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Status:')) ?></span> <?= strtoupper($return['status']) ?></div>
+        <?php if ($refund_status): ?><div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Refund:')) ?></span> <?= htmlspecialchars($refund_status) ?></div><?php endif; ?>
+        <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Prepared By:')) ?></span> <?= caseFormat($creator_name ?: 'System') ?></div>
+        <div class="field-line"><span class="flabel"><?= htmlspecialchars(t('Currency:')) ?></span> <?= htmlspecialchars($currency) ?></div>
     </div>
 
-    <div class="section-title">Items</div>
+    <div class="section-title"><?= htmlspecialchars(t('Items')) ?></div>
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:34px;">No.</th>
+                <th style="width:34px;"><?= htmlspecialchars(t('No.')) ?></th>
                 <th style="width:90px;">SKU</th>
-                <th>Item Description</th>
-                <th class="text-right" style="width:60px;">Qty</th>
-                <th class="text-right" style="width:90px;">Unit Price</th>
+                <th><?= htmlspecialchars(t('Item Description')) ?></th>
+                <th class="text-right" style="width:60px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:90px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-center" style="width:50px;">VAT</th>
                 <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
             </tr>
@@ -286,13 +286,13 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
     </table>
 
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($return['total_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($return['total_amount'], 2) ?></span></div>
         <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($return['total_tax'], 2) ?></span></div>
-        <div class="totals-row grand-total"><span>TOTAL REFUND:</span><span><?= $currency ?> <?= number_format($return['grand_total'], 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= htmlspecialchars(t('TOTAL REFUND:')) ?></span><span><?= $currency ?> <?= number_format($return['grand_total'], 2) ?></span></div>
     </div>
 
     <div class="ack-panel">
-        <div class="section-title">Acknowledgment</div>
+        <div class="section-title"><?= htmlspecialchars(t('Acknowledgment')) ?></div>
         <div class="ack-row">
             <div class="ack-col">
                 <div class="ack-label">Returned By: <?= caseFormat($return['customer_name']) ?></div>
@@ -305,7 +305,7 @@ $accent = getSetting('print_template_color_sr_intake', '#5f7052');
 
     <?php if (!empty($return['reason'])): ?>
     <div class="notes-section">
-        <strong>Reason for Return:</strong>
+        <strong><?= htmlspecialchars(t('Reason for Return:')) ?></strong>
         <p><?= nl2br(htmlspecialchars($return['reason'])) ?></p>
     </div>
     <?php endif; ?>

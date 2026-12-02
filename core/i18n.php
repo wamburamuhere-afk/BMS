@@ -90,6 +90,15 @@ function te($key, $default = null)
     echo htmlspecialchars(t($key, $default));
 }
 
+/**
+ * Translate a key as a ready-quoted JavaScript string, for use inside
+ * <script> blocks: title: <?= tj('Delete?') ?>
+ */
+function tj($key, $default = null)
+{
+    return json_encode(t($key, $default), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE);
+}
+
 function currentLanguage()
 {
     return $GLOBALS['__current_language'];

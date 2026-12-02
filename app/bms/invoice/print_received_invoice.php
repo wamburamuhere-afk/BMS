@@ -157,8 +157,8 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= htmlspecialchars(t('Print')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= htmlspecialchars(t('Close')) ?></button>
     </div>
 
     <div class="print-scale-wrapper">
@@ -167,7 +167,7 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
@@ -188,9 +188,9 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
         </div>
         <div class="lpo-title">
             <h2><?= htmlspecialchars($docTitle) ?></h2>
-            <p><strong>Ref #:</strong> <?= htmlspecialchars($inv['invoice_ref']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($inv['date_raised'])) ?></p>
-            <p><strong>Status:</strong> <?= strtoupper($inv['status']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Ref #:')) ?></strong> <?= htmlspecialchars($inv['invoice_ref']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Date:')) ?></strong> <?= date('d M Y', strtotime($inv['date_raised'])) ?></p>
+            <p><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($inv['status']) ?></p>
         </div>
     </div>
 
@@ -208,23 +208,23 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
             if ($p_tv): ?><p><?= implode(' | ', $p_tv) ?></p><?php endif; ?>
         </div>
         <div class="box">
-            <h3>Invoice Information</h3>
-            <?php if (!empty($inv['po_number'])): ?><p><strong>PO Reference:</strong> <?= htmlspecialchars($inv['po_number']) ?></p><?php endif; ?>
-            <?php if (!empty($inv['project_name'])): ?><p><strong>Project:</strong> <?= htmlspecialchars($inv['project_name']) ?></p><?php endif; ?>
-            <?php if (!empty($inv['payment_terms'])): ?><p><strong>Payment Terms:</strong> <?= htmlspecialchars(rpi_format_terms($inv['payment_terms'])) ?></p><?php endif; ?>
-            <p><strong>Due Date:</strong> <?= !empty($inv['due_date']) ? date('d M Y', strtotime($inv['due_date'])) : 'Not specified' ?></p>
-            <p><strong>Recorded By:</strong> <?= htmlspecialchars($inv['recorded_by_name'] ?? 'N/A') ?></p>
+            <h3><?= htmlspecialchars(t('Invoice Information')) ?></h3>
+            <?php if (!empty($inv['po_number'])): ?><p><strong><?= htmlspecialchars(t('PO Reference:')) ?></strong> <?= htmlspecialchars($inv['po_number']) ?></p><?php endif; ?>
+            <?php if (!empty($inv['project_name'])): ?><p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($inv['project_name']) ?></p><?php endif; ?>
+            <?php if (!empty($inv['payment_terms'])): ?><p><strong><?= htmlspecialchars(t('Payment Terms:')) ?></strong> <?= htmlspecialchars(rpi_format_terms($inv['payment_terms'])) ?></p><?php endif; ?>
+            <p><strong><?= htmlspecialchars(t('Due Date:')) ?></strong> <?= !empty($inv['due_date']) ? date('d M Y', strtotime($inv['due_date'])) : 'Not specified' ?></p>
+            <p><strong><?= htmlspecialchars(t('Recorded By:')) ?></strong> <?= htmlspecialchars($inv['recorded_by_name'] ?? 'N/A') ?></p>
         </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center">Item / Description</th>
-                <th class="text-right" style="width:80px;">Qty</th>
-                <th class="text-right" style="width:105px;">Unit Price</th>
-                <th class="text-right" style="width:70px;">Tax</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
+                <th class="text-right" style="width:80px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Tax')) ?></th>
                 <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
             </tr>
         </thead>
@@ -244,7 +244,7 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
             <?php else: ?>
                 <tr>
                     <td class="text-center">1</td>
-                    <td>Invoice Amount</td>
+                    <td><?= htmlspecialchars(t('Invoice Amount')) ?></td>
                     <td class="text-right">1</td>
                     <td class="text-right"><?= number_format($inv['amount'], 2) ?></td>
                     <td class="text-right">0.0%</td>
@@ -255,20 +255,20 @@ $docTitle = $inv['invoice_type'] === 'sub_contractor' ? 'SUB-CONTRACTOR INVOICE'
     </table>
 
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
-        <div class="totals-row"><span>Total Tax:</span><span><?= $currency ?> <?= number_format($taxTotal, 2) ?></span></div>
-        <div class="totals-row grand-total"><span>GRAND TOTAL:</span><span><?= $currency ?> <?= number_format($inv['amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Total Tax:')) ?></span><span><?= $currency ?> <?= number_format($taxTotal, 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span><span><?= $currency ?> <?= number_format($inv['amount'], 2) ?></span></div>
         <?php if (in_array($inv['status'], ['partial', 'paid'], true)): ?>
-        <div class="totals-row"><span>Amount Paid:</span><span><?= $currency ?> <?= number_format($amount_paid, 2) ?></span></div>
+        <div class="totals-row"><span><?= htmlspecialchars(t('Amount Paid:')) ?></span><span><?= $currency ?> <?= number_format($amount_paid, 2) ?></span></div>
         <?php if ($amount_due > 0): ?>
-        <div class="totals-row due"><span>Amount Due:</span><span><?= $currency ?> <?= number_format($amount_due, 2) ?></span></div>
+        <div class="totals-row due"><span><?= htmlspecialchars(t('Amount Due:')) ?></span><span><?= $currency ?> <?= number_format($amount_due, 2) ?></span></div>
         <?php endif; ?>
         <?php endif; ?>
     </div>
 
     <div class="notes-section">
         <?php if (!empty($inv['notes'])): ?>
-        <div><strong>Internal Notes:</strong><p><?= nl2br(htmlspecialchars($inv['notes'])) ?></p></div>
+        <div><strong><?= htmlspecialchars(t('Internal Notes:')) ?></strong><p><?= nl2br(htmlspecialchars($inv['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

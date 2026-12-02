@@ -205,7 +205,7 @@ $can_approve = canApprove('sales_orders');
         </p>
 
         <div class="mt-3">
-            <h3 class="text-uppercase text-dark fw-bold mb-1">QUOTATIONS REPORT</h3>
+            <h3 class="text-uppercase text-dark fw-bold mb-1"><?= htmlspecialchars(t('QUOTATIONS REPORT')) ?></h3>
             <p class="text-dark">Printed on <?= date('F j, Y h:i A') ?></p>
         </div>
         <hr>
@@ -214,8 +214,8 @@ $can_approve = canApprove('sales_orders');
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item active">Quotations</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Quotations')) ?></li>
         </ol>
     </nav>
 
@@ -225,9 +225,9 @@ $can_approve = canApprove('sales_orders');
             <div class="d-flex justify-content-between align-items-center">
                 <div>
                     <h2 class="fw-bold mb-1">
-                        <i class="bi bi-file-earmark-text text-primary me-2"></i>Quotations
+                        <i class="bi bi-file-earmark-text text-primary me-2"></i><?= htmlspecialchars(t('Quotations')) ?>
                     </h2>
-                    <p class="text-muted mb-0">Manage customer quotations and estimates</p>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Manage customer quotations and estimates')) ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <?php if ($sr_enabled): ?>
@@ -238,7 +238,7 @@ $can_approve = canApprove('sales_orders');
                     </button>
                     <?php endif; ?>
                     <a href="<?= getUrl('quotation_create') ?>" class="btn btn-primary btn-sm shadow-sm">
-                        <i class="bi bi-plus-circle me-1"></i> New Quotation
+                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Quotation')) ?>
                     </a>
                 </div>
             </div>
@@ -257,7 +257,7 @@ $can_approve = canApprove('sales_orders');
             </div>
             <div class="card-body p-2">
                 <div class="d-none d-md-block"><table id="srTable" class="table table-hover align-middle w-100" data-bms-cards="off">
-                    <thead class="table-light"><tr><th>S/NO</th><th><?= t('Request') ?></th><th><?= t('Company') ?></th><th><?= t('Phone') ?></th><th><?= t('Asked for') ?></th><th class="text-end"><?= t('Total') ?></th><th><?= t('Date') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
+                    <thead class="table-light"><tr><th><?= htmlspecialchars(t('S/NO')) ?></th><th><?= t('Request') ?></th><th><?= t('Company') ?></th><th><?= t('Phone') ?></th><th><?= t('Asked for') ?></th><th class="text-end"><?= t('Total') ?></th><th><?= t('Date') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                     <tbody></tbody></table></div>
                 <div class="d-md-none row g-2" id="srCards"></div>
             </div>
@@ -268,10 +268,10 @@ $can_approve = canApprove('sales_orders');
     <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center gap-2 mb-4 d-print-none" style="background:#fff9e6; border-left:5px solid #ffc107 !important; border-radius:10px;">
         <i class="bi bi-funnel-fill fs-5 text-warning"></i>
         <div class="flex-grow-1">
-            <strong>Showing only quotations that need attention</strong>
-            <span class="text-muted small d-block">Expiring within 5 days &mdash; still open (pending / sent / draft).</span>
+            <strong><?= htmlspecialchars(t('Showing only quotations that need attention')) ?></strong>
+            <span class="text-muted small d-block"><?= htmlspecialchars(t('Expiring within 5 days — still open (pending / sent / draft).')) ?></span>
         </div>
-        <a href="<?= getUrl('quotations') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> Show all quotations</a>
+        <a href="<?= getUrl('quotations') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> <?= htmlspecialchars(t('Show all quotations')) ?></a>
     </div>
     <?php endif; ?>
     <!-- Print Summary Cards — lean, fixed-font stand-in for the Statistics
@@ -282,25 +282,25 @@ $can_approve = canApprove('sales_orders');
         <div class="row g-2" style="display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;">
             <div class="col-3" style="flex: 1 1 0px !important;">
                 <div style="border: 1px solid #badbcc; padding: 8px; text-align: center; height: 100%;">
-                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;">Total Quotes</p>
+                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;"><?= htmlspecialchars(t('Total Quotes')) ?></p>
                     <h3 style="color: #0f5132; font-weight: 800; margin: 0; font-size: 13pt;"><?= $stats['total_quotes'] ?></h3>
                 </div>
             </div>
             <div class="col-3" style="flex: 1 1 0px !important;">
                 <div style="border: 1px solid #badbcc; padding: 8px; text-align: center; height: 100%;">
-                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;">Pending</p>
+                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;"><?= htmlspecialchars(t('Pending')) ?></p>
                     <h3 style="color: #0f5132; font-weight: 800; margin: 0; font-size: 13pt;"><?= $stats['pending'] ?></h3>
                 </div>
             </div>
             <div class="col-3" style="flex: 1 1 0px !important;">
                 <div style="border: 1px solid #badbcc; padding: 8px; text-align: center; height: 100%;">
-                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;">Win Rate</p>
+                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;"><?= htmlspecialchars(t('Win Rate')) ?></p>
                     <h3 style="color: #0f5132; font-weight: 800; margin: 0; font-size: 13pt;"><?= $stats['win_rate'] !== null ? $stats['win_rate'] . '%' : 'N/A' ?></h3>
                 </div>
             </div>
             <div class="col-3" style="flex: 1 1 0px !important;">
                 <div style="border: 1px solid #badbcc; padding: 8px; text-align: center; height: 100%;">
-                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;">Total Quote Value</p>
+                    <p style="color: #0f5132; font-size: 7pt; text-transform: uppercase; margin-bottom: 4px; font-weight: 700;"><?= htmlspecialchars(t('Total Quote Value')) ?></p>
                     <h3 style="color: #0f5132; font-weight: 800; margin: 0; font-size: 11pt; word-break: break-word;"><?= number_format($stats['total_value'], 2) ?></h3>
                 </div>
             </div>
@@ -315,7 +315,7 @@ $can_approve = canApprove('sales_orders');
                     <div class="stats-icon d-print-none"><i class="bi bi-file-earmark-text"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold"><?= $stats['total_quotes'] ?></h4>
-                        <small class="text-uppercase small fw-bold">Total Quotes</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Total Quotes')) ?></small>
                         <?php if ($stats['converted'] > 0): ?>
                         <div style="font-size:0.7rem;margin-top:2px;color:#198754;"><i class="bi bi-check2-circle me-1"></i><?= $stats['converted'] ?> converted</div>
                         <?php endif; ?>
@@ -329,7 +329,7 @@ $can_approve = canApprove('sales_orders');
                     <div class="stats-icon d-print-none"><i class="bi bi-clock-history"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold"><?= $stats['pending'] ?></h4>
-                        <small class="text-uppercase small fw-bold">Pending</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Pending')) ?></small>
                         <?php if ($stats['expiring_soon'] > 0): ?>
                         <div style="font-size:0.7rem;margin-top:2px;color:#856404;"><i class="bi bi-exclamation-triangle-fill me-1"></i><?= $stats['expiring_soon'] ?> expiring soon</div>
                         <?php endif; ?>
@@ -343,7 +343,7 @@ $can_approve = canApprove('sales_orders');
                     <div class="stats-icon d-print-none"><i class="bi bi-trophy"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold"><?= $stats['win_rate'] !== null ? $stats['win_rate'] . '%' : 'N/A' ?></h4>
-                        <small class="text-uppercase small fw-bold">Win Rate</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Win Rate')) ?></small>
                         <div style="font-size:0.7rem;margin-top:2px;color:#0f5132;"><?= $stats['approved'] ?> approved · <?= $stats['declined'] ?> declined</div>
                     </div>
                 </div>
@@ -355,7 +355,7 @@ $can_approve = canApprove('sales_orders');
                     <div class="stats-icon d-print-none"><i class="bi bi-cash-stack"></i></div>
                     <div>
                         <h4 class="mb-0 fw-bold"><?= number_format($stats['total_value'], 2) ?></h4>
-                        <small class="text-uppercase small fw-bold">Total Quote Value</small>
+                        <small class="text-uppercase small fw-bold"><?= htmlspecialchars(t('Total Quote Value')) ?></small>
                         <?php if ($stats['expired'] > 0): ?>
                         <div style="font-size:0.7rem;margin-top:2px;color:#dc3545;"><i class="bi bi-x-circle me-1"></i><?= $stats['expired'] ?> expired</div>
                         <?php endif; ?>
@@ -368,14 +368,14 @@ $can_approve = canApprove('sales_orders');
     <!-- Filters & Search Card -->
     <div class="card mb-5 border-0 shadow-sm d-print-none">
         <div class="card-header bg-light py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i>Filters & Search</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i><?= htmlspecialchars(t('Filters & Search')) ?></h6>
         </div>
         <div class="card-body">
             <form action="" method="GET" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Customer</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Customer')) ?></label>
                     <select name="customer" id="quoteCustomerFilter" class="form-select border-0 bg-light select2-static">
-                        <option value="">All Customers</option>
+                        <option value=""><?= htmlspecialchars(t('All Customers')) ?></option>
                         <?php foreach ($customers as $c): ?>
                             <option value="<?= $c['customer_id'] ?>" <?= $customer_filter == $c['customer_id'] ? 'selected' : '' ?>>
                                 <?= caseFormat($c['customer_name']) ?>
@@ -384,30 +384,30 @@ $can_approve = canApprove('sales_orders');
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Status')) ?></label>
                     <select name="status" class="form-select border-0 bg-light">
-                        <option value="">All Statuses</option>
-                        <option value="draft" <?= $status_filter == 'draft' ? 'selected' : '' ?>>Draft</option>
-                        <option value="pending" <?= $status_filter == 'pending' ? 'selected' : '' ?>>Pending</option>
-                        <option value="reviewed" <?= $status_filter == 'reviewed' ? 'selected' : '' ?>>Reviewed</option>
-                        <option value="approved" <?= $status_filter == 'approved' ? 'selected' : '' ?>>Approved</option>
-                        <option value="cancelled" <?= $status_filter == 'cancelled' ? 'selected' : '' ?>>Declined</option>
+                        <option value=""><?= htmlspecialchars(t('All Statuses')) ?></option>
+                        <option value="draft" <?= $status_filter == 'draft' ? 'selected' : '' ?>><?= htmlspecialchars(t('Draft')) ?></option>
+                        <option value="pending" <?= $status_filter == 'pending' ? 'selected' : '' ?>><?= htmlspecialchars(t('Pending')) ?></option>
+                        <option value="reviewed" <?= $status_filter == 'reviewed' ? 'selected' : '' ?>><?= htmlspecialchars(t('Reviewed')) ?></option>
+                        <option value="approved" <?= $status_filter == 'approved' ? 'selected' : '' ?>><?= htmlspecialchars(t('Approved')) ?></option>
+                        <option value="cancelled" <?= $status_filter == 'cancelled' ? 'selected' : '' ?>><?= htmlspecialchars(t('Declined')) ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Date From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Date From')) ?></label>
                     <input type="date" name="date_from" class="form-control border-0 bg-light" value="<?= $date_from ?>">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Date To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= htmlspecialchars(t('Date To')) ?></label>
                     <input type="date" name="date_to" class="form-control border-0 bg-light" value="<?= $date_to ?>">
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <button type="submit" class="btn btn-primary btn-sm shadow-sm px-4 fw-bold me-2">
-                        <i class="bi bi-filter me-1"></i> Apply
+                        <i class="bi bi-filter me-1"></i> <?= htmlspecialchars(t('Apply')) ?>
                     </button>
                     <a href="quotations.php" class="btn btn-outline-secondary btn-sm px-4">
-                        <i class="bi bi-arrow-clockwise"></i> Reset
+                        <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Reset')) ?>
                     </a>
                 </div>
             </form>
@@ -417,7 +417,7 @@ $can_approve = canApprove('sales_orders');
     <!-- Actions Bar -->
     <div class="mb-3 d-print-none text-start">
         <span class="badge bg-white text-dark border border-light-subtle px-3 py-2 fs-6 rounded-2 shadow-sm">
-            <i class="bi bi-check-circle-fill text-success me-1"></i> Quotation Records
+            <i class="bi bi-check-circle-fill text-success me-1"></i> <?= htmlspecialchars(t('Quotation Records')) ?>
         </span>
     </div>
 
@@ -425,7 +425,7 @@ $can_approve = canApprove('sales_orders');
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="copyTable()" style="background: #fff; color: #444;">
-                    <i class="bi bi-clipboard text-info me-1"></i> Copy
+                    <i class="bi bi-clipboard text-info me-1"></i> <?= htmlspecialchars(t('Copy')) ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportExcel()" style="background: #fff; color: #444;">
@@ -433,7 +433,7 @@ $can_approve = canApprove('sales_orders');
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="window.print()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                 </button>
             </div>
         </div>
@@ -445,15 +445,15 @@ $can_approve = canApprove('sales_orders');
             <table class="table table-hover align-middle mb-0" id="quotationsTable" style="width:100%">
                 <thead class="bg-light text-uppercase small fw-bold">
                     <tr>
-                        <th style="width:50px;" class="ps-4">S/NO</th>
-                        <th class="ps-4">Quotation #</th>
-                        <th>Date</th>
-                        <th>Customer</th>
-                        <th class="text-center">Items</th>
-                        <th class="text-end">Total Amount</th>
-                        <th class="text-center">Expires</th>
-                        <th class="text-center">Status</th>
-                        <th class="text-center pe-4 d-print-none">Actions</th>
+                        <th style="width:50px;" class="ps-4"><?= htmlspecialchars(t('S/NO')) ?></th>
+                        <th class="ps-4"><?= htmlspecialchars(t('Quotation #')) ?></th>
+                        <th><?= htmlspecialchars(t('Date')) ?></th>
+                        <th><?= htmlspecialchars(t('Customer')) ?></th>
+                        <th class="text-center"><?= htmlspecialchars(t('Items')) ?></th>
+                        <th class="text-end"><?= htmlspecialchars(t('Total Amount')) ?></th>
+                        <th class="text-center"><?= htmlspecialchars(t('Expires')) ?></th>
+                        <th class="text-center"><?= htmlspecialchars(t('Status')) ?></th>
+                        <th class="text-center pe-4 d-print-none"><?= htmlspecialchars(t('Actions')) ?></th>
                     </tr>
                 </thead>
                         <tbody>
@@ -535,7 +535,7 @@ $can_approve = canApprove('sales_orders');
                                             ?>
                                             <span class="badge rounded-pill <?= $badgeClass ?> bg-opacity-10 py-2 px-3" style="min-width: 100px; color: currentcolor !important;"><?= strtoupper($label) ?></span>
                                             <?php if (!empty($q['converted_to_so_id'])): ?>
-                                            <br><span class="badge bg-success bg-opacity-10 text-success mt-1" style="font-size:0.65rem;"><i class="bi bi-check2-circle me-1"></i>Converted</span>
+                                            <br><span class="badge bg-success bg-opacity-10 text-success mt-1" style="font-size:0.65rem;"><i class="bi bi-check2-circle me-1"></i><?= htmlspecialchars(t('Converted')) ?></span>
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-center pe-4 d-print-none">
@@ -546,64 +546,64 @@ $can_approve = canApprove('sales_orders');
                                                 <ul class="dropdown-menu dropdown-menu-end shadow">
                                                     <li>
                                                         <a class="dropdown-item" href="<?= getUrl('quotation_view') ?>?id=<?= $q['sales_order_id'] ?>">
-                                                            <i class="bi bi-eye text-primary me-2"></i> View Details
+                                                            <i class="bi bi-eye text-primary me-2"></i> <?= htmlspecialchars(t('View Details')) ?>
                                                         </a>
                                                     </li>
                                                     <?php if ($status !== 'approved'): ?>
                                                     <li>
                                                         <a class="dropdown-item" href="<?= getUrl('quotation_edit') ?>?id=<?= $q['sales_order_id'] ?>">
-                                                            <i class="bi bi-pencil text-info me-2"></i> Edit Quote
+                                                            <i class="bi bi-pencil text-info me-2"></i> <?= htmlspecialchars(t('Edit Quote')) ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
                                                     <?php if ($status === 'pending' && $can_review): ?>
                                                     <li>
                                                         <a class="dropdown-item text-primary" href="javascript:void(0)" onclick="reviewQuotation(<?= $q['sales_order_id'] ?>)">
-                                                            <i class="bi bi-clipboard-check me-2"></i> Mark as Reviewed
+                                                            <i class="bi bi-clipboard-check me-2"></i> <?= htmlspecialchars(t('Mark as Reviewed')) ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
                                                     <?php if ($status === 'reviewed' && $can_approve): ?>
                                                     <li>
                                                         <a class="dropdown-item text-success" href="javascript:void(0)" onclick="approveQuotation(<?= $q['sales_order_id'] ?>)">
-                                                            <i class="bi bi-check2-circle me-2"></i> Approve
+                                                            <i class="bi bi-check2-circle me-2"></i> <?= htmlspecialchars(t('Approve')) ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
                                                     <?php if ($status === 'approved' && empty($q['converted_to_so_id'])): ?>
                                                     <li>
                                                         <a class="dropdown-item text-success" href="javascript:void(0)" onclick="convertToOrder(<?= $q['sales_order_id'] ?>)">
-                                                            <i class="bi bi-check-circle me-2"></i> Convert to Order
+                                                            <i class="bi bi-check-circle me-2"></i> <?= htmlspecialchars(t('Convert to Order')) ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
                                                     <li>
                                                         <div class="d-flex align-items-center dropdown-item py-0 pe-1">
                                                             <a class="flex-grow-1 py-2 text-decoration-none text-dark" href="javascript:void(0)" onclick="printQuote(<?= $q['sales_order_id'] ?>)">
-                                                                <i class="bi bi-printer text-secondary me-2"></i> Print PDF
+                                                                <i class="bi bi-printer text-secondary me-2"></i> <?= htmlspecialchars(t('Print PDF')) ?>
                                                             </a>
-                                                            <button type="button" class="btn btn-sm border-0 p-1 text-muted" title="Choose a different template" onclick="event.stopPropagation(); $('#qtTplSub<?= $q['sales_order_id'] ?>').toggleClass('d-none'); $(this).find('i').toggleClass('bi-chevron-down bi-chevron-up');">
+                                                            <button type="button" class="btn btn-sm border-0 p-1 text-muted" title="<?= htmlspecialchars(t('Choose a different template')) ?>" onclick="event.stopPropagation(); $('#qtTplSub<?= $q['sales_order_id'] ?>').toggleClass('d-none'); $(this).find('i').toggleClass('bi-chevron-down bi-chevron-up');">
                                                                 <i class="bi bi-chevron-down"></i>
                                                             </button>
                                                         </div>
                                                         <ul class="list-unstyled ms-4 mb-1 d-none" id="qtTplSub<?= $q['sales_order_id'] ?>">
-                                                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printQuote(<?= $q['sales_order_id'] ?>, 'noir')">Noir Template</a></li>
-                                                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printQuote(<?= $q['sales_order_id'] ?>, 'meadow')">Meadow Template</a></li>
-                                                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printQuote(<?= $q['sales_order_id'] ?>, 'terra')">Terra Template</a></li>
+                                                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printQuote(<?= $q['sales_order_id'] ?>, 'noir')"><?= htmlspecialchars(t('Noir Template')) ?></a></li>
+                                                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printQuote(<?= $q['sales_order_id'] ?>, 'meadow')"><?= htmlspecialchars(t('Meadow Template')) ?></a></li>
+                                                            <li><a class="dropdown-item py-1 small text-muted" href="javascript:void(0)" onclick="printQuote(<?= $q['sales_order_id'] ?>, 'terra')"><?= htmlspecialchars(t('Terra Template')) ?></a></li>
                                                         </ul>
                                                     </li>
                                                     <?php if ($status !== 'approved' && $status !== 'cancelled'): ?>
                                                     <li><hr class="dropdown-divider"></li>
                                                     <li>
                                                         <a class="dropdown-item text-warning" href="javascript:void(0)" onclick="declineQuotation(<?= $q['sales_order_id'] ?>)">
-                                                            <i class="bi bi-x-octagon me-2"></i> Decline
+                                                            <i class="bi bi-x-octagon me-2"></i> <?= htmlspecialchars(t('Decline')) ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
                                                     <?php if ($status !== 'approved'): ?>
                                                     <li>
                                                         <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteQuote(<?= $q['sales_order_id'] ?>)">
-                                                            <i class="bi bi-trash me-2"></i> Delete Quote
+                                                            <i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete Quote')) ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
@@ -634,7 +634,7 @@ $(document).ready(function() {
             scrollX: true,
             order: [],
             columnDefs: [{ orderable: false, targets: -1 }],
-            language: { emptyTable: 'No quotations found.', zeroRecords: 'No matching quotations.' }
+            language: { emptyTable: <?= tj('No quotations found.') ?>, zeroRecords: <?= tj('No matching quotations.') ?> }
         });
     }
 
@@ -642,7 +642,7 @@ $(document).ready(function() {
     if ($('#quoteCustomerFilter').length && !$('#quoteCustomerFilter').hasClass('select2-hidden-accessible')) {
         $('#quoteCustomerFilter').select2({
             theme: 'bootstrap-5',
-            placeholder: 'All Customers',
+            placeholder: <?= tj('All Customers') ?>,
             allowClear: true,
             width: '100%'
         });
@@ -651,11 +651,11 @@ $(document).ready(function() {
 
 function reviewQuotation(id) {
     Swal.fire({
-        title: 'Mark as Reviewed?',
-        text: 'Confirm that you have reviewed this quotation.',
+        title: <?= tj('Mark as Reviewed?') ?>,
+        text: <?= tj('Confirm that you have reviewed this quotation.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Reviewed'
+        confirmButtonText: <?= tj('Yes, Reviewed') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             postWorkflow('<?= buildUrl('api/account/review_quotation.php') ?>', id, 'Submitting review...');
@@ -665,11 +665,11 @@ function reviewQuotation(id) {
 
 function approveQuotation(id) {
     Swal.fire({
-        title: 'Approve Quotation?',
-        text: 'Approving makes the quotation ready to convert into a sales order.',
+        title: <?= tj('Approve Quotation?') ?>,
+        text: <?= tj('Approving makes the quotation ready to convert into a sales order.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Approve',
+        confirmButtonText: <?= tj('Yes, Approve') ?>,
         confirmButtonColor: '#10b981'
     }).then((result) => {
         if (result.isConfirmed) {
@@ -680,11 +680,11 @@ function approveQuotation(id) {
 
 function declineQuotation(id) {
     Swal.fire({
-        title: 'Decline Quotation?',
-        text: 'This will mark the quotation as declined.',
+        title: <?= tj('Decline Quotation?') ?>,
+        text: <?= tj('This will mark the quotation as declined.') ?>,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Decline',
+        confirmButtonText: <?= tj('Yes, Decline') ?>,
         confirmButtonColor: '#d33'
     }).then((result) => {
         if (result.isConfirmed) {
@@ -692,13 +692,13 @@ function declineQuotation(id) {
                 { quotation_id: id, status: 'cancelled' },
                 function(res) {
                     if (res.success) {
-                        Swal.fire({ icon: 'success', title: 'Declined', timer: 1500, showConfirmButton: false })
+                        Swal.fire({ icon: 'success', title: <?= tj('Declined') ?>, timer: 1500, showConfirmButton: false })
                             .then(() => location.reload());
                     } else {
-                        Swal.fire('Error', res.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                     }
                 }, 'json').fail(function() {
-                    Swal.fire('Error', 'Communication with server failed', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Communication with server failed') ?>, 'error');
                 });
         }
     });
@@ -708,41 +708,41 @@ function postWorkflow(url, id, loadingTitle) {
     Swal.fire({ title: loadingTitle, didOpen: () => { Swal.showLoading(); } });
     $.post(url, { quotation_id: id }, function(res) {
         if (res.success) {
-            Swal.fire({ icon: 'success', title: 'Done', text: res.message, timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
         }
     }, 'json').fail(function() {
-        Swal.fire('Error', 'Communication with server failed', 'error');
+        Swal.fire(<?= tj('Error') ?>, <?= tj('Communication with server failed') ?>, 'error');
     });
 }
 
 function convertToOrder(id) {
     Swal.fire({
-        title: 'Convert to Sales Order?',
-        text: 'This will turn this quotation into an active sales order and remove it from the quotations list.',
+        title: <?= tj('Convert to Sales Order?') ?>,
+        text: <?= tj('This will turn this quotation into an active sales order and remove it from the quotations list.') ?>,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Convert',
+        confirmButtonText: <?= tj('Yes, Convert') ?>,
         confirmButtonColor: '#10b981'
     }).then((result) => {
         if (result.isConfirmed) {
-            Swal.fire({ title: 'Converting...', didOpen: () => { Swal.showLoading(); } });
+            Swal.fire({ title: <?= tj('Converting...') ?>, didOpen: () => { Swal.showLoading(); } });
             
             $.post('<?= buildUrl('api/account/convert_quote_to_order.php') ?>', { id: id }, function(res) {
                 if (res.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Converted!',
-                        text: 'Quotation has been successfully converted to a Sales Order.',
+                        title: <?= tj('Converted!') ?>,
+                        text: <?= tj('Quotation has been successfully converted to a Sales Order.') ?>,
                         timer: 2000,
                         showConfirmButton: false
                     }).then(() => {
                         window.location.href = '<?= getUrl('sales_orders') ?>';
                     });
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -751,11 +751,11 @@ function convertToOrder(id) {
 
 function deleteQuote(id) {
     Swal.fire({
-        title: 'Delete Quotation?',
-        text: 'This action cannot be undone!',
+        title: <?= tj('Delete Quotation?') ?>,
+        text: <?= tj('This action cannot be undone!') ?>,
         icon: 'warning',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Delete',
+        confirmButtonText: <?= tj('Yes, Delete') ?>,
         confirmButtonColor: '#d33'
     }).then((result) => {
         if (result.isConfirmed) {
@@ -766,11 +766,11 @@ function deleteQuote(id) {
                 dataType: 'json',
                 success: function(response) {
                     if (response.success) {
-                        Swal.fire('Deleted', 'Quotation removed successfully', 'success').then(() => {
+                        Swal.fire(<?= tj('Deleted') ?>, <?= tj('Quotation removed successfully') ?>, 'success').then(() => {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 }
             });
@@ -798,7 +798,7 @@ function copyTable() {
     document.execCommand('copy');
     window.getSelection().removeAllRanges();
     logReportAction('Copied Quotations Table', 'User copied quotations table to clipboard');
-    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Table data copied to clipboard', timer: 1500, showConfirmButton: false });
+    Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, timer: 1500, showConfirmButton: false });
 }
 
 function exportExcel() {
@@ -887,7 +887,7 @@ $(function () {
                     if (r.success) Swal.fire({ icon: 'success', title: SL.done, text: r.message, timer: 2500, showConfirmButton: false });
                     else Swal.fire({ icon: 'error', title: SL.error, text: r.message });
                 })
-                .fail(x => Swal.fire({ icon: 'error', title: SL.error, text: (x.responseJSON || {}).message || 'Something went wrong.' }));
+                .fail(x => Swal.fire({ icon: 'error', title: SL.error, text: (x.responseJSON || {}).message || <?= tj('Something went wrong.') ?> }));
         });
     });
     loadRequests();

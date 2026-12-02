@@ -162,18 +162,18 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
     <div class="page-sticky-header d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3 py-2 d-print-none">
         <div class="d-flex align-items-center gap-2">
             <a href="<?= getUrl('received_invoices') ?>" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-arrow-left me-1"></i> Back
+                <i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back')) ?>
             </a>
-            <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2 text-primary"></i>Invoice Details</h5>
+            <h5 class="mb-0 fw-bold"><i class="bi bi-receipt me-2 text-primary"></i><?= htmlspecialchars(t('Invoice Details')) ?></h5>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <?php if ($can_edit): ?>
             <a href="<?= getUrl('received_invoices') ?>?edit=<?= $id ?>" class="btn btn-outline-primary btn-sm">
-                <i class="bi bi-pencil me-1"></i> Edit
+                <i class="bi bi-pencil me-1"></i> <?= htmlspecialchars(t('Edit')) ?>
             </a>
             <?php endif; ?>
             <button class="btn btn-outline-secondary btn-sm" onclick="window.open('<?= getUrl('print_received_invoice') ?>?id=<?= $id ?>', '_blank')">
-                <i class="bi bi-printer me-1"></i> Print
+                <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
             </button>
         </div>
     </div>
@@ -183,7 +183,7 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
     <div class="alert alert-danger border-0 shadow-sm d-flex align-items-center gap-2 mb-3 d-print-none" role="alert">
         <i class="bi bi-exclamation-triangle-fill fs-5"></i>
         <div>
-            <strong>Overdue:</strong> Payment was due on <strong><?= date('d M Y', strtotime($inv['due_date'])) ?></strong>
+            <strong><?= htmlspecialchars(t('Overdue:')) ?></strong> <?= htmlspecialchars(t('Payment was due on')) ?> <strong><?= date('d M Y', strtotime($inv['due_date'])) ?></strong>
             — <?= $days_overdue ?> day<?= $days_overdue !== 1 ? 's' : '' ?> ago.
             Approve and pay this invoice to clear the outstanding payable.
         </div>
@@ -194,21 +194,21 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
     <div class="riv-section riv-header mb-4">
         <div class="d-flex align-items-start justify-content-between flex-wrap gap-3">
             <div>
-                <div class="riv-label">Invoice Reference</div>
+                <div class="riv-label"><?= htmlspecialchars(t('Invoice Reference')) ?></div>
                 <div class="fw-bold" style="font-size:1.35rem;color:#0d6efd;"><?= caseFormat($inv['invoice_ref']) ?></div>
                 <div class="d-flex gap-2 mt-2 flex-wrap">
                     <span class="status-pill" style="background:<?= $s['bg'] ?>;color:<?= $s['color'] ?>">
                         <?= $s['label'] ?>
                     </span>
                     <?php if ($inv['invoice_type'] === 'supplier'): ?>
-                    <span class="type-pill type-supplier"><i class="bi bi-building me-1"></i>Supplier</span>
+                    <span class="type-pill type-supplier"><i class="bi bi-building me-1"></i><?= htmlspecialchars(t('Supplier')) ?></span>
                     <?php else: ?>
-                    <span class="type-pill type-sc"><i class="bi bi-people me-1"></i>Sub-Contractor</span>
+                    <span class="type-pill type-sc"><i class="bi bi-people me-1"></i><?= htmlspecialchars(t('Sub-Contractor')) ?></span>
                     <?php endif; ?>
                 </div>
             </div>
             <div class="text-end">
-                <div class="riv-label">Amount</div>
+                <div class="riv-label"><?= htmlspecialchars(t('Amount')) ?></div>
                 <div class="riv-amount"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($inv_total, 2) ?></div>
                 <?php if (in_array($inv['status'], ['partial', 'paid'])): ?>
                 <div class="mt-2" style="min-width:160px">
@@ -217,7 +217,7 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                              style="width:<?= $paid_pct ?>%"></div>
                     </div>
                     <div class="small mt-1 text-muted">
-                        Paid: <strong><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_paid, 2) ?></strong>
+                        <?= htmlspecialchars(t('Paid:')) ?> <strong><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_paid, 2) ?></strong>
                         <?php if ($amount_due > 0): ?>
                         &nbsp;&bull;&nbsp; Due: <strong class="text-danger"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_due, 2) ?></strong>
                         <?php endif; ?>
@@ -235,29 +235,29 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
 
             <!-- Core details -->
             <div class="riv-section">
-                <div class="riv-section-title"><i class="bi bi-info-circle me-1"></i>Invoice Information</div>
+                <div class="riv-section-title"><i class="bi bi-info-circle me-1"></i><?= htmlspecialchars(t('Invoice Information')) ?></div>
                 <div class="row g-3">
                     <div class="col-sm-6">
-                        <div class="riv-label">From</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('From')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['party_name'] ?? 'N/A') ?></div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="riv-label">Date Raised</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Date Raised')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['date_raised']) ?></div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="riv-label">Date Recorded</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Date Recorded')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['date_recorded']) ?></div>
                     </div>
                     <?php if (!empty($inv['payment_terms'])): ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">Payment Terms</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Payment Terms')) ?></div>
                         <div class="riv-value"><?= caseFormat(ri_format_terms($inv['payment_terms'])) ?></div>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($inv['due_date'])): ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">Due Date</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Due Date')) ?></div>
                         <div class="riv-value <?= $is_overdue ? 'text-danger' : '' ?>">
                             <?= caseFormat($inv['due_date']) ?>
                             <?php if ($is_overdue): ?>
@@ -268,32 +268,32 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                     <?php endif; ?>
                     <?php if ($inv['invoice_type'] === 'supplier' && !empty($inv['po_number'])): ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">PO Reference</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('PO Reference')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['po_number']) ?></div>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($inv['project_name'])): ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">Project</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Project')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['project_name']) ?></div>
                     </div>
                     <?php endif; ?>
                     <?php if ($inv['invoice_type'] === 'sub_contractor' && (!empty($inv['sc_invoice_basis']) || !empty($inv['sc_basis_ref']))): ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">Invoice Basis</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Invoice Basis')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['sc_invoice_basis'] ?? '—') ?></div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="riv-label">Basis Reference</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Basis Reference')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['sc_basis_ref'] ?? '—') ?></div>
                     </div>
                     <?php endif; ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">Recorded By</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Recorded By')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['recorded_by_name'] ?? '—') ?></div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="riv-label">Created At</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Created At')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['created_at']) ?></div>
                     </div>
                 </div>
@@ -302,17 +302,17 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
             <!-- Line items (supplier invoices with items) -->
             <?php if (!empty($inv_items)): ?>
             <div class="riv-section">
-                <div class="riv-section-title"><i class="bi bi-list-ul me-1"></i>Items</div>
+                <div class="riv-section-title"><i class="bi bi-list-ul me-1"></i><?= htmlspecialchars(t('Items')) ?></div>
                 <div class="table-responsive">
                     <table class="table table-sm table-bordered align-middle mb-0">
                         <thead class="table-light">
                             <tr>
-                                <th>Product/Item</th>
-                                <th class="text-end">Quantity</th>
-                                <th>Unit</th>
-                                <th class="text-end">Unit Price</th>
-                                <th class="text-end">Tax</th>
-                                <th class="text-end">Total</th>
+                                <th><?= htmlspecialchars(t('Product/Item')) ?></th>
+                                <th class="text-end"><?= htmlspecialchars(t('Quantity')) ?></th>
+                                <th><?= htmlspecialchars(t('Unit')) ?></th>
+                                <th class="text-end"><?= htmlspecialchars(t('Unit Price')) ?></th>
+                                <th class="text-end"><?= htmlspecialchars(t('Tax')) ?></th>
+                                <th class="text-end"><?= htmlspecialchars(t('Total')) ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -330,9 +330,9 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                             <?php endforeach; ?>
                         </tbody>
                         <tfoot>
-                            <tr><td colspan="5" class="text-end fw-semibold">Subtotal</td><td class="text-end fw-semibold"><?= number_format($riv_sub, 2) ?></td></tr>
+                            <tr><td colspan="5" class="text-end fw-semibold"><?= htmlspecialchars(t('Subtotal')) ?></td><td class="text-end fw-semibold"><?= number_format($riv_sub, 2) ?></td></tr>
                             <tr><td colspan="5" class="text-end">VAT</td><td class="text-end"><?= number_format($riv_vat, 2) ?></td></tr>
-                            <tr class="table-primary"><td colspan="5" class="text-end fw-bold">Grand Total</td><td class="text-end fw-bold"><?= number_format($riv_sub + $riv_vat, 2) ?></td></tr>
+                            <tr class="table-primary"><td colspan="5" class="text-end fw-bold"><?= htmlspecialchars(t('Grand Total')) ?></td><td class="text-end fw-bold"><?= number_format($riv_sub + $riv_vat, 2) ?></td></tr>
                         </tfoot>
                     </table>
                 </div>
@@ -342,7 +342,7 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
             <!-- Notes -->
             <?php if (!empty($inv['notes'])): ?>
             <div class="riv-section">
-                <div class="riv-section-title"><i class="bi bi-chat-left-text me-1"></i>Notes</div>
+                <div class="riv-section-title"><i class="bi bi-chat-left-text me-1"></i><?= htmlspecialchars(t('Notes')) ?></div>
                 <p class="mb-0" style="white-space:pre-wrap;font-size:0.95rem;"><?= caseFormat($inv['notes']) ?></p>
             </div>
             <?php endif; ?>
@@ -350,7 +350,7 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
             <!-- Payment history -->
             <?php if (!empty($inv_payments) || in_array($inv['status'], ['partial', 'paid'])): ?>
             <div class="riv-section">
-                <div class="riv-section-title"><i class="bi bi-cash-coin me-1"></i>Payment History</div>
+                <div class="riv-section-title"><i class="bi bi-cash-coin me-1"></i><?= htmlspecialchars(t('Payment History')) ?></div>
 
                 <?php if (!empty($inv_payments)): ?>
                 <div class="table-responsive">
@@ -358,12 +358,12 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                         <thead class="table-light">
                             <tr>
                                 <th>#</th>
-                                <th>Date</th>
-                                <th class="text-end">Amount</th>
-                                <th>Method</th>
-                                <th>Account</th>
-                                <th>Reference</th>
-                                <th>Recorded By</th>
+                                <th><?= htmlspecialchars(t('Date')) ?></th>
+                                <th class="text-end"><?= htmlspecialchars(t('Amount')) ?></th>
+                                <th><?= htmlspecialchars(t('Method')) ?></th>
+                                <th><?= htmlspecialchars(t('Account')) ?></th>
+                                <th><?= htmlspecialchars(t('Reference')) ?></th>
+                                <th><?= htmlspecialchars(t('Recorded By')) ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -381,13 +381,13 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                         </tbody>
                         <tfoot>
                             <tr class="table-primary fw-bold">
-                                <td colspan="2" class="text-end">Total Paid</td>
+                                <td colspan="2" class="text-end"><?= htmlspecialchars(t('Total Paid')) ?></td>
                                 <td class="text-end"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_paid, 2) ?></td>
                                 <td colspan="4"></td>
                             </tr>
                             <?php if ($amount_due > 0): ?>
                             <tr class="table-warning">
-                                <td colspan="2" class="text-end">Remaining</td>
+                                <td colspan="2" class="text-end"><?= htmlspecialchars(t('Remaining')) ?></td>
                                 <td class="text-end text-danger fw-bold"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_due, 2) ?></td>
                                 <td colspan="4"></td>
                             </tr>
@@ -399,28 +399,28 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                 <!-- Legacy single-payment record (pre-partial-payments feature) -->
                 <div class="row g-3">
                     <div class="col-sm-6">
-                        <div class="riv-label">Payment Date</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Payment Date')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['payment_date']) ?></div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="riv-label">Payment Method</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Payment Method')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['payment_method'] ?? '—') ?></div>
                     </div>
                     <?php if (!empty($inv['payment_ref'])): ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">Payment Reference</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Payment Reference')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['payment_ref']) ?></div>
                     </div>
                     <?php endif; ?>
                     <?php if (!empty($inv['payment_recorded_by_name'])): ?>
                     <div class="col-sm-6">
-                        <div class="riv-label">Recorded By</div>
+                        <div class="riv-label"><?= htmlspecialchars(t('Recorded By')) ?></div>
                         <div class="riv-value"><?= caseFormat($inv['payment_recorded_by_name']) ?></div>
                     </div>
                     <?php endif; ?>
                 </div>
                 <?php else: ?>
-                <p class="text-muted small mb-0">No payments recorded yet.</p>
+                <p class="text-muted small mb-0"><?= htmlspecialchars(t('No payments recorded yet.')) ?></p>
                 <?php endif; ?>
             </div>
             <?php endif; ?>
@@ -437,40 +437,40 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
 
             <!-- Attachment -->
             <div class="riv-section">
-                <div class="riv-section-title"><i class="bi bi-paperclip me-1"></i>Attachment</div>
+                <div class="riv-section-title"><i class="bi bi-paperclip me-1"></i><?= htmlspecialchars(t('Attachment')) ?></div>
                 <?php if (!empty($inv['attachment'])): ?>
                     <div class="d-flex gap-2">
                         <a href="<?= getUrl($inv['attachment']) ?>" target="_blank"
                            class="btn btn-outline-primary btn-sm flex-fill">
-                            <i class="bi bi-box-arrow-up-right me-1"></i> Open
+                            <i class="bi bi-box-arrow-up-right me-1"></i> <?= htmlspecialchars(t('Open')) ?>
                         </a>
                         <a href="<?= getUrl($inv['attachment']) ?>" download
                            class="btn btn-outline-secondary btn-sm flex-fill">
-                            <i class="bi bi-download me-1"></i> Download
+                            <i class="bi bi-download me-1"></i> <?= htmlspecialchars(t('Download')) ?>
                         </a>
                     </div>
                 <?php else: ?>
                     <div class="text-center py-4 text-muted">
                         <i class="bi bi-file-earmark-x fs-2 d-block mb-1"></i>
-                        <small>No attachment</small>
+                        <small><?= htmlspecialchars(t('No attachment')) ?></small>
                     </div>
                 <?php endif; ?>
             </div>
 
             <!-- Quick actions -->
             <div class="riv-section">
-                <div class="riv-section-title"><i class="bi bi-lightning me-1"></i>Actions</div>
+                <div class="riv-section-title"><i class="bi bi-lightning me-1"></i><?= htmlspecialchars(t('Actions')) ?></div>
                 <div class="d-grid gap-2">
                     <?php if ($can_edit): ?>
                     <a href="<?= getUrl('received_invoices') ?>?edit=<?= $id ?>" class="btn btn-primary btn-sm">
-                        <i class="bi bi-pencil me-1"></i> Edit Invoice
+                        <i class="bi bi-pencil me-1"></i> <?= htmlspecialchars(t('Edit Invoice')) ?>
                     </a>
                     <?php endif; ?>
                     <a href="<?= getUrl('received_invoices') ?>" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-list-ul me-1"></i> All Invoices
+                        <i class="bi bi-list-ul me-1"></i> <?= htmlspecialchars(t('All Invoices')) ?>
                     </a>
                     <button class="btn btn-outline-secondary btn-sm" onclick="window.open('<?= getUrl('print_received_invoice') ?>?id=<?= $id ?>', '_blank')">
-                        <i class="bi bi-printer me-1"></i> Print
+                        <i class="bi bi-printer me-1"></i> <?= htmlspecialchars(t('Print')) ?>
                     </button>
                 </div>
             </div>

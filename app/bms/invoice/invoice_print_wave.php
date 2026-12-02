@@ -241,15 +241,15 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin:16px 0; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
     <div class="print-scale-wrapper">
     <div class="wave-header">
         <div class="top-row">
-            <div class="doc-title">INVOICE</div>
+            <div class="doc-title"><?= htmlspecialchars(t('INVOICE')) ?></div>
             <div class="doc-no">
                 NO: <?= htmlspecialchars($invoice['invoice_number']) ?><br>
                 Date: <?= date('d M Y', strtotime($invoice['invoice_date'])) ?><br>
@@ -259,7 +259,7 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
         </div>
         <div class="company-block">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <div>
                 <div class="name"><?= htmlspecialchars($comp['name']) ?></div>
@@ -282,7 +282,7 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
 
     <div class="panel-row">
         <div class="panel">
-            <h3>Bill To</h3>
+            <h3><?= htmlspecialchars(t('Bill To')) ?></h3>
             <p><strong><?= caseFormat($invoice['customer_name']) ?></strong></p>
             <?php if (!empty($invoice['company_name'])): ?><p><?= caseFormat($invoice['company_name']) ?></p><?php endif; ?>
             <?php if (!empty($inv_postal)): ?><p><?= preg_match('/^\s*p\.?\s*o\.?\s*box/i', $inv_postal) ? htmlspecialchars($inv_postal) : 'P.O. Box ' . htmlspecialchars($inv_postal) ?></p><?php endif; ?>
@@ -298,30 +298,30 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
             <?php endif; ?>
         </div>
         <div class="panel">
-            <h3>From</h3>
+            <h3><?= htmlspecialchars(t('From')) ?></h3>
             <p><strong><?= htmlspecialchars($comp['name']) ?></strong></p>
-            <?php if (!empty($invoice['reference_number'])): ?><p><strong>Reference:</strong> <?= htmlspecialchars($invoice['reference_number']) ?></p><?php endif; ?>
-            <?php if (!empty($invoice['payment_terms'])): ?><p><strong>Payment Terms:</strong> <?= htmlspecialchars(ucwords(str_replace('_', ' ', $invoice['payment_terms']))) ?></p><?php endif; ?>
-            <?php if ($dn_ref): ?><p><strong>DN Ref:</strong> <?= htmlspecialchars($dn_ref) ?></p><?php endif; ?>
-            <?php if ($lpo_ref): ?><p><strong>LPO Ref:</strong> <?= htmlspecialchars($lpo_ref) ?></p><?php endif; ?>
-            <?php if (!empty($invoice['warehouse_name'])): ?><p><strong>Warehouse:</strong> <?= htmlspecialchars($invoice['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Created By:</strong> <?= htmlspecialchars($creator_label) ?></p>
+            <?php if (!empty($invoice['reference_number'])): ?><p><strong><?= htmlspecialchars(t('Reference:')) ?></strong> <?= htmlspecialchars($invoice['reference_number']) ?></p><?php endif; ?>
+            <?php if (!empty($invoice['payment_terms'])): ?><p><strong><?= htmlspecialchars(t('Payment Terms:')) ?></strong> <?= htmlspecialchars(ucwords(str_replace('_', ' ', $invoice['payment_terms']))) ?></p><?php endif; ?>
+            <?php if ($dn_ref): ?><p><strong><?= htmlspecialchars(t('DN Ref:')) ?></strong> <?= htmlspecialchars($dn_ref) ?></p><?php endif; ?>
+            <?php if ($lpo_ref): ?><p><strong><?= htmlspecialchars(t('LPO Ref:')) ?></strong> <?= htmlspecialchars($lpo_ref) ?></p><?php endif; ?>
+            <?php if (!empty($invoice['warehouse_name'])): ?><p><strong><?= htmlspecialchars(t('Warehouse:')) ?></strong> <?= htmlspecialchars($invoice['warehouse_name']) ?></p><?php endif; ?>
+            <p><strong><?= htmlspecialchars(t('Created By:')) ?></strong> <?= htmlspecialchars($creator_label) ?></p>
         </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:34px;">S/NO</th>
+                <th class="text-center" style="width:34px;"><?= htmlspecialchars(t('S/NO')) ?></th>
                 <?php if ($svcLayout): ?>
-                <th class="text-center" style="width:30%;">Service Name</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:30%;"><?= htmlspecialchars(t('Service Name')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php else: ?>
-                <th class="text-center" style="width:90px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
+                <th class="text-center" style="width:90px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
                 <?php endif; ?>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:95px;">Unit Price</th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
             </tr>
         </thead>
@@ -359,7 +359,7 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
     <div class="bottom-row">
         <?php if ($has_bank): ?>
         <div class="bank-details">
-            <h3>Payment Information</h3>
+            <h3><?= htmlspecialchars(t('Payment Information')) ?></h3>
             <?= renderPaymentAccountsBlock($pa) ?>
         </div>
         <?php else: ?>
@@ -367,37 +367,37 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
         <?php endif; ?>
 
         <div class="totals">
-            <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
             <?php
             $discount_amount = floatval($invoice['discount_amount'] ?? 0);
             // Stored header VAT (charged after line discounts); older rows fall back to the difference.
             $tax_amount = isset($invoice['tax_amount']) ? floatval($invoice['tax_amount']) : floatval($invoice['grand_total'] ?? 0) - $subtotal + $discount_amount;
             if ($discount_amount > 0.004): ?>
-            <div class="totals-row"><span>Discount:</span><span>- <?= $currency ?> <?= number_format($discount_amount, 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>- <?= $currency ?> <?= number_format($discount_amount, 2) ?></span></div>
             <?php endif;
             if ($tax_amount > 0): ?>
             <div class="totals-row"><span>VAT:</span><span><?= $currency ?> <?= number_format($tax_amount, 2) ?></span></div>
             <?php endif; ?>
-            <div class="totals-row grand-total"><span>GRAND TOTAL</span><span><?= $currency ?> <?= number_format($invoice['grand_total'], 2) ?></span></div>
+            <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL')) ?></span><span><?= $currency ?> <?= number_format($invoice['grand_total'], 2) ?></span></div>
             <?php
             $paid_amount = floatval($invoice['paid_amount'] ?? 0);
             $balance_due = floatval($invoice['balance_due'] ?? $invoice['grand_total']);
             if ($paid_amount > 0): ?>
-            <div class="totals-row"><span>Paid:</span><span>-<?= $currency ?> <?= number_format($paid_amount, 2) ?></span></div>
-            <div class="totals-row balance-due"><span>BALANCE DUE:</span><span><?= $currency ?> <?= number_format($balance_due, 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Paid:')) ?></span><span>-<?= $currency ?> <?= number_format($paid_amount, 2) ?></span></div>
+            <div class="totals-row balance-due"><span><?= htmlspecialchars(t('BALANCE DUE:')) ?></span><span><?= $currency ?> <?= number_format($balance_due, 2) ?></span></div>
             <?php endif; ?>
         </div>
     </div>
 
-    <div class="thank-you">Thank You!</div>
+    <div class="thank-you"><?= htmlspecialchars(t('Thank You!')) ?></div>
 
     <div class="terms-block">
         <?php if (!empty($invoice['notes'])): ?>
-        <strong>Notes:</strong>
+        <strong><?= htmlspecialchars(t('Notes:')) ?></strong>
         <p><?= nl2br(htmlspecialchars($invoice['notes'])) ?></p>
         <?php endif; ?>
         <?php if (!empty($invoice['terms_conditions'])): ?>
-        <strong style="margin-top:8px;">Terms &amp; Conditions:</strong>
+        <strong style="margin-top:8px;"><?= htmlspecialchars(t('Terms & Conditions:')) ?></strong>
         <p><?= nl2br(htmlspecialchars($invoice['terms_conditions'])) ?></p>
         <?php endif; ?>
     </div>

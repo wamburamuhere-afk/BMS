@@ -63,10 +63,10 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('invoices') ?>">Invoices</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('invoices') ?>"><?= htmlspecialchars(t('Invoices')) ?></a></li>
             <li class="breadcrumb-item"><a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>"><?= $invoice['invoice_number'] ?></a></li>
-            <li class="breadcrumb-item active">Record Payment</li>
+            <li class="breadcrumb-item active"><?= htmlspecialchars(t('Record Payment')) ?></li>
         </ol>
     </nav>
 
@@ -75,12 +75,12 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2 class="fw-bold"><i class="bi bi-cash-coin text-success"></i> Record Payment</h2>
+                    <h2 class="fw-bold"><i class="bi bi-cash-coin text-success"></i> <?= htmlspecialchars(t('Record Payment')) ?></h2>
                     <p class="text-muted mb-0">Add payment for Invoice #<?= caseFormat($invoice['invoice_number']) ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>" class="btn btn-outline-secondary btn-sm shadow-sm">
-                        <i class="bi bi-arrow-left"></i> Back to Invoice
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Invoice')) ?>
                     </a>
                 </div>
             </div>
@@ -92,7 +92,7 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
         <div class="col-md-7">
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-success text-white">
-                    <h5 class="mb-0"><i class="bi bi-credit-card"></i> Payment Details</h5>
+                    <h5 class="mb-0"><i class="bi bi-credit-card"></i> <?= htmlspecialchars(t('Payment Details')) ?></h5>
                 </div>
                 <div class="card-body">
                     <form id="paymentForm" enctype="multipart/form-data">
@@ -101,106 +101,106 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                         
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold small">Payment Reference</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Payment Reference')) ?></label>
                                 <input type="text" class="form-control" name="reference_number" value="<?= generate_payment_ref() ?>" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold small">Payment Date</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Payment Date')) ?></label>
                                 <input type="date" class="form-control" name="payment_date" value="<?= date('Y-m-d') ?>" required>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold small">Amount</label>
+                            <label class="form-label fw-bold small"><?= htmlspecialchars(t('Amount')) ?></label>
                             <div class="input-group">
                                 <span class="input-group-text"><?= $invoice['currency'] ?></span>
                                 <input type="number" class="form-control form-control-lg fw-bold" name="amount" id="pay-amount"
                                        value="<?= $invoice['balance_due'] ?>" step="0.01" required>
-                                <button type="button" class="btn btn-outline-success" id="btn-full-balance" title="Fill full balance due">
-                                    <i class="bi bi-check-all"></i> Full
+                                <button type="button" class="btn btn-outline-success" id="btn-full-balance" title="<?= htmlspecialchars(t('Fill full balance due')) ?>">
+                                    <i class="bi bi-check-all"></i> <?= htmlspecialchars(t('Full')) ?>
                                 </button>
                             </div>
-                            <div class="form-text text-muted">Balance due: <strong class="text-danger"><?= number_format($invoice['balance_due'], 2) ?></strong></div>
+                            <div class="form-text text-muted"><?= htmlspecialchars(t('Balance due:')) ?> <strong class="text-danger"><?= number_format($invoice['balance_due'], 2) ?></strong></div>
                             <div id="settlement-preview" class="mt-2 p-2 rounded bg-light border d-none" style="font-size:0.8rem;">
                                 <div class="d-flex justify-content-between">
-                                    <span class="text-muted">Remaining after payment:</span>
+                                    <span class="text-muted"><?= htmlspecialchars(t('Remaining after payment:')) ?></span>
                                     <span id="preview-remaining" class="fw-bold text-danger font-monospace">—</span>
                                 </div>
                                 <div class="d-flex justify-content-between mt-1">
-                                    <span class="text-muted">This payment covers:</span>
+                                    <span class="text-muted"><?= htmlspecialchars(t('This payment covers:')) ?></span>
                                     <span id="preview-pct" class="fw-bold text-success">—</span>
                                 </div>
                             </div>
                             <div id="overpayment-warn" class="alert alert-warning d-none mt-2 py-2 px-3 mb-0" style="font-size:0.8rem;">
-                                <i class="bi bi-exclamation-triangle me-1"></i> Amount exceeds the balance due — overpayment will be recorded as credit.
+                                <i class="bi bi-exclamation-triangle me-1"></i> <?= htmlspecialchars(t('Amount exceeds the balance due — overpayment will be recorded as credit.')) ?>
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold small">Withholding Tax (WHT)</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Withholding Tax (WHT)')) ?></label>
                                 <select class="form-select" name="wht_rate_id" id="pay-wht-rate">
-                                    <option value="" data-rate="0">No withholding tax</option>
+                                    <option value="" data-rate="0"><?= htmlspecialchars(t('No withholding tax')) ?></option>
                                     <?php foreach ($pay_wht_rates as $w): $pct = rtrim(rtrim(number_format((float)$w['rate_percentage'], 2), '0'), '.'); ?>
                                     <option value="<?= (int)$w['rate_id'] ?>" data-rate="<?= htmlspecialchars($w['rate_percentage']) ?>"><?= caseFormat($w['rate_name']) ?> (<?= $pct ?>%)</option>
                                     <?php endforeach; ?>
                                 </select>
-                                <div class="form-text">If the customer withholds WHT, it's recorded as a receivable (tax credit). Computed on the VAT-exclusive amount.</div>
+                                <div class="form-text"><?= htmlspecialchars(t('If the customer withholds WHT, it\'s recorded as a receivable (tax credit). Computed on the VAT-exclusive amount.')) ?></div>
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label fw-bold small">Withheld (−)</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Withheld (−)')) ?></label>
                                 <input type="text" class="form-control" id="pay-wht-amount" readonly value="0.00">
                             </div>
                             <div class="col-md-3">
-                                <label class="form-label fw-bold small">Net Received</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Net Received')) ?></label>
                                 <input type="text" class="form-control fw-bold text-success" id="pay-net" readonly>
                             </div>
                         </div>
 
                         <div class="row mb-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-bold small">Payment Method</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Payment Method')) ?></label>
                                 <select class="form-select" name="payment_method" id="pay-method" required>
-                                    <option value="">Select Method</option>
+                                    <option value=""><?= htmlspecialchars(t('Select Method')) ?></option>
                                     <?php foreach ($payment_methods as $val => $label): ?>
                                         <option value="<?= $val ?>"><?= $label ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-bold small">Payment Status</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Payment Status')) ?></label>
                                 <select class="form-select bg-light" name="status" required>
-                                    <option value="completed" selected>Paid (Completed)</option>
-                                    <option value="pending">Pending (Cheque/Clearing)</option>
+                                    <option value="completed" selected><?= htmlspecialchars(t('Paid (Completed)')) ?></option>
+                                    <option value="pending"><?= htmlspecialchars(t('Pending (Cheque/Clearing)')) ?></option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold small">Received Into Account <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= htmlspecialchars(t('Received Into Account')) ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="received_into_account_id" id="pay-received-account" required>
-                                <option value="">— Select cash / bank account —</option>
+                                <option value=""><?= htmlspecialchars(t('— Select cash / bank account —')) ?></option>
                                 <?php foreach ($bank_accounts as $ba): ?>
                                     <option value="<?= (int)$ba['account_id'] ?>"><?= htmlspecialchars((!empty($ba['account_code']) ? $ba['account_code'] . ' — ' : '') . $ba['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text text-muted">The cash or bank account this payment is deposited into — this is where the money will appear.</div>
+                            <div class="form-text text-muted"><?= htmlspecialchars(t('The cash or bank account this payment is deposited into — this is where the money will appear.')) ?></div>
                         </div>
 
                         <!-- Method-specific extra fields -->
                         <div id="method-extra-fields" class="mb-3 d-none">
                             <div id="mef-check" class="d-none">
-                                <label class="form-label fw-bold small">Cheque Number</label>
+                                <label class="form-label fw-bold small"><?= htmlspecialchars(t('Cheque Number')) ?></label>
                                 <input type="text" class="form-control form-control-sm" id="mef-check-num" placeholder="e.g. 001234">
                             </div>
                             <div id="mef-mobile" class="d-none">
                                 <div class="row g-2">
                                     <div class="col-md-6">
-                                        <label class="form-label fw-bold small">Transaction ID</label>
-                                        <input type="text" class="form-control form-control-sm" id="mef-mobile-txn" placeholder="e.g. SAN7HKQX2">
+                                        <label class="form-label fw-bold small"><?= htmlspecialchars(t('Transaction ID')) ?></label>
+                                        <input type="text" class="form-control form-control-sm" id="mef-mobile-txn" placeholder="<?= htmlspecialchars(t('e.g. SAN7HKQX2')) ?>">
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label fw-bold small">Phone Number</label>
+                                        <label class="form-label fw-bold small"><?= htmlspecialchars(t('Phone Number')) ?></label>
                                         <input type="text" class="form-control form-control-sm" id="mef-mobile-phone" placeholder="e.g. +255712345678">
                                     </div>
                                 </div>
@@ -208,46 +208,46 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold small">Notes / Remarks</label>
-                            <textarea class="form-control" name="notes" rows="3" placeholder="Optional payment notes..."></textarea>
+                            <label class="form-label fw-bold small"><?= htmlspecialchars(t('Notes / Remarks')) ?></label>
+                            <textarea class="form-control" name="notes" rows="3" placeholder="<?= htmlspecialchars(t('Optional payment notes...')) ?>"></textarea>
                         </div>
 
                         <!-- Sprint 1: Payment Attachments (Mirrored from Purchase Module) -->
                         <div class="mb-3">
-                            <label class="form-label fw-bold small mb-2">Payment Attachments <span class="text-muted small fw-normal">(Optional)</span></label>
+                            <label class="form-label fw-bold small mb-2"><?= htmlspecialchars(t('Payment Attachments')) ?> <span class="text-muted small fw-normal"><?= htmlspecialchars(t('(Optional)')) ?></span></label>
                             <div id="attachments-container" class="border rounded p-3 bg-light">
                                 <div id="attachment-fields">
                                     <div class="row g-2 attachment-row mb-2">
                                         <div class="col-md-5">
-                                            <input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="Document Name (e.g. Receipt, Check Scan)">
+                                            <input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="<?= htmlspecialchars(t('Document Name (e.g. Receipt, Check Scan)')) ?>">
                                         </div>
                                         <div class="col-md-6">
                                             <div class="custom-file-input-wrapper">
                                                 <label class="input-group input-group-sm mb-0 cursor-pointer">
-                                                    <span class="input-group-text bg-light border-end-0">Choose File</span>
-                                                    <div class="form-control form-control-sm file-display-name text-truncate small text-muted bg-white border-start-0">No file chosen</div>
+                                                    <span class="input-group-text bg-light border-end-0"><?= htmlspecialchars(t('Choose File')) ?></span>
+                                                    <div class="form-control form-control-sm file-display-name text-truncate small text-muted bg-white border-start-0"><?= htmlspecialchars(t('No file chosen')) ?></div>
                                                     <input type="file" class="d-none actual-file-input" name="attachments[]" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(this)">
                                                 </label>
                                             </div>
                                         </div>
                                         <div class="col-md-1 text-end">
-                                            <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeAttachmentRow(this)" title="Remove">
+                                            <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="removeAttachmentRow(this)" title="<?= htmlspecialchars(t('Remove')) ?>">
                                                 <i class="bi bi-trash fs-5"></i>
                                             </button>
                                         </div>
                                     </div>
                                 </div>
                                 <button type="button" class="btn btn-sm btn-outline-primary shadow-sm" onclick="addAttachmentRow()">
-                                    <i class="bi bi-plus-circle me-1"></i> Add Attachment
+                                    <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add Attachment')) ?>
                                 </button>
                             </div>
-                            <div class="form-text text-muted mt-2">Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB each).</div>
+                            <div class="form-text text-muted mt-2"><?= htmlspecialchars(t('Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB each).')) ?></div>
                         </div>
 
                         <div class="d-flex justify-content-end gap-2">
-                            <a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>" class="btn btn-light border">Cancel</a>
+                            <a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>" class="btn btn-light border"><?= htmlspecialchars(t('Cancel')) ?></a>
                             <button type="submit" class="btn btn-success shadow-sm px-4">
-                                <i class="bi bi-check-circle me-1"></i> Save Payment
+                                <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save Payment')) ?>
                             </button>
                         </div>
                     </form>
@@ -259,7 +259,7 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
         <div class="col-md-5">
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-receipt me-1"></i>Invoice Summary</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-receipt me-1"></i><?= htmlspecialchars(t('Invoice Summary')) ?></h6>
                 </div>
                 <div class="card-body">
                     <?php
@@ -278,7 +278,7 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                     <!-- Progress bar -->
                     <div class="mb-3">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <small class="text-muted fw-bold text-uppercase" style="font-size:0.65rem;">Payment Progress</small>
+                            <small class="text-muted fw-bold text-uppercase" style="font-size:0.65rem;"><?= htmlspecialchars(t('Payment Progress')) ?></small>
                             <?= $pc_chip ?>
                         </div>
                         <div class="progress" style="height:8px;">
@@ -291,19 +291,19 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                     </div>
                     <hr class="my-2">
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Invoice #:</span>
+                        <span class="text-muted small"><?= htmlspecialchars(t('Invoice #:')) ?></span>
                         <span class="fw-bold small"><?= caseFormat($invoice['invoice_number']) ?></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Customer:</span>
+                        <span class="text-muted small"><?= htmlspecialchars(t('Customer:')) ?></span>
                         <span class="fw-bold small text-end" style="max-width:60%;"><?= caseFormat($invoice['customer_name']) ?></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Invoice Date:</span>
+                        <span class="text-muted small"><?= htmlspecialchars(t('Invoice Date:')) ?></span>
                         <span class="small"><?= !empty($invoice['invoice_date']) ? date('M d, Y', strtotime($invoice['invoice_date'])) : 'N/A' ?></span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Due Date:</span>
+                        <span class="text-muted small"><?= htmlspecialchars(t('Due Date:')) ?></span>
                         <span class="small">
                             <?= $pc_due_ts ? date('M d, Y', $pc_due_ts) : 'N/A' ?>
                             <?php if ($pc_overdue): ?>
@@ -312,12 +312,12 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                         </span>
                     </div>
                     <div class="d-flex justify-content-between mb-2">
-                        <span class="text-muted small">Grand Total:</span>
+                        <span class="text-muted small"><?= htmlspecialchars(t('Grand Total:')) ?></span>
                         <span class="small fw-bold font-monospace"><?= number_format($pc_gt, 2) ?> <?= caseFormat($invoice['currency']) ?></span>
                     </div>
                     <hr class="my-2">
                     <div class="d-flex justify-content-between">
-                        <span class="fw-bold text-danger">Balance Due:</span>
+                        <span class="fw-bold text-danger"><?= htmlspecialchars(t('Balance Due:')) ?></span>
                         <span class="fw-bold text-danger font-monospace"><?= number_format($pc_bd, 2) ?> <?= caseFormat($invoice['currency']) ?></span>
                     </div>
                 </div>
@@ -402,7 +402,7 @@ $(document).ready(function() {
         if (input.files && input.files[0]) {
             const f = input.files[0];
             if (f.size > 10 * 1024 * 1024) {
-                Swal.fire({icon:'warning',title:'File Too Large',text:'Maximum file size is 10MB.',confirmButtonColor:'#198754'});
+                Swal.fire({icon:'warning',title:<?= tj('File Too Large') ?>,text:<?= tj('Maximum file size is 10MB.') ?>,confirmButtonColor:'#198754'});
                 input.value = '';
                 return;
             }
@@ -417,19 +417,19 @@ $(document).ready(function() {
             <div class="attachment-row mb-2" id="${rowId}">
                 <div class="row g-2 align-items-center">
                     <div class="col-md-5">
-                        <input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="Document Name (e.g. Receipt, Check Scan)">
+                        <input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="<?= htmlspecialchars(t('Document Name (e.g. Receipt, Check Scan)')) ?>">
                     </div>
                     <div class="col-md-6">
                         <div class="custom-file-input-wrapper">
                             <label class="input-group input-group-sm mb-0 cursor-pointer">
-                                <span class="input-group-text bg-light border-end-0">Choose File</span>
-                                <div class="form-control form-control-sm file-display-name text-truncate small text-muted bg-white border-start-0">No file chosen</div>
+                                <span class="input-group-text bg-light border-end-0"><?= htmlspecialchars(t('Choose File')) ?></span>
+                                <div class="form-control form-control-sm file-display-name text-truncate small text-muted bg-white border-start-0"><?= htmlspecialchars(t('No file chosen')) ?></div>
                                 <input type="file" class="d-none actual-file-input" name="attachments[]" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(this)">
                             </label>
                         </div>
                     </div>
                     <div class="col-md-1 text-end">
-                        <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="$('#${rowId}').remove()" title="Remove">
+                        <button type="button" class="btn btn-link text-danger p-0 border-0" onclick="$('#${rowId}').remove()" title="<?= htmlspecialchars(t('Remove')) ?>">
                             <i class="bi bi-trash fs-5"></i>
                         </button>
                     </div>
@@ -480,19 +480,19 @@ $(document).ready(function() {
             success: function(res) {
                 if (res.success) {
                     Swal.fire({
-                        title: 'Payment Recorded',
-                        text: 'The payment has been successfully recorded.',
+                        title: <?= tj('Payment Recorded') ?>,
+                        text: <?= tj('The payment has been successfully recorded.') ?>,
                         icon: 'success',
                         showConfirmButton: true
                     }).then(() => {
                         window.location.href = '<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>';
                     });
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             },
             error: function() {
-                Swal.fire('Error', 'Server connection failed', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Server connection failed') ?>, 'error');
             },
             complete: function() {
                 $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Payment');

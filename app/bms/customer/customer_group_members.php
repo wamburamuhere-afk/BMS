@@ -107,28 +107,28 @@ function formatCustomerName($customer) {
         <div class="col-12">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="<?= getUrl('customers/groups') ?>">Customer Groups</a></li>
+                    <li class="breadcrumb-item"><a href="<?= getUrl('customers/groups') ?>"><?= htmlspecialchars(t('Customer Groups')) ?></a></li>
                     <li class="breadcrumb-item"><a href="<?= getUrl('customers/group_details') ?>?id=<?= $group_id ?>"><?= caseFormat($group['group_name']) ?></a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Manage Members</li>
+                    <li class="breadcrumb-item active" aria-current="page"><?= htmlspecialchars(t('Manage Members')) ?></li>
                 </ol>
             </nav>
             
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-people"></i> Group Members</h2>
-                    <p class="text-muted mb-0">Manage members of <strong><?= caseFormat($group['group_name']) ?></strong> group</p>
+                    <h2><i class="bi bi-people"></i> <?= htmlspecialchars(t('Group Members')) ?></h2>
+                    <p class="text-muted mb-0"><?= htmlspecialchars(t('Manage members of')) ?> <strong><?= caseFormat($group['group_name']) ?></strong> <?= htmlspecialchars(t('group')) ?></p>
                 </div>
                 <div>
                     <a href="<?= getUrl('customers/group_details') ?>?id=<?= $group_id ?>" class="btn btn-outline-secondary btn-sm">
-                        <i class="bi bi-arrow-left"></i> Back to Group
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Group')) ?>
                     </a>
                     <?php if ($group['group_type'] === 'static' && $can_edit): ?>
                     <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addMembersModal">
-                        <i class="bi bi-person-plus"></i> Add Members
+                        <i class="bi bi-person-plus"></i> <?= htmlspecialchars(t('Add Members')) ?>
                     </button>
                     <?php endif; ?>
                     <button type="button" class="btn btn-success btn-sm" onclick="exportMembers()">
-                        <i class="bi bi-download"></i> Export
+                        <i class="bi bi-download"></i> <?= htmlspecialchars(t('Export')) ?>
                     </button>
                 </div>
             </div>
@@ -140,7 +140,7 @@ function formatCustomerName($customer) {
         <div class="col-md-3">
             <div class="card custom-stat-card text-white"><div class="card-body text-center">
                     <h4 class="mb-0"><?= count($members) ?></h4>
-                    <p class="mb-0">Total Members</p>
+                    <p class="mb-0"><?= htmlspecialchars(t('Total Members')) ?></p>
                 </div>
             </div>
         </div>
@@ -149,7 +149,7 @@ function formatCustomerName($customer) {
                     <h4 class="mb-0">
                         <?= $group['group_type'] === 'static' ? 'Manual' : 'Auto' ?>
                     </h4>
-                    <p class="mb-0">Group Type</p>
+                    <p class="mb-0"><?= htmlspecialchars(t('Group Type')) ?></p>
                 </div>
             </div>
         </div>
@@ -157,14 +157,14 @@ function formatCustomerName($customer) {
             <div class="card bg-<?= $group['status'] === 'active' ? 'success' : 'secondary' ?> text-white">
                 <div class="card-body text-center">
                     <h4 class="mb-0"><?= ucfirst($group['status']) ?></h4>
-                    <p class="mb-0">Status</p>
+                    <p class="mb-0"><?= htmlspecialchars(t('Status')) ?></p>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="card custom-stat-card text-dark"><div class="card-body text-center">
                     <h4 class="mb-0"><?= count($available_customers) ?></h4>
-                    <p class="mb-0">Available Customers</p>
+                    <p class="mb-0"><?= htmlspecialchars(t('Available Customers')) ?></p>
                 </div>
             </div>
         </div>
@@ -177,9 +177,9 @@ function formatCustomerName($customer) {
             <strong><?= caseFormat($group['group_name']) ?></strong> - 
             <?= caseFormat($group['description']) ?>
             <?php if ($group['group_type'] === 'dynamic'): ?>
-                <br><small class="text-muted">This is a dynamic group. Members are automatically managed based on group rules.</small>
+                <br><small class="text-muted"><?= htmlspecialchars(t('This is a dynamic group. Members are automatically managed based on group rules.')) ?></small>
             <?php else: ?>
-                <br><small class="text-muted">This is a static group. Members must be manually added or removed.</small>
+                <br><small class="text-muted"><?= htmlspecialchars(t('This is a static group. Members must be manually added or removed.')) ?></small>
             <?php endif; ?>
         </div>
     </div>
@@ -193,10 +193,10 @@ function formatCustomerName($customer) {
                     Group Members (<?= count($members) ?>)
                 </h5>
                 <div class="d-flex">
-                    <input type="text" id="searchMembers" class="form-control form-control-sm me-2" placeholder="Search members..." style="width: 200px;">
+                    <input type="text" id="searchMembers" class="form-control form-control-sm me-2" placeholder="<?= htmlspecialchars(t('Search members...')) ?>" style="width: 200px;">
                     <?php if ($group['group_type'] === 'dynamic' && $can_edit): ?>
                     <button type="button" class="btn btn-sm btn-light me-2" onclick="refreshDynamicGroup()">
-                        <i class="bi bi-arrow-clockwise"></i> Refresh
+                        <i class="bi bi-arrow-clockwise"></i> <?= htmlspecialchars(t('Refresh')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -210,14 +210,14 @@ function formatCustomerName($customer) {
                     <table id="membersTable" class="table table-striped table-hover">
                         <thead>
                             <tr>
-                                <th style="width:50px;">S/NO</th>
-                                <th>Customer</th>
-                                <th>Contact Information</th>
-                                <th>Occupation/Business</th>
-                                <th>Customer Since</th>
-                                <th>Added to Group</th>
-                                <th>Added By</th>
-                                <th>Actions</th>
+                                <th style="width:50px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                <th><?= htmlspecialchars(t('Customer')) ?></th>
+                                <th><?= htmlspecialchars(t('Contact Information')) ?></th>
+                                <th><?= htmlspecialchars(t('Occupation/Business')) ?></th>
+                                <th><?= htmlspecialchars(t('Customer Since')) ?></th>
+                                <th><?= htmlspecialchars(t('Added to Group')) ?></th>
+                                <th><?= htmlspecialchars(t('Added By')) ?></th>
+                                <th><?= htmlspecialchars(t('Actions')) ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -283,13 +283,13 @@ function formatCustomerName($customer) {
                                     <div class="btn-group btn-group-sm">
                                         <a href="<?= getUrl('customers/details') ?>?id=<?= $member['customer_id'] ?>" 
                                            class="btn btn-outline-primary" 
-                                           title="View Customer Details">
+                                           title="<?= htmlspecialchars(t('View Customer Details')) ?>">
                                             <i class="bi bi-eye"></i>
                                         </a>
                                         <?php if ($group['group_type'] === 'static' && $can_edit): ?>
                                         <button type="button" 
                                                 class="btn btn-outline-danger" 
-                                                title="Remove from Group"
+                                                title="<?= htmlspecialchars(t('Remove from Group')) ?>"
                                                 onclick="removeMember(<?= (int)$member['customer_id'] ?>, <?= htmlspecialchars(json_encode(html_entity_decode($customer_name, ENT_QUOTES)), ENT_QUOTES) ?>)">
                                             <i class="bi bi-person-dash"></i>
                                         </button>
@@ -304,7 +304,7 @@ function formatCustomerName($customer) {
             <?php else: ?>
                 <div class="text-center py-5">
                     <i class="bi bi-people" style="font-size: 4rem; color: #6c757d;"></i>
-                    <h4 class="mt-3 text-muted">No Members in Group</h4>
+                    <h4 class="mt-3 text-muted"><?= htmlspecialchars(t('No Members in Group')) ?></h4>
                     <p class="text-muted">
                         <?php if ($group['group_type'] === 'dynamic'): ?>
                             No customers currently match the group rules.
@@ -314,10 +314,10 @@ function formatCustomerName($customer) {
                     </p>
                     <?php if ($group['group_type'] === 'static' && $can_edit && count($available_customers) > 0): ?>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addMembersModal">
-                        <i class="bi bi-person-plus"></i> Add Members
+                        <i class="bi bi-person-plus"></i> <?= htmlspecialchars(t('Add Members')) ?>
                     </button>
                     <?php elseif ($group['group_type'] === 'static'): ?>
-                    <p class="text-muted">All customers are already in this group or no customers available.</p>
+                    <p class="text-muted"><?= htmlspecialchars(t('All customers are already in this group or no customers available.')) ?></p>
                     <?php endif; ?>
                 </div>
             <?php endif; ?>
@@ -332,9 +332,9 @@ function formatCustomerName($customer) {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="addMembersModalLabel">
-                    <i class="bi bi-person-plus"></i> Add Members to Group
+                    <i class="bi bi-person-plus"></i> <?= htmlspecialchars(t('Add Members to Group')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addMembersForm">
                 <input type="hidden" name="group_id" value="<?= $group_id ?>">
@@ -343,9 +343,9 @@ function formatCustomerName($customer) {
                     
                     <?php if (count($available_customers) > 0): ?>
                         <div class="mb-3">
-                            <label class="form-label">Select Customers to Add</label>
+                            <label class="form-label"><?= htmlspecialchars(t('Select Customers to Add')) ?></label>
                             <div class="input-group mb-3">
-                                <input type="text" id="searchAvailableCustomers" class="form-control" placeholder="Search available customers...">
+                                <input type="text" id="searchAvailableCustomers" class="form-control" placeholder="<?= htmlspecialchars(t('Search available customers...')) ?>">
                                 <button type="button" class="btn btn-outline-secondary" onclick="clearSearch()">
                                     <i class="bi bi-x-circle"></i>
                                 </button>
@@ -359,9 +359,9 @@ function formatCustomerName($customer) {
                                         <th width="30">
                                             <input type="checkbox" id="selectAllCustomers" onchange="toggleSelectAll(this)">
                                         </th>
-                                        <th>Customer</th>
-                                        <th>Contact</th>
-                                        <th>Occupation</th>
+                                        <th><?= htmlspecialchars(t('Customer')) ?></th>
+                                        <th><?= htmlspecialchars(t('Contact')) ?></th>
+                                        <th><?= htmlspecialchars(t('Occupation')) ?></th>
                                     </tr>
                                 </thead>
                                 <tbody id="availableCustomersList">
@@ -396,21 +396,21 @@ function formatCustomerName($customer) {
                         
                         <div class="mt-3">
                             <small class="text-muted">
-                                <span id="selectedCount">0</span> customer(s) selected
+                                <span id="selectedCount">0</span> <?= htmlspecialchars(t('customer(s) selected')) ?>
                             </small>
                         </div>
                     <?php else: ?>
                         <div class="alert alert-info text-center">
                             <i class="bi bi-info-circle"></i>
-                            <p class="mb-0">All customers are already members of this group.</p>
+                            <p class="mb-0"><?= htmlspecialchars(t('All customers are already members of this group.')) ?></p>
                         </div>
                     <?php endif; ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                     <?php if (count($available_customers) > 0): ?>
                     <button type="submit" class="btn btn-primary" id="addMembersBtn">
-                        <i class="bi bi-person-plus"></i> Add Selected Members
+                        <i class="bi bi-person-plus"></i> <?= htmlspecialchars(t('Add Selected Members')) ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -434,14 +434,14 @@ $(document).ready(function() {
         order: [[0, 'asc']],
         columnDefs: [$.extend({ targets: 0 }, BMSSerial.column()), { targets: -1, orderable: false }],
         language: {
-            search: "Search members:",
-            lengthMenu: "Show _MENU_ members per page",
-            info: "Showing _START_ to _END_ of _TOTAL_ members",
+            search: <?= tj('Search members:') ?>,
+            lengthMenu: <?= tj('Show _MENU_ members per page') ?>,
+            info: <?= tj('Showing _START_ to _END_ of _TOTAL_ members') ?>,
             paginate: {
-                first: "First",
-                last: "Last",
-                next: "Next",
-                previous: "Previous"
+                first: <?= tj('First') ?>,
+                last: <?= tj('Last') ?>,
+                next: <?= tj('Next') ?>,
+                previous: <?= tj('Previous') ?>
             }
         },
         responsive: true,
@@ -494,7 +494,7 @@ $(document).ready(function() {
         
         const selectedCustomers = $('input[name="customer_ids[]"]:checked').length;
         if (selectedCustomers === 0) {
-            $('#add-members-message').html('<div class="alert alert-warning">Please select at least one customer to add.</div>');
+            $('#add-members-message').html('<div class="alert alert-warning"><?= htmlspecialchars(t('Please select at least one customer to add.')) ?></div>');
             return;
         }
 
@@ -520,7 +520,7 @@ $(document).ready(function() {
                 }
             },
             error: function() {
-                $('#add-members-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
+                $('#add-members-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('An error occurred. Please try again.')) ?></div>');
                 submitBtn.prop('disabled', false).html('<i class="bi bi-person-plus"></i> Add Selected Members');
             }
         });
@@ -575,13 +575,13 @@ function removeMember(customerId, customerName) {
             }
         },
         error: function() {
-            alert('Error removing member. Please try again.');
+            alert(<?= tj('Error removing member. Please try again.') ?>);
         }
     });
 }
 
 function refreshDynamicGroup() {
-    if (!confirm('This will refresh the group members based on current rules. Continue?')) {
+    if (!confirm(<?= tj('This will refresh the group members based on current rules. Continue?') ?>)) {
         return;
     }
 
@@ -599,7 +599,7 @@ function refreshDynamicGroup() {
             }
         },
         error: function() {
-            alert('Error refreshing group. Please try again.');
+            alert(<?= tj('Error refreshing group. Please try again.') ?>);
         }
     });
 }

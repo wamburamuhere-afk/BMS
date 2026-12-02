@@ -49,7 +49,7 @@ try {
     ?>
     <?php if(!empty($c_logo)): ?>
         <div class="mb-3">
-            <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+            <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
         </div>
     <?php endif; ?>
     <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= caseFormat($c_name) ?></h1>
@@ -73,7 +73,7 @@ try {
     </p>
 
     <div class="mt-3">
-        <h3 class="fw-bold text-success text-uppercase" style="color: #198754 !important;">LOW STOCK ALERT REPORT</h3>
+        <h3 class="fw-bold text-success text-uppercase" style="color: #198754 !important;"><?= htmlspecialchars(t('LOW STOCK ALERT REPORT')) ?></h3>
         <h6 class="text-muted">Generated on: <?= date('d M Y H:i') ?></h6>
         <div class="mt-2" style="border-top: 2px solid #198754; width: 100px; margin: 0 auto;"></div>
     </div>
@@ -83,17 +83,17 @@ try {
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center d-print-none">
         <h5 class="mb-0 fw-bold text-danger report-title">
             <i class="bi bi-exclamation-triangle me-2 no-print"></i> 
-            <span class="report-text">Low Stock Alert Report</span>
+            <span class="report-text"><?= htmlspecialchars(t('Low Stock Alert Report')) ?></span>
         </h5>
         <div class="d-flex gap-2 no-print">
             <button class="btn btn-sm btn-outline-secondary" onclick="window.print()">
-                <i class="bi bi-printer"></i> Print
+                <i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print')) ?>
             </button>
         </div>
     </div>
     <div class="card-body bg-light border-bottom no-print">
         <p class="mb-0 small text-muted">
-            <i class="bi bi-info-circle me-1"></i> This report shows products that have reached or fallen below their set reorder levels.
+            <i class="bi bi-info-circle me-1"></i> <?= htmlspecialchars(t('This report shows products that have reached or fallen below their set reorder levels.')) ?>
         </p>
     </div>
     <div class="table-responsive">
@@ -123,9 +123,9 @@ try {
                             <td class="text-center text-muted"><?= round($row['reorder_level'] ?: $row['min_stock_level'], 2) ?></td>
                             <td class="text-center">
                                 <?php if($row['current_stock'] <= 0): ?>
-                                    <span class="badge bg-danger text-white">Out of Stock</span>
+                                    <span class="badge bg-danger text-white"><?= htmlspecialchars(t('Out of Stock')) ?></span>
                                 <?php else: ?>
-                                    <span class="badge bg-warning text-dark">Critical Level</span>
+                                    <span class="badge bg-warning text-dark"><?= htmlspecialchars(t('Critical Level')) ?></span>
                                 <?php endif; ?>
                             </td>
                             <td class="text-end pe-4 no-print">
@@ -136,18 +136,18 @@ try {
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                                         <li>
                                             <a class="dropdown-item py-2" href="#" onclick="adjustStock(<?= $row['product_id'] ?>); return false;">
-                                                <i class="bi bi-plus-circle me-2 text-success"></i> Add / Adjust Stock
+                                                <i class="bi bi-plus-circle me-2 text-success"></i> <?= htmlspecialchars(t('Add / Adjust Stock')) ?>
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item py-2" href="<?= getUrl('purchase_order_create') ?>?product=<?= $row['product_id'] ?>">
-                                                <i class="bi bi-cart-plus me-2 text-primary"></i> Create Purchase Order
+                                                <i class="bi bi-cart-plus me-2 text-primary"></i> <?= htmlspecialchars(t('Create Purchase Order')) ?>
                                             </a>
                                         </li>
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <a class="dropdown-item py-2" href="<?= getUrl('product_edit') ?>?id=<?= $row['product_id'] ?>">
-                                                <i class="bi bi-pencil me-2 text-warning"></i> Edit Product
+                                                <i class="bi bi-pencil me-2 text-warning"></i> <?= htmlspecialchars(t('Edit Product')) ?>
                                             </a>
                                         </li>
                                     </ul>
@@ -159,7 +159,7 @@ try {
                     <tr>
                         <td colspan="5" class="text-center py-5 text-success">
                             <i class="bi bi-check-circle display-4 d-block mb-3 opacity-25"></i>
-                            Excellent! No low stock items detected.
+                            <?= htmlspecialchars(t('Excellent! No low stock items detected.')) ?>
                         </td>
                     </tr>
                 <?php endif; ?>
@@ -174,9 +174,9 @@ try {
         <div class="modal-content">
             <div class="modal-header bg-warning-subtle border-bottom-0">
                 <h5 class="modal-title fw-bold text-dark">
-                    <i class="bi bi-box-arrow-in-down me-2"></i> Adjust Stock Level
+                    <i class="bi bi-box-arrow-in-down me-2"></i> <?= htmlspecialchars(t('Adjust Stock Level')) ?>
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <form id="stockAdjustmentForm">
@@ -207,9 +207,9 @@ try {
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-uppercase text-muted"><?= t('Adjustment Type') ?></label>
                             <select class="form-select border-0 bg-light shadow-sm" id="movement_type" name="movement_type" required>
-                                <option value="adjustment_in">Add (+)</option>
-                                <option value="adjustment_out">Remove (-)</option>
-                                <option value="set">Set Exact (=)</option>
+                                <option value="adjustment_in"><?= htmlspecialchars(t('Add (+)')) ?></option>
+                                <option value="adjustment_out"><?= htmlspecialchars(t('Remove (-)')) ?></option>
+                                <option value="set"><?= htmlspecialchars(t('Set Exact (=)')) ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -222,27 +222,27 @@ try {
                     <div class="mb-3">
                         <label class="form-label small fw-bold text-uppercase text-muted"><?= t('Reason') ?></label>
                         <select class="form-select border-0 bg-light" id="adjustment_reason" name="reason" required>
-                            <option value="found" selected>Stock Found / New Arrival</option>
-                            <option value="correction">Stock Correction</option>
-                            <option value="damaged">Damaged Goods</option>
-                            <option value="expired">Expired Products</option>
-                            <option value="theft">Theft/Loss</option>
-                            <option value="other">Other</option>
+                            <option value="found" selected><?= htmlspecialchars(t('Stock Found / New Arrival')) ?></option>
+                            <option value="correction"><?= htmlspecialchars(t('Stock Correction')) ?></option>
+                            <option value="damaged"><?= htmlspecialchars(t('Damaged Goods')) ?></option>
+                            <option value="expired"><?= htmlspecialchars(t('Expired Products')) ?></option>
+                            <option value="theft"><?= htmlspecialchars(t('Theft/Loss')) ?></option>
+                            <option value="other"><?= htmlspecialchars(t('Other')) ?></option>
                         </select>
                     </div>
                     
                     <div class="alert alert-primary border-0 shadow-sm" id="new_stock_info" style="display: none;">
                         <div class="d-flex justify-content-between align-items-center">
-                            <span class="small fw-bold">RESULTING STOCK:</span>
+                            <span class="small fw-bold"><?= htmlspecialchars(t('RESULTING STOCK:')) ?></span>
                             <span class="fs-5 fw-bold" id="new_stock_level">0</span>
                         </div>
                     </div>
                 </form>
             </div>
             <div class="modal-footer border-top-0">
-                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-light" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                 <button type="button" class="btn btn-warning px-4 fw-bold" onclick="submitStockAdjustment()">
-                    <i class="bi bi-save me-1"></i> Update Stock
+                    <i class="bi bi-save me-1"></i> <?= htmlspecialchars(t('Update Stock')) ?>
                 </button>
             </div>
         </div>
@@ -268,7 +268,7 @@ function adjustStock(productId) {
                 
                 $('#stockAdjustmentModal').modal('show');
             } else {
-                Swal.fire('Error', response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error');
             }
         }
     });
@@ -359,7 +359,7 @@ function submitStockAdjustment() {
     const formData = $('#stockAdjustmentForm').serialize();
     
     if (!$('#warehouse_id').val() || !$('#adjustment_quantity').val()) {
-        Swal.fire('Error', 'Please fill in all required fields.', 'warning');
+        Swal.fire(<?= tj('Error') ?>, <?= tj('Please fill in all required fields.') ?>, 'warning');
         return;
     }
     
@@ -378,7 +378,7 @@ function submitStockAdjustment() {
                 $('#stockAdjustmentModal').modal('hide');
                 Swal.fire({
                     icon: 'success',
-                    title: 'Stock Updated',
+                    title: <?= tj('Stock Updated') ?>,
                     text: response.message,
                     timer: 2000,
                     showConfirmButton: false
@@ -386,13 +386,13 @@ function submitStockAdjustment() {
                     location.reload();
                 });
             } else {
-                Swal.fire('Error', response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                 btn.disabled = false;
                 btn.innerHTML = originalText;
             }
         },
         error: function() {
-            Swal.fire('Server Error', 'Could not save stock adjustment.', 'error');
+            Swal.fire(<?= tj('Server Error') ?>, <?= tj('Could not save stock adjustment.') ?>, 'error');
             btn.disabled = false;
             btn.innerHTML = originalText;
         }

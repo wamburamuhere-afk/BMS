@@ -435,7 +435,7 @@ global $company_name, $company_logo;
     <?php if (isset($_SESSION['success_message'])): ?>
         <div class="alert alert-success alert-dismissible fade show">
             <?= $_SESSION['success_message'] ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
         </div>
         <?php unset($_SESSION['success_message']); ?>
     <?php endif; ?>
@@ -487,14 +487,14 @@ global $company_name, $company_logo;
                 </style>
                 <div class="card-header bg-white border-bottom-0 pt-3 pb-1">
                     <h6 class="mb-0 fw-bold text-primary small text-uppercase" style="letter-spacing: 0.5px;">
-                        <i class="bi bi-image me-1"></i> Company Logo
+                        <i class="bi bi-image me-1"></i> <?= htmlspecialchars(t('Company Logo')) ?>
                     </h6>
                 </div>
                 <div class="card-body p-3">
                     <div class="logo-box rounded-3">
                         <img src="<?= getUrl($customer['logo_path']) ?>" 
                              class="logo-img" 
-                             alt="Company Logo">
+                             alt="<?= htmlspecialchars(t('Company Logo')) ?>">
                     </div>
                 </div>
             </div>
@@ -543,7 +543,7 @@ global $company_name, $company_logo;
                         <?php endif; ?>
                         <?php if (!$simpleCustomerForm): ?>
                         <tr>
-                            <td><strong>Type:</strong></td>
+                            <td><strong><?= htmlspecialchars(t('Type:')) ?></strong></td>
                             <td>
                                 <span class="badge bg-<?= $isCompany ? 'info' : 'primary' ?>">
                                     <?= $isCompany ? 'Company' : 'Individual' ?>
@@ -557,15 +557,15 @@ global $company_name, $company_logo;
                         </tr>
                         <?php if (!$simpleCustomerForm): ?>
                         <tr>
-                            <td><strong>Email:</strong></td>
+                            <td><strong><?= htmlspecialchars(t('Email:')) ?></strong></td>
                             <td><?= caseFormat($customer['email']) ?></td>
                         </tr>
                         <tr>
-                            <td><strong>Category:</strong></td>
+                            <td><strong><?= htmlspecialchars(t('Category:')) ?></strong></td>
                             <td><?= !empty($customer['category_name']) ? caseFormat($customer['category_name']) : 'Uncategorized' ?></td>
                         </tr>
                         <tr>
-                            <td><strong>Year:</strong></td>
+                            <td><strong><?= htmlspecialchars(t('Year:')) ?></strong></td>
                             <td><?= !empty($customer['year']) ? caseFormat($customer['year']) : '<span class="text-muted">N/A</span>' ?></td>
                         </tr>
                         <?php endif; ?>
@@ -588,7 +588,7 @@ global $company_name, $company_logo;
                         </tr>
                         <?php if (!$isCompany && !empty($customer['tax_id'])): ?>
                         <tr>
-                            <td><strong>Tax ID (TIN):</strong></td>
+                            <td><strong><?= htmlspecialchars(t('Tax ID (TIN):')) ?></strong></td>
                             <td><?= caseFormat($customer['tax_id']) ?></td>
                         </tr>
                         <?php endif; ?>
@@ -769,7 +769,7 @@ global $company_name, $company_logo;
                                     <div class="rounded-circle bg-primary bg-opacity-10 p-2 me-2">
                                         <i class="bi bi-receipt text-primary"></i>
                                     </div>
-                                    <span class="text-muted small fw-semibold">Total Billed</span>
+                                    <span class="text-muted small fw-semibold"><?= htmlspecialchars(t('Total Billed')) ?></span>
                                 </div>
                                 <h5 class="mb-0 fw-bold text-dark"><?= number_format($fin_total_billed) ?></h5>
                                 <small class="text-muted"><?= $fin_invoice_count ?> Invoice<?= $fin_invoice_count != 1 ? 's' : '' ?></small>
@@ -783,7 +783,7 @@ global $company_name, $company_logo;
                                     <div class="rounded-circle bg-success bg-opacity-10 p-2 me-2">
                                         <i class="bi bi-check-circle text-success"></i>
                                     </div>
-                                    <span class="text-muted small fw-semibold">Total Paid</span>
+                                    <span class="text-muted small fw-semibold"><?= htmlspecialchars(t('Total Paid')) ?></span>
                                 </div>
                                 <h5 class="mb-0 fw-bold text-success"><?= number_format($fin_total_paid) ?></h5>
                                 <small class="text-muted"><?= $fin_total_billed > 0 ? round(($fin_total_paid / $fin_total_billed) * 100) : 0 ?>% cleared</small>
@@ -797,7 +797,7 @@ global $company_name, $company_logo;
                                     <div class="rounded-circle <?= $fin_balance_due > 0 ? 'bg-danger' : 'bg-success' ?> bg-opacity-10 p-2 me-2">
                                         <i class="bi bi-exclamation-circle <?= $fin_balance_due > 0 ? 'text-danger' : 'text-success' ?>"></i>
                                     </div>
-                                    <span class="text-muted small fw-semibold">Balance Due</span>
+                                    <span class="text-muted small fw-semibold"><?= htmlspecialchars(t('Balance Due')) ?></span>
                                 </div>
                                 <h5 class="mb-0 fw-bold <?= $fin_balance_due > 0 ? 'text-danger' : 'text-success' ?>"><?= number_format($fin_balance_due) ?></h5>
                                 <small class="text-muted"><?= $fin_balance_due > 0 ? 'Outstanding amount' : 'Fully settled' ?></small>
@@ -811,10 +811,10 @@ global $company_name, $company_logo;
                                     <div class="rounded-circle bg-purple bg-opacity-10 p-2 me-2" style="background-color:#6f42c120">
                                         <i class="bi bi-cart-check" style="color:#6f42c1"></i>
                                     </div>
-                                    <span class="text-muted small fw-semibold">Sales Orders</span>
+                                    <span class="text-muted small fw-semibold"><?= htmlspecialchars(t('Sales Orders')) ?></span>
                                 </div>
                                 <h5 class="mb-0 fw-bold text-dark"><?= $fin_order_count ?></h5>
-                                <small class="text-muted">Total orders placed</small>
+                                <small class="text-muted"><?= htmlspecialchars(t('Total orders placed')) ?></small>
                             </div>
                         </div>
                     </div>
@@ -865,7 +865,7 @@ global $company_name, $company_logo;
             <!-- Company Information -->
             <div class="card mb-4">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-building"></i> Company Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-building"></i> <?= htmlspecialchars(t('Company Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -956,7 +956,7 @@ global $company_name, $company_logo;
                                         <i class="bi bi-diagram-3 me-1"></i> <?= caseFormat($customer['linked_project_name']) ?>
                                     </span>
                                 <?php else: ?>
-                                    <span class="text-muted">General / No Project</span>
+                                    <span class="text-muted"><?= htmlspecialchars(t('General / No Project')) ?></span>
                                 <?php endif; ?>
                             </p>
                         </div>
@@ -969,7 +969,7 @@ global $company_name, $company_logo;
             <?php if (!empty($customer['notes'])): ?>
             <div class="card mb-4">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-journal-text"></i> Additional Notes</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-journal-text"></i> <?= htmlspecialchars(t('Additional Notes')) ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="mb-0"><?= nl2br(caseFormat($customer['notes'])) ?></p>
@@ -981,7 +981,7 @@ global $company_name, $company_logo;
             <!-- Address Information — never collected in Simple POS registration -->
             <div class="card mb-4">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt"></i> Address Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt"></i> <?= htmlspecialchars(t('Address Information')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -1023,7 +1023,7 @@ global $company_name, $company_logo;
                  Terms/Currency/Bank details are never collected there. -->
             <div class="card mb-4 financial-details-card">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-cash-stack"></i> Financial & Banking Details</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-cash-stack"></i> <?= htmlspecialchars(t('Financial & Banking Details')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -1065,7 +1065,7 @@ global $company_name, $company_logo;
             <!-- Company Documents -->
             <div class="card mb-4">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-folder-check"></i> Company Documents</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-folder-check"></i> <?= htmlspecialchars(t('Company Documents')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -1084,17 +1084,17 @@ global $company_name, $company_logo;
                                     <?php elseif (strtolower($file_ext) === 'pdf'): ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">PDF Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('PDF Document')) ?></p>
                                         </div>
                                     <?php elseif (in_array(strtolower($file_ext), ['doc', 'docx'])): ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark-word text-primary" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">Word Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('Word Document')) ?></p>
                                         </div>
                                     <?php else: ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('Document')) ?></p>
                                         </div>
                                     <?php endif; ?>
                                     
@@ -1102,11 +1102,11 @@ global $company_name, $company_logo;
                                         <a href="<?= getUrl($attachment['path']) ?>" 
                                            target="_blank" 
                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-download"></i> Download
+                                            <i class="bi bi-download"></i> <?= htmlspecialchars(t('Download')) ?>
                                         </a>
                                     </div>
                                 <?php else: ?>
-                                    <p class="text-muted mb-0">File not found</p>
+                                    <p class="text-muted mb-0"><?= htmlspecialchars(t('File not found')) ?></p>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -1120,7 +1120,7 @@ global $company_name, $company_logo;
             <!-- Business Attachments (for individuals) -->
             <div class="card mb-4">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-paperclip"></i> Business Attachments</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-paperclip"></i> <?= htmlspecialchars(t('Business Attachments')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -1139,17 +1139,17 @@ global $company_name, $company_logo;
                                     <?php elseif (strtolower($file_ext) === 'pdf'): ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">PDF Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('PDF Document')) ?></p>
                                         </div>
                                     <?php elseif (in_array(strtolower($file_ext), ['doc', 'docx'])): ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark-word text-primary" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">Word Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('Word Document')) ?></p>
                                         </div>
                                     <?php else: ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('Document')) ?></p>
                                         </div>
                                     <?php endif; ?>
                                     
@@ -1157,11 +1157,11 @@ global $company_name, $company_logo;
                                         <a href="<?= getUrl($attachment['path']) ?>" 
                                            target="_blank" 
                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-download"></i> Download
+                                            <i class="bi bi-download"></i> <?= htmlspecialchars(t('Download')) ?>
                                         </a>
                                     </div>
                                 <?php else: ?>
-                                    <p class="text-muted mb-0">File not found</p>
+                                    <p class="text-muted mb-0"><?= htmlspecialchars(t('File not found')) ?></p>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -1175,7 +1175,7 @@ global $company_name, $company_logo;
             <?php if (count($dynamicAttachments) > 0): ?>
             <div class="card mb-4">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-files"></i> Additional Attachments</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-files"></i> <?= htmlspecialchars(t('Additional Attachments')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -1194,17 +1194,17 @@ global $company_name, $company_logo;
                                     <?php elseif (strtolower($file_ext) === 'pdf'): ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark-pdf text-danger" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">PDF Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('PDF Document')) ?></p>
                                         </div>
                                     <?php elseif (in_array(strtolower($file_ext), ['doc', 'docx'])): ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark-word text-primary" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">Word Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('Word Document')) ?></p>
                                         </div>
                                     <?php else: ?>
                                         <div class="text-center">
                                             <i class="bi bi-file-earmark" style="font-size: 2.5rem;"></i>
-                                            <p class="small mb-1">Document</p>
+                                            <p class="small mb-1"><?= htmlspecialchars(t('Document')) ?></p>
                                         </div>
                                     <?php endif; ?>
                                     
@@ -1212,11 +1212,11 @@ global $company_name, $company_logo;
                                         <a href="<?= getUrl($attachment['path']) ?>" 
                                            target="_blank" 
                                            class="btn btn-sm btn-outline-primary">
-                                            <i class="bi bi-download"></i> Download
+                                            <i class="bi bi-download"></i> <?= htmlspecialchars(t('Download')) ?>
                                         </a>
                                     </div>
                                 <?php else: ?>
-                                    <p class="text-muted mb-0">No file attached</p>
+                                    <p class="text-muted mb-0"><?= htmlspecialchars(t('No file attached')) ?></p>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -1230,27 +1230,27 @@ global $company_name, $company_logo;
             <ul class="nav nav-pills flex-nowrap overflow-auto gap-1 mb-3 pb-1 d-print-none" id="customerDetailTabs" role="tablist">
                 <?php if (!$hideSalesTabs): ?>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link <?= $default_tab_id === 'pane-orders' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#pane-orders" type="button" role="tab"><i class="bi bi-cart-check me-1"></i> Sales Orders</button>
+                    <button class="nav-link <?= $default_tab_id === 'pane-orders' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#pane-orders" type="button" role="tab"><i class="bi bi-cart-check me-1"></i> <?= htmlspecialchars(t('Sales Orders')) ?></button>
                 </li>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-quotations" type="button" role="tab"><i class="bi bi-file-earmark-ruled me-1"></i> Quotations</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-quotations" type="button" role="tab"><i class="bi bi-file-earmark-ruled me-1"></i> <?= htmlspecialchars(t('Quotations')) ?></button>
                 </li>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-invoices" type="button" role="tab"><i class="bi bi-file-earmark-text me-1"></i> Invoices</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-invoices" type="button" role="tab"><i class="bi bi-file-earmark-text me-1"></i> <?= htmlspecialchars(t('Invoices')) ?></button>
                 </li>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-payments" type="button" role="tab"><i class="bi bi-cash-coin me-1"></i> Payments</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-payments" type="button" role="tab"><i class="bi bi-cash-coin me-1"></i> <?= htmlspecialchars(t('Payments')) ?></button>
                 </li>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-deliveries" type="button" role="tab"><i class="bi bi-truck me-1"></i> Deliveries</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-deliveries" type="button" role="tab"><i class="bi bi-truck me-1"></i> <?= htmlspecialchars(t('Deliveries')) ?></button>
                 </li>
                 <?php if (!empty($customer_lpos) || $can_create_lpos): ?>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-lpos" type="button" role="tab"><i class="bi bi-file-earmark-check me-1"></i> LPOs</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-lpos" type="button" role="tab"><i class="bi bi-file-earmark-check me-1"></i> <?= htmlspecialchars(t('LPOs')) ?></button>
                 </li>
                 <?php endif; ?>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-creditnotes" type="button" role="tab"><i class="bi bi-arrow-counterclockwise me-1"></i> Credit Notes &amp; Advances</button>
+                    <button class="nav-link" data-bs-toggle="pill" data-bs-target="#pane-creditnotes" type="button" role="tab"><i class="bi bi-arrow-counterclockwise me-1"></i> <?= htmlspecialchars(t('Credit Notes & Advances')) ?></button>
                 </li>
                 <?php endif; ?>
                 <?php if ($show_sales_history_tab): ?>
@@ -1277,12 +1277,12 @@ global $company_name, $company_logo;
             <div class="card border-0 shadow-sm mb-4<?= empty($customer_orders) ? ' d-print-none' : '' ?>">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
-                        <i class="bi bi-cart-check me-2"></i> Sales Order History
+                        <i class="bi bi-cart-check me-2"></i> <?= htmlspecialchars(t('Sales Order History')) ?>
                         <span class="badge bg-primary ms-2"><?= count($customer_orders) ?> Records</span>
                     </h6>
                     <div class="d-flex align-items-center gap-2">
                         <a href="<?= getUrl('sales_order_create') ?>?customer=<?= $customer_id ?>" class="btn btn-primary btn-sm rounded-pill">
-                            <i class="bi bi-plus-circle me-1"></i> Create New Order
+                            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Create New Order')) ?>
                         </a>
                     </div>
                 </div>
@@ -1337,12 +1337,12 @@ global $company_name, $company_logo;
             <div class="card border-0 shadow-sm mb-4<?= empty($customer_quotations) ? ' d-print-none' : '' ?>">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
-                        <i class="bi bi-file-earmark-ruled me-2"></i> Quotations
+                        <i class="bi bi-file-earmark-ruled me-2"></i> <?= htmlspecialchars(t('Quotations')) ?>
                         <span class="badge bg-primary ms-2"><?= count($customer_quotations) ?> Records</span>
                     </h6>
                     <div class="d-flex align-items-center gap-2">
                         <a href="<?= getUrl('quotation_create') ?>" class="btn btn-primary btn-sm rounded-pill">
-                            <i class="bi bi-plus-circle me-1"></i> New Quotation
+                            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Quotation')) ?>
                         </a>
                     </div>
                 </div>
@@ -1350,7 +1350,7 @@ global $company_name, $company_logo;
                     <?php if (empty($customer_quotations)): ?>
                     <div class="text-center py-4 text-muted">
                         <i class="bi bi-file-earmark-x fs-3"></i>
-                        <p class="mt-2 mb-0">No quotations recorded yet.</p>
+                        <p class="mt-2 mb-0"><?= htmlspecialchars(t('No quotations recorded yet.')) ?></p>
                     </div>
                     <?php else: ?>
                     <div class="d-none d-md-block table-responsive">
@@ -1409,8 +1409,8 @@ global $company_name, $company_logo;
                                         <span class="badge bg-<?= $qb ?>"><?= strtoupper(str_replace('_',' ',$qs)) ?></span>
                                     </div>
                                     <div style="font-size:0.8rem;color:#555;">
-                                        <small class="text-muted">Date:</small> <?= format_date($quo['order_date']) ?><br>
-                                        <small class="text-muted">Amount:</small> <strong><?= number_format((float)$quo['grand_total']) ?> <?= caseFormat($quo['currency'] ?? '') ?></strong>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Date:')) ?></small> <?= format_date($quo['order_date']) ?><br>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Amount:')) ?></small> <strong><?= number_format((float)$quo['grand_total']) ?> <?= caseFormat($quo['currency'] ?? '') ?></strong>
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
@@ -1432,12 +1432,12 @@ global $company_name, $company_logo;
             <div class="card border-0 shadow-sm mb-4<?= empty($customer_invoices) ? ' d-print-none' : '' ?>">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
-                        <i class="bi bi-file-earmark-text me-2"></i> Invoice & Payment History
+                        <i class="bi bi-file-earmark-text me-2"></i> <?= htmlspecialchars(t('Invoice & Payment History')) ?>
                         <span class="badge bg-success ms-2"><?= count($customer_invoices) ?> Records</span>
                     </h6>
                     <div class="d-flex align-items-center gap-2">
                         <a href="<?= getUrl('invoice_create') ?>?customer=<?= $customer_id ?>" class="btn btn-success btn-sm rounded-pill">
-                            <i class="bi bi-plus-circle me-1"></i> New Invoice
+                            <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Invoice')) ?>
                         </a>
                     </div>
                 </div>
@@ -1486,10 +1486,10 @@ global $company_name, $company_logo;
                                                     <i class="bi bi-gear-fill me-1"></i>
                                                 </button>
                                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                                                    <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('invoice_view') ?>?id=<?= $inv['invoice_id'] ?>"><i class="bi bi-eye text-info me-2"></i> View Details</a></li>
+                                                    <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('invoice_view') ?>?id=<?= $inv['invoice_id'] ?>"><i class="bi bi-eye text-info me-2"></i> <?= htmlspecialchars(t('View Details')) ?></a></li>
                                                     <?php if ($can_delete_invoices): ?>
                                                     <li><hr class="dropdown-divider"></li>
-                                                    <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteInvoice(<?= $inv['invoice_id'] ?>)"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                                    <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteInvoice(<?= $inv['invoice_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>
                                                     <?php endif; ?>
                                                 </ul>
                                             </div>
@@ -1510,7 +1510,7 @@ global $company_name, $company_logo;
             <div class="card border-0 shadow-sm mb-4<?= empty($customer_payments) ? ' d-print-none' : '' ?>">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
-                        <i class="bi bi-cash-coin me-2"></i> Payments
+                        <i class="bi bi-cash-coin me-2"></i> <?= htmlspecialchars(t('Payments')) ?>
                         <span class="badge bg-success ms-2"><?= count($customer_payments) ?> Records</span>
                     </h6>
                 </div>
@@ -1518,7 +1518,7 @@ global $company_name, $company_logo;
                     <?php if (empty($customer_payments)): ?>
                     <div class="text-center py-4 text-muted">
                         <i class="bi bi-cash-stack fs-3"></i>
-                        <p class="mt-2 mb-0">No payments recorded yet.</p>
+                        <p class="mt-2 mb-0"><?= htmlspecialchars(t('No payments recorded yet.')) ?></p>
                     </div>
                     <?php else: ?>
                     <div class="d-none d-md-block table-responsive">
@@ -1573,9 +1573,9 @@ global $company_name, $company_logo;
                                         <span class="badge bg-<?= $pb ?>"><?= strtoupper($ps) ?></span>
                                     </div>
                                     <div style="font-size:0.8rem;color:#555;">
-                                        <small class="text-muted">Date:</small> <?= format_date($pay['payment_date']) ?><br>
-                                        <small class="text-muted">Amount:</small> <strong class="text-success"><?= format_number($pay['amount']) ?></strong><br>
-                                        <small class="text-muted">Applied to:</small> <?= caseFormat($appliedTo) ?>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Date:')) ?></small> <?= format_date($pay['payment_date']) ?><br>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Amount:')) ?></small> <strong class="text-success"><?= format_number($pay['amount']) ?></strong><br>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Applied to:')) ?></small> <?= caseFormat($appliedTo) ?>
                                     </div>
                                 </div>
                             </div>
@@ -1592,7 +1592,7 @@ global $company_name, $company_logo;
             <div class="card border-0 shadow-sm mb-4<?= empty($customer_deliveries) ? ' d-print-none' : '' ?>">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
-                        <i class="bi bi-truck me-2"></i> Deliveries
+                        <i class="bi bi-truck me-2"></i> <?= htmlspecialchars(t('Deliveries')) ?>
                         <span class="badge bg-primary ms-2"><?= count($customer_deliveries) ?> Records</span>
                     </h6>
                 </div>
@@ -1600,7 +1600,7 @@ global $company_name, $company_logo;
                     <?php if (empty($customer_deliveries)): ?>
                     <div class="text-center py-4 text-muted">
                         <i class="bi bi-truck fs-3"></i>
-                        <p class="mt-2 mb-0">No deliveries recorded yet.</p>
+                        <p class="mt-2 mb-0"><?= htmlspecialchars(t('No deliveries recorded yet.')) ?></p>
                     </div>
                     <?php else: ?>
                     <div class="d-none d-md-block table-responsive">
@@ -1649,8 +1649,8 @@ global $company_name, $company_logo;
                                         <span class="badge bg-<?= $db ?>"><?= strtoupper(str_replace('_',' ',$ds)) ?></span>
                                     </div>
                                     <div style="font-size:0.8rem;color:#555;">
-                                        <small class="text-muted">Order:</small> <?= caseFormat($dn['order_number'], '—') ?><br>
-                                        <small class="text-muted">Date:</small> <?= format_date($dn['delivery_date']) ?>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Order:')) ?></small> <?= caseFormat($dn['order_number'], '—') ?><br>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Date:')) ?></small> <?= format_date($dn['delivery_date']) ?>
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
@@ -1672,10 +1672,10 @@ global $company_name, $company_logo;
             <!-- Customer Purchase Orders (LPO) -->
             <div class="card mb-3<?= empty($customer_lpos) ? ' d-print-none' : '' ?>">
                 <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-file-earmark-text"></i> Purchase Orders (LPO)</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-file-earmark-text"></i> <?= htmlspecialchars(t('Purchase Orders (LPO)')) ?></h6>
                     <?php if ($can_create_lpos): ?>
                     <a href="<?= getUrl('lpo_create') ?>?customer_id=<?= $customer_id ?>" class="btn btn-sm btn-primary">
-                        <i class="bi bi-plus-circle me-1"></i> Add LPO
+                        <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Add LPO')) ?>
                     </a>
                     <?php endif; ?>
                 </div>
@@ -1684,32 +1684,32 @@ global $company_name, $company_logo;
                         <div class="col-6 col-md-3">
                             <div class="card border-0 bg-light text-center p-2">
                                 <div class="fs-5 fw-bold text-primary"><?= count($customer_lpos) ?></div>
-                                <div class="small text-muted">Total LPOs</div>
+                                <div class="small text-muted"><?= htmlspecialchars(t('Total LPOs')) ?></div>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="card border-0 bg-light text-center p-2">
                                 <div class="fs-5 fw-bold text-success"><?= $lpo_open_count ?></div>
-                                <div class="small text-muted">Open</div>
+                                <div class="small text-muted"><?= htmlspecialchars(t('Open')) ?></div>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="card border-0 bg-light text-center p-2">
                                 <div class="fs-5 fw-bold text-secondary"><?= count($customer_lpos) - $lpo_open_count ?></div>
-                                <div class="small text-muted">Other Status</div>
+                                <div class="small text-muted"><?= htmlspecialchars(t('Other Status')) ?></div>
                             </div>
                         </div>
                         <div class="col-6 col-md-3">
                             <div class="card border-0 bg-light text-center p-2">
                                 <div class="fs-5 fw-bold text-info"><?= number_format($lpo_total_amount, 0) ?></div>
-                                <div class="small text-muted">Total Amount</div>
+                                <div class="small text-muted"><?= htmlspecialchars(t('Total Amount')) ?></div>
                             </div>
                         </div>
                     </div>
                     <?php if (empty($customer_lpos)): ?>
                     <div class="text-center py-4 text-muted">
                         <i class="bi bi-file-earmark-x fs-3"></i>
-                        <p class="mt-2 mb-0">No purchase orders recorded yet.</p>
+                        <p class="mt-2 mb-0"><?= htmlspecialchars(t('No purchase orders recorded yet.')) ?></p>
                     </div>
                     <?php else: ?>
                     <!-- Desktop table -->
@@ -1748,19 +1748,19 @@ global $company_name, $company_logo;
                                                 <i class="bi bi-gear-fill me-1"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                                                <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('lpo_view') ?>?id=<?= $lpo['lpo_id'] ?>"><i class="bi bi-eye text-info me-2"></i> View Details</a></li>
-                                                <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('print_lpo') ?>?id=<?= $lpo['lpo_id'] ?>" target="_blank"><i class="bi bi-printer text-dark me-2"></i> Print</a></li>
+                                                <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('lpo_view') ?>?id=<?= $lpo['lpo_id'] ?>"><i class="bi bi-eye text-info me-2"></i> <?= htmlspecialchars(t('View Details')) ?></a></li>
+                                                <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('print_lpo') ?>?id=<?= $lpo['lpo_id'] ?>" target="_blank"><i class="bi bi-printer text-dark me-2"></i> <?= htmlspecialchars(t('Print')) ?></a></li>
                                                 <?php if ($can_edit_lpos || $can_delete_lpos): ?>
                                                 <li><hr class="dropdown-divider"></li>
                                                 <?php endif; ?>
                                                 <?php if ($can_edit_lpos): ?>
-                                                <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('lpo_create') ?>?edit=<?= $lpo['lpo_id'] ?>"><i class="bi bi-pencil text-primary me-2"></i> Edit</a></li>
+                                                <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('lpo_create') ?>?edit=<?= $lpo['lpo_id'] ?>"><i class="bi bi-pencil text-primary me-2"></i> <?= htmlspecialchars(t('Edit')) ?></a></li>
                                                 <?php endif; ?>
                                                 <?php if ($can_edit_lpos && $can_delete_lpos): ?>
                                                 <li><hr class="dropdown-divider"></li>
                                                 <?php endif; ?>
                                                 <?php if ($can_delete_lpos): ?>
-                                                <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteLpo(<?= $lpo['lpo_id'] ?>, '<?= addslashes($lpo['lpo_number']) ?>')"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                                <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteLpo(<?= $lpo['lpo_id'] ?>, '<?= addslashes($lpo['lpo_number']) ?>')"><i class="bi bi-trash me-2"></i> <?= htmlspecialchars(t('Delete')) ?></a></li>
                                                 <?php endif; ?>
                                             </ul>
                                         </div>
@@ -1786,9 +1786,9 @@ global $company_name, $company_logo;
                                         <span class="badge <?= $lpo_badge ?>"><?= $lpo_label ?></span>
                                     </div>
                                     <div style="font-size:0.8rem;color:#555;">
-                                        <small class="text-muted">Issue:</small> <?= date('d M Y', strtotime($lpo['issue_date'])) ?>
-                                        <?php if ($lpo['expiry_date']): ?>&nbsp;<small class="text-muted">Expiry:</small> <?= date('d M Y', strtotime($lpo['expiry_date'])) ?><?php endif; ?><br>
-                                        <small class="text-muted">Amount:</small> <strong><?= caseFormat($lpo['currency']) ?> <?= number_format((float)$lpo['amount'], 2) ?></strong>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Issue:')) ?></small> <?= date('d M Y', strtotime($lpo['issue_date'])) ?>
+                                        <?php if ($lpo['expiry_date']): ?>&nbsp;<small class="text-muted"><?= htmlspecialchars(t('Expiry:')) ?></small> <?= date('d M Y', strtotime($lpo['expiry_date'])) ?><?php endif; ?><br>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Amount:')) ?></small> <strong><?= caseFormat($lpo['currency']) ?> <?= number_format((float)$lpo['amount'], 2) ?></strong>
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
@@ -1816,26 +1816,26 @@ global $company_name, $company_logo;
             <!-- Advances / Deposits -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-piggy-bank me-2"></i> Advances &amp; Deposits</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-piggy-bank me-2"></i> <?= htmlspecialchars(t('Advances & Deposits')) ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row g-2">
                         <div class="col-4">
                             <div class="card border-0 bg-light text-center p-2">
                                 <div class="fs-5 fw-bold text-primary"><?= number_format($adv_gross, 2) ?></div>
-                                <div class="small text-muted">Total Received</div>
+                                <div class="small text-muted"><?= htmlspecialchars(t('Total Received')) ?></div>
                             </div>
                         </div>
                         <div class="col-4">
                             <div class="card border-0 bg-light text-center p-2">
                                 <div class="fs-5 fw-bold text-secondary"><?= number_format($adv_applied, 2) ?></div>
-                                <div class="small text-muted">Applied to Invoices</div>
+                                <div class="small text-muted"><?= htmlspecialchars(t('Applied to Invoices')) ?></div>
                             </div>
                         </div>
                         <div class="col-4">
                             <div class="card border-0 bg-light text-center p-2">
                                 <div class="fs-5 fw-bold text-success"><?= number_format($adv_available, 2) ?></div>
-                                <div class="small text-muted">Available Balance</div>
+                                <div class="small text-muted"><?= htmlspecialchars(t('Available Balance')) ?></div>
                             </div>
                         </div>
                     </div>
@@ -1846,7 +1846,7 @@ global $company_name, $company_logo;
             <div class="card border-0 shadow-sm mb-4<?= empty($customer_credit_notes) ? ' d-print-none' : '' ?>">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
-                        <i class="bi bi-arrow-counterclockwise me-2"></i> Credit Notes
+                        <i class="bi bi-arrow-counterclockwise me-2"></i> <?= htmlspecialchars(t('Credit Notes')) ?>
                         <span class="badge bg-primary ms-2"><?= count($customer_credit_notes) ?> Records</span>
                     </h6>
                 </div>
@@ -1854,7 +1854,7 @@ global $company_name, $company_logo;
                     <?php if (empty($customer_credit_notes)): ?>
                     <div class="text-center py-4 text-muted">
                         <i class="bi bi-receipt-cutoff fs-3"></i>
-                        <p class="mt-2 mb-0">No credit notes recorded yet.</p>
+                        <p class="mt-2 mb-0"><?= htmlspecialchars(t('No credit notes recorded yet.')) ?></p>
                     </div>
                     <?php else: ?>
                     <div class="d-none d-md-block table-responsive">
@@ -1903,8 +1903,8 @@ global $company_name, $company_logo;
                                         <span class="badge bg-<?= $cb ?>"><?= strtoupper($cs) ?></span>
                                     </div>
                                     <div style="font-size:0.8rem;color:#555;">
-                                        <small class="text-muted">Date:</small> <?= format_date($cn['credit_date']) ?><br>
-                                        <small class="text-muted">Amount:</small> <strong><?= format_number($cn['grand_total']) ?></strong>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Date:')) ?></small> <?= format_date($cn['credit_date']) ?><br>
+                                        <small class="text-muted"><?= htmlspecialchars(t('Amount:')) ?></small> <strong><?= format_number($cn['grand_total']) ?></strong>
                                     </div>
                                 </div>
                                 <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
@@ -2656,7 +2656,7 @@ $(document).ready(function () {
         order: [[1, 'desc']],
         responsive: false,
         columnDefs: [{ orderable: false, targets: 5 }],
-        language: { emptyTable: 'No sales orders found for this customer.' },
+        language: { emptyTable: <?= tj('No sales orders found for this customer.') ?> },
         drawCallback: function () { renderOrdersCards(); }
     });
 
@@ -2665,7 +2665,7 @@ $(document).ready(function () {
         order: [[1, 'desc']],
         responsive: false,
         columnDefs: [{ orderable: false, targets: 6 }],
-        language: { emptyTable: 'No invoices found for this customer.' },
+        language: { emptyTable: <?= tj('No invoices found for this customer.') ?> },
         drawCallback: function () { renderInvoicesCards(); }
     });
 
@@ -2715,7 +2715,7 @@ function renderOrdersCards() {
     if (!dtOrders) return;
     const rows = dtOrders.rows({ page: 'current' }).data();
     if (!rows.length) {
-        grid.append('<div class="col-12"><p class="text-center text-muted py-4">No sales orders found.</p></div>');
+        grid.append('<div class="col-12"><p class="text-center text-muted py-4"><?= htmlspecialchars(t('No sales orders found.')) ?></p></div>');
         return;
     }
     rows.each(function (row) {
@@ -2734,9 +2734,9 @@ function renderOrdersCards() {
                             ${status}
                         </div>
                         <div style="font-size:0.8rem;color:#555;">
-                            <small class="text-muted">Date:</small> ${date} &nbsp;
-                            <small class="text-muted">Amount:</small> <strong>${amount}</strong> &nbsp;
-                            <small class="text-muted">Items:</small> ${items}
+                            <small class="text-muted"><?= htmlspecialchars(t('Date:')) ?></small> ${date} &nbsp;
+                            <small class="text-muted"><?= htmlspecialchars(t('Amount:')) ?></small> <strong>${amount}</strong> &nbsp;
+                            <small class="text-muted"><?= htmlspecialchars(t('Items:')) ?></small> ${items}
                         </div>
                     </div>
                     <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
@@ -2751,20 +2751,20 @@ function renderOrdersCards() {
 
 function deleteInvoice(id) {
     Swal.fire({
-        title: 'Delete Invoice?', text: 'This will permanently remove the invoice and its items.', icon: 'warning',
-        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, Delete'
+        title: <?= tj('Delete Invoice?') ?>, text: <?= tj('This will permanently remove the invoice and its items.') ?>, icon: 'warning',
+        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
-        Swal.fire({ title: 'Deleting...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: <?= tj('Deleting...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         $.post('<?= buildUrl('api/account/delete_invoice.php') ?>', { invoice_id: id }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not delete invoice.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not delete invoice.') ?> });
             }
         }, 'json').fail(function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> });
         });
     });
 }
@@ -2776,7 +2776,7 @@ function renderInvoicesCards() {
     if (!dtInvoices) return;
     const rows = dtInvoices.rows({ page: 'current' }).data();
     if (!rows.length) {
-        grid.append('<div class="col-12"><p class="text-center text-muted py-4">No invoices found.</p></div>');
+        grid.append('<div class="col-12"><p class="text-center text-muted py-4"><?= htmlspecialchars(t('No invoices found.')) ?></p></div>');
         return;
     }
     rows.each(function (row) {
@@ -2800,10 +2800,10 @@ function renderInvoicesCards() {
                             ${status}
                         </div>
                         <div style="font-size:0.8rem;color:#555;">
-                            <small class="text-muted">Date:</small> ${date}<br>
-                            <small class="text-muted">Total:</small> <strong>${total}</strong> &nbsp;
-                            <small class="text-muted">Paid:</small> <span class="text-success">${paid}</span> &nbsp;
-                            <small class="text-muted">Balance:</small> ${balance}
+                            <small class="text-muted"><?= htmlspecialchars(t('Date:')) ?></small> ${date}<br>
+                            <small class="text-muted"><?= htmlspecialchars(t('Total:')) ?></small> <strong>${total}</strong> &nbsp;
+                            <small class="text-muted"><?= htmlspecialchars(t('Paid:')) ?></small> <span class="text-success">${paid}</span> &nbsp;
+                            <small class="text-muted"><?= htmlspecialchars(t('Balance:')) ?></small> ${balance}
                         </div>
                     </div>
                     <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
@@ -2828,7 +2828,7 @@ $(document).ready(function () {
             { orderable: false, targets: -1 },
             $.extend({ targets: 0 }, BMSSerial.column()),
         ],
-        language: { emptyTable: 'No purchase orders found.' }
+        language: { emptyTable: <?= tj('No purchase orders found.') ?> }
     });
     function checkLposView() {
         const m = window.innerWidth <= 767;
@@ -2851,20 +2851,20 @@ $('#customerDetailTabs button[data-bs-toggle="pill"]').on('shown.bs.tab', functi
 
 function deleteLpo(lpoId, lpoNumber) {
     Swal.fire({
-        title: 'Delete LPO?',
+        title: <?= tj('Delete LPO?') ?>,
         text: 'Remove LPO "' + (lpoNumber || lpoId) + '"? This cannot be undone.',
         icon: 'warning',
-        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, Delete'
+        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/customer/delete_lpo.php') ?>', { lpo_id: lpoId, _csrf: CSRF_TOKEN }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not delete.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not delete.') ?> });
             }
-        }, 'json').fail(() => Swal.fire('Error', 'Server error.', 'error'));
+        }, 'json').fail(() => Swal.fire(<?= tj('Error') ?>, <?= tj('Server error.') ?>, 'error'));
     });
 }
 
@@ -2877,9 +2877,9 @@ function deleteLpo(lpoId, lpoNumber) {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="editCustomerModalLabel">
-                    <i class="bi bi-pencil-square"></i> Edit Customer Details
+                    <i class="bi bi-pencil-square"></i> <?= htmlspecialchars(t('Edit Customer Details')) ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="editCustomerForm" autocomplete="off">
                 <div class="modal-body">
@@ -2895,7 +2895,7 @@ function deleteLpo(lpoId, lpoNumber) {
                          full-overwrite update, not a partial patch). -->
                     <div class="row">
                         <div class="col-md-7 mb-3">
-                            <label for="edit_customer_name" class="form-label fw-bold">Customer Name <span class="text-danger">*</span></label>
+                            <label for="edit_customer_name" class="form-label fw-bold"><?= htmlspecialchars(t('Customer Name')) ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-lg" id="edit_customer_name" name="customer_name" required placeholder="<?= t('Enter customer name') ?>">
                         </div>
                         <div class="col-md-5 mb-3">
@@ -2903,11 +2903,11 @@ function deleteLpo(lpoId, lpoNumber) {
                             <input type="text" class="form-control form-control-lg" id="edit_phone" name="phone" placeholder="+255 123 456 789">
                         </div>
                         <div class="col-md-5 mb-3">
-                            <label for="edit_credit_limit" class="form-label">Credit Limit <span class="text-muted small">(optional)</span></label>
+                            <label for="edit_credit_limit" class="form-label"><?= htmlspecialchars(t('Credit Limit')) ?> <span class="text-muted small"><?= htmlspecialchars(t('(optional)')) ?></span></label>
                             <input type="number" class="form-control" id="edit_credit_limit" name="credit_limit" step="0.01" placeholder="0.00">
                         </div>
                         <div class="col-md-12 mb-3">
-                            <label for="edit_description" class="form-label">Notes <span class="text-muted small">(optional)</span></label>
+                            <label for="edit_description" class="form-label"><?= htmlspecialchars(t('Notes')) ?> <span class="text-muted small"><?= htmlspecialchars(t('(optional)')) ?></span></label>
                             <textarea class="form-control" id="edit_description" name="description" rows="2" placeholder="<?= t('Anything worth remembering — where they live, how to reach them, etc.') ?>"></textarea>
                         </div>
                     </div>
@@ -2943,16 +2943,16 @@ function deleteLpo(lpoId, lpoNumber) {
                     <?php else: ?>
                     <ul class="nav nav-tabs mb-3" id="editCustomerTabs" role="tablist">
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link active" id="edit-basic-tab" data-bs-toggle="tab" data-bs-target="#edit-basic" type="button" role="tab">Basic Info</button>
+                            <button class="nav-link active" id="edit-basic-tab" data-bs-toggle="tab" data-bs-target="#edit-basic" type="button" role="tab"><?= htmlspecialchars(t('Basic Info')) ?></button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="edit-contact-tab" data-bs-toggle="tab" data-bs-target="#edit-contact" type="button" role="tab">Contact Details</button>
+                            <button class="nav-link" id="edit-contact-tab" data-bs-toggle="tab" data-bs-target="#edit-contact" type="button" role="tab"><?= htmlspecialchars(t('Contact Details')) ?></button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="edit-address-tab" data-bs-toggle="tab" data-bs-target="#edit-address" type="button" role="tab">Address</button>
+                            <button class="nav-link" id="edit-address-tab" data-bs-toggle="tab" data-bs-target="#edit-address" type="button" role="tab"><?= htmlspecialchars(t('Address')) ?></button>
                         </li>
                         <li class="nav-item" role="presentation">
-                            <button class="nav-link" id="edit-financial-tab" data-bs-toggle="tab" data-bs-target="#edit-financial" type="button" role="tab">Financial</button>
+                            <button class="nav-link" id="edit-financial-tab" data-bs-toggle="tab" data-bs-target="#edit-financial" type="button" role="tab"><?= htmlspecialchars(t('Financial')) ?></button>
                         </li>
                     </ul>
                     <div class="tab-content" id="editCustomerTabsContent">
@@ -2960,7 +2960,7 @@ function deleteLpo(lpoId, lpoNumber) {
                         <div class="tab-pane fade show active" id="edit-basic" role="tabpanel">
                             <div class="row">
                                 <div class="col-6 mb-3">
-                                    <label for="edit_customer_name" class="form-label">Customer Name <span class="text-danger">*</span></label>
+                                    <label for="edit_customer_name" class="form-label"><?= htmlspecialchars(t('Customer Name')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="edit_customer_name" name="customer_name" required placeholder="<?= t('Enter customer name') ?>">
                                 </div>
                                 <div class="col-6 mb-3">
@@ -2975,7 +2975,7 @@ function deleteLpo(lpoId, lpoNumber) {
                                     <label for="edit_logo" class="form-label"><?= t('Company Logo') ?></label>
                                     <input type="file" class="form-control" id="edit_logo" name="logo" accept="image/*">
                                     <div id="logo_container" class="mt-2" style="display:none;">
-                                        <img id="edit_logo_preview" src="" alt="Logo" class="img-thumbnail" style="height:50px;">
+                                        <img id="edit_logo_preview" src="" alt="<?= htmlspecialchars(t('Logo')) ?>" class="img-thumbnail" style="height:50px;">
                                         <button type="button" class="btn btn-sm btn-danger" onclick="$('#edit_logo_preview').attr('src','');$('#logo_container').hide();$('#remove_logo').val('1');"><i class="bi bi-trash"></i></button>
                                         <input type="hidden" id="remove_logo" name="remove_logo" value="0">
                                     </div>
@@ -2983,7 +2983,7 @@ function deleteLpo(lpoId, lpoNumber) {
                                 <div class="col-6 mb-3">
                                     <label for="edit_category_id" class="form-label"><?= t('Category') ?></label>
                                     <select class="form-select select2-static" id="edit_category_id" name="category_id">
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Category')) ?></option>
                                         <?php foreach ($categories as $cat): ?>
                                         <option value="<?= $cat['category_id'] ?>"><?= caseFormat($cat['category_name']) ?></option>
                                         <?php endforeach; ?>
@@ -2992,36 +2992,36 @@ function deleteLpo(lpoId, lpoNumber) {
                                 <div class="col-6 mb-3">
                                     <label for="edit_customer_type" class="form-label"><?= t('Customer Type') ?></label>
                                     <select class="form-select" id="edit_customer_type" name="customer_type">
-                                        <option value="individual">Individual</option>
-                                        <option value="business">Business</option>
-                                        <option value="government">Government</option>
-                                        <option value="ngo">NGO</option>
+                                        <option value="individual"><?= htmlspecialchars(t('Individual')) ?></option>
+                                        <option value="business"><?= htmlspecialchars(t('Business')) ?></option>
+                                        <option value="government"><?= htmlspecialchars(t('Government')) ?></option>
+                                        <option value="ngo"><?= htmlspecialchars(t('NGO')) ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label for="edit_status" class="form-label"><?= t('Status') ?></label>
                                     <select class="form-select" id="edit_status" name="status">
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="suspended">Suspended</option>
-                                        <option value="blacklisted">Blacklisted</option>
+                                        <option value="active"><?= htmlspecialchars(t('Active')) ?></option>
+                                        <option value="inactive"><?= htmlspecialchars(t('Inactive')) ?></option>
+                                        <option value="suspended"><?= htmlspecialchars(t('Suspended')) ?></option>
+                                        <option value="blacklisted"><?= htmlspecialchars(t('Blacklisted')) ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
-                                    <label for="edit_year" class="form-label">Year <span class="text-danger">*</span></label>
+                                    <label for="edit_year" class="form-label"><?= htmlspecialchars(t('Year')) ?> <span class="text-danger">*</span></label>
                                     <select class="form-select" id="edit_year" name="year" required>
-                                        <option value="">Select Year</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Year')) ?></option>
                                         <?php $cy = date('Y'); for ($y = $cy; $y >= $cy - 10; $y--): ?>
                                         <option value="<?= $y ?>"><?= $y ?></option>
                                         <?php endfor; ?>
-                                        <option value="other">Other...</option>
+                                        <option value="other"><?= htmlspecialchars(t('Other...')) ?></option>
                                     </select>
                                 </div>
                                 <?php if (projectsModuleActive()): ?>
                                 <div class="col-6 mb-3">
                                     <label for="edit_project_id" class="form-label"><?= t('Linked Project (Optional)') ?></label>
                                     <select class="form-select select2-static" id="edit_project_id" name="project_id">
-                                        <option value="">-- No Project --</option>
+                                        <option value=""><?= htmlspecialchars(t('-- No Project --')) ?></option>
                                         <?php foreach ($projects as $proj): ?>
                                         <option value="<?= $proj['project_id'] ?>"><?= caseFormat($proj['project_name']) ?></option>
                                         <?php endforeach; ?>
@@ -3047,7 +3047,7 @@ function deleteLpo(lpoId, lpoNumber) {
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label for="edit_contact_title" class="form-label"><?= t('Contact Title') ?></label>
-                                    <input type="text" class="form-control" id="edit_contact_title" name="contact_title" placeholder="e.g., Manager, Director">
+                                    <input type="text" class="form-control" id="edit_contact_title" name="contact_title" placeholder="<?= htmlspecialchars(t('e.g., Manager, Director')) ?>">
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label for="edit_email" class="form-label"><?= t('Contact Email') ?></label>
@@ -3126,24 +3126,24 @@ function deleteLpo(lpoId, lpoNumber) {
                                 <div class="col-6 mb-3">
                                     <label for="edit_payment_terms" class="form-label"><?= t('Payment Terms') ?></label>
                                     <select class="form-select" id="edit_payment_terms" name="payment_terms">
-                                        <option value="">Select Terms</option>
-                                        <option value="cash">Cash</option>
-                                        <option value="7_days">7 Days</option>
-                                        <option value="15_days">15 Days</option>
-                                        <option value="30_days">30 Days</option>
-                                        <option value="60_days">60 Days</option>
-                                        <option value="90_days">90 Days</option>
+                                        <option value=""><?= htmlspecialchars(t('Select Terms')) ?></option>
+                                        <option value="cash"><?= htmlspecialchars(t('Cash')) ?></option>
+                                        <option value="7_days"><?= htmlspecialchars(t('7 Days')) ?></option>
+                                        <option value="15_days"><?= htmlspecialchars(t('15 Days')) ?></option>
+                                        <option value="30_days"><?= htmlspecialchars(t('30 Days')) ?></option>
+                                        <option value="60_days"><?= htmlspecialchars(t('60 Days')) ?></option>
+                                        <option value="90_days"><?= htmlspecialchars(t('90 Days')) ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label for="edit_currency" class="form-label"><?= t('Currency') ?></label>
                                     <select class="form-select" id="edit_currency" name="currency">
                                         <?php if (bmsIsDefaultCurrency()): /* TZS company: the list as before */ ?>
-                                        <option value="TZS">Tanzanian Shilling (TZS)</option>
-                                        <option value="USD">US Dollar (USD)</option>
-                                        <option value="EUR">Euro (EUR)</option>
-                                        <option value="GBP">British Pound (GBP)</option>
-                                        <option value="KES">Kenyan Shilling (KES)</option>
+                                        <option value="TZS"><?= htmlspecialchars(t('Tanzanian Shilling (TZS)')) ?></option>
+                                        <option value="USD"><?= htmlspecialchars(t('US Dollar (USD)')) ?></option>
+                                        <option value="EUR"><?= htmlspecialchars(t('Euro (EUR)')) ?></option>
+                                        <option value="GBP"><?= htmlspecialchars(t('British Pound (GBP)')) ?></option>
+                                        <option value="KES"><?= htmlspecialchars(t('Kenyan Shilling (KES)')) ?></option>
                                         <?php else: /* other currency: only the company's own (core/currency.php) */ ?>
                                         <?= bmsCompanyCurrencyOptionHtml() ?>
                                         <?php endif; ?>
@@ -3167,8 +3167,8 @@ function deleteLpo(lpoId, lpoNumber) {
                     <?php endif; ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Update Customer</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Update Customer')) ?></button>
                 </div>
             </form>
         </div>
@@ -3202,14 +3202,14 @@ $(document).ready(function () {
             dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Updated!', text: res.message || 'Customer updated successfully.', timer: 2000, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Updated!') ?>, text: res.message || <?= tj('Customer updated successfully.') ?>, timer: 2000, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message || 'Failed to update customer.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Failed to update customer.') ?>, 'error');
                 }
             },
             error: function () {
-                Swal.fire('Error', 'A server error occurred.', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('A server error occurred.') ?>, 'error');
             },
             complete: function () {
                 btn.prop('disabled', false).html(originalHtml);
@@ -3224,7 +3224,7 @@ $(document).ready(function () {
                 $(this).select2({
                     theme: 'bootstrap-5',
                     dropdownParent: $('#editCustomerModal'),
-                    placeholder: 'Select...',
+                    placeholder: <?= tj('Select...') ?>,
                     allowClear: true,
                     width: '100%'
                 });
@@ -3321,11 +3321,11 @@ function editCustomer(customerId) {
                     if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
                 }, 200);
             } else {
-                Swal.fire('Error', 'Error loading customer: ' + (response.message || 'Unknown error'), 'error');
+                Swal.fire(<?= tj('Error') ?>, 'Error loading customer: ' + (response.message || <?= tj('Unknown error') ?>), 'error');
             }
         },
         error: function () {
-            Swal.fire('Error', 'Could not load customer data.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Could not load customer data.') ?>, 'error');
         }
     });
 }

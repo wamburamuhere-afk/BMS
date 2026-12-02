@@ -107,18 +107,18 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <!-- Entity Type Display (Read-only) -->
         <div class="card shadow-sm mb-4">
             <div class="card-header bg-primary text-white">
-                <h5 class="mb-0"><i class="bi bi-building"></i> Entity Type</h5>
+                <h5 class="mb-0"><i class="bi bi-building"></i> <?= htmlspecialchars(t('Entity Type')) ?></h5>
             </div>
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-12">
                         <div class="alert alert-info">
-                            <strong>Current Entity Type:</strong> 
+                            <strong><?= htmlspecialchars(t('Current Entity Type:')) ?></strong> 
                             <span class="badge bg-<?= $isCompany ? 'info' : 'primary' ?>">
                                 <?= $isCompany ? 'Company' : 'Individual' ?>
                             </span>
                             <br>
-                            <small class="text-muted">Entity type cannot be changed after registration.</small>
+                            <small class="text-muted"><?= htmlspecialchars(t('Entity type cannot be changed after registration.')) ?></small>
                         </div>
                     </div>
                 </div>
@@ -144,18 +144,18 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <?php if (!empty($customer['photo_path'])): ?>
                                         <img src="<?= getUrl($customer['photo_path']) ?>" style="max-width: 100%; max-height: 100%; border-radius: 6px;">
                                     <?php else: ?>
-                                        <span class="text-muted">No Photo</span>
+                                        <span class="text-muted"><?= htmlspecialchars(t('No Photo')) ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div class="w-100">
                                     <input type="file" name="customer_photo" id="customer_photo" class="form-control" accept="image/*" capture="camera">
-                                    <small class="text-muted">Take a photo or upload from your device (Max 5MB)</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Take a photo or upload from your device (Max 5MB)')) ?></small>
                                     <div class="d-flex justify-content-center mt-2">
                                         <button type="button" id="open-camera" class="btn btn-sm btn-outline-primary me-2">
-                                            <i class="bi bi-camera"></i> Take Photo
+                                            <i class="bi bi-camera"></i> <?= htmlspecialchars(t('Take Photo')) ?>
                                         </button>
                                         <button type="button" id="remove-photo" class="btn btn-sm btn-outline-danger" style="display: <?= !empty($customer['photo_path']) ? 'block' : 'none' ?>;">
-                                            <i class="bi bi-trash"></i> Remove
+                                            <i class="bi bi-trash"></i> <?= htmlspecialchars(t('Remove')) ?>
                                         </button>
                                     </div>
                                 </div>
@@ -180,27 +180,27 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <div class="text-center p-3">
                                                 <i class="bi bi-file-earmark-pdf" style="font-size: 3rem; color: #dc3545;"></i>
                                                 <br>
-                                                <small>ID Attachment.pdf</small>
+                                                <small><?= htmlspecialchars(t('ID Attachment.pdf')) ?></small>
                                             </div>
                                         <?php elseif (in_array(strtolower($id_ext), ['doc', 'docx'])): ?>
                                             <div class="text-center p-3">
                                                 <i class="bi bi-file-earmark-word" style="font-size: 3rem; color: #0d6efd;"></i>
                                                 <br>
-                                                <small>ID Attachment.docx</small>
+                                                <small><?= htmlspecialchars(t('ID Attachment.docx')) ?></small>
                                             </div>
                                         <?php else: ?>
                                             <img src="<?= getUrl($customer['id_attachment_path']) ?>" style="max-width: 100%; max-height: 100%; border-radius: 6px;">
                                         <?php endif; ?>
                                     <?php else: ?>
-                                        <span class="text-muted">No File</span>
+                                        <span class="text-muted"><?= htmlspecialchars(t('No File')) ?></span>
                                     <?php endif; ?>
                                 </div>
                                 <div class="w-100">
                                     <input type="file" name="id_attachment" id="id_attachment" class="form-control" accept="image/*,.pdf,.doc,.docx">
-                                    <small class="text-muted">Upload photo, PDF or Word document of ID (Max 10MB)</small>
+                                    <small class="text-muted"><?= htmlspecialchars(t('Upload photo, PDF or Word document of ID (Max 10MB)')) ?></small>
                                     <div class="d-flex justify-content-center mt-2">
                                         <button type="button" id="remove-id" class="btn btn-sm btn-outline-danger" style="display: <?= !empty($customer['id_attachment_path']) ? 'block' : 'none' ?>;">
-                                            <i class="bi bi-trash"></i> Remove
+                                            <i class="bi bi-trash"></i> <?= htmlspecialchars(t('Remove')) ?>
                                         </button>
                                     </div>
                                 </div>
@@ -215,7 +215,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="modal-content">
                             <div class="modal-header bg-primary text-white">
                                 <h5 class="modal-title">Take <?= $isCompany ? 'Company' : 'Customer' ?> Photo</h5>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                             </div>
                             <div class="modal-body text-center">
                                 <div class="ratio ratio-16x9">
@@ -225,10 +225,10 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                             <div class="modal-footer">
                                 <button type="button" id="capture-btn" class="btn btn-primary">
-                                    <i class="bi bi-camera"></i> Capture Photo
+                                    <i class="bi bi-camera"></i> <?= htmlspecialchars(t('Capture Photo')) ?>
                                 </button>
                                 <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
-                                    <i class="bi bi-x"></i> Close
+                                    <i class="bi bi-x"></i> <?= htmlspecialchars(t('Close')) ?>
                                 </button>
                             </div>
                         </div>
@@ -240,38 +240,38 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-12 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0"><i class="bi bi-building"></i> Company Information</h5>
+                            <h5 class="mb-0"><i class="bi bi-building"></i> <?= htmlspecialchars(t('Company Information')) ?></h5>
                         </div>
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="company_name" class="form-label">Company Name <span class="text-danger">*</span></label>
+                                    <label for="company_name" class="form-label"><?= htmlspecialchars(t('Company Name')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" name="company_name" id="company_name" class="form-control" value="<?= htmlspecialchars($customer['company_name'] ?? '') ?>" required>
-                                    <div class="invalid-feedback">Please provide a company name</div>
+                                    <div class="invalid-feedback"><?= htmlspecialchars(t('Please provide a company name')) ?></div>
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="registration_number" class="form-label">Reg. Number</label>
+                                    <label for="registration_number" class="form-label"><?= htmlspecialchars(t('Reg. Number')) ?></label>
                                     <input type="text" name="registration_number" id="registration_number" class="form-control" value="<?= htmlspecialchars($customer['registration_number'] ?? '') ?>">
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="acronym" class="form-label">Acronym</label>
-                                    <input type="text" name="acronym" id="acronym" class="form-control" value="<?= htmlspecialchars($customer['acronym'] ?? '') ?>" placeholder="Acronym">
+                                    <label for="acronym" class="form-label"><?= htmlspecialchars(t('Acronym')) ?></label>
+                                    <input type="text" name="acronym" id="acronym" class="form-control" value="<?= htmlspecialchars($customer['acronym'] ?? '') ?>" placeholder="<?= htmlspecialchars(t('Acronym')) ?>">
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="tin_number" class="form-label">TIN Number</label>
+                                    <label for="tin_number" class="form-label"><?= htmlspecialchars(t('TIN Number')) ?></label>
                                     <input type="text" name="tin_number" id="tin_number" class="form-control" value="<?= htmlspecialchars($customer['tin_number'] ?? '') ?>">
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="vat_number" class="form-label">VAT Number</label>
+                                    <label for="vat_number" class="form-label"><?= htmlspecialchars(t('VAT Number')) ?></label>
                                     <input type="text" name="vat_number" id="vat_number" class="form-control" value="<?= htmlspecialchars($customer['vat_number'] ?? '') ?>">
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="website" class="form-label">Website</label>
+                                    <label for="website" class="form-label"><?= htmlspecialchars(t('Website')) ?></label>
                                     <div class="input-group">
                                         <span class="input-group-text px-2"><i class="bi bi-globe"></i></span>
                                         <input type="url" name="website" id="website" class="form-control p-2" value="<?= htmlspecialchars($customer['website'] ?? '') ?>" placeholder="URL">
@@ -279,9 +279,9 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="business_type" class="form-label">Bus. Type <span class="text-danger">*</span></label>
+                                    <label for="business_type" class="form-label"><?= htmlspecialchars(t('Bus. Type')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" name="business_type" id="business_type" class="form-control" value="<?= htmlspecialchars($customer['occupation_business'] ?? '') ?>" required>
-                                    <div class="invalid-feedback">Required</div>
+                                    <div class="invalid-feedback"><?= htmlspecialchars(t('Required')) ?></div>
                                 </div>
                             </div>
                         </div>
@@ -298,13 +298,13 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-12 mb-3">
-                                    <label for="customer_name" class="form-label">Full Name <span class="text-danger">*</span></label>
+                                    <label for="customer_name" class="form-label"><?= htmlspecialchars(t('Full Name')) ?> <span class="text-danger">*</span></label>
                                     <input type="text" name="customer_name" id="customer_name" class="form-control" value="<?= htmlspecialchars($customer['customer_name'] ?? '') ?>" required>
-                                    <div class="invalid-feedback">Please provide a name</div>
+                                    <div class="invalid-feedback"><?= htmlspecialchars(t('Please provide a name')) ?></div>
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="phone" class="form-label">Phone <span class="text-danger">*</span></label>
+                                    <label for="phone" class="form-label"><?= htmlspecialchars(t('Phone')) ?> <span class="text-danger">*</span></label>
                                     <div class="input-group">
                                         <span class="input-group-text px-2"><i class="bi bi-telephone"></i></span>
                                         <input type="tel" name="phone" id="phone" class="form-control p-2" value="<?= htmlspecialchars($customer['phone'] ?? '') ?>" required>
@@ -312,7 +312,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
 
                                 <div class="col-6 col-md-6 mb-3">
-                                    <label for="mobile" class="form-label">Mobile</label>
+                                    <label for="mobile" class="form-label"><?= htmlspecialchars(t('Mobile')) ?></label>
                                     <div class="input-group">
                                         <span class="input-group-text px-2"><i class="bi bi-phone"></i></span>
                                         <input type="tel" name="mobile" id="mobile" class="form-control p-2" value="<?= htmlspecialchars($customer['mobile'] ?? '') ?>">
@@ -320,7 +320,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
 
                                 <div class="col-12 col-md-6 mb-3">
-                                    <label for="email" class="form-label">Email Address</label>
+                                    <label for="email" class="form-label"><?= htmlspecialchars(t('Email Address')) ?></label>
                                     <div class="input-group">
                                         <span class="input-group-text px-2"><i class="bi bi-envelope"></i></span>
                                         <input type="email" name="email" id="email" class="form-control p-2" value="<?= htmlspecialchars($customer['email'] ?? '') ?>">
@@ -335,14 +335,14 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-12 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0"><i class="bi bi-geo-alt"></i> Address Information</h5>
+                            <h5 class="mb-0"><i class="bi bi-geo-alt"></i> <?= htmlspecialchars(t('Address Information')) ?></h5>
                         </div>
                         <div class="card-body">
                             <div class="row">
                                 <div class="col-md-12 mb-3">
-                                    <label for="address" class="form-label">Postal Address <span class="text-danger">*</span></label>
+                                    <label for="address" class="form-label"><?= htmlspecialchars(t('Postal Address')) ?> <span class="text-danger">*</span></label>
                                     <textarea name="address" id="address" class="form-control" rows="2" required><?= htmlspecialchars($customer['address'] ?? '') ?></textarea>
-                                    <div class="invalid-feedback">Please provide a postal address</div>
+                                    <div class="invalid-feedback"><?= htmlspecialchars(t('Please provide a postal address')) ?></div>
                                 </div>
 
                               
@@ -352,25 +352,25 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <div class="row">
                                         <!-- Country -->
                                         <div class="col-6 col-md-4 mb-3">
-                                            <label for="country" class="form-label">Country</label>
+                                            <label for="country" class="form-label"><?= htmlspecialchars(t('Country')) ?></label>
                                             <input type="text" name="country" id="country" class="form-control" value="<?= htmlspecialchars($customer['country'] ?? 'Tanzania') ?>">
                                         </div>
 
                                         <!-- State -->
                                         <div class="col-6 col-md-4 mb-3">
-                                            <label for="state" class="form-label">State/Region</label>
+                                            <label for="state" class="form-label"><?= htmlspecialchars(t('State/Region')) ?></label>
                                             <input type="text" name="state" id="state" class="form-control" value="<?= htmlspecialchars($customer['state'] ?? '') ?>">
                                         </div>
 
                                         <!-- City -->
                                         <div class="col-6 col-md-4 mb-3">
-                                            <label for="city" class="form-label">City</label>
+                                            <label for="city" class="form-label"><?= htmlspecialchars(t('City')) ?></label>
                                             <input type="text" name="city" id="city" class="form-control" value="<?= htmlspecialchars($customer['city'] ?? '') ?>">
                                         </div>
 
                                         <!-- Postal Code -->
                                         <div class="col-6 col-md-4 mb-3">
-                                            <label for="postal_code" class="form-label">Postal Code</label>
+                                            <label for="postal_code" class="form-label"><?= htmlspecialchars(t('Postal Code')) ?></label>
                                             <input type="text" name="postal_code" id="postal_code" class="form-control" value="<?= htmlspecialchars($customer['postal_code'] ?? '') ?>">
                                         </div>
                                     </div>
@@ -389,17 +389,17 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-12 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-success text-white">
-                            <h5 class="mb-0"><i class="bi bi-folder-check"></i> Company Documents</h5>
+                            <h5 class="mb-0"><i class="bi bi-folder-check"></i> <?= htmlspecialchars(t('Company Documents')) ?></h5>
                         </div>
                         <div class="card-body">
-                            <p class="text-muted mb-4">You can update the following company documents if needed.</p>
+                            <p class="text-muted mb-4"><?= htmlspecialchars(t('You can update the following company documents if needed.')) ?></p>
                             
                             <div class="row">
                                 <!-- Incorporation Certificate -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Incorporation Certificate</h6>
-                                        <p class="text-muted small">Company registration certificate</p>
+                                        <h6><?= htmlspecialchars(t('Incorporation Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Company registration certificate')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['incorporation_cert_path'])): ?>
                                                 <div class="mb-2">
@@ -413,7 +413,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="incorporation_cert" id="incorporation_cert" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="incorporation-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -422,8 +422,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- TIN Certificate -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>TIN Certificate</h6>
-                                        <p class="text-muted small">Tax Identification Number certificate</p>
+                                        <h6><?= htmlspecialchars(t('TIN Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Tax Identification Number certificate')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['tin_cert_path'])): ?>
                                                 <div class="mb-2">
@@ -437,7 +437,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="tin_cert" id="tin_cert" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="tin-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -446,8 +446,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- VAT Certificate -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>VAT Certificate</h6>
-                                        <p class="text-muted small">Value Added Tax registration certificate</p>
+                                        <h6><?= htmlspecialchars(t('VAT Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Value Added Tax registration certificate')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['vat_cert_path'])): ?>
                                                 <div class="mb-2">
@@ -461,7 +461,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="vat_cert" id="vat_cert" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="vat-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -470,8 +470,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Tax Clearance Certificate -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Tax Clearance Certificate</h6>
-                                        <p class="text-muted small">Most recent tax clearance certificate</p>
+                                        <h6><?= htmlspecialchars(t('Tax Clearance Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Most recent tax clearance certificate')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['tax_clearance_path'])): ?>
                                                 <div class="mb-2">
@@ -485,7 +485,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="tax_clearance" id="tax_clearance" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="tax-clearance-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -494,8 +494,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Business License -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Business License</h6>
-                                        <p class="text-muted small">Current business license</p>
+                                        <h6><?= htmlspecialchars(t('Business License')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Current business license')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['business_license_path'])): ?>
                                                 <div class="mb-2">
@@ -509,7 +509,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="business_license" id="business_license" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="business-license-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -518,8 +518,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- MEMART Certificate -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>MEMART Certificate</h6>
-                                        <p class="text-muted small">Minerals and Energy certificate</p>
+                                        <h6><?= htmlspecialchars(t('MEMART Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Minerals and Energy certificate')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['memart_cert_path'])): ?>
                                                 <div class="mb-2">
@@ -533,7 +533,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="memart_cert" id="memart_cert" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="memart-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -542,8 +542,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Board Resolution -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Board Resolution</h6>
-                                        <p class="text-muted small">Board resolution authorizing loan application</p>
+                                        <h6><?= htmlspecialchars(t('Board Resolution')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Board resolution authorizing loan application')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['board_resolution_path'])): ?>
                                                 <div class="mb-2">
@@ -557,7 +557,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="board_resolution" id="board_resolution" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="board-resolution-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -566,8 +566,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Application Letter -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Application Letter</h6>
-                                        <p class="text-muted small">Formal loan application letter</p>
+                                        <h6><?= htmlspecialchars(t('Application Letter')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Formal loan application letter')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['application_letter_path'])): ?>
                                                 <div class="mb-2">
@@ -581,7 +581,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="application_letter" id="application_letter" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="application-letter-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -590,8 +590,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Introduction Letter -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Introduction Letter</h6>
-                                        <p class="text-muted small">Company introduction letter</p>
+                                        <h6><?= htmlspecialchars(t('Introduction Letter')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Company introduction letter')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['intro_letter_path'])): ?>
                                                 <div class="mb-2">
@@ -605,7 +605,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="intro_letter" id="intro_letter" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="intro-letter-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -614,8 +614,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Bank Statement -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Bank Statement</h6>
-                                        <p class="text-muted small">Recent bank statements (6 months)</p>
+                                        <h6><?= htmlspecialchars(t('Bank Statement')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Recent bank statements (6 months)')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['bank_statement_path'])): ?>
                                                 <div class="mb-2">
@@ -629,7 +629,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="bank_statement" id="bank_statement" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="bank-statement-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -638,8 +638,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Financial Statement -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Financial Statement</h6>
-                                        <p class="text-muted small">Audited financial statements</p>
+                                        <h6><?= htmlspecialchars(t('Financial Statement')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Audited financial statements')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['financial_statement_path'])): ?>
                                                 <div class="mb-2">
@@ -653,7 +653,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="financial_statement" id="financial_statement" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="financial-statement-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -662,8 +662,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Lease Agreement -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Lease Agreement</h6>
-                                        <p class="text-muted small">Office/business premises lease agreement</p>
+                                        <h6><?= htmlspecialchars(t('Lease Agreement')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Office/business premises lease agreement')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['lease_agreement_path'])): ?>
                                                 <div class="mb-2">
@@ -677,7 +677,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="lease_agreement" id="lease_agreement" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="lease-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -691,17 +691,17 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-12 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-success text-white">
-                            <h5 class="mb-0"><i class="bi bi-paperclip"></i> Business Attachments</h5>
+                            <h5 class="mb-0"><i class="bi bi-paperclip"></i> <?= htmlspecialchars(t('Business Attachments')) ?></h5>
                         </div>
                         <div class="card-body">
-                            <p class="text-muted mb-4">You can update the following business documents if needed.</p>
+                            <p class="text-muted mb-4"><?= htmlspecialchars(t('You can update the following business documents if needed.')) ?></p>
                             
                             <div class="row">
                                 <!-- Letter from Local Government -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Letter from Local Government</h6>
-                                        <p class="text-muted small">Official introduction letter from local government authorities</p>
+                                        <h6><?= htmlspecialchars(t('Letter from Local Government')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Official introduction letter from local government authorities')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['local_gov_letter_path'])): ?>
                                                 <div class="mb-2">
@@ -715,7 +715,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="local_gov_letter" id="local_gov_letter" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="local-gov-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -724,8 +724,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- BRELA Business Name Registration -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>BRELA Business Name Certificate</h6>
-                                        <p class="text-muted small">Business Registration and Licensing Agency (BRELA) certificate</p>
+                                        <h6><?= htmlspecialchars(t('BRELA Business Name Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Business Registration and Licensing Agency (BRELA) certificate')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['brela_certificate_path'])): ?>
                                                 <div class="mb-2">
@@ -739,7 +739,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="brela_certificate" id="brela_certificate" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="brela-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -748,8 +748,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Tax Payer Identification Number (TIN) -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Tax Payer Identification Number (TIN) Certificate</h6>
-                                        <p class="text-muted small">TRA TIN registration certificate</p>
+                                        <h6><?= htmlspecialchars(t('Tax Payer Identification Number (TIN) Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('TRA TIN registration certificate')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['tin_certificate_path'])): ?>
                                                 <div class="mb-2">
@@ -763,7 +763,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="tin_certificate" id="tin_certificate" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="tin-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -772,8 +772,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Tax Clearance Certificate -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Tax Clearance Certificate</h6>
-                                        <p class="text-muted small">Most recent tax clearance certificate from TRA</p>
+                                        <h6><?= htmlspecialchars(t('Tax Clearance Certificate')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Most recent tax clearance certificate from TRA')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['tax_clearance_path'])): ?>
                                                 <div class="mb-2">
@@ -787,7 +787,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="tax_clearance" id="tax_clearance" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="tax-clearance-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -796,8 +796,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Business License -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Business License</h6>
-                                        <p class="text-muted small">Current business license from relevant authority</p>
+                                        <h6><?= htmlspecialchars(t('Business License')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Current business license from relevant authority')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['business_license_path'])): ?>
                                                 <div class="mb-2">
@@ -811,7 +811,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="business_license" id="business_license" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="business-license-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -820,8 +820,8 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Lease Agreement/Proof of Ownership -->
                                 <div class="col-md-6 mb-4">
                                     <div class="attachment-item">
-                                        <h6>Lease Agreement/Proof of Ownership</h6>
-                                        <p class="text-muted small">Office/business premises lease agreement or proof of ownership</p>
+                                        <h6><?= htmlspecialchars(t('Lease Agreement/Proof of Ownership')) ?></h6>
+                                        <p class="text-muted small"><?= htmlspecialchars(t('Office/business premises lease agreement or proof of ownership')) ?></p>
                                         <div class="file-upload-container">
                                             <?php if (!empty($customer['lease_agreement_path'])): ?>
                                                 <div class="mb-2">
@@ -835,7 +835,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 </div>
                                             <?php endif; ?>
                                             <input type="file" name="lease_agreement" id="lease_agreement" class="form-control" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div id="lease-preview" class="file-preview-container mt-2"></div>
                                         </div>
                                     </div>
@@ -850,13 +850,13 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-12 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-info text-white d-flex justify-content-between align-items-center">
-                            <h5 class="mb-0"><i class="bi bi-files"></i> Additional Attachments</h5>
+                            <h5 class="mb-0"><i class="bi bi-files"></i> <?= htmlspecialchars(t('Additional Attachments')) ?></h5>
                             <button type="button" class="btn btn-sm btn-light" id="customize-labels-btn" data-bs-toggle="modal" data-bs-target="#customizeModal">
-                                <i class="bi bi-pencil"></i> Manage Attachments
+                                <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Manage Attachments')) ?>
                             </button>
                         </div>
                         <div class="card-body">
-                            <p class="text-muted mb-4">Additional supporting documents. Each attachment will appear after you define the previous one.</p>
+                            <p class="text-muted mb-4"><?= htmlspecialchars(t('Additional supporting documents. Each attachment will appear after you define the previous one.')) ?></p>
                             
                             <div class="row" id="dynamic-attachments-container">
                                 <!-- This will be populated dynamically with JavaScript -->
@@ -867,9 +867,9 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-4 attachment-item-wrapper">
                                     <div class="attachment-item">
                                         <div class="d-flex justify-content-between align-items-center mb-2">
-                                            <h6 class="attachment-label">Additional Document</h6>
+                                            <h6 class="attachment-label"><?= htmlspecialchars(t('Additional Document')) ?></h6>
                                             <div>
-                                                <small class="badge bg-secondary me-1">Optional</small>
+                                                <small class="badge bg-secondary me-1"><?= htmlspecialchars(t('Optional')) ?></small>
                                                 <button type="button" class="btn btn-sm btn-outline-danger remove-attachment-btn" style="display: none;">
                                                     <i class="bi bi-x"></i>
                                                 </button>
@@ -877,7 +877,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                         <div class="file-upload-container">
                                             <input type="file" class="form-control attachment-file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
-                                            <small class="text-muted">Max file size: 10MB</small>
+                                            <small class="text-muted"><?= htmlspecialchars(t('Max file size: 10MB')) ?></small>
                                             <div class="file-preview-container mt-2"></div>
                                         </div>
                                         <input type="hidden" class="attachment-label-input" value="">
@@ -889,9 +889,9 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <!-- Add New Attachment Button -->
                             <div class="text-center mt-3" id="add-attachment-section">
                                 <button type="button" class="btn btn-outline-info" id="add-attachment-btn">
-                                    <i class="bi bi-plus-circle"></i> Add Attachment
+                                    <i class="bi bi-plus-circle"></i> <?= htmlspecialchars(t('Add Attachment')) ?>
                                 </button>
-                                <small class="d-block text-muted mt-2">Click to add another supporting document</small>
+                                <small class="d-block text-muted mt-2"><?= htmlspecialchars(t('Click to add another supporting document')) ?></small>
                             </div>
                         </div>
                     </div>
@@ -903,12 +903,12 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="modal-content">
                             <div class="modal-header bg-info text-white">
                                 <h5 class="modal-title" id="customizeModalLabel">
-                                    <i class="bi bi-pencil"></i> Manage Attachments
+                                    <i class="bi bi-pencil"></i> <?= htmlspecialchars(t('Manage Attachments')) ?>
                                 </h5>
-                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                             </div>
                             <div class="modal-body">
-                                <p class="text-muted mb-3">Define labels for your attachments. The next attachment will appear after you define a label for the current one.</p>
+                                <p class="text-muted mb-3"><?= htmlspecialchars(t('Define labels for your attachments. The next attachment will appear after you define a label for the current one.')) ?></p>
                                 
                                 <div id="label-inputs-container">
                                     <!-- Will be populated dynamically -->
@@ -917,17 +917,17 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="alert alert-info mt-3">
                                     <small>
                                         <i class="bi bi-info-circle"></i> 
-                                        You can add up to 4 additional attachments. Define a label for each attachment you want to use.
+                                        <?= htmlspecialchars(t('You can add up to 4 additional attachments. Define a label for each attachment you want to use.')) ?>
                                     </small>
                                 </div>
                             </div>
                             <div class="modal-footer">
-                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Cancel')) ?></button>
                                 <button type="button" class="btn btn-primary" id="save-labels-btn">
-                                    <i class="bi bi-check-circle"></i> Apply Labels
+                                    <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Apply Labels')) ?>
                                 </button>
                                 <button type="button" class="btn btn-outline-danger" id="clear-all-btn">
-                                    <i class="bi bi-trash"></i> Clear All
+                                    <i class="bi bi-trash"></i> <?= htmlspecialchars(t('Clear All')) ?>
                                 </button>
                             </div>
                         </div>
@@ -941,10 +941,10 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                             <i class="bi bi-check-circle"></i> Update <?= $isCompany ? 'Company' : 'Customer' ?>
                         </button>
                         <a href="<?= getUrl('customer_details') ?>?id=<?= $customer['customer_id'] ?>" class="btn btn-secondary btn-lg shadow-sm">
-                            <i class="bi bi-eye"></i> View Details
+                            <i class="bi bi-eye"></i> <?= htmlspecialchars(t('View Details')) ?>
                         </a>
                         <a href="<?= getUrl('customers') ?>" class="btn btn-outline-secondary btn-lg shadow-sm">
-                            <i class="bi bi-arrow-left"></i> Back to List
+                            <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to List')) ?>
                         </a>
                     </div>
                 </div>
@@ -1296,15 +1296,15 @@ $(document).ready(function() {
                     if (['jpg', 'jpeg', 'png', 'gif'].includes(fileExt)) {
                         previewHtml = `<img src="${APP_URL}/${attachment.path}" class="img-thumbnail mb-2" style="max-height: 120px;">
                                      <p class="small mb-1 text-truncate"><strong>${fileName}</strong></p>
-                                     <p class="small text-muted">Existing file</p>`;
+                                     <p class="small text-muted"><?= htmlspecialchars(t('Existing file')) ?></p>`;
                     } else if (fileExt === 'pdf') {
                         previewHtml = `<i class="bi bi-file-earmark-pdf text-danger" style="font-size: 2.5rem;"></i>
                                      <p class="mt-2 small mb-1 text-truncate"><strong>${fileName}</strong></p>
-                                     <p class="small text-muted">Existing file</p>`;
+                                     <p class="small text-muted"><?= htmlspecialchars(t('Existing file')) ?></p>`;
                     } else if (['doc', 'docx'].includes(fileExt)) {
                         previewHtml = `<i class="bi bi-file-earmark-word text-primary" style="font-size: 2.5rem;"></i>
                                      <p class="mt-2 small mb-1 text-truncate"><strong>${fileName}</strong></p>
-                                     <p class="small text-muted">Existing file</p>`;
+                                     <p class="small text-muted"><?= htmlspecialchars(t('Existing file')) ?></p>`;
                     }
                     
                     previewContainer.html(previewHtml);
@@ -1356,7 +1356,7 @@ $(document).ready(function() {
     // Add a new attachment
     function addAttachment() {
         if (Object.keys(attachmentData).length >= maxAttachments) {
-            showToast('Maximum of 4 additional attachments allowed', 'warning');
+            showToast(<?= tj('Maximum of 4 additional attachments allowed') ?>, 'warning');
             return;
         }
         
@@ -1377,7 +1377,7 @@ $(document).ready(function() {
     // Remove an attachment
     function removeAttachment(id) {
         if (id <= 1) {
-            showToast('Cannot remove the first attachment', 'warning');
+            showToast(<?= tj('Cannot remove the first attachment') ?>, 'warning');
             return;
         }
         
@@ -1411,7 +1411,7 @@ $(document).ready(function() {
             
             // Check file size (10MB max)
             if (file.size > 10 * 1024 * 1024) {
-                showToast('File size exceeds 10MB limit', 'warning');
+                showToast(<?= tj('File size exceeds 10MB limit') ?>, 'warning');
                 $(input).val('');
                 return;
             }
@@ -1421,7 +1421,7 @@ $(document).ready(function() {
                                  'application/pdf', 'application/msword',
                                  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'];
             if (!allowedTypes.includes(file.type)) {
-                showToast('Invalid file type. Only images, PDF, and Word documents are allowed.', 'warning');
+                showToast(<?= tj('Invalid file type. Only images, PDF, and Word documents are allowed.') ?>, 'warning');
                 $(input).val('');
                 return;
             }
@@ -1490,7 +1490,7 @@ $(document).ready(function() {
                            id="label-input-${attachmentId}"
                            data-attachment-id="${attachmentId}"
                            value="${attachment.label || ''}"
-                           placeholder="e.g., Business Plan, CV, Recommendation Letter">
+                           placeholder="<?= htmlspecialchars(t('e.g., Business Plan, CV, Recommendation Letter')) ?>">
                     
                     ${!attachment.isDefined && hasNext ? 
                         `<div class="form-text text-info">
@@ -1559,8 +1559,8 @@ $(document).ready(function() {
         if (hasErrors) {
             Swal.fire({
                 icon: 'warning',
-                title: 'Missing Labels',
-                text: 'Please define labels for required attachments'
+                title: <?= tj('Missing Labels') ?>,
+                text: <?= tj('Please define labels for required attachments') ?>
             });
             return false;
         }
@@ -1577,8 +1577,8 @@ $(document).ready(function() {
         $('#customizeModal').modal('hide');
         Swal.fire({
             icon: 'success',
-            title: 'Labels Updated',
-            text: 'Attachment labels updated successfully!',
+            title: <?= tj('Labels Updated') ?>,
+            text: <?= tj('Attachment labels updated successfully!') ?>,
             timer: 2000,
             showConfirmButton: false
         });
@@ -1588,12 +1588,12 @@ $(document).ready(function() {
     // Clear all attachments (except first)
     function clearAllAttachments() {
         Swal.fire({
-            title: 'Are you sure?',
-            text: 'Permanently clear all additional attachments? This will remove all labels and files.',
+            title: <?= tj('Are you sure?') ?>,
+            text: <?= tj('Permanently clear all additional attachments? This will remove all labels and files.') ?>,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#d33',
-            confirmButtonText: 'Yes, clear all'
+            confirmButtonText: <?= tj('Yes, clear all') ?>
         }).then((result) => {
             if (result.isConfirmed) {
                 // Keep only the first attachment
@@ -1612,8 +1612,8 @@ $(document).ready(function() {
                 saveAttachmentsToStorage();
                 Swal.fire({
                     icon: 'info',
-                    title: 'Cleared',
-                    text: 'All attachments cleared',
+                    title: <?= tj('Cleared') ?>,
+                    text: <?= tj('All attachments cleared') ?>,
                     timer: 1500,
                     showConfirmButton: false
                 });
@@ -1691,7 +1691,7 @@ $(document).ready(function() {
     
     // Remove customer photo
     $('#remove-photo').click(function() {
-        $('#image-preview').html('<span class="text-muted">No Photo</span>');
+        $('#image-preview').html('<span class="text-muted"><?= htmlspecialchars(t('No Photo')) ?></span>');
         $('#customer_photo').val('');
         $(this).hide();
         // Add hidden field to indicate photo removal
@@ -1733,7 +1733,7 @@ $(document).ready(function() {
     
     // Remove ID attachment
     $('#remove-id').click(function() {
-        $('#id-preview').html('<span class="text-muted">No File</span>');
+        $('#id-preview').html('<span class="text-muted"><?= htmlspecialchars(t('No File')) ?></span>');
         $('#id_attachment').val('');
         $(this).hide();
         // Add hidden field to indicate ID removal
@@ -1768,15 +1768,15 @@ $(document).ready(function() {
                     console.error("Error accessing camera: ", error);
                     Swal.fire({
                         icon: 'error',
-                        title: 'Camera Error',
-                        text: 'Failed to open camera. Please ensure you allow camera access.'
+                        title: <?= tj('Camera Error') ?>,
+                        text: <?= tj('Failed to open camera. Please ensure you allow camera access.') ?>
                     });
                 });
         } else {
             Swal.fire({
                 icon: 'error',
-                title: 'Not Supported',
-                text: 'Camera is not available or not supported by your browser.'
+                title: <?= tj('Not Supported') ?>,
+                text: <?= tj('Camera is not available or not supported by your browser.') ?>
             });
         }
     });
@@ -1834,7 +1834,7 @@ $(document).ready(function() {
         if (!countryId) {
             // Reset region and district
             $('#region').val('');
-            $('#district').html('<option value="">Select District</option>');
+            $('#district').html('<option value=""><?= htmlspecialchars(t('Select District')) ?></option>');
             return;
         }
         
@@ -1863,7 +1863,7 @@ $(document).ready(function() {
         if (currentRegion && (!currentRegionOption.length || currentRegionOption.is(':hidden'))) {
             regionSelect.val('');
             // Also clear district
-            $('#district').html('<option value="">Select District</option>');
+            $('#district').html('<option value=""><?= htmlspecialchars(t('Select District')) ?></option>');
         }
     });
     
@@ -1873,7 +1873,7 @@ $(document).ready(function() {
         
         if (!regionId) {
             // Reset district
-            $('#district').html('<option value="">Select District</option>');
+            $('#district').html('<option value=""><?= htmlspecialchars(t('Select District')) ?></option>');
             return;
         }
         
@@ -1883,7 +1883,7 @@ $(document).ready(function() {
         const currentDistrict = districtSelect.val();
         
         // Clear and rebuild district options
-        districtSelect.html('<option value="">Select District</option>');
+        districtSelect.html('<option value=""><?= htmlspecialchars(t('Select District')) ?></option>');
         
         // Add districts for this region
         allDistricts.forEach(function(district) {
@@ -1925,7 +1925,7 @@ $(document).ready(function() {
             const districtSelect = $('#district');
             
             // Clear and rebuild district options
-            districtSelect.html('<option value="">Select District</option>');
+            districtSelect.html('<option value=""><?= htmlspecialchars(t('Select District')) ?></option>');
             
             // Add districts for this region
             allDistricts.forEach(function(district) {
@@ -2037,8 +2037,8 @@ $(document).ready(function() {
         if (!isValid) {
             Swal.fire({
                 icon: 'error',
-                title: 'Validation Error',
-                text: 'Please fill in all required fields correctly'
+                title: <?= tj('Validation Error') ?>,
+                text: <?= tj('Please fill in all required fields correctly') ?>
             });
             $('html, body').animate({
                 scrollTop: $('.is-invalid').first().offset().top - 100
@@ -2063,7 +2063,7 @@ $(document).ready(function() {
         if (!fileSizeValid) {
             Swal.fire({
                 icon: 'error',
-                title: 'File Too Large',
+                title: <?= tj('File Too Large') ?>,
                 text: 'File size exceeded: ' + largeFiles.join(', ') + '. Max 5MB for photo, 10MB for other files.'
             });
             return;
@@ -2093,7 +2093,7 @@ $(document).ready(function() {
         if (!fileTypeValid) {
             Swal.fire({
                 icon: 'error',
-                title: 'Invalid File Type',
+                title: <?= tj('Invalid File Type') ?>,
                 text: 'Invalid file type for: ' + invalidFiles.join(', ') + '. Only JPG, PNG, GIF, PDF, and Word documents are allowed.'
             });
             return;
@@ -2127,7 +2127,7 @@ $(document).ready(function() {
                 if (response.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success!',
+                        title: <?= tj('Success!') ?>,
                         text: response.message,
                         timer: 2000,
                         showConfirmButton: false
@@ -2140,7 +2140,7 @@ $(document).ready(function() {
                 } else {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Update Failed',
+                        title: <?= tj('Update Failed') ?>,
                         text: response.message
                     });
                 }
@@ -2148,7 +2148,7 @@ $(document).ready(function() {
             error: function(xhr, status, error) {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Server Error',
+                    title: <?= tj('Server Error') ?>,
                     text: 'An error occurred. Please try again. (' + error + ')'
                 });
             },

@@ -138,8 +138,8 @@ includeHeader();
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('quotations') ?>">Quotations</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= htmlspecialchars(t('Dashboard')) ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('quotations') ?>"><?= htmlspecialchars(t('Quotations')) ?></a></li>
             <li class="breadcrumb-item active"><?= $is_edit ? 'Edit Quotation' : 'Create Quotation' ?></li>
         </ol>
     </nav>
@@ -155,11 +155,11 @@ includeHeader();
                 <div class="d-flex gap-2">
                     <?php if ($enable_projects && $back_project_id > 0): ?>
                     <a href="<?= getUrl('project_view') ?>?id=<?= $back_project_id ?>" class="btn btn-outline-primary">
-                        <i class="bi bi-kanban"></i> Back to Project
+                        <i class="bi bi-kanban"></i> <?= htmlspecialchars(t('Back to Project')) ?>
                     </a>
                     <?php endif; ?>
                     <a href="<?= getUrl('quotations') ?>" class="btn btn-primary">
-                        <i class="bi bi-arrow-left"></i> Back to Quotations
+                        <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Quotations')) ?>
                     </a>
                 </div>
             </div>
@@ -169,11 +169,11 @@ includeHeader();
     <!-- Main Form -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 text-dark"><i class="bi bi-file-text"></i> Quotation Details</h5>
+            <h5 class="mb-0 text-dark"><i class="bi bi-file-text"></i> <?= htmlspecialchars(t('Quotation Details')) ?></h5>
             <div class="form-check form-switch mb-0">
                 <input class="form-check-input" type="checkbox" id="is_service_order" name="is_service_order" onchange="toggleServiceOrderMode()" <?= $is_service_doc ? 'checked' : '' ?>>
                 <label class="form-check-label fw-bold text-primary" for="is_service_order">
-                    <i class="bi bi-box-seam me-1"></i> Service Quotation (Non-Inventory)
+                    <i class="bi bi-box-seam me-1"></i> <?= htmlspecialchars(t('Service Quotation (Non-Inventory)')) ?>
                 </label>
             </div>
         </div>
@@ -204,17 +204,17 @@ includeHeader();
                 <!-- Basic Information -->
                 <div class="row mb-4">
                     <div class="col-md-4 mb-3">
-                        <label for="order_number" class="form-label">Quotation # <span class="text-danger">*</span></label>
+                        <label for="order_number" class="form-label"><?= htmlspecialchars(t('Quotation #')) ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="order_number" name="order_number"
                                value="<?= $quotation ? safe_output($quotation['order_number']) : generate_quotation_number() ?>" required readonly>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label for="order_date" class="form-label">Quotation Date <span class="text-danger">*</span></label>
+                        <label for="order_date" class="form-label"><?= htmlspecialchars(t('Quotation Date')) ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="order_date" name="order_date"
                                value="<?= $quotation ? $quotation['order_date'] : date('Y-m-d') ?>" required>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label for="delivery_date" class="form-label">Delivery Date</label>
+                        <label for="delivery_date" class="form-label"><?= htmlspecialchars(t('Delivery Date')) ?></label>
                         <input type="date" class="form-control" id="delivery_date" name="delivery_date"
                                value="<?= $quotation ? $quotation['delivery_date'] : '' ?>">
                     </div>
@@ -222,9 +222,9 @@ includeHeader();
 
                 <div class="row mb-4">
                     <div class="<?= $enable_projects ? 'col-md-4' : 'col-md-6' ?> mb-3">
-                        <label for="customer_id" class="form-label">Customer <span class="text-danger">*</span></label>
+                        <label for="customer_id" class="form-label"><?= htmlspecialchars(t('Customer')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="customer_id" name="customer_id" required onchange="loadCustomerInfo()">
-                            <option value="">Select Customer</option>
+                            <option value=""><?= htmlspecialchars(t('Select Customer')) ?></option>
                             <?php foreach ($customers as $cust): ?>
                                 <option value="<?= $cust['customer_id'] ?>"
                                     <?= ($customer_id > 0 && $cust['customer_id'] == $customer_id) ? 'selected' : '' ?>>
@@ -251,18 +251,18 @@ includeHeader();
                             : 'Unknown';
                     ?>
                     <div class="<?= $enable_projects ? 'col-md-4' : 'col-md-6' ?> mb-3">
-                        <label for="salesperson_display" class="form-label">Salesperson</label>
+                        <label for="salesperson_display" class="form-label"><?= htmlspecialchars(t('Salesperson')) ?></label>
                         <input type="text" class="form-control bg-light" id="salesperson_display"
                                value="<?= safe_output($sp_label) ?>" readonly
-                               title="Automatically set to the logged-in user">
+                               title="<?= htmlspecialchars(t('Automatically set to the logged-in user')) ?>">
                         <input type="hidden" name="salesperson_id" id="salesperson_id" value="<?= (int)$sp_id ?>">
                     </div>
 
                     <?php if ($enable_projects): ?>
                     <div class="col-md-4 mb-3" id="project_container">
-                        <label for="project_id" class="form-label">Project</label>
+                        <label for="project_id" class="form-label"><?= htmlspecialchars(t('Project')) ?></label>
                         <select class="form-select" id="project_id" name="project_id">
-                            <option value="">Select Project</option>
+                            <option value=""><?= htmlspecialchars(t('Select Project')) ?></option>
                             <?php foreach ($projects as $proj): ?>
                                 <option value="<?= $proj['project_id'] ?>"
                                     <?= (($quotation && isset($quotation['project_id']) && $quotation['project_id'] == $proj['project_id']) || ($project_id == $proj['project_id'])) ? 'selected' : '' ?>>
@@ -277,7 +277,7 @@ includeHeader();
                 <!-- Customer Information Card -->
                 <div class="card mb-4" id="customerInfoCard" style="display: none;">
                     <div class="card-header bg-light">
-                        <h6 class="mb-0"><i class="bi bi-person-circle"></i> Customer Information</h6>
+                        <h6 class="mb-0"><i class="bi bi-person-circle"></i> <?= htmlspecialchars(t('Customer Information')) ?></h6>
                     </div>
                     <div class="card-body" id="customerInfoBody"></div>
                 </div>
@@ -285,7 +285,7 @@ includeHeader();
                 <!-- Financial Information -->
                 <div class="row mb-4">
                     <div class="col-md-3 mb-3">
-                        <label for="currency" class="form-label">Currency <span class="text-danger">*</span></label>
+                        <label for="currency" class="form-label"><?= htmlspecialchars(t('Currency')) ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="currency" name="currency" required>
                             <?php foreach ($currencies as $code => $name): ?>
                                 <option value="<?= $code ?>"
@@ -306,24 +306,24 @@ includeHeader();
                     </div>
 
                     <div class="col-md-3 mb-3">
-                        <label for="payment_terms_select" class="form-label">Payment Terms</label>
+                        <label for="payment_terms_select" class="form-label"><?= htmlspecialchars(t('Payment Terms')) ?></label>
                         <select class="form-select" id="payment_terms_select" name="payment_terms"
                                 onchange="toggleCustomPaymentTerms()"
                                 style="<?= $show_dropdown ? '' : 'display:none;' ?>">
-                            <option value="">Select Terms</option>
+                            <option value=""><?= htmlspecialchars(t('Select Terms')) ?></option>
                             <?php foreach ($payment_terms as $value => $label):
                                 $selected = ($quotation && $quotation['payment_terms'] == $value);
                             ?>
                                 <option value="<?= $value ?>" <?= $selected ? 'selected' : '' ?>><?= $label ?></option>
                             <?php endforeach; ?>
-                            <option value="other">Other (specify)</option>
+                            <option value="other"><?= htmlspecialchars(t('Other (specify)')) ?></option>
                         </select>
                         <div id="payment_terms_text_wrap" class="input-group"
                              style="<?= $show_text_wrap ? '' : 'display:none;' ?>">
                             <input type="text" class="form-control" id="payment_terms_text" name="payment_terms"
                                    value="<?= $show_text_wrap ? safe_output($saved_payment_terms) : '' ?>"
-                                   placeholder="e.g. 45 Days, End of Month...">
-                            <button type="button" class="btn btn-outline-secondary" title="Back to dropdown"
+                                   placeholder="<?= htmlspecialchars(t('e.g. 45 Days, End of Month...')) ?>">
+                            <button type="button" class="btn btn-outline-secondary" title="<?= htmlspecialchars(t('Back to dropdown')) ?>"
                                     onclick="revertPaymentTermsToDropdown()">
                                 <i class="bi bi-arrow-left-circle"></i>
                             </button>
@@ -331,14 +331,14 @@ includeHeader();
                     </div>
 
                     <div class="col-md-3 mb-3">
-                        <label for="reference" class="form-label">Customer Reference</label>
+                        <label for="reference" class="form-label"><?= htmlspecialchars(t('Customer Reference')) ?></label>
                         <input type="text" class="form-control" id="reference" name="reference"
                                value="<?= $quotation ? safe_output($quotation['reference']) : ($sub_request ? safe_output('Request ' . $sub_request['request_number'] . ' (' . $sub_request['subdomain'] . ')') : '') ?>"
-                               placeholder="Customer enquiry / reference">
+                               placeholder="<?= htmlspecialchars(t('Customer enquiry / reference')) ?>">
                     </div>
 
                     <div class="col-md-3 mb-3">
-                        <label for="valid_until" class="form-label">Valid Until</label>
+                        <label for="valid_until" class="form-label"><?= htmlspecialchars(t('Valid Until')) ?></label>
                         <input type="date" class="form-control" id="valid_until" name="valid_until"
                                min="<?= date('Y-m-d') ?>"
                                value="<?= $quotation ? ($quotation['quote_valid_until'] ?? '') : date('Y-m-d', strtotime('+30 days')) ?>">
@@ -348,22 +348,22 @@ includeHeader();
                 <!-- Quotation Items -->
                 <div class="card mb-4">
                     <div class="card-header bg-light border-bottom d-flex justify-content-between align-items-center">
-                        <h6 class="mb-0 text-dark"><i class="bi bi-list-check"></i> Quotation Items</h6>
+                        <h6 class="mb-0 text-dark"><i class="bi bi-list-check"></i> <?= htmlspecialchars(t('Quotation Items')) ?></h6>
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle" id="itemsTable">
                                 <thead class="bg-light">
                                     <tr>
-                                        <th width="5%">S/NO</th>
-                                        <th width="30%" id="col-product">Product / Service <span class="text-danger">*</span></th>
+                                        <th width="5%"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                        <th width="30%" id="col-product"><?= htmlspecialchars(t('Product / Service')) ?> <span class="text-danger">*</span></th>
                                         <th width="10%" id="col-sku" class="inv-col svc-hide">SKU</th>
-                                        <th width="10%" id="col-qty">Quantity <span class="text-danger">*</span></th>
-                                        <th width="10%" id="col-unit" class="inv-col svc-hide">Unit</th>
-                                        <th width="15%" id="col-price" class="price-col-header">Unit Price <span class="text-danger">*</span></th>
-                                        <th width="10%" id="col-tax">Tax Rate</th>
-                                        <th width="12%" id="col-discount">Discount</th>
-                                        <th width="10%" id="col-total" class="item-total-col">Total</th>
+                                        <th width="10%" id="col-qty"><?= htmlspecialchars(t('Quantity')) ?> <span class="text-danger">*</span></th>
+                                        <th width="10%" id="col-unit" class="inv-col svc-hide"><?= htmlspecialchars(t('Unit')) ?></th>
+                                        <th width="15%" id="col-price" class="price-col-header"><?= htmlspecialchars(t('Unit Price')) ?> <span class="text-danger">*</span></th>
+                                        <th width="10%" id="col-tax"><?= htmlspecialchars(t('Tax Rate')) ?></th>
+                                        <th width="12%" id="col-discount"><?= htmlspecialchars(t('Discount')) ?></th>
+                                        <th width="10%" id="col-total" class="item-total-col"><?= htmlspecialchars(t('Total')) ?></th>
                                         <th width="5%"></th>
                                     </tr>
                                 </thead>
@@ -374,15 +374,15 @@ includeHeader();
                                             <div class="d-flex justify-content-between align-items-center">
                                                 <div>
                                                     <button type="button" class="btn btn-sm btn-primary" id="addItemBtn" onclick="addItemRow()">
-                                                        <i class="bi bi-plus-circle"></i> <span id="addItemBtnText">Add Item</span>
+                                                        <i class="bi bi-plus-circle"></i> <span id="addItemBtnText"><?= htmlspecialchars(t('Add Item')) ?></span>
                                                     </button>
                                                     <button type="button" class="btn btn-sm btn-outline-secondary ms-2 inv-col" onclick="scanBarcode()">
-                                                        <i class="bi bi-upc-scan"></i> Scan Barcode
+                                                        <i class="bi bi-upc-scan"></i> <?= htmlspecialchars(t('Scan Barcode')) ?>
                                                     </button>
                                                 </div>
                                                 <div class="text-end">
-                                                    <strong>Total Items: <span id="totalItems">0</span></strong><br>
-                                                    <strong id="totalSummaryLabel">Total Quantity: <span id="totalQuantity">0.000</span></strong>
+                                                    <strong><?= htmlspecialchars(t('Total Items:')) ?> <span id="totalItems">0</span></strong><br>
+                                                    <strong id="totalSummaryLabel"><?= htmlspecialchars(t('Total Quantity:')) ?> <span id="totalQuantity">0.000</span></strong>
                                                 </div>
                                             </div>
                                         </td>
@@ -398,18 +398,18 @@ includeHeader();
                     <div class="col-md-6 mb-3">
                         <div class="card h-100">
                             <div class="card-header bg-light">
-                                <h6 class="mb-0"><i class="bi bi-chat-left-text"></i> Notes & Terms</h6>
+                                <h6 class="mb-0"><i class="bi bi-chat-left-text"></i> <?= htmlspecialchars(t('Notes & Terms')) ?></h6>
                             </div>
                             <div class="card-body">
                                 <div class="mb-3">
-                                    <label for="notes" class="form-label">Quotation Notes</label>
+                                    <label for="notes" class="form-label"><?= htmlspecialchars(t('Quotation Notes')) ?></label>
                                     <textarea class="form-control" id="notes" name="notes" rows="4"
-                                              placeholder="Special instructions or additional information"><?= $quotation ? safe_output($quotation['notes']) : '' ?></textarea>
+                                              placeholder="<?= htmlspecialchars(t('Special instructions or additional information')) ?>"><?= $quotation ? safe_output($quotation['notes']) : '' ?></textarea>
                                 </div>
                                 <div class="mb-3">
-                                    <label for="terms_conditions" class="form-label">Terms & Conditions</label>
+                                    <label for="terms_conditions" class="form-label"><?= htmlspecialchars(t('Terms & Conditions')) ?></label>
                                     <textarea class="form-control" id="terms_conditions" name="terms_conditions" rows="3"
-                                              placeholder="Payment terms, delivery terms, warranty, etc."><?= $quotation ? safe_output($quotation['terms_conditions']) : '' ?></textarea>
+                                              placeholder="<?= htmlspecialchars(t('Payment terms, delivery terms, warranty, etc.')) ?>"><?= $quotation ? safe_output($quotation['terms_conditions']) : '' ?></textarea>
                                 </div>
                             </div>
                         </div>
@@ -418,11 +418,11 @@ includeHeader();
                     <div class="col-md-6 mb-3">
                         <div class="card h-100">
                             <div class="card-header bg-light">
-                                <h6 class="mb-0"><i class="bi bi-calculator"></i> Quotation Summary</h6>
+                                <h6 class="mb-0"><i class="bi bi-calculator"></i> <?= htmlspecialchars(t('Quotation Summary')) ?></h6>
                             </div>
                             <div class="card-body">
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>Subtotal:</span>
+                                    <span><?= htmlspecialchars(t('Subtotal:')) ?></span>
                                     <span id="subtotal">0.00</span>
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
@@ -432,12 +432,12 @@ includeHeader();
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>Discount <small>(<span id="discount-percent">0</span>%)</small>:</span>
+                                    <span><?= htmlspecialchars(t('Discount')) ?> <small>(<span id="discount-percent">0</span>%)</small>:</span>
                                     <span id="discount-total">0.00</span>
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>Shipping:</span>
+                                    <span><?= htmlspecialchars(t('Shipping:')) ?></span>
                                     <div class="input-group input-group-sm" style="width: 150px;">
                                         <span class="input-group-text currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                         <input type="number" class="form-control" id="shipping_cost" name="shipping_cost"
@@ -446,18 +446,18 @@ includeHeader();
                                 </div>
                                 <hr>
                                 <div class="d-flex justify-content-between fw-bold fs-5">
-                                    <span>Grand Total:</span>
+                                    <span><?= htmlspecialchars(t('Grand Total:')) ?></span>
                                     <span id="grand-total">0.00</span>
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
                                 <div class="mt-3">
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="apply_tax" name="apply_tax" <?= ($quotation && $quotation['tax_amount'] > 0) || !$quotation ? 'checked' : '' ?> onchange="calculateTotals()">
-                                        <label class="form-check-label" for="apply_tax">Apply Tax</label>
+                                        <label class="form-check-label" for="apply_tax"><?= htmlspecialchars(t('Apply Tax')) ?></label>
                                     </div>
                                     <div class="form-check">
                                         <input class="form-check-input" type="checkbox" id="apply_discount" name="apply_discount" <?= ($quotation && $quotation['discount_amount'] > 0) ? 'checked' : '' ?> onchange="calculateTotals()">
-                                        <label class="form-check-label" for="apply_discount">Apply Order Discount</label>
+                                        <label class="form-check-label" for="apply_discount"><?= htmlspecialchars(t('Apply Order Discount')) ?></label>
                                     </div>
                                 </div>
                             </div>
@@ -476,11 +476,11 @@ includeHeader();
                 <!-- Form Actions -->
                 <div class="d-flex justify-content-between mt-4">
                     <button type="button" class="btn btn-outline-secondary" onclick="window.history.back()">
-                        <i class="bi bi-x-circle"></i> Cancel
+                        <i class="bi bi-x-circle"></i> <?= htmlspecialchars(t('Cancel')) ?>
                     </button>
                     <div class="d-flex gap-2">
                         <button type="button" class="btn btn-info text-white" onclick="saveQuotationFinal()">
-                            <i class="bi bi-file-text"></i> Save Quotation
+                            <i class="bi bi-file-text"></i> <?= htmlspecialchars(t('Save Quotation')) ?>
                         </button>
                     </div>
                 </div>
@@ -495,11 +495,11 @@ includeHeader();
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">
                 <tr id="search-header-row">
-                    <th id="search-col-product">Product</th>
+                    <th id="search-col-product"><?= htmlspecialchars(t('Product')) ?></th>
                     <th id="search-col-sku" class="inv-col">SKU</th>
-                    <th id="search-col-stock" class="inv-col">Stock</th>
-                    <th id="search-col-price">Price</th>
-                    <th id="search-col-tax">Tax</th>
+                    <th id="search-col-stock" class="inv-col"><?= htmlspecialchars(t('Stock')) ?></th>
+                    <th id="search-col-price"><?= htmlspecialchars(t('Price')) ?></th>
+                    <th id="search-col-tax"><?= htmlspecialchars(t('Tax')) ?></th>
                 </tr>
             </thead>
             <tbody id="productsSearchBody"></tbody>
@@ -512,24 +512,24 @@ includeHeader();
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title"><i class="bi bi-upc-scan"></i> Barcode Scanner</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><i class="bi bi-upc-scan"></i> <?= htmlspecialchars(t('Barcode Scanner')) ?></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center mb-3">
                     <i class="bi bi-upc" style="font-size: 3rem;"></i>
-                    <p class="mt-2">Scan barcode or enter manually</p>
+                    <p class="mt-2"><?= htmlspecialchars(t('Scan barcode or enter manually')) ?></p>
                 </div>
                 <div class="mb-3">
-                    <label for="barcodeInput" class="form-label">Barcode</label>
-                    <input type="text" class="form-control" id="barcodeInput" placeholder="Scan or enter barcode" autofocus>
-                    <small class="text-muted">Press Enter after scanning or typing</small>
+                    <label for="barcodeInput" class="form-label"><?= htmlspecialchars(t('Barcode')) ?></label>
+                    <input type="text" class="form-control" id="barcodeInput" placeholder="<?= htmlspecialchars(t('Scan or enter barcode')) ?>" autofocus>
+                    <small class="text-muted"><?= htmlspecialchars(t('Press Enter after scanning or typing')) ?></small>
                 </div>
                 <div id="barcodeResult" class="d-none"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <button type="button" class="btn btn-success" onclick="addScannedItem()">Add Item</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= htmlspecialchars(t('Close')) ?></button>
+                <button type="button" class="btn btn-success" onclick="addScannedItem()"><?= htmlspecialchars(t('Add Item')) ?></button>
             </div>
         </div>
     </div>
@@ -682,7 +682,7 @@ function addItemRow(product = null) {
                 <div class="input-group">
                     <input type="text" class="form-control item-name"
                            name="items[${index}][product_name]"
-                           placeholder="Type to search product/service..." required
+                           placeholder="<?= htmlspecialchars(t('Type to search product/service...')) ?>" required
                            oninput="openProductSearch(${index}, this.value)"
                            onclick="openProductSearch(${index}, this.value)"
                            style="cursor: text; background-color: #fff;"
@@ -695,7 +695,7 @@ function addItemRow(product = null) {
                 <input type="hidden" class="item-product-id" name="items[${index}][product_id]"
                        value="${product && product.product_id != null ? product.product_id : ''}">
                 <textarea class="form-control item-description mt-1 d-none" name="items[${index}][description]" rows="3"
-                          placeholder="Description — printed on the quotation"></textarea>
+                          placeholder="<?= htmlspecialchars(t('Description — printed on the quotation')) ?>"></textarea>
             </td>
             <td class="inv-col svc-hide">
                 <input type="text" class="form-control item-sku" name="items[${index}][sku]"
@@ -779,14 +779,14 @@ function toggleServiceOrderMode() {
     if (isService) {
         $('#warehouse_container').hide();
         $('#warehouse_id').prop('required', false).val('');
-        $('.price-col-header').text('Amount');
-        $('#addItemBtnText').text('Add Service');
+        $('.price-col-header').text(<?= tj('Amount') ?>);
+        $('#addItemBtnText').text(<?= tj('Add Service') ?>);
         $('#totalSummaryLabel').html('Total Amount: <span id="totalAmountSummary">0.00</span> <span class="currency-symbol">' + $('#currency').val() + '</span>');
     } else {
         $('#warehouse_container').show();
         $('#warehouse_id').prop('required', true);
-        $('.price-col-header').text('Unit Price');
-        $('#addItemBtnText').text('Add Item');
+        $('.price-col-header').text(<?= tj('Unit Price') ?>);
+        $('#addItemBtnText').text(<?= tj('Add Item') ?>);
         $('#totalSummaryLabel').html('Total Quantity: <span id="totalQuantity">0.000</span>');
     }
     toggleProductInputs($('#warehouse_id').val() || (isService ? 'SERVICE' : ''));
@@ -830,7 +830,7 @@ function searchProducts(term = '') {
     $('#productSearchResults').show();
     isService ? $('#productSearchResults .inv-col').hide() : $('#productSearchResults .inv-col').show();
 
-    tbody.html('<tr><td colspan="' + (isService ? '3' : '5') + '" class="text-center p-3"><div class="spinner-border spinner-border-sm text-primary"></div> Searching...</td></tr>');
+    tbody.html('<tr><td colspan="' + (isService ? '3' : '5') + '" class="text-center p-3"><div class="spinner-border spinner-border-sm text-primary"></div> <?= htmlspecialchars(t('Searching...')) ?></td></tr>');
 
     $.ajax({
         url: '<?= getUrl('/api/account/get_products.php') ?>',
@@ -868,7 +868,7 @@ function searchProducts(term = '') {
             }
         },
         error: function() {
-            tbody.html('<tr><td colspan="5" class="text-center text-danger p-3">Error fetching products</td></tr>');
+            tbody.html('<tr><td colspan="5" class="text-center text-danger p-3"><?= htmlspecialchars(t('Error fetching products')) ?></td></tr>');
         }
     });
 }
@@ -1025,7 +1025,7 @@ function handleBarcodeInput(barcode) {
     if (product) {
         $('#barcodeResult').removeClass('d-none').html(`
             <div class="alert alert-success">
-                <strong>Product Found:</strong> ${product.product_name}<br>
+                <strong><?= htmlspecialchars(t('Product Found:')) ?></strong> ${product.product_name}<br>
                 <small>SKU: ${product.sku || 'N/A'} | Price: ${formatCurrency(product.selling_price || 0)}</small>
             </div>`);
         const index = addItemRow(product);
@@ -1034,7 +1034,7 @@ function handleBarcodeInput(barcode) {
     } else {
         $('#barcodeResult').removeClass('d-none').html(`
             <div class="alert alert-warning">
-                <strong>Product Not Found</strong><br>
+                <strong><?= htmlspecialchars(t('Product Not Found')) ?></strong><br>
                 <small>Barcode "${barcode}" not found in database.</small>
             </div>`);
     }
@@ -1113,15 +1113,15 @@ function saveQuotation(status, unlinkedConfirmed = false, linkAnswered = false) 
             if (response.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Success',
+                    title: <?= tj('Success') ?>,
                     text: response.message,
                     confirmButtonColor: '#28a745',
-                    confirmButtonText: 'OK'
+                    confirmButtonText: <?= tj('OK') ?>
                 }).then(() => {
                     window.location.href = '<?= getUrl('quotations') ?>';
                 });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: response.message || 'Failed to save quotation.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: response.message || <?= tj('Failed to save quotation.') ?> });
                 submitBtns.prop('disabled', false);
             }
         },
@@ -1134,7 +1134,7 @@ function saveQuotation(status, unlinkedConfirmed = false, linkAnswered = false) 
             } else if (xhr.responseText) {
                 try { const r = JSON.parse(xhr.responseText); if (r.message) errorMsg = r.message; } catch (e) {}
             }
-            Swal.fire({ icon: 'error', title: 'Error', text: errorMsg });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: errorMsg });
             submitBtns.prop('disabled', false);
         }
     });
@@ -1152,7 +1152,7 @@ function validateForm(isDraft = false) {
         return false;
     }
     if ($('[id^="item-row-"]').length === 0) {
-        Swal.fire({ icon: 'warning', title: 'No Items', text: 'Please add at least one item to the quotation.' });
+        Swal.fire({ icon: 'warning', title: <?= tj('No Items') ?>, text: <?= tj('Please add at least one item to the quotation.') ?> });
         return false;
     }
     let overDiscount = '';
@@ -1161,7 +1161,7 @@ function validateForm(isDraft = false) {
         if (!overDiscount && BmsLineDiscount.overLimit($(this), gross)) overDiscount = $(this).find('.item-name').val() || 'a line';
     });
     if (overDiscount) {
-        Swal.fire({ icon: 'warning', title: 'Discount too large', text: `The discount on "${overDiscount}" is more than the line amount.` });
+        Swal.fire({ icon: 'warning', title: <?= tj('Discount too large') ?>, text: `The discount on "${overDiscount}" is more than the line amount.` });
         return false;
     }
 
@@ -1173,14 +1173,14 @@ function validateForm(isDraft = false) {
         if (productName && quantity > 0 && price >= 0) { hasValidItems = true; }
     });
     if (!hasValidItems) {
-        Swal.fire({ icon: 'warning', title: 'Invalid Items', text: 'Please ensure all items have a name, quantity, and price.' });
+        Swal.fire({ icon: 'warning', title: <?= tj('Invalid Items') ?>, text: <?= tj('Please ensure all items have a name, quantity, and price.') ?> });
         return false;
     }
 
     const requiredFields = ['order_number', 'order_date', 'customer_id'];
     for (const field of requiredFields) {
         if (!$(`#${field}`).val() && !isDraft) {
-            Swal.fire({ icon: 'warning', title: 'Missing Information', text: `Please fill in the ${field.replace('_', ' ')} field.` });
+            Swal.fire({ icon: 'warning', title: <?= tj('Missing Information') ?>, text: `Please fill in the ${field.replace('_', ' ')} field.` });
             $(`#${field}`).focus();
             return false;
         }

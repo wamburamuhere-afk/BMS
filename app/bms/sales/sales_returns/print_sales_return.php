@@ -366,8 +366,8 @@ $wf = [
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -378,7 +378,7 @@ $wf = [
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
@@ -412,16 +412,16 @@ $wf = [
             <h2><?= $doc_title ?></h2>
             <p><strong><?= $doc_label ?></strong> <?= htmlspecialchars($return['return_number']) ?></p>
             <p><strong><?= $date_label ?></strong> <?= date('d M Y', strtotime($return['return_date'])) ?></p>
-            <p><strong>Ref Order:</strong> <?= htmlspecialchars($return['order_number'] ?? 'N/A') ?></p>
+            <p><strong><?= htmlspecialchars(t('Ref Order:')) ?></strong> <?= htmlspecialchars($return['order_number'] ?? 'N/A') ?></p>
             <?php if (!empty($return['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($return['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Status:</strong> <?= strtoupper($return['status']) ?></p>
+            <p><strong><?= htmlspecialchars(t('Status:')) ?></strong> <?= strtoupper($return['status']) ?></p>
         </div>
     </div>
 
     <!-- CUSTOMER + RETURN INFO -->
     <div class="details-grid">
         <div class="box">
-            <h3>Credit To</h3>
+            <h3><?= htmlspecialchars(t('Credit To')) ?></h3>
             <p><strong><?= caseFormat($return['customer_name']) ?></strong></p>
             <?php if (!empty($return['company_name'])): ?>
             <p><?= caseFormat($return['company_name']) ?></p>
@@ -440,9 +440,9 @@ $wf = [
             <?php endif; ?>
         </div>
         <div class="box">
-            <h3>Return Information</h3>
-            <p><strong>Prepared By:</strong> <?= caseFormat(trim(($return['creator_first'] ?? '') . ' ' . ($return['creator_last'] ?? '')) ?: $return['creator_username'] ?: 'System') ?></p>
-            <p><strong>Currency:</strong> <?= htmlspecialchars($currency) ?></p>
+            <h3><?= htmlspecialchars(t('Return Information')) ?></h3>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat(trim(($return['creator_first'] ?? '') . ' ' . ($return['creator_last'] ?? '')) ?: $return['creator_username'] ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Currency:')) ?></strong> <?= htmlspecialchars($currency) ?></p>
         </div>
     </div>
 
@@ -450,11 +450,11 @@ $wf = [
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
-                <th class="text-right" style="width:80px;">Qty</th>
-                <th class="text-right" style="width:105px;">Unit Price</th>
+                <th class="text-center" style="width:38px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                <th class="text-center" style="width:100px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
+                <th class="text-right" style="width:80px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:105px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
             </tr>
         </thead>
@@ -478,7 +478,7 @@ $wf = [
     <!-- TOTALS -->
     <div class="totals">
         <div class="totals-row">
-            <span>Subtotal:</span>
+            <span><?= htmlspecialchars(t('Subtotal:')) ?></span>
             <span><?= $currency ?> <?= number_format($return['total_amount'], 2) ?></span>
         </div>
         <div class="totals-row">
@@ -486,7 +486,7 @@ $wf = [
             <span><?= $currency ?> <?= number_format($return['total_tax'], 2) ?></span>
         </div>
         <div class="totals-row grand-total">
-            <span>TOTAL REFUND:</span>
+            <span><?= htmlspecialchars(t('TOTAL REFUND:')) ?></span>
             <span><?= $currency ?> <?= number_format($return['grand_total'], 2) ?></span>
         </div>
     </div>
@@ -495,7 +495,7 @@ $wf = [
     <div class="notes-section">
         <?php if (!empty($return['reason'])): ?>
         <div>
-            <strong>Reason for Return:</strong>
+            <strong><?= htmlspecialchars(t('Reason for Return:')) ?></strong>
             <p><?= nl2br(htmlspecialchars($return['reason'])) ?></p>
         </div>
         <?php endif; ?>

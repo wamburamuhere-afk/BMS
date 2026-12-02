@@ -61,23 +61,23 @@ if ($order_id) {
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800">Create Sales Return</h1>
+            <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Create Sales Return')) ?></h1>
             <p class="text-muted mb-0">Process a refund or return for an existing order</p>
         </div>
         <a href="<?= getUrl('sales_returns') ?>" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left"></i> Back to Returns
+            <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Returns')) ?>
         </a>
     </div>
 
     <!-- Step 1: Select Order -->
     <div class="card shadow mb-4">
         <div class="card-header bg-white py-3">
-            <h6 class="m-0 font-weight-bold text-primary">1. Select Original Order</h6>
+            <h6 class="m-0 font-weight-bold text-primary"><?= htmlspecialchars(t('1. Select Original Order')) ?></h6>
         </div>
         <div class="card-body">
             <form action="" method="GET" class="row align-items-end">
                 <div class="col-md-6">
-                    <label class="form-label">Search Sales Order</label>
+                    <label class="form-label"><?= htmlspecialchars(t('Search Sales Order')) ?></label>
                     <div class="input-group">
                         <span class="input-group-text"><i class="bi bi-search"></i></span>
                         <select name="order_id" class="form-select select2-ajax" required>
@@ -90,7 +90,7 @@ if ($order_id) {
                     </div>
                 </div>
                 <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">Load Items</button>
+                    <button type="submit" class="btn btn-primary w-100"><?= htmlspecialchars(t('Load Items')) ?></button>
                 </div>
             </form>
         </div>
@@ -107,19 +107,19 @@ if ($order_id) {
             <div class="col-lg-8">
                 <div class="card shadow mb-4">
                     <div class="card-header bg-white py-3 d-flex justify-content-between">
-                        <h6 class="m-0 font-weight-bold text-primary">2. Select Items to Return</h6>
+                        <h6 class="m-0 font-weight-bold text-primary"><?= htmlspecialchars(t('2. Select Items to Return')) ?></h6>
                         <span class="badge bg-info">Order #<?= caseFormat($order_data['order_number']) ?></span>
                     </div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
                             <thead class="bg-light">
                                 <tr>
-                                    <th style="width: 40px;">S/NO</th>
-                                    <th style="width: 32%">Product</th>
-                                    <th class="text-center" style="width: 11%">Sold Qty</th>
-                                    <th class="text-center" style="width: 14%">Return Qty</th>
+                                    <th style="width: 40px;"><?= htmlspecialchars(t('S/NO')) ?></th>
+                                    <th style="width: 32%"><?= htmlspecialchars(t('Product')) ?></th>
+                                    <th class="text-center" style="width: 11%"><?= htmlspecialchars(t('Sold Qty')) ?></th>
+                                    <th class="text-center" style="width: 14%"><?= htmlspecialchars(t('Return Qty')) ?></th>
                                     <th class="text-center" style="width: 13%">VAT</th>
-                                    <th class="text-end" style="width: 18%">Refund Amount</th>
+                                    <th class="text-end" style="width: 18%"><?= htmlspecialchars(t('Refund Amount')) ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -153,7 +153,7 @@ if ($order_id) {
                                         <select class="form-select form-select-sm item-tax"
                                                 name="tax_rates[<?= $item['product_id'] ?>]"
                                                 data-product-id="<?= $item['product_id'] ?>">
-                                            <option value="0"  <?= $default_rate === 0  ? 'selected' : '' ?>>No Tax (0%)</option>
+                                            <option value="0"  <?= $default_rate === 0  ? 'selected' : '' ?>><?= htmlspecialchars(t('No Tax (0%)')) ?></option>
                                             <option value="18" <?= $default_rate === 18 ? 'selected' : '' ?>>VAT 18%</option>
                                         </select>
                                     </td>
@@ -172,23 +172,23 @@ if ($order_id) {
             <div class="col-lg-4">
                 <div class="card shadow mb-4">
                     <div class="card-header bg-white py-3">
-                        <h6 class="m-0 font-weight-bold text-danger">Return Summary</h6>
+                        <h6 class="m-0 font-weight-bold text-danger"><?= htmlspecialchars(t('Return Summary')) ?></h6>
                     </div>
                     <div class="card-body">
                         <div class="mb-3">
-                            <label class="form-label">Return Date</label>
+                            <label class="form-label"><?= htmlspecialchars(t('Return Date')) ?></label>
                             <input type="date" name="return_date" class="form-control" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         
                         <div class="mb-3">
-                            <label class="form-label">Condition / Reason</label>
-                            <textarea name="reason" class="form-control" rows="3" placeholder="Why is this being returned?"></textarea>
+                            <label class="form-label"><?= htmlspecialchars(t('Condition / Reason')) ?></label>
+                            <textarea name="reason" class="form-control" rows="3" placeholder="<?= htmlspecialchars(t('Why is this being returned?')) ?>"></textarea>
                         </div>
 
                         <hr>
 
                         <div class="d-flex justify-content-between mb-2">
-                            <span>Subtotal Refund:</span>
+                            <span><?= htmlspecialchars(t('Subtotal Refund:')) ?></span>
                             <span class="fw-bold" id="subtotalRefund">0.00</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
@@ -196,12 +196,12 @@ if ($order_id) {
                             <span class="fw-bold" id="vatTotal">0.00</span>
                         </div>
                         <div class="d-flex justify-content-between mb-3 border-top pt-2">
-                            <span class="h6 mb-0">Grand Total Refund:</span>
+                            <span class="h6 mb-0"><?= htmlspecialchars(t('Grand Total Refund:')) ?></span>
                             <span class="h5 fw-bold text-danger mb-0" id="totalRefund">0.00</span>
                         </div>
 
                         <button type="submit" class="btn btn-danger w-100 py-2">
-                            <i class="bi bi-check-circle"></i> Submit Return
+                            <i class="bi bi-check-circle"></i> <?= htmlspecialchars(t('Submit Return')) ?>
                         </button>
                     </div>
                 </div>
@@ -228,7 +228,7 @@ $(document).ready(function() {
     // Initialize Select2 for Order Search
     $('.select2-ajax').select2({
         theme: 'bootstrap-5',
-        placeholder: 'Search by Order Number or Customer',
+        placeholder: <?= tj('Search by Order Number or Customer') ?>,
         ajax: {
             url: '<?= buildUrl('api/sales/search_orders.php') ?>',
             dataType: 'json',
@@ -282,7 +282,7 @@ $(document).ready(function() {
             Swal.fire({
                 toast: true,
                 icon: 'warning',
-                title: 'Cannot return more than sold quantity',
+                title: <?= tj('Cannot return more than sold quantity') ?>,
                 position: 'top-end',
                 showConfirmButton: false,
                 timer: 2000
@@ -308,20 +308,20 @@ $(document).ready(function() {
         });
 
         if (!hasItems) {
-            Swal.fire('Error', 'Please enter a return quantity for at least one item.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Please enter a return quantity for at least one item.') ?>, 'error');
             return;
         }
 
         Swal.fire({
-            title: 'Submit Return?',
-            text: 'This will create a return record and may affect inventory.',
+            title: <?= tj('Submit Return?') ?>,
+            text: <?= tj('This will create a return record and may affect inventory.') ?>,
             icon: 'question',
             showCancelButton: true,
-            confirmButtonText: 'Yes, Submit',
+            confirmButtonText: <?= tj('Yes, Submit') ?>,
             confirmButtonColor: '#dc3545'
         }).then((result) => {
             if (result.isConfirmed) {
-                Swal.fire({ title: 'Processing...', didOpen: () => Swal.showLoading() });
+                Swal.fire({ title: <?= tj('Processing...') ?>, didOpen: () => Swal.showLoading() });
                 
                 $.ajax({
                     url: '<?= buildUrl('api/sales/create_return.php') ?>',
@@ -332,21 +332,21 @@ $(document).ready(function() {
                         if (res.success) {
                             Swal.fire({
                                 icon: 'success',
-                                title: 'Success!',
-                                text: 'Sales Return created successfully',
+                                title: <?= tj('Success!') ?>,
+                                text: <?= tj('Sales Return created successfully') ?>,
                                 confirmButtonColor: '#198754',
-                                confirmButtonText: 'OK',
+                                confirmButtonText: <?= tj('OK') ?>,
                                 timer: 3000,
                                 showConfirmButton: true
                             }).then(() => {
                                 window.location.href = 'sales_returns.php';
                             });
                         } else {
-                            Swal.fire('Error', res.message, 'error');
+                            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                         }
                     },
                     error: function() {
-                        Swal.fire('Error', 'Server error occurred', 'error');
+                        Swal.fire(<?= tj('Error') ?>, <?= tj('Server error occurred') ?>, 'error');
                     }
                 });
             }

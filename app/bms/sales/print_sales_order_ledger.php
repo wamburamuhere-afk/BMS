@@ -246,8 +246,8 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:16px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Print Document')) ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= htmlspecialchars(t('Close Tab')) ?></button>
     </div>
 
 
@@ -255,12 +255,12 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
     <div class="header-bar">
         <div class="company-block">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
         </div>
         <div class="title-block">
-            <h2>SALES ORDER</h2>
+            <h2><?= htmlspecialchars(t('SALES ORDER')) ?></h2>
             <p>SO #: <?= htmlspecialchars($order['order_number']) ?></p>
             <p>Order Date: <?= date('d M Y', strtotime($order['order_date'])) ?></p>
         </div>
@@ -283,7 +283,7 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
 
     <div class="panel-row">
         <div class="panel">
-            <h3>Customer</h3>
+            <h3><?= htmlspecialchars(t('Customer')) ?></h3>
             <p><strong><?= caseFormat($order['customer_name']) ?></strong></p>
             <?php if (!empty($order['company_name'])): ?><p><?= caseFormat($order['company_name']) ?></p><?php endif; ?>
             <?php if (!empty($order['c_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($order['c_postal_address']) ?></p><?php endif; ?>
@@ -299,28 +299,28 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
             <?php endif; ?>
         </div>
         <div class="panel">
-            <h3>Order &amp; Delivery Details</h3>
-            <?php if (!empty($order['project_contract_no'])): ?><p><strong>Contract No:</strong> <?= htmlspecialchars($order['project_contract_no']) ?></p><?php endif; ?>
-            <?php if (!empty($order['project_name'])): ?><p><strong>Project:</strong> <?= htmlspecialchars($order['project_name']) ?></p><?php endif; ?>
+            <h3><?= htmlspecialchars(t('Order & Delivery Details')) ?></h3>
+            <?php if (!empty($order['project_contract_no'])): ?><p><strong><?= htmlspecialchars(t('Contract No:')) ?></strong> <?= htmlspecialchars($order['project_contract_no']) ?></p><?php endif; ?>
+            <?php if (!empty($order['project_name'])): ?><p><strong><?= htmlspecialchars(t('Project:')) ?></strong> <?= htmlspecialchars($order['project_name']) ?></p><?php endif; ?>
             <?php if (!empty($order['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= caseFormat($order['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Salesperson:</strong> <?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></p>
-            <p><strong>Prepared By:</strong> <?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></p>
+            <p><strong><?= htmlspecialchars(t('Salesperson:')) ?></strong> <?= caseFormat($order['salesperson_name'] ?? 'N/A') ?></p>
+            <p><strong><?= htmlspecialchars(t('Prepared By:')) ?></strong> <?= caseFormat(trim(($order['creator_first'] ?? '') . ' ' . ($order['creator_last'] ?? '')) ?: 'System') ?></p>
         </div>
     </div>
 
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:34px;">S/NO</th>
+                <th class="text-center" style="width:34px;"><?= htmlspecialchars(t('S/NO')) ?></th>
                 <?php if ($svcLayout): ?>
-                <th class="text-center" style="width:30%;">Service Name</th>
-                <th class="text-center">Description</th>
+                <th class="text-center" style="width:30%;"><?= htmlspecialchars(t('Service Name')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Description')) ?></th>
                 <?php else: ?>
-                <th class="text-center" style="width:90px;">Product Code</th>
-                <th class="text-center">Item / Description</th>
+                <th class="text-center" style="width:90px;"><?= htmlspecialchars(t('Product Code')) ?></th>
+                <th class="text-center"><?= htmlspecialchars(t('Item / Description')) ?></th>
                 <?php endif; ?>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:95px;">Unit Price</th>
+                <th class="text-right" style="width:70px;"><?= htmlspecialchars(t('Qty')) ?></th>
+                <th class="text-right" style="width:95px;"><?= htmlspecialchars(t('Unit Price')) ?></th>
                 <th class="text-right" style="width:105px;">Total (<?= $currency ?>)</th>
             </tr>
         </thead>
@@ -350,22 +350,22 @@ $status_display = $status_map[$order['status']] ?? strtoupper($order['status']);
     <div class="bottom-row">
         <div class="notes-section" style="flex:1;">
             <?php if (!empty($order['notes'])): ?>
-            <div><strong>Notes:</strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
+            <div><strong><?= htmlspecialchars(t('Notes:')) ?></strong><p><?= nl2br(htmlspecialchars($order['notes'])) ?></p></div>
             <?php endif; ?>
             <?php if (!empty($order['terms_conditions'])): ?>
-            <div><strong>Terms &amp; Conditions:</strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
+            <div><strong><?= htmlspecialchars(t('Terms & Conditions:')) ?></strong><p><?= nl2br(htmlspecialchars($order['terms_conditions'])) ?></p></div>
             <?php endif; ?>
         </div>
         <div class="totals">
-            <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($order['subtotal'], 2) ?></span></div>
             <?php if (floatval($order['discount_amount']) > 0): ?>
-            <div class="totals-row"><span>Discount:</span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
             <?php endif; ?>
             <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span></div>
             <?php if (floatval($order['shipping_cost']) > 0): ?>
-            <div class="totals-row"><span>Shipping:</span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
+            <div class="totals-row"><span><?= htmlspecialchars(t('Shipping:')) ?></span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
             <?php endif; ?>
-            <div class="totals-row grand-total"><span>GRAND TOTAL:</span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
+            <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span><span><?= $currency ?> <?= number_format($order['grand_total'], 2) ?></span></div>
         </div>
     </div>
 

@@ -47,7 +47,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
     $c_vrn  = getSetting('company_vrn', '');
     ?>
     <?php if(!empty($c_logo)): ?>
-        <div class="mb-2"><img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 70px;"></div>
+        <div class="mb-2"><img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 70px;"></div>
     <?php endif; ?>
     <h2 style="margin:0; font-size: 18pt;"><?= caseFormat($c_name) ?></h2>
     <?php if ($c_tin || $c_vrn): ?>
@@ -57,14 +57,14 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
             <?= $c_vrn ? 'VRN: ' . caseFormat($c_vrn) : '' ?>
         </p>
     <?php endif; ?>
-    <h3 style="margin-top: 10px; font-size: 13pt; text-transform: uppercase; letter-spacing: 2px;">Statement of Financial Position</h3>
+    <h3 style="margin-top: 10px; font-size: 13pt; text-transform: uppercase; letter-spacing: 2px;"><?= htmlspecialchars(t('Statement of Financial Position')) ?></h3>
     <p style="margin:0; font-size: 9pt;">As at <?= $cur_label ?></p>
 </div>
 
 <div class="card shadow-sm border-0 mb-4">
     <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center d-print-none">
-        <h5 class="mb-0 fw-bold text-success"><i class="bi bi-journal-text me-2"></i> Statement of Financial Position</h5>
-        <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
+        <h5 class="mb-0 fw-bold text-success"><i class="bi bi-journal-text me-2"></i> <?= htmlspecialchars(t('Statement of Financial Position')) ?></h5>
+        <button class="btn btn-sm btn-outline-secondary" onclick="window.print()"><i class="bi bi-printer"></i> <?= htmlspecialchars(t('Print')) ?></button>
     </div>
     <div class="card-body border-bottom bg-light d-print-none">
         <form method="GET" action="<?= getUrl('reports') ?>" class="row g-3 align-items-end">
@@ -85,7 +85,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                 </select>
             </div>
             <div class="col-md-3 d-grid">
-                <button type="submit" class="btn btn-success btn-sm text-white"><i class="bi bi-filter"></i> Generate Report</button>
+                <button type="submit" class="btn btn-success btn-sm text-white"><i class="bi bi-filter"></i> <?= htmlspecialchars(t('Generate Report')) ?></button>
             </div>
         </form>
     </div>
@@ -97,7 +97,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
     <?php if (!empty($d['meta']['project_filter_active'])): ?>
         <div class="alert alert-info border-0 mx-3 mt-3 py-2 d-print-none" style="font-size: 0.85rem;">
             <i class="bi bi-info-circle me-2"></i>
-            Project filter active. Cash, Inventory, Fixed Assets, Salaries, Equity are <strong>company-wide</strong> and not shown here.
+            <?= htmlspecialchars(t('Project filter active. Cash, Inventory, Fixed Assets, Salaries, Equity are')) ?> <strong><?= htmlspecialchars(t('company-wide')) ?></strong> <?= htmlspecialchars(t('and not shown here.')) ?>
         </div>
     <?php endif; ?>
     <?php if (isset($d['meta']['is_admin']) && $d['meta']['is_admin'] === false): ?>
@@ -119,10 +119,10 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                 </thead>
                 <tbody>
                     <!-- ===== ASSETS ===== -->
-                    <tr class="bs-section-head"><td colspan="3" class="ps-3 fw-bold text-uppercase text-success">ASSETS</td></tr>
+                    <tr class="bs-section-head"><td colspan="3" class="ps-3 fw-bold text-uppercase text-success"><?= htmlspecialchars(t('ASSETS')) ?></td></tr>
 
                     <!-- Current Assets -->
-                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold">Current Assets</td></tr>
+                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold"><?= htmlspecialchars(t('Current Assets')) ?></td></tr>
                     <?php
                     $bs_render = function($lines) {
                         foreach ($lines as $l) {
@@ -144,13 +144,13 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                     }
                     ?>
                     <tr class="bs-subtotal">
-                        <td class="ps-4 fw-bold">Total Current Assets</td>
+                        <td class="ps-4 fw-bold"><?= htmlspecialchars(t('Total Current Assets')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top"><?= number_format($d['sections']['current_assets']['total'], 2) ?></td>
                         <td class="text-end pe-4 font-monospace fw-bold border-top text-muted"><?= number_format($d['sections']['current_assets']['comparative_total'], 2) ?></td>
                     </tr>
 
                     <!-- Non-Current Assets -->
-                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3">Non-Current Assets</td></tr>
+                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3"><?= htmlspecialchars(t('Non-Current Assets')) ?></td></tr>
                     <?php
                     if (empty($d['sections']['non_current_assets']['lines'])) {
                         echo '<tr><td class="ps-5 text-muted small">No non-current assets</td><td colspan="2"></td></tr>';
@@ -159,22 +159,22 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                     }
                     ?>
                     <tr class="bs-subtotal">
-                        <td class="ps-4 fw-bold">Total Non-Current Assets</td>
+                        <td class="ps-4 fw-bold"><?= htmlspecialchars(t('Total Non-Current Assets')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top"><?= number_format($d['sections']['non_current_assets']['total'], 2) ?></td>
                         <td class="text-end pe-4 font-monospace fw-bold border-top text-muted"><?= number_format($d['sections']['non_current_assets']['comparative_total'], 2) ?></td>
                     </tr>
 
                     <tr class="bs-grand">
-                        <td class="ps-4 fw-bold text-uppercase">TOTAL ASSETS</td>
+                        <td class="ps-4 fw-bold text-uppercase"><?= htmlspecialchars(t('TOTAL ASSETS')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top border-top-2 text-success"><?= number_format($d['totals']['total_assets'], 2) ?></td>
                         <td class="text-end pe-4 font-monospace fw-bold border-top border-top-2 text-muted"><?= number_format($d['totals']['comparative']['total_assets'], 2) ?></td>
                     </tr>
 
                     <!-- ===== EQUITY & LIABILITIES ===== -->
-                    <tr class="bs-section-head pt-2"><td colspan="3" class="ps-3 fw-bold text-uppercase text-success pt-4">EQUITY &amp; LIABILITIES</td></tr>
+                    <tr class="bs-section-head pt-2"><td colspan="3" class="ps-3 fw-bold text-uppercase text-success pt-4"><?= htmlspecialchars(t('EQUITY & LIABILITIES')) ?></td></tr>
 
                     <!-- Equity -->
-                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold">Equity</td></tr>
+                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold"><?= htmlspecialchars(t('Equity')) ?></td></tr>
                     <?php
                     if (empty($d['sections']['equity']['lines'])) {
                         echo '<tr><td class="ps-5 text-muted small">No equity balances</td><td colspan="2"></td></tr>';
@@ -183,24 +183,24 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                     }
                     ?>
                     <tr class="bs-subtotal">
-                        <td class="ps-4 fw-bold">Total Equity</td>
+                        <td class="ps-4 fw-bold"><?= htmlspecialchars(t('Total Equity')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top"><?= number_format($d['sections']['equity']['total'], 2) ?></td>
                         <td class="text-end pe-4 font-monospace fw-bold border-top text-muted"><?= number_format($d['sections']['equity']['comparative_total'], 2) ?></td>
                     </tr>
 
                     <!-- Non-Current Liabilities — shown only when present (hidden when BMS has none) -->
                     <?php if (!empty($d['sections']['non_current_liabilities']['lines'])): ?>
-                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3">Non-Current Liabilities</td></tr>
+                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3"><?= htmlspecialchars(t('Non-Current Liabilities')) ?></td></tr>
                     <?php $bs_render($d['sections']['non_current_liabilities']['lines']); ?>
                     <tr class="bs-subtotal">
-                        <td class="ps-4 fw-bold">Total Non-Current Liabilities</td>
+                        <td class="ps-4 fw-bold"><?= htmlspecialchars(t('Total Non-Current Liabilities')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top"><?= number_format($d['sections']['non_current_liabilities']['total'], 2) ?></td>
                         <td class="text-end pe-4 font-monospace fw-bold border-top text-muted"><?= number_format($d['sections']['non_current_liabilities']['comparative_total'], 2) ?></td>
                     </tr>
                     <?php endif; ?>
 
                     <!-- Current Liabilities -->
-                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3">Current Liabilities</td></tr>
+                    <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3"><?= htmlspecialchars(t('Current Liabilities')) ?></td></tr>
                     <?php
                     if (empty($d['sections']['current_liabilities']['lines'])) {
                         echo '<tr><td class="ps-5 text-muted small">No current liability balances</td><td colspan="2"></td></tr>';
@@ -209,13 +209,13 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                     }
                     ?>
                     <tr class="bs-subtotal">
-                        <td class="ps-4 fw-bold">Total Current Liabilities</td>
+                        <td class="ps-4 fw-bold"><?= htmlspecialchars(t('Total Current Liabilities')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top"><?= number_format($d['sections']['current_liabilities']['total'], 2) ?></td>
                         <td class="text-end pe-4 font-monospace fw-bold border-top text-muted"><?= number_format($d['sections']['current_liabilities']['comparative_total'], 2) ?></td>
                     </tr>
 
                     <tr class="bs-grand">
-                        <td class="ps-4 fw-bold text-uppercase">TOTAL EQUITY &amp; LIABILITIES</td>
+                        <td class="ps-4 fw-bold text-uppercase"><?= htmlspecialchars(t('TOTAL EQUITY & LIABILITIES')) ?></td>
                         <td class="text-end font-monospace fw-bold border-top border-top-2 text-success"><?= number_format($d['totals']['liab_plus_equity'], 2) ?></td>
                         <td class="text-end pe-4 font-monospace fw-bold border-top border-top-2 text-muted"><?= number_format($d['totals']['comparative']['total_liabilities'] + $d['totals']['comparative']['total_equity'], 2) ?></td>
                     </tr>
@@ -226,7 +226,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
 
     <!-- Statement of Changes in Equity -->
     <div class="card-body pt-4 border-top">
-        <h6 class="text-uppercase text-success fw-bold mb-3"><i class="bi bi-arrow-left-right me-1"></i> Statement of Changes in Equity</h6>
+        <h6 class="text-uppercase text-success fw-bold mb-3"><i class="bi bi-arrow-left-right me-1"></i> <?= htmlspecialchars(t('Statement of Changes in Equity')) ?></h6>
         <div class="table-responsive">
             <table class="table table-sm align-middle mb-0">
                 <tbody>
@@ -248,7 +248,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
             <div class="alert alert-success d-flex align-items-start mb-2 border-0">
                 <i class="bi bi-check-circle-fill me-2 mt-1"></i>
                 <div>
-                    <strong>Balance Sheet balances.</strong> Total Assets = Total Equity &amp; Liabilities, derived from the general ledger.
+                    <strong><?= htmlspecialchars(t('Balance Sheet balances.')) ?></strong> <?= htmlspecialchars(t('Total Assets = Total Equity & Liabilities, derived from the general ledger.')) ?>
                 </div>
             </div>
         <?php else: ?>
@@ -258,13 +258,13 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
             </div>
         <?php endif; ?>
         <div class="small text-muted">
-            <strong>Notes:</strong>
+            <strong><?= htmlspecialchars(t('Notes:')) ?></strong>
             <ol class="mb-0 ps-3">
-                <li>Accrual basis. Revenue is recognised when earned (invoice / IPC / POS) and costs when incurred; Trade Receivables and Trade Payables are outstanding balances.</li>
-                <li>Property, Plant &amp; Equipment shown at cost less accumulated depreciation. Depreciation engine is in Phase 2 of the assets module — accumulated depreciation will populate after the first depreciation run.</li>
-                <li>Bad debt provisioning not yet applied. Trade Receivables shown gross.</li>
-                <li>Borrowings / Long-term loans are excluded from this report per company policy.</li>
-                <li>Retained Earnings is GL-derived (accumulated profit to date), split into brought-forward (prior years) and current-year profit.</li>
+                <li><?= htmlspecialchars(t('Accrual basis. Revenue is recognised when earned (invoice / IPC / POS) and costs when incurred; Trade Receivables and Trade Payables are outstanding balances.')) ?></li>
+                <li><?= htmlspecialchars(t('Property, Plant & Equipment shown at cost less accumulated depreciation. Depreciation engine is in Phase 2 of the assets module — accumulated depreciation will populate after the first depreciation run.')) ?></li>
+                <li><?= htmlspecialchars(t('Bad debt provisioning not yet applied. Trade Receivables shown gross.')) ?></li>
+                <li><?= htmlspecialchars(t('Borrowings / Long-term loans are excluded from this report per company policy.')) ?></li>
+                <li><?= htmlspecialchars(t('Retained Earnings is GL-derived (accumulated profit to date), split into brought-forward (prior years) and current-year profit.')) ?></li>
             </ol>
         </div>
     </div>
