@@ -164,7 +164,7 @@ function handleCustomerDocumentUpload($pdo, $customer_id, $post_data, $files) {
         $upload_dir = __DIR__ . '/../../../' . $rel_dir;
         if (!file_exists($upload_dir)) {
             if (!mkdir($upload_dir, 0755, true)) {
-                throw new Exception("Failed to create upload directory");
+                throw new Exception(t("Failed to create upload directory"));
             }
         }
 
@@ -176,11 +176,11 @@ function handleCustomerDocumentUpload($pdo, $customer_id, $post_data, $files) {
         $max_size = 10 * 1024 * 1024; // 10MB
 
         if (!in_array($file_ext, $allowed_types)) {
-            throw new Exception("File type not allowed. Allowed types: " . implode(', ', $allowed_types));
+            throw new Exception(t("File type not allowed. Allowed types: ") . implode(', ', $allowed_types));
         }
 
         if ($file['size'] > $max_size) {
-            throw new Exception("File size exceeds 10MB limit");
+            throw new Exception(t("File size exceeds 10MB limit"));
         }
 
         // Generate unique filename
@@ -189,7 +189,7 @@ function handleCustomerDocumentUpload($pdo, $customer_id, $post_data, $files) {
 
         assertUploadWithinQuota($pdo, (int)$file['size']);
         if (!move_uploaded_file($file['tmp_name'], $target_path)) {
-            throw new Exception("Failed to upload file");
+            throw new Exception(t("Failed to upload file"));
         }
 
         // Check if customer_documents table exists, create if not
@@ -259,7 +259,7 @@ function deleteCustomerDocument($pdo, $doc_id) {
         $doc = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$doc) {
-            throw new Exception("Document not found");
+            throw new Exception(t("Document not found"));
         }
 
         // Delete file from server — resolve to absolute (handles both the new

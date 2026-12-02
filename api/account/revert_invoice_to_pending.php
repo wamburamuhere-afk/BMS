@@ -46,7 +46,7 @@ try {
     $row = $pdo->prepare("SELECT status, invoice_number FROM invoices WHERE invoice_id = ? FOR UPDATE");
     $row->execute([$invoice_id]);
     $inv = $row->fetch(PDO::FETCH_ASSOC);
-    if (!$inv) throw new Exception('Invoice not found.');
+    if (!$inv) throw new Exception(t('Invoice not found.'));
 
     $current = $inv['status'];
     if (!in_array($current, ['reviewed', 'approved'], true)) {
@@ -58,7 +58,7 @@ try {
     $payChk = $pdo->prepare("SELECT COUNT(*) FROM payments WHERE invoice_id = ? AND status = 'completed'");
     $payChk->execute([$invoice_id]);
     if ((int)$payChk->fetchColumn() > 0) {
-        throw new Exception('This invoice has completed payment(s) and cannot be sent back to Pending. Void the payment(s) first.');
+        throw new Exception(t('This invoice has completed payment(s) and cannot be sent back to Pending. Void the payment(s) first.'));
     }
 
     $uid = (int)$_SESSION['user_id'];

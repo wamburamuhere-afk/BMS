@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-02 — i18n(sw): Sales, Invoices and Customers server messages
+
+- **api/** (sales, invoice, customer, payment, credit note, return, LPO endpoints) and the matching pages: messages shown to users now go through t() (322 places).
+- **lang/sw.php**: 110 new Swahili messages.
+
 ## 2026-12-02 — i18n(sw): Sales, Invoices and Customers page text
 
 - **app/bms/sales/**, **app/bms/invoice/**, **app/bms/customer/** (69 files): page text and pop-up messages now go through the translation helpers.

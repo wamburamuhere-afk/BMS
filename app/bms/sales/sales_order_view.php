@@ -66,7 +66,7 @@ if (!$order) {
 // able to open a sales order drawn from a different one.
 if (!empty($order['warehouse_id']) && !userCan('warehouse', (int)$order['warehouse_id'])) {
     if (!headers_sent()) http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 // Log Activity

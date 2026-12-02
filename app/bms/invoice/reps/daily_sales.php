@@ -9,7 +9,7 @@
 require_once __DIR__ . '/../../../../roots.php';
 if (!canView('reports')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 $group_by    = $_GET['g'] ?? $_GET['group_by'] ?? 'daily';

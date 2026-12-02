@@ -9,13 +9,13 @@ require_once __DIR__ . '/../../../../roots.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/permissions.php';
 
-if (!defined('BMS_CUSTOMER_COPY') && !isAuthenticated()) die("Unauthorized");
+if (!defined('BMS_CUSTOMER_COPY') && !isAuthenticated()) die(t("Unauthorized"));
 
 // Phase 5a — print pages get a canView gate (admin auto-bypass)
-if (!defined('BMS_CUSTOMER_COPY') && !canView('sales_orders')) die("Access Denied");
+if (!defined('BMS_CUSTOMER_COPY') && !canView('sales_orders')) die(t("Access Denied"));
 
 $quotation_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($quotation_id <= 0) die("Invalid Quotation ID");
+if ($quotation_id <= 0) die(t("Invalid Quotation ID"));
 
 // Phase C — block printing quotations on projects not in user scope (HTML-safe)
 if (!defined('BMS_CUSTOMER_COPY')) assertScopeForRecordHtml('quotations', 'sales_order_id', $quotation_id);
@@ -57,7 +57,7 @@ try {
     $stmt->execute([$quotation_id]);
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$order) die("Quotation not found");
+    if (!$order) die(t("Quotation not found"));
 
     if (!defined('BMS_CUSTOMER_COPY')) logActivity($pdo, $_SESSION['user_id'], 'Print Quotation',
         ($_SESSION['username'] ?? 'User') . " printed Quotation #{$order['order_number']}");
@@ -73,9 +73,9 @@ try {
     // Every line a service = created with the Service switch on: print Service Name + Description, no Product Code.
     $svcLayout = !empty($items) && !array_filter($items, fn($r) => (int)($r['svc_is_service'] ?? 0) !== 1);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $doc_title  = 'QUOTATION';

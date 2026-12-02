@@ -27,7 +27,7 @@ try {
     
     // Validate inputs
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception("Invalid request method");
+        throw new Exception(t("Invalid request method"));
     }
 
     $invoice_id = intval($_POST['invoice_id'] ?? 0);
@@ -42,7 +42,7 @@ try {
     $received_into_account_id = !empty($_POST['received_into_account_id']) ? (int)$_POST['received_into_account_id'] : null;
 
     if ($invoice_id <= 0 || $amount <= 0) {
-        throw new Exception("Invalid invoice ID or amount.");
+        throw new Exception(t("Invalid invoice ID or amount."));
     }
 
     // Phase C — block payment recording against invoices on projects not in user scope
@@ -54,11 +54,11 @@ try {
     $invoice = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$invoice) {
-        throw new Exception("Invoice not found.");
+        throw new Exception(t("Invoice not found."));
     }
 
     if (!in_array($invoice['status'], ['approved', 'overdue', 'partial'], true)) {
-        throw new Exception("Payment cannot be recorded — invoice must be approved, overdue, or partial.");
+        throw new Exception(t("Payment cannot be recorded — invoice must be approved, overdue, or partial."));
     }
 
     // Sales-side WHT (the customer withheld it from us → a receivable / tax credit).
@@ -72,10 +72,10 @@ try {
     $wht_amt  = $wht_rate > 0 ? computeWht($wht_base, $wht_rate) : 0.0;
     $wht_acc  = $wht_amt > 0 ? whtReceivableAccountId($pdo) : null;
     if ($wht_amt > 0 && !$wht_acc) {
-        throw new Exception("WHT was selected but no WHT Receivable account is configured. Ask an admin to set it in settings.");
+        throw new Exception(t("WHT was selected but no WHT Receivable account is configured. Ask an admin to set it in settings."));
     }
     if ($wht_amt > 0 && $wht_amt >= $amount) {
-        throw new Exception("Withholding tax cannot meet or exceed the amount being settled.");
+        throw new Exception(t("Withholding tax cannot meet or exceed the amount being settled."));
     }
 
     // MONEY-SAFETY (Step 4): a COMPLETED payment moves money now — it must land in a
@@ -264,7 +264,7 @@ try {
     }
     logActivity($pdo, $_SESSION['user_id'], $log_note);
 
-    $response = ['success' => true, 'message' => 'Payment recorded successfully', 'payment_id' => $payment_id];
+    $response = ['success' => true, 'message' => t('Payment recorded successfully'), 'payment_id' => $payment_id];
     if (!empty($post_result['posted'])) {
         $response['journal_entry_id'] = $post_result['entry_id'];
     }

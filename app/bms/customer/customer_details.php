@@ -24,7 +24,7 @@ $stmt->execute([$customer_id]);
 $customer = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$customer) {
-    die("Customer not found");
+    die(t("Customer not found"));
 }
 
 // Fetch customer's invoices directly

@@ -41,10 +41,10 @@ try {
     $amount      = round((float)($_POST['amount'] ?? 0), 2);
     $apply_date  = $_POST['apply_date'] ?? date('Y-m-d');
 
-    if ($customer_id <= 0) throw new Exception('Select a customer.');
-    if ($invoice_id <= 0) throw new Exception('Select an invoice to apply the advance to.');
-    if ($amount <= 0) throw new Exception('Amount must be greater than zero.');
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $apply_date)) throw new Exception('A valid date is required.');
+    if ($customer_id <= 0) throw new Exception(t('Select a customer.'));
+    if ($invoice_id <= 0) throw new Exception(t('Select an invoice to apply the advance to.'));
+    if ($amount <= 0) throw new Exception(t('Amount must be greater than zero.'));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $apply_date)) throw new Exception(t('A valid date is required.'));
 
     $pdo->beginTransaction();
 
@@ -55,16 +55,16 @@ try {
     $inv->execute([$invoice_id]);
     $invoice = $inv->fetch(PDO::FETCH_ASSOC);
     if (!$invoice) throw new Exception("Invoice #$invoice_id not found.");
-    if ((int)$invoice['customer_id'] !== $customer_id) throw new Exception('That invoice does not belong to this customer.');
+    if ((int)$invoice['customer_id'] !== $customer_id) throw new Exception(t('That invoice does not belong to this customer.'));
     $balance_due = (float)$invoice['balance_due'];
     if ($amount > $balance_due + 0.01) {
-        throw new Exception('Apply amount (' . number_format($amount, 2) . ') exceeds the invoice balance (' . number_format($balance_due, 2) . ').');
+        throw new Exception(t('Apply amount (') . number_format($amount, 2) . t(') exceeds the invoice balance (') . number_format($balance_due, 2) . ').');
     }
 
     // Available advance for this customer.
     $available = customerAdvanceAvailable($pdo, $customer_id);
     if ($amount > $available + 0.01) {
-        throw new Exception('Apply amount (' . number_format($amount, 2) . ') exceeds the available advance (' . number_format($available, 2) . ').');
+        throw new Exception(t('Apply amount (') . number_format($amount, 2) . t(') exceeds the available advance (') . number_format($available, 2) . ').');
     }
 
     $project_id = $invoice['project_id'] !== null ? (int)$invoice['project_id'] : null;
@@ -97,14 +97,14 @@ try {
         $post = postAdvanceApplication($pdo, $allocId, $take, $apply_date, $project_id,
             (int)$_SESSION['user_id'], "{$ap['payment_number']} → invoice #$invoice_id");
         if (empty($post['posted'])) {
-            throw new Exception('Could not post the advance application to the ledger (' . ($post['reason'] ?? 'unknown') . ').');
+            throw new Exception(t('Could not post the advance application to the ledger (') . ($post['reason'] ?? 'unknown') . ').');
         }
         $remaining = round($remaining - $take, 2);
         $applied_total = round($applied_total + $take, 2);
     }
 
     if ($applied_total + 0.01 < $amount) {
-        throw new Exception('Only ' . number_format($applied_total, 2) . ' of the advance could be applied — insufficient available balance.');
+        throw new Exception(t('Only ') . number_format($applied_total, 2) . t(' of the advance could be applied — insufficient available balance.'));
     }
 
     // Recompute the invoice's paid total (all 'invoice' allocations + legacy single payments).
@@ -130,7 +130,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Advance applied: ' . number_format($applied_total, 2) . ' to invoice #' . $invoice_id . '.',
+        'message' => t('Advance applied: ') . number_format($applied_total, 2) . t(' to invoice #') . $invoice_id . '.',
         'applied' => $applied_total,
         'invoice_status' => $newStatus,
         'available_balance' => customerAdvanceAvailable($pdo, $customer_id),

@@ -7,8 +7,8 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/warehouse_scope.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('lpo')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('lpo')) die(t("Access Denied"));
 
 $lpo_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 assertScopeForRecordHtml('customer_lpos', 'lpo_id', $lpo_id);
@@ -33,13 +33,13 @@ $stmt = $pdo->prepare("
 $stmt->execute([$lpo_id]);
 $lpo = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$lpo) die("LPO not found");
+if (!$lpo) die(t("LPO not found"));
 
 // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope, not just
 // project — a user granted only some of a project's warehouses shouldn't be
 // able to print an LPO drawn from a different one.
 if (!empty($lpo['warehouse_id']) && !userCan('warehouse', (int)$lpo['warehouse_id'])) {
-    die(isShopLabel() ? "Access denied: this shop is not in your assigned scope." : "Access denied: this warehouse is not in your assigned scope.");
+    die(isShopLabel() ? t("Access denied: this shop is not in your assigned scope.") : t("Access denied: this warehouse is not in your assigned scope."));
 }
 
 $stmtItems = $pdo->prepare("SELECT * FROM customer_lpo_items WHERE lpo_id = ? ORDER BY sort_order, item_id");

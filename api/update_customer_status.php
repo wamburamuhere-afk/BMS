@@ -67,9 +67,9 @@ try {
     
     echo json_encode([
         'success' => true, 
-        'message' => "Customer status updated to " . ucfirst($status)
+        'message' => t("Customer status updated to ") . ucfirst($status)
     ]);
     
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
 }

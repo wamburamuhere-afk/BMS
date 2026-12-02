@@ -140,7 +140,7 @@ if ($method === 'GET') {
         } catch (PDOException $e) {
             error_log('received_invoices list: ' . $e->getMessage());
             http_response_code(500);
-            echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
         }
         exit;
     }
@@ -185,7 +185,7 @@ if ($method === 'GET') {
             // invoice could still fetch it directly by id.
             if (!empty($row['warehouse_id']) && !userCan('warehouse', (int)$row['warehouse_id'])) {
                 http_response_code(403);
-                echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this invoice belongs to a shop not in your scope.' : 'Access denied: this invoice belongs to a warehouse not in your scope.']);
+                echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this invoice belongs to a shop not in your scope.') : 'Access denied: this invoice belongs to a warehouse not in your scope.']);
                 exit;
             }
             // Line items (supplier invoices) for edit / view / print.
@@ -197,7 +197,7 @@ if ($method === 'GET') {
         } catch (PDOException $e) {
             error_log('received_invoices get: ' . $e->getMessage());
             http_response_code(500);
-            echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
         }
         exit;
     }
@@ -669,12 +669,12 @@ if ($action === 'create') {
         $pdo->commit();
         logActivity($pdo, $_SESSION['user_id'],
             "Recorded received invoice #{$invoice_ref} from {$invoice_type} ID {$supplier_id} — amount {$amount}");
-        echo json_encode(['success' => true, 'message' => 'Invoice recorded successfully', 'id' => $new_id]);
+        echo json_encode(['success' => true, 'message' => t('Invoice recorded successfully'), 'id' => $new_id]);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices create: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
     }
     exit;
 }
@@ -810,7 +810,7 @@ if ($action === 'update') {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices update: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
     }
     exit;
 }
@@ -875,12 +875,12 @@ if ($action === 'change_status') {
         $pdo->commit();
         logActivity($pdo, $_SESSION['user_id'], "Invoice #{$row['invoice_ref']}: {$current} → {$new_status}");
         $labels = ['reviewed' => 'Reviewed', 'approved' => 'Approved'];
-        echo json_encode(['success' => true, 'message' => 'Invoice ' . ($labels[$new_status] ?? $new_status) . ' successfully']);
+        echo json_encode(['success' => true, 'message' => t('Invoice ') . ($labels[$new_status] ?? $new_status) . ' successfully']);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices change_status: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
     }
     exit;
 }
@@ -909,7 +909,7 @@ if ($action === 'get_invoice_payments') {
         echo json_encode(['success' => true, 'data' => $rows->fetchAll(PDO::FETCH_ASSOC)]);
     } catch (PDOException $e) {
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
     }
     exit;
 }
@@ -962,7 +962,7 @@ if ($action === 'record_payment') {
     }
 
     if ($payment_amount > $remaining + 0.005) {
-        echo json_encode(['success' => false, 'message' => 'Payment amount (' . number_format($payment_amount, 2) . ') exceeds the remaining balance (' . number_format($remaining, 2) . ')']); exit;
+        echo json_encode(['success' => false, 'message' => t('Payment amount (') . number_format($payment_amount, 2) . t(') exceeds the remaining balance (') . number_format($remaining, 2) . ')']); exit;
     }
 
     // WHT is proportional to the fraction of invoice this payment covers.
@@ -1069,7 +1069,7 @@ if ($action === 'record_payment') {
         logActivity($pdo, $_SESSION['user_id'],
             "Payment of " . number_format($payment_amount, 2) . " recorded for invoice #{$inv['invoice_ref']} — method: {$payment_method}. {$status_note}{$wht_note}");
         $warn_note = $funds_warn ? ' ' . $funds_warn : '';
-        echo json_encode(['success' => true, 'message' => 'Payment recorded. ' . $status_note . $wht_note . $warn_note, 'new_status' => $new_status, 'funds_warning' => $funds_warn]);
+        echo json_encode(['success' => true, 'message' => t('Payment recorded. ') . $status_note . $wht_note . $warn_note, 'new_status' => $new_status, 'funds_warning' => $funds_warn]);
     } catch (MoneyPostingException $e) {
         // Money-safety: the ledger post failed — roll back and surface the real reason.
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -1078,7 +1078,7 @@ if ($action === 'record_payment') {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices record_payment: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
     }
     exit;
 }
@@ -1126,7 +1126,7 @@ if ($action === 'delete') {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices delete: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
     }
     exit;
 }

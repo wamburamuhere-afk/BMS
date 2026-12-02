@@ -9,11 +9,11 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/warehouse_scope.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('credit_notes')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('credit_notes')) die(t("Access Denied"));
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) die("Invalid Credit Note ID");
+if ($id <= 0) die(t("Invalid Credit Note ID"));
 
 global $pdo;
 
@@ -29,7 +29,7 @@ $_p->execute([$id]);
 $_pid = $_p->fetchColumn();
 if ($_pid && !userCan('project', (int)$_pid)) {
     http_response_code(403);
-    die('Access denied: this credit note belongs to a project not in your scope.');
+    die(t('Access denied: this credit note belongs to a project not in your scope.'));
 }
 
 try {
@@ -59,13 +59,13 @@ try {
     ");
     $stmt->execute([$id]);
     $cn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$cn) die("Credit note not found");
+    if (!$cn) die(t("Credit note not found"));
 
     // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope (the
     // source invoice/sales order's warehouse), not just project.
     if (!empty($cn['resolved_warehouse_id']) && !userCan('warehouse', (int)$cn['resolved_warehouse_id'])) {
         http_response_code(403);
-        die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     require_once __DIR__ . '/../../../../helpers.php';
@@ -82,7 +82,7 @@ try {
     $stmtItems->execute([$id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error");
+    die(t("Database Error"));
 }
 
 $currency = 'TZS';

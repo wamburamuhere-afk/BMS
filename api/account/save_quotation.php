@@ -75,7 +75,7 @@ try {
     $warehouse_id     = !empty($_POST['warehouse_id']) ? intval($_POST['warehouse_id']) : null;
 
     if (empty($customer_id) || empty($order_date) || empty($items)) {
-        throw new Exception("Missing required fields (Customer, Date, or Items)");
+        throw new Exception(t("Missing required fields (Customer, Date, or Items)"));
     }
 
     // An approved quotation is locked — it cannot be edited.
@@ -84,10 +84,10 @@ try {
         $cur->execute([$quotation_id]);
         $curStatus = $cur->fetchColumn();
         if ($curStatus === false) {
-            throw new Exception("Quotation not found");
+            throw new Exception(t("Quotation not found"));
         }
         if ($curStatus === 'approved') {
-            throw new Exception("An approved quotation can no longer be edited.");
+            throw new Exception(t("An approved quotation can no longer be edited."));
         }
     }
 
@@ -211,10 +211,10 @@ try {
     if ($srId > 0) {
         require_once __DIR__ . '/../../core/vendor_context.php';
         require_once __DIR__ . '/../../core/subscription_requests.php';
-        if (!isPlatformVendorContext()) throw new Exception('Subscription requests are handled only at BJP.');
+        if (!isPlatformVendorContext()) throw new Exception(t('Subscription requests are handled only at BJP.'));
         $sr = srGet($pdo, $srId);
         if (!$sr || !srMarkQuoted($pdo, $srId, (int)$quotation_id, (int)$_SESSION['user_id'])) {
-            throw new Exception('That request was already handled. Open Quotations → Requests from systems again.');
+            throw new Exception(t('That request was already handled. Open Quotations → Requests from systems again.'));
         }
         if (!empty($_POST['link_tenant'])) $srLink = $sr;
     }
@@ -262,7 +262,7 @@ try {
 
     echo json_encode([
         'success'      => true,
-        'message'      => 'Quotation saved successfully.' . ($srId > 0 ? " Request {$sr['request_number']} is now quoted." : '') . $linkNote,
+        'message'      => t('Quotation saved successfully.') . ($srId > 0 ? " Request {$sr['request_number']} is now quoted." : '') . $linkNote,
         'quotation_id' => $quotation_id,
         'order_number' => $log_number,
     ]);

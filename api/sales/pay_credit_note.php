@@ -82,13 +82,13 @@ try {
     if ($cnTax > 0 && $cnNet > 0) {
         $outVat = outputVatAccountId($pdo);
         if (!$outVat) {
-            throw new Exception('Output VAT account is not configured — cannot reverse the VAT on this refund. Ask an admin to set it before refunding a VAT credit note.');
+            throw new Exception(t('Output VAT account is not configured — cannot reverse the VAT on this refund. Ask an admin to set it before refunding a VAT credit note.'));
         }
         requireCashBankAccount($pdo, $paidFrom, 'Paid From');   // money-safety: real cash/bank only
         $txnId = postCreditNoteRefundVat($pdo, $cn['credit_note_number'], $paidFrom, $sraAccountId, (int)$outVat,
                                          $amount, $cnTax, $cn['credit_date'], $desc, $projectId, (int)$_SESSION['user_id']);
         if (!$txnId) {
-            throw new Exception('The VAT refund could not be posted to the ledger. Nothing was saved.');
+            throw new Exception(t('The VAT refund could not be posted to the ledger. Nothing was saved.'));
         }
     } else {
         $txnId = postOutflowOrFail($pdo, 'credit_note_refund', $paidFrom, $sraAccountId,

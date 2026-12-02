@@ -30,7 +30,7 @@ try {
 
     $id = intval($_POST['quotation_id'] ?? $_POST['id'] ?? 0);
     if (!$id) {
-        throw new Exception("Missing quotation ID");
+        throw new Exception(t("Missing quotation ID"));
     }
 
     // Phase C — block approvals against quotations on projects not in user scope
@@ -40,10 +40,10 @@ try {
     $stmt->execute([$id]);
     $quote = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$quote) {
-        throw new Exception("Quotation not found");
+        throw new Exception(t("Quotation not found"));
     }
     if ($quote['status'] !== 'reviewed') {
-        throw new Exception("Only a reviewed quotation can be approved (current status: " . ucfirst($quote['status']) . ").");
+        throw new Exception(t("Only a reviewed quotation can be approved (current status: ") . ucfirst($quote['status']) . ").");
     }
 
     $actor = workflowActorSnapshot();

@@ -31,13 +31,13 @@ try {
     $status       = $_POST['status'] ?? '';
 
     if (!$quotation_id || !$status) {
-        throw new Exception("Missing quotation ID or status");
+        throw new Exception(t("Missing quotation ID or status"));
     }
     assertScopeForRecord('quotations', 'sales_order_id', $quotation_id);
 
     $valid_statuses = ['draft', 'pending', 'approved', 'cancelled'];
     if (!in_array($status, $valid_statuses, true)) {
-        throw new Exception("Invalid status");
+        throw new Exception(t("Invalid status"));
     }
 
     $info = $pdo->prepare("SELECT order_number FROM quotations WHERE sales_order_id = ?");
@@ -45,7 +45,7 @@ try {
     $quotation = $info->fetch(PDO::FETCH_ASSOC);
 
     if (!$quotation) {
-        throw new Exception("Quotation not found");
+        throw new Exception(t("Quotation not found"));
     }
 
     $pdo->prepare("UPDATE quotations SET status = ?, updated_at = NOW(), updated_by = ? WHERE sales_order_id = ?")

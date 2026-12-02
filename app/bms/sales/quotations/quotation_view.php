@@ -55,7 +55,7 @@ if (!$quote) {
 // able to open a quotation drawn from a different one.
 if (!empty($quote['warehouse_id']) && !userCan('warehouse', (int)$quote['warehouse_id'])) {
     if (!headers_sent()) http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 logActivity($pdo, $_SESSION['user_id'], 'View Quotation',

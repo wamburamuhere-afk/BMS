@@ -67,7 +67,7 @@ if (!$invoice) {
 // able to open an invoice drawn from a different one.
 if (!empty($invoice['warehouse_id']) && !userCan('warehouse', (int)$invoice['warehouse_id'])) {
     if (!headers_sent()) http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 // Edit/Delete gating per three_approval.md: once approved, only admin can edit.

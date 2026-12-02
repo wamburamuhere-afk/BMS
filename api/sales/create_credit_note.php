@@ -79,7 +79,7 @@ try {
         $subtotal += $base; $total_tax += $tax;
         $clean[] = ['pid'=>$pid,'desc'=>$desc,'qty'=>$qty,'price'=>$price,'rate'=>$rate,'tax'=>$tax,'total'=>$base+$tax];
     }
-    if (count($clean) === 0) { throw new Exception('No valid line items.'); }
+    if (count($clean) === 0) { throw new Exception(t('No valid line items.')); }
     $grand_total = $subtotal + $total_tax;
 
     $number = cn_next_number($pdo);
@@ -132,7 +132,7 @@ try {
         'entity_id'   => (int)$cn_id,
         'customer_id' => $customer_id > 0 ? (int)$customer_id : null,
         'title'       => 'Credit note pending: ' . $number,
-        'message'     => 'A new credit note ' . $number . ' has been created and needs attention.',
+        'message'     => t('A new credit note ') . $number . t(' has been created and needs attention.'),
         'action_url'  => 'credit_note_view?id=' . (int)$cn_id,
     ]);
 

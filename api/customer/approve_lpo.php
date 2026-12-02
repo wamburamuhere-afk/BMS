@@ -20,7 +20,7 @@ if (!canApprove('lpo')) {
 try {
     global $pdo;
     $lpo_id = isset($_POST['lpo_id']) ? intval($_POST['lpo_id']) : 0;
-    if (!$lpo_id) throw new Exception('Invalid LPO ID');
+    if (!$lpo_id) throw new Exception(t('Invalid LPO ID'));
 
     assertScopeForRecord('customer_lpos', 'lpo_id', $lpo_id);
 
@@ -29,7 +29,7 @@ try {
     $stmt = $pdo->prepare("SELECT status, lpo_number FROM customer_lpos WHERE lpo_id = ? AND status != 'deleted' FOR UPDATE");
     $stmt->execute([$lpo_id]);
     $lpo = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$lpo) throw new Exception('LPO not found');
+    if (!$lpo) throw new Exception(t('LPO not found'));
 
     assertApprovable($lpo['status']);
 

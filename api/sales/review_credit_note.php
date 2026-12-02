@@ -14,14 +14,14 @@ if (!canReview('credit_notes')) { http_response_code(403); echo json_encode(['su
 try {
     global $pdo;
     $id = intval($_POST['credit_note_id'] ?? $_POST['id'] ?? 0);
-    if (!$id) throw new Exception('Missing credit note ID');
+    if (!$id) throw new Exception(t('Missing credit note ID'));
 
     $stmt = $pdo->prepare("SELECT credit_note_number, status FROM credit_notes WHERE credit_note_id = ?");
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$row) throw new Exception('Credit note not found');
+    if (!$row) throw new Exception(t('Credit note not found'));
     if ($row['status'] !== 'pending') {
-        throw new Exception('Only a pending credit note can be sent for review (current: ' . ucfirst($row['status']) . ').');
+        throw new Exception(t('Only a pending credit note can be sent for review (current: ') . ucfirst($row['status']) . ').');
     }
 
     $actor = workflowActorSnapshot();

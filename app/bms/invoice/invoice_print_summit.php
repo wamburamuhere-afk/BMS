@@ -10,11 +10,11 @@ require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/workflow.php';
 require_once __DIR__ . '/../../../core/warehouse_scope.php';
 
-if (!defined('BMS_CUSTOMER_COPY') && !isAuthenticated()) die("Unauthorized");
-if (!defined('BMS_CUSTOMER_COPY') && !canView('invoices')) die("Access Denied");
+if (!defined('BMS_CUSTOMER_COPY') && !isAuthenticated()) die(t("Unauthorized"));
+if (!defined('BMS_CUSTOMER_COPY') && !canView('invoices')) die(t("Access Denied"));
 
 $invoice_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($invoice_id <= 0) die("Invalid Invoice ID");
+if ($invoice_id <= 0) die(t("Invalid Invoice ID"));
 
 if (!defined('BMS_CUSTOMER_COPY')) assertScopeForRecordHtml('invoices', 'invoice_id', $invoice_id);
 
@@ -51,14 +51,14 @@ try {
     $stmt->execute([$invoice_id]);
     $invoice = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$invoice) die("Invoice Not Found");
+    if (!$invoice) die(t("Invoice Not Found"));
 
     // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope, not
     // just project — a user granted only some of a project's warehouses
     // shouldn't be able to print an invoice drawn from a different one.
     if (!defined('BMS_CUSTOMER_COPY') && !empty($invoice['warehouse_id']) && !userCan('warehouse', (int)$invoice['warehouse_id'])) {
         http_response_code(403);
-        die('Access denied: this warehouse is not in your assigned scope.');
+        die(t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     $stmtItems = $pdo->prepare("
@@ -72,9 +72,9 @@ try {
     // Every line a service = created with the Service switch on: print Service Name + Description, no Product Code.
     $svcLayout = !empty($items) && !array_filter($items, fn($r) => (int)($r['svc_is_service'] ?? 0) !== 1);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $currency = $invoice['currency'] ?? bmsCompanyCurrency();

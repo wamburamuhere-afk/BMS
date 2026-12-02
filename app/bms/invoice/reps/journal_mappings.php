@@ -10,7 +10,7 @@ require_once __DIR__ . '/../../../../roots.php';
 // re-asserted here so this partial is safe under direct inclusion too.
 if (!canView('reports') || !canEdit('chart_of_accounts')) {
     http_response_code(403);
-    die('Access Denied — admin only');
+    die(t('Access Denied — admin only'));
 }
 global $pdo;
 

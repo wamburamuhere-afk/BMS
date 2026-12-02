@@ -9,11 +9,11 @@ require_once __DIR__ . '/../../../roots.php';
 require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/workflow.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('sales_orders')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('sales_orders')) die(t("Access Denied"));
 
 $sales_order_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($sales_order_id <= 0) die("Invalid Order ID");
+if ($sales_order_id <= 0) die(t("Invalid Order ID"));
 
 assertScopeForRecordHtml('sales_orders', 'sales_order_id', $sales_order_id);
 
@@ -52,7 +52,7 @@ try {
     $stmt->execute([$sales_order_id]);
     $order = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$order) die("Order not found");
+    if (!$order) die(t("Order not found"));
 
     $user_name = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $_SESSION['user_id'], "Print Sales Order", "$user_name printed Sales Order #{$order['order_number']} (Confirmation template)");
@@ -68,9 +68,9 @@ try {
     // Every line a service = created with the Service switch on: print Service Name + Description, no Product Code.
     $svcLayout = !empty($items) && !array_filter($items, fn($r) => (int)($r['svc_is_service'] ?? 0) !== 1);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $currency = $order['currency'] ?? bmsCompanyCurrency();

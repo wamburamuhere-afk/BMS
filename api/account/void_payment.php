@@ -66,7 +66,7 @@ try {
     // 1. Reverse the receipt's ledger entry (Dr AR / Cr Bank [+ Cr WHT Receivable]).
     $rev = reversePaymentReceived($pdo, $payment_id, $uid);
     if (empty($rev['reversed']) && ($rev['reason'] ?? '') !== 'already_reversed') {
-        throw new Exception('Could not reverse the receipt in the ledger (' . ($rev['reason'] ?? 'unknown') . '). Nothing was voided.');
+        throw new Exception(t('Could not reverse the receipt in the ledger (') . ($rev['reason'] ?? 'unknown') . t('). Nothing was voided.'));
     }
 
     // 2. Mark the payment cancelled (now excluded from all "completed" sums).

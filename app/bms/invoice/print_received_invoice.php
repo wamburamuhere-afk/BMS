@@ -5,11 +5,11 @@ ini_set('display_errors', 0);
 require_once __DIR__ . '/../../../roots.php';
 require_once ROOT_DIR . '/core/workflow.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('received_invoices')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('received_invoices')) die(t("Access Denied"));
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if (!$id) die("Invalid invoice ID");
+if (!$id) die(t("Invalid invoice ID"));
 
 // Phase C — block printing received invoices on projects not in user scope.
 assertScopeForRecordHtml('supplier_invoices', 'id', $id);
@@ -41,7 +41,7 @@ try {
     $inv = null;
 }
 
-if (!$inv) die("Invoice not found");
+if (!$inv) die(t("Invoice not found"));
 
 $inv_items = [];
 try {

@@ -30,11 +30,11 @@ $warehouse_id = isset($_GET['warehouse_id']) && $_GET['warehouse_id'] !== '' ? (
 if (!projectsModuleActive()) $project_id = null;
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    die('Access denied: this project is not in your assigned scope.');
+    die(t('Access denied: this project is not in your assigned scope.'));
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
     http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 $cf_je_scope = ($project_id !== null ? " AND je.project_id = " . (int)$project_id : scopeFilterSqlNullable('project', 'je'))
              . ($warehouse_id !== null ? " AND je.warehouse_id = " . (int)$warehouse_id : scopeFilterSqlNullable('warehouse', 'je'));

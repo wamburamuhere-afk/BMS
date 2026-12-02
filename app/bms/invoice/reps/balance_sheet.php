@@ -4,7 +4,7 @@
 require_once __DIR__ . '/../../../../roots.php';
 if (!canView('reports')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t("Access Denied"));
 }
 
 $as_of_date = $_GET['as_of_date'] ?? date('Y-m-d');

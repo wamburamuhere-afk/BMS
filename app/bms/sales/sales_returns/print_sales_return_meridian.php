@@ -14,11 +14,11 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 require_once __DIR__ . '/../../../../core/warehouse_scope.php';
 
-if (!isAuthenticated()) die("Unauthorized");
-if (!canView('sales_returns')) die("Access Denied");
+if (!isAuthenticated()) die(t("Unauthorized"));
+if (!canView('sales_returns')) die(t("Access Denied"));
 
 $return_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($return_id <= 0) die("Invalid Return ID");
+if ($return_id <= 0) die(t("Invalid Return ID"));
 
 global $pdo;
 
@@ -33,7 +33,7 @@ $_p->execute([$return_id]);
 $_pid = $_p->fetchColumn();
 if ($_pid && !userCan('project', (int)$_pid)) {
     http_response_code(403);
-    die('Access denied: this return belongs to a project not in your scope.');
+    die(t('Access denied: this return belongs to a project not in your scope.'));
 }
 
 try {
@@ -67,13 +67,13 @@ try {
     ");
     $stmt->execute([$return_id]);
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$return) die("Return not found");
+    if (!$return) die(t("Return not found"));
 
     // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope (the
     // source invoice/sales order's warehouse), not just project.
     if (!empty($return['resolved_warehouse_id']) && !userCan('warehouse', (int)$return['resolved_warehouse_id'])) {
         http_response_code(403);
-        die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     $action = "Print Sales Return";
@@ -91,9 +91,9 @@ try {
     $stmtItems->execute([$return_id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(t("Database Error: ") . $e->getMessage());
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(t("Error: ") . $e->getMessage());
 }
 
 $currency = $return['currency'] ?? bmsCompanyCurrency();
