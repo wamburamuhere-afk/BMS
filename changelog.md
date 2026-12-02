@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-02 — fix(nav): icon tooltip on hover, fly panel overflow, new-tenant top bar default
+
+**Changed:** `assets/js/bms-sidebar.js`, `core/nav_layout.php`
+
+- Folded sidebar icons now show a tooltip with the section name on hover
+- Fly panel (folded icon click) repositions after render using actual height — fixes overflow for all icons, not just Reports
+- New tenants default to the original top bar; sidebar is opt-in via Company Profile › Appearance
+
 ## 2026-12-02 — feat(nav): side menu for full BMS (desktop and phone), Company Profile › Appearance
 
 **Changed:** `header.php`, `core/nav_menu.php`, `core/nav_layout.php` (new), `assets/css/bms-sidebar.css` (new), `assets/js/bms-sidebar.js` (new), `app/constant/settings/company_profile.php`, `tests/test_sidebar_nav_cli.php` (new), `tests/test_header_nav_menu_cli.php`

@@ -1,17 +1,17 @@
 <?php
 // core/nav_layout.php
-// Menu layout for full BMS (Company Profile › Appearance): the side menu (default) or the
-// top bar as it always was. Smart POS (retail and restaurant) always keeps its own menu,
+// Menu layout for full BMS (Company Profile › Appearance): the top bar (default for new tenants)
+// or the side menu (opt-in via Company Profile › Appearance). Smart POS (retail and restaurant) always keeps its own menu,
 // bottom bar and phone side menu — this file never changes it.
 // The side menu is the SAME header markup laid out by assets/css/bms-sidebar.css +
 // assets/js/bms-sidebar.js, so permissions, features and modes are identical in both layouts.
 
 if (!function_exists('bmsNavLayout')) {
-    /** 'side' or 'top'. Smart POS is always 'top' (its menu is left exactly as it is). */
+    /** 'side' or 'top'. Smart POS is always 'top' (its menu is left exactly as it is). New tenants default to 'top'. */
     function bmsNavLayout(): string
     {
         if (function_exists('posSimpleModeEnabled') && posSimpleModeEnabled()) return 'top';
-        return getSetting('nav_layout', 'side') === 'top' ? 'top' : 'side';
+        return getSetting('nav_layout', 'top') === 'side' ? 'side' : 'top';
     }
 }
 
