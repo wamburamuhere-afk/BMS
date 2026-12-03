@@ -1089,6 +1089,11 @@ try {
 // ── 3. Verify through the real code path ────────────────────────────────────
 if (controlDbReady()) {
     say('  ✓ getControlPdo() connects and can read the registry');
+    // Adds only plans that are missing (hidden); never edits one that exists.
+    require_once __DIR__ . '/../core/smart_bms_plans_seed.php';
+    $seed = seedSmartBmsPlans();
+    say('  · Smart BMS plans: ' . count($seed['created']) . ' added, ' . count($seed['skipped']) . ' already there');
+    foreach ($seed['errors'] as $e) say('  ! Smart BMS plan seed: ' . $e);
 } else {
     die_with('Tables exist but getControlPdo() cannot read them. Check the CONTROL_DB_* environment variables.');
 }

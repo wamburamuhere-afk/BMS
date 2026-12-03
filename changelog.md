@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-02 — feat(plans): seed the Smart BMS plans (hidden)
+
+- **core/smart_bms_plans_seed.php** (new): Starter, Basic, Pro, Enterprise with users, modules and TSh prices; adds only missing plans.
+- **scripts/seed_smart_bms_plans.php** (new): run the seed by hand.
+- **scripts/setup_control_db.php**: runs the seed, so it reaches live on deploy.
+- **tests/test_smart_bms_plans_seed_cli.php** (new): prices, modules, hidden, safe to run twice.
+
 ## 2026-12-02 — i18n(sw): Area 3 — Operations module
 
 - **app/bms/operations/warehouse_stock_view.php**: section headings (Materials Received/Issued, Adjustments, Movement History, Stock Summary) and JS sectionNames object wrapped in t().
