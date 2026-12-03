@@ -211,12 +211,12 @@ if (!function_exists('platformProductProfile')) {
     /**
      * What a product means for a tenant — fixed in code by product_key, so a
      * rename never changes behaviour.
-     * The product also fixes the modules, so a plan's own ticks never count:
+     * Smart POS also fixes the modules; Smart BMS plans use their own ticks.
      *   bms_shop (Smart POS): Point of Sale + Warehouses — exactly what
      *       self-registration gives; Simple Mode on and locked, Shop wording on,
      *       Supplier Access on.
-     *   bms_full (Smart BMS): every module that is on by default for a new
-     *       company; Simple Mode off (unlocked), Shop wording off.
+     *   bms_full (Smart BMS): the modules ticked on the plan; Simple Mode off
+     *       (unlocked), Shop wording off.
      * Null product (internal plans) = fixed_features null: the plan's own ticks.
      * Extra modules for one tenant go through that tenant's module grants.
      *
@@ -229,7 +229,7 @@ if (!function_exists('platformProductProfile')) {
             return ['fixed_features' => SMART_POS_MODULES, 'simple_mode' => true, 'simple_locked' => true, 'shop_mode' => true, 'supplier_access' => true];
         }
         if ($productKey === 'bms_full') {
-            return ['fixed_features' => planDefaultOnFeatures(), 'simple_mode' => false, 'simple_locked' => false, 'shop_mode' => false, 'supplier_access' => null];
+            return ['fixed_features' => null, 'simple_mode' => false, 'simple_locked' => false, 'shop_mode' => false, 'supplier_access' => null];
         }
         return $none;
     }

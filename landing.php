@@ -717,6 +717,17 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
             </div>
           </div>
           <?php endforeach; ?>
+          <?php if (!empty($pr['request'])): $rq = $pr['request']; ?>
+          <div class="plan">
+            <h2 style="margin-top:6px;font-size:24px;font-weight:800"><?= $h($rq['name']) ?></h2>
+            <p class="per" style="margin-top:4px"><?= $h($rq['tagline']) ?></p>
+            <p class="price" style="font-size:24px"><?= $h($rq['price']) ?></p>
+            <a class="btn btn-line" style="margin-top:18px" href="<?= $h($url('contact')) ?>"><?= $h($rq['button']) ?></a>
+            <div style="margin-top:20px;display:flex;flex-direction:column;gap:8px;font-size:15px">
+              <?php foreach ($rq['feats'] as $f): ?><span style="display:flex;gap:8px;align-items:flex-start"><span style="color:var(--blue);margin-top:3px"><?= $icon('check', 16) ?></span><?= $h($f) ?></span><?php endforeach; ?>
+            </div>
+          </div>
+          <?php endif; ?>
         </div>
         <?php if (count($pr['plans']) > 1 && $pr['compare']): ?>
         <h2 style="margin:40px 0 14px;font-size:24px;font-weight:800;text-align:center"><?= $h($T['compare']) ?> — <?= $h($pr['name']) ?></h2>

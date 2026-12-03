@@ -143,7 +143,7 @@ $full = platformProductProfile('bms_full');
 $defaults = planDefaultOnFeatures();
 ok('Smart BMS: Simple Mode off, Shop wording off', $full['simple_mode'] === false && $full['shop_mode'] === false);
 ok('Smart BMS: Supplier Access left alone', $full['supplier_access'] === null);
-ok('Smart BMS: fixed modules = every default-on module', $defaults !== [] && $full['fixed_features'] === $defaults, implode(',', $full['fixed_features']));
+ok("Smart BMS: no fixed modules (each plan's ticks rule)", $full['fixed_features'] === null);
 $none = platformProductProfile(null);
 ok('no product: changes nothing (ticks rule)', $none['simple_mode'] === null && $none['shop_mode'] === null && $none['fixed_features'] === null);
 ok('unknown product key: changes nothing', platformProductProfile('nope')['fixed_features'] === null);
@@ -156,13 +156,12 @@ $r = createPlan(['name' => 'Smart BMS Test Plan', 'max_users' => 5, 'feature_key
 ok('Smart BMS plan created', $r['ok'] === true, (string)($r['error'] ?? ''));
 $fullPlanId = (int)$r['id']; $createdPlanIds[] = $fullPlanId;
 $keys = planFeatureKeys($fullPlanId);
-ok('…it stores exactly every default-on module', $sorted($keys) === $sorted(featureDependencyClosure($defaults)), implode(',', $keys));
-ok('…a stray tick is ignored', !in_array('field_reports', $keys, true));
+ok('…it keeps exactly what was ticked', $keys === ['field_reports'], implode(',', $keys));
 
-$ur = updatePlan($fullPlanId, ['name' => 'Smart BMS Test Plan', 'max_users' => 5, 'feature_keys' => [],
+$ur = updatePlan($fullPlanId, ['name' => 'Smart BMS Test Plan', 'max_users' => 5, 'feature_keys' => ['hr'],
                                'product_key' => 'bms_full', 'is_public' => 0, 'tier_rank' => 5]);
-ok('an update with no ticks…', $ur['ok'] === true, (string)($ur['error'] ?? ''));
-ok('…still keeps every default module (server decides)', count(array_diff($defaults, planFeatureKeys($fullPlanId))) === 0);
+ok('an update with new ticks…', $ur['ok'] === true, (string)($ur['error'] ?? ''));
+ok('…stores the new ticks only', planFeatureKeys($fullPlanId) === ['hr'], implode(',', planFeatureKeys($fullPlanId)));
 
 $r = createPlan(['name' => 'Smart POS Test Plan', 'max_users' => 2, 'feature_keys' => ['hr', 'finance'],
                  'product_key' => 'bms_shop', 'is_public' => 0, 'tier_rank' => 1]);
