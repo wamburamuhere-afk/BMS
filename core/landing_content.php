@@ -279,6 +279,28 @@ if (!function_exists('landingFaqs')) {
     }
 }
 
+if (!function_exists('landingRequestPlan')) {
+    /** The "Price on request" card: shown while the Enterprise plan is active. It has no price, so it is never a sellable offer. */
+    function landingRequestPlan(bool $sw): ?array
+    {
+        try {
+            $r = getControlPdo()->query("SELECT name, max_users FROM plans
+                                          WHERE plan_key = 'smart-bms-enterprise' AND product_key = 'bms_full' AND is_active = 1")->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            return null;
+        }
+        if (!$r) return null;
+        return [
+            'name'    => (string)$r['name'],
+            'tagline' => $sw ? 'Imepangwa kulingana na biashara yako' : 'Tailored to your business',
+            'price'   => $sw ? 'Bei kwa maelewano' : 'Price on request',
+            'button'  => $sw ? 'Wasiliana nasi' : 'Contact us',
+            'feats'   => $sw ? ['Watumiaji mnavyokubaliana', 'Moduli kulingana na mahitaji yako', 'Mahitaji maalum na miunganisho']
+                             : ['Users as agreed', 'Modules to fit your needs', 'Custom requirements and integrations'],
+        ];
+    }
+}
+
 if (!function_exists('landingProducts')) {
     /** Live offers shaped for the page — same feature lines and term labels as register.php. */
     function landingProducts(bool $sw): array
@@ -314,6 +336,13 @@ if (!function_exists('landingProducts')) {
                     $terms[$pr['term_key']] = ['label' => $label, 'months' => $m];
                     if (!empty($pr['is_default']) && $default === null) $default = $pr['term_key'];
                 }
+                // Smart BMS plans differ by users and modules, so the card has to say both.
+                if ($prod['product_key'] === 'bms_full') {
+                    $users = $p['max_users'] === null ? ($sw ? 'Watumiaji bila kikomo' : 'Unlimited users')
+                           : sprintf($sw ? 'Watumiaji %s' : '%s users', number_format((int)$p['max_users']));
+                    array_unshift($feats, $users);
+                    foreach ($p['modules'] as $mod) { $feats[] = $mod; $items[$mod][$pi] = '✓'; }
+                }
                 $plans[] = ['key' => $p['plan_key'], 'name' => $p['name'], 'tagline' => (string)($p['tagline'] ?? ''), 'popular' => (bool)$p['is_popular'],
                             'feats' => $feats, 'prices' => $prices, 'max_shops' => $p['max_shops'], 'max_storage_mb' => $p['max_storage_mb']];
             }
@@ -330,7 +359,8 @@ if (!function_exists('landingProducts')) {
                 for ($i = 0; $i < $n; $i++) $cells[] = $byPlan[$i] ?? '—';
                 $cmp[] = ['label' => $label, 'cells' => $cells];
             }
-            $out[] = ['key' => $prod['product_key'], 'name' => (string)$prod['name'], 'copy' => $copy, 'plans' => $plans,
+            $request = $prod['product_key'] === 'bms_full' ? landingRequestPlan($sw) : null;
+            $out[] = ['request' => $request, 'key' => $prod['product_key'], 'name' => (string)$prod['name'], 'copy' => $copy, 'plans' => $plans,
                       'terms' => $terms, 'default_term' => $default, 'compare' => $cmp];
         }
         return $out;
