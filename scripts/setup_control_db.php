@@ -1094,6 +1094,11 @@ if (controlDbReady()) {
     $seed = seedSmartBmsPlans();
     say('  · Smart BMS plans: ' . count($seed['created']) . ' added, ' . count($seed['skipped']) . ' already there');
     foreach ($seed['errors'] as $e) say('  ! Smart BMS plan seed: ' . $e);
+    try {
+        if (publishSmartBmsPlans()) say('  · Smart BMS plans published');
+    } catch (Throwable $e) {
+        say('  ! Smart BMS plan publish: ' . $e->getMessage());
+    }
 } else {
     die_with('Tables exist but getControlPdo() cannot read them. Check the CONTROL_DB_* environment variables.');
 }

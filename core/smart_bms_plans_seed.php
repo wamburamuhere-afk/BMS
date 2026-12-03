@@ -1,8 +1,6 @@
 <?php
 // core/smart_bms_plans_seed.php
-// The agreed Smart BMS plans (2026-12). Seeded hidden and WITHOUT a product on purpose:
-// a bms_full plan gets every default-on module whatever is ticked on it
-// (platformProductProfile), so a product would erase the difference between plans.
+// The agreed Smart BMS plans (2026-12): seeded hidden, then published once under Smart BMS.
 // A plan that already exists (by plan_key) is never touched: superadmin edits win.
 
 require_once __DIR__ . '/plans.php';
@@ -75,5 +73,45 @@ if (!function_exists('seedSmartBmsPlans')) {
             }
         }
         return $out;
+    }
+}
+
+if (!function_exists('publishSmartBmsPlans')) {
+    /**
+     * Runs once (platform setting marker): puts the seeded plans under Smart BMS, shows the
+     * priced ones, and hides the earlier "Basic". Later superadmin edits are never undone.
+     * @return bool true when it did the work now
+     */
+    function publishSmartBmsPlans(): bool
+    {
+        require_once __DIR__ . '/platform_settings.php';
+        if (!planCatalogReady() || !getPlatformProduct('bms_full')) return false;
+        if (getPlatformSetting('smart_bms_plans_published') === '1') return false;
+        $pdo = getControlPdo();
+        $keys = array_keys(smartBmsPlanDefinitions());
+        $in = implode(',', array_fill(0, count($keys), '?'));
+        $st = $pdo->prepare("SELECT COUNT(*) FROM plans WHERE plan_key IN ($in)");
+        $st->execute($keys);
+        if ((int)$st->fetchColumn() !== count($keys)) return false;
+
+        $pdo->beginTransaction();
+        try {
+            // Old public "Basic" stays active for the companies already on it; new customers no longer see it.
+            $pdo->exec("UPDATE plans SET is_public = 0, is_popular = 0
+                         WHERE product_key = 'bms_full' AND name = 'Basic' AND plan_key NOT LIKE 'smart-bms-%'");
+            $pdo->exec("UPDATE plans SET is_popular = 0 WHERE product_key = 'bms_full'");
+            $up = $pdo->prepare("UPDATE plans SET product_key = 'bms_full', tagline = COALESCE(tagline, description),
+                                        is_public = ?, is_popular = ?
+                                  WHERE plan_key = ? AND (product_key IS NULL OR product_key = '')");
+            foreach ($keys as $k) {
+                $up->execute([$k === 'smart-bms-enterprise' ? 0 : 1, $k === 'smart-bms-basic' ? 1 : 0, $k]);
+            }
+            $pdo->commit();
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
+        setPlatformSetting('smart_bms_plans_published', '1');
+        return true;
     }
 }

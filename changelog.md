@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-03 — feat(plans): Smart BMS plans follow their own modules and show on pricing
+
+- **core/plans.php**: a Smart BMS plan now gives the modules ticked on it (Smart POS unchanged).
+- **core/smart_bms_plans_seed.php**, **scripts/setup_control_db.php**: one-time publish of Starter/Basic/Pro under Smart BMS, Enterprise attached but hidden, older "Basic" hidden.
+- **core/landing_content.php**, **landing.php**: Smart BMS cards show users and modules; "Price on request" card for Enterprise.
+- **app/superadmin/plans.php**: module ticks for Smart BMS; "warehouses" wording outside Smart POS.
+- **tests**: updated for the new module rule and publish.
+
 ## 2026-12-02 — feat(plans): seed the Smart BMS plans (hidden)
 
 - **core/smart_bms_plans_seed.php** (new): Starter, Basic, Pro, Enterprise with users, modules and TSh prices; adds only missing plans.

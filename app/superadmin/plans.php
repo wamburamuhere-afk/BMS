@@ -106,7 +106,7 @@ if ($catalog) {
 }
 $productProfileText = [
     'bms_shop' => 'Point of Sale + Warehouses, Simple Mode on (locked), Shop wording, Supplier Access on — the self-registration setup.',
-    'bms_full' => 'Every default module; Simple Mode and Shop wording off.',
+    'bms_full' => 'Each plan has the modules you tick; Simple Mode and Shop wording off.',
 ];
 // Plans grouped under their product (internal plans last).
 $planGroups = [];
@@ -275,7 +275,7 @@ foreach ($products as $pr) {
                     <div class="small mb-2">
                         <i class="bi bi-people me-1 text-primary"></i><?= $p['max_users'] !== null ? (int)$p['max_users'] . ' max users' : 'Unlimited users' ?><br>
                         <?php if ($catalog): ?>
-                        <i class="bi bi-shop me-1 text-primary"></i><?= ($p['max_shops'] ?? null) !== null ? (int)$p['max_shops'] . ' max shop' . ((int)$p['max_shops'] === 1 ? '' : 's') : 'Unlimited shops' ?><br>
+                        <i class="bi bi-shop me-1 text-primary"></i><?php $unit = ($p['product_key'] ?? '') === 'bms_shop' ? 'shop' : 'warehouse'; ?><?= ($p['max_shops'] ?? null) !== null ? (int)$p['max_shops'] . ' max ' . $unit . ((int)$p['max_shops'] === 1 ? '' : 's') : 'Unlimited ' . $unit . 's' ?><br>
                         <?php endif; ?>
                         <i class="bi bi-hdd me-1 text-primary"></i><?= $p['max_storage_mb'] !== null ? number_format((int)$p['max_storage_mb']) . ' MB storage' : 'Unlimited storage' ?><br>
                         <i class="bi bi-grid me-1 text-primary"></i><?= $nMods ?> module<?= $nMods === 1 ? '' : 's' ?> included
@@ -427,7 +427,7 @@ foreach ($products as $pr) {
                         </div>
                         <?php if ($catalog): ?>
                         <div class="col-md-4">
-                            <label class="form-label">Max shops</label>
+                            <label class="form-label" id="f_shops_label">Max shops</label>
                             <input type="text" inputmode="numeric" class="form-control" id="f_shops" placeholder="Unlimited">
                         </div>
                         <?php endif; ?>
@@ -530,6 +530,7 @@ function applyProductRules() {
     const pk = CATALOG ? ($('#f_product').val() || '') : '';
     const mods = PRODUCT_MODULES[pk];
     const box = $('#productModules');
+    $('#f_shops_label').text(pk === 'bms_shop' ? 'Max shops' : 'Max warehouses');
     if (mods) {
         const name = esc((PRODUCTS[pk] || {}).name || 'This product');
         box.html('<div class="small fw-semibold mb-2" style="color:#052c65"><i class="bi bi-lock me-1"></i>' + name
