@@ -82,7 +82,7 @@ try {
             $row = $stockMap[$pid] ?? ['product_id' => $pid, 'product_name' => 'Unknown', 'sku' => null, 'stock_quantity' => 0];
             $shortages[] = [
                 'product_id' => (int)$pid,
-                'product_name' => (string)($row['product_name'] ?? t('Unknown')),
+                'product_name' => (string)($row['product_name'] ?? 'Unknown'),
                 'sku' => $row['sku'] ?? null,
                 'available' => (float)($row['stock_quantity'] ?? 0),
                 'requested' => (float)$qtyNeeded,

@@ -98,19 +98,19 @@ $export_qs = http_build_query(array_filter([
 <div class="container-fluid mt-4">
     <!-- Page header -->
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0"><i class="bi bi-person-plus me-2 text-primary"></i>CRM Leads</h4>
+        <h4 class="mb-0"><i class="bi bi-person-plus me-2 text-primary"></i><?= t('CRM Leads') ?></h4>
         <div class="d-flex gap-2 flex-wrap">
             <a class="btn btn-outline-primary btn-sm" href="<?= buildUrl('api/crm/export_leads.php') ?><?= $export_qs ? '?' . $export_qs : '' ?>">
-                <i class="bi bi-download me-1"></i> Export
+                <i class="bi bi-download me-1"></i> <?= t('Export') ?>
             </a>
             <?php if ($can_import): ?>
             <a class="btn btn-outline-secondary btn-sm" href="<?= getUrl('crm/import_leads') ?>">
-                <i class="bi bi-file-earmark-arrow-up me-1"></i> Import CSV
+                <i class="bi bi-file-earmark-arrow-up me-1"></i> <?= t('Import CSV') ?>
             </a>
             <?php endif; ?>
             <?php if ($can_create): ?>
             <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addLeadModal">
-                <i class="bi bi-plus-circle me-1"></i> Add Lead
+                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Lead') ?>
             </button>
             <?php endif; ?>
         </div>
@@ -121,25 +121,25 @@ $export_qs = http_build_query(array_filter([
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= number_format($stats['total']) ?></div>
-                <div class="small text-muted">Total Leads</div>
+                <div class="small text-muted"><?= t('Total Leads') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= number_format($stats['active']) ?></div>
-                <div class="small text-muted">Active</div>
+                <div class="small text-muted"><?= t('Active') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= number_format($stats['converted']) ?></div>
-                <div class="small text-muted">Converted</div>
+                <div class="small text-muted"><?= t('Converted') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= number_format($stats['pipeline_value']) ?> <small class="fs-6"><?= htmlspecialchars(bmsCompanyCurrency()) ?></small></div>
-                <div class="small text-muted">Pipeline Value</div>
+                <div class="small text-muted"><?= t('Pipeline Value') ?></div>
             </div>
         </div>
     </div>
@@ -151,7 +151,7 @@ $export_qs = http_build_query(array_filter([
                 <div class="col-6 col-md-2">
                     <label class="form-label small mb-1"><?= t('Stage') ?></label>
                     <select class="form-select form-select-sm select2-filter" name="stage_id">
-                        <option value="">All Stages</option>
+                        <option value=""><?= t('All Stages') ?></option>
                         <?php foreach ($stages as $s): ?>
                         <option value="<?= $s['stage_id'] ?>" <?= $f_stage == $s['stage_id'] ? 'selected' : '' ?>><?= caseFormat($s['stage_name']) ?></option>
                         <?php endforeach; ?>
@@ -160,7 +160,7 @@ $export_qs = http_build_query(array_filter([
                 <div class="col-6 col-md-2">
                     <label class="form-label small mb-1"><?= t('Source') ?></label>
                     <select class="form-select form-select-sm select2-filter" name="lead_source">
-                        <option value="">All Sources</option>
+                        <option value=""><?= t('All Sources') ?></option>
                         <?php foreach ($lead_sources as $key => $lbl): ?>
                         <option value="<?= $key ?>" <?= $f_source === $key ? 'selected' : '' ?>><?= $lbl ?></option>
                         <?php endforeach; ?>
@@ -169,7 +169,7 @@ $export_qs = http_build_query(array_filter([
                 <div class="col-6 col-md-2">
                     <label class="form-label small mb-1"><?= t('Assigned To') ?></label>
                     <select class="form-select form-select-sm select2-filter" name="assigned_to">
-                        <option value="">All Users</option>
+                        <option value=""><?= t('All Users') ?></option>
                         <?php foreach ($users as $u): ?>
                         <option value="<?= $u['user_id'] ?>" <?= $f_assigned == $u['user_id'] ? 'selected' : '' ?>><?= caseFormat($u['name']) ?></option>
                         <?php endforeach; ?>
@@ -184,8 +184,8 @@ $export_qs = http_build_query(array_filter([
                     <input type="date" class="form-control form-control-sm" name="date_to" value="<?= safe_output($f_to, '') ?>">
                 </div>
                 <div class="col-6 col-md-2 d-flex gap-2">
-                    <button type="submit" class="btn btn-sm btn-primary flex-fill"><i class="bi bi-funnel me-1"></i>Filter</button>
-                    <a href="<?= getUrl('crm/leads') ?>" class="btn btn-sm btn-secondary flex-fill">Reset</a>
+                    <button type="submit" class="btn btn-sm btn-primary flex-fill"><i class="bi bi-funnel me-1"></i><?= t('Filter') ?></button>
+                    <a href="<?= getUrl('crm/leads') ?>" class="btn btn-sm btn-secondary flex-fill"><?= t('Reset') ?></a>
                 </div>
             </form>
         </div>
@@ -204,26 +204,26 @@ $export_qs = http_build_query(array_filter([
         <div class="card-body py-2 d-flex align-items-center gap-3 flex-wrap">
             <span class="fw-semibold text-primary"><span id="bulkCount">0</span> selected</span>
             <select class="form-select form-select-sm" id="bulkAction" style="max-width:180px">
-                <option value="">Choose action…</option>
-                <option value="stage">Move to Stage</option>
-                <option value="assign">Assign To</option>
-                <option value="label">Add Label</option>
-                <option value="delete">Delete Selected</option>
+                <option value=""><?= t('Choose action…') ?></option>
+                <option value="stage"><?= t('Move to Stage') ?></option>
+                <option value="assign"><?= t('Assign To') ?></option>
+                <option value="label"><?= t('Add Label') ?></option>
+                <option value="delete"><?= t('Delete Selected') ?></option>
             </select>
             <select class="form-select form-select-sm d-none" id="bulkStage" style="max-width:180px">
-                <option value="">Select stage…</option>
+                <option value=""><?= t('Select stage…') ?></option>
                 <?php foreach ($stages as $s): ?><option value="<?= $s['stage_id'] ?>"><?= caseFormat($s['stage_name']) ?></option><?php endforeach; ?>
             </select>
             <select class="form-select form-select-sm d-none" id="bulkUser" style="max-width:180px">
-                <option value="">Select user…</option>
+                <option value=""><?= t('Select user…') ?></option>
                 <?php foreach ($users as $u): ?><option value="<?= $u['user_id'] ?>"><?= caseFormat($u['name']) ?></option><?php endforeach; ?>
             </select>
             <select class="form-select form-select-sm d-none" id="bulkLabel" style="max-width:180px">
-                <option value="">Select label…</option>
+                <option value=""><?= t('Select label…') ?></option>
                 <?php foreach ($labels as $l): ?><option value="<?= $l['label_id'] ?>"><?= caseFormat($l['label_name']) ?></option><?php endforeach; ?>
             </select>
-            <button class="btn btn-primary btn-sm" onclick="runBulk()"><i class="bi bi-check2 me-1"></i>Apply</button>
-            <button class="btn btn-secondary btn-sm" onclick="clearSelection()">Cancel</button>
+            <button class="btn btn-primary btn-sm" onclick="runBulk()"><i class="bi bi-check2 me-1"></i><?= t('Apply') ?></button>
+            <button class="btn btn-secondary btn-sm" onclick="clearSelection()"><?= t('Cancel') ?></button>
         </div>
     </div>
     <?php endif; ?>
@@ -234,7 +234,7 @@ $export_qs = http_build_query(array_filter([
             <table id="leadsTable" class="table table-hover align-middle w-100">
                 <thead class="table-light">
                     <tr>
-                        <?php if ($can_bulk): ?><th style="width:36px"><input type="checkbox" id="selectAll" class="form-check-input" title="Select all"></th><?php endif; ?>
+                        <?php if ($can_bulk): ?><th style="width:36px"><input type="checkbox" id="selectAll" class="form-check-input" title="<?= htmlspecialchars(t('Select all')) ?>"></th><?php endif; ?>
                         <th><?= t('Code') ?></th>
                         <th><?= t('Name') ?></th>
                         <th><?= t('Company') ?></th>
@@ -263,11 +263,11 @@ $export_qs = http_build_query(array_filter([
                         <td><?= caseFormat($row['expected_close_date'], '—') ?></td>
                         <td>
                             <?php if ((int)$row['converted'] === 1): ?>
-                            <span class="badge" style="background:#052c65;color:#fff;">Converted</span>
+                            <span class="badge" style="background:#052c65;color:#fff;"><?= t('Converted') ?></span>
                             <?php elseif ($row['status'] === 'active'): ?>
-                            <span class="badge" style="background:#0d6efd;color:#fff;">Active</span>
+                            <span class="badge" style="background:#0d6efd;color:#fff;"><?= t('Active') ?></span>
                             <?php else: ?>
-                            <span class="badge" style="background:#6c757d;color:#fff;">Inactive</span>
+                            <span class="badge" style="background:#6c757d;color:#fff;"><?= t('Inactive') ?></span>
                             <?php endif; ?>
                         </td>
                         <td class="text-end">
@@ -277,14 +277,14 @@ $export_qs = http_build_query(array_filter([
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                     <?php if ($lead_view_ready): ?>
-                                    <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('crm/lead_view') ?>?id=<?= $row['lead_id'] ?>"><i class="bi bi-eye text-primary me-2"></i> View</a></li>
+                                    <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('crm/lead_view') ?>?id=<?= $row['lead_id'] ?>"><i class="bi bi-eye text-primary me-2"></i> <?= t('View') ?></a></li>
                                     <?php endif; ?>
                                     <?php if ($can_edit): ?>
-                                    <li><button class="dropdown-item py-2 rounded" onclick="editRow(<?= $row['lead_id'] ?>)"><i class="bi bi-pencil text-primary me-2"></i> Edit</button></li>
+                                    <li><button class="dropdown-item py-2 rounded" onclick="editRow(<?= $row['lead_id'] ?>)"><i class="bi bi-pencil text-primary me-2"></i> <?= t('Edit') ?></button></li>
                                     <?php endif; ?>
                                     <?php if ($can_delete && (int)$row['converted'] !== 1): ?>
                                     <li><hr class="dropdown-divider"></li>
-                                    <li><button class="dropdown-item py-2 rounded text-danger" onclick="confirmDelete(<?= $row['lead_id'] ?>)"><i class="bi bi-trash text-danger me-2"></i> Delete</button></li>
+                                    <li><button class="dropdown-item py-2 rounded text-danger" onclick="confirmDelete(<?= $row['lead_id'] ?>)"><i class="bi bi-trash text-danger me-2"></i> <?= t('Delete') ?></button></li>
                                     <?php endif; ?>
                                 </ul>
                             </div>
@@ -306,11 +306,11 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
 ?>
     <!-- Section: Contact Details -->
     <p class="fw-semibold text-primary mb-2 mt-1" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e9ecef;padding-bottom:4px;">
-        <i class="bi bi-person me-1"></i>Contact Details
+        <i class="bi bi-person me-1"></i><?= t('Contact Details') ?>
     </p>
     <div class="row g-3 mb-3">
         <div class="col-md-4">
-            <label class="form-label">First Name <span class="text-danger">*</span></label>
+            <label class="form-label"><?= t('First Name') ?> <span class="text-danger">*</span></label>
             <input type="text" class="form-control" name="first_name" id="<?= $prefix ?>_first_name" required>
         </div>
         <div class="col-md-4">
@@ -353,7 +353,7 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
 
     <!-- Section: Pipeline Details -->
     <p class="fw-semibold text-primary mb-2" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e9ecef;padding-bottom:4px;">
-        <i class="bi bi-funnel me-1"></i>Pipeline Details
+        <i class="bi bi-funnel me-1"></i><?= t('Pipeline Details') ?>
     </p>
     <div class="row g-3 mb-3">
         <div class="col-md-4">
@@ -375,7 +375,7 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
         <div class="col-md-4">
             <label class="form-label"><?= t('Assigned To') ?></label>
             <select class="form-select select2-static" name="assigned_to" id="<?= $prefix ?>_assigned_to">
-                <option value="">-- Select --</option>
+                <option value="">-- <?= t('Select') ?> --</option>
                 <?php foreach ($users as $u): ?>
                 <option value="<?= $u['user_id'] ?>"><?= caseFormat($u['name']) ?></option>
                 <?php endforeach; ?>
@@ -407,16 +407,16 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
 
     <!-- Section: Notes -->
     <p class="fw-semibold text-primary mb-2" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid #e9ecef;padding-bottom:4px;">
-        <i class="bi bi-sticky me-1"></i>Additional Information
+        <i class="bi bi-sticky me-1"></i><?= t('Additional Information') ?>
     </p>
     <div class="row g-3">
         <div class="col-12">
             <label class="form-label"><?= t('Product / Service Interest') ?></label>
-            <textarea class="form-control" name="product_interest" id="<?= $prefix ?>_product_interest" rows="2" placeholder="Which products or services is this lead interested in?"></textarea>
+            <textarea class="form-control" name="product_interest" id="<?= $prefix ?>_product_interest" rows="2" placeholder="<?= htmlspecialchars(t('Which products or services is this lead interested in?')) ?>"></textarea>
         </div>
         <div class="col-12">
             <label class="form-label"><?= t('Notes') ?></label>
-            <textarea class="form-control" name="notes" id="<?= $prefix ?>_notes" rows="2" placeholder="Any additional notes about this lead..."></textarea>
+            <textarea class="form-control" name="notes" id="<?= $prefix ?>_notes" rows="2" placeholder="<?= htmlspecialchars(t('Any additional notes about this lead...')) ?>"></textarea>
         </div>
     </div>
 <?php } ?>
@@ -443,7 +443,7 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> Add Lead</h5>
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> <?= t('Add Lead') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addLeadForm" autocomplete="off">
@@ -452,8 +452,8 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
                     <?php crm_lead_form_fields('add', $stages, $users, $labels, $lead_sources); ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save Lead</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Save Lead') ?></button>
                 </div>
             </form>
         </div>
@@ -467,7 +467,7 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-pencil me-1"></i> Edit Lead</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil me-1"></i> <?= t('Edit Lead') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editLeadForm" autocomplete="off">
@@ -477,8 +477,8 @@ function crm_lead_form_fields($prefix, $stages, $users, $labels, $lead_sources) 
                     <?php crm_lead_form_fields('edit', $stages, $users, $labels, $lead_sources); ?>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Update Lead</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Update Lead') ?></button>
                 </div>
             </form>
         </div>
@@ -512,7 +512,7 @@ $(document).ready(function () {
             buttons: [
                 { extend: 'excelHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } }
             ],
-            language: { emptyTable: 'No records found.', zeroRecords: 'No matching records.' },
+            language: { emptyTable: <?= tj('No records found.') ?>, zeroRecords: <?= tj('No matching records.') ?> },
             drawCallback: function () {
                 renderCards(this.api().rows({ page: 'current' }).data().toArray());
             }
@@ -570,7 +570,7 @@ $(document).ready(function () {
                 $(this).select2({
                     theme: 'bootstrap-5',
                     dropdownParent: modal,
-                    placeholder: 'Select...',
+                    placeholder: <?= tj('Select...') ?>,
                     allowClear: true,
                     width: '100%'
                 });
@@ -583,7 +583,7 @@ $(document).ready(function () {
 function submitLeadForm(form, url, modalId) {
     const btn  = $(form).find('[type="submit"]');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({
         url: url,
         type: 'POST',
@@ -594,13 +594,13 @@ function submitLeadForm(form, url, modalId) {
         success: function (res) {
             if (res.success) {
                 bootstrap.Modal.getInstance(document.getElementById(modalId)).hide();
-                Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, timer: 2000, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, timer: 2000, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Something went wrong.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Something went wrong.') ?> });
             }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }); },
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); },
         complete: function () { btn.prop('disabled', false).html(orig); }
     });
 }
@@ -609,7 +609,7 @@ function submitLeadForm(form, url, modalId) {
 function editRow(id) {
     $.getJSON('<?= buildUrl('api/crm/get_lead.php') ?>', { id: id }, function (res) {
         if (!res.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not load lead.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not load lead.') ?> });
             return;
         }
         const d = res.data;
@@ -642,20 +642,20 @@ function editRow(id) {
 // Delete confirmation
 function confirmDelete(id) {
     Swal.fire({
-        title: 'Delete this lead?',
-        text: 'This action cannot be undone.',
+        title: <?= tj('Delete this lead?') ?>,
+        text: <?= tj('This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/crm/delete_lead.php') ?>', { lead_id: id, _csrf: CSRF }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json');
     });
@@ -699,24 +699,24 @@ function clearSelection() {
 function runBulk() {
     const action = $('#bulkAction').val();
     const ids = $('.lead-check:checked').map((i, el) => el.value).get();
-    if (!action) { Swal.fire({ icon:'warning', text:'Please choose an action.' }); return; }
-    if (!ids.length) { Swal.fire({ icon:'warning', text:'No leads selected.' }); return; }
+    if (!action) { Swal.fire({ icon:'warning', text:<?= tj('Please choose an action.') ?> }); return; }
+    if (!ids.length) { Swal.fire({ icon:'warning', text:<?= tj('No leads selected.') ?> }); return; }
 
     let value = '';
     if (action === 'stage')  value = $('#bulkStage').val();
     if (action === 'assign') value = $('#bulkUser').val();
     if (action === 'label')  value = $('#bulkLabel').val();
     if (['stage','assign','label'].includes(action) && !value) {
-        Swal.fire({ icon:'warning', text:'Please make a selection for this action.' }); return;
+        Swal.fire({ icon:'warning', text:<?= tj('Please make a selection for this action.') ?> }); return;
     }
 
     const confirmMsg = action === 'delete'
         ? `Delete ${ids.length} lead(s)? This cannot be undone.`
         : `Apply to ${ids.length} lead(s)?`;
 
-    Swal.fire({ icon:'question', title:'Confirm', text: confirmMsg,
+    Swal.fire({ icon:'question', title:<?= tj('Confirm') ?>, text: confirmMsg,
         showCancelButton: true, confirmButtonColor: action === 'delete' ? '#dc3545' : '#0d6efd',
-        confirmButtonText: action === 'delete' ? 'Yes, Delete' : 'Apply'
+        confirmButtonText: action === 'delete' ? <?= tj('Yes, Delete') ?> : 'Apply'
     }).then(r => {
         if (!r.isConfirmed) return;
         const fd = new FormData();
@@ -727,11 +727,11 @@ function runBulk() {
         $.ajax({ url: BULK_URL, type: 'POST', data: fd, contentType: false, processData: false, dataType: 'json',
             success: res => {
                 if (res.success) {
-                    Swal.fire({ icon:'success', title:'Done!', text: res.message, timer:2000, showConfirmButton:false })
+                    Swal.fire({ icon:'success', title:<?= tj('Done!') ?>, text: res.message, timer:2000, showConfirmButton:false })
                         .then(() => location.reload());
-                } else { Swal.fire({ icon:'error', title:'Error', text: res.message }); }
+                } else { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text: res.message }); }
             },
-            error: () => Swal.fire({ icon:'error', title:'Error', text:'Server error.' })
+            error: () => Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> })
         });
     });
 }
@@ -739,7 +739,7 @@ function runBulk() {
 // Mobile card renderer — cells: 0=Code 1=Name 2=Company 4=Stage badge 5=Value 8=Status badge
 function renderCards(rows) {
     if (!rows.length) {
-        $('#cardView').html('<div class="col-12 text-center py-5 text-muted">No records found</div>');
+        $('#cardView').html('<div class="col-12 text-center py-5 text-muted">'+<?= tj('No records found') ?>+'</div>');
         return;
     }
     let html = '';

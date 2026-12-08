@@ -26,7 +26,7 @@ try {
     $pdo->prepare("UPDATE debit_notes SET status = 'deleted', updated_at = NOW() WHERE debit_note_id = ?")->execute([$id]);
 
     require_once __DIR__ . '/../../helpers.php';
-    $user_name = $_SESSION['username'] ?? t('User');
+    $user_name = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $_SESSION['user_id'], 'Delete debit note',
         "deleted debit note #{$dn['debit_note_number']} with id $id");
 

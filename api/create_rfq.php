@@ -41,8 +41,8 @@ try {
     $pdo->beginTransaction();
 
     $prepared_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-    if (!$prepared_name) $prepared_name = $_SESSION['username'] ?? t('Unknown');
-    $prepared_role = $_SESSION['user_role'] ?? $_SESSION['role'] ?? t('Staff');
+    if (!$prepared_name) $prepared_name = $_SESSION['username'] ?? 'Unknown';
+    $prepared_role = $_SESSION['user_role'] ?? $_SESSION['role'] ?? 'Staff';
 
     $stmt = $pdo->prepare("INSERT INTO rfq
         (rfq_number, supplier_id, warehouse_id, project_id, rfq_date, deadline_date,

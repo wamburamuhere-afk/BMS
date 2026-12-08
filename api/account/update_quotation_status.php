@@ -51,7 +51,7 @@ try {
     $pdo->prepare("UPDATE quotations SET status = ?, updated_at = NOW(), updated_by = ? WHERE sales_order_id = ?")
         ->execute([$status, $_SESSION['user_id'], $quotation_id]);
 
-    $user_name = $_SESSION['username'] ?? t('User');
+    $user_name = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $_SESSION['user_id'], "Update Quotation Status",
         "$user_name updated Quotation #{$quotation['order_number']} status to " . ucfirst($status));
 

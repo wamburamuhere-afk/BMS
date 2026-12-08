@@ -100,7 +100,7 @@ try {
         trim($_POST['website'] ?? '') ?: null,
         trim($_POST['address'] ?? '') ?: null,
         trim($_POST['city'] ?? '') ?: null,
-        trim($_POST['country'] ?? '') ?: 'Tanzania',
+        trim($_POST['country'] ?? '') ?: t('Tanzania'),
         $lead_source,
         $stage_id,
         $assigned_to,

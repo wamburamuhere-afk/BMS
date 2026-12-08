@@ -119,7 +119,7 @@ try {
 
     $pdo->commit();
 
-    $user_name = $_SESSION['username'] ?? t('User');
+    $user_name = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $_SESSION['user_id'], 'Convert Quotation',
         "$user_name converted Quotation #{$quote['order_number']} to Sales Order #$so_number");
 

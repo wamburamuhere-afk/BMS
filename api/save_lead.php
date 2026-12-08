@@ -3,13 +3,13 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../roots.php';
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
 
     $id = $_POST['lead_id'] ?? null;
 
     if (!empty($id) ? !canEdit('lead_generation') : !canCreate('lead_generation')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to ' . (!empty($id) ? 'edit' : 'create') . ' leads');
+        throw new Exception(t('Access Denied: you do not have permission to ') . (!empty($id) ? 'edit' : 'create') . ' leads');
     }
 
     $firstName = $_POST['first_name'] ?? '';
@@ -22,21 +22,21 @@ try {
     $status = $_POST['status'] ?? 'New';
 
     if (empty($firstName) || empty($lastName)) {
-        throw new Exception("First and last names are required");
+        throw new Exception(t('First and last names are required'));
     }
 
     if (!empty($id)) {
         // Update
         $stmt = $pdo->prepare("UPDATE leads SET first_name = ?, last_name = ?, email = ?, phone = ?, source = ?, score = ?, notes = ?, status = ? WHERE lead_id = ?");
         $stmt->execute([$firstName, $lastName, $email, $phone, $source, $score, $notes, $status, $id]);
-        $msg = "Lead updated successfully";
+        $msg = t('Lead updated successfully');
         logActivity($pdo, $_SESSION['user_id'] ?? 0, "Updated Lead", "Lead: $firstName $lastName (ID: $id)");
     } else {
         // Create
         $stmt = $pdo->prepare("INSERT INTO leads (first_name, last_name, email, phone, source, score, notes, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([$firstName, $lastName, $email, $phone, $source, $score, $notes, $status]);
         $newId = $pdo->lastInsertId();
-        $msg = "Lead captured successfully";
+        $msg = t('Lead captured successfully');
         logActivity($pdo, $_SESSION['user_id'] ?? 0, "Created Lead", "Lead: $firstName $lastName (ID: $newId)");
     }
 

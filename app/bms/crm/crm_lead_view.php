@@ -14,7 +14,7 @@ $can_act_del  = canDelete('crm_activities');
 
 $id = intval($_GET['id'] ?? 0);
 if (!$id) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Invalid lead ID.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Invalid lead ID.') . "</div></div>";
     includeFooter(); exit;
 }
 
@@ -39,7 +39,7 @@ $stmt->execute([$id]);
 $lead = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$lead) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Lead not found.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Lead not found.') . "</div></div>";
     includeFooter(); exit;
 }
 
@@ -115,25 +115,25 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
         <nav aria-label="breadcrumb">
             <ol class="breadcrumb mb-0 small">
-                <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-                <li class="breadcrumb-item"><a href="<?= getUrl('crm/leads') ?>">Leads</a></li>
+                <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+                <li class="breadcrumb-item"><a href="<?= getUrl('crm/leads') ?>"><?= t('Leads') ?></a></li>
                 <li class="breadcrumb-item active"><?= caseFormat($lead['lead_code']) ?></li>
             </ol>
         </nav>
         <div class="d-flex gap-2 flex-wrap">
             <?php if ($can_edit && !$lead['converted']): ?>
             <button class="btn btn-outline-primary btn-sm" onclick="openEditModal()">
-                <i class="bi bi-pencil me-1"></i> Edit
+                <i class="bi bi-pencil me-1"></i> <?= t('Edit') ?>
             </button>
             <?php endif; ?>
             <?php if ($can_convert && $lead['is_won'] && !$lead['converted']): ?>
             <button class="btn btn-primary btn-sm" onclick="convertLead()">
-                <i class="bi bi-arrow-right-circle me-1"></i> Convert Lead
+                <i class="bi bi-arrow-right-circle me-1"></i> <?= t('Convert Lead') ?>
             </button>
             <?php endif; ?>
             <?php if ($can_delete && !$lead['converted']): ?>
             <button class="btn btn-outline-danger btn-sm" onclick="deleteLead()">
-                <i class="bi bi-trash me-1"></i> Delete
+                <i class="bi bi-trash me-1"></i> <?= t('Delete') ?>
             </button>
             <?php endif; ?>
         </div>
@@ -159,13 +159,13 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
                             <?= caseFormat($lead['stage_name'] ?? '—') ?>
                         </span>
                         <?php if ($lead['converted']): ?>
-                        <span class="badge" style="background:#052c65;color:#fff;font-size:.75rem"><i class="bi bi-check2-circle me-1"></i>Converted</span>
+                        <span class="badge" style="background:#052c65;color:#fff;font-size:.75rem"><i class="bi bi-check2-circle me-1"></i><?= t('Converted') ?></span>
                         <?php endif; ?>
                         <?php if ($lead['is_won'] && !$lead['converted']): ?>
-                        <span class="badge" style="background:#0d6efd;color:#fff;font-size:.72rem">Won</span>
+                        <span class="badge" style="background:#0d6efd;color:#fff;font-size:.72rem"><?= t('Won') ?></span>
                         <?php endif; ?>
                         <?php if ($lead['is_lost']): ?>
-                        <span class="badge" style="background:#dc3545;color:#fff;font-size:.72rem">Lost</span>
+                        <span class="badge" style="background:#dc3545;color:#fff;font-size:.72rem"><?= t('Lost') ?></span>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -173,7 +173,7 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
                 <!-- Stage progress bar -->
                 <?php if ($stage_total > 0 && !$lead['is_lost']): ?>
                 <div class="mt-3">
-                    <div class="lv-label">Pipeline Progress — <?= caseFormat($lead['stage_name'] ?? '—') ?> (<?= $stage_index ?>/<?= $stage_total ?>)</div>
+                    <div class="lv-label"><?= t('Pipeline Progress') ?> — <?= caseFormat($lead['stage_name'] ?? '—') ?> (<?= $stage_index ?>/<?= $stage_total ?>)</div>
                     <div class="prob-bar" style="height:8px"><div class="prob-fill" style="width:<?= $stage_progress_pct ?>%;background:<?= htmlspecialchars($lead['stage_color'] ?? '#0d6efd') ?>"></div></div>
                 </div>
                 <?php endif; ?>
@@ -181,16 +181,16 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
                 <!-- Lead value + probability + score -->
                 <div class="row g-2 mt-3">
                     <div class="col-4">
-                        <div class="lv-label">Lead Value</div>
+                        <div class="lv-label"><?= t('Lead Value') ?></div>
                         <div class="fw-bold text-primary" style="font-size:1.05rem"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format((float)$lead['lead_value'], 0) ?></div>
                     </div>
                     <div class="col-4">
-                        <div class="lv-label">Probability</div>
+                        <div class="lv-label"><?= t('Probability') ?></div>
                         <div class="fw-semibold"><?= (int)$lead['probability'] ?>%</div>
                         <div class="prob-bar"><div class="prob-fill" style="width:<?= (int)$lead['probability'] ?>%;background:<?= (int)$lead['probability'] >= 80 ? '#198754' : ((int)$lead['probability'] >= 50 ? '#ffc107' : '#dc3545') ?>"></div></div>
                     </div>
                     <div class="col-4">
-                        <div class="lv-label">Lead Score</div>
+                        <div class="lv-label"><?= t('Lead Score') ?></div>
                         <?php $score = (int)($lead['lead_score'] ?? 0); $sc = $score >= 70 ? '#198754' : ($score >= 40 ? '#ffc107' : '#dc3545'); ?>
                         <div class="fw-semibold" style="color:<?= $sc ?>"><?= $score ?>/100</div>
                         <div class="prob-bar"><div class="prob-fill" style="width:<?= $score ?>%;background:<?= $sc ?>"></div></div>
@@ -199,15 +199,15 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
 
                 <?php if ($days_in_stage !== null): ?>
                 <div class="mt-2 small text-muted">
-                    <i class="bi bi-clock me-1"></i><?= $days_in_stage ?> day<?= $days_in_stage !== 1 ? 's' : '' ?> in current stage
-                    <?php if ($days_in_stage > 14): ?><span class="badge ms-1" style="background:#ffc107;color:#000;font-size:.65rem">Stalled</span><?php endif; ?>
+                    <i class="bi bi-clock me-1"></i><?= $days_in_stage ?> day<?= $days_in_stage !== 1 ? 's' : '' ?> <?= t('in current stage') ?>
+                    <?php if ($days_in_stage > 14): ?><span class="badge ms-1" style="background:#ffc107;color:#000;font-size:.65rem"><?= t('Stalled') ?></span><?php endif; ?>
                 </div>
                 <?php endif; ?>
 
                 <!-- Labels -->
                 <?php if ($lead_labels || ($can_label && $all_labels)): ?>
                 <div class="mt-3">
-                    <div class="lv-label mb-1">Labels</div>
+                    <div class="lv-label mb-1"><?= t('Labels') ?></div>
                     <div id="labelPills" class="d-flex flex-wrap gap-1">
                         <?php foreach ($lead_labels as $lbl): ?>
                         <span class="badge" style="background:<?= htmlspecialchars($lbl['color']) ?>;font-size:.72rem">
@@ -229,84 +229,84 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
 
             <!-- Contact & details -->
             <div class="lv-section">
-                <div class="lv-title"><i class="bi bi-info-circle me-1"></i>Lead Information</div>
+                <div class="lv-title"><i class="bi bi-info-circle me-1"></i><?= t('Lead Information') ?></div>
                 <div class="row g-3">
                     <?php if ($lead['email']): ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Email</div>
+                        <div class="lv-label"><?= t('Email') ?></div>
                         <div class="lv-value"><a href="mailto:<?= safe_output($lead['email']) ?>" class="text-decoration-none"><?= safe_output($lead['email']) ?></a></div>
                     </div>
                     <?php endif; ?>
                     <?php if ($lead['phone']): ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Phone</div>
+                        <div class="lv-label"><?= t('Phone') ?></div>
                         <div class="lv-value"><a href="tel:<?= safe_output($lead['phone']) ?>" class="text-decoration-none"><?= safe_output($lead['phone']) ?></a></div>
                     </div>
                     <?php endif; ?>
                     <?php if ($lead['mobile']): ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Mobile</div>
+                        <div class="lv-label"><?= t('Mobile') ?></div>
                         <div class="lv-value"><?= caseFormat($lead['mobile']) ?></div>
                     </div>
                     <?php endif; ?>
                     <?php if ($lead['website']): ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Website</div>
+                        <div class="lv-label"><?= t('Website') ?></div>
                         <div class="lv-value"><a href="<?= safe_output($lead['website']) ?>" target="_blank" rel="noopener" class="text-decoration-none text-truncate d-block" style="max-width:180px"><?= safe_output($lead['website']) ?></a></div>
                     </div>
                     <?php endif; ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Source</div>
+                        <div class="lv-label"><?= t('Source') ?></div>
                         <div class="lv-value"><?= caseFormat($source_label) ?></div>
                     </div>
                     <?php if ($lead['assigned_user_name']): ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Assigned To</div>
+                        <div class="lv-label"><?= t('Assigned To') ?></div>
                         <div class="lv-value"><i class="bi bi-person me-1 text-muted"></i><?= caseFormat($lead['assigned_user_name']) ?></div>
                     </div>
                     <?php endif; ?>
                     <?php if ($lead['expected_close_date']): ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Expected Close</div>
+                        <div class="lv-label"><?= t('Expected Close') ?></div>
                         <div class="lv-value <?= $is_overdue_close ? 'text-danger' : '' ?>">
                             <?= caseFormat($lead['expected_close_date']) ?>
-                            <?php if ($is_overdue_close): ?><span class="badge bg-danger ms-1" style="font-size:.65rem">Overdue</span><?php endif; ?>
+                            <?php if ($is_overdue_close): ?><span class="badge bg-danger ms-1" style="font-size:.65rem"><?= t('Overdue') ?></span><?php endif; ?>
                         </div>
                     </div>
                     <?php endif; ?>
                     <?php if ($lead['city'] || $lead['address']): ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Location</div>
+                        <div class="lv-label"><?= t('Location') ?></div>
                         <div class="lv-value"><?= caseFormat(implode(', ', array_filter([$lead['city'], $lead['country']]))) ?></div>
                     </div>
                     <?php endif; ?>
                     <div class="col-sm-6">
-                        <div class="lv-label">Created By</div>
+                        <div class="lv-label"><?= t('Created By') ?></div>
                         <div class="lv-value"><?= caseFormat($lead['created_by_name'] ?? '—') ?></div>
                     </div>
                     <div class="col-sm-6">
-                        <div class="lv-label">Created At</div>
+                        <div class="lv-label"><?= t('Created At') ?></div>
                         <div class="lv-value"><?= caseFormat(date('d M Y', strtotime($lead['created_at']))) ?></div>
                     </div>
                 </div>
 
                 <?php if ($lead['product_interest']): ?>
                 <div class="mt-3">
-                    <div class="lv-label">Product Interest</div>
+                    <div class="lv-label"><?= t('Product Interest') ?></div>
                     <div class="lv-value" style="white-space:pre-wrap;font-weight:400"><?= caseFormat($lead['product_interest']) ?></div>
                 </div>
                 <?php endif; ?>
 
                 <?php if ($lead['notes']): ?>
                 <div class="mt-3">
-                    <div class="lv-label">Notes</div>
+                    <div class="lv-label"><?= t('Notes') ?></div>
                     <div class="lv-value" style="white-space:pre-wrap;font-weight:400"><?= caseFormat($lead['notes']) ?></div>
                 </div>
                 <?php endif; ?>
 
                 <?php if ($lead['is_lost'] && $lead['lost_reason']): ?>
                 <div class="mt-3">
-                    <div class="lv-label text-danger">Lost Reason</div>
+                    <div class="lv-label text-danger"><?= t('Lost Reason') ?></div>
                     <div class="lv-value text-danger" style="font-weight:400"><?= caseFormat($lead['lost_reason']) ?></div>
                 </div>
                 <?php endif; ?>
@@ -315,7 +315,7 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
             <!-- Stage history -->
             <?php if ($stage_history): ?>
             <div class="lv-section">
-                <div class="lv-title"><i class="bi bi-shuffle me-1"></i>Stage History</div>
+                <div class="lv-title"><i class="bi bi-shuffle me-1"></i><?= t('Stage History') ?></div>
                 <?php foreach ($stage_history as $h): ?>
                 <div class="d-flex align-items-center gap-2 mb-2" style="font-size:.82rem">
                     <span class="text-muted" style="min-width:130px"><?= date('d M Y H:i', strtotime($h['changed_at'])) ?></span>
@@ -331,19 +331,19 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
             <!-- Converted: links to Customer + Quotation -->
             <?php if ($lead['converted']): ?>
             <div class="lv-section" style="border-top:3px solid #198754">
-                <div class="lv-title text-success"><i class="bi bi-check2-circle me-1"></i>Converted Records</div>
+                <div class="lv-title text-success"><i class="bi bi-check2-circle me-1"></i><?= t('Converted Records') ?></div>
                 <div class="row g-2">
                     <?php if ($lead['customer_id']): ?>
                     <div class="col-6">
                         <a href="<?= getUrl('customers') ?>?view=<?= (int)$lead['customer_id'] ?>" class="btn btn-outline-success btn-sm w-100">
-                            <i class="bi bi-person-check me-1"></i><?= caseFormat($lead['customer_code'] ?? 'Customer') ?>
+                            <i class="bi bi-person-check me-1"></i><?= caseFormat($lead['customer_code'] ?? t('Customer')) ?>
                         </a>
                     </div>
                     <?php endif; ?>
                     <?php if ($lead['quotation_id']): ?>
                     <div class="col-6">
                         <a href="<?= getUrl('quotations') ?>?view=<?= (int)$lead['quotation_id'] ?>" class="btn btn-outline-primary btn-sm w-100">
-                            <i class="bi bi-file-earmark-text me-1"></i><?= caseFormat($lead['quote_code'] ?? 'Quotation') ?>
+                            <i class="bi bi-file-earmark-text me-1"></i><?= caseFormat($lead['quote_code'] ?? t('Quotation')) ?>
                         </a>
                     </div>
                     <?php endif; ?>
@@ -357,17 +357,17 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
         <div class="col-lg-7">
             <div class="lv-section">
                 <div class="d-flex justify-content-between align-items-center mb-3">
-                    <div class="lv-title mb-0"><i class="bi bi-clock-history me-1"></i>Activity Timeline</div>
+                    <div class="lv-title mb-0"><i class="bi bi-clock-history me-1"></i><?= t('Activity Timeline') ?></div>
                     <?php if ($can_act_add): ?>
                     <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addActivityModal">
-                        <i class="bi bi-plus-circle me-1"></i> Log Activity
+                        <i class="bi bi-plus-circle me-1"></i> <?= t('Log Activity') ?>
                     </button>
                     <?php endif; ?>
                 </div>
 
                 <div id="activityTimeline">
                     <div class="text-center text-muted py-4">
-                        <div class="spinner-border spinner-border-sm me-1"></div> Loading…
+                        <div class="spinner-border spinner-border-sm me-1"></div> <?= t('Loading…') ?>
                     </div>
                 </div>
             </div>
@@ -382,7 +382,7 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h6 class="modal-title mb-0"><i class="bi bi-plus-circle me-1"></i>Log Activity</h6>
+                <h6 class="modal-title mb-0"><i class="bi bi-plus-circle me-1"></i><?= t('Log Activity') ?></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addActivityForm" autocomplete="off">
@@ -392,48 +392,48 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
                     <div id="act-add-msg" class="mb-2"></div>
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Type</label>
+                            <label class="form-label small fw-bold"><?= t('Type') ?></label>
                             <select class="form-select form-select-sm" name="activity_type">
-                                <option value="call">📞 Call</option>
-                                <option value="email">✉ Email</option>
-                                <option value="meeting">👥 Meeting</option>
-                                <option value="note" selected>📝 Note</option>
-                                <option value="task">✅ Task</option>
-                                <option value="site_visit">📍 Site Visit</option>
+                                <option value="call">📞 <?= t('Call') ?></option>
+                                <option value="email">✉ <?= t('Email') ?></option>
+                                <option value="meeting">👥 <?= t('Meeting') ?></option>
+                                <option value="note" selected>📝 <?= t('Note') ?></option>
+                                <option value="task">✅ <?= t('Task') ?></option>
+                                <option value="site_visit">📍 <?= t('Site Visit') ?></option>
                             </select>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Status</label>
+                            <label class="form-label small fw-bold"><?= t('Status') ?></label>
                             <select class="form-select form-select-sm" name="status">
-                                <option value="pending">Pending</option>
-                                <option value="done">Done</option>
+                                <option value="pending"><?= t('Pending') ?></option>
+                                <option value="done"><?= t('Done') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Subject <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Subject') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="subject" required maxlength="200">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Activity Date</label>
+                            <label class="form-label small fw-bold"><?= t('Activity Date') ?></label>
                             <input type="datetime-local" class="form-control form-control-sm" name="activity_date" value="<?= date('Y-m-d\TH:i') ?>">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Due Date <span class="text-muted fw-normal">(optional)</span></label>
+                            <label class="form-label small fw-bold"><?= t('Due Date') ?> <span class="text-muted fw-normal"><?= t('(optional)') ?></span></label>
                             <input type="datetime-local" class="form-control form-control-sm" name="due_date">
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Description</label>
+                            <label class="form-label small fw-bold"><?= t('Description') ?></label>
                             <textarea class="form-control form-control-sm" name="description" rows="2"></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Outcome</label>
-                            <textarea class="form-control form-control-sm" name="outcome" rows="2" placeholder="Result of this activity…"></textarea>
+                            <label class="form-label small fw-bold"><?= t('Outcome') ?></label>
+                            <textarea class="form-control form-control-sm" name="outcome" rows="2" placeholder="<?= htmlspecialchars(t('Result of this activity…')) ?>"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-circle me-1"></i>Save</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-circle me-1"></i><?= t('Save') ?></button>
                 </div>
             </form>
         </div>
@@ -447,7 +447,7 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h6 class="modal-title mb-0"><i class="bi bi-pencil me-1"></i>Edit Activity</h6>
+                <h6 class="modal-title mb-0"><i class="bi bi-pencil me-1"></i><?= t('Edit Activity') ?></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editActivityForm" autocomplete="off">
@@ -457,49 +457,49 @@ $source_label = $lead_sources[$lead['lead_source']] ?? ucfirst(str_replace('_','
                     <div id="act-edit-msg" class="mb-2"></div>
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Type</label>
+                            <label class="form-label small fw-bold"><?= t('Type') ?></label>
                             <select class="form-select form-select-sm" name="activity_type" id="ea_type">
-                                <option value="call">📞 Call</option>
-                                <option value="email">✉ Email</option>
-                                <option value="meeting">👥 Meeting</option>
-                                <option value="note">📝 Note</option>
-                                <option value="task">✅ Task</option>
-                                <option value="site_visit">📍 Site Visit</option>
+                                <option value="call">📞 <?= t('Call') ?></option>
+                                <option value="email">✉ <?= t('Email') ?></option>
+                                <option value="meeting">👥 <?= t('Meeting') ?></option>
+                                <option value="note">📝 <?= t('Note') ?></option>
+                                <option value="task">✅ <?= t('Task') ?></option>
+                                <option value="site_visit">📍 <?= t('Site Visit') ?></option>
                             </select>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Status</label>
+                            <label class="form-label small fw-bold"><?= t('Status') ?></label>
                             <select class="form-select form-select-sm" name="status" id="ea_status">
-                                <option value="pending">Pending</option>
-                                <option value="done">Done</option>
-                                <option value="overdue">Overdue</option>
+                                <option value="pending"><?= t('Pending') ?></option>
+                                <option value="done"><?= t('Done') ?></option>
+                                <option value="overdue"><?= t('Overdue') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Subject <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Subject') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control form-control-sm" name="subject" id="ea_subject" required maxlength="200">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Activity Date</label>
+                            <label class="form-label small fw-bold"><?= t('Activity Date') ?></label>
                             <input type="datetime-local" class="form-control form-control-sm" name="activity_date" id="ea_date">
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-bold">Due Date</label>
+                            <label class="form-label small fw-bold"><?= t('Due Date') ?></label>
                             <input type="datetime-local" class="form-control form-control-sm" name="due_date" id="ea_due">
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Description</label>
+                            <label class="form-label small fw-bold"><?= t('Description') ?></label>
                             <textarea class="form-control form-control-sm" name="description" id="ea_desc" rows="2"></textarea>
                         </div>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Outcome</label>
+                            <label class="form-label small fw-bold"><?= t('Outcome') ?></label>
                             <textarea class="form-control form-control-sm" name="outcome" id="ea_outcome" rows="2"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-circle me-1"></i>Update</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-check-circle me-1"></i><?= t('Update') ?></button>
                 </div>
             </form>
         </div>
@@ -527,22 +527,22 @@ const esc = s => String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replac
 const fmtDt = s => s ? new Date(s).toLocaleString(undefined,{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '';
 
 const TYPE_META = {
-    call:       {icon:'bi-telephone-fill',   color:'#0d6efd', label:'Call'},
-    email:      {icon:'bi-envelope-fill',    color:'#6f42c1', label:'Email'},
-    meeting:    {icon:'bi-people-fill',      color:'#198754', label:'Meeting'},
-    note:       {icon:'bi-sticky-fill',      color:'#ffc107', label:'Note'},
-    task:       {icon:'bi-check2-square',    color:'#0dcaf0', label:'Task'},
-    site_visit: {icon:'bi-geo-alt-fill',     color:'#fd7e14', label:'Site Visit'},
+    call:       {icon:'bi-telephone-fill',   color:'#0d6efd', label:<?= tj('Call') ?>},
+    email:      {icon:'bi-envelope-fill',    color:'#6f42c1', label:<?= tj('Email') ?>},
+    meeting:    {icon:'bi-people-fill',      color:'#198754', label:<?= tj('Meeting') ?>},
+    note:       {icon:'bi-sticky-fill',      color:'#ffc107', label:<?= tj('Note') ?>},
+    task:       {icon:'bi-check2-square',    color:'#0dcaf0', label:<?= tj('Task') ?>},
+    site_visit: {icon:'bi-geo-alt-fill',     color:'#fd7e14', label:<?= tj('Site Visit') ?>},
 };
 const STATUS_BADGE = {
-    pending: '<span class="badge" style="background:#e9ecef;color:#495057;font-size:.68rem">Pending</span>',
-    done:    '<span class="badge" style="background:#0d6efd;color:#fff;font-size:.68rem">Done</span>',
-    overdue: '<span class="badge" style="background:#dc3545;color:#fff;font-size:.68rem">Overdue</span>',
+    pending: '<span class="badge" style="background:#e9ecef;color:#495057;font-size:.68rem">'+<?= tj('Pending') ?>+'</span>',
+    done:    '<span class="badge" style="background:#0d6efd;color:#fff;font-size:.68rem">'+<?= tj('Done') ?>+'</span>',
+    overdue: '<span class="badge" style="background:#dc3545;color:#fff;font-size:.68rem">'+<?= tj('Overdue') ?>+'</span>',
 };
 
 function renderTimeline(activities) {
     if (!activities.length) {
-        $('#activityTimeline').html('<div class="text-center text-muted py-4"><i class="bi bi-clock-history display-6 opacity-25 d-block mb-2"></i>No activities yet. Log the first one.</div>');
+        $('#activityTimeline').html('<div class="text-center text-muted py-4"><i class="bi bi-clock-history display-6 opacity-25 d-block mb-2"></i>'+<?= tj('No activities yet. Log the first one.') ?>+'</div>');
         return;
     }
     let html = '';
@@ -556,7 +556,7 @@ function renderTimeline(activities) {
             : '';
         const outcome = a.outcome ? `<div class="mt-1 small text-success"><i class="bi bi-check2 me-1"></i>${esc(a.outcome)}</div>` : '';
         const desc    = a.description ? `<div class="mt-1 small text-muted">${esc(a.description)}</div>` : '';
-        const dueNote = a.due_date ? `<span class="ms-2 small text-muted"><i class="bi bi-alarm me-1"></i>Due: ${fmtDt(a.due_date)}</span>` : '';
+        const dueNote = a.due_date ? `<span class="ms-2 small text-muted"><i class="bi bi-alarm me-1"></i>${<?= tj('Due:') ?>} ${fmtDt(a.due_date)}</span>` : '';
         html += `
         <div class="activity-item" style="border-left-color:${m.color}">
             <div class="d-flex align-items-start gap-2">
@@ -588,7 +588,7 @@ function renderTimeline(activities) {
 function loadActivities() {
     $.getJSON(ACT_LIST_URL, {lead_id: LEAD_ID})
         .done(res => { if (res.success) renderTimeline(res.data); })
-        .fail(() => { $('#activityTimeline').html('<div class="alert alert-danger">Failed to load activities.</div>'); });
+        .fail(() => { $('#activityTimeline').html('<div class="alert alert-danger">'+<?= tj('Failed to load activities.') ?>+'</div>'); });
 }
 
 function editActivity(a) {
@@ -607,52 +607,52 @@ function editActivity(a) {
 }
 
 function deleteActivity(id, subject) {
-    Swal.fire({icon:'warning',title:'Delete activity?',text:`"${subject}" will be removed.`,
-        showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:'Yes, delete'})
+    Swal.fire({icon:'warning',title:<?= tj('Delete activity?') ?>,text:`${<?= tj('"{0}" will be removed.') ?>.replace('{0}', () => (subject))}`,
+        showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:<?= tj('Yes, delete') ?>})
     .then(r => {
         if (!r.isConfirmed) return;
         $.post(ACT_DEL_URL, {activity_id:id, _csrf:CSRF}, null, 'json')
             .done(res => {
                 if (res.success) loadActivities();
-                else Swal.fire({icon:'error',title:'Error',text:res.message});
+                else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message});
             })
-            .fail(() => Swal.fire({icon:'error',title:'Error',text:'Server error'}));
+            .fail(() => Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error') ?>}));
     });
 }
 
 function convertLead() {
     Swal.fire({
-        icon:'question', title:'Convert this lead?',
-        html:'This will create a <strong>Customer</strong> record and an open <strong>Quotation</strong>.<br>The lead will be marked as converted.',
-        showCancelButton:true, confirmButtonColor:'#198754', confirmButtonText:'Yes, convert'
+        icon:'question', title:<?= tj('Convert this lead?') ?>,
+        html:''+<?= tj('This will create a') ?>+' <strong>'+<?= tj('Customer') ?>+'</strong> '+<?= tj('record and an open') ?>+' <strong>'+<?= tj('Quotation') ?>+'</strong>.<br>'+<?= tj('The lead will be marked as converted.') ?>+'',
+        showCancelButton:true, confirmButtonColor:'#198754', confirmButtonText:<?= tj('Yes, convert') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(CONVERT_URL, {lead_id:LEAD_ID, _csrf:CSRF}, null, 'json')
             .done(res => {
                 if (res.success) {
-                    Swal.fire({icon:'success', title:'Lead Converted!',
-                        html:`Customer <strong>${esc(res.customer_code)}</strong> and Quotation <strong>${esc(res.quotation_code)}</strong> created.`,
-                        confirmButtonText:'View Lead'
+                    Swal.fire({icon:'success', title:<?= tj('Lead Converted!') ?>,
+                        html:`${<?= tj('Customer') ?>} <strong>${esc(res.customer_code)}</strong> ${<?= tj('and Quotation') ?>} <strong>${esc(res.quotation_code)}</strong> created.`,
+                        confirmButtonText:<?= tj('View Lead') ?>
                     }).then(() => location.reload());
                 } else {
-                    Swal.fire({icon:'error',title:'Error',text:res.message});
+                    Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message});
                 }
             })
-            .fail(() => Swal.fire({icon:'error',title:'Error',text:'Server error'}));
+            .fail(() => Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error') ?>}));
     });
 }
 
 function deleteLead() {
-    Swal.fire({icon:'warning',title:'Delete this lead?',text:'This cannot be undone.',
-        showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:'Yes, delete'})
+    Swal.fire({icon:'warning',title:<?= tj('Delete this lead?') ?>,text:<?= tj('This cannot be undone.') ?>,
+        showCancelButton:true,confirmButtonColor:'#dc3545',confirmButtonText:<?= tj('Yes, delete') ?>})
     .then(r => {
         if (!r.isConfirmed) return;
         $.post(DELETE_URL, {lead_id:LEAD_ID, _csrf:CSRF}, null, 'json')
             .done(res => {
                 if (res.success) { window.location.href = '<?= getUrl('crm/leads') ?>'; }
-                else Swal.fire({icon:'error',title:'Error',text:res.message});
+                else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message});
             })
-            .fail(() => Swal.fire({icon:'error',title:'Error',text:'Server error'}));
+            .fail(() => Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error') ?>}));
     });
 }
 
@@ -678,12 +678,12 @@ $('#addActivityForm').on('submit', function(e) {
                 if (['call','meeting','site_visit'].includes(actType)) {
                     setTimeout(() => {
                         Swal.fire({
-                            icon:'question', title:'Schedule Follow-up?',
-                            html:`<small class="text-muted">After "${esc(actSubject)}"</small>`,
-                            input:'date', inputLabel:'Follow-up date',
+                            icon:'question', title:<?= tj('Schedule Follow-up?') ?>,
+                            html:`<small class="text-muted">${<?= tj('After "{0}"') ?>.replace('{0}', () => (esc(actSubject)))}</small>`,
+                            input:'date', inputLabel:<?= tj('Follow-up date') ?>,
                             inputValue: new Date(Date.now()+3*86400000).toISOString().split('T')[0],
-                            showCancelButton:true, confirmButtonText:'Schedule It',
-                            cancelButtonText:'No, skip',
+                            showCancelButton:true, confirmButtonText:<?= tj('Schedule It') ?>,
+                            cancelButtonText:<?= tj('No, skip') ?>,
                         }).then(r2 => {
                             if (!r2.isConfirmed || !r2.value) return;
                             const fd2 = new FormData();
@@ -699,11 +699,11 @@ $('#addActivityForm').on('submit', function(e) {
                         });
                     }, 400);
                 } else {
-                    Swal.fire({icon:'success',title:'Logged',text:res.message,timer:1500,showConfirmButton:false});
+                    Swal.fire({icon:'success',title:<?= tj('Logged') ?>,text:res.message,timer:1500,showConfirmButton:false});
                 }
             } else { $('#act-add-msg').html(`<div class="alert alert-danger py-1 px-2 small">${res.message}</div>`); }
         },
-        error: () => { $('#act-add-msg').html('<div class="alert alert-danger py-1 px-2 small">Server error</div>'); },
+        error: () => { $('#act-add-msg').html('<div class="alert alert-danger py-1 px-2 small">'+<?= tj('Server error') ?>+'</div>'); },
         complete: () => btn.prop('disabled',false).html(orig)
     });
 });
@@ -717,10 +717,10 @@ $('#editActivityForm').on('submit', function(e) {
             if (res.success) {
                 bootstrap.Modal.getInstance(document.getElementById('editActivityModal')).hide();
                 loadActivities();
-                Swal.fire({icon:'success',title:'Updated',text:res.message,timer:1500,showConfirmButton:false});
+                Swal.fire({icon:'success',title:<?= tj('Updated') ?>,text:res.message,timer:1500,showConfirmButton:false});
             } else { $('#act-edit-msg').html(`<div class="alert alert-danger py-1 px-2 small">${res.message}</div>`); }
         },
-        error: () => { $('#act-edit-msg').html('<div class="alert alert-danger py-1 px-2 small">Server error</div>'); },
+        error: () => { $('#act-edit-msg').html('<div class="alert alert-danger py-1 px-2 small">'+<?= tj('Server error') ?>+'</div>'); },
         complete: () => btn.prop('disabled',false).html(orig)
     });
 });
@@ -733,10 +733,10 @@ function showLabelPicker() {
             style="background:${l.color};color:#fff">${l.label_name}</option>`
     ).join('');
     Swal.fire({
-        title: 'Manage Labels', html:
+        title: <?= tj('Manage Labels') ?>, html:
             `<select id="swal-labels" class="form-select" multiple size="${Math.min(ALL_LABELS.length, 6)}">${opts}</select>`,
-        showCancelButton: true, confirmButtonText: 'Save Labels',
-        didOpen: () => { $('#swal-labels').select2({ theme:'bootstrap-5', width:'100%', allowClear:true, placeholder:'Pick labels…' }); }
+        showCancelButton: true, confirmButtonText: <?= tj('Save Labels') ?>,
+        didOpen: () => { $('#swal-labels').select2({ theme:'bootstrap-5', width:'100%', allowClear:true, placeholder:<?= tj('Pick labels…') ?> }); }
     }).then(r => {
         if (!r.isConfirmed) return;
         const selected = $('#swal-labels').val() || [];

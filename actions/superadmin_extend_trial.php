@@ -30,13 +30,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -47,7 +47,7 @@ $days     = (int)($_POST['days']      ?? 0);
 
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
@@ -63,9 +63,7 @@ $what = $r['field'] === 'trial_ends_at' ? t('Trial') : t('Subscription');
 
 echo json_encode([
     'success'       => true,
-    'message'       => $what . ' extended by ' . $days . ' day' . ($days === 1 ? '' : 's')
-                     . '. New expiry: ' . date('d M Y', strtotime((string)$r['ends_at'])) . '.'
-                     . ($r['resumed'] ? t(' Service has been restored.') : ''),
+    'message'       => strtr(t('{0} extended by {1} day{2}. New expiry: {3}.{4}'), ['{0}' => $what, '{1}' => $days, '{2}' => (($days===1?'':'s')), '{3}' => (date('d M Y',strtotime((string)$r['ends_at']))), '{4}' => (($r['resumed']?t(' Service has been restored.'):''))]),
     // The old response key, kept for any caller that reads it. It now carries
     // whichever date was actually moved.
     'trial_ends_at' => $r['ends_at'],

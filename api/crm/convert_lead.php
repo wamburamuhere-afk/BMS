@@ -38,7 +38,7 @@ try {
         $lead['mobile']   ?? null,
         $lead['address']  ?? null,
         $lead['city']     ?? null,
-        $lead['country']  ?: 'Tanzania',
+        $lead['country']  ?: t('Tanzania'),
         $_SESSION['user_id'],
         date('Y'),
         $lead['project_id'] ?? null,

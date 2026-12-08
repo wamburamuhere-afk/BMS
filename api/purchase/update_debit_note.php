@@ -66,7 +66,7 @@ try {
     }
 
     require_once __DIR__ . '/../../helpers.php';
-    $user_name = $_SESSION['username'] ?? t('User');
+    $user_name = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $_SESSION['user_id'], 'Update Debit Note',
         "$user_name updated Debit Note #{$dn['debit_note_number']} (Total: " . number_format($grand_total, 2) . ")");
 

@@ -28,16 +28,16 @@ $stages = $pdo->query("
 <div class="container-fluid mt-3 mb-5" style="max-width:780px">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-layers text-primary me-2"></i>Pipeline Stages</h4>
-            <p class="text-muted small mb-0">Drag rows to reorder • Won and Lost stages cannot be deleted</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-layers text-primary me-2"></i><?= t('Pipeline Stages') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Drag rows to reorder • Won and Lost stages cannot be deleted') ?></p>
         </div>
         <div class="d-flex gap-2">
             <a href="<?= getUrl('crm/pipeline') ?>" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-kanban me-1"></i> Back to Board
+                <i class="bi bi-kanban me-1"></i> <?= t('Back to Board') ?>
             </a>
             <?php if ($can_create): ?>
             <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addStageModal">
-                <i class="bi bi-plus-circle me-1"></i> Add Stage
+                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Stage') ?>
             </button>
             <?php endif; ?>
         </div>
@@ -50,8 +50,8 @@ $stages = $pdo->query("
             <span class="stage-dot" style="background:<?= htmlspecialchars($s['color']) ?>"></span>
             <div class="flex-grow-1">
                 <span class="fw-semibold"><?= caseFormat($s['stage_name']) ?></span>
-                <?php if ($s['is_won']): ?><span class="badge bg-success ms-1" style="font-size:.68rem">Won</span><?php endif; ?>
-                <?php if ($s['is_lost']): ?><span class="badge bg-danger ms-1" style="font-size:.68rem">Lost</span><?php endif; ?>
+                <?php if ($s['is_won']): ?><span class="badge bg-success ms-1" style="font-size:.68rem"><?= t('Won') ?></span><?php endif; ?>
+                <?php if ($s['is_lost']): ?><span class="badge bg-danger ms-1" style="font-size:.68rem"><?= t('Lost') ?></span><?php endif; ?>
                 <span class="text-muted small ms-2"><?= (int)$s['lead_count'] ?> lead<?= $s['lead_count'] != 1 ? 's' : '' ?></span>
             </div>
             <div class="d-flex gap-1">
@@ -69,7 +69,7 @@ $stages = $pdo->query("
         </div>
         <?php endforeach; ?>
         <?php if (empty($stages)): ?>
-        <div class="text-center text-muted py-5">No stages configured.</div>
+        <div class="text-center text-muted py-5"><?= t('No stages configured.') ?></div>
         <?php endif; ?>
     </div>
 </div>
@@ -80,7 +80,7 @@ $stages = $pdo->query("
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h6 class="modal-title mb-0"><i class="bi bi-plus-circle me-1"></i>Add Stage</h6>
+                <h6 class="modal-title mb-0"><i class="bi bi-plus-circle me-1"></i><?= t('Add Stage') ?></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addStageForm" autocomplete="off">
@@ -89,25 +89,25 @@ $stages = $pdo->query("
                     <input type="hidden" name="action" value="add">
                     <div id="add-msg" class="mb-2"></div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Stage Name <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold"><?= t('Stage Name') ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control form-control-sm" name="stage_name" required maxlength="100">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Colour</label>
+                        <label class="form-label small fw-bold"><?= t('Colour') ?></label>
                         <input type="color" class="form-control form-control-sm form-control-color" name="color" value="#6c757d">
                     </div>
                     <div class="form-check mb-1">
                         <input class="form-check-input" type="checkbox" name="is_won" value="1" id="addIsWon">
-                        <label class="form-check-label small" for="addIsWon">Mark as "Won" stage</label>
+                        <label class="form-check-label small" for="addIsWon"><?= t('Mark as "Won" stage') ?></label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="is_lost" value="1" id="addIsLost">
-                        <label class="form-check-label small" for="addIsLost">Mark as "Lost" stage</label>
+                        <label class="form-check-label small" for="addIsLost"><?= t('Mark as "Lost" stage') ?></label>
                     </div>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-sm">Add Stage</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary btn-sm"><?= t('Add Stage') ?></button>
                 </div>
             </form>
         </div>
@@ -121,7 +121,7 @@ $stages = $pdo->query("
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h6 class="modal-title mb-0"><i class="bi bi-pencil me-1"></i>Edit Stage</h6>
+                <h6 class="modal-title mb-0"><i class="bi bi-pencil me-1"></i><?= t('Edit Stage') ?></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editStageForm" autocomplete="off">
@@ -131,25 +131,25 @@ $stages = $pdo->query("
                     <input type="hidden" name="stage_id" id="edit_stage_id">
                     <div id="edit-msg" class="mb-2"></div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Stage Name <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold"><?= t('Stage Name') ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control form-control-sm" name="stage_name" id="edit_stage_name" required maxlength="100">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Colour</label>
+                        <label class="form-label small fw-bold"><?= t('Colour') ?></label>
                         <input type="color" class="form-control form-control-sm form-control-color" name="color" id="edit_color">
                     </div>
                     <div class="form-check mb-1">
                         <input class="form-check-input" type="checkbox" name="is_won" value="1" id="editIsWon">
-                        <label class="form-check-label small" for="editIsWon">Mark as "Won" stage</label>
+                        <label class="form-check-label small" for="editIsWon"><?= t('Mark as "Won" stage') ?></label>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" name="is_lost" value="1" id="editIsLost">
-                        <label class="form-check-label small" for="editIsLost">Mark as "Lost" stage</label>
+                        <label class="form-check-label small" for="editIsLost"><?= t('Mark as "Lost" stage') ?></label>
                     </div>
                 </div>
                 <div class="modal-footer py-2">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-sm">Update</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary btn-sm"><?= t('Update') ?></button>
                 </div>
             </form>
         </div>
@@ -170,7 +170,7 @@ Sortable.create(document.getElementById('stageList'), {
     onEnd: function() {
         const order = [...document.querySelectorAll('#stageList .stage-row')].map(el => el.dataset.id);
         $.post(MANAGE_URL, { action: 'reorder', 'order[]': order, _csrf: CSRF })
-            .fail(() => Swal.fire({icon:'error', title:'Error', text:'Failed to save order'}));
+            .fail(() => Swal.fire({icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Failed to save order') ?>}));
     }
 });
 <?php endif; ?>
@@ -189,16 +189,16 @@ function deleteStage(id, name, leadCount) {
     const txt = leadCount > 0
         ? `"${name}" has ${leadCount} lead(s). Move them to another stage first.`
         : `Delete stage "${name}"? This cannot be undone.`;
-    if (leadCount > 0) { Swal.fire({icon:'warning', title:'Cannot delete', text: txt}); return; }
-    Swal.fire({icon:'warning', title:'Delete stage?', text: txt, showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:'Yes, delete'})
+    if (leadCount > 0) { Swal.fire({icon:'warning', title:<?= tj('Cannot delete') ?>, text: txt}); return; }
+    Swal.fire({icon:'warning', title:<?= tj('Delete stage?') ?>, text: txt, showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:<?= tj('Yes, delete') ?>})
         .then(r => {
             if (!r.isConfirmed) return;
             $.post(MANAGE_URL, {action:'delete', stage_id:id, _csrf:CSRF}, null, 'json')
                 .done(res => {
-                    if (res.success) { Swal.fire({icon:'success',title:'Deleted',text:res.message,timer:1800,showConfirmButton:false}).then(()=>location.reload()); }
-                    else             { Swal.fire({icon:'error',title:'Error',text:res.message}); }
+                    if (res.success) { Swal.fire({icon:'success',title:<?= tj('Deleted') ?>,text:res.message,timer:1800,showConfirmButton:false}).then(()=>location.reload()); }
+                    else             { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); }
                 })
-                .fail(() => Swal.fire({icon:'error',title:'Error',text:'Server error'}));
+                .fail(() => Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error') ?>}));
         });
 }
 
@@ -208,10 +208,10 @@ $('#addStageForm').on('submit', function(e) {
     btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm"></span>');
     $.ajax({url:MANAGE_URL,type:'POST',data:new FormData(this),contentType:false,processData:false,dataType:'json',
         success: res => {
-            if (res.success) { Swal.fire({icon:'success',title:'Done',text:res.message,timer:1600,showConfirmButton:false}).then(()=>location.reload()); }
+            if (res.success) { Swal.fire({icon:'success',title:<?= tj('Done') ?>,text:res.message,timer:1600,showConfirmButton:false}).then(()=>location.reload()); }
             else { $('#add-msg').html('<div class="alert alert-danger py-1 px-2 small">'+res.message+'</div>'); }
         },
-        error: () => { $('#add-msg').html('<div class="alert alert-danger py-1 px-2 small">Server error</div>'); },
+        error: () => { $('#add-msg').html('<div class="alert alert-danger py-1 px-2 small">'+<?= tj('Server error') ?>+'</div>'); },
         complete: () => btn.prop('disabled',false).html(orig)
     });
 });
@@ -222,10 +222,10 @@ $('#editStageForm').on('submit', function(e) {
     btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm"></span>');
     $.ajax({url:MANAGE_URL,type:'POST',data:new FormData(this),contentType:false,processData:false,dataType:'json',
         success: res => {
-            if (res.success) { Swal.fire({icon:'success',title:'Done',text:res.message,timer:1600,showConfirmButton:false}).then(()=>location.reload()); }
+            if (res.success) { Swal.fire({icon:'success',title:<?= tj('Done') ?>,text:res.message,timer:1600,showConfirmButton:false}).then(()=>location.reload()); }
             else { $('#edit-msg').html('<div class="alert alert-danger py-1 px-2 small">'+res.message+'</div>'); }
         },
-        error: () => { $('#edit-msg').html('<div class="alert alert-danger py-1 px-2 small">Server error</div>'); },
+        error: () => { $('#edit-msg').html('<div class="alert alert-danger py-1 px-2 small">'+<?= tj('Server error') ?>+'</div>'); },
         complete: () => btn.prop('disabled',false).html(orig)
     });
 });

@@ -44,18 +44,18 @@ $stages = $pdo->query("SELECT stage_id, stage_name, color, is_won, is_lost FROM 
 <div class="container-fluid mt-3 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-kanban text-primary me-2"></i>Pipeline Board</h4>
-            <p class="text-muted small mb-0">Drag leads between stages to update progress</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-kanban text-primary me-2"></i><?= t('Pipeline Board') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Drag leads between stages to update progress') ?></p>
         </div>
         <div class="d-flex gap-2">
             <?php if (canEdit('crm_pipeline') && isAdmin()): ?>
             <a href="<?= getUrl('crm/pipeline_stages') ?>" class="btn btn-outline-secondary btn-sm">
-                <i class="bi bi-gear me-1"></i> Manage Stages
+                <i class="bi bi-gear me-1"></i> <?= t('Manage Stages') ?>
             </a>
             <?php endif; ?>
             <?php if ($can_create): ?>
             <button class="btn btn-primary btn-sm" onclick="openAddLeadModal()">
-                <i class="bi bi-plus-circle me-1"></i> Add Lead
+                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Lead') ?>
             </button>
             <?php endif; ?>
         </div>
@@ -64,7 +64,7 @@ $stages = $pdo->query("SELECT stage_id, stage_name, color, is_won, is_lost FROM 
     <div id="boardWrap">
         <div class="pipeline-board" id="pipelineBoard">
             <div class="text-center text-muted py-5 w-100" id="boardLoading">
-                <div class="spinner-border spinner-border-sm me-2"></div> Loading pipeline…
+                <div class="spinner-border spinner-border-sm me-2"></div> <?= t('Loading pipeline…') ?>
             </div>
         </div>
     </div>
@@ -75,16 +75,16 @@ $stages = $pdo->query("SELECT stage_id, stage_name, color, is_won, is_lost FROM 
     <div class="modal-dialog modal-sm">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white py-2">
-                <h6 class="modal-title mb-0"><i class="bi bi-x-circle me-1"></i>Mark as Lost</h6>
+                <h6 class="modal-title mb-0"><i class="bi bi-x-circle me-1"></i><?= t('Mark as Lost') ?></h6>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
-                <label class="form-label small fw-bold">Reason for losing this lead <span class="text-muted fw-normal">(optional)</span></label>
-                <textarea class="form-control form-control-sm" id="lostReasonInput" rows="3" placeholder="e.g. Budget, Competitor chosen…"></textarea>
+                <label class="form-label small fw-bold"><?= t('Reason for losing this lead') ?> <span class="text-muted fw-normal"><?= t('(optional)') ?></span></label>
+                <textarea class="form-control form-control-sm" id="lostReasonInput" rows="3" placeholder="<?= htmlspecialchars(t('e.g. Budget, Competitor chosen…')) ?>"></textarea>
             </div>
             <div class="modal-footer py-2">
-                <button class="btn btn-secondary btn-sm" id="lostCancelBtn">Cancel (undo move)</button>
-                <button class="btn btn-danger btn-sm" id="lostConfirmBtn">Confirm Lost</button>
+                <button class="btn btn-secondary btn-sm" id="lostCancelBtn"><?= t('Cancel (undo move)') ?></button>
+                <button class="btn btn-danger btn-sm" id="lostConfirmBtn"><?= t('Confirm Lost') ?></button>
             </div>
         </div>
     </div>
@@ -93,7 +93,7 @@ $stages = $pdo->query("SELECT stage_id, stage_name, color, is_won, is_lost FROM 
 <!-- Quick-view offcanvas -->
 <div class="offcanvas offcanvas-end" tabindex="-1" id="quickViewCanvas" style="width:360px">
     <div class="offcanvas-header bg-primary text-white">
-        <h6 class="offcanvas-title mb-0"><i class="bi bi-eye me-2"></i>Lead Quick View</h6>
+        <h6 class="offcanvas-title mb-0"><i class="bi bi-eye me-2"></i><?= t('Lead Quick View') ?></h6>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
     </div>
     <div class="offcanvas-body p-0" id="quickViewBody">
@@ -132,7 +132,7 @@ function cardHtml(lead, stageColor) {
         ? `<span class="badge" style="background:#cfe2ff;color:#084298;font-size:.65rem">${lead.days_in_stage}d</span>` : '';
     const assignee = lead.assigned_user_name
         ? `<span class="avatar-chip" title="${esc(lead.assigned_user_name)}" style="background:${stageColor}">${(lead.assigned_user_name[0]||'').toUpperCase()}</span>` : '';
-    const converted = parseInt(lead.converted) ? `<span class="badge bg-success" style="font-size:.62rem">Converted</span>` : '';
+    const converted = parseInt(lead.converted) ? `<span class="badge bg-success" style="font-size:.62rem">${<?= tj('Converted') ?>}</span>` : '';
     return `
     <div class="pipeline-card" data-id="${lead.lead_id}" data-stage="${lead.pipeline_stage_id}" onclick="goLead(${lead.lead_id})">
         <div class="lead-name">${name} ${converted}</div>
@@ -161,7 +161,7 @@ function renderBoard(data) {
         </div>`;
         let cards = '';
         stage.leads.forEach(lead => { cards += cardHtml(lead, stage.color); });
-        const addBtn = CAN_EDIT ? `<div class="pipeline-col-add"><button onclick="openAddLeadModal(${stage.stage_id})"><i class="bi bi-plus"></i> Add Lead</button></div>` : '';
+        const addBtn = CAN_EDIT ? `<div class="pipeline-col-add"><button onclick="openAddLeadModal(${stage.stage_id})"><i class="bi bi-plus"></i> ${<?= tj('Add Lead') ?>}</button></div>` : '';
         html += `<div class="pipeline-col" data-stage-id="${stage.stage_id}" data-is-won="${stage.is_won?1:0}" data-is-lost="${stage.is_lost?1:0}">
             ${hdr}
             <div class="pipeline-cards" id="col-${stage.stage_id}">${cards}</div>
@@ -202,13 +202,13 @@ function doMove(leadId, newStageId, lostReason) {
     $.post(MOVE_URL, { lead_id: leadId, new_stage_id: newStageId, lost_reason: lostReason, _csrf: CSRF })
         .done(res => {
             if (!res.success) {
-                Swal.fire({ icon:'error', title:'Error', text: res.message });
+                Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text: res.message });
                 loadBoard(); // re-render from server
             }
             // On success the card is already in position from the drag
             updateColCounts();
         })
-        .fail(() => { Swal.fire({icon:'error',title:'Error',text:'Server error'}); loadBoard(); });
+        .fail(() => { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error') ?>}); loadBoard(); });
 }
 
 function updateColCounts() {
@@ -234,7 +234,7 @@ function openQuickView(id) {
     $('#quickViewBody').html('<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm"></div></div>');
     new bootstrap.Offcanvas(document.getElementById('quickViewCanvas')).show();
     $.getJSON(LEAD_DATA_URL, { id: id }, function (res) {
-        if (!res.success) { $('#quickViewBody').html('<div class="alert alert-danger m-3">Failed to load lead.</div>'); return; }
+        if (!res.success) { $('#quickViewBody').html('<div class="alert alert-danger m-3">'+<?= tj('Failed to load lead.') ?>+'</div>'); return; }
         const d = res.data;
         const fmt = n => Number(n||0).toLocaleString(undefined,{minimumFractionDigits:0});
         const fmtD = s => s ? new Date(s).toLocaleDateString(undefined,{day:'2-digit',month:'short',year:'numeric'}) : '—';
@@ -263,7 +263,7 @@ function openQuickView(id) {
 
         // Load last 3 activities
         $.getJSON(ACT_LIST_URL, { lead_id: id }, function (ar) {
-            if (!ar.success || !ar.data.length) { $('#qv-activities').html('<div class="small text-muted">No activities yet.</div>'); return; }
+            if (!ar.success || !ar.data.length) { $('#qv-activities').html('<div class="small text-muted">'+<?= tj('No activities yet.') ?>+'</div>'); return; }
             const recent = ar.data.slice(0, 3);
             const icons = { call:'bi-telephone', email:'bi-envelope', meeting:'bi-people', note:'bi-sticky', task:'bi-check2-square', site_visit:'bi-geo-alt' };
             let ahtml = recent.map(a => `
@@ -274,7 +274,7 @@ function openQuickView(id) {
                         <div class="text-muted">${fmtD(a.activity_date)}</div>
                     </div>
                 </div>`).join('');
-            $('#qv-activities').html(`<div class="fw-semibold mb-1" style="font-size:.78rem;text-transform:uppercase;color:#6c757d">Recent Activities</div>${ahtml}`);
+            $('#qv-activities').html(`<div class="fw-semibold mb-1" style="font-size:.78rem;text-transform:uppercase;color:#6c757d">${<?= tj('Recent Activities') ?>}</div>${ahtml}`);
         });
     });
 }
@@ -291,9 +291,9 @@ function loadBoard() {
     $.getJSON(PIPELINE_URL)
         .done(res => {
             if (res.success) { renderBoard(res.data); }
-            else { $('#pipelineBoard').html('<div class="alert alert-danger m-3">' + (res.message||'Failed to load pipeline') + '</div>'); }
+            else { $('#pipelineBoard').html('<div class="alert alert-danger m-3">' + (res.message||<?= tj('Failed to load pipeline') ?>) + '</div>'); }
         })
-        .fail(() => { $('#pipelineBoard').html('<div class="alert alert-danger m-3">Server error loading pipeline.</div>'); });
+        .fail(() => { $('#pipelineBoard').html('<div class="alert alert-danger m-3">'+<?= tj('Server error loading pipeline.') ?>+'</div>'); });
 }
 
 // Lost modal handlers
