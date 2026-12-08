@@ -79,22 +79,22 @@ if (function_exists('logActivity')) {
 <div class="container-fluid py-4">
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item active">Consolidated Expenses</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Consolidated Expenses') ?></li>
         </ol>
     </nav>
 
     <!-- Print-only heading (logo/name come from the shared print header) -->
     <div class="d-none d-print-block text-center mb-4">
         <h3 style="margin:0; font-size:13pt; color:#000; text-transform:uppercase; letter-spacing:1px;">
-            Consolidated Expenses — <?= date('d.m.Y', strtotime($from)) ?> to <?= date('d.m.Y', strtotime($to)) ?>
+            <?= t('Consolidated Expenses') ?> — <?= date('d.m.Y', strtotime($from)) ?> to <?= date('d.m.Y', strtotime($to)) ?>
         </h3>
     </div>
 
     <div class="row mb-3 align-items-center d-print-none">
         <div class="col-md-7">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-cash-stack me-2"></i> Consolidated Expenses</h2>
-            <p class="text-muted small mb-0">Every money-out event in one place, with the account it was paid from.</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-cash-stack me-2"></i> <?= t('Consolidated Expenses') ?></h2>
+            <p class="text-muted small mb-0"><?= t('Every money-out event in one place, with the account it was paid from.') ?></p>
         </div>
     </div>
 
@@ -113,7 +113,7 @@ if (function_exists('logActivity')) {
                 <div class="col-md-3">
                     <label class="form-label small fw-bold text-muted mb-1"><?= t('Type') ?></label>
                     <select name="type" class="form-select form-select-sm">
-                        <option value="">All types</option>
+                        <option value=""><?= t('All types') ?></option>
                         <?php foreach ($OUTFLOW_TYPES as $k => $label): ?>
                         <option value="<?= $k ?>" <?= $f_type === $k ? 'selected' : '' ?>><?= $label ?></option>
                         <?php endforeach; ?>
@@ -122,7 +122,7 @@ if (function_exists('logActivity')) {
                 <div class="col-md-3">
                     <label class="form-label small fw-bold text-muted mb-1"><?= t('Source Account') ?></label>
                     <select name="source" class="form-select form-select-sm">
-                        <option value="">All sources</option>
+                        <option value=""><?= t('All sources') ?></option>
                         <?php foreach ($cash_accounts as $acc): ?>
                         <option value="<?= (int)$acc['account_id'] ?>" <?= $f_src === (int)$acc['account_id'] ? 'selected' : '' ?>>
                             <?= safe_output($acc['account_name']) ?>
@@ -131,7 +131,7 @@ if (function_exists('logActivity')) {
                     </select>
                 </div>
                 <div class="col-md-2 d-flex gap-2">
-                    <button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> Apply</button>
+                    <button class="btn btn-primary btn-sm w-100"><i class="bi bi-funnel"></i> <?= t('Apply') ?></button>
                     <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.print()"><i class="bi bi-printer"></i></button>
                 </div>
             </form>
@@ -143,25 +143,25 @@ if (function_exists('logActivity')) {
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= ce_money($grand) ?></div>
-                <div class="small text-muted">Total Out (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div>
+                <div class="small text-muted"><?= t('Total Out (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= count($rows) ?></div>
-                <div class="small text-muted">Transactions</div>
+                <div class="small text-muted"><?= t('Transactions') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= count($byType) ?></div>
-                <div class="small text-muted">Expense Types</div>
+                <div class="small text-muted"><?= t('Expense Types') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-4 fw-bold text-primary"><?= count($bySource) ?></div>
-                <div class="small text-muted">Source Accounts</div>
+                <div class="small text-muted"><?= t('Source Accounts') ?></div>
             </div>
         </div>
     </div>
@@ -170,7 +170,7 @@ if (function_exists('logActivity')) {
         <!-- Main ledger -->
         <div class="col-lg-8">
             <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-list-ul me-1 text-primary"></i> Disbursements</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-list-ul me-1 text-primary"></i> <?= t('Disbursements') ?></div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table id="ceTable" class="table table-hover align-middle mb-0 w-100">
@@ -186,7 +186,7 @@ if (function_exists('logActivity')) {
                             </thead>
                             <tbody>
                                 <?php if (!$rows): ?>
-                                <tr><td colspan="6" class="text-center text-muted py-4">No disbursements in this period.</td></tr>
+                                <tr><td colspan="6" class="text-center text-muted py-4"><?= t('No disbursements in this period.') ?></td></tr>
                                 <?php else: foreach ($rows as $r): ?>
                                 <tr>
                                     <td class="ps-3"><?= safe_output($r['transaction_date']) ?></td>
@@ -213,7 +213,7 @@ if (function_exists('logActivity')) {
         <!-- Breakdowns -->
         <div class="col-lg-4">
             <div class="card border-0 shadow-sm mb-3">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-pie-chart me-1 text-primary"></i> By Type</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-pie-chart me-1 text-primary"></i> <?= t('By Type') ?></div>
                 <div class="card-body p-0">
                     <table class="table table-sm mb-0">
                         <tbody>
@@ -225,7 +225,7 @@ if (function_exists('logActivity')) {
                 </div>
             </div>
             <div class="card border-0 shadow-sm">
-                <div class="card-header bg-white fw-bold"><i class="bi bi-bank me-1 text-primary"></i> By Source Account</div>
+                <div class="card-header bg-white fw-bold"><i class="bi bi-bank me-1 text-primary"></i> <?= t('By Source Account') ?></div>
                 <div class="card-body p-0">
                     <table class="table table-sm mb-0">
                         <tbody>
@@ -247,7 +247,7 @@ $(function () {
             responsive: false, scrollX: true, pageLength: 25, order: [],
             dom: 'rtipB',
             buttons: [{ extend: 'excelHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } }],
-            language: { emptyTable: 'No disbursements.', zeroRecords: 'No matching disbursements.' }
+            language: { emptyTable: <?= tj('No disbursements.') ?>, zeroRecords: <?= tj('No matching disbursements.') ?> }
         });
     }
 });

@@ -27,19 +27,19 @@ $currency = get_setting('currency', 'TZS');
 <div class="container-fluid py-4">
     <!-- Print Header — title only (global header renders company logo/name once). -->
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">SALES FORECASTING REPORT</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Baseline moving-average projection</p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('SALES FORECASTING REPORT') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Baseline moving-average projection') ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-graph-up-arrow me-2"></i>Sales Forecast</h2>
-            <p class="text-muted mb-0">Projected revenue from historical patterns</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-graph-up-arrow me-2"></i><?= t('Sales Forecast') ?></h2>
+            <p class="text-muted mb-0"><?= t('Projected revenue from historical patterns') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print</button>
+            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
 
@@ -48,14 +48,14 @@ $currency = get_setting('currency', 'TZS');
             <form id="filterForm" class="row g-3 align-items-end">
                 <div class="col-md-2"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Horizon') ?></label>
                     <select name="horizon" id="f-horizon" class="form-select" style="width:100%">
-                        <option value="3">Next 3 months</option>
-                        <option value="6" selected>Next 6 months</option>
-                        <option value="12">Next 12 months</option>
+                        <option value="3"><?= t('Next 3 months') ?></option>
+                        <option value="6" selected><?= t('Next 6 months') ?></option>
+                        <option value="12"><?= t('Next 12 months') ?></option>
                     </select></div>
                 <?php if (projectsModuleActive()): ?>
                 <div class="col-md-3"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Project') ?></label>
                     <select name="project_id" id="f-project" class="form-select" style="width:100%">
-                        <option value="">All My Projects</option>
+                        <option value=""><?= t('All My Projects') ?></option>
                         <?php foreach ($projects as $p): ?><option value="<?= (int)$p['project_id'] ?>"><?= caseFormat($p['project_name']) ?></option><?php endforeach; ?>
                     </select></div>
                 <?php endif; ?>
@@ -64,7 +64,7 @@ $currency = get_setting('currency', 'TZS');
                         <option value=""><?= wLabel('All My Warehouses', 'All My Shops') ?></option>
                         <?php foreach ($warehouses as $w): ?><option value="<?= (int)$w['warehouse_id'] ?>"><?= caseFormat($w['warehouse_name']) ?></option><?php endforeach; ?>
                     </select></div>
-                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> Apply</button></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> <?= t('Apply') ?></button></div>
             </form>
         </div>
     </div>
@@ -72,19 +72,19 @@ $currency = get_setting('currency', 'TZS');
     <div class="row g-3 mb-4" id="summaryCards">
         <?php foreach ([['Avg Monthly Sales','stat-avg'],['Trailing 12m Total','stat-trailing'],['Forecast Horizon','stat-horizon'],['Projected Total','stat-projected']] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h4></div></div></div>
         <?php endforeach; ?>
     </div>
 
     <div class="row g-3 mb-4" id="chartRow">
         <div class="col-12"><div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-up text-primary me-2"></i>Historical &amp; Projected Revenue</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-up text-primary me-2"></i><?= t('Historical & Projected Revenue') ?></div>
             <div class="card-body"><div style="height:280px;"><canvas id="chartForecast"></canvas></div></div></div></div>
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
-        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i>Forecast Detail</h6></div>
+        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i><?= t('Forecast Detail') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="fcTable">
                 <thead class="table-light"><tr>
@@ -131,7 +131,7 @@ $(function () {
     const table = $('#fcTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[0, 'asc']],
         dom: 'rtip', columnDefs: [{ targets: [2, 3, 4], className: 'text-end' }],
-        language: { emptyTable: 'Not enough history to forecast.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('Not enough history to forecast.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
 
     let cForecast;
@@ -151,10 +151,10 @@ $(function () {
         cForecast = new Chart(document.getElementById('chartForecast'), {
             type: 'line',
             data: { labels, datasets: [
-                { label:'Historical',   data: histData, borderColor: BLUE,      backgroundColor:'rgba(13,110,253,.10)', fill:true, tension:.3, pointRadius:2 },
-                { label:'Baseline',     data: baseData, borderColor: '#052c65', borderDash:[6,4], tension:.3, pointRadius:2 },
-                { label:'Conservative', data: consData, borderColor: '#9ec5fe', borderDash:[3,3], tension:.3, pointRadius:0 },
-                { label:'Optimistic',   data: optiData, borderColor: '#6ea8fe', borderDash:[3,3], tension:.3, pointRadius:0 }
+                { label:<?= tj('Historical') ?>,   data: histData, borderColor: BLUE,      backgroundColor:'rgba(13,110,253,.10)', fill:true, tension:.3, pointRadius:2 },
+                { label:<?= tj('Baseline') ?>,     data: baseData, borderColor: '#052c65', borderDash:[6,4], tension:.3, pointRadius:2 },
+                { label:<?= tj('Conservative') ?>, data: consData, borderColor: '#9ec5fe', borderDash:[3,3], tension:.3, pointRadius:0 },
+                { label:<?= tj('Optimistic') ?>,   data: optiData, borderColor: '#6ea8fe', borderDash:[3,3], tension:.3, pointRadius:0 }
             ] },
             options: { ...baseOpts, spanGaps: true, scales:{y:{ticks:{font:{size:9}}},x:{ticks:{font:{size:9}}}} } });
     }
@@ -162,7 +162,7 @@ $(function () {
     function loadReport() {
         const params = { horizon: $('#f-horizon').val() || '6', project_id: $('#f-project').val() || '', warehouse_id: $('#f-warehouse').val() || '' };
         $.getJSON(DATA_URL, params).done(function (res) {
-            if (!res || !res.success) { Swal.fire({ icon:'error', title:'Error', text:(res&&res.message)||'Could not load the report.' }); return; }
+            if (!res || !res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:(res&&res.message)||<?= tj('Could not load the report.') ?> }); return; }
             $('#stat-avg').text(fmt(res.summary.avg_monthly));
             $('#stat-trailing').text(fmt(res.summary.trailing_total));
             $('#stat-horizon').text(res.summary.horizon + ' months');
@@ -173,7 +173,7 @@ $(function () {
                 i + 1, r.month || '', fmt(r.conservative), fmt(r.projection), fmt(r.optimistic)
             ]));
             table.draw();
-        }).fail(() => Swal.fire({ icon:'error', title:'Error', text:'Server error loading the report.' }));
+        }).fail(() => Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error loading the report.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

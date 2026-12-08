@@ -19,14 +19,14 @@ if (!isAuthenticated()) {
 // 2. Permission check
 if (!canEdit('employees')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit employees']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit employees')]);
     exit;
 }
 
 // 3. Method check
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -37,7 +37,7 @@ $employee_id = intval($_POST['employee_id'] ?? 0);
 $manager_id  = ($_POST['manager_id'] ?? '') !== '' ? intval($_POST['manager_id']) : null;
 
 if (!$employee_id) {
-    echo json_encode(['success' => false, 'message' => 'Employee ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Employee ID is required')]);
     exit;
 }
 
@@ -53,14 +53,14 @@ try {
                             WHERE employee_id = ? AND (status IS NULL OR status != 'deleted') FOR UPDATE");
     $stmt->execute([$employee_id]);
     $emp = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$emp) throw new Exception('Employee not found');
+    if (!$emp) throw new Exception(t('Employee not found'));
     $emp_name = trim($emp['first_name'] . ' ' . $emp['last_name']);
     $old_manager_id = $emp['reporting_to_id'] !== null ? (int)$emp['reporting_to_id'] : null;
 
     $new_manager_name = null;
     if ($manager_id !== null) {
         if ($manager_id === $employee_id) {
-            throw new Exception('An employee cannot report to themselves');
+            throw new Exception(t('An employee cannot report to themselves'));
         }
 
         // D15 cycle guard — walk up the chain from the proposed manager; if we
@@ -71,7 +71,7 @@ try {
         $seen = [];
         while ($cursor !== null && $depth < 500) {
             if ($cursor === $employee_id) {
-                throw new Exception('This assignment would create a reporting cycle');
+                throw new Exception(t('This assignment would create a reporting cycle'));
             }
             if (isset($seen[$cursor])) break; // pre-existing cycle elsewhere — stop, not ours to fix here
             $seen[$cursor] = true;
@@ -85,7 +85,7 @@ try {
         $mgrStmt = $pdo->prepare("SELECT first_name, last_name FROM employees WHERE employee_id = ? AND status = 'active'");
         $mgrStmt->execute([$manager_id]);
         $mgrRow = $mgrStmt->fetch(PDO::FETCH_ASSOC);
-        if (!$mgrRow) throw new Exception('Selected manager does not exist');
+        if (!$mgrRow) throw new Exception(t('Selected manager does not exist'));
         $new_manager_name = trim($mgrRow['first_name'] . ' ' . $mgrRow['last_name']);
     }
 
@@ -104,7 +104,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Reporting line updated']);
+    echo json_encode(['success' => true, 'message' => t('Reporting line updated')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

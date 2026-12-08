@@ -24,21 +24,21 @@ $currency = get_setting('currency', 'TZS');
 <div class="container-fluid py-4">
     <!-- Print Header (title only — borders/footer come from i_e_print.md) -->
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">ACCOUNTS RECEIVABLE AGING</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">As of: <?= date('d M Y', strtotime($as_of)) ?></p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('ACCOUNTS RECEIVABLE AGING') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('As of:') ?> <?= date('d M Y', strtotime($as_of)) ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <!-- Screen header + actions -->
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-hourglass-split me-2"></i>Receivables Aging</h2>
-            <p class="text-muted mb-0">Outstanding customer invoices, bucketed by how overdue they are</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-hourglass-split me-2"></i><?= t('Receivables Aging') ?></h2>
+            <p class="text-muted mb-0"><?= t('Outstanding customer invoices, bucketed by how overdue they are') ?></p>
         </div>
         <div class="col-md-6 text-end">
             <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()">
-                <i class="bi bi-printer me-2"></i> Print
+                <i class="bi bi-printer me-2"></i> <?= t('Print') ?>
             </button>
         </div>
     </div>
@@ -55,7 +55,7 @@ $currency = get_setting('currency', 'TZS');
                 <div class="col-md-4">
                     <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Project') ?></label>
                     <select name="project_id" id="f-project" class="form-select" style="width:100%">
-                        <option value="">All My Projects</option>
+                        <option value=""><?= t('All My Projects') ?></option>
                         <?php foreach ($projects as $p): ?>
                             <option value="<?= (int)$p['project_id'] ?>"><?= caseFormat($p['project_name']) ?></option>
                         <?php endforeach; ?>
@@ -88,7 +88,7 @@ $currency = get_setting('currency', 'TZS');
             <div class="col-6 col-md-2">
                 <div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
                     <div class="card-body p-3 text-center">
-                        <p class="text-muted small text-uppercase fw-bold mb-1" style="font-size:.66rem;"><?= $c[0] ?></p>
+                        <p class="text-muted small text-uppercase fw-bold mb-1" style="font-size:.66rem;"><?= t($c[0]) ?></p>
                         <h5 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:<?= $c[2] ?>;">—</h5>
                     </div>
                 </div>
@@ -100,13 +100,13 @@ $currency = get_setting('currency', 'TZS');
     <div class="row g-3 mb-4" id="chartRow">
         <div class="col-12 col-md-4">
             <div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i>Aging Distribution</div>
+                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i><?= t('Aging Distribution') ?></div>
                 <div class="card-body"><div style="height:230px;"><canvas id="chartBuckets"></canvas></div></div>
             </div>
         </div>
         <div class="col-12 col-md-8">
             <div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-people text-primary me-2"></i>Top Overdue Customers</div>
+                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-people text-primary me-2"></i><?= t('Top Overdue Customers') ?></div>
                 <div class="card-body"><div style="height:230px;"><canvas id="chartCustomers"></canvas></div></div>
             </div>
         </div>
@@ -115,7 +115,7 @@ $currency = get_setting('currency', 'TZS');
     <!-- Per-customer aging matrix -->
     <div class="card border shadow-sm mb-4" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0">
-            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people me-2"></i>By Customer</h6>
+            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people me-2"></i><?= t('By Customer') ?></h6>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -142,7 +142,7 @@ $currency = get_setting('currency', 'TZS');
     <!-- Invoice detail -->
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0">
-            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-receipt me-2"></i>Outstanding Invoices</h6>
+            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-receipt me-2"></i><?= t('Outstanding Invoices') ?></h6>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -208,7 +208,7 @@ $(function () {
 
     // ── Select2 filters ───────────────────────────────────────────────────
     $('#f-customer').select2({
-        theme: 'bootstrap-5', placeholder: 'All Customers', allowClear: true, width: '100%',
+        theme: 'bootstrap-5', placeholder: <?= tj('All Customers') ?>, allowClear: true, width: '100%',
         ajax: { url: CUST_URL, dataType: 'json', delay: 300, data: p => ({ q: p.term }), processResults: d => d, cache: true }
     });
     $('#f-project').select2({ theme: 'bootstrap-5', allowClear: true, width: '100%' });
@@ -217,12 +217,12 @@ $(function () {
     const custTable = $('#custTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[7, 'desc']],
         dom: 'rtip', columnDefs: [{ targets: [2,3,4,5,6,7], className: 'text-end' }, { targets: [8], className: 'text-center', orderable: false }],
-        language: { emptyTable: 'No outstanding receivables.', zeroRecords: 'No matching customers.' }
+        language: { emptyTable: <?= tj('No outstanding receivables.') ?>, zeroRecords: <?= tj('No matching customers.') ?> }
     });
     const invTable = $('#invTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[5, 'desc']],
         dom: 'rtip', columnDefs: [{ targets: [6,7,8], className: 'text-end' }, { targets: [5,9], className: 'text-center' }],
-        language: { emptyTable: 'No outstanding invoices.', zeroRecords: 'No matching invoices.' }
+        language: { emptyTable: <?= tj('No outstanding invoices.') ?>, zeroRecords: <?= tj('No matching invoices.') ?> }
     });
 
     // ── Charts ────────────────────────────────────────────────────────────
@@ -244,7 +244,7 @@ $(function () {
         cCustomers = new Chart(document.getElementById('chartCustomers'), {
             type: 'bar',
             data: { labels: top.map(c => applyCaseModeJs(c.customer_name)),
-                    datasets: [{ label: 'Balance', data: top.map(c => +c.total), backgroundColor: BLUE }] },
+                    datasets: [{ label: <?= tj('Balance') ?>, data: top.map(c => +c.total), backgroundColor: BLUE }] },
             options: { ...baseOpts, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
         });
     }
@@ -259,7 +259,7 @@ $(function () {
         $.getJSON(DATA_URL, params)
             .done(function (res) {
                 if (!res || !res.success) {
-                    Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not load the report.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not load the report.') ?> });
                     return;
                 }
                 const s = res.summary;
@@ -278,7 +278,7 @@ $(function () {
                     caseFormatJs(c.customer_name),
                     fmt(c.current), fmt(c.d1_30), fmt(c.d31_60), fmt(c.d61_90), fmt(c.over_90),
                     fmt(c.total),
-                    `<a class="btn btn-sm btn-outline-primary" href="${STMT_URL}?customer_id=${c.customer_id}&date_to=${encodeURIComponent(params.as_of_date)}"><i class="bi bi-file-earmark-text me-1"></i>Statement</a>`
+                    `<a class="btn btn-sm btn-outline-primary" href="${STMT_URL}?customer_id=${c.customer_id}&date_to=${encodeURIComponent(params.as_of_date)}"><i class="bi bi-file-earmark-text me-1"></i>${<?= tj('Statement') ?>}</a>`
                 ]));
                 custTable.draw();
 
@@ -295,7 +295,7 @@ $(function () {
                 ]));
                 invTable.draw();
             })
-            .fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error loading the report.' }));
+            .fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error loading the report.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

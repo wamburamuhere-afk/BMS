@@ -229,10 +229,10 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
     <!-- Professional Print Header -->
     <div class="print-header d-none d-print-block text-center mb-4">
         <div class="mt-3 text-center">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">GENERAL LEDGER REPORT</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Comprehensive record of all journal transactions across registered accounts.</p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Period: <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('GENERAL LEDGER REPORT') ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= t('Comprehensive record of all journal transactions across registered accounts.') ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('Period:') ?> <?= date('d M Y', strtotime($start_date)) ?> - <?= date('d M Y', strtotime($end_date)) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('Generated At:') ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -243,26 +243,26 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
             <?php if($account_id): ?>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Opening Balance</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Opening Balance') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= format_currency($opening_balance) ?></h4>
                 </div>
             </div>
             <?php endif; ?>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Total Debits</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Total Debits') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= format_currency($total_debit) ?></h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Total Credits</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Total Credits') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= format_currency($total_credit) ?></h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= $account_id ? 'Closing Balance' : 'Net Movement' ?></p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= $account_id ? t('Closing Balance') : t('Net Movement') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= format_currency($account_id ? $closing_balance : $net_change) ?></h4>
                 </div>
             </div>
@@ -271,15 +271,15 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
     <!-- Header -->
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-journal-richtext me-2"></i>General Ledger</h2>
-            <p class="text-muted mb-0">Detailed historical record of financial movements</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-journal-richtext me-2"></i><?= t('General Ledger') ?></h2>
+            <p class="text-muted mb-0"><?= t('Detailed historical record of financial movements') ?></p>
         </div>
         <div class="col-md-6 text-end">
             <button class="btn btn-outline-primary shadow-sm px-4 fw-bold" onclick="printLedgerX()">
-                <i class="bi bi-printer-fill me-2"></i> Print Ledger
+                <i class="bi bi-printer-fill me-2"></i> <?= t('Print Ledger') ?>
             </button>
             <button class="btn btn-dark shadow-sm px-4 fw-bold ms-2" onclick="exportCSV()">
-                <i class="bi bi-file-earmark-spreadsheet me-2"></i> Export CSV
+                <i class="bi bi-file-earmark-spreadsheet me-2"></i> <?= t('Export CSV') ?>
             </button>
         </div>
     </div>
@@ -289,17 +289,17 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
         <div class="card-body p-4">
             <form method="GET" class="row g-3 align-items-end">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Fiscal Start</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Fiscal Start') ?></label>
                     <input type="date" name="start_date" class="form-control rounded-pill border-light shadow-sm" value="<?= $start_date ?>">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Fiscal End</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Fiscal End') ?></label>
                     <input type="date" name="end_date" class="form-control rounded-pill border-light shadow-sm" value="<?= $end_date ?>">
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Filter by Account</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Filter by Account') ?></label>
                     <select name="account_id" class="form-select rounded-pill border-light shadow-sm select2">
-                        <option value="">All Accounts (General View)</option>
+                        <option value=""><?= t('All Accounts (General View)') ?></option>
                         <?php foreach($all_accounts as $acc): ?>
                             <option value="<?= $acc['account_id'] ?>" <?= $account_id == $acc['account_id'] ? 'selected' : '' ?>>
                                 [<?= htmlspecialchars((string)($acc['account_code'] ?? '')) ?>] <?= htmlspecialchars((string)($acc['account_name'] ?? '')) ?>
@@ -309,7 +309,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                 </div>
                 <div class="col-md-2">
                     <button type="submit" class="btn btn-primary w-100 py-2 fw-bold shadow-sm rounded-pill">
-                        <i class="bi bi-filter me-1"></i> Apply
+                        <i class="bi bi-filter me-1"></i> <?= t('Apply') ?>
                     </button>
                 </div>
             </form>
@@ -322,9 +322,9 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
         <div class="col-md-3">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background-color: #d1e7dd; overflow: hidden;">
                 <div class="card-body p-3">
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Opening Balance</p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= t('Opening Balance') ?></p>
                     <h4 class="fw-bold mb-0 text-dark"><?= format_currency($opening_balance) ?></h4>
-                    <span class="small text-muted fw-bold">Brought Forward</span>
+                    <span class="small text-muted fw-bold"><?= t('Brought Forward') ?></span>
                 </div>
             </div>
         </div>
@@ -332,7 +332,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
         <div class="col-md-<?= $account_id ? '3' : '4' ?>">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background-color: #d1e7dd; overflow: hidden;">
                 <div class="card-body p-3">
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Total Debits</p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= t('Total Debits') ?></p>
                     <h4 class="fw-bold mb-0 text-dark"><?= format_currency($total_debit) ?></h4>
                     
                 </div>
@@ -341,7 +341,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
         <div class="col-md-<?= $account_id ? '3' : '4' ?>">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background-color: #d1e7dd; overflow: hidden;">
                 <div class="card-body p-3">
-                    <p class="text-muted small text-uppercase fw-bold mb-1">Total Credits</p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= t('Total Credits') ?></p>
                     <h4 class="fw-bold mb-0 text-dark"><?= format_currency($total_credit) ?></h4>
                     
                 </div>
@@ -350,7 +350,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
         <div class="col-md-<?= $account_id ? '3' : '4' ?>">
             <div class="card border-0 shadow-sm h-100" style="border-radius: 12px; background-color: #d1e7dd; overflow: hidden;">
                 <div class="card-body p-3">
-                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= $account_id ? 'Closing Balance' : 'Net Movement' ?></p>
+                    <p class="text-muted small text-uppercase fw-bold mb-1"><?= $account_id ? t('Closing Balance') : t('Net Movement') ?></p>
                     <h4 class="fw-bold mb-0 text-dark"><?= format_currency($account_id ? $closing_balance : $net_change) ?></h4>
                   
                 </div>
@@ -367,7 +367,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             
             <div class="d-print-none">
-                <input type="text" id="ledgerSearch" class="form-control form-control-sm px-3 shadow-sm border-light" placeholder="Search entries..." style="width: 250px; border-radius: 20px;">
+                <input type="text" id="ledgerSearch" class="form-control form-control-sm px-3 shadow-sm border-light" placeholder="<?= htmlspecialchars(t('Search entries...')) ?>" style="width: 250px; border-radius: 20px;">
             </div>
         </div>
         <div class="card-body p-0">
@@ -377,13 +377,13 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                 <table class="table align-middle mb-0 gl-table gl-table-detail" id="ledgerTable">
                     <thead class="bg-light">
                         <tr style="font-size: 0.78rem;">
-                            <th class="ps-4 py-2 text-muted text-uppercase">Date</th>
-                            <th class="py-2 text-muted text-uppercase">Reference</th>
-                            <th class="py-2 text-muted text-uppercase">Source</th>
-                            <th class="py-2 text-muted text-uppercase">Description</th>
-                            <th class="text-end py-2 text-muted text-uppercase">Debit</th>
-                            <th class="text-end py-2 text-muted text-uppercase">Credit</th>
-                            <th class="text-end pe-4 py-2 text-muted text-uppercase">Balance</th>
+                            <th class="ps-4 py-2 text-muted text-uppercase"><?= t('Date') ?></th>
+                            <th class="py-2 text-muted text-uppercase"><?= t('Reference') ?></th>
+                            <th class="py-2 text-muted text-uppercase"><?= t('Source') ?></th>
+                            <th class="py-2 text-muted text-uppercase"><?= t('Description') ?></th>
+                            <th class="text-end py-2 text-muted text-uppercase"><?= t('Debit') ?></th>
+                            <th class="text-end py-2 text-muted text-uppercase"><?= t('Credit') ?></th>
+                            <th class="text-end pe-4 py-2 text-muted text-uppercase"><?= t('Balance') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -395,7 +395,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                             <td class="py-2"></td>
                             <td class="py-2"></td>
                             <td class="fst-italic text-muted py-2" style="font-size: 0.85rem;">
-                                Opening Balance Brought Forward
+                                <?= t('Opening Balance Brought Forward') ?>
                             </td>
                             <td class="py-2"></td>
                             <td class="py-2"></td>
@@ -407,7 +407,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                         <?php if (empty($entries)): ?>
                             <tr>
                                 <td></td><td></td><td></td>
-                                <td class="text-center py-5 text-muted fst-italic">No posted entries in this period for this account.</td>
+                                <td class="text-center py-5 text-muted fst-italic"><?= t('No posted entries in this period for this account.') ?></td>
                                 <td></td><td></td><td></td>
                             </tr>
                         <?php else:
@@ -426,7 +426,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                                     <?php if ($src['label'] === ''): ?>
                                         <span class="text-muted">—</span>
                                     <?php elseif ($src['url']): ?>
-                                        <a href="<?= htmlspecialchars($src['url']) ?>" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none" title="Open source document"><?= htmlspecialchars($src['label']) ?></a>
+                                        <a href="<?= htmlspecialchars($src['url']) ?>" class="badge bg-primary-subtle text-primary border border-primary-subtle text-decoration-none" title="<?= htmlspecialchars(t('Open source document')) ?>"><?= htmlspecialchars($src['label']) ?></a>
                                     <?php else: ?>
                                         <span class="badge bg-secondary-subtle text-secondary border"><?= htmlspecialchars($src['label']) ?></span>
                                     <?php endif; ?>
@@ -450,7 +450,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                          footer cell per column and miscounts colspan'd footers. -->
                     <tfoot class="fw-bold">
                         <tr class="border-top border-2 border-dark">
-                            <td class="ps-4 py-2 text-uppercase" style="font-size: 0.88rem; letter-spacing: 0.5px;">Period Totals</td>
+                            <td class="ps-4 py-2 text-uppercase" style="font-size: 0.88rem; letter-spacing: 0.5px;"><?= t('Period Totals') ?></td>
                             <td class="py-2"></td>
                             <td class="py-2"></td>
                             <td class="py-2"></td>
@@ -461,7 +461,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                             </td>
                         </tr>
                         <tr>
-                            <td class="ps-4 py-2 fst-italic text-muted" style="font-size: 0.82rem;">Closing Balance as of <?= htmlspecialchars(date('d M Y', strtotime($end_date))) ?></td>
+                            <td class="ps-4 py-2 fst-italic text-muted" style="font-size: 0.82rem;"><?= t('Closing Balance as of') ?> <?= htmlspecialchars(date('d M Y', strtotime($end_date))) ?></td>
                             <td></td><td></td><td></td><td></td><td></td>
                             <td class="text-end pe-4 py-2 font-monospace fw-bold <?= $closing_balance < 0 ? 'text-danger' : 'text-success' ?>" style="font-size: 1.0rem; border-top: 2px solid #0d6efd;">
                                 <?= htmlspecialchars(gl_balance_label($closing_balance, $normalSide)) ?>
@@ -474,13 +474,13 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                 <table class="table align-middle mb-0 gl-table gl-table-summary" id="ledgerTable">
                     <thead class="bg-light">
                         <tr style="font-size: 0.78rem;">
-                            <th class="ps-4 py-2 text-muted text-uppercase">Code</th>
-                            <th class="py-2 text-muted text-uppercase">Account</th>
-                            <th class="py-2 text-muted text-uppercase">Type</th>
-                            <th class="text-end py-2 text-muted text-uppercase">Opening</th>
-                            <th class="text-end py-2 text-muted text-uppercase">Debits</th>
-                            <th class="text-end py-2 text-muted text-uppercase">Credits</th>
-                            <th class="text-end pe-4 py-2 text-muted text-uppercase">Closing</th>
+                            <th class="ps-4 py-2 text-muted text-uppercase"><?= t('Code') ?></th>
+                            <th class="py-2 text-muted text-uppercase"><?= t('Account') ?></th>
+                            <th class="py-2 text-muted text-uppercase"><?= t('Type') ?></th>
+                            <th class="text-end py-2 text-muted text-uppercase"><?= t('Opening') ?></th>
+                            <th class="text-end py-2 text-muted text-uppercase"><?= t('Debits') ?></th>
+                            <th class="text-end py-2 text-muted text-uppercase"><?= t('Credits') ?></th>
+                            <th class="text-end pe-4 py-2 text-muted text-uppercase"><?= t('Closing') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -489,7 +489,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                                  count stays consistent with the 7-column header. -->
                             <tr>
                                 <td></td><td></td>
-                                <td class="text-center py-5 text-muted fst-italic">No posted entries in this period across any account.</td>
+                                <td class="text-center py-5 text-muted fst-italic"><?= t('No posted entries in this period across any account.') ?></td>
                                 <td></td><td></td><td></td><td></td>
                             </tr>
                         <?php else: foreach ($summary_rows as $r):
@@ -515,7 +515,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                          cell per column and miscounts colspan'd footers. -->
                     <tfoot class="fw-bold">
                         <tr class="border-top border-2 border-dark">
-                            <td class="ps-4 py-2 text-uppercase" style="font-size: 0.88rem; letter-spacing: 0.5px;">Period Totals</td>
+                            <td class="ps-4 py-2 text-uppercase" style="font-size: 0.88rem; letter-spacing: 0.5px;"><?= t('Period Totals') ?></td>
                             <td class="py-2"></td>
                             <td class="py-2"></td>
                             <td class="py-2"></td>
@@ -545,11 +545,11 @@ $(document).ready(function(){
         pageLength: 25,
         dom: 'rtip', // no default search box — #ledgerSearch drives table.search() below
         language: {
-            lengthMenu: 'Show _MENU_',
-            info: 'Showing _START_ to _END_ of _TOTAL_ entries',
-            emptyTable: 'No records found.',
-            zeroRecords: 'No matching records.',
-            paginate: { first: 'First', last: 'Last', next: 'Next', previous: 'Previous' }
+            lengthMenu: <?= tj('Show _MENU_') ?>,
+            info: <?= tj('Showing _START_ to _END_ of _TOTAL_ entries') ?>,
+            emptyTable: <?= tj('No records found.') ?>,
+            zeroRecords: <?= tj('No matching records.') ?>,
+            paginate: { first: <?= tj('First') ?>, last: <?= tj('Last') ?>, next: <?= tj('Next') ?>, previous: <?= tj('Previous') ?> }
         }
     });
     window.ledgerReportTable = table;

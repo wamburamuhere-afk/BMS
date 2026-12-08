@@ -29,12 +29,12 @@ if ($preEmpId > 0) {
 <div class="container-fluid py-4">
     <div class="row mb-3 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-person-lines-fill me-2"></i>Employee Statement</h2>
-            <p class="text-muted mb-0">Employee payroll account with a running payable balance</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-person-lines-fill me-2"></i><?= t('Employee Statement') ?></h2>
+            <p class="text-muted mb-0"><?= t('Employee payroll account with a running payable balance') ?></p>
         </div>
         <div class="col-md-6 text-end">
             <button class="btn btn-primary shadow-sm px-4 fw-bold" id="btnPrint" onclick="window.print()" disabled>
-                <i class="bi bi-printer me-2"></i> Print
+                <i class="bi bi-printer me-2"></i> <?= t('Print') ?>
             </button>
         </div>
     </div>
@@ -43,7 +43,7 @@ if ($preEmpId > 0) {
         <div class="card-body p-4">
             <form id="filterForm" class="row g-3 align-items-end">
                 <div class="col-md-5">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Employee</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Employee') ?></label>
                     <?php if ($preEmpId > 0): ?>
                         <input type="hidden" id="f-employee" value="<?= $preEmpId ?>">
                         <div class="form-control bg-light fw-bold"><?= caseFormat($preEmpName) ?></div>
@@ -52,11 +52,11 @@ if ($preEmpId > 0) {
                     <?php endif; ?>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('From') ?></label>
                     <input type="date" name="date_from" id="f-from" class="form-control" value="<?= htmlspecialchars($date_from) ?>">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('To') ?></label>
                     <input type="date" name="date_to" id="f-to" class="form-control" value="<?= htmlspecialchars($date_to) ?>">
                 </div>
                 <div class="col-md-1">
@@ -71,47 +71,47 @@ if ($preEmpId > 0) {
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="border-left:4px solid #0d6efd!important;border-radius:10px;">
                 <div class="fs-5 fw-bold text-primary" id="sc-charged">—</div>
-                <div class="small text-muted">Total Payroll</div>
+                <div class="small text-muted"><?= t('Total Payroll') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="border-left:4px solid #198754!important;border-radius:10px;">
                 <div class="fs-5 fw-bold text-success" id="sc-paid">—</div>
-                <div class="small text-muted">Total Paid</div>
+                <div class="small text-muted"><?= t('Total Paid') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="border-left:4px solid #6f42c1!important;border-radius:10px;">
                 <div class="fs-5 fw-bold" id="sc-opening" style="color:#6f42c1;">—</div>
-                <div class="small text-muted">Opening Balance</div>
+                <div class="small text-muted"><?= t('Opening Balance') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="border-left:4px solid #052c65!important;border-radius:10px;">
                 <div class="fs-5 fw-bold" id="sc-closing" style="color:#052c65;">—</div>
-                <div class="small text-muted">Closing Balance</div>
+                <div class="small text-muted"><?= t('Closing Balance') ?></div>
             </div>
         </div>
     </div>
 
     <div id="statementDoc" style="display:none;">
         <div class="text-center mb-3">
-            <h3 class="fw-bold text-primary mb-0" style="letter-spacing:1px;">EMPLOYEE PAYROLL STATEMENT</h3>
+            <h3 class="fw-bold text-primary mb-0" style="letter-spacing:1px;"><?= t('EMPLOYEE PAYROLL STATEMENT') ?></h3>
             <div class="text-muted small" id="doc-period"></div>
         </div>
 
         <div class="row mb-3">
             <div class="col-md-6">
                 <div class="border rounded p-3 h-100" style="border-color:#b6ccfe!important;">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Statement For</div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1"><?= t('Statement For') ?></div>
                     <div class="fw-bold" id="doc-emp-name">—</div>
                     <div class="small text-muted" id="doc-emp-detail"></div>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="border rounded p-3 h-100 d-flex flex-column justify-content-center" style="border-color:#b6ccfe!important;background:#e7f0ff;">
-                    <div class="d-flex justify-content-between"><span class="small text-muted text-uppercase fw-bold">Opening Payable</span><span class="fw-bold" id="doc-opening">—</span></div>
-                    <div class="d-flex justify-content-between mt-1"><span class="small text-muted text-uppercase fw-bold">Closing Payable</span><span class="fw-bold fs-5" id="doc-closing" style="color:#052c65;">—</span></div>
+                    <div class="d-flex justify-content-between"><span class="small text-muted text-uppercase fw-bold"><?= t('Opening Payable') ?></span><span class="fw-bold" id="doc-opening">—</span></div>
+                    <div class="d-flex justify-content-between mt-1"><span class="small text-muted text-uppercase fw-bold"><?= t('Closing Payable') ?></span><span class="fw-bold fs-5" id="doc-closing" style="color:#052c65;">—</span></div>
                 </div>
             </div>
         </div>
@@ -120,14 +120,14 @@ if ($preEmpId > 0) {
             <table class="table table-sm align-middle mb-0" id="stmtTable">
                 <thead class="table-light">
                     <tr>
-                        <th class="ps-3">S/No</th>
-                        <th>Date</th>
-                        <th>Type</th>
-                        <th>Reference</th>
-                        <th>Description</th>
-                        <th class="text-end">Payroll</th>
-                        <th class="text-end">Payment</th>
-                        <th class="text-end pe-3">Balance</th>
+                        <th class="ps-3"><?= t('S/No') ?></th>
+                        <th><?= t('Date') ?></th>
+                        <th><?= t('Type') ?></th>
+                        <th><?= t('Reference') ?></th>
+                        <th><?= t('Description') ?></th>
+                        <th class="text-end"><?= t('Payroll') ?></th>
+                        <th class="text-end"><?= t('Payment') ?></th>
+                        <th class="text-end pe-3"><?= t('Balance') ?></th>
                     </tr>
                 </thead>
                 <tbody></tbody>
@@ -138,7 +138,7 @@ if ($preEmpId > 0) {
 
     <div id="emptyState" class="text-center text-muted py-5">
         <i class="bi bi-person-lines-fill display-4 opacity-25"></i>
-        <p class="mt-2 mb-0">Select an employee and date range to generate a statement.</p>
+        <p class="mt-2 mb-0"><?= t('Select an employee and date range to generate a statement.') ?></p>
     </div>
 </div>
 
@@ -171,8 +171,8 @@ $(function () {
     const dt  = s => s ? new Date(s).toLocaleDateString() : '';
 
     const TYPE_META = {
-        charge:  { label: 'Payroll',  cls: 'bg-warning text-dark',  icon: 'bi-file-earmark-text', rowCls: 'row-charge' },
-        payment: { label: 'Payment',  cls: 'bg-success text-white', icon: 'bi-cash-stack',         rowCls: 'row-payment' },
+        charge:  { label: <?= tj('Payroll') ?>,  cls: 'bg-warning text-dark',  icon: 'bi-file-earmark-text', rowCls: 'row-charge' },
+        payment: { label: <?= tj('Payment') ?>,  cls: 'bg-success text-white', icon: 'bi-cash-stack',         rowCls: 'row-payment' },
     };
 
     function typeBadge(type) {
@@ -182,26 +182,26 @@ $(function () {
 
     <?php if (!$preEmpId): ?>
     $('#f-employee').select2({
-        theme: 'bootstrap-5', placeholder: 'Search an employee…', allowClear: true, width: '100%',
+        theme: 'bootstrap-5', placeholder: <?= tj('Search an employee…') ?>, allowClear: true, width: '100%',
         ajax: { url: EMP_URL, dataType: 'json', delay: 300, data: p => ({ q: p.term }), processResults: d => d, cache: true }
     });
     <?php endif; ?>
 
     function loadStatement() {
         const eid = $('#f-employee').val();
-        if (!eid) { Swal.fire({ icon: 'info', title: 'Select an employee', text: 'Please choose an employee first.' }); return; }
+        if (!eid) { Swal.fire({ icon: 'info', title: <?= tj('Select an employee') ?>, text: <?= tj('Please choose an employee first.') ?> }); return; }
         const params = { employee_id: eid, date_from: $('#f-from').val(), date_to: $('#f-to').val() };
         $.getJSON(DATA_URL, params)
             .done(function (res) {
                 if (!res || !res.success) {
-                    Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not load the statement.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not load the statement.') ?> });
                     return;
                 }
 
                 $('#doc-emp-name').text(res.employee.full_name ? applyCaseModeJs(res.employee.full_name) : '—');
                 const detail = [res.employee.employee_number, res.employee.department].filter(Boolean).join(' · ');
                 $('#doc-emp-detail').text(detail);
-                $('#doc-period').text('Period: ' + dt(res.date_from) + '  –  ' + dt(res.date_to));
+                $('#doc-period').text(<?= tj('Period: ') ?> + dt(res.date_from) + '  –  ' + dt(res.date_to));
                 $('#doc-opening').text(fmt(res.opening_balance));
                 $('#doc-closing').text(fmt(res.closing_balance));
 
@@ -214,7 +214,7 @@ $(function () {
                 // Full-width rows (no colspan) so the table can be a DataTable; the
                 // opening row sorts as S/No 0, i.e. always at the oldest end.
                 let body = `<tr class="row-opening"><td class="ps-3" data-order="0"></td><td></td><td></td><td></td>
-                    <td>Opening Payable as of ${dt(res.date_from)}${res.lines.length ? '' : ' — no transactions in this period.'}</td>
+                    <td>${<?= tj('Opening Payable as of') ?>} ${dt(res.date_from)}${res.lines.length ? '' : ' — no transactions in this period.'}</td>
                     <td></td><td></td><td class="text-end pe-3">${fmt(res.opening_balance)}</td></tr>`;
                 res.lines.forEach((l, i) => {
                     const rowCls = (TYPE_META[l.type] || {}).rowCls || '';
@@ -232,7 +232,7 @@ $(function () {
                 if ($.fn.DataTable.isDataTable('#stmtTable')) $('#stmtTable').DataTable().destroy();
                 $('#stmtTable tbody').html(body);
                 $('#stmtTable tfoot').html(
-                    `<tr><td class="ps-3" colspan="5">Totals</td>
+                    `<tr><td class="ps-3" colspan="5">${<?= tj('Totals') ?>}</td>
                          <td class="text-end">${fmt(res.totals.charge)}</td>
                          <td class="text-end">${fmt(res.totals.payment)}</td>
                          <td class="text-end pe-3">${fmt(res.closing_balance)}</td></tr>`
@@ -249,7 +249,7 @@ $(function () {
                 $('#statementDoc').show();
                 $('#btnPrint').prop('disabled', false);
             })
-            .fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error loading the statement.' }));
+            .fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error loading the statement.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadStatement(); });

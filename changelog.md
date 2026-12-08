@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 6 — Reports (financial statements, aging, tax/WHT, analysis, audit trail)
+- Files: app/constant/reports/*, api/*report*, lang/sw.php (+~344 keys)
+- Stat-card labels, report titles/descriptions, section headings (trial balance, balance sheet, asset schedule), SweetAlert/JS text and API messages translated; label arrays now output through t().
+
 ## 2026-12-08 — i18n(sw): Area 5 — GRN and Delivery Notes/Orders
 - Files: app/bms/grn/*, api/*grn*, api/*delivery*, api/*dn*, includes/tables/grn_table.php, lang/sw.php (+198 keys incl. warehouse/shop wording)
 - DN/DO create/edit/view pages, GRN screens, SweetAlert/JS text and API messages translated.

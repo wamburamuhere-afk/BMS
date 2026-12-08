@@ -34,9 +34,9 @@ includeHeader();
 <div class="container-fluid mt-4">
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('reports') ?>">Reports</a></li>
-            <li class="breadcrumb-item active">Cash Flow Statement</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('reports') ?>"><?= t('Reports') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Cash Flow Statement') ?></li>
         </ol>
     </nav>
     <?php include __DIR__ . '/../../bms/invoice/reps/cash_flow.php'; ?>

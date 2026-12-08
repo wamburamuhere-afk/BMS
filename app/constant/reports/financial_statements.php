@@ -19,8 +19,8 @@ $reports = [
 <div class="container-fluid py-4">
     <div class="row mb-5 align-items-center">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-bar-graph me-2"></i>Financial Statements</h2>
-            <p class="text-muted mb-0">All financial reports in one place</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-bar-graph me-2"></i><?= t('Financial Statements') ?></h2>
+            <p class="text-muted mb-0"><?= t('All financial reports in one place') ?></p>
         </div>
     </div>
     <div class="row g-4">
@@ -34,13 +34,13 @@ $reports = [
                                 <i class="bi <?= $r['icon'] ?> fs-3"></i>
                             </div>
                             <div>
-                                <h5 class="fw-bold mb-0 text-dark"><?= $r['title'] ?></h5>
-                                <p class="text-muted small mb-0"><?= $r['desc'] ?></p>
+                                <h5 class="fw-bold mb-0 text-dark"><?= t($r['title']) ?></h5>
+                                <p class="text-muted small mb-0"><?= t($r['desc']) ?></p>
                             </div>
                         </div>
                         <div class="text-end">
                             <span class="badge bg-<?= $r['color'] ?> bg-opacity-10 text-<?= $r['color'] ?> px-3 py-2">
-                                View Report <i class="bi bi-arrow-right ms-1"></i>
+                                <?= t('View Report') ?> <i class="bi bi-arrow-right ms-1"></i>
                             </span>
                         </div>
                     </div>

@@ -113,7 +113,7 @@ $currency  = get_setting('currency', 'TZS');
             <div class="col-6 col-md-4 col-lg-2">
                 <div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
                     <div class="card-body p-3 text-center">
-                        <p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                        <p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                         <h5 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h5>
                     </div>
                 </div>
