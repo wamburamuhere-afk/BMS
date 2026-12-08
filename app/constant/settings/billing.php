@@ -133,7 +133,7 @@ require_once __DIR__ . '/../../../header.php';
                 <div class="alert alert-light border small mb-3"><i class="bi bi-info-circle text-primary me-1"></i><?= t('Invoices come from BJP. Pay by bank or M-Pesa using the details on the invoice; BJP records the payment and your access extends automatically.') ?></div>
                 <div class="sb-wrap" data-for="inv">
                     <div class="d-none d-md-block table-responsive"><table id="tblInvoices" class="table table-hover align-middle w-100" data-bms-cards="off">
-                        <thead class="table-light"><tr><th>S/NO</th><th><?= t('Invoice') ?></th><th><?= t('For') ?></th><th><?= t('Date') ?></th><th><?= t('Due') ?></th><th class="text-end"><?= t('Total') ?></th><th class="text-end"><?= t('Balance') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
+                        <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Invoice') ?></th><th><?= t('For') ?></th><th><?= t('Date') ?></th><th><?= t('Due') ?></th><th class="text-end"><?= t('Total') ?></th><th class="text-end"><?= t('Balance') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                         <tbody></tbody></table></div>
                     <div class="d-md-none row g-2" id="cardsInvoices"></div>
                 </div>
@@ -141,7 +141,7 @@ require_once __DIR__ . '/../../../header.php';
             <div class="tab-pane fade" id="tabQuotes">
                 <div class="sb-wrap" data-for="qt">
                     <div class="d-none d-md-block table-responsive"><table id="tblQuotes" class="table table-hover align-middle w-100" data-bms-cards="off">
-                        <thead class="table-light"><tr><th>S/NO</th><th><?= t('Quotation') ?></th><th><?= t('For') ?></th><th><?= t('Date') ?></th><th><?= t('Valid until') ?></th><th class="text-end"><?= t('Total') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
+                        <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Quotation') ?></th><th><?= t('For') ?></th><th><?= t('Date') ?></th><th><?= t('Valid until') ?></th><th class="text-end"><?= t('Total') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                         <tbody></tbody></table></div>
                     <div class="d-md-none row g-2" id="cardsQuotes"></div>
                 </div>
@@ -149,7 +149,7 @@ require_once __DIR__ . '/../../../header.php';
             <div class="tab-pane fade" id="tabPayments">
                 <div class="sb-wrap" data-for="pay">
                     <div class="d-none d-md-block table-responsive"><table id="tblPayments" class="table table-hover align-middle w-100" data-bms-cards="off">
-                        <thead class="table-light"><tr><th>S/NO</th><th><?= t('Date') ?></th><th><?= t('Payment') ?></th><th><?= t('Invoice') ?></th><th><?= t('Method') ?></th><th><?= t('Reference') ?></th><th class="text-end"><?= t('Amount (TZS)') ?></th><th class="text-end"><?= t('Proof of payment') ?></th></tr></thead>
+                        <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Date') ?></th><th><?= t('Payment') ?></th><th><?= t('Invoice') ?></th><th><?= t('Method') ?></th><th><?= t('Reference') ?></th><th class="text-end"><?= t('Amount (TZS)') ?></th><th class="text-end"><?= t('Proof of payment') ?></th></tr></thead>
                         <tbody></tbody></table></div>
                     <div class="d-md-none row g-2" id="cardsPayments"></div>
                 </div>
@@ -158,7 +158,7 @@ require_once __DIR__ . '/../../../header.php';
                 <div class="alert alert-light border small mb-3"><i class="bi bi-info-circle text-primary me-1"></i><?= t('EFD / VFD receipts BJP issued for your paid invoices. Open or download them any time.') ?></div>
                 <div class="sb-wrap" data-for="rc">
                     <div class="d-none d-md-block table-responsive"><table id="tblReceipts" class="table table-hover align-middle w-100" data-bms-cards="off">
-                        <thead class="table-light"><tr><th>S/NO</th><th><?= t('Receipt') ?></th><th><?= t('Invoice') ?></th><th><?= t('Receipt date') ?></th><th><?= t('Added') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
+                        <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Receipt') ?></th><th><?= t('Invoice') ?></th><th><?= t('Receipt date') ?></th><th><?= t('Added') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                         <tbody></tbody></table></div>
                     <div class="d-md-none row g-2" id="cardsReceipts"></div>
                 </div>
@@ -166,7 +166,7 @@ require_once __DIR__ . '/../../../header.php';
             <div class="tab-pane fade" id="tabContracts">
                 <div class="sb-wrap" data-for="con">
                     <div class="d-none d-md-block table-responsive"><table id="tblContracts" class="table table-hover align-middle w-100" data-bms-cards="off">
-                        <thead class="table-light"><tr><th>S/NO</th><th><?= t('Contract') ?></th><th><?= t('Service') ?></th><th><?= t('Period') ?></th><th><?= t('From') ?></th><th><?= t('To') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
+                        <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Contract') ?></th><th><?= t('Service') ?></th><th><?= t('Period') ?></th><th><?= t('From') ?></th><th><?= t('To') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                         <tbody></tbody></table></div>
                     <div class="d-md-none row g-2" id="cardsContracts"></div>
                 </div>
@@ -214,7 +214,7 @@ require_once __DIR__ . '/../../../header.php';
                     <?php endif; ?>
                     <?php if ($__wa !== ''): ?>
                     <a href="https://wa.me/<?= htmlspecialchars($__sup_tel($__wa), ENT_QUOTES) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm text-start">
-                        <i class="bi bi-whatsapp me-2"></i><?= htmlspecialchars($__wa, ENT_QUOTES) ?> <span class="text-muted">(WhatsApp)</span>
+                        <i class="bi bi-whatsapp me-2"></i><?= htmlspecialchars($__wa, ENT_QUOTES) ?> <span class="text-muted"><?= t('(WhatsApp)') ?></span>
                     </a>
                     <?php endif; ?>
                     <?php if ($__hrs !== ''): ?>

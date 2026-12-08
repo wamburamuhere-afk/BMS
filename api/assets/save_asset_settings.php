@@ -30,14 +30,14 @@ if (!isAuthenticated()) {
 // 2. Permission check
 if (!canEdit('assets')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: you do not have permission to edit asset settings']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: you do not have permission to edit asset settings')]);
     exit;
 }
 
 // 3. Method check
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -60,19 +60,19 @@ function valid_date(string $d): bool
 }
 
 $errors = [];
-if (!valid_date($fy_start)) $errors[] = 'Financial year start must be a valid date';
-if (!valid_date($fy_end))   $errors[] = 'Financial year end must be a valid date';
+if (!valid_date($fy_start)) $errors[] = t('Financial year start must be a valid date');
+if (!valid_date($fy_end))   $errors[] = t('Financial year end must be a valid date');
 if (!$errors && $fy_end <= $fy_start) {
-    $errors[] = 'Financial year end must be after the start date';
+    $errors[] = t('Financial year end must be after the start date');
 }
 if ($take_on !== '' && !valid_date($take_on)) {
-    $errors[] = 'Global take-on date must be a valid date or left blank';
+    $errors[] = t('Global take-on date must be a valid date or left blank');
 }
 if (!in_array($frequency, ['annual', 'monthly'], true)) {
-    $errors[] = "Depreciation frequency must be 'annual' or 'monthly'";
+    $errors[] = t('Depreciation frequency must be \'annual\' or \'monthly\'');
 }
 if (!in_array($timing, ['full_year', 'pro_rata'], true)) {
-    $errors[] = "Depreciation timing must be 'full_year' or 'pro_rata'";
+    $errors[] = t('Depreciation timing must be \'full_year\' or \'pro_rata\'');
 }
 
 if ($errors) {
@@ -110,10 +110,10 @@ try {
         "FY {$fy_start}→{$fy_end}, take-on=" . ($take_on_val ?? 'none') .
         ", {$frequency}/{$timing}");
 
-    echo json_encode(['success' => true, 'message' => 'Asset settings saved.']);
+    echo json_encode(['success' => true, 'message' => t('Asset settings saved.')]);
 
 } catch (PDOException $e) {
     error_log('save_asset_settings error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

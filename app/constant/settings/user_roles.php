@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             // Validate role name
             if (empty($role_name)) {
-                throw new Exception("Role name is required");
+                throw new Exception(t('Role name is required'));
             }
 
             // Editing: the role must exist (a stale or crafted id must not write rights for a role that is gone).
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $st->execute([$role_id]);
                 $old_role = $st->fetch(PDO::FETCH_ASSOC);
                 if (!$old_role) {
-                    throw new Exception("Role not found (ID $role_id).");
+                    throw new Exception(strtr(t('Role not found (ID {0}).'), ['{0}' => $role_id]));
                 }
             }
 
@@ -67,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             
             if ($stmt->fetchColumn() > 0) {
-                throw new Exception("A role with the name '$role_name' already exists.");
+                throw new Exception(strtr(t('A role with the name \'{0}\' already exists.'), ['{0}' => $role_name]));
             }
             
             $pdo->beginTransaction();
@@ -140,11 +140,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $roleStmt->execute([$role_id]);
             $role_row  = $roleStmt->fetch(PDO::FETCH_ASSOC);
             if (!$role_row) {
-                throw new Exception("Role not found (ID $role_id).");
+                throw new Exception(strtr(t('Role not found (ID {0}).'), ['{0}' => $role_id]));
             }
             $role_name = $role_row['role_name'];
             if (rolePermissionIsProtectedRole($role_row)) {
-                throw new Exception("The \"$role_name\" role cannot be deleted.");
+                throw new Exception(strtr(t('The "{0}" role cannot be deleted.'), ['{0}' => $role_name]));
             }
 
             // The rights it held, by name (for a clear log).
@@ -157,7 +157,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $user_count = $stmt->fetchColumn();
 
             if ($user_count > 0) {
-                throw new Exception("Cannot delete role. There are $user_count users assigned to this role.");
+                throw new Exception(strtr(t('Cannot delete role. There are {0} users assigned to this role.'), ['{0}' => $user_count]));
             }
 
             // Clear, human-readable record of WHAT was deleted. WHO + WHEN are
@@ -207,13 +207,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $st->execute([$user_id]);
             $target = $st->fetch(PDO::FETCH_ASSOC);
             if (!$target) {
-                throw new Exception("User not found (ID $user_id).");
+                throw new Exception(strtr(t('User not found (ID {0}).'), ['{0}' => $user_id]));
             }
             $st = $pdo->prepare("SELECT role_name FROM roles WHERE role_id = ?");
             $st->execute([$role_id]);
             $new_role_name = $st->fetchColumn();
             if ($new_role_name === false) {
-                throw new Exception("Role not found (ID $role_id).");
+                throw new Exception(strtr(t('Role not found (ID {0}).'), ['{0}' => $role_id]));
             }
 
             $who = ($target['full_name'] !== '' ? $target['full_name'] : $target['username']) . " ({$target['username']}, ID $user_id)";
@@ -848,7 +848,7 @@ function getRoleBadgeColor($role_name) {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><?= t('Assign Role to User') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form method="POST">
                 <input type="hidden" name="_csrf" value="<?= htmlspecialchars(csrf_token()) ?>">
@@ -883,7 +883,7 @@ function getRoleBadgeColor($role_name) {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title"><?= t('Confirm Delete') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <p><?= t('Are you sure you want to delete the role') ?> "<strong id="deleteRoleName"></strong>"?</p>

@@ -120,7 +120,7 @@ $providers = [
                             <div class="col-md-6">
                                 <label class="form-label"><?= t('Model') ?></label>
                                 <select class="form-select" id="ai_model_select"></select>
-                                <input type="text" class="form-control mt-2 d-none" id="ai_model" name="ai_model" value="<?= htmlspecialchars($model) ?>" placeholder="e.g. gpt-4o-mini">
+                                <input type="text" class="form-control mt-2 d-none" id="ai_model" name="ai_model" value="<?= htmlspecialchars($model) ?>" placeholder="<?= htmlspecialchars(t('e.g. gpt-4o-mini')) ?>">
                                 <div class="form-text"><?= t('Options are filtered to the selected Provider so they can never mismatch (that mismatch — e.g. an OpenAI model id with Gemini selected — is exactly what breaks generation). Pick "Custom / other model…" to type any model id, e.g. for OpenRouter.') ?></div>
                             </div>
                         </div>

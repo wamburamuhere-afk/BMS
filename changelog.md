@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 10 — Settings and profile (users, roles, assets, backup, login history, appearance)
+- Files: app/constant/settings/*, app/constant/profile/*, includes/settings_admin_nav.php, api/*setting*, api/*backup*, api/*user*, lang/sw.php (+~270 keys)
+- Role/user audit-log text stays English; profile success/error messages and backup/restore messages translated.
+
 ## 2026-12-08 — i18n(sw): Area 9 — Tenders
 - Files: app/bms/tenders/*, api/*tender*, lang/sw.php (+~276 keys)
 - Currency token "Tshs" and "Tshs & USD" intentionally keep identical text because they are compared in code. Workflow audit messages stay English.

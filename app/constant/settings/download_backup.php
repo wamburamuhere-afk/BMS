@@ -40,13 +40,13 @@ if (isset($_GET['file'])) {
     if ($realDir === false || $realFile === false
         || strncmp($realFile, $realDir, strlen($realDir)) !== 0) {
         http_response_code(404);
-        die("File not found.");
+        die(t('File not found.'));
     }
 
     if (file_exists($filepath) && is_file($filepath)) {
         // Clear headers to avoid conflicts
         if (headers_sent()) {
-            die('Cannot download file, headers already sent.');
+            die(t('Cannot download file, headers already sent.'));
         }
 
         // Clean output buffer
@@ -63,9 +63,9 @@ if (isset($_GET['file'])) {
         exit;
     } else {
         http_response_code(404);
-        die("File not found.");
+        die(t('File not found.'));
     }
 } else {
-    die("No file specified.");
+    die(t('No file specified.'));
 }
 ?>

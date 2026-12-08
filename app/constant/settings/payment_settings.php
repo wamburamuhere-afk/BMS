@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         logActivity($pdo, $_SESSION['user_id'], 'Updated payment settings: ' . count($bankRows) . ' bank account(s), ' . count($mobileRows) . ' mobile money account(s)');
         $success_msg = t('Payment settings updated successfully!');
     } catch (Exception $e) {
-        $error_msg = t('Error updating settings:') . ' ' . $e->getMessage();
+        $error_msg = strtr(t('Error updating settings: {0}'), ['{0}' => $e->getMessage()]);
     }
 }
 
@@ -101,14 +101,14 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
             <?php if ($success_msg): ?>
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i><?= htmlspecialchars($success_msg) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
             <?php endif; ?>
 
             <?php if ($error_msg): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i><?= htmlspecialchars($error_msg) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
             <?php endif; ?>
         </div>
@@ -222,7 +222,7 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         <div class="modal-content">
             <div class="modal-header text-white" id="accountModalHeader">
                 <h5 class="modal-title" id="accountModalTitle"></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -349,8 +349,8 @@ $jsonFlags = JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_
         const line = (a, extra) => `<p>${esc(a.label)}: <b>${esc(a.number)}</b>${extra}${a.holder && a.holder !== main ? ` <span class="text-muted">(${esc(a.holder)})</span>` : ''}</p>`;
         let h = `<h3>${esc(TXT.bank_details)}</h3>`;
         if (main) h += `<p>${esc(TXT.acc_name)} <b>${esc(main)}</b></p>`;
-        if (bank.length) h += `<div class="bank-section"><strong>${esc(TXT.bank_transfer)}</strong>` + bank.map(a => line(a, a.swift ? ` <span class="text-muted">SWIFT: ${esc(a.swift)}</span>` : '')).join('') + '</div>';
-        if (mob.length) h += `<div class="bank-section"><strong>${esc(TXT.mobile_money)}</strong>` + mob.map(a => line(a, a.ref && a.ref !== a.number ? ` <span class="text-muted">Acc: ${esc(a.ref)}</span>` : '')).join('') + '</div>';
+        if (bank.length) h += `<div class="bank-section"><strong>${esc(TXT.bank_transfer)}</strong>` + bank.map(a => line(a, a.swift ? ` <span class="text-muted">${<?= tj('SWIFT:') ?>} ${esc(a.swift)}</span>` : '')).join('') + '</div>';
+        if (mob.length) h += `<div class="bank-section"><strong>${esc(TXT.mobile_money)}</strong>` + mob.map(a => line(a, a.ref && a.ref !== a.number ? ` <span class="text-muted">${<?= tj('Acc:') ?>} ${esc(a.ref)}</span>` : '')).join('') + '</div>';
         if (cheque) h += `<div class="bank-section"><strong>${esc(TXT.cheque)}</strong><p>${esc(TXT.payable_to)} ${esc(cheque)}</p></div>`;
         if (!bank.length && !mob.length && !cheque) h += `<p class="text-muted">${esc(TXT.nothing)}</p>`;
         document.getElementById('paPreview').innerHTML = h;
