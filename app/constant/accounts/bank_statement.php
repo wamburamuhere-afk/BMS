@@ -21,8 +21,8 @@ $currency = get_setting('currency', 'TZS');
 <div class="container-fluid mt-4" style="background:#fff;">
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-            <li class="breadcrumb-item active">Bank Statement</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Bank Statement') ?></li>
         </ol>
     </nav>
 
@@ -30,11 +30,11 @@ $currency = get_setting('currency', 'TZS');
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 d-print-none"
          style="position:sticky;top:0;z-index:1020;background:#fff;padding:8px 0;">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-card-list text-primary me-2"></i>Bank Account Statement</h4>
-            <p class="text-muted small mb-0">Recorded cash movements with a running balance.</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-card-list text-primary me-2"></i><?= t('Bank Account Statement') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Recorded cash movements with a running balance.') ?></p>
         </div>
         <button class="btn btn-outline-primary" onclick="window.print()">
-            <i class="bi bi-printer me-1"></i> Print
+            <i class="bi bi-printer me-1"></i> <?= t('Print') ?>
         </button>
     </div>
 
@@ -46,7 +46,7 @@ $currency = get_setting('currency', 'TZS');
                     <label class="form-label small fw-bold text-muted"><?= t('Bank / Cash Account') ?></label>
                     <!-- §UI-3: DB-backed select must use Select2 -->
                     <select id="acct" class="form-select select2-static">
-                        <option value="">— Select account —</option>
+                        <option value="">— <?= t('Select account') ?> —</option>
                         <?php foreach ($accounts as $a): ?>
                             <option value="<?= (int)$a['account_id'] ?>">
                                 <?= htmlspecialchars((!empty($a['account_code']) ? $a['account_code'] . ' — ' : '') . $a['account_name']) ?>
@@ -76,25 +76,25 @@ $currency = get_setting('currency', 'TZS');
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-5 fw-bold text-primary" id="s_count">0</div>
-                <div class="small text-muted">Movements</div>
+                <div class="small text-muted"><?= t('Movements') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-5 fw-bold text-success" id="s_in">0.00</div>
-                <div class="small text-muted">Money In</div>
+                <div class="small text-muted"><?= t('Money In') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-5 fw-bold text-danger" id="s_out">0.00</div>
-                <div class="small text-muted">Money Out</div>
+                <div class="small text-muted"><?= t('Money Out') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                 <div class="fs-5 fw-bold text-primary" id="s_close">0.00</div>
-                <div class="small text-muted">Closing Balance</div>
+                <div class="small text-muted"><?= t('Closing Balance') ?></div>
             </div>
         </div>
     </div>
@@ -160,7 +160,7 @@ const table = $('#stmtTable').DataTable({
     columnDefs: [{ targets: '_all', orderable: false }],
     dom: 'rtipB',
     buttons: [{ extend: 'excelHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } }],
-    language: { emptyTable: 'Select an account to view its statement.', zeroRecords: 'No movements found.' },
+    language: { emptyTable: <?= tj('Select an account to view its statement.') ?>, zeroRecords: <?= tj('No movements found.') ?> },
     columns: [
         BMSSerial.column({ className: 'ps-3' }),
         { data: 'transaction_date' },
@@ -192,7 +192,7 @@ const table = $('#stmtTable').DataTable({
 // §UI-3 — Select2 for account dropdown
 $('#acct').select2({
     theme: 'bootstrap-5',
-    placeholder: '— Select account —',
+    placeholder: <?= tj('— Select account —') ?>,
     allowClear: true,
     width: '100%'
 });
@@ -214,7 +214,7 @@ applyView();
 function renderCards(rows) {
     const $cv = $('#cardView');
     if (!rows.length) {
-        $cv.html('<div class="col-12 text-center py-5 text-muted">No movements for this account / period.</div>');
+        $cv.html('<div class="col-12 text-center py-5 text-muted">'+<?= tj('No movements for this account / period.') ?>+'</div>');
         return;
     }
     let html = '';
@@ -229,15 +229,15 @@ function renderCards(rows) {
                 <div class="small text-muted">${esc(r.transaction_date)} &middot; ${esc(r.reference_number || '—')}</div>
                 <div class="row g-1 mt-2 small">
                     <div class="col-4 text-center">
-                        <div class="text-muted" style="font-size:.7rem;">MONEY IN</div>
+                        <div class="text-muted" style="font-size:.7rem;">${<?= tj('MONEY IN') ?>}</div>
                         <div class="fw-bold text-success">${isIn ? money(r.amount) : '—'}</div>
                     </div>
                     <div class="col-4 text-center">
-                        <div class="text-muted" style="font-size:.7rem;">MONEY OUT</div>
+                        <div class="text-muted" style="font-size:.7rem;">${<?= tj('MONEY OUT') ?>}</div>
                         <div class="fw-bold text-danger">${!isIn ? money(r.amount) : '—'}</div>
                     </div>
                     <div class="col-4 text-center">
-                        <div class="text-muted" style="font-size:.7rem;">BALANCE</div>
+                        <div class="text-muted" style="font-size:.7rem;">${<?= tj('BALANCE') ?>}</div>
                         <div class="fw-bold text-primary">${money(r.balance_after)}</div>
                     </div>
                 </div>
@@ -256,7 +256,7 @@ function loadStatement() {
         return;
     }
     // §UI-4 — loading spinner
-    Swal.fire({ title: 'Loading...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Loading...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
     $.getJSON(STMT_URL, {
         account_id: acct,
@@ -266,7 +266,7 @@ function loadStatement() {
         Swal.close();
         if (!res.success) {
             // §UI-4 — error via SweetAlert2
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Failed to load statement.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Failed to load statement.' });
             return;
         }
         const rows = res.data || [];
@@ -286,7 +286,7 @@ function loadStatement() {
     }).fail(function () {
         Swal.close();
         // §UI-4
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> });
     });
 }
 

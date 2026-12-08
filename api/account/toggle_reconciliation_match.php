@@ -93,22 +93,22 @@ try {
                               FROM bank_reconciliations WHERE reconciliation_id = ? FOR UPDATE");
     $rstmt->execute([$rec_id]);
     $rec = $rstmt->fetch(PDO::FETCH_ASSOC);
-    if (!$rec) throw new Exception('Reconciliation not found');
+    if (!$rec) throw new Exception(t('Reconciliation not found'));
 
     // A finalized/cancelled reconciliation is locked from further matching.
     if (in_array($rec['status'], ['reconciled', 'cancelled'], true) && $action !== 'finalize') {
-        throw new Exception('This reconciliation is ' . $rec['status'] . ' and can no longer be edited.');
+        throw new Exception(t('This reconciliation is ') . $rec['status'] . ' and can no longer be edited.');
     }
 
     if (in_array($action, ['match', 'unmatch', 'ignore', 'unignore'], true)) {
-        if ($txn_id <= 0) throw new Exception('Missing transaction line');
+        if ($txn_id <= 0) throw new Exception(t('Missing transaction line'));
 
         // The line must belong to THIS reconciliation's bank account (scope guard).
         $lstmt = $pdo->prepare("SELECT transaction_id, matched_transaction_id FROM bank_transactions
                                  WHERE transaction_id = ? AND bank_account_id = ?");
         $lstmt->execute([$txn_id, (int)$rec['bank_account_id']]);
         $line = $lstmt->fetch(PDO::FETCH_ASSOC);
-        if (!$line) throw new Exception('That line does not belong to this reconciliation.');
+        if (!$line) throw new Exception(t('That line does not belong to this reconciliation.'));
 
         if ($action === 'match') {
             // Phase 5: if this line has a suggested/confirmed statement<->book
@@ -142,10 +142,10 @@ try {
 
     if ($action === 'finalize') {
         if (!canApprove('bank_reconciliation')) {
-            throw new Exception('You do not have permission to finalize a reconciliation.');
+            throw new Exception(t('You do not have permission to finalize a reconciliation.'));
         }
         if (!$summary['balanced']) {
-            throw new Exception('Cannot finalize: the difference is not yet zero (currently '
+            throw new Exception(t('Cannot finalize: the difference is not yet zero (currently ')
                 . number_format($summary['difference'], 2) . ').');
         }
         // Lock: reconciliation reconciled, its matched lines stamped reconciled,

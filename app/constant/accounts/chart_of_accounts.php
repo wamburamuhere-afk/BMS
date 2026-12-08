@@ -89,8 +89,8 @@ try {
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4" id="printHeader">
        
-        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Chart of Accounts Report</h2>
-        <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated on: <?= date('F j, Y, g:i a') ?></p>
+        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('Chart of Accounts Report') ?></h2>
+        <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= t('Generated on:') ?> <?= date('F j, Y, g:i a') ?></p>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
 
@@ -99,8 +99,8 @@ try {
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-diagram-3"></i> Chart of Accounts</h2>
-                    <p class="text-muted">Manage your accounting categories and accounts</p>
+                    <h2><i class="bi bi-diagram-3"></i> <?= t('Chart of Accounts') ?></h2>
+                    <p class="text-muted"><?= t('Manage your accounting categories and accounts') ?></p>
                 </div>
                 
             </div>
@@ -125,7 +125,7 @@ try {
                     <h5 class="mb-0"><?= t('Account Categories') ?></h5>
                     <?php if (canCreate('chart_of_accounts')): ?>
                     <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#categoryModal" onclick="resetCategoryForm()">
-                        <i class="bi bi-folder-plus"></i> Add Category
+                        <i class="bi bi-folder-plus"></i> <?= t('Add Category') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -153,7 +153,7 @@ try {
                                                     <?php if (canEdit('chart_of_accounts')): ?>
                                                     <li>
                                                         <a class="dropdown-item" href="#" onclick="editCategory(<?= $category['category_id'] ?>)">
-                                                            <i class="bi bi-pencil"></i> Edit Category
+                                                            <i class="bi bi-pencil"></i> <?= t('Edit Category') ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
@@ -161,7 +161,7 @@ try {
                                                     <li><hr class="dropdown-divider"></li>
                                                     <li>
                                                         <a class="dropdown-item text-danger" href="#" onclick="deleteCategory(<?= $category['category_id'] ?>, '<?= htmlspecialchars($category['category_name']) ?>')">
-                                                            <i class="bi bi-trash"></i> Delete
+                                                            <i class="bi bi-trash"></i> <?= t('Delete') ?>
                                                         </a>
                                                     </li>
                                                     <?php endif; ?>
@@ -173,7 +173,7 @@ try {
                                 <?php endforeach; ?>
                             </div>
                         <?php else: ?>
-                            <div class="text-center text-muted py-3">No categories found</div>
+                            <div class="text-center text-muted py-3"><?= t('No categories found') ?></div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -189,25 +189,25 @@ try {
                         <div class="col-6 mb-3">
                             <div class="border rounded p-2">
                                 <div class="h5 mb-1 text-primary" id="stat-total-accounts"><?= number_format($stats['total_accounts']) ?></div>
-                                <small class="text-muted">Total Accounts</small>
+                                <small class="text-muted"><?= t('Total Accounts') ?></small>
                             </div>
                         </div>
                         <div class="col-6 mb-3">
                             <div class="border rounded p-2">
                                 <div class="h5 mb-1 text-success" id="stat-active-accounts"><?= number_format($stats['active_accounts']) ?></div>
-                                <small class="text-muted">Active Accounts</small>
+                                <small class="text-muted"><?= t('Active Accounts') ?></small>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="border rounded p-2">
                                 <div class="h5 mb-1 text-info"><?= number_format($totalCategories) ?></div>
-                                <small class="text-muted">Categories</small>
+                                <small class="text-muted"><?= t('Categories') ?></small>
                             </div>
                         </div>
                         <div class="col-6">
                             <div class="border rounded p-2">
                                 <div class="h5 mb-1 text-warning" id="stat-total-balance"><?= number_format($stats['total_balance'], 2) ?></div>
-                                <small class="text-muted">Total Balance</small>
+                                <small class="text-muted"><?= t('Total Balance') ?></small>
                             </div>
                         </div>
                     </div>
@@ -223,7 +223,7 @@ try {
                     <div>
                         <?php if (canCreate('chart_of_accounts')): ?>
                         <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#accountModal" onclick="resetAccountForm()">
-                            <i class="bi bi-plus-circle"></i> Add Account
+                            <i class="bi bi-plus-circle"></i> <?= t('Add Account') ?>
                         </button>
                         <?php endif; ?>
                     </div>
@@ -234,38 +234,38 @@ try {
                     <div class="d-flex justify-content-between align-items-center mb-3">
                         <div class="btn-group dropdown shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                             <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="copyAccountsTable()" style="background: #fff; color: #444;">
-                                <i class="bi bi-clipboard text-info me-1"></i> Copy
+                                <i class="bi bi-clipboard text-info me-1"></i> <?= t('Copy') ?>
                             </button>
                             <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                             <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportAccountsExcel()" style="background: #fff; color: #444;">
-                                <i class="bi bi-file-earmark-excel text-success me-1"></i> Excel
+                                <i class="bi bi-file-earmark-excel text-success me-1"></i> <?= t('Excel') ?>
                             </button>
                             <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                             <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printAccountsTable()" style="background: #fff; color: #444;">
-                                <i class="bi bi-printer text-primary me-1"></i> Print
+                                <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                             </button>
                         </div>
                     </div>
 
                     <!-- Type tabs — filter by canonical account_types.category -->
                     <ul class="nav nav-tabs coa-tabs mb-3 flex-nowrap d-print-none" style="overflow-x:auto; overflow-y:hidden; white-space:nowrap;">
-                        <li class="nav-item"><a class="nav-link active" href="#" data-category="">All Accounts</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-category="asset">Asset</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-category="liability">Liability</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-category="equity">Equity</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-category="revenue">Income</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-category="cogs">Cost of Sales</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-category="expense">Expense</a></li>
-                        <li class="nav-item"><a class="nav-link" href="#" data-category="finance_cost">Finance Cost</a></li>
+                        <li class="nav-item"><a class="nav-link active" href="#" data-category=""><?= t('All Accounts') ?></a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-category="asset"><?= t('Asset') ?></a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-category="liability"><?= t('Liability') ?></a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-category="equity"><?= t('Equity') ?></a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-category="revenue"><?= t('Income') ?></a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-category="cogs"><?= t('Cost of Sales') ?></a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-category="expense"><?= t('Expense') ?></a></li>
+                        <li class="nav-item"><a class="nav-link" href="#" data-category="finance_cost"><?= t('Finance Cost') ?></a></li>
                     </ul>
 
                     <!-- Search and Filters (type now handled by the tabs above) -->
                     <div class="row mb-3 g-2">
                         <div class="col-md-6">
                             <select id="statusFilter" class="form-select form-select-sm">
-                                <option value="">All Status</option>
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
+                                <option value=""><?= t('All Status') ?></option>
+                                <option value="active"><?= t('Active') ?></option>
+                                <option value="inactive"><?= t('Inactive') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -310,10 +310,10 @@ try {
     <div class="fixed-print-footer d-none d-print-block">
         <div class="mx-auto" style="width: 90%; border-top: 1px solid #eee; padding-top: 10px;">
             <p class="mb-0 text-muted" style="font-size: 10pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                 This document was Printed by <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+                 <?= t('This document was Printed by') ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
             </p>
             <p class="mb-0 fw-bold text-primary" style="font-size: 10pt; letter-spacing: 0.5px; white-space: nowrap;">
-                Powered By BJP Technologies  © <?= date('Y') ?>, All Rights Reserved
+                <?= t('Powered By BJP Technologies ©') ?> <?= date('Y') ?><?= t(', All Rights Reserved') ?>
             </p>
         </div>
     </div>
@@ -330,17 +330,17 @@ try {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="accountModalTitle"><?= t('Add New Account') ?></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="accountForm" action="/api/account/save_account.php" method="POST">
                 <div class="modal-body">
                     <input type="hidden" id="account_id" name="account_id">
 
                     <div id="systemLockBanner" class="alert alert-warning py-2 px-3 d-none" role="alert">
-                        <i class="bi bi-lock-fill me-1"></i> System account — its code, name and type are protected and cannot be changed. You can still edit its description, status and opening balance.
+                        <i class="bi bi-lock-fill me-1"></i> <?= t('System account — its code, name and type are protected and cannot be changed. You can still edit its description, status and opening balance.') ?>
                     </div>
                     <div id="systemAdminBanner" class="alert alert-info py-2 px-3 d-none" role="alert">
-                        <i class="bi bi-shield-lock me-1"></i> System account — you are editing as <strong>admin</strong>. Code, name and type can be changed.
+                        <i class="bi bi-shield-lock me-1"></i> <?= t('System account — you are editing as') ?> <strong>admin</strong><?= t('. Code, name and type can be changed.') ?>
                     </div>
 
                     <div class="row">
@@ -349,16 +349,16 @@ try {
                                 <label for="account_code" class="form-label"><?= t('Account Code *') ?></label>
                                 <div class="input-group">
                                     <input type="text" class="form-control bg-light" id="account_code" name="account_code" placeholder="<?= t('Auto-generating…') ?>" readonly required>
-                                    <button type="button" class="btn btn-outline-secondary" id="btnGenCode" onclick="generateAccountCode()" title="Regenerate code"><i class="bi bi-arrow-clockwise"></i></button>
+                                    <button type="button" class="btn btn-outline-secondary" id="btnGenCode" onclick="generateAccountCode()" title="<?= htmlspecialchars(t('Regenerate code')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
                                 </div>
-                                <div class="form-text"><i class="bi bi-lock-fill"></i> Auto-generated from the class &amp; parent — not editable, to keep the numbering consistent.</div>
+                                <div class="form-text"><i class="bi bi-lock-fill"></i> <?= t('Auto-generated from the class & parent — not editable, to keep the numbering consistent.') ?></div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label for="account_type" class="form-label"><?= t('Account Type *') ?></label>
                                 <select class="form-select select2-static" id="account_type" name="account_type" required>
-                                    <option value="">Select Type</option>
+                                    <option value=""><?= t('Select Type') ?></option>
                                     <?php foreach ($accountTypes as $type): ?>
                                         <option value="<?= htmlspecialchars($type['type_name']) ?>"><?= htmlspecialchars($type['display_name']) ?></option>
                                     <?php endforeach; ?>
@@ -371,11 +371,11 @@ try {
                     <div class="row">
                         <div class="col-md-6">
                             <div class="mb-3">
-                                <label for="sub_type_id" class="form-label">Sub Type <span class="text-muted fw-normal">(optional)</span></label>
+                                <label for="sub_type_id" class="form-label"><?= t('Sub Type') ?> <span class="text-muted fw-normal"><?= t('(optional)') ?></span></label>
                                 <select class="form-select select2-static" id="sub_type_id" name="sub_type_id">
-                                    <option value="">— None —</option>
+                                    <option value="">— <?= t('None') ?> —</option>
                                 </select>
-                                <div class="form-text">What kind of account this is (e.g. <strong>Bank</strong>, <strong>Cash</strong>, Accounts Receivable). Pick the Account Type first.</div>
+                                <div class="form-text"><?= t('What kind of account this is (e.g.') ?> <strong><?= t('Bank') ?></strong>, <strong><?= t('Cash') ?></strong><?= t(', Accounts Receivable). Pick the Account Type first.') ?></div>
                             </div>
                         </div>
                     </div>
@@ -405,8 +405,8 @@ try {
                             <div class="mb-3">
                                 <label for="status" class="form-label"><?= t('Status') ?></label>
                                 <select class="form-select select2-static" id="status" name="status">
-                                    <option value="active">Active</option>
-                                    <option value="inactive">Inactive</option>
+                                    <option value="active"><?= t('Active') ?></option>
+                                    <option value="inactive"><?= t('Inactive') ?></option>
                                 </select>
                             </div>
                         </div>
@@ -421,28 +421,28 @@ try {
                                      parent; the chosen id is mirrored into the hidden field below. -->
                                 <div id="parentCascade"></div>
                                 <input type="hidden" id="parent_account_id" name="parent_account_id" value="">
-                                <div class="form-text">Leave the first as “None” to create a <strong>top-level</strong> account; pick a group and keep drilling (▸) to nest it as a <strong>sub-account</strong>. <span id="levelBadge" class="badge bg-secondary d-none"></span></div>
+                                <div class="form-text"><?= t('Leave the first as “None” to create a') ?> <strong>top-level</strong> <?= t('account; pick a group and keep drilling (▸) to nest it as a') ?> <strong>sub-account</strong>. <span id="levelBadge" class="badge bg-secondary d-none"></span></div>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <div class="mb-3">
                                 <label class="form-label d-block"><?= t('Normal Balance *') ?></label>
-                                <div class="btn-group" role="group" aria-label="Normal balance">
+                                <div class="btn-group" role="group" aria-label="<?= htmlspecialchars(t('Normal balance')) ?>">
                                     <input type="radio" class="btn-check" name="normal_balance" id="nb_debit" value="debit" autocomplete="off">
                                     <label class="btn btn-outline-primary btn-sm" for="nb_debit"><?= t('Debit') ?></label>
                                     <input type="radio" class="btn-check" name="normal_balance" id="nb_credit" value="credit" autocomplete="off">
                                     <label class="btn btn-outline-success btn-sm" for="nb_credit"><?= t('Credit') ?></label>
                                 </div>
-                                <div class="form-text">Auto-set from the account type; override if needed.</div>
+                                <div class="form-text"><?= t('Auto-set from the account type; override if needed.') ?></div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary">
                         <span class="spinner-border spinner-border-sm d-none" role="status"></span>
-                        Save Account
+                        <?= t('Save Account') ?>
                     </button>
                 </div>
             </form>
@@ -456,7 +456,7 @@ try {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="categoryModalTitle"><?= t('Add New Category') ?></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="categoryForm" action="/api/account/save_category.php" method="POST">
                 <div class="modal-body">
@@ -470,7 +470,7 @@ try {
                     <div class="mb-3">
                         <label for="category_type" class="form-label"><?= t('Category Type *') ?></label>
                         <select class="form-control" id="category_type" name="category_type" required>
-                            <option value="">Select Type</option>
+                            <option value=""><?= t('Select Type') ?></option>
                             <?php foreach ($accountTypes as $type): ?>
                                 <option value="<?= htmlspecialchars($type['type_name']) ?>"><?= htmlspecialchars($type['display_name']) ?></option>
                             <?php endforeach; ?>
@@ -485,7 +485,7 @@ try {
                     <div class="mb-3">
                         <label for="parent_category_id" class="form-label"><?= t('Parent Category') ?></label>
                         <select class="form-control" id="parent_category_id" name="parent_category_id">
-                            <option value="">No Parent (Top Level)</option>
+                            <option value=""><?= t('No Parent (Top Level)') ?></option>
                             <?php foreach ($categories as $cat): ?>
                                 <option value="<?= $cat['category_id'] ?>"><?= htmlspecialchars($cat['category_name']) ?></option>
                             <?php endforeach; ?>
@@ -493,10 +493,10 @@ try {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary">
                         <span class="spinner-border spinner-border-sm d-none" role="status"></span>
-                        Save Category
+                        <?= t('Save Category') ?>
                     </button>
                 </div>
             </form>
@@ -510,19 +510,19 @@ try {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="deleteModalTitle"><?= t('Confirm Delete') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
-                <p id="deleteMessage">Are you sure you want to delete this item? This action cannot be undone.</p>
+                <p id="deleteMessage"><?= t('Are you sure you want to delete this item? This action cannot be undone.') ?></p>
                 <div id="deleteDetails" class="alert alert-warning d-none"></div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <form id="deleteForm" method="POST" style="display: inline;">
                     <input type="hidden" id="delete_id" name="delete_id">
                     <button type="submit" class="btn btn-danger">
                         <span class="spinner-border spinner-border-sm d-none" role="status"></span>
-                        Delete
+                        <?= t('Delete') ?>
                     </button>
                 </form>
             </div>
@@ -537,14 +537,14 @@ try {
             <h5 class="offcanvas-title mb-0 text-truncate" id="avTitle"><?= t('Account') ?></h5>
             <small class="text-muted" id="avSubtitle"></small>
         </div>
-        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
     </div>
     <div class="offcanvas-body">
         <ul class="nav nav-tabs nav-fill mb-3" role="tablist">
-            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#avDetails" type="button">Details</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#avChildren" type="button">Sub-Accounts</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#avTxns" type="button">Transactions</button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#avBalance" type="button">Balance</button></li>
+            <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#avDetails" type="button"><?= t('Details') ?></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#avChildren" type="button"><?= t('Sub-Accounts') ?></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#avTxns" type="button"><?= t('Transactions') ?></button></li>
+            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#avBalance" type="button"><?= t('Balance') ?></button></li>
         </ul>
         <div class="tab-content">
             <div class="tab-pane fade show active" id="avDetails"></div>
@@ -801,7 +801,7 @@ function populateSubTypes(typeName, selectedId) {
     if (!$sel.length) return;
     const keep = (selectedId !== undefined && selectedId !== null && selectedId !== '')
         ? String(selectedId) : String($sel.val() || '');
-    let html = '<option value="">— None —</option>';
+    let html = '<option value="">— '+<?= tj('None') ?>+' —</option>';
     let keepValid = false;
     ACCOUNT_SUB_TYPES.forEach(st => {
         if (st.type_name !== typeName) return;
@@ -873,7 +873,7 @@ $(document).ready(function() {
                     const pad  = (lvl - 1) * 22;                       // indent by tree depth
                     const wt   = lvl === 1 ? 'fw-semibold' : (lvl === 2 ? 'fw-normal' : 'fw-light');
                     const lock = (parseInt(row.is_system, 10) === 1)
-                        ? ' <i class="bi bi-lock-fill text-warning ms-1" title="System account — protected"></i>' : '';
+                        ? ' <i class="bi bi-lock-fill text-warning ms-1" title="'+<?= tj('System account — protected') ?>.replace(/"/g,'&quot;')+'"></i>' : '';
                     const desc = row.description ? `<br><small class="text-muted">${escapeHtml(row.description)}</small>` : '';
                     return `<div style="padding-left:${pad}px;"><a href="#" class="text-reset text-decoration-none coa-view-link" onclick="openAccountView(${row.account_id}); return false;"><span class="${wt}">${escapeHtml(data)}</span></a>${lock}${desc}</div>`;
                 },
@@ -884,9 +884,9 @@ $(document).ready(function() {
                 render: (data, t, row) => {
                     const side = (row.normal_balance || '').toLowerCase();
                     const pill = side === 'credit'
-                        ? ' <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:.62rem;">Cr</span>'
+                        ? ' <span class="badge bg-success-subtle text-success border border-success-subtle" style="font-size:.62rem;">'+<?= tj('Cr') ?>+'</span>'
                         : (side === 'debit'
-                            ? ' <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:.62rem;">Dr</span>'
+                            ? ' <span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="font-size:.62rem;">'+<?= tj('Dr') ?>+'</span>'
                             : '');
                     // Sub Type badge (Bank, Cash, AR …) when classified
                     const sub = row.sub_type_name
@@ -904,8 +904,8 @@ $(document).ready(function() {
                     const cls  = incl >= 0 ? 'balance-positive' : 'balance-negative';
                     if (parseInt(row.has_children, 10) === 1) {
                         // Parent row → rolled-up total (incl. sub-accounts), own balance beneath
-                        return `<span class="${cls}" title="Includes sub-accounts">${formatCurrency(incl)}</span>`
-                             + `<br><small class="text-muted" title="This account's own balance">own: ${formatCurrency(own)}</small>`;
+                        return `<span class="${cls}" title="${<?= tj('Includes sub-accounts') ?>.replace(/"/g,'&quot;')}">${formatCurrency(incl)}</span>`
+                             + `<br><small class="text-muted" title="${<?= tj('This account\'s own balance') ?>.replace(/"/g,'&quot;')}">own: ${formatCurrency(own)}</small>`;
                     }
                     return `<span class="${cls}">${formatCurrency(own)}</span>`;
                 },
@@ -936,16 +936,16 @@ $(document).ready(function() {
                     if (userPermissions.canEdit) {
                         // Edit stays available for system accounts (to change description/
                         // status); the form + server lock the code/name/type fields.
-                        html += `<li><a class="dropdown-item" href="#" onclick="editAccount(${row.account_id})"><i class="bi bi-pencil"></i> Edit Account</a></li>`;
+                        html += `<li><a class="dropdown-item" href="#" onclick="editAccount(${row.account_id})"><i class="bi bi-pencil"></i> ${<?= tj('Edit Account') ?>}</a></li>`;
                     }
 
                     // Delete is ADMIN-ONLY. Admins may delete any account, including
                     // locked/system ones. Non-admins never see Delete.
                     if (userPermissions.isAdmin) {
                         html += `<li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#" onclick="deleteAccount(${row.account_id}, '${escapeHtml(row.account_name)}', ${locked ? 1 : 0})"><i class="bi bi-trash"></i> Delete${locked ? ' (system)' : ''}</a></li>`;
+                            <li><a class="dropdown-item text-danger" href="#" onclick="deleteAccount(${row.account_id}, '${escapeHtml(row.account_name)}', ${locked ? 1 : 0})"><i class="bi bi-trash"></i> ${<?= tj('Delete') ?>}${locked ? ' (system)' : ''}</a></li>`;
                     } else if (locked) {
-                        html += `<li><span class="dropdown-item-text text-muted small"><i class="bi bi-lock-fill"></i> System account — protected</span></li>`;
+                        html += `<li><span class="dropdown-item-text text-muted small"><i class="bi bi-lock-fill"></i> ${<?= tj('System account — protected') ?>}</span></li>`;
                     }
 
                     html += `</ul></div>`;
@@ -998,11 +998,11 @@ $(document).ready(function() {
         if (document.getElementById('account_code').disabled) return;   // system account — code is locked
         Swal.fire({
             icon: 'question',
-            title: 'Renumber to match new parent?',
-            text: 'This account now sits under a different parent. Regenerate its code so the number matches its new place in the tree? (Postings are unaffected — they reference the account, not the code.)',
+            title: <?= tj('Renumber to match new parent?') ?>,
+            text: <?= tj('This account now sits under a different parent. Regenerate its code so the number matches its new place in the tree? (Postings are unaffected — they reference the account, not the code.)') ?>,
             showCancelButton: true,
-            confirmButtonText: 'Yes, renumber',
-            cancelButtonText: 'Keep current code'
+            confirmButtonText: <?= tj('Yes, renumber') ?>,
+            cancelButtonText: <?= tj('Keep current code') ?>
         }).then(r => { if (r.isConfirmed) generateAccountCode(); });
     });
 
@@ -1012,7 +1012,7 @@ $(document).ready(function() {
         const modal = $(this);
         modal.find('.select2-static').each(function () {
             if (!$(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2({ theme: 'bootstrap-5', dropdownParent: modal, placeholder: 'Select...', allowClear: true, width: '100%' });
+                $(this).select2({ theme: 'bootstrap-5', dropdownParent: modal, placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
             }
         });
         // Parent Account is now a cascading selector (#parentCascade), not a single
@@ -1060,14 +1060,14 @@ function copyAccountsTable() {
         
         Swal.fire({ 
             icon: 'success', 
-            title: 'Copied!', 
-            text: 'Table copied to clipboard', 
+            title: <?= tj('Copied!') ?>, 
+            text: <?= tj('Table copied to clipboard') ?>, 
             timer: 1500, 
             showConfirmButton: false 
         });
     } catch (err) {
         console.error('Copy failed', err);
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to copy table' });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Failed to copy table') ?> });
     }
     
     // Clear selection
@@ -1133,9 +1133,9 @@ function openAccountView(accountId) {
     const el = document.getElementById('accountViewOffcanvas');
     const oc = bootstrap.Offcanvas.getOrCreateInstance(el);
     ['avDetails', 'avChildren', 'avTxns', 'avBalance'].forEach(id => {
-        document.getElementById(id).innerHTML = '<div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> Loading…</div>';
+        document.getElementById(id).innerHTML = '<div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> '+<?= tj('Loading…') ?>+'</div>';
     });
-    document.getElementById('avTitle').textContent = 'Account';
+    document.getElementById('avTitle').textContent = <?= tj('Account') ?>;
     document.getElementById('avSubtitle').textContent = '';
     oc.show();
 
@@ -1149,7 +1149,7 @@ function openAccountView(accountId) {
             renderAccountView(data);
         })
         .catch(() => {
-            document.getElementById('avDetails').innerHTML = '<div class="alert alert-danger">Network error loading account.</div>';
+            document.getElementById('avDetails').innerHTML = '<div class="alert alert-danger">'+<?= tj('Network error loading account.') ?>+'</div>';
         });
 }
 
@@ -1161,12 +1161,12 @@ function renderAccountView(data) {
 
     // Details
     const sidePill = (a.normal_balance === 'credit')
-        ? '<span class="badge bg-success-subtle text-success">Credit</span>'
-        : (a.normal_balance === 'debit' ? '<span class="badge bg-primary-subtle text-primary">Debit</span>' : '<span class="text-muted">—</span>');
-    const sysPill = (parseInt(a.is_system, 10) === 1) ? ' <span class="badge bg-warning text-dark"><i class="bi bi-lock-fill"></i> System</span>' : '';
+        ? '<span class="badge bg-success-subtle text-success">'+<?= tj('Credit') ?>+'</span>'
+        : (a.normal_balance === 'debit' ? '<span class="badge bg-primary-subtle text-primary">'+<?= tj('Debit') ?>+'</span>' : '<span class="text-muted">—</span>');
+    const sysPill = (parseInt(a.is_system, 10) === 1) ? ' <span class="badge bg-warning text-dark"><i class="bi bi-lock-fill"></i> '+<?= tj('System') ?>+'</span>' : '';
     const parent = a.parent_account_id
         ? `<a href="#" onclick="openAccountView(${a.parent_account_id}); return false;">${escapeHtml((a.parent_code || '') + ' ' + (a.parent_name || ''))}</a>`
-        : '<span class="text-muted">None (top-level)</span>';
+        : '<span class="text-muted">'+<?= tj('None (top-level)') ?>+'</span>';
     document.getElementById('avDetails').innerHTML = `
         <table class="table table-sm mb-0">
             <tr><th class="text-muted" style="width:42%"><?= t('Code') ?></th><td>${escapeHtml(a.account_code)}</td></tr>
@@ -1189,10 +1189,10 @@ function renderAccountView(data) {
                 <span class="fw-semibold">${formatCurrency(parseFloat(c.current_balance || 0))}</span>
              </a>`).join('') + '</div>';
     } else {
-        childHtml = '<div class="text-muted py-3 text-center">No sub-accounts.</div>';
+        childHtml = '<div class="text-muted py-3 text-center">'+<?= tj('No sub-accounts.') ?>+'</div>';
     }
     if (userPermissions.canEdit && parseInt(a.is_system, 10) !== 1) {
-        childHtml += `<button class="btn btn-sm btn-outline-primary mt-3" onclick="addSubAccountFor(${a.account_id})"><i class="bi bi-plus-circle"></i> Add sub-account</button>`;
+        childHtml += `<button class="btn btn-sm btn-outline-primary mt-3" onclick="addSubAccountFor(${a.account_id})"><i class="bi bi-plus-circle"></i> ${<?= tj('Add sub-account') ?>}</button>`;
     }
     document.getElementById('avChildren').innerHTML = childHtml;
 
@@ -1205,14 +1205,14 @@ function renderAccountView(data) {
                 <td>${escapeHtml(t.reference_number || '')}<br><small class="text-muted">${escapeHtml(t.item_desc || t.entry_desc || '')}</small></td>
                 <td class="text-end">${t.type === 'debit' ? formatCurrency(parseFloat(t.amount)) : ''}</td>
                 <td class="text-end">${t.type === 'credit' ? formatCurrency(parseFloat(t.amount)) : ''}</td>
-             </tr>`).join('') + '</tbody></table></div><small class="text-muted">Most recent 50 posted lines.</small>';
+             </tr>`).join('') + '</tbody></table></div><small class="text-muted">'+<?= tj('Most recent 50 posted lines.') ?>+'</small>';
     } else {
-        txHtml = '<div class="text-muted py-3 text-center">No posted transactions.</div>';
+        txHtml = '<div class="text-muted py-3 text-center">'+<?= tj('No posted transactions.') ?>+'</div>';
     }
     document.getElementById('avTxns').innerHTML = txHtml;
 
     // Balance check
-    const warn = b.in_sync ? '' : '<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle"></i> Stored balance differs from the ledger-calculated balance.</div>';
+    const warn = b.in_sync ? '' : '<div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle"></i> '+<?= tj('Stored balance differs from the ledger-calculated balance.') ?>+'</div>';
     document.getElementById('avBalance').innerHTML = `
         ${warn}
         <table class="table table-sm mb-0">
@@ -1253,7 +1253,7 @@ function updateLevelBadge() {
     const pid = document.getElementById('parent_account_id').value;
     const badge = document.getElementById('levelBadge');
     const lvl = (pid && ACCOUNT_LEVELS[pid]) ? (parseInt(ACCOUNT_LEVELS[pid], 10) + 1) : 1;
-    badge.textContent = 'Level ' + lvl;
+    badge.textContent = <?= tj('Level ') ?> + lvl;
     badge.classList.remove('d-none');
 }
 
@@ -1420,7 +1420,7 @@ function setAccountFieldsLocked(isSystem) {
 function resetAccountForm() {
     document.getElementById('accountForm').reset();
     document.getElementById('account_id').value = '';
-    document.getElementById('accountModalTitle').textContent = 'Add New Account';
+    document.getElementById('accountModalTitle').textContent = <?= tj('Add New Account') ?>;
     document.getElementById('nb_debit').checked = false;
     document.getElementById('nb_credit').checked = false;
     rebuildParentOptions('');                            // all classes until a type is chosen
@@ -1432,7 +1432,7 @@ function resetAccountForm() {
 function resetCategoryForm() {
     document.getElementById('categoryForm').reset();
     document.getElementById('category_id').value = '';
-    document.getElementById('categoryModalTitle').textContent = 'Add New Category';
+    document.getElementById('categoryModalTitle').textContent = <?= tj('Add New Category') ?>;
 }
 
 function editAccount(accountId) {
@@ -1464,7 +1464,7 @@ function editAccount(accountId) {
                 // System accounts: lock code/name/type (description/status stay editable)
                 setAccountFieldsLocked(parseInt(account.is_system, 10) === 1);
 
-                document.getElementById('accountModalTitle').textContent = 'Edit Account';
+                document.getElementById('accountModalTitle').textContent = <?= tj('Edit Account') ?>;
                 new bootstrap.Modal(document.getElementById('accountModal')).show();
             }
         });
@@ -1483,7 +1483,7 @@ function editCategory(categoryId) {
                 document.getElementById('category_description').value = category.description || '';
                 document.getElementById('parent_category_id').value = category.parent_category_id || '';
                 
-                document.getElementById('categoryModalTitle').textContent = 'Edit Category';
+                document.getElementById('categoryModalTitle').textContent = <?= tj('Edit Category') ?>;
                 new bootstrap.Modal(document.getElementById('categoryModal')).show();
             }
         });
@@ -1491,14 +1491,14 @@ function editCategory(categoryId) {
 
 function deleteAccount(accountId, accountName, isLocked) {
     logReportAction('Initiated Account Deletion', 'User clicked delete for account ' + accountName);
-    document.getElementById('deleteModalTitle').textContent = 'Delete Account';
-    document.getElementById('deleteMessage').textContent = `Are you sure you want to delete the account "${accountName}"?`;
+    document.getElementById('deleteModalTitle').textContent = <?= tj('Delete Account') ?>;
+    document.getElementById('deleteMessage').textContent = `${<?= tj('Are you sure you want to delete the account "{0}"?') ?>.replace('{0}', () => (accountName))}`;
     const details = document.getElementById('deleteDetails');
     details.className = 'alert alert-danger';
-    let html = '<i class="bi bi-exclamation-triangle-fill"></i> <strong>This action is permanent and cannot be undone.</strong> '
+    let html = '<i class="bi bi-exclamation-triangle-fill"></i> <strong>'+<?= tj('This action is permanent and cannot be undone.') ?>+'</strong> '
         + 'The account will be permanently removed from the Chart of Accounts and cannot be recovered.';
     if (parseInt(isLocked, 10) === 1) {
-        html += '<hr class="my-2"><i class="bi bi-lock-fill"></i> This is also a <strong>system account</strong> wired to core functions '
+        html += '<hr class="my-2"><i class="bi bi-lock-fill"></i> '+<?= tj('This is also a') ?>+' <strong>'+<?= tj('system account') ?>+'</strong> '+<?= tj('wired to core functions') ?>+' '
             + '(payments, payroll, tax). Deleting it may break those features. Proceed only if you are certain.';
     }
     details.innerHTML = html;
@@ -1509,8 +1509,8 @@ function deleteAccount(accountId, accountName, isLocked) {
 
 function deleteCategory(categoryId, categoryName) {
     logReportAction('Initiated Category Deletion', 'User clicked delete for account category ' + categoryName);
-    document.getElementById('deleteModalTitle').textContent = 'Delete Category';
-    document.getElementById('deleteMessage').textContent = `Are you sure you want to delete the category "${categoryName}"?`;
+    document.getElementById('deleteModalTitle').textContent = <?= tj('Delete Category') ?>;
+    document.getElementById('deleteMessage').textContent = `${<?= tj('Are you sure you want to delete the category "{0}"?') ?>.replace('{0}', () => (categoryName))}`;
     const details = document.getElementById('deleteDetails');
     details.className = 'alert alert-warning d-none';
     details.innerHTML = '';
@@ -1541,12 +1541,12 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
             // §UI-2/4: hide modal + redraw the AJAX table (no full page reload), then SweetAlert
             bootstrap.Modal.getInstance(document.getElementById('accountModal'))?.hide();
             $('#accountsTable').DataTable().ajax.reload(null, false);
-            Swal.fire({ icon: 'success', title: 'Saved!', text: data.message || 'Account saved', timer: 2000, showConfirmButton: false });
+            Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: data.message || 'Account saved', timer: 2000, showConfirmButton: false });
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error saving account' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Error saving account' });
         }
     })
-    .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }))
+    .catch(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }))
     .finally(() => { saveBtn.disabled = false; spinner.classList.add('d-none'); });
 });
 
@@ -1568,15 +1568,15 @@ document.getElementById('categoryForm').addEventListener('submit', function(e) {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('categoryModal'))?.hide();
             // Category sidebar is server-rendered → refresh after the toast.
-            Swal.fire({ icon: 'success', title: 'Saved!', text: data.message || 'Category saved', timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: data.message || 'Category saved', timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error saving category' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Error saving category' });
             saveBtn.disabled = false;
             spinner.classList.add('d-none');
         }
     })
-    .catch(() => { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); saveBtn.disabled = false; spinner.classList.add('d-none'); });
+    .catch(() => { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); saveBtn.disabled = false; spinner.classList.add('d-none'); });
 });
 
 document.getElementById('deleteForm').addEventListener('submit', function(e) {
@@ -1596,14 +1596,14 @@ document.getElementById('deleteForm').addEventListener('submit', function(e) {
     .then(data => {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('deleteModal'))?.hide();
-            Swal.fire({ icon: 'success', title: 'Deleted!', text: data.message || 'Deleted', timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: data.message || 'Deleted', timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Error deleting item' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Error deleting item' });
             deleteBtn.disabled = false;
             spinner.classList.add('d-none');
         }
     })
-    .catch(() => { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); deleteBtn.disabled = false; spinner.classList.add('d-none'); });
+    .catch(() => { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); deleteBtn.disabled = false; spinner.classList.add('d-none'); });
 });
 </script>

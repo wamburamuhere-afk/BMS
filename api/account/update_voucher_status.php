@@ -23,7 +23,7 @@ try {
     $allowed_statuses = ['reviewed', 'approved', 'cancelled'];
 
     if (!$voucher_id || !in_array($status, $allowed_statuses)) {
-        throw new Exception("Invalid parameters.");
+        throw new Exception(t('Invalid parameters.'));
     }
 
     // Phase C — block status changes on vouchers outside user project scope
@@ -33,7 +33,7 @@ try {
     $cur = $pdo->prepare("SELECT status FROM payment_vouchers WHERE id = ?");
     $cur->execute([$voucher_id]);
     $current_status = $cur->fetchColumn();
-    if (!$current_status) throw new Exception("Voucher not found.");
+    if (!$current_status) throw new Exception(t('Voucher not found.'));
 
     $allowed_transitions = [
         'pending'   => ['reviewed'],

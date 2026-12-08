@@ -28,7 +28,7 @@ try {
 
     $id = intval($_POST['id'] ?? $_POST['quotation_id'] ?? 0);
     if (!$id) {
-        throw new Exception("Missing quotation ID");
+        throw new Exception(t('Missing quotation ID'));
     }
 
     // Phase C — block conversions against quotations on projects not in user scope
@@ -39,10 +39,10 @@ try {
     $stmt->execute([$id]);
     $quote = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$quote) {
-        throw new Exception("Quotation not found");
+        throw new Exception(t('Quotation not found'));
     }
     if (($quote['status'] ?? '') !== 'approved') {
-        throw new Exception("Only an approved quotation can be converted to a sales order.");
+        throw new Exception(t('Only an approved quotation can be converted to a sales order.'));
     }
     if (!empty($quote['converted_to_so_id'])) {
         // Allow re-conversion only if the previously created SO was cancelled.

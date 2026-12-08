@@ -22,7 +22,7 @@ try {
     $entry_id = (int)($_POST['entry_id'] ?? 0);
 
     if ($entry_id <= 0) {
-        throw new Exception('Invalid journal entry ID');
+        throw new Exception(t('Invalid journal entry ID'));
     }
 
     // Period lock: block void if the entry falls in a finalized reconciliation period
@@ -39,7 +39,7 @@ try {
         if ($transactionId) {
             $delRes = deleteGlobalTransaction($transactionId, $pdo);
             if (!$delRes['success']) {
-                throw new Exception("Global Transaction Deletion Failed: " . $delRes['error']);
+                throw new Exception(t('Global Transaction Deletion Failed: ') . $delRes['error']);
             }
         }
 
@@ -52,7 +52,7 @@ try {
         
         echo json_encode(['success' => true, 'message' => 'Journal entry voided successfully']);
     } else {
-        throw new Exception('Failed to void journal entry');
+        throw new Exception(t('Failed to void journal entry'));
     }
 
 } catch (Exception $e) {

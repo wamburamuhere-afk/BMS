@@ -120,7 +120,7 @@ $wf = [
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Delivery Note #<?= htmlspecialchars($dn['delivery_number']) ?></title>
+    <title><?= t('Delivery Note #') ?><?= htmlspecialchars($dn['delivery_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -300,8 +300,8 @@ $wf = [
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= t('Print') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= t('Close') ?></button>
     </div>
 
 
@@ -312,17 +312,17 @@ $wf = [
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= t('P.O. Box') ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= t('Phone:') ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -343,11 +343,11 @@ $wf = [
         </div>
 
         <div class="doc-title-box">
-            <h2>DELIVERY NOTE</h2>
-            <p><strong>DN #:</strong> <?= htmlspecialchars($dn_no) ?></p>
-            <p><strong>Type:</strong> <?= $is_inbound ? 'Inbound (Received)' : 'Outbound (Sent)' ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($dn['delivery_date'])) ?></p>
-            <p><strong>Status:</strong> <?= strtoupper($dn['status']) ?></p>
+            <h2><?= t('DELIVERY NOTE') ?></h2>
+            <p><strong><?= t('DN #:') ?></strong> <?= htmlspecialchars($dn_no) ?></p>
+            <p><strong><?= t('Type:') ?></strong> <?= $is_inbound ? 'Inbound (Received)' : 'Outbound (Sent)' ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($dn['delivery_date'])) ?></p>
+            <p><strong><?= t('Status:') ?></strong> <?= strtoupper($dn['status']) ?></p>
         </div>
     </div>
 
@@ -355,13 +355,13 @@ $wf = [
     <div class="details-grid">
         <?php if ($is_to_customer): ?>
         <div class="box">
-            <h3>Customer</h3>
+            <h3><?= t('Customer') ?></h3>
             <p><strong><?= htmlspecialchars($dn['customer_name'] ?: 'N/A') ?></strong></p>
             <?php if (!empty($dn['customer_company'])): ?>
             <p><?= htmlspecialchars($dn['customer_company']) ?></p>
             <?php endif; ?>
             <?php if (!empty($dn['c_postal_address'])): ?>
-            <p>P.O. Box <?= htmlspecialchars($dn['c_postal_address']) ?></p>
+            <p><?= t('P.O. Box') ?> <?= htmlspecialchars($dn['c_postal_address']) ?></p>
             <?php endif; ?>
             <?php if (!empty($dn['c_address'])): ?>
             <p><?= htmlspecialchars($dn['c_address']) ?></p>
@@ -413,13 +413,13 @@ $wf = [
             <p><?= htmlspecialchars($dn['warehouse_location']) ?></p>
             <?php endif; ?>
             <hr style="margin: 8px 0; border: none; border-top: 1px solid #dee2e6;">
-            <p><strong>Project:</strong> <?= htmlspecialchars($dn['project_name'] ?: 'N/A') ?></p>
+            <p><strong><?= t('Project:') ?></strong> <?= htmlspecialchars($dn['project_name'] ?: 'N/A') ?></p>
             <?php if (!empty($dn['project_contract_no'])): ?>
-            <p><strong>Contract:</strong> <?= htmlspecialchars($dn['project_contract_no']) ?></p>
+            <p><strong><?= t('Contract:') ?></strong> <?= htmlspecialchars($dn['project_contract_no']) ?></p>
             <?php endif; ?>
-            <p><strong>Prepared By:</strong> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: 'Staff')) ?></p>
+            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: 'Staff')) ?></p>
             <?php if ($linked_invoice): ?>
-            <p><strong>Invoice:</strong> <?= htmlspecialchars($linked_invoice['invoice_number']) ?> &mdash; <?= strtoupper(htmlspecialchars($linked_invoice['status'])) ?></p>
+            <p><strong><?= t('Invoice:') ?></strong> <?= htmlspecialchars($linked_invoice['invoice_number']) ?> &mdash; <?= strtoupper(htmlspecialchars($linked_invoice['status'])) ?></p>
             <?php endif; ?>
         </div>
     </div>
@@ -428,11 +428,11 @@ $wf = [
     <table>
         <thead>
             <tr>
-                <th style="width:38px;">S/NO</th>
+                <th style="width:38px;"><?= t('S/NO') ?></th>
                 <th style="width:120px;">SKU</th>
-                <th>Item / Description</th>
+                <th><?= t('Item / Description') ?></th>
                 <th style="width:100px;"><?= $is_inbound ? 'Qty Received' : 'Qty Sent' ?></th>
-                <th style="width:80px;">Unit</th>
+                <th style="width:80px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -452,7 +452,7 @@ $wf = [
         </tbody>
         <tfoot>
             <tr style="background: #f9fafb; font-weight: 700; border-top: 2px solid #3498db;">
-                <td colspan="3" class="text-right">TOTAL QUANTITY</td>
+                <td colspan="3" class="text-right"><?= t('TOTAL QUANTITY') ?></td>
                 <td class="text-right"><?= number_format($totalQty, 2) ?></td>
                 <td></td>
             </tr>
@@ -463,7 +463,7 @@ $wf = [
     <?php if (!empty($dn['notes'])): ?>
     <div class="notes-section">
         <div>
-            <strong>Notes / Observations:</strong>
+            <strong><?= t('Notes / Observations:') ?></strong>
             <p><?= nl2br(htmlspecialchars($dn['notes'])) ?></p>
         </div>
     </div>
@@ -483,7 +483,7 @@ $wf = [
     <div id="dnSigRow" style="display:flex; align-items:flex-start; justify-content:space-between; gap:20px;">
         <?php require ROOT_DIR . '/includes/workflow_signature_row.php'; ?>
         <div class="signature-line" style="margin-top:46px;">
-            Received By<br>
+            <?= t('Received By') ?><br>
             <small>&nbsp;</small>
         </div>
     </div>

@@ -97,7 +97,7 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Receipt <?= htmlspecialchars($p['payment_number']) ?></title>
+    <title><?= t('Receipt') ?> <?= htmlspecialchars($p['payment_number']) ?></title>
     <style>
         * { margin:0; padding:0; box-sizing:border-box; }
         body {
@@ -209,8 +209,8 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
 <body onload="if(window.location.search.includes('print=true')) window.print()">
 
     <div class="no-print" style="position:fixed;top:0;left:0;right:0;background:#333;padding:10px;display:flex;gap:10px;z-index:9999;">
-        <button onclick="window.print()" style="padding:6px 18px;cursor:pointer;background:#0d6efd;color:#fff;border:none;border-radius:4px;font-weight:bold;">&#x1F5A8; Print Receipt</button>
-        <button onclick="window.close()" style="padding:6px 18px;cursor:pointer;background:#eee;border:none;border-radius:4px;">Close</button>
+        <button onclick="window.print()" style="padding:6px 18px;cursor:pointer;background:#0d6efd;color:#fff;border:none;border-radius:4px;font-weight:bold;">&#x1F5A8; <?= t('Print Receipt') ?></button>
+        <button onclick="window.close()" style="padding:6px 18px;cursor:pointer;background:#eee;border:none;border-radius:4px;"><?= t('Close') ?></button>
     </div>
 
     <!-- HEADER -->
@@ -219,17 +219,17 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= t('P.O. Box') ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= t('Phone:') ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -250,39 +250,39 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
         </div>
 
         <div class="doc-title-box">
-            <h2>Payment Receipt</h2>
-            <p><strong>Receipt #:</strong> <?= htmlspecialchars($p['payment_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($p['payment_date'])) ?></p>
-            <p><strong>Method:</strong> <?= htmlspecialchars($method_label) ?></p>
+            <h2><?= t('Payment Receipt') ?></h2>
+            <p><strong><?= t('Receipt #:') ?></strong> <?= htmlspecialchars($p['payment_number']) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($p['payment_date'])) ?></p>
+            <p><strong><?= t('Method:') ?></strong> <?= htmlspecialchars($method_label) ?></p>
         </div>
     </div>
 
     <!-- DETAILS GRID -->
     <div class="details-grid">
         <div class="box">
-            <h3>Received From</h3>
+            <h3><?= t('Received From') ?></h3>
             <p style="font-size:15px;font-weight:800;color:#0d6efd;margin-top:2px;"><?= htmlspecialchars($p['customer_name'] ?? '—') ?></p>
             <?php if (!empty($p['customer_phone'])): ?>
-            <p style="margin-top:8px;"><strong>Phone:</strong> <?= htmlspecialchars($p['customer_phone']) ?></p>
+            <p style="margin-top:8px;"><strong><?= t('Phone:') ?></strong> <?= htmlspecialchars($p['customer_phone']) ?></p>
             <?php endif; ?>
             <?php if (!empty($p['customer_email'])): ?>
-            <p><strong>Email:</strong> <?= htmlspecialchars($p['customer_email']) ?></p>
+            <p><strong><?= t('Email:') ?></strong> <?= htmlspecialchars($p['customer_email']) ?></p>
             <?php endif; ?>
             <?php if (!empty($p['customer_address'])): ?>
-            <p><strong>Address:</strong> <?= htmlspecialchars($p['customer_address']) ?></p>
+            <p><strong><?= t('Address:') ?></strong> <?= htmlspecialchars($p['customer_address']) ?></p>
             <?php endif; ?>
         </div>
         <div class="box">
-            <h3>Payment Details</h3>
-            <p><strong>Payment Method:</strong> <?= htmlspecialchars($method_label) ?></p>
-            <p><strong>Received Into:</strong> <?= htmlspecialchars($p['received_account'] ?: '—') ?></p>
+            <h3><?= t('Payment Details') ?></h3>
+            <p><strong><?= t('Payment Method:') ?></strong> <?= htmlspecialchars($method_label) ?></p>
+            <p><strong><?= t('Received Into:') ?></strong> <?= htmlspecialchars($p['received_account'] ?: '—') ?></p>
             <?php if (!empty($p['reference_number'])): ?>
-            <p><strong>Reference:</strong> <?= htmlspecialchars($p['reference_number']) ?></p>
+            <p><strong><?= t('Reference:') ?></strong> <?= htmlspecialchars($p['reference_number']) ?></p>
             <?php endif; ?>
             <hr style="margin:8px 0;border:none;border-top:1px solid #dee2e6;">
-            <p><strong>Received By:</strong> <?= htmlspecialchars($p['received_by_name'] ?? 'Staff') ?></p>
+            <p><strong><?= t('Received By:') ?></strong> <?= htmlspecialchars($p['received_by_name'] ?? 'Staff') ?></p>
             <?php if (!empty($p['notes'])): ?>
-            <p><strong>Notes:</strong> <?= htmlspecialchars($p['notes']) ?></p>
+            <p><strong><?= t('Notes:') ?></strong> <?= htmlspecialchars($p['notes']) ?></p>
             <?php endif; ?>
         </div>
     </div>
@@ -292,10 +292,10 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
         <thead>
             <tr>
                 <th>#</th>
-                <th>Invoice Number</th>
-                <th class="text-center">Invoice Date</th>
-                <th class="text-right">Invoice Total</th>
-                <th class="text-right">Amount Allocated</th>
+                <th><?= t('Invoice Number') ?></th>
+                <th class="text-center"><?= t('Invoice Date') ?></th>
+                <th class="text-right"><?= t('Invoice Total') ?></th>
+                <th class="text-right"><?= t('Amount Allocated') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -314,11 +314,11 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
     <!-- AMOUNT BAR -->
     <div class="amount-bar">
         <div class="amount-words">
-            <strong>Amount in Words:</strong>
+            <strong><?= t('Amount in Words:') ?></strong>
             <p><?= htmlspecialchars(number_to_words_tz((float)$p['amount'], $currency)) ?></p>
         </div>
         <div class="amount-value-box">
-            <strong>Total Amount Received:</strong>
+            <strong><?= t('Total Amount Received:') ?></strong>
             <div class="val"><?= $currency ?> <?= number_format((float)$p['amount'], 2) ?></div>
         </div>
     </div>
@@ -327,17 +327,17 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
     <div class="signature-box">
         <div class="sig-block">
             <div class="sig-line-rule"></div>
-            <div class="sig-label">Prepared By</div>
+            <div class="sig-label"><?= t('Prepared By') ?></div>
             <div class="sig-name"><?= htmlspecialchars($p['received_by_name'] ?? '') ?></div>
         </div>
         <div class="sig-block">
             <div class="sig-line-rule"></div>
-            <div class="sig-label">Authorised By</div>
+            <div class="sig-label"><?= t('Authorised By') ?></div>
             <div class="sig-name">&nbsp;</div>
         </div>
         <div class="sig-block">
             <div class="sig-line-rule"></div>
-            <div class="sig-label">Customer Signature</div>
+            <div class="sig-label"><?= t('Customer Signature') ?></div>
             <div class="sig-name"><?= htmlspecialchars($p['customer_name'] ?? '') ?></div>
         </div>
     </div>

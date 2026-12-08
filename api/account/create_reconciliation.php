@@ -6,15 +6,15 @@ header('Content-Type: application/json');
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     if (!canCreate('bank_reconciliation')) {
-        throw new Exception('Access Denied: you do not have permission to create bank reconciliations');
+        throw new Exception(t('Access Denied: you do not have permission to create bank reconciliations'));
     }
 
     $bank_account_id = $_POST['bank_account_id'] ?? '';
@@ -29,7 +29,7 @@ try {
     $user_id = $_SESSION['user_id'] ?? 1; // Fallback to 1 if no session (dev)
 
     if (empty($bank_account_id) || empty($reconciliation_date) || empty($period_start) || empty($period_end)) {
-        throw new Exception('Bank Account, Reconciliation Date, and Period dates are required');
+        throw new Exception(t('Bank Account, Reconciliation Date, and Period dates are required'));
     }
 
     // Generate Reconciliation Number (REC-YYYYMM-XXXX)
@@ -54,7 +54,7 @@ try {
     );
     $overlap->execute([$bank_account_id, $period_end, $period_start]);
     if ($overlap->fetchColumn()) {
-        throw new Exception('A reconciliation for this account already covers part of this period. Cancel or adjust the existing one first.');
+        throw new Exception(t('A reconciliation for this account already covers part of this period. Cancel or adjust the existing one first.'));
     }
 
     // Beginning-balance chain: opening_balance = adjusted_balance of the most

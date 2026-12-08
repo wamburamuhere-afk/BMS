@@ -24,8 +24,8 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated())                 throw new Exception('Unauthorized');
-    if (!canView('chart_of_accounts'))      throw new Exception('Permission denied');
+    if (!isAuthenticated())                 throw new Exception(t('Unauthorized'));
+    if (!canView('chart_of_accounts'))      throw new Exception(t('Permission denied'));
 
     $parentId    = isset($_GET['parent_account_id']) ? (int)$_GET['parent_account_id'] : 0;
     $accountType = trim($_GET['account_type'] ?? '');   // type_name

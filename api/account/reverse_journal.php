@@ -78,7 +78,7 @@ try {
         'journal_items'      => $jitems,
         'skip_journal_mirror'=> true,
     ], $pdo);
-    if (empty($txn['success'])) { throw new Exception('Ledger posting failed: ' . ($txn['error'] ?? 'unknown')); }
+    if (empty($txn['success'])) { throw new Exception(t('Ledger posting failed: ') . ($txn['error'] ?? 'unknown')); }
 
     $pdo->prepare("UPDATE journal_entries SET transaction_id = ? WHERE entry_id = ?")->execute([$txn['transaction_id'], $revId]);
     $pdo->prepare("UPDATE journal_entries SET status = 'reversed' WHERE entry_id = ?")->execute([$id]);

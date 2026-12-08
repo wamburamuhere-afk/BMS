@@ -73,7 +73,7 @@ try {
     $line_items_json = json_encode(['is_service' => $is_service, 'items' => $line_items]);
 
     if ($budget_id <= 0 || empty($category_id) || empty($allocated_amount)) {
-        throw new Exception('Budget Name and Amount are required');
+        throw new Exception(t('Budget Name and Amount are required'));
     }
 
     // Check if budget exists
@@ -81,7 +81,7 @@ try {
     $stmt->execute([$budget_id]);
     $current_budget = $stmt->fetch();
     if (!$current_budget) {
-        throw new Exception('Budget not found');
+        throw new Exception(t('Budget not found'));
     }
 
     // Attachment handling

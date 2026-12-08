@@ -33,20 +33,20 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!canEdit('chart_of_accounts')) {
-        throw new Exception('You do not have permission to edit journal mappings');
+        throw new Exception(t('You do not have permission to edit journal mappings'));
     }
 
     $mappings = $_POST['mappings'] ?? null;
     if (!is_array($mappings) || count($mappings) === 0) {
-        throw new Exception('No mappings supplied');
+        throw new Exception(t('No mappings supplied'));
     }
 
     // ── Per-row validation ──────────────────────────────────────────────

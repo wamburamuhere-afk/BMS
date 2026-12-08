@@ -30,7 +30,7 @@ try {
 
     $id = intval($_POST['return_id'] ?? $_POST['id'] ?? 0);
     if (!$id) {
-        throw new Exception("Missing purchase return ID");
+        throw new Exception(t('Missing purchase return ID'));
     }
 
     assertScopeForRecord('purchase_returns', 'purchase_return_id', $id);
@@ -39,10 +39,10 @@ try {
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row) {
-        throw new Exception("Purchase return not found");
+        throw new Exception(t('Purchase return not found'));
     }
     if ($row['status'] !== 'pending') {
-        throw new Exception("Only a pending purchase return can be reviewed (current status: " . ucfirst($row['status']) . ").");
+        throw new Exception(t('Only a pending purchase return can be reviewed (current status: ') . ucfirst($row['status']) . ").");
     }
 
     $actor = workflowActorSnapshot();

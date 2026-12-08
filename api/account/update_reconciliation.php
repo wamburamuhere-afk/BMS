@@ -6,15 +6,15 @@ header('Content-Type: application/json');
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     if (!canEdit('bank_reconciliation')) {
-        throw new Exception('Access Denied: you do not have permission to edit bank reconciliations');
+        throw new Exception(t('Access Denied: you do not have permission to edit bank reconciliations'));
     }
 
     $reconciliation_id = $_POST['reconciliation_id'] ?? '';
@@ -28,11 +28,11 @@ try {
     $user_id = $_SESSION['user_id'] ?? 1;
 
     if (empty($reconciliation_id)) {
-        throw new Exception('Reconciliation ID is required');
+        throw new Exception(t('Reconciliation ID is required'));
     }
 
     if (empty($bank_account_id) || empty($reconciliation_date) || empty($period_start) || empty($period_end)) {
-        throw new Exception('Bank Account, Reconciliation Date, and Period dates are required');
+        throw new Exception(t('Bank Account, Reconciliation Date, and Period dates are required'));
     }
 
     $difference = $statement_balance - $book_balance;

@@ -52,10 +52,10 @@ try {
     $bank_acc      = (int)($_POST['received_into_account_id'] ?? 0) ?: null;
     $allocations   = $_POST['allocations'] ?? [];   // [ {invoice_id, amount}, ... ]
 
-    if ($customer_id <= 0) throw new Exception('Select a customer.');
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $payment_date)) throw new Exception('A valid payment date is required.');
-    if ($amount <= 0) throw new Exception('Amount must be greater than zero.');
-    if (!is_array($allocations) || count($allocations) === 0) throw new Exception('Allocate the receipt to at least one invoice.');
+    if ($customer_id <= 0) throw new Exception(t('Select a customer.'));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $payment_date)) throw new Exception(t('A valid payment date is required.'));
+    if ($amount <= 0) throw new Exception(t('Amount must be greater than zero.'));
+    if (!is_array($allocations) || count($allocations) === 0) throw new Exception(t('Allocate the receipt to at least one invoice.'));
 
     // MONEY-SAFETY (Step 3): the received-into account is MANDATORY — a receipt must
     // land in a real cash/bank account or it never reaches the books. Throws the
@@ -71,7 +71,7 @@ try {
         if ($iid <= 0 || $amt <= 0) continue;
         $clean[$iid] = ($clean[$iid] ?? 0) + $amt;
     }
-    if (!$clean) throw new Exception('No valid allocations supplied.');
+    if (!$clean) throw new Exception(t('No valid allocations supplied.'));
 
     $pdo->beginTransaction();
 
@@ -93,7 +93,7 @@ try {
     }
 
     if (abs($allocTotal - $amount) > 0.01) {
-        throw new Exception('The allocated total (' . number_format($allocTotal, 2) . ') must equal the receipt amount (' . number_format($amount, 2) . ').');
+        throw new Exception(t('The allocated total (') . number_format($allocTotal, 2) . ') must equal the receipt amount (' . number_format($amount, 2) . ').');
     }
 
     // Receipt number — company-prefixed sequential (BFS-RCP-0001).

@@ -55,7 +55,7 @@ try {
     if (!$expense_account_id) {
         $expense_account_id = miscExpenseAccountId($pdo);
         if (!$expense_account_id) {
-            throw new Exception("No valid Expense Account found in the system. Please create one in the Chart of Accounts.");
+            throw new Exception(t('No valid Expense Account found in the system. Please create one in the Chart of Accounts.'));
         }
     }
     $type_id            = !empty($_POST['expense_type']) ? intval($_POST['expense_type']) : null;
@@ -213,7 +213,7 @@ try {
             );
 
             if (!$txnId) {
-                throw new Exception('Ledger posting failed — verify the expense account and paid-from account are active.');
+                throw new Exception(t('Ledger posting failed — verify the expense account and paid-from account are active.'));
             }
 
             $pdo->prepare("UPDATE expenses SET transaction_id = ? WHERE expense_id = ?")
@@ -274,7 +274,7 @@ try {
             'ledger'  => $ledger,
         ]);
     } else {
-        throw new Exception('Failed to insert expense');
+        throw new Exception(t('Failed to insert expense'));
     }
 
 } catch (PDOException $e) {

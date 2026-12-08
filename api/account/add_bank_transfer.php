@@ -48,28 +48,28 @@ try {
     $description    = trim($_POST['description'] ?? '');
     $project_id     = (isset($_POST['project_id']) && $_POST['project_id'] !== '') ? (int)$_POST['project_id'] : null;
 
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $transfer_date)) throw new Exception('A valid transfer date is required.');
-    if ($from_id <= 0 || $to_id <= 0)  throw new Exception('Both a source and destination account are required.');
-    if ($from_id === $to_id)           throw new Exception('The source and destination accounts must be different.');
-    if ($amount <= 0)                  throw new Exception('Transfer amount must be greater than zero.');
-    if ($charges < 0)                  throw new Exception('Charges cannot be negative.');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $transfer_date)) throw new Exception(t('A valid transfer date is required.'));
+    if ($from_id <= 0 || $to_id <= 0)  throw new Exception(t('Both a source and destination account are required.'));
+    if ($from_id === $to_id)           throw new Exception(t('The source and destination accounts must be different.'));
+    if ($amount <= 0)                  throw new Exception(t('Transfer amount must be greater than zero.'));
+    if ($charges < 0)                  throw new Exception(t('Charges cannot be negative.'));
     // Bank charges default to the canonical Bank Charges finance-cost account so they
     // always land in the Income Statement's FINANCE COSTS section, even if the cashier
     // doesn't pick an account explicitly.
     if ($charges > 0 && !$charge_acc_id) {
         $charge_acc_id = bankChargesAccountId($pdo);
-        if (!$charge_acc_id) throw new Exception('No Bank Charges account is configured (default_bank_charges_account_id / 6-1900).');
+        if (!$charge_acc_id) throw new Exception(t('No Bank Charges account is configured (default_bank_charges_account_id / 6-1900).'));
     }
 
     // Both accounts must be valid cash/bank accounts.
     $cash = [];
     foreach (cashBankAccounts($pdo) as $a) $cash[(int)$a['account_id']] = $a;
-    if (!isset($cash[$from_id])) throw new Exception('The source account is not a valid cash/bank account.');
-    if (!isset($cash[$to_id]))   throw new Exception('The destination account is not a valid cash/bank account.');
+    if (!isset($cash[$from_id])) throw new Exception(t('The source account is not a valid cash/bank account.'));
+    if (!isset($cash[$to_id]))   throw new Exception(t('The destination account is not a valid cash/bank account.'));
 
     // A chosen project must be in the user's scope.
     if ($project_id !== null && !userCan('project', $project_id)) {
-        throw new Exception('The selected project is not in your assigned scope.');
+        throw new Exception(t('The selected project is not in your assigned scope.'));
     }
 
     // MONEY-SAFETY (Step 10, I3 "warn but allow"): note a short balance, never block.
@@ -125,7 +125,7 @@ try {
         'journal_items'    => $items,
     ], $pdo);
     if (empty($res['success'])) {
-        throw new Exception('Could not post the transfer to the ledger — nothing was saved.');
+        throw new Exception(t('Could not post the transfer to the ledger — nothing was saved.'));
     }
     $txnId = (int)$res['transaction_id'];
 

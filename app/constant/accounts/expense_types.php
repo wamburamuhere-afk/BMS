@@ -22,26 +22,26 @@ $can_manage = canEdit('expenses') || canEdit('categories');
 <div class="container-fluid mt-4" style="background:#fff;">
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('expenses') ?>" class="text-decoration-none">Expenses</a></li>
-            <li class="breadcrumb-item active">Expense Types &amp; Categories</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('expenses') ?>" class="text-decoration-none"><?= t('Expenses') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Expense Types & Categories') ?></li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-diagram-3-fill text-primary me-2"></i>Expense Types &amp; Categories</h4>
-            <p class="text-muted small mb-0">Define every expense type, its categories and sub-categories. Used by the Expense form.</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-diagram-3-fill text-primary me-2"></i><?= t('Expense Types & Categories') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Define every expense type, its categories and sub-categories. Used by the Expense form.') ?></p>
         </div>
-        <a href="<?= getUrl('expenses') ?>" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left me-1"></i> Back to Expenses</a>
+        <a href="<?= getUrl('expenses') ?>" class="btn btn-outline-primary btn-sm"><i class="bi bi-arrow-left me-1"></i> <?= t('Back to Expenses') ?></a>
     </div>
 
     <!-- Summary cards -->
     <div class="row g-3 mb-3">
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-primary" id="stat-types">0</div><div class="small text-muted">Expense Types</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-success" id="stat-projects">0</div><div class="small text-muted">Apply to Projects</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold" style="color:#052c65" id="stat-cats">0</div><div class="small text-muted">Categories</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-warning" id="stat-subs">0</div><div class="small text-muted">Sub-categories</div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-primary" id="stat-types">0</div><div class="small text-muted"><?= t('Expense Types') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-success" id="stat-projects">0</div><div class="small text-muted"><?= t('Apply to Projects') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold" style="color:#052c65" id="stat-cats">0</div><div class="small text-muted"><?= t('Categories') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3"><div class="fs-4 fw-bold text-warning" id="stat-subs">0</div><div class="small text-muted"><?= t('Sub-categories') ?></div></div></div>
     </div>
 
     <div class="card border-0 shadow-sm">
@@ -50,7 +50,7 @@ $can_manage = canEdit('expenses') || canEdit('categories');
                 <!-- Left: Types -->
                 <div class="col-md-4 border-end bg-light" style="min-height:460px;">
                     <div class="p-3 border-bottom bg-white d-flex justify-content-between align-items-center">
-                        <span class="small fw-bold text-uppercase text-muted">Expense Types</span>
+                        <span class="small fw-bold text-uppercase text-muted"><?= t('Expense Types') ?></span>
                     </div>
                     <div class="list-group list-group-flush" id="types-list" style="max-height:420px; overflow-y:auto;">
                         <div class="p-4 text-center text-muted"><div class="spinner-border spinner-border-sm text-primary"></div></div>
@@ -58,12 +58,12 @@ $can_manage = canEdit('expenses') || canEdit('categories');
                     <?php if ($can_manage): ?>
                     <div class="p-3 border-top bg-white">
                         <div class="input-group input-group-sm mb-2">
-                            <input type="text" id="new-type-name" class="form-control" placeholder="New type name..." onkeydown="if(event.key==='Enter'){ addType(event); }">
+                            <input type="text" id="new-type-name" class="form-control" placeholder="<?= htmlspecialchars(t('New type name...')) ?>" onkeydown="if(event.key==='Enter'){ addType(event); }">
                             <button class="btn btn-primary" type="button" onclick="addType(event)" id="btnAddType"><i class="bi bi-plus-lg"></i></button>
                         </div>
                         <div class="form-check form-switch ms-1">
                             <input class="form-check-input" type="checkbox" id="new-type-show-project" checked>
-                            <label class="form-check-label small text-muted" for="new-type-show-project">Applies to Projects</label>
+                            <label class="form-check-label small text-muted" for="new-type-show-project"><?= t('Applies to Projects') ?></label>
                         </div>
                     </div>
                     <?php endif; ?>
@@ -73,20 +73,20 @@ $can_manage = canEdit('expenses') || canEdit('categories');
                 <div class="col-md-8">
                     <div id="cat-placeholder" class="h-100 d-flex flex-column align-items-center justify-content-center text-muted p-5 text-center" style="min-height:460px;">
                         <i class="bi bi-tags display-4 mb-3 opacity-25"></i>
-                        <p class="mb-0">Select an Expense Type on the left to manage its categories &amp; sub-categories.</p>
+                        <p class="mb-0"><?= t('Select an Expense Type on the left to manage its categories & sub-categories.') ?></p>
                     </div>
                     <div id="cat-container" class="d-none flex-column h-100">
                         <div class="px-3 py-2 border-bottom bg-white d-flex justify-content-between align-items-center flex-wrap gap-2" style="min-height:52px">
                             <div id="cat-breadcrumb" class="d-flex align-items-center gap-1 flex-wrap small"></div>
                             <?php if ($can_manage): ?>
                             <div class="d-flex align-items-center gap-2">
-                                <button class="btn btn-sm btn-outline-secondary border-0" id="btnRenameType" onclick="renameActiveType(event)" title="Rename this Expense Type">
+                                <button class="btn btn-sm btn-outline-secondary border-0" id="btnRenameType" onclick="renameActiveType(event)" title="<?= htmlspecialchars(t('Rename this Expense Type')) ?>">
                                     <i class="bi bi-pencil"></i>
                                 </button>
-                                <button class="btn btn-sm btn-outline-secondary border-0" id="btnToggleShowProject" onclick="toggleShowProject(event)" title="Toggle: Applies to Projects">
+                                <button class="btn btn-sm btn-outline-secondary border-0" id="btnToggleShowProject" onclick="toggleShowProject(event)" title="<?= htmlspecialchars(t('Toggle: Applies to Projects')) ?>">
                                     <i class="bi bi-diagram-3" id="btnToggleShowProjectIcon"></i>
                                 </button>
-                                <button class="btn btn-sm btn-outline-danger border-0" id="btnDeleteType" onclick="deleteActiveType(event)" title="Delete this Expense Type">
+                                <button class="btn btn-sm btn-outline-danger border-0" id="btnDeleteType" onclick="deleteActiveType(event)" title="<?= htmlspecialchars(t('Delete this Expense Type')) ?>">
                                     <i class="bi bi-trash"></i>
                                 </button>
                             </div>
@@ -98,8 +98,8 @@ $can_manage = canEdit('expenses') || canEdit('categories');
                         <?php if ($can_manage): ?>
                         <div class="p-3 border-top">
                             <div class="input-group">
-                                <input type="text" id="new-cat-name" class="form-control" placeholder="New category name..." onkeydown="if(event.key==='Enter'){ addCategory(event); }">
-                                <button class="btn btn-success" type="button" onclick="addCategory(event)" id="btnAddCat"><i class="bi bi-plus-circle me-1"></i> Add</button>
+                                <input type="text" id="new-cat-name" class="form-control" placeholder="<?= htmlspecialchars(t('New category name...')) ?>" onkeydown="if(event.key==='Enter'){ addCategory(event); }">
+                                <button class="btn btn-success" type="button" onclick="addCategory(event)" id="btnAddCat"><i class="bi bi-plus-circle me-1"></i> <?= t('Add') ?></button>
                             </div>
                         </div>
                         <?php endif; ?>
@@ -134,10 +134,10 @@ function loadSchema(cb){
             updateStats();
             if (cb) cb();
         } else {
-            $('#types-list').html('<div class="p-4 text-center text-danger small">Could not load expense types.</div>');
+            $('#types-list').html('<div class="p-4 text-center text-danger small">'+<?= tj('Could not load expense types.') ?>+'</div>');
         }
     }).fail(function(){
-        $('#types-list').html('<div class="p-4 text-center text-danger small">Could not load expense types.</div>');
+        $('#types-list').html('<div class="p-4 text-center text-danger small">'+<?= tj('Could not load expense types.') ?>+'</div>');
     });
 }
 
@@ -165,15 +165,15 @@ function renderTypes(){
     const $list = $('#types-list');
     $list.empty();
     if (expenseSchema.length === 0){
-        $list.html('<div class="p-4 text-center text-muted small fst-italic">No types defined yet.</div>');
+        $list.html('<div class="p-4 text-center text-muted small fst-italic">'+<?= tj('No types defined yet.') ?>+'</div>');
         return;
     }
     expenseSchema.forEach(function(type){
         const isActive    = activeTypeId == type.id;
         const showProject = type.show_project == 1;
         const badge = showProject
-            ? '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:0.65rem" title="Applies to Projects"><i class="bi bi-diagram-3"></i></span>'
-            : '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-1" style="font-size:0.65rem" title="Does not apply to Projects"><i class="bi bi-diagram-3-fill"></i> Off</span>';
+            ? '<span class="badge bg-success-subtle text-success border border-success-subtle ms-1" style="font-size:0.65rem" title="'+<?= tj('Applies to Projects') ?>.replace(/"/g,'&quot;')+'"><i class="bi bi-diagram-3"></i></span>'
+            : '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle ms-1" style="font-size:0.65rem" title="'+<?= tj('Does not apply to Projects') ?>.replace(/"/g,'&quot;')+'"><i class="bi bi-diagram-3-fill"></i> '+<?= tj('Off') ?>+'</span>';
         $list.append(
             '<button type="button" class="list-group-item list-group-item-action border-0 py-3 px-3 d-flex align-items-center justify-content-between ' + (isActive ? 'bg-primary text-white shadow-sm' : '') + '"' +
             ' onclick="selectType(' + type.id + ", '" + jsq(type.name) + "')\">" +
@@ -213,10 +213,10 @@ function updateToggleButton(){
     const $btn = $('#btnToggleShowProject');
     const $icon = $('#btnToggleShowProjectIcon');
     if (t && t.show_project == 0){
-        $btn.attr('title', 'Projects: OFF — click to enable').removeClass('btn-outline-secondary').addClass('btn-outline-warning');
+        $btn.attr('title', <?= tj('Projects: OFF — click to enable') ?>).removeClass('btn-outline-secondary').addClass('btn-outline-warning');
         $icon.attr('class', 'bi bi-diagram-3-fill text-warning');
     } else {
-        $btn.attr('title', 'Projects: ON — click to disable').removeClass('btn-outline-warning').addClass('btn-outline-secondary');
+        $btn.attr('title', <?= tj('Projects: ON — click to disable') ?>).removeClass('btn-outline-warning').addClass('btn-outline-secondary');
         $icon.attr('class', 'bi bi-diagram-3 text-success');
     }
 }
@@ -251,7 +251,7 @@ function renderCategories(categories){
     $list.empty();
     const level = activeCatPath.length === 0 ? 'categories' : 'sub-categories';
     if (!categories || categories.length === 0){
-        $list.html('<div class="text-center py-4 text-muted opacity-75"><i class="bi bi-info-circle me-1"></i> No ' + level + ' yet.' + (CAN_MANAGE ? ' Add one below.' : '') + '</div>');
+        $list.html('<div class="text-center py-4 text-muted opacity-75"><i class="bi bi-info-circle me-1"></i> '+<?= tj('No') ?>+' ' + level + ' yet.' + (CAN_MANAGE ? ' Add one below.' : '') + '</div>');
         return;
     }
     categories.forEach(function(cat){
@@ -263,10 +263,10 @@ function renderCategories(categories){
                 '<div class="dropdown">' +
                     '<button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear"></i></button>' +
                     '<ul class="dropdown-menu dropdown-menu-end shadow-sm">' +
-                        '<li><a class="dropdown-item" href="#" onclick="drillDown(' + cat.id + ", '" + safe + "'); return false;\"><i class=\"bi bi-folder-plus text-primary me-2\"></i> Add Sub-category</a></li>" +
-                        '<li><a class="dropdown-item" href="#" onclick="renameCategory(' + cat.id + ", '" + safe + "'); return false;\"><i class=\"bi bi-pencil text-warning me-2\"></i> Edit (Rename)</a></li>" +
+                        '<li><a class="dropdown-item" href="#" onclick="drillDown(' + cat.id + ", '" + safe + "'); return false;\"><i class=\"bi bi-folder-plus text-primary me-2\"></i> "+<?= tj('Add Sub-category') ?>+"</a></li>" +
+                        '<li><a class="dropdown-item" href="#" onclick="renameCategory(' + cat.id + ", '" + safe + "'); return false;\"><i class=\"bi bi-pencil text-warning me-2\"></i> "+<?= tj('Edit (Rename)') ?>+"</a></li>" +
                         '<li><hr class="dropdown-divider"></li>' +
-                        '<li><a class="dropdown-item text-danger" href="#" onclick="deleteCategory(event, ' + cat.id + ", '" + safe + "', " + childCount + "); return false;\"><i class=\"bi bi-trash me-2\"></i> Delete</a></li>" +
+                        '<li><a class="dropdown-item text-danger" href="#" onclick="deleteCategory(event, ' + cat.id + ", '" + safe + "', " + childCount + "); return false;\"><i class=\"bi bi-trash me-2\"></i> "+<?= tj('Delete') ?>+"</a></li>" +
                     '</ul>' +
                 '</div>';
         } else if (childCount > 0){
@@ -310,7 +310,7 @@ function renderBreadcrumb(){
         atRoot ? $('#btnDeleteType').show() : $('#btnDeleteType').hide();
         $('#btnRenameType').toggle(atRoot);
         $('#btnToggleShowProject').toggle(atRoot);
-        $('#new-cat-name').attr('placeholder', 'New ' + (atRoot ? 'category' : 'sub-category') + ' name...');
+        $('#new-cat-name').attr('placeholder', <?= tj('New ') ?> + (atRoot ? 'category' : 'sub-category') + ' name...');
     }
 }
 
@@ -334,9 +334,9 @@ function addType(e){
         if (res.success){
             $('#new-type-name').val('');
             $('#new-type-show-project').prop('checked', true);
-            loadSchema(function(){ selectType(res.id, name); showToast('success', 'Type added.'); });
-        } else { Swal.fire('Error', res.message, 'error'); }
-    }, 'json').fail(function(){ $btn.prop('disabled', false).html('<i class="bi bi-plus-lg"></i>'); Swal.fire('Error', 'Could not add type.', 'error'); });
+            loadSchema(function(){ selectType(res.id, name); showToast('success', <?= tj('Type added.') ?>); });
+        } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
+    }, 'json').fail(function(){ $btn.prop('disabled', false).html('<i class="bi bi-plus-lg"></i>'); Swal.fire(<?= tj('Error') ?>, <?= tj('Could not add type.') ?>, 'error'); });
 }
 
 function renameActiveType(e){
@@ -344,15 +344,15 @@ function renameActiveType(e){
     if (!activeTypeId) return;
     const t = expenseSchema.find(x => x.id == activeTypeId);
     Swal.fire({
-        title:'Rename Expense Type', input:'text', inputValue: t ? t.name : '',
-        inputAttributes:{ autocomplete:'off' }, showCancelButton:true, confirmButtonText:'Save',
+        title:<?= tj('Rename Expense Type') ?>, input:'text', inputValue: t ? t.name : '',
+        inputAttributes:{ autocomplete:'off' }, showCancelButton:true, confirmButtonText:<?= tj('Save') ?>,
         inputValidator:(v)=>{ if (!v || !v.trim()) return 'Name cannot be empty.'; }
     }).then(function(r){
         if (!r.isConfirmed) return;
         const newName = r.value.trim();
         $.post(MANAGE_URL, { action:'edit_type', id:activeTypeId, name:newName }, function(res){
-            if (res.success){ loadSchema(function(){ selectType(activeTypeId, newName); showToast('success', 'Type renamed.'); }); }
-            else { Swal.fire('Error', res.message, 'error'); }
+            if (res.success){ loadSchema(function(){ selectType(activeTypeId, newName); showToast('success', <?= tj('Type renamed.') ?>); }); }
+            else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
@@ -361,13 +361,13 @@ function deleteActiveType(e){
     if (e){ e.preventDefault(); e.stopPropagation(); }
     if (!activeTypeId) return;
     Swal.fire({
-        title:'Delete Expense Type?', text:'This also deletes all of its categories. This cannot be undone.',
-        icon:'warning', showCancelButton:true, confirmButtonColor:'#d33', confirmButtonText:'Yes, Delete'
+        title:<?= tj('Delete Expense Type?') ?>, text:<?= tj('This also deletes all of its categories. This cannot be undone.') ?>,
+        icon:'warning', showCancelButton:true, confirmButtonColor:'#d33', confirmButtonText:<?= tj('Yes, Delete') ?>
     }).then(function(r){
         if (!r.isConfirmed) return;
         $.post(MANAGE_URL, { action:'delete_type', id:activeTypeId }, function(res){
-            if (res.success){ resetCategories(); loadSchema(function(){ showToast('info', 'Expense Type deleted.'); }); }
-            else { Swal.fire('Error', res.message, 'error'); }
+            if (res.success){ resetCategories(); loadSchema(function(){ showToast('info', <?= tj('Expense Type deleted.') ?>); }); }
+            else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
@@ -380,14 +380,14 @@ function toggleShowProject(e){
     const isOn = t && t.show_project == 1;
     Swal.fire({
         title: isOn ? 'Disable Projects?' : 'Enable Projects?',
-        text: 'This ' + (isOn ? 'disables' : 'enables') + ' project linking for "' + label + '". Takes effect on new expense entries.',
+        text: <?= tj('This ') ?> + (isOn ? 'disables' : 'enables') + ' project linking for "' + label + '". Takes effect on new expense entries.',
         icon:'question', showCancelButton:true, confirmButtonColor: isOn ? '#6c757d' : '#198754',
         confirmButtonText: isOn ? 'Yes, Disable' : 'Yes, Enable'
     }).then(function(r){
         if (!r.isConfirmed) return;
         $.post(MANAGE_URL, { action:'toggle_show_project', id:activeTypeId }, function(res){
             if (res.success){ loadSchema(function(){ selectType(activeTypeId, label); showToast('success', '"' + label + '" project setting updated.'); }); }
-            else { Swal.fire('Error', res.message, 'error'); }
+            else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
@@ -400,24 +400,24 @@ function addCategory(e){
     const $btn = $('#btnAddCat');
     $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
     $.post(MANAGE_URL, { action:'add_category', type_id:activeTypeId, parent_id:parentId, name:name }, function(res){
-        $btn.prop('disabled', false).html('<i class="bi bi-plus-circle me-1"></i> Add');
+        $btn.prop('disabled', false).html('<i class="bi bi-plus-circle me-1"></i> '+<?= tj('Add') ?>+'');
         if (res.success){
             $('#new-cat-name').val('').focus();
-            loadSchema(function(){ renderBreadcrumb(); renderCategories(categoriesAtCurrentLevel()); showToast('success', 'Category added.'); });
-        } else { Swal.fire('Error', res.message, 'error'); }
-    }, 'json').fail(function(){ $btn.prop('disabled', false).html('<i class="bi bi-plus-circle me-1"></i> Add'); Swal.fire('Error', 'Could not add category.', 'error'); });
+            loadSchema(function(){ renderBreadcrumb(); renderCategories(categoriesAtCurrentLevel()); showToast('success', <?= tj('Category added.') ?>); });
+        } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
+    }, 'json').fail(function(){ $btn.prop('disabled', false).html('<i class="bi bi-plus-circle me-1"></i> '+<?= tj('Add') ?>+''); Swal.fire(<?= tj('Error') ?>, <?= tj('Could not add category.') ?>, 'error'); });
 }
 
 function renameCategory(id, currentName){
     Swal.fire({
-        title:'Rename Category', input:'text', inputValue:currentName,
-        inputAttributes:{ autocomplete:'off' }, showCancelButton:true, confirmButtonText:'Save',
+        title:<?= tj('Rename Category') ?>, input:'text', inputValue:currentName,
+        inputAttributes:{ autocomplete:'off' }, showCancelButton:true, confirmButtonText:<?= tj('Save') ?>,
         inputValidator:(v)=>{ if (!v || !v.trim()) return 'Name cannot be empty.'; }
     }).then(function(r){
         if (!r.isConfirmed) return;
         $.post(MANAGE_URL, { action:'edit_category', id:id, name:r.value.trim() }, function(res){
-            if (res.success){ loadSchema(function(){ renderBreadcrumb(); renderCategories(categoriesAtCurrentLevel()); showToast('success', 'Renamed.'); }); }
-            else { Swal.fire('Error', res.message, 'error'); }
+            if (res.success){ loadSchema(function(){ renderBreadcrumb(); renderCategories(categoriesAtCurrentLevel()); showToast('success', <?= tj('Renamed.') ?>); }); }
+            else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
@@ -426,13 +426,13 @@ function deleteCategory(e, id, name, childCount){
     if (e){ e.preventDefault(); e.stopPropagation(); }
     const sub = childCount > 0 ? '\n\nThis also removes its ' + childCount + ' sub-categor' + (childCount === 1 ? 'y' : 'ies') + ' and their children.' : '';
     Swal.fire({
-        title:'Delete "' + name + '"?', text:'This action cannot be undone.' + sub,
-        icon:'warning', showCancelButton:true, confirmButtonText:'Yes, delete', confirmButtonColor:'#dc3545'
+        title:<?= tj('Delete "') ?> + name + '"?', text:<?= tj('This action cannot be undone.') ?> + sub,
+        icon:'warning', showCancelButton:true, confirmButtonText:<?= tj('Yes, delete') ?>, confirmButtonColor:'#dc3545'
     }).then(function(r){
         if (!r.isConfirmed) return;
         $.post(MANAGE_URL, { action:'delete_category', id:id }, function(res){
-            if (res.success){ loadSchema(function(){ renderBreadcrumb(); renderCategories(categoriesAtCurrentLevel()); showToast('info', 'Category removed.'); }); }
-            else { Swal.fire('Error', res.message, 'error'); }
+            if (res.success){ loadSchema(function(){ renderBreadcrumb(); renderCategories(categoriesAtCurrentLevel()); showToast('info', <?= tj('Category removed.') ?>); }); }
+            else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }

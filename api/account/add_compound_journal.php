@@ -120,7 +120,7 @@ try {
 
         $txnResult = recordGlobalTransaction($transactionData, $pdo);
         if (!$txnResult['success']) {
-            throw new Exception("Global Transaction Recording Failed: " . $txnResult['error']);
+            throw new Exception(t('Global Transaction Recording Failed: ') . $txnResult['error']);
         }
 
         // Update journal with transaction_id
@@ -153,7 +153,7 @@ try {
     error_log("Error in add_compound_journal.php: " . $e->getMessage());
     $message = $e->getMessage();
     if (strpos($message, '1062') !== false && strpos($message, 'reference_number') !== false) {
-        $message = "A journal entry with this reference number already exists. Please use a unique reference.";
+        $message = t('A journal entry with this reference number already exists. Please use a unique reference.');
     }
     http_response_code(500);
     echo json_encode(['success' => false, 'message' => $message]);

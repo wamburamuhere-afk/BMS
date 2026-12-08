@@ -34,11 +34,11 @@ csrf_check();
 try {
     $id     = (int)($_POST['id'] ?? 0);
     $status = $_POST['status'] ?? '';
-    if ($id <= 0 || $status === '') throw new Exception('Missing required parameters');
+    if ($id <= 0 || $status === '') throw new Exception(t('Missing required parameters'));
 
     // 'posted' is accepted from legacy UI but normalised to 'approved' below.
     if (!in_array($status, ['reviewed', 'approved', 'posted', 'rejected'], true)) {
-        throw new Exception('Invalid status');
+        throw new Exception(t('Invalid status'));
     }
     // Normalise legacy "posted" to "approved" — they are the same step now.
     if ($status === 'posted') $status = 'approved';
@@ -57,7 +57,7 @@ try {
                              FROM revenues WHERE revenue_id = ?");
     $snap->execute([$id]);
     $r = $snap->fetch(PDO::FETCH_ASSOC);
-    if (!$r) throw new Exception('Revenue not found');
+    if (!$r) throw new Exception(t('Revenue not found'));
     $old = $r['old_status'];
 
     $transitions = [
@@ -106,11 +106,11 @@ try {
     if ($status === 'approved') {
         // Post GL at approval — idempotent (skip if already posted).
         if (empty($r['transaction_id'])) {
-            if ($amount <= 0) throw new Exception('Amount must be greater than zero.');
-            if ($bank <= 0 || $income <= 0) throw new Exception('Revenue is missing its received-into or income account.');
+            if ($amount <= 0) throw new Exception(t('Amount must be greater than zero.'));
+            if ($bank <= 0 || $income <= 0) throw new Exception(t('Revenue is missing its received-into or income account.'));
 
             $txnId = postInflow($pdo, 'revenue', $bank, $income, $amount, $r['revenue_date'], $ref, $desc, $proj);
-            if (!$txnId) throw new Exception('Ledger posting failed — check the received-into and income accounts.');
+            if (!$txnId) throw new Exception(t('Ledger posting failed — check the received-into and income accounts.'));
 
             recordBankTransaction($pdo, $bank, $amount, 'deposit', $r['revenue_date'], $ref, $desc, $uid);
             $pdo->prepare("UPDATE revenues SET transaction_id = ? WHERE revenue_id = ?")->execute([$txnId, $id]);

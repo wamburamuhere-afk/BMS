@@ -17,7 +17,7 @@ if (!canDelete('payment_vouchers')) {
 
 try {
     $id = (int)($_POST['id'] ?? 0);
-    if (!$id) throw new Exception("Invalid ID");
+    if (!$id) throw new Exception(t('Invalid ID'));
 
     // Phase C — block deletes against vouchers on projects not in user scope
     assertScopeForRecord('payment_vouchers', 'id', $id);
@@ -26,7 +26,7 @@ try {
     $row = $pdo->prepare("SELECT status FROM payment_vouchers WHERE id = ?");
     $row->execute([$id]);
     $status = $row->fetchColumn();
-    if ($status === false) throw new Exception("Voucher not found.");
+    if ($status === false) throw new Exception(t('Voucher not found.'));
 
     // A voucher with ANY recorded payment is LOCKED: deleting it would orphan the
     // posted payment entries (Dr Accrued/Expense / Cr Bank), the bank-register rows,

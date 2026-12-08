@@ -36,9 +36,9 @@ try {
     $id     = (int)($_POST['id'] ?? 0);
     // Accept 'reversed' (preferred). 'rejected' is tolerated as an alias for older UI.
     $status = $_POST['status'] ?? 'reversed';
-    if ($id <= 0) throw new Exception('Missing transfer id');
+    if ($id <= 0) throw new Exception(t('Missing transfer id'));
     if (!in_array($status, ['reversed', 'rejected'], true)) {
-        throw new Exception('Only reversing a posted transfer is supported.');
+        throw new Exception(t('Only reversing a posted transfer is supported.'));
     }
 
     if (!canEdit('bank_transfers')) {
@@ -52,14 +52,14 @@ try {
                              FROM bank_transfers WHERE id = ?");
     $snap->execute([$id]);
     $t = $snap->fetch(PDO::FETCH_ASSOC);
-    if (!$t) throw new Exception('Bank transfer not found');
+    if (!$t) throw new Exception(t('Bank transfer not found'));
 
     if ($t['old_status'] === 'reversed') {
         echo json_encode(['success' => false, 'message' => 'This transfer has already been reversed.']);
         exit;
     }
     if ($t['old_status'] !== 'posted') {
-        throw new Exception('Only a posted transfer can be reversed.');
+        throw new Exception(t('Only a posted transfer can be reversed.'));
     }
 
     $amount      = (float)$t['amount'];

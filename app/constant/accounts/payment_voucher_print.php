@@ -71,7 +71,7 @@ $hasPayment = paymentAccountsHasAny($pa);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Payment Voucher #<?= htmlspecialchars($v['voucher_number']) ?></title>
+    <title><?= t('Payment Voucher #') ?><?= htmlspecialchars($v['voucher_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -244,8 +244,8 @@ $hasPayment = paymentAccountsHasAny($pa);
 <body onload="if(window.location.search.includes('print=true')) bmsAutoFitPrint()">
 
     <div class="no-print" style="position:fixed; top:0; left:0; right:0; background:#333; padding:10px; display:flex; gap:10px; z-index:9999;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; background:#3498db; color:#fff; border:none; border-radius:4px; font-weight:bold;">Print Voucher</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; background:#eee; border:none; border-radius:4px;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; background:#3498db; color:#fff; border:none; border-radius:4px; font-weight:bold;"><?= t('Print Voucher') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; background:#eee; border:none; border-radius:4px;"><?= t('Close') ?></button>
     </div>
 
 
@@ -256,17 +256,17 @@ $hasPayment = paymentAccountsHasAny($pa);
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= t('P.O. Box') ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= t('Phone:') ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -287,47 +287,47 @@ $hasPayment = paymentAccountsHasAny($pa);
         </div>
 
         <div class="doc-title-box">
-            <h2>PAYMENT VOUCHER</h2>
-            <p><strong>PV #:</strong> <?= htmlspecialchars($v['voucher_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($v['vouch_date'])) ?></p>
-            <p><strong>Status:</strong> <?= strtoupper($v['status']) ?></p>
+            <h2><?= t('PAYMENT VOUCHER') ?></h2>
+            <p><strong><?= t('PV #:') ?></strong> <?= htmlspecialchars($v['voucher_number']) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($v['vouch_date'])) ?></p>
+            <p><strong><?= t('Status:') ?></strong> <?= strtoupper($v['status']) ?></p>
         </div>
     </div>
 
     <!-- DETAILS GRID -->
     <div class="details-grid">
         <div class="box">
-            <h3>Payee Information</h3>
-            <p><strong>Paid To:</strong></p>
+            <h3><?= t('Payee Information') ?></h3>
+            <p><strong><?= t('Paid To:') ?></strong></p>
             <p style="font-size: 16px; font-weight: 800; color: #0d6efd; margin-top: 2px;"><?= htmlspecialchars($v['payee_name']) ?></p>
             <div style="margin-top: 10px;">
-                <p><strong>Expense Category:</strong></p>
+                <p><strong><?= t('Expense Category:') ?></strong></p>
                 <p><?= htmlspecialchars($v['expense_account_name'] ?: 'Uncategorized') ?></p>
             </div>
         </div>
         <div class="box">
-            <h3>Payment Details</h3>
-            <p><strong>Payment Method:</strong> <?= strtoupper(str_replace('_', ' ', $v['payment_method'])) ?></p>
-            <p><strong>Reference No:</strong> <?= htmlspecialchars($v['reference_number'] ?: 'N/A') ?></p>
+            <h3><?= t('Payment Details') ?></h3>
+            <p><strong><?= t('Payment Method:') ?></strong> <?= strtoupper(str_replace('_', ' ', $v['payment_method'])) ?></p>
+            <p><strong><?= t('Reference No:') ?></strong> <?= htmlspecialchars($v['reference_number'] ?: 'N/A') ?></p>
             <hr style="margin: 8px 0; border: none; border-top: 1px solid #dee2e6;">
-            <p><strong>Prepared By:</strong> <?= htmlspecialchars($v['prepared_by_name'] ?? 'Staff') ?></p>
+            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($v['prepared_by_name'] ?? 'Staff') ?></p>
         </div>
     </div>
 
     <!-- DESCRIPTION -->
     <div class="description-section">
-        <strong>Description / Narration:</strong>
+        <strong><?= t('Description / Narration:') ?></strong>
         <p><?= nl2br(htmlspecialchars($v['description'])) ?></p>
     </div>
 
     <!-- AMOUNT BAR -->
     <div class="amount-bar">
         <div class="amount-words">
-            <strong>Amount in Words:</strong>
+            <strong><?= t('Amount in Words:') ?></strong>
             <p><?= htmlspecialchars((string)($v['amount_in_words'] ?: '------------------------------------------------------------')) ?></p>
         </div>
         <div class="amount-value-box">
-            <strong>Total Amount:</strong>
+            <strong><?= t('Total Amount:') ?></strong>
             <div class="val"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($v['amount'], 2) ?></div>
         </div>
     </div>
@@ -335,7 +335,7 @@ $hasPayment = paymentAccountsHasAny($pa);
     <?php if ($hasPayment): ?>
     <!-- BANK DETAILS -->
     <div class="bank-details" style="margin-bottom: 25px;">
-        <h3>Payment / Bank Details</h3>
+        <h3><?= t('Payment / Bank Details') ?></h3>
         <?= renderPaymentAccountsBlock($pa, 'h4') ?>
     </div>
     <?php endif; ?>

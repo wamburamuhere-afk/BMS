@@ -22,7 +22,7 @@ try {
     $reason    = $_POST['rejection_reason'] ?? null;
 
     if ($budget_id <= 0 || empty($status)) {
-        throw new Exception('Missing required parameters');
+        throw new Exception(t('Missing required parameters'));
     }
 
     // Phase C — block status changes against budgets on projects not in user scope

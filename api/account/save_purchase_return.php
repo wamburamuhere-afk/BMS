@@ -62,7 +62,7 @@ try {
     $items = json_decode($items_json, true);
 
     if (empty($supplier_id) || empty($reason) || empty($items)) {
-        throw new Exception("Missing required fields (Supplier, Reason, or Items)");
+        throw new Exception(t('Missing required fields (Supplier, Reason, or Items)'));
     }
 
     // Calculate total

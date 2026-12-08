@@ -53,7 +53,7 @@ try {
     $amount_in_words = trim($_POST['amount_in_words'] ?? '');
     
     if (empty($payee_name) || $amount <= 0) {
-        throw new Exception("Payee Name and valid Amount are required.");
+        throw new Exception(t('Payee Name and valid Amount are required.'));
     }
 
     // Handle File Upload
@@ -116,7 +116,7 @@ try {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
         }
-        $message = "Voucher updated successfully";
+        $message = t('Voucher updated successfully');
     } else {
         // Number allocation + INSERT commit together so a failed save can't
         // burn a sequential voucher number.

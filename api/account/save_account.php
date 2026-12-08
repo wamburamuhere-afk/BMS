@@ -37,11 +37,11 @@ if (!function_exists('recomputeSubtreeLevels')) {
 try {
     // Phase 0.5 hardening — auth + method gates
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     $account_id = $_POST['account_id'] ?? '';
@@ -62,7 +62,7 @@ try {
     $cash_flow_category = (isset($_POST['cash_flow_category']) && $_POST['cash_flow_category'] !== '') ? $_POST['cash_flow_category'] : null;
 
     if (empty($account_code) || empty($account_name) || empty($account_type_name)) {
-        throw new Exception('Required fields missing');
+        throw new Exception(t('Required fields missing'));
     }
 
     // Resolve Account Type ID
@@ -73,7 +73,7 @@ try {
     if (!$type) {
         // Fallback: Try to map display name or assume type_name matches
         // Or if types are static, maybe handle that. For now assume type_name matches DB.
-        throw new Exception("Invalid account type: " . $account_type_name);
+        throw new Exception(t('Invalid account type: ') . $account_type_name);
     }
     $account_type_id = $type['type_id'];
 
@@ -88,7 +88,7 @@ try {
         $stStmt->execute([$sub_type_id, $account_type_id]);
         $stRow = $stStmt->fetch(PDO::FETCH_ASSOC);
         if (!$stRow) {
-            throw new Exception('The selected Sub Type does not belong to the chosen Account Type.');
+            throw new Exception(t('The selected Sub Type does not belong to the chosen Account Type.'));
         }
         if ($cash_flow_category === null && !empty($stRow['cash_flow_category'])) {
             $cash_flow_category = $stRow['cash_flow_category'];
@@ -102,7 +102,7 @@ try {
     $level = 1;
     if ($parent_account_id) {
         if (!empty($account_id) && (int)$parent_account_id === (int)$account_id) {
-            throw new Exception('An account cannot be its own parent.');
+            throw new Exception(t('An account cannot be its own parent.'));
         }
         $pStmt = $pdo->prepare("SELECT a.account_id, a.level, at.category
                                   FROM accounts a
@@ -111,7 +111,7 @@ try {
         $pStmt->execute([$parent_account_id]);
         $parent = $pStmt->fetch(PDO::FETCH_ASSOC);
         if (!$parent) {
-            throw new Exception('Selected parent account does not exist.');
+            throw new Exception(t('Selected parent account does not exist.'));
         }
         // Same-class rule: a sub-account must belong to the SAME class as its
         // parent (assets under assets, liabilities under liabilities, …). This
@@ -121,7 +121,7 @@ try {
         $newCat = $catStmt->fetchColumn() ?: null;
         if ($newCat !== null && !empty($parent['category']) && $parent['category'] !== $newCat) {
             throw new Exception(
-                "A sub-account must belong to the same class as its parent. "
+                t('A sub-account must belong to the same class as its parent. ')
                 . "This is a '{$newCat}' account, but the chosen parent is a '{$parent['category']}' account."
             );
         }
@@ -131,7 +131,7 @@ try {
             $hops = 0;
             while ($ancestor && $hops++ < 100) {
                 if ($ancestor === (int)$account_id) {
-                    throw new Exception('That parent would create a circular account hierarchy.');
+                    throw new Exception(t('That parent would create a circular account hierarchy.'));
                 }
                 $aStmt = $pdo->prepare("SELECT parent_account_id FROM accounts WHERE account_id = ?");
                 $aStmt->execute([$ancestor]);
@@ -151,7 +151,7 @@ try {
 
     if (!empty($account_id)) {
         if (!canEdit('chart_of_accounts') && !canEdit('bank_accounts')) {
-            throw new Exception('You do not have permission to edit accounts');
+            throw new Exception(t('You do not have permission to edit accounts'));
         }
 
         // Fetch original account data to calculate balance delta + check current type
@@ -160,7 +160,7 @@ try {
         $orig = $origStmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$orig) {
-            throw new Exception('Account to update not found');
+            throw new Exception(t('Account to update not found'));
         }
 
         // System-account protection: code, name and type are locked. Only an
@@ -172,7 +172,7 @@ try {
                 ($account_name !== $orig['account_name']) ||
                 ((int)$account_type_id !== (int)$orig['account_type_id']);
             if ($changedProtected) {
-                throw new Exception('This is a system account — its code, name and type are protected and cannot be changed.');
+                throw new Exception(t('This is a system account — its code, name and type are protected and cannot be changed.'));
             }
         }
 
@@ -259,10 +259,10 @@ try {
             'description' => "Updated account: $account_name ($account_code) — type: $account_type_name"
         ]);
 
-        $message = 'Account updated successfully';
+        $message = t('Account updated successfully');
     } else {
         if (!canCreate('chart_of_accounts') && !canCreate('bank_accounts')) {
-            throw new Exception('You do not have permission to create accounts');
+            throw new Exception(t('You do not have permission to create accounts'));
         }
         
         // Insert
@@ -319,7 +319,7 @@ try {
             'description' => "Created account: $account_name ($account_code) — type: $account_type_name"
         ]);
 
-        $message = 'Account created successfully';
+        $message = t('Account created successfully');
     }
 
     echo json_encode(['success' => true, 'message' => $message]);

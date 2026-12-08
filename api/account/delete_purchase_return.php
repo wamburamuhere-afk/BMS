@@ -29,7 +29,7 @@ try {
     $return_id = $_POST['return_id'] ?? 0;
 
     if (!$return_id) {
-        throw new Exception("Missing return ID");
+        throw new Exception(t('Missing return ID'));
     }
 
     // Phase C — block deletes against returns on projects not in user scope
@@ -41,11 +41,11 @@ try {
     $status = $stmt->fetchColumn();
 
     if (!$status) {
-        throw new Exception("Return not found");
+        throw new Exception(t('Return not found'));
     }
 
     if ($status !== 'pending' && $status !== 'draft') {
-        throw new Exception("Only pending or draft returns can be deleted");
+        throw new Exception(t('Only pending or draft returns can be deleted'));
     }
 
     $pdo->beginTransaction();

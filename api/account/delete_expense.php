@@ -72,7 +72,7 @@ try {
         require_once __DIR__ . '/../../core/bank_register.php';
         $txnRes = deleteGlobalTransaction($transactionId, $pdo);
         if (!$txnRes['success']) {
-            throw new Exception("Transaction Deletion Failed: " . $txnRes['error']);
+            throw new Exception(t('Transaction Deletion Failed: ') . $txnRes['error']);
         }
         if (!empty($exp['bank_account_id']) && (float)($exp['amount'] ?? 0) > 0) {
             applyAccountBalanceDelta($pdo, (int)$exp['bank_account_id'], 'debit', (float)$exp['amount']);
@@ -107,7 +107,7 @@ try {
         echo json_encode(['success' => true, 'message' => 'Expense deleted successfully']);
     } else {
         $pdo->rollBack();
-        throw new Exception('Failed to delete expense');
+        throw new Exception(t('Failed to delete expense'));
     }
 
 } catch (PDOException $e) {

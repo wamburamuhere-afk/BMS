@@ -86,7 +86,7 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Delivery Order #<?= htmlspecialchars($do['do_number']) ?></title>
+    <title><?= t('Delivery Order #') ?><?= htmlspecialchars($do['do_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -153,8 +153,8 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= t('Print') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= t('Close') ?></button>
     </div>
 
     <div class="print-scale-wrapper">
@@ -162,14 +162,14 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
     <div class="waybill-header">
         <div class="company-side">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
         </div>
         <div class="meta">
-            <p><strong>WAYBILL / DO #:</strong> <?= htmlspecialchars($do['do_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($do['do_date'])) ?></p>
-            <p><strong>Status:</strong> <?= htmlspecialchars(str_replace('_', ' ', strtoupper($do['status']))) ?></p>
+            <p><strong><?= t('WAYBILL / DO #:') ?></strong> <?= htmlspecialchars($do['do_number']) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($do['do_date'])) ?></p>
+            <p><strong><?= t('Status:') ?></strong> <?= htmlspecialchars(str_replace('_', ' ', strtoupper($do['status']))) ?></p>
         </div>
     </div>
 
@@ -185,16 +185,16 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
     <!-- SUPPLIER + CONSIGNMENT -->
     <div class="two-col">
         <div class="band">
-            <div class="band-title">Supplier</div>
+            <div class="band-title"><?= t('Supplier') ?></div>
             <p><strong><?= htmlspecialchars($do['supplier_name'] ?? 'N/A') ?></strong></p>
             <?php if (!empty($do['company_name'])): ?><p><?= htmlspecialchars($do['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($do['supplier_contact'])): ?><p>Contact: <?= htmlspecialchars($do['supplier_contact']) ?></p><?php endif; ?>
+            <?php if (!empty($do['supplier_contact'])): ?><p><?= t('Contact:') ?> <?= htmlspecialchars($do['supplier_contact']) ?></p><?php endif; ?>
             <?php if (!empty($do['supplier_phone'])): ?><p><?= htmlspecialchars($do['supplier_phone']) ?></p><?php endif; ?>
         </div>
         <div class="band">
-            <div class="band-title">Consignment</div>
-            <?php if (!empty($do['project_name'])): ?><p><strong>Project:</strong> <?= htmlspecialchars($do['project_name']) ?></p><?php endif; ?>
-            <?php if (!empty($do['contract_no'])): ?><p><strong>Contract No:</strong> <?= htmlspecialchars($do['contract_no']) ?></p><?php endif; ?>
+            <div class="band-title"><?= t('Consignment') ?></div>
+            <?php if (!empty($do['project_name'])): ?><p><strong><?= t('Project:') ?></strong> <?= htmlspecialchars($do['project_name']) ?></p><?php endif; ?>
+            <?php if (!empty($do['contract_no'])): ?><p><strong><?= t('Contract No:') ?></strong> <?= htmlspecialchars($do['contract_no']) ?></p><?php endif; ?>
             <?php if (!empty($do['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= htmlspecialchars($do['warehouse_name']) ?></p><?php endif; ?>
         </div>
     </div>
@@ -202,20 +202,20 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
     <!-- META STRIP: driver / vehicle / contact / expected date -->
     <div class="meta-strip">
         <div class="band">
-            <div class="band-title">Driver</div>
+            <div class="band-title"><?= t('Driver') ?></div>
             <div class="band-value"><?= !empty($do['driver_name']) ? htmlspecialchars($do['driver_name']) : '—' ?></div>
         </div>
         <div class="band">
-            <div class="band-title">Vehicle Reg</div>
+            <div class="band-title"><?= t('Vehicle Reg') ?></div>
             <div class="band-value"><?= !empty($do['vehicle_number']) ? htmlspecialchars($do['vehicle_number']) : '—' ?></div>
         </div>
         <div class="band">
-            <div class="band-title">Site Contact</div>
+            <div class="band-title"><?= t('Site Contact') ?></div>
             <div class="band-value" style="font-size:11px;"><?= !empty($do['contact_person']) ? htmlspecialchars($do['contact_person']) : '—' ?></div>
             <?php if (!empty($do['contact_phone'])): ?><p style="font-size:10px;"><?= htmlspecialchars($do['contact_phone']) ?></p><?php endif; ?>
         </div>
         <div class="band">
-            <div class="band-title">Expected Date</div>
+            <div class="band-title"><?= t('Expected Date') ?></div>
             <div class="band-value" style="font-size:11px;"><?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : 'Not specified' ?></div>
         </div>
     </div>
@@ -224,11 +224,11 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:44px;">S/NO</th>
-                <th>Product / Description</th>
-                <th class="text-right" style="width:110px;">Available Qty</th>
-                <th class="text-right" style="width:110px;">Qty to Issue</th>
-                <th class="text-center" style="width:80px;">Unit</th>
+                <th class="text-center" style="width:44px;"><?= t('S/NO') ?></th>
+                <th><?= t('Product / Description') ?></th>
+                <th class="text-right" style="width:110px;"><?= t('Available Qty') ?></th>
+                <th class="text-right" style="width:110px;"><?= t('Qty to Issue') ?></th>
+                <th class="text-center" style="width:80px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -241,7 +241,7 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
                 <td class="text-center"><?= htmlspecialchars($item['unit'] ?: '—') ?></td>
             </tr>
             <?php endforeach; else: ?>
-            <tr><td colspan="5" class="no-items">No items recorded on this Delivery Order.</td></tr>
+            <tr><td colspan="5" class="no-items"><?= t('No items recorded on this Delivery Order.') ?></td></tr>
             <?php endif; ?>
         </tbody>
     </table>
@@ -251,9 +251,9 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
     <table>
         <thead>
             <tr>
-                <th style="width:38%;">Delivery Note Issued</th>
-                <th style="width:32%;">Date</th>
-                <th style="width:30%;">Status</th>
+                <th style="width:38%;"><?= t('Delivery Note Issued') ?></th>
+                <th style="width:32%;"><?= t('Date') ?></th>
+                <th style="width:30%;"><?= t('Status') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -274,7 +274,7 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
     <!-- NOTES -->
     <div class="notes-section">
         <?php if (!empty($do['notes'])): ?>
-        <div><strong>Notes / Delivery Instructions</strong><p><?= nl2br(htmlspecialchars($do['notes'])) ?></p></div>
+        <div><strong><?= t('Notes / Delivery Instructions') ?></strong><p><?= nl2br(htmlspecialchars($do['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

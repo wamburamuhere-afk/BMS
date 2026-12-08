@@ -37,14 +37,14 @@ try {
     $recId  = (int)($_POST['reconciliation_id'] ?? 0);
     $reason = trim($_POST['reason'] ?? '');
 
-    if ($recId <= 0)       throw new Exception('Invalid reconciliation');
-    if ($reason === '')    throw new Exception('A reason is required to unreconcile');
-    if (strlen($reason) < 10) throw new Exception('Please provide a more detailed reason (at least 10 characters)');
+    if ($recId <= 0)       throw new Exception(t('Invalid reconciliation'));
+    if ($reason === '')    throw new Exception(t('A reason is required to unreconcile'));
+    if (strlen($reason) < 10) throw new Exception(t('Please provide a more detailed reason (at least 10 characters)'));
 
     $rec = $pdo->prepare("SELECT * FROM bank_reconciliations WHERE reconciliation_id = ? AND status = 'reconciled'");
     $rec->execute([$recId]);
     $rec = $rec->fetch(PDO::FETCH_ASSOC);
-    if (!$rec) throw new Exception('Reconciliation not found or not in reconciled status');
+    if (!$rec) throw new Exception(t('Reconciliation not found or not in reconciled status'));
 
     $userId = (int)$_SESSION['user_id'];
 

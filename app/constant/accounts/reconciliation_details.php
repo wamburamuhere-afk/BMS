@@ -34,7 +34,7 @@ $stmt->execute([$reconciliation_id]);
 $reconciliation = $stmt->fetch();
 
 if (!$reconciliation) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Reconciliation record not found. <a href='" . getUrl('bank-reconciliation') . "'>Return to list</a></div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Reconciliation record not found.') . " <a href='" . getUrl('bank-reconciliation') . "'>Return to list</a></div></div>";
     includeFooter();
     exit;
 }
@@ -59,9 +59,9 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4" id="printHeader">
       
-        <h3 style="color: #333 !important; font-weight: 700; text-transform: uppercase; margin: 5px 0; font-size: 18pt; letter-spacing: 1px;">BANK RECONCILIATION REPORT</h3>
+        <h3 style="color: #333 !important; font-weight: 700; text-transform: uppercase; margin: 5px 0; font-size: 18pt; letter-spacing: 1px;"><?= t('BANK RECONCILIATION REPORT') ?></h3>
         <p style="color: #6c757d; margin: 0; font-size: 10pt;">
-            #<?= htmlspecialchars($reconciliation['reconciliation_number'] ?? $reconciliation['reconciliation_id']) ?> | Generated on: <?= date('F j, Y, g:i a') ?>
+            #<?= htmlspecialchars($reconciliation['reconciliation_number'] ?? $reconciliation['reconciliation_id']) ?> | <?= t('Generated on:') ?> <?= date('F j, Y, g:i a') ?>
         </p>
         <div style="border-bottom: 4px solid #0d6efd; margin-top: 15px; margin-bottom: 25px; width: 150px; margin-left: auto; margin-right: auto;"></div>
     </div>
@@ -70,21 +70,21 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
         <div class="col">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb">
-                    <li class="breadcrumb-item"><a href="/dashboard">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="<?= getUrl('bank-reconciliation') ?>">Bank Reconciliation</a></li>
-                    <li class="breadcrumb-item active" aria-current="page">Reconciliation Details</li>
+                    <li class="breadcrumb-item"><a href="/dashboard"><?= t('Dashboard') ?></a></li>
+                    <li class="breadcrumb-item"><a href="<?= getUrl('bank-reconciliation') ?>"><?= t('Bank Reconciliation') ?></a></li>
+                    <li class="breadcrumb-item active" aria-current="page"><?= t('Reconciliation Details') ?></li>
                 </ol>
             </nav>
             <h2 class="fw-bold text-dark">
-                Reconciliation #<?= htmlspecialchars($reconciliation['reconciliation_number'] ?? $reconciliation['reconciliation_id']) ?>
+                <?= t('Reconciliation #') ?><?= htmlspecialchars($reconciliation['reconciliation_number'] ?? $reconciliation['reconciliation_id']) ?>
             </h2>
         </div>
         <div class="col-auto d-flex gap-2">
             <a href="<?= getUrl('bank-reconciliation') ?>" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left"></i> Back to List
+                <i class="bi bi-arrow-left"></i> <?= t('Back to List') ?>
             </a>
             <button onclick="printReconciliationReport()" class="btn btn-primary">
-                <i class="bi bi-printer"></i> Print Report
+                <i class="bi bi-printer"></i> <?= t('Print Report') ?>
             </button>
         </div>
     </div>
@@ -256,38 +256,38 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     <div class="row g-0">
                         <!-- Bank Side -->
                         <div class="col-6 border-end p-3">
-                            <p class="fw-bold text-uppercase mb-2" style="font-size:9pt;letter-spacing:.5px;color:#052c65;">Bank Statement Side</p>
+                            <p class="fw-bold text-uppercase mb-2" style="font-size:9pt;letter-spacing:.5px;color:#052c65;"><?= t('Bank Statement Side') ?></p>
                             <table class="table table-sm mb-0 small">
-                                <tr><td>Statement Balance</td><td class="text-end fw-semibold"><?= number_format($reconciliation['statement_balance'], 2) ?></td></tr>
+                                <tr><td><?= t('Statement Balance') ?></td><td class="text-end fw-semibold"><?= number_format($reconciliation['statement_balance'], 2) ?></td></tr>
                                 <?php if ($unclearedDeposits > 0): ?>
-                                <tr><td class="text-muted ps-3">Add: Deposits in Transit</td><td class="text-end text-success">+<?= number_format($unclearedDeposits, 2) ?></td></tr>
+                                <tr><td class="text-muted ps-3"><?= t('Add: Deposits in Transit') ?></td><td class="text-end text-success">+<?= number_format($unclearedDeposits, 2) ?></td></tr>
                                 <?php endif; ?>
                                 <?php if ($unclearedWithdrawals > 0): ?>
-                                <tr><td class="text-muted ps-3">Less: Outstanding Cheques</td><td class="text-end text-danger">(<?= number_format($unclearedWithdrawals, 2) ?>)</td></tr>
+                                <tr><td class="text-muted ps-3"><?= t('Less: Outstanding Cheques') ?></td><td class="text-end text-danger">(<?= number_format($unclearedWithdrawals, 2) ?>)</td></tr>
                                 <?php endif; ?>
-                                <tr class="border-top"><td class="fw-bold">Adjusted Bank Balance</td><td class="text-end fw-bold"><?= number_format($adjBankBalance, 2) ?></td></tr>
+                                <tr class="border-top"><td class="fw-bold"><?= t('Adjusted Bank Balance') ?></td><td class="text-end fw-bold"><?= number_format($adjBankBalance, 2) ?></td></tr>
                             </table>
                         </div>
                         <!-- Book Side -->
                         <div class="col-6 p-3">
-                            <p class="fw-bold text-uppercase mb-2" style="font-size:9pt;letter-spacing:.5px;color:#052c65;">Book (GL) Side</p>
+                            <p class="fw-bold text-uppercase mb-2" style="font-size:9pt;letter-spacing:.5px;color:#052c65;"><?= t('Book (GL) Side') ?></p>
                             <table class="table table-sm mb-0 small">
-                                <tr><td>Book Balance (GL)</td><td class="text-end fw-semibold"><?= number_format($reconciliation['book_balance'], 2) ?></td></tr>
+                                <tr><td><?= t('Book Balance (GL)') ?></td><td class="text-end fw-semibold"><?= number_format($reconciliation['book_balance'], 2) ?></td></tr>
                                 <?php if ($adjAdds > 0): ?>
-                                <tr><td class="text-muted ps-3">Add: Interest / Credits</td><td class="text-end text-success">+<?= number_format($adjAdds, 2) ?></td></tr>
+                                <tr><td class="text-muted ps-3"><?= t('Add: Interest / Credits') ?></td><td class="text-end text-success">+<?= number_format($adjAdds, 2) ?></td></tr>
                                 <?php endif; ?>
                                 <?php if ($adjDeducts > 0): ?>
-                                <tr><td class="text-muted ps-3">Less: Charges / Debits</td><td class="text-end text-danger">(<?= number_format($adjDeducts, 2) ?>)</td></tr>
+                                <tr><td class="text-muted ps-3"><?= t('Less: Charges / Debits') ?></td><td class="text-end text-danger">(<?= number_format($adjDeducts, 2) ?>)</td></tr>
                                 <?php endif; ?>
-                                <tr class="border-top"><td class="fw-bold">Adjusted Book Balance</td><td class="text-end fw-bold"><?= number_format($adjBookBalance, 2) ?></td></tr>
+                                <tr class="border-top"><td class="fw-bold"><?= t('Adjusted Book Balance') ?></td><td class="text-end fw-bold"><?= number_format($adjBookBalance, 2) ?></td></tr>
                             </table>
                         </div>
                     </div>
                     <div class="p-2 text-center border-top <?= abs($adjBankBalance - $adjBookBalance) < 0.01 ? 'bg-success' : 'bg-danger' ?> text-white small fw-bold">
                         <?php if (abs($adjBankBalance - $adjBookBalance) < 0.01): ?>
-                            <i class="bi bi-check-circle me-1"></i> BALANCED — Adjusted Bank Balance equals Adjusted Book Balance (<?= number_format($adjBookBalance, 2) ?>)
+                            <i class="bi bi-check-circle me-1"></i> <?= t('BALANCED — Adjusted Bank Balance equals Adjusted Book Balance (') ?><?= number_format($adjBookBalance, 2) ?>)
                         <?php else: ?>
-                            <i class="bi bi-exclamation-triangle me-1"></i> UNBALANCED — Difference: <?= number_format($adjBankBalance - $adjBookBalance, 2) ?>
+                            <i class="bi bi-exclamation-triangle me-1"></i> <?= t('UNBALANCED — Difference:') ?> <?= number_format($adjBankBalance - $adjBookBalance, 2) ?>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -296,16 +296,16 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
             <!-- Matching Worksheet (Bank Statement line matching) -->
             <div class="card shadow-sm border-0 mb-4 d-print-none" id="matchCard" style="border-radius:12px;">
                 <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center">
-                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-check2-square text-primary me-2"></i>Matching Worksheet</h5>
-                    <span class="small text-muted">Tick each line that has cleared the bank statement</span>
+                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-check2-square text-primary me-2"></i><?= t('Matching Worksheet') ?></h5>
+                    <span class="small text-muted"><?= t('Tick each line that has cleared the bank statement') ?></span>
                 </div>
                 <div class="card-body">
                     <!-- Live reconciliation maths -->
                     <div class="row g-2 mb-3" id="matchSummary">
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Statement</div><div class="fw-bold" id="m-statement">—</div></div></div>
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Book</div><div class="fw-bold text-primary" id="m-book">—</div></div></div>
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Uncleared</div><div class="fw-bold" id="m-uncleared">—</div></div></div>
-                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" id="m-diff-card" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;">Difference</div><div class="fw-bold" id="m-diff" style="color:#052c65;">—</div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= t('Statement') ?></div><div class="fw-bold" id="m-statement">—</div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= t('Book') ?></div><div class="fw-bold text-primary" id="m-book">—</div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" style="border-color:#b6ccfe!important;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= t('Uncleared') ?></div><div class="fw-bold" id="m-uncleared">—</div></div></div>
+                        <div class="col-6 col-md-3"><div class="border rounded p-2 text-center" id="m-diff-card" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="small text-muted text-uppercase fw-bold" style="font-size:.62rem;"><?= t('Difference') ?></div><div class="fw-bold" id="m-diff" style="color:#052c65;">—</div></div></div>
                     </div>
 
                     <div class="table-responsive">
@@ -334,22 +334,22 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     <div class="d-flex justify-content-between align-items-center mt-3">
                         <div class="d-flex gap-2">
                             <button class="btn btn-outline-primary btn-sm" onclick="openAddAdjustment()">
-                                <i class="bi bi-plus-circle me-1"></i> Add Adjustment
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Adjustment') ?>
                             </button>
                             <button class="btn btn-outline-secondary btn-sm" onclick="suggestMatches()">
-                                <i class="bi bi-magic me-1"></i> Suggest Matches
+                                <i class="bi bi-magic me-1"></i> <?= t('Suggest Matches') ?>
                             </button>
                         </div>
                         <button class="btn btn-primary" id="btnFinalizeMatch" onclick="finalizeMatching()" disabled>
-                            <i class="bi bi-lock-fill me-1"></i> Finalize Reconciliation
+                            <i class="bi bi-lock-fill me-1"></i> <?= t('Finalize Reconciliation') ?>
                         </button>
                     </div>
                     <?php elseif ($reconciliation['status'] === 'reconciled'): ?>
                     <div class="alert alert-success mt-3 mb-0 d-flex align-items-center justify-content-between flex-wrap gap-2">
-                        <span><i class="bi bi-check-all me-2"></i> This reconciliation is finalized — the matched lines are locked.</span>
+                        <span><i class="bi bi-check-all me-2"></i> <?= t('This reconciliation is finalized — the matched lines are locked.') ?></span>
                         <?php if (canApprove('bank_reconciliation')): ?>
                         <button class="btn btn-sm btn-outline-danger" onclick="openUnreconcile()">
-                            <i class="bi bi-unlock me-1"></i> Unreconcile
+                            <i class="bi bi-unlock me-1"></i> <?= t('Unreconcile') ?>
                         </button>
                         <?php endif; ?>
                     </div>
@@ -360,7 +360,7 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
             <!-- Bank Adjustments panel -->
             <div class="card shadow-sm border-0 mb-4 d-print-none" id="adjCard" style="border-radius:12px;">
                 <div class="card-header bg-white border-bottom py-3">
-                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-journal-plus text-warning me-2"></i>Bank Adjustments</h5>
+                    <h5 class="mb-0 fw-bold text-dark"><i class="bi bi-journal-plus text-warning me-2"></i><?= t('Bank Adjustments') ?></h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -375,7 +375,7 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                                 </tr>
                             </thead>
                             <tbody id="adjTableBody">
-                                <tr><td colspan="5" class="text-center text-muted py-3 small">No adjustments yet.</td></tr>
+                                <tr><td colspan="5" class="text-center text-muted py-3 small"><?= t('No adjustments yet.') ?></td></tr>
                             </tbody>
                         </table>
                     </div>
@@ -395,17 +395,17 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     <div class="d-grid gap-2">
                         <?php if ($reconciliation['status'] === 'pending'): ?>
                             <button onclick="updateStatus('reconciled')" class="btn btn-success text-start">
-                                <i class="bi bi-check-circle me-2"></i> Finalize Reconciliation
+                                <i class="bi bi-check-circle me-2"></i> <?= t('Finalize Reconciliation') ?>
                             </button>
                              <button onclick="updateStatus('disputed')" class="btn btn-outline-warning text-start">
-                                <i class="bi bi-exclamation-triangle me-2"></i> Mark as Disputed
+                                <i class="bi bi-exclamation-triangle me-2"></i> <?= t('Mark as Disputed') ?>
                             </button>
                              <button onclick="updateStatus('cancelled')" class="btn btn-outline-secondary text-start">
-                                <i class="bi bi-x-circle me-2"></i> Cancel Reconciliation
+                                <i class="bi bi-x-circle me-2"></i> <?= t('Cancel Reconciliation') ?>
                             </button>
                         <?php endif; ?>
                          <button onclick="deleteReconciliation()" class="btn btn-outline-danger text-start">
-                            <i class="bi bi-trash me-2"></i> Delete Record
+                            <i class="bi bi-trash me-2"></i> <?= t('Delete Record') ?>
                         </button>
                     </div>
                 </div>
@@ -423,11 +423,11 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     </div>
                     <?php if ($diff != 0): ?>
                     <p class="mb-0 mt-2 small">
-                        Difference of <strong><?= number_format(abs($diff), 2) ?></strong> needs to be resolved.
+                        <?= t('Difference of') ?> <strong><?= number_format(abs($diff), 2) ?></strong> <?= t('needs to be resolved.') ?>
                     </p>
                     <?php else: ?>
                      <p class="mb-0 mt-2 small text-success">
-                        <i class="bi bi-check-all"></i> Books match statement.
+                        <i class="bi bi-check-all"></i> <?= t('Books match statement.') ?>
                     </p>
                     <?php endif; ?>
                 </div>
@@ -441,15 +441,15 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                 <div class="card-body p-0">
                      <ul class="list-group list-group-flush small">
                         <li class="list-group-item d-flex justify-content-between py-3">
-                            <span class="text-muted">Reconciliation ID</span>
+                            <span class="text-muted"><?= t('Reconciliation ID') ?></span>
                             <span class="font-monospace fw-bold">#<?= $reconciliation['reconciliation_id'] ?></span>
                         </li>
                          <li class="list-group-item d-flex justify-content-between py-3">
-                            <span class="text-muted">Created At</span>
+                            <span class="text-muted"><?= t('Created At') ?></span>
                             <span class="text-dark"><?= date('Y-m-d', strtotime($reconciliation['created_at'])) ?></span>
                         </li>
                          <li class="list-group-item d-flex justify-content-between py-3">
-                            <span class="text-muted">Last Updated</span>
+                            <span class="text-muted"><?= t('Last Updated') ?></span>
                             <span class="text-dark"><?= date('Y-m-d', strtotime($reconciliation['updated_at'])) ?></span>
                         </li>
                     </ul>
@@ -478,7 +478,7 @@ function loadMatchLines() {
     $.getJSON(LINES_URL, { reconciliation_id: REC_ID })
         .done(function (res) {
             if (!res || !res.success) {
-                $('#matchTable tbody').html('<tr><td colspan="7" class="text-center text-danger py-4">Could not load lines.</td></tr>');
+                $('#matchTable tbody').html('<tr><td colspan="7" class="text-center text-danger py-4">'+<?= tj('Could not load lines.') ?>+'</td></tr>');
                 return;
             }
             $('#m-statement').text(fmtN(res.reconciliation.statement_balance));
@@ -492,7 +492,7 @@ function loadMatchLines() {
             const locked = (res.reconciliation.status !== 'pending');
             const cols = locked ? 7 : 8;
             if (!res.lines.length) {
-                $(`#matchTable tbody`).html(`<tr><td colspan="${cols}" class="text-center text-muted py-4">No bank-statement lines in this account/period.</td></tr>`);
+                $(`#matchTable tbody`).html(`<tr><td colspan="${cols}" class="text-center text-muted py-4">${<?= tj('No bank-statement lines in this account/period.') ?>}</td></tr>`);
                 loadAdjustments();
                 return;
             }
@@ -502,20 +502,20 @@ function loadMatchLines() {
                 const checked = l.matched ? 'checked' : '';
                 const dis = (locked || l.ignored) ? 'disabled' : '';
                 const badge = l.ignored
-                    ? '<span class="badge bg-secondary">Ignored</span>'
-                    : (l.matched ? '<span class="badge" style="background:#052c65;">Cleared</span>'
-                                 : '<span class="badge bg-light text-dark border">Uncleared</span>');
+                    ? '<span class="badge bg-secondary">'+<?= tj('Ignored') ?>+'</span>'
+                    : (l.matched ? '<span class="badge" style="background:#052c65;">'+<?= tj('Cleared') ?>+'</span>'
+                                 : '<span class="badge bg-light text-dark border">'+<?= tj('Uncleared') ?>+'</span>');
                 const sourceBadge = l.source === 'statement'
-                    ? '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" title="From an imported bank statement"><i class="bi bi-bank2"></i> Statement</span>'
-                    : '<span class="badge bg-light text-secondary border" title="Auto-recorded when BMS posted this transaction"><i class="bi bi-journal-check"></i> Book</span>';
+                    ? '<span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" title="'+<?= tj('From an imported bank statement') ?>.replace(/"/g,'&quot;')+'"><i class="bi bi-bank2"></i> '+<?= tj('Statement') ?>+'</span>'
+                    : '<span class="badge bg-light text-secondary border" title="'+<?= tj('Auto-recorded when BMS posted this transaction') ?>.replace(/"/g,'&quot;')+'"><i class="bi bi-journal-check"></i> '+<?= tj('Book') ?>+'</span>';
                 const suggestedBadge = (l.suggested_partner_id && !l.matched && !l.ignored)
-                    ? `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" title="Suggested match with line #${l.suggested_partner_id} — tick to confirm both"><i class="bi bi-magic"></i> Suggested</span>`
+                    ? `<span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle ms-1" title="Suggested match with line #${l.suggested_partner_id} — tick to confirm both"><i class="bi bi-magic"></i> ${<?= tj('Suggested') ?>}</span>`
                     : '';
                 // "Create GL entry" only ever makes sense for a statement-side
                 // line with no book counterpart — a book-side line is already
                 // posted; creating "from" it would double-book the money.
                 const createBtn = (!locked && !l.matched && !l.ignored && l.source === 'statement' && !l.suggested_partner_id)
-                    ? `<button class="btn btn-xs btn-outline-warning py-0 px-1 create-from-line" title="Create GL entry for this line"
+                    ? `<button class="btn btn-xs btn-outline-warning py-0 px-1 create-from-line" title="${<?= tj('Create GL entry for this line') ?>.replace(/"/g,'&quot;')}"
                           data-id="${l.transaction_id}" data-amt="${l.amount}" data-type="${l.transaction_type}" data-date="${l.transaction_date}" data-desc="${escH(l.description)}" style="font-size:0.68rem;">
                           <i class="bi bi-journal-plus"></i></button>`
                     : '';
@@ -549,7 +549,7 @@ function loadMatchLines() {
             loadAdjustments();
         })
         .fail(function () {
-            $('#matchTable tbody').html('<tr><td colspan="8" class="text-center text-danger py-4">Server error loading lines.</td></tr>');
+            $('#matchTable tbody').html('<tr><td colspan="8" class="text-center text-danger py-4">'+<?= tj('Server error loading lines.') ?>+'</td></tr>');
         });
 }
 
@@ -557,7 +557,7 @@ function suggestMatches() {
     $.getJSON(SUGGEST_URL, { reconciliation_id: REC_ID })
         .done(function (res) {
             if (!res || !res.success) {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not compute suggestions.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || 'Could not compute suggestions.' });
                 return;
             }
             const n = (res.suggested || []).length;
@@ -565,7 +565,7 @@ function suggestMatches() {
                 .then(() => loadMatchLines());
         })
         .fail(function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server error computing suggestions.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error computing suggestions.') ?> });
         });
 }
 
@@ -575,28 +575,28 @@ function toggleMatch(action, txnId) {
         data: { reconciliation_id: REC_ID, action: action, transaction_id: txnId, _csrf: CSRF },
         success: function (res) {
             if (res.success) { loadMatchLines(); }
-            else { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); loadMatchLines(); }
+            else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); loadMatchLines(); }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); loadMatchLines(); }
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); loadMatchLines(); }
     });
 }
 
 function finalizeMatching() {
     Swal.fire({
-        title: 'Finalize reconciliation?',
-        text: 'The matched lines will be locked and the reconciliation marked reconciled.',
-        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: 'Yes, finalize'
+        title: <?= tj('Finalize reconciliation?') ?>,
+        text: <?= tj('The matched lines will be locked and the reconciliation marked reconciled.') ?>,
+        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Yes, finalize') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
-        Swal.fire({ title: 'Processing...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: <?= tj('Processing...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         $.ajax({
             url: MATCH_URL, type: 'POST', dataType: 'json',
             data: { reconciliation_id: REC_ID, action: 'finalize', _csrf: CSRF },
             success: function (res) {
-                if (res.success) { Swal.fire({ icon: 'success', title: 'Reconciled!', text: 'The reconciliation is balanced and finalized.', timer: 1800, showConfirmButton: false }).then(() => location.reload()); }
-                else { Swal.fire({ icon: 'error', title: 'Cannot finalize', text: res.message }); }
+                if (res.success) { Swal.fire({ icon: 'success', title: <?= tj('Reconciled!') ?>, text: <?= tj('The reconciliation is balanced and finalized.') ?>, timer: 1800, showConfirmButton: false }).then(() => location.reload()); }
+                else { Swal.fire({ icon: 'error', title: <?= tj('Cannot finalize') ?>, text: res.message }); }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
         });
     });
 }
@@ -604,11 +604,11 @@ function finalizeMatching() {
 // ── Status / delete (upgraded to SweetAlert2 per ui-constants §UI-4) ───────
 function updateStatus(newStatus) {
     Swal.fire({
-        title: 'Change status?',
-        text: 'Set this reconciliation to "' + newStatus + '".',
+        title: <?= tj('Change status?') ?>,
+        text: <?= tj('Set this reconciliation to "') ?> + newStatus + '".',
         icon: newStatus === 'cancelled' ? 'warning' : 'question',
         showCancelButton: true, confirmButtonColor: newStatus === 'cancelled' ? '#dc3545' : '#0d6efd',
-        confirmButtonText: 'Yes, proceed'
+        confirmButtonText: <?= tj('Yes, proceed') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -616,18 +616,18 @@ function updateStatus(newStatus) {
             data: { reconciliation_id: REC_ID, status: newStatus, _csrf: CSRF },
             success: function (res) {
                 if (res && res.success) { location.reload(); }
-                else { Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Unknown error' }); }
+                else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || 'Unknown error' }); }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
         });
     });
 }
 
 function deleteReconciliation() {
     Swal.fire({
-        title: 'Delete this reconciliation?',
-        text: 'This action cannot be undone.',
-        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, delete'
+        title: <?= tj('Delete this reconciliation?') ?>,
+        text: <?= tj('This action cannot be undone.') ?>,
+        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -635,9 +635,9 @@ function deleteReconciliation() {
             data: { reconciliation_id: REC_ID, _csrf: CSRF },
             success: function (res) {
                 if (res && res.success) { window.location.href = '<?= getUrl('bank-reconciliation') ?>'; }
-                else { Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Unknown error' }); }
+                else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || 'Unknown error' }); }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
         });
     });
 }
@@ -653,7 +653,7 @@ function loadAdjustments() {
     $.getJSON('<?= buildUrl('api/account/get_reconciliation_adjustments.php') ?>', { reconciliation_id: REC_ID })
         .done(function (res) {
             if (!res || !res.adjustments || !res.adjustments.length) {
-                $('#adjTableBody').html('<tr><td colspan="5" class="text-center text-muted py-3 small">No adjustments yet.</td></tr>');
+                $('#adjTableBody').html('<tr><td colspan="5" class="text-center text-muted py-3 small">'+<?= tj('No adjustments yet.') ?>+'</td></tr>');
                 return;
             }
             const labels = { bank_charge:'Bank Charge', interest_earned:'Interest Earned', nsf:'NSF / Bounced', standing_order:'Standing Order', other_out:'Other (Out)', other_in:'Other (In)' };
@@ -686,7 +686,7 @@ $(document).ready(function () {
             if (!$(`#${selectId}`).hasClass('select2-hidden-accessible')) {
                 $(`#${selectId}`).select2({
                     theme: 'bootstrap-5', dropdownParent: $(`#${modalId}`),
-                    placeholder: 'Search account…', allowClear: true, width: '100%',
+                    placeholder: <?= tj('Search account…') ?>, allowClear: true, width: '100%',
                     ajax: {
                         url: '<?= buildUrl('api/account/search_accounts.php') ?>',
                         dataType: 'json', delay: 250, minimumInputLength: 1,
@@ -705,7 +705,7 @@ $(document).ready(function () {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Posting…');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Posting…') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/account/add_reconciliation_adjustment.php') ?>',
             type: 'POST', dataType: 'json',
@@ -713,13 +713,13 @@ $(document).ready(function () {
             success: function (res) {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('addAdjustmentModal'))?.hide();
-                    Swal.fire({ icon: 'success', title: 'Adjustment posted!', timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Adjustment posted!') ?>, timer: 1500, showConfirmButton: false })
                         .then(() => loadMatchLines());
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
@@ -728,11 +728,11 @@ $(document).ready(function () {
     $('#unreconcileForm').on('submit', function (e) {
         e.preventDefault();
         const reason = $('#unreconcile_reason').val().trim();
-        if (reason.length < 10) { Swal.fire({ icon:'warning', title:'Reason required', text:'Please provide at least 10 characters.' }); return; }
+        if (reason.length < 10) { Swal.fire({ icon:'warning', title:<?= tj('Reason required') ?>, text:<?= tj('Please provide at least 10 characters.') ?> }); return; }
         Swal.fire({
-            title: 'Unreconcile this period?',
-            text: 'This will unlock the reconciliation. Reason: ' + reason,
-            icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, unlock'
+            title: <?= tj('Unreconcile this period?') ?>,
+            text: <?= tj('This will unlock the reconciliation. Reason: ') ?> + reason,
+            icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, unlock') ?>
         }).then(r => {
             if (!r.isConfirmed) return;
             const btn = $(this).find('[type="submit"]');
@@ -745,12 +745,12 @@ $(document).ready(function () {
                 success: function (res) {
                     if (res.success) {
                         bootstrap.Modal.getInstance(document.getElementById('unreconcileModal'))?.hide();
-                        Swal.fire({ icon:'success', title:'Unlocked', text: res.message, timer:1800, showConfirmButton:false }).then(() => location.reload());
+                        Swal.fire({ icon:'success', title:<?= tj('Unlocked') ?>, text: res.message, timer:1800, showConfirmButton:false }).then(() => location.reload());
                     } else {
-                        Swal.fire({ icon:'error', title:'Error', text: res.message });
+                        Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text: res.message });
                     }
                 },
-                error: function () { Swal.fire({ icon:'error', title:'Error', text:'Server error.' }); },
+                error: function () { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> }); },
                 complete: function () { btn.prop('disabled', false).html(orig); }
             });
         });
@@ -761,7 +761,7 @@ $(document).ready(function () {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Posting…');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Posting…') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/account/create_entry_from_statement_line.php') ?>',
             type: 'POST', dataType: 'json',
@@ -769,13 +769,13 @@ $(document).ready(function () {
             success: function (res) {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('createFromLineModal'))?.hide();
-                    Swal.fire({ icon: 'success', title: 'Entry posted & line matched!', timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Entry posted & line matched!') ?>, timer: 1500, showConfirmButton: false })
                         .then(() => loadMatchLines());
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
@@ -788,7 +788,7 @@ $(document).ready(function () {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header" style="background:#052c65;color:#fff;">
-                <h5 class="modal-title"><i class="bi bi-journal-plus me-2"></i>Add Bank Adjustment</h5>
+                <h5 class="modal-title"><i class="bi bi-journal-plus me-2"></i><?= t('Add Bank Adjustment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="adjForm" autocomplete="off">
@@ -798,29 +798,29 @@ $(document).ready(function () {
 
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Type') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="type" id="adj_type" required>
                                 <option value="">— select —</option>
-                                <option value="bank_charge">Bank Charge / Fee</option>
-                                <option value="interest_earned">Interest Earned</option>
-                                <option value="nsf">NSF / Bounced Cheque</option>
-                                <option value="standing_order">Standing Order / Direct Debit</option>
-                                <option value="other_out">Other Withdrawal</option>
-                                <option value="other_in">Other Deposit</option>
+                                <option value="bank_charge"><?= t('Bank Charge / Fee') ?></option>
+                                <option value="interest_earned"><?= t('Interest Earned') ?></option>
+                                <option value="nsf"><?= t('NSF / Bounced Cheque') ?></option>
+                                <option value="standing_order"><?= t('Standing Order / Direct Debit') ?></option>
+                                <option value="other_out"><?= t('Other Withdrawal') ?></option>
+                                <option value="other_in"><?= t('Other Deposit') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="adjustment_date" id="adj_adjustment_date" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">Amount <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                             <input type="number" step="0.01" min="0.01" class="form-control" name="amount" id="adj_amount" required placeholder="0.00">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-semibold">GL Account <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('GL Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="gl_account_id" id="adj_gl_account_id" required></select>
-                            <div class="form-text text-muted small">Contra account (e.g. Bank Charges Expense, Interest Income, A/R)</div>
+                            <div class="form-text text-muted small"><?= t('Contra account (e.g. Bank Charges Expense, Interest Income, A/R)') ?></div>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold"><?= t('Memo') ?></label>
@@ -829,12 +829,12 @@ $(document).ready(function () {
                     </div>
                     <div class="alert alert-info mt-3 small mb-0">
                         <i class="bi bi-info-circle me-1"></i>
-                        Posting an adjustment creates a balanced journal entry and automatically adds a cleared line to this worksheet.
+                        <?= t('Posting an adjustment creates a balanced journal entry and automatically adds a cleared line to this worksheet.') ?>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Post Adjustment</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Post Adjustment') ?></button>
                 </div>
             </form>
         </div>
@@ -846,7 +846,7 @@ $(document).ready(function () {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title"><i class="bi bi-journal-arrow-up me-2"></i>Create GL Entry for Unrecorded Line</h5>
+                <h5 class="modal-title"><i class="bi bi-journal-arrow-up me-2"></i><?= t('Create GL Entry for Unrecorded Line') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form id="cflForm" autocomplete="off">
@@ -857,17 +857,17 @@ $(document).ready(function () {
 
                     <div class="mb-3 p-2 bg-light rounded border small">
                         <div class="row g-1">
-                            <div class="col-4 text-muted">Date</div><div class="col-8 fw-semibold" id="cfl_date"></div>
-                            <div class="col-4 text-muted">Amount</div><div class="col-8 fw-semibold text-primary" id="cfl_amount"></div>
-                            <div class="col-4 text-muted">Type</div><div class="col-8" id="cfl_type"></div>
-                            <div class="col-4 text-muted">Description</div><div class="col-8 text-truncate" id="cfl_desc"></div>
+                            <div class="col-4 text-muted"><?= t('Date') ?></div><div class="col-8 fw-semibold" id="cfl_date"></div>
+                            <div class="col-4 text-muted"><?= t('Amount') ?></div><div class="col-8 fw-semibold text-primary" id="cfl_amount"></div>
+                            <div class="col-4 text-muted"><?= t('Type') ?></div><div class="col-8" id="cfl_type"></div>
+                            <div class="col-4 text-muted"><?= t('Description') ?></div><div class="col-8 text-truncate" id="cfl_desc"></div>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Contra GL Account <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold"><?= t('Contra GL Account') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="gl_account_id" id="cfl_gl_account_id" required></select>
-                        <div class="form-text small text-muted">The account this movement should post to (e.g. Expense, Income, A/R)</div>
+                        <div class="form-text small text-muted"><?= t('The account this movement should post to (e.g. Expense, Income, A/R)') ?></div>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-semibold"><?= t('Memo (override description)') ?></label>
@@ -875,12 +875,12 @@ $(document).ready(function () {
                     </div>
                     <div class="alert alert-warning small mb-0">
                         <i class="bi bi-exclamation-triangle me-1"></i>
-                        This will post a journal entry and auto-match this line to the reconciliation.
+                        <?= t('This will post a journal entry and auto-match this line to the reconciliation.') ?>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-warning"><i class="bi bi-check-circle me-1"></i> Post &amp; Match</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-check-circle me-1"></i> <?= t('Post & Match') ?></button>
                 </div>
             </form>
         </div>
@@ -894,7 +894,7 @@ $(document).ready(function () {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-danger text-white">
-                <h5 class="modal-title"><i class="bi bi-unlock me-2"></i>Unreconcile Period</h5>
+                <h5 class="modal-title"><i class="bi bi-unlock me-2"></i><?= t('Unreconcile Period') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="unreconcileForm" autocomplete="off">
@@ -903,19 +903,19 @@ $(document).ready(function () {
                     <input type="hidden" name="reconciliation_id" value="<?= (int)$reconciliation_id ?>">
                     <div class="alert alert-danger small">
                         <i class="bi bi-exclamation-triangle me-1"></i>
-                        <strong>Warning:</strong> Unreconciling will unlock this period. Journal entries dated
+                        <strong><?= t('Warning:') ?></strong> <?= t('Unreconciling will unlock this period. Journal entries dated') ?>
                         <?= date('M d, Y', strtotime($reconciliation['period_start'])) ?>–<?= date('M d, Y', strtotime($reconciliation['period_end'])) ?>
-                        that touch this bank account can then be edited or voided.
+                        <?= t('that touch this bank account can then be edited or voided.') ?>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Reason for unreconciling <span class="text-danger">*</span></label>
+                        <label class="form-label fw-semibold"><?= t('Reason for unreconciling') ?> <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="reason" id="unreconcile_reason" rows="3"
                             placeholder="<?= t('Provide a detailed reason (min 10 characters)') ?>" required></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger"><i class="bi bi-unlock me-1"></i> Unreconcile</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-unlock me-1"></i> <?= t('Unreconcile') ?></button>
                 </div>
             </form>
         </div>

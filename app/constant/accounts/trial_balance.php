@@ -202,10 +202,10 @@ try {
     <!-- Professional Print Header -->
     <div class="print-header d-none d-print-block text-center mb-2">
         <div class="mt-2 text-center">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 3px 0; font-size: 16pt; letter-spacing: 2px;">TRIAL BALANCE REPORT</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Verification report ensuring all debits and credits are accurately balanced across accounts.</p>
-            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">As of: <?= date('d M Y', strtotime($as_of_date)) ?></p>
-            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 3px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('TRIAL BALANCE REPORT') ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= t('Verification report ensuring all debits and credits are accurately balanced across accounts.') ?></p>
+            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('As of:') ?> <?= date('d M Y', strtotime($as_of_date)) ?></p>
+            <p style="color: #444; margin: 3px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('Generated At:') ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 8px; margin-bottom: 10px;"></div>
     </div>
@@ -215,19 +215,19 @@ try {
         <div class="row g-2">
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 6px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Total Debits</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Total Debits') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= format_currency($total_debits) ?></h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 6px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Total Credits</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Total Credits') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= format_currency($total_credits) ?></h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 6px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Status</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Status') ?></p>
                     <h4 style="color: <?= $is_balanced ? '#2ecc71' : '#e74c3c' ?>; font-weight: 800; margin: 0; font-size: 14pt;"><?= $is_balanced ? 'BALANCED' : 'UNBALANCED' ?></h4>
                 </div>
             </div>
@@ -237,12 +237,12 @@ try {
     <!-- Page Header -->
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h1 class="h3 mb-0 text-primary fw-bold" style="text-transform:uppercase;"><i class="bi bi-calculator me-2"></i>TRIAL BALANCE</h1>
-            <p class="text-muted mb-0 font-monospace small">Verification of financial position as of <?= date('F j, Y', strtotime($as_of_date)) ?></p>
+            <h1 class="h3 mb-0 text-primary fw-bold" style="text-transform:uppercase;"><i class="bi bi-calculator me-2"></i><?= t('TRIAL BALANCE') ?></h1>
+            <p class="text-muted mb-0 font-monospace small"><?= t('Verification of financial position as of') ?> <?= date('F j, Y', strtotime($as_of_date)) ?></p>
         </div>
         <div class="col-md-6 text-end">
             <button class="btn btn-primary shadow-sm px-4" onclick="window.print()" style="border-radius:8px;font-weight:700;">
-                <i class="bi bi-printer me-2"></i> PRINT REPORT
+                <i class="bi bi-printer me-2"></i> <?= t('PRINT REPORT') ?>
             </button>
         </div>
     </div>
@@ -260,7 +260,7 @@ try {
                 </div>
                 <div class="col-md-2 mt-4">
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-filter me-1"></i> Update Report
+                        <i class="bi bi-filter me-1"></i> <?= t('Update Report') ?>
                     </button>
                 </div>
             </form>
@@ -272,7 +272,7 @@ try {
         <div class="col-md-4">
             <div class="card border-0 shadow-sm h-100 border-start border-4 border-info">
                 <div class="card-body">
-                    <div class="text-muted small text-uppercase fw-bold mb-1">Total Debits</div>
+                    <div class="text-muted small text-uppercase fw-bold mb-1"><?= t('Total Debits') ?></div>
                     <h3 class="fw-bold text-dark mb-0"><?= format_currency($total_debits) ?></h3>
                 </div>
             </div>
@@ -280,7 +280,7 @@ try {
         <div class="col-md-4">
             <div class="card border-0 shadow-sm h-100 border-start border-4 border-warning">
                 <div class="card-body">
-                    <div class="text-muted small text-uppercase fw-bold mb-1">Total Credits</div>
+                    <div class="text-muted small text-uppercase fw-bold mb-1"><?= t('Total Credits') ?></div>
                     <h3 class="fw-bold text-dark mb-0"><?= format_currency($total_credits) ?></h3>
                 </div>
             </div>
@@ -290,13 +290,13 @@ try {
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <div class="text-muted small text-uppercase fw-bold mb-1">Status</div>
+                            <div class="text-muted small text-uppercase fw-bold mb-1"><?= t('Status') ?></div>
                             <h3 class="fw-bold <?= $is_balanced ? 'text-success' : 'text-danger' ?> mb-0">
                                 <?= $is_balanced ? 'Balanced' : 'Unbalanced' ?>
                             </h3>
                         </div>
                         <?php if (!$is_balanced): ?>
-                            <small class="text-danger fw-bold">Diff: <?= format_currency(abs($difference)) ?></small>
+                            <small class="text-danger fw-bold"><?= t('Diff:') ?> <?= format_currency(abs($difference)) ?></small>
                         <?php else: ?>
                             <i class="bi bi-check-circle-fill text-success fs-1 opacity-25"></i>
                         <?php endif; ?>
@@ -312,10 +312,9 @@ try {
         <div class="alert alert-danger border-0 py-2 px-3 mb-3 d-flex align-items-center" style="font-size: 0.9rem;">
             <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
             <div>
-                <strong>TRIAL BALANCE DOES NOT BALANCE.</strong>
-                Difference = <span class="font-monospace fw-bold"><?= format_currency(abs($difference)) ?></span>
-                (<?= $difference > 0 ? 'Debits exceed Credits' : 'Credits exceed Debits' ?>).
-                Investigate journal entries before relying on the Income Statement, Balance Sheet, or Cash Flow.
+                <strong><?= t('TRIAL BALANCE DOES NOT BALANCE.') ?></strong>
+                <?= t('Difference =') ?> <span class="font-monospace fw-bold"><?= format_currency(abs($difference)) ?></span>
+                (<?= $difference > 0 ? 'Debits exceed Credits' : 'Credits exceed Debits' ?><?= t('). Investigate journal entries before relying on the Income Statement, Balance Sheet, or Cash Flow.') ?>
             </div>
         </div>
     <?php endif; ?>
@@ -323,18 +322,16 @@ try {
     <?php if (!empty($missing_classification ?? [])): ?>
     <div class="alert alert-warning border-0 py-2 px-3 mb-3 d-print-none" style="font-size: 0.85rem;">
         <i class="bi bi-info-circle-fill me-2"></i>
-        <strong><?= count($missing_classification) ?> account type(s) are unclassified.</strong>
-        Their accounts appear in the "Unclassified" section below — please classify them via
-        Settings → Account Types so they're rolled up to the correct section.
+        <strong><?= count($missing_classification) ?> <?= t('account type(s) are unclassified.') ?></strong>
+        <?= t('Their accounts appear in the "Unclassified" section below — please classify them via Settings → Account Types so they\'re rolled up to the correct section.') ?>
     </div>
     <?php endif; ?>
 
     <?php if (!empty($contra_count)): ?>
     <div class="alert alert-warning border-0 py-2 px-3 mb-3 d-print-none" style="font-size: 0.85rem;">
         <i class="bi bi-exclamation-circle-fill me-2"></i>
-        <strong><?= $contra_count ?> account(s) show contra-balances</strong>
-        (debit-natural accounts with credit balances, or vice versa) — flagged in red below.
-        Common causes: overdrawn bank, reversed journal posting, or wrong account type.
+        <strong><?= $contra_count ?> <?= t('account(s) show contra-balances') ?></strong>
+        <?= t('(debit-natural accounts with credit balances, or vice versa) — flagged in red below. Common causes: overdrawn bank, reversed journal posting, or wrong account type.') ?>
     </div>
     <?php endif; ?>
 
@@ -342,7 +339,7 @@ try {
     <div class="card border-0 shadow-lg" id="report-content">
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
             <h5 class="mb-0 fw-bold text-uppercase ls-1"><?= t('Account Balances by Category') ?></h5>
-            <small class="text-muted">As of <?= htmlspecialchars(date('d M Y', strtotime($as_of_date))) ?></small>
+            <small class="text-muted"><?= t('As of') ?> <?= htmlspecialchars(date('d M Y', strtotime($as_of_date))) ?></small>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -359,7 +356,7 @@ try {
                         <?php if (isset($error_message)): ?>
                             <tr><td colspan="4" class="text-center py-4 text-danger"><?= htmlspecialchars($error_message) ?></td></tr>
                         <?php elseif (empty($sections) && empty($unclassified_rows)): ?>
-                            <tr><td colspan="4" class="text-center py-5 text-muted">No records found for this date.</td></tr>
+                            <tr><td colspan="4" class="text-center py-5 text-muted"><?= t('No records found for this date.') ?></td></tr>
                         <?php else: ?>
                             <?php foreach ($SECTION_ORDER as $cat):
                                 if (empty($sections[$cat]['rows'])) continue;
@@ -378,7 +375,7 @@ try {
                                         <td style="font-size: 0.88rem;">
                                             <?= htmlspecialchars($row['name']) ?>
                                             <?php if ($row['is_contra']): ?>
-                                                <i class="bi bi-exclamation-triangle-fill text-danger ms-1" title="Contra-balance"></i>
+                                                <i class="bi bi-exclamation-triangle-fill text-danger ms-1" title="<?= htmlspecialchars(t('Contra-balance')) ?>"></i>
                                             <?php endif; ?>
                                         </td>
                                         <td class="text-end font-monospace <?= $row['debit'] < 0 ? 'text-danger' : '' ?>" style="font-size: 0.88rem;">
@@ -391,7 +388,7 @@ try {
                                 <?php endforeach; ?>
                                 <tr class="tb-subtotal">
                                     <td colspan="2" class="ps-4 fst-italic text-muted py-1" style="font-size: 0.8rem;">
-                                        Subtotal — <?= htmlspecialchars($SECTION_LABEL[$cat]) ?>
+                                        <?= t('Subtotal') ?> — <?= htmlspecialchars($SECTION_LABEL[$cat]) ?>
                                     </td>
                                     <td class="text-end font-monospace fw-semibold py-1" style="font-size: 0.85rem; border-top: 1px solid #dee2e6;">
                                         <?= abs($section['subtotal_debit']) > 0.001 ? format_currency($section['subtotal_debit']) : '—' ?>
@@ -405,7 +402,7 @@ try {
                             <?php if (!empty($unclassified_rows)): ?>
                                 <tr class="tb-section-header">
                                     <td colspan="4" class="ps-3 py-2 bg-warning-subtle fw-bold text-uppercase text-warning-emphasis" style="letter-spacing: 1px; font-size: 0.78rem;">
-                                        UNCLASSIFIED (please assign category via Settings)
+                                        <?= t('UNCLASSIFIED (please assign category via Settings)') ?>
                                     </td>
                                 </tr>
                                 <?php foreach ($unclassified_rows as $row): ?>
@@ -426,7 +423,7 @@ try {
                     </tbody>
                     <tfoot class="fw-bold">
                         <tr class="border-top border-3 border-dark">
-                            <td colspan="2" class="ps-4 py-2 text-uppercase" style="font-size: 0.95rem; letter-spacing: 1px;">Grand Total</td>
+                            <td colspan="2" class="ps-4 py-2 text-uppercase" style="font-size: 0.95rem; letter-spacing: 1px;"><?= t('Grand Total') ?></td>
                             <td class="text-end py-2 font-monospace <?= $is_balanced ? 'text-success' : 'text-danger' ?>" style="font-size: 0.95rem;">
                                 <?= format_currency($total_debits) ?>
                             </td>
@@ -441,7 +438,7 @@ try {
     </div>
 
     <div class="text-center mt-4 text-muted small d-print-none">
-        <p>Report generated on <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
+        <p><?= t('Report generated on') ?> <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
     </div>
 </div>
 

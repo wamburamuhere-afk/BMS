@@ -7,7 +7,7 @@ try {
     $category_id = $_GET['category_id'] ?? 0;
     
     if (!$category_id) {
-        throw new Exception('Category ID is required');
+        throw new Exception(t('Category ID is required'));
     }
 
     $stmt = $pdo->prepare("

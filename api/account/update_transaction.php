@@ -27,7 +27,7 @@ try {
     $status = $_POST['status'] ?? 'draft';
 
     if ($entry_id <= 0 || empty($entry_date) || $amount <= 0 || empty($debit_account_id) || empty($credit_account_id) || empty($description)) {
-        throw new Exception('Invalid input data');
+        throw new Exception(t('Invalid input data'));
     }
 
     $pdo->beginTransaction();

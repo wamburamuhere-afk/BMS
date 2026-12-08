@@ -183,7 +183,7 @@ if (!function_exists('renderExpenseCatRows')) {
     <div class="d-none d-print-block text-center mb-4" id="printHeader">
         <?php if(!empty($c_logo)): ?>
             <div class="mb-3">
-                <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= htmlspecialchars($c_name) ?></h1>

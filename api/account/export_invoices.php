@@ -88,7 +88,8 @@ try {
     $invoices = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     // Output Header Row
-    echo "Invoice #\tDate\tDue Date\tCustomer\tCompany\tTotal Amount\tPaid Amount\tBalance Due\tStatus\tCurrency\n";
+    echo t('Invoice #	Date	Due Date	Customer	Company	Total Amount	Paid Amount	Balance Due	Status	Currency
+');
 
     // Output Data Rows
     foreach ($invoices as $inv) {
@@ -101,6 +102,6 @@ try {
     }
 
 } catch (PDOException $e) {
-    echo "Error exporting data";
+    echo t('Error exporting data');
 }
 exit();

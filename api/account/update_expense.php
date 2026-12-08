@@ -205,7 +205,7 @@ try {
             ];
             $txnRes = updateGlobalTransaction($existing_txn_id, $transactionData, $pdo);
             if (!$txnRes['success']) {
-                throw new Exception("Transaction Update Failed: " . $txnRes['error']);
+                throw new Exception(t('Transaction Update Failed: ') . $txnRes['error']);
             }
 
             // Re-sync the cash/bank balance: undo the old outflow, apply the new one.
@@ -240,7 +240,7 @@ try {
         $pdo->commit();
         echo json_encode(['success' => true, 'message' => 'Expense updated successfully']);
     } else {
-        throw new Exception('Failed to update expense');
+        throw new Exception(t('Failed to update expense'));
     }
 
 } catch (PDOException $e) {

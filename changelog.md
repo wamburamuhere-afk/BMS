@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 1 — Accounts module fully translated
+- Files: app/constant/accounts/*, api/account/* (99 files), lang/sw.php (+949 keys), core/i18n_boot.php (new), roots.php
+- Every visible English string (labels, placeholders, titles, JS alerts, SweetAlert text, JS-built HTML, API messages) now goes through t()/te()/tj(); Swahili added to lang/sw.php.
+- core/i18n_boot.php guarantees t() exists in files loaded outside roots.php; roots.php now defines ROOT_DIR conditionally.
+
 ## 2026-12-03 — feat(plans): Smart BMS plans follow their own modules and show on pricing
 
 - **core/plans.php**: a Smart BMS plan now gives the modules ticked on it (Smart POS unchanged).

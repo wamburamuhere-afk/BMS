@@ -77,29 +77,29 @@ function bt_badge(string $s): string {
 <div class="container-fluid mt-4" style="background:#fff;">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-            <li class="breadcrumb-item active">Bank Transfers</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Bank Transfers') ?></li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-arrow-left-right text-primary me-2"></i>Bank &amp; Cash Transfers</h4>
-            <p class="text-muted small mb-0">Move money between cash/bank accounts. Posts immediately on creation — the ledger and bank statement update automatically. Undo a mistake with Reverse.</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-arrow-left-right text-primary me-2"></i><?= t('Bank & Cash Transfers') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Move money between cash/bank accounts. Posts immediately on creation — the ledger and bank statement update automatically. Undo a mistake with Reverse.') ?></p>
         </div>
         <?php if ($can_create): ?>
         <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTransferModal">
-            <i class="bi bi-plus-circle me-1"></i> New Transfer
+            <i class="bi bi-plus-circle me-1"></i> <?= t('New Transfer') ?>
         </button>
         <?php endif; ?>
     </div>
 
     <!-- Summary cards -->
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-4 fw-bold text-primary"><?= $stat_total ?></div><div class="small text-muted">Total Transfers</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-4 fw-bold" style="color:#052c65"><?= $stat_posted ?></div><div class="small text-muted">Posted</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-4 fw-bold text-danger"><?= $stat_reversed ?></div><div class="small text-muted">Reversed</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-5 fw-bold text-primary"><?= htmlspecialchars($currency) ?> <?= number_format($stat_amount, 2) ?></div><div class="small text-muted">Posted Value</div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-4 fw-bold text-primary"><?= $stat_total ?></div><div class="small text-muted"><?= t('Total Transfers') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-4 fw-bold" style="color:#052c65"><?= $stat_posted ?></div><div class="small text-muted"><?= t('Posted') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-4 fw-bold text-danger"><?= $stat_reversed ?></div><div class="small text-muted"><?= t('Reversed') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;"><div class="fs-5 fw-bold text-primary"><?= htmlspecialchars($currency) ?> <?= number_format($stat_amount, 2) ?></div><div class="small text-muted"><?= t('Posted Value') ?></div></div></div>
     </div>
 
     <!-- Desktop table -->
@@ -109,15 +109,15 @@ function bt_badge(string $s): string {
                 <table id="transfersTable" class="table table-hover align-middle w-100 mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-3">S/No</th>
-                            <th>Transfer #</th>
-                            <th>Date</th>
-                            <th>From</th>
-                            <th>To</th>
-                            <th class="text-end">Amount</th>
-                            <th class="text-end">Charges</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-end pe-3">Actions</th>
+                            <th class="ps-3"><?= t('S/No') ?></th>
+                            <th><?= t('Transfer #') ?></th>
+                            <th><?= t('Date') ?></th>
+                            <th><?= t('From') ?></th>
+                            <th><?= t('To') ?></th>
+                            <th class="text-end"><?= t('Amount') ?></th>
+                            <th class="text-end"><?= t('Charges') ?></th>
+                            <th class="text-center"><?= t('Status') ?></th>
+                            <th class="text-end pe-3"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -137,10 +137,10 @@ function bt_badge(string $s): string {
                                         <i class="bi bi-gear-fill me-1"></i>
                                     </button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                                        <li><button class="dropdown-item py-2 rounded" onclick='viewTransfer(<?= htmlspecialchars(json_encode($t), ENT_QUOTES) ?>)'><i class="bi bi-eye text-primary me-2"></i> View</button></li>
+                                        <li><button class="dropdown-item py-2 rounded" onclick='viewTransfer(<?= htmlspecialchars(json_encode($t), ENT_QUOTES) ?>)'><i class="bi bi-eye text-primary me-2"></i> <?= t('View') ?></button></li>
                                         <?php if ($s === 'posted' && $can_edit): ?>
                                         <li><hr class="dropdown-divider"></li>
-                                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="reverseTransfer(<?= (int)$t['id'] ?>)"><i class="bi bi-arrow-counterclockwise text-danger me-2"></i> Reverse</button></li>
+                                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="reverseTransfer(<?= (int)$t['id'] ?>)"><i class="bi bi-arrow-counterclockwise text-danger me-2"></i> <?= t('Reverse') ?></button></li>
                                         <?php endif; ?>
                                     </ul>
                                 </div>
@@ -163,7 +163,7 @@ function bt_badge(string $s): string {
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-arrow-left-right me-1"></i> New Bank / Cash Transfer</h5>
+                <h5 class="modal-title"><i class="bi bi-arrow-left-right me-1"></i> <?= t('New Bank / Cash Transfer') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addTransferForm" autocomplete="off">
@@ -171,44 +171,44 @@ function bt_badge(string $s): string {
                     <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Transfer Date <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Transfer Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="transfer_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Reference</label>
-                            <input type="text" class="form-control" name="reference_number" placeholder="Optional bank/cheque ref">
+                            <label class="form-label small fw-bold"><?= t('Reference') ?></label>
+                            <input type="text" class="form-control" name="reference_number" placeholder="<?= htmlspecialchars(t('Optional bank/cheque ref')) ?>">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">From Account <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('From Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="from_account_id" id="bt_from" required>
-                                <option value="">Select source…</option>
+                                <option value=""><?= t('Select source…') ?></option>
                                 <?php foreach ($cash_accounts as $a): ?>
                                     <option value="<?= (int)$a['account_id'] ?>"><?= htmlspecialchars(($a['account_code'] ? $a['account_code'] . ' - ' : '') . $a['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">To Account <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('To Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="to_account_id" id="bt_to" required>
-                                <option value="">Select destination…</option>
+                                <option value=""><?= t('Select destination…') ?></option>
                                 <?php foreach ($cash_accounts as $a): ?>
                                     <option value="<?= (int)$a['account_id'] ?>"><?= htmlspecialchars(($a['account_code'] ? $a['account_code'] . ' - ' : '') . $a['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Amount <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" name="amount" id="bt_amount" step="0.01" min="0" required placeholder="0.00">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Transfer Charges</label>
+                            <label class="form-label small fw-bold"><?= t('Transfer Charges') ?></label>
                             <input type="number" class="form-control" name="charges" id="bt_charges" step="0.01" min="0" value="0" placeholder="0.00">
-                            <div class="form-text text-muted">Bank fee deducted from the source in addition to the amount.</div>
+                            <div class="form-text text-muted"><?= t('Bank fee deducted from the source in addition to the amount.') ?></div>
                         </div>
                         <div class="col-md-6" id="bt_charge_acc_block" style="display:none;">
-                            <label class="form-label small fw-bold">Charge Account <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Charge Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="charge_account_id" id="bt_charge_acc">
-                                <option value="">Select expense account…</option>
+                                <option value=""><?= t('Select expense account…') ?></option>
                                 <?php foreach ($expense_accounts as $a): ?>
                                     <option value="<?= (int)$a['account_id'] ?>" <?= ($bank_charges_acc && (int)$a['account_id'] === (int)$bank_charges_acc) ? 'selected' : '' ?>><?= htmlspecialchars(($a['account_code'] ? $a['account_code'] . ' - ' : '') . $a['account_name']) ?></option>
                                 <?php endforeach; ?>
@@ -216,9 +216,9 @@ function bt_badge(string $s): string {
                         </div>
                         <?php if ($enable_projects == '1'): ?>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Project</label>
+                            <label class="form-label small fw-bold"><?= t('Project') ?></label>
                             <select class="form-select select2-static" name="project_id">
-                                <option value="">Company-wide (no project)</option>
+                                <option value=""><?= t('Company-wide (no project)') ?></option>
                                 <?php foreach ($projects as $p): ?>
                                     <option value="<?= (int)$p['project_id'] ?>"><?= safe_output($p['project_name']) ?></option>
                                 <?php endforeach; ?>
@@ -226,14 +226,14 @@ function bt_badge(string $s): string {
                         </div>
                         <?php endif; ?>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Description</label>
-                            <textarea class="form-control" name="description" rows="2" placeholder="Reason for the transfer…"></textarea>
+                            <label class="form-label small fw-bold"><?= t('Description') ?></label>
+                            <textarea class="form-control" name="description" rows="2" placeholder="<?= htmlspecialchars(t('Reason for the transfer…')) ?>"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light border-0">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> Create Transfer</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> <?= t('Create Transfer') ?></button>
                 </div>
             </form>
         </div>
@@ -266,7 +266,7 @@ $(function () {
             dom: 'rtip',
             columnDefs: [{ targets: [5, 6], className: 'text-end' }, { targets: [7, 8], orderable: false }, $.extend({ targets: 0 }, BMSSerial.column())],
             drawCallback: function () { renderCards(this.api().rows({ page: 'current' }).data().toArray()); },
-            language: { emptyTable: 'No transfers yet.', zeroRecords: 'No matching transfers.' }
+            language: { emptyTable: <?= tj('No transfers yet.') ?>, zeroRecords: <?= tj('No matching transfers.') ?> }
         });
     }
 
@@ -274,7 +274,7 @@ $(function () {
     $('#addTransferModal').on('shown.bs.modal', function () {
         $(this).find('.select2-static').each(function () {
             if (!$(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#addTransferModal'), placeholder: 'Select...', allowClear: true, width: '100%' });
+                $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#addTransferModal'), placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
             }
         });
     });
@@ -299,42 +299,42 @@ $(function () {
         e.preventDefault();
         const from = $('#bt_from').val(), to = $('#bt_to').val();
         if (from && to && from === to) {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Source and destination accounts must be different.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Source and destination accounts must be different.') ?> });
             return;
         }
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: POST_URL, type: 'POST', data: new FormData(this), contentType: false, processData: false, dataType: 'json',
             success: function (res) {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('addTransferModal')).hide();
-                    Swal.fire({ icon: 'success', title: 'Created!', text: res.message, showConfirmButton: true }).then(() => location.reload());
-                } else { Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not create the transfer.' }); }
+                    Swal.fire({ icon: 'success', title: <?= tj('Created!') ?>, text: res.message, showConfirmButton: true }).then(() => location.reload());
+                } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not create the transfer.' }); }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
 
     window.reverseTransfer = function (id) {
         Swal.fire({
-            title: 'Reverse this transfer?',
-            text: 'The money will be returned to the source account and the entry removed from the reports.',
+            title: <?= tj('Reverse this transfer?') ?>,
+            text: <?= tj('The money will be returned to the source account and the entry removed from the reports.') ?>,
             icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545',
-            confirmButtonText: 'Yes, reverse'
+            confirmButtonText: <?= tj('Yes, reverse') ?>
         }).then(r => {
             if (!r.isConfirmed) return;
-            Swal.fire({ title: 'Processing...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            Swal.fire({ title: <?= tj('Processing...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             $.ajax({
                 url: STATUS_URL, type: 'POST', dataType: 'json',
                 data: { id: id, status: 'reversed', _csrf: CSRF },
                 success: function (res) {
                     if (res.success) {
-                        Swal.fire({ icon: 'success', title: 'Done!', text: res.message, showConfirmButton: true }).then(() => location.reload());
-                    } else { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); }
+                        Swal.fire({ icon: 'success', title: <?= tj('Done!') ?>, text: res.message, showConfirmButton: true }).then(() => location.reload());
+                    } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); }
                 },
-                error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); }
+                error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
             });
         });
     };
@@ -355,7 +355,7 @@ $(function () {
         let html = '<table class="table table-sm mb-0 text-start">';
         rows.forEach(r => html += `<tr><th class="text-muted small" style="width:35%">${r[0]}</th><td>${esc(r[1])}</td></tr>`);
         html += '</table>';
-        Swal.fire({ title: 'Transfer ' + esc(t.transfer_number), html: html, confirmButtonColor: '#0d6efd', width: 560 });
+        Swal.fire({ title: <?= tj('Transfer ') ?> + esc(t.transfer_number), html: html, confirmButtonColor: '#0d6efd', width: 560 });
     };
 
     renderCards();
@@ -366,7 +366,7 @@ $(function () {
 function renderCards() {
     const $cv = $('#cardView');
     const trs = $('#transfersTable tbody tr');
-    if (!trs.length) { $cv.html('<div class="col-12 text-center py-5 text-muted">No transfers</div>'); return; }
+    if (!trs.length) { $cv.html('<div class="col-12 text-center py-5 text-muted">'+<?= tj('No transfers') ?>+'</div>'); return; }
     let html = '';
     trs.each(function () {
         const td = $(this).find('td');
@@ -375,7 +375,7 @@ function renderCards() {
                 <div class="d-flex justify-content-between"><span class="fw-bold">${td.eq(1).text()}</span>${td.eq(7).html()}</div>
                 <div class="small text-muted">${td.eq(2).text()}</div>
                 <div class="small mt-1">${td.eq(3).text()} <i class="bi bi-arrow-right"></i> ${td.eq(4).text()}</div>
-                <div class="small fw-semibold mt-1">Amount: ${td.eq(5).text()}</div>
+                <div class="small fw-semibold mt-1">${<?= tj('Amount:') ?>} ${td.eq(5).text()}</div>
             </div>
             <div class="card-footer bg-white border-top p-2">${td.eq(8).html()}</div>
         </div></div>`;

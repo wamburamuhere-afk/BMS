@@ -64,7 +64,7 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Petty Cash Voucher #PCV-<?= str_pad($t['id'], 5, '0', STR_PAD_LEFT) ?></title>
+    <title><?= t('Petty Cash Voucher #PCV') ?>-<?= str_pad($t['id'], 5, '0', STR_PAD_LEFT) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
     <link rel="stylesheet" href="<?= getUrl('assets/css/responsive.css') ?>?v=<?= @filemtime(ROOT_DIR . '/assets/css/responsive.css') ?>">
@@ -155,15 +155,15 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
 
 <!-- Preview Bar (hidden on print) -->
 <div class="preview-bar">
-    <span><i class="bi bi-printer me-2"></i> Petty Cash Voucher Preview &mdash;
+    <span><i class="bi bi-printer me-2"></i> <?= t('Petty Cash Voucher Preview') ?> &mdash;
         <strong>#PCV-<?= str_pad($t['id'], 5, '0', STR_PAD_LEFT) ?></strong>
     </span>
     <div>
         <button onclick="window.print()" class="btn btn-sm btn-primary px-3 fw-bold me-2">
-            <i class="bi bi-printer me-1"></i> Print
+            <i class="bi bi-printer me-1"></i> <?= t('Print') ?>
         </button>
         <button onclick="window.close()" class="btn btn-sm btn-outline-light px-3">
-            <i class="bi bi-x me-1"></i> Close
+            <i class="bi bi-x me-1"></i> <?= t('Close') ?>
         </button>
     </div>
 </div>
@@ -174,7 +174,7 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
     <div class="v-section">
         <div class="row align-items-center">
             <div class="col-6">
-                <div class="v-title">Petty Cash Voucher</div>
+                <div class="v-title"><?= t('Petty Cash Voucher') ?></div>
                 <div class="voucher-number mt-1">#PCV-<?= str_pad($t['id'], 5, '0', STR_PAD_LEFT) ?></div>
                 <div class="mt-2">
                     <span class="badge <?= $t['type'] === 'deposit' ? 'bg-success' : 'bg-danger' ?> text-uppercase px-3">
@@ -184,12 +184,12 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
             </div>
             <div class="col-6 text-end">
                 <?php if ($company['logo']): ?>
-                    <img src="<?= getUrl($company['logo']) ?>" alt="Logo" style="max-height:55px; margin-bottom:6px;">
+                    <img src="<?= getUrl($company['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:55px; margin-bottom:6px;">
                 <?php endif; ?>
                 <div class="company-name"><?= htmlspecialchars($company['name']) ?></div>
                 <div class="company-detail">
                     <?php if ($company['address'])        echo htmlspecialchars($company['address'])                   . '<br>'; ?>
-                    <?php if ($company['postal_address']) echo 'P.O. Box ' . htmlspecialchars($company['postal_address']) . '<br>'; ?>
+                    <?php if ($company['postal_address']) echo t('P.O. Box ') . htmlspecialchars($company['postal_address']) . '<br>'; ?>
                     <?php if ($company['phone'])          echo htmlspecialchars($company['phone'])                     . '<br>'; ?>
                     <?php
                         $we = [];
@@ -210,20 +210,20 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
     <div class="v-section">
         <div class="row g-3">
             <div class="col-4">
-                <div class="v-label">Transaction Date</div>
+                <div class="v-label"><?= t('Transaction Date') ?></div>
                 <div class="v-value"><?= date('d F Y', strtotime($t['transaction_date'])) ?></div>
             </div>
             <div class="col-4">
-                <div class="v-label">Department</div>
+                <div class="v-label"><?= t('Department') ?></div>
                 <div class="v-value"><?= htmlspecialchars($t['department'] ?: '—') ?></div>
             </div>
             <div class="col-4">
-                <div class="v-label">Payment Mode</div>
+                <div class="v-label"><?= t('Payment Mode') ?></div>
                 <div class="v-value">
                     <?php
                         $mode = strtolower($t['payment_mode'] ?? 'cash');
                         echo $mode === 'cheque'
-                            ? 'Cheque &mdash; <span style="color:#495057;">' . htmlspecialchars($t['cheque_number'] ?: 'N/A') . '</span>'
+                            ? '' . t('Cheque') . ' &mdash; <span style="color:#495057;">' . htmlspecialchars($t['cheque_number'] ?: 'N/A') . '</span>'
                             : 'Cash';
                     ?>
                 </div>
@@ -233,7 +233,7 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
 
     <!-- ③ RECEIVED BY -->
     <div class="v-section" style="background:#fafafa;">
-        <div class="v-label">Paid To / Received By</div>
+        <div class="v-label"><?= t('Paid To / Received By') ?></div>
         <div style="font-size:1.05rem; font-weight:700; color:#212529; margin-top:4px;">
             <?= htmlspecialchars($t['received_by'] ?: '—') ?>
         </div>
@@ -243,15 +243,15 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
     <div class="v-section">
         <div class="row g-3">
             <div class="col-4">
-                <div class="v-label">Category / Account</div>
+                <div class="v-label"><?= t('Category / Account') ?></div>
                 <div class="v-value"><?= htmlspecialchars($t['category_name'] ?: 'General') ?></div>
             </div>
             <div class="col-4">
-                <div class="v-label">Reference No.</div>
+                <div class="v-label"><?= t('Reference No.') ?></div>
                 <div class="v-value"><?= htmlspecialchars($t['reference_number'] ?: '—') ?></div>
             </div>
             <div class="col-4">
-                <div class="v-label">Receipt / Invoice No.</div>
+                <div class="v-label"><?= t('Receipt / Invoice No.') ?></div>
                 <div class="v-value"><?= htmlspecialchars($t['receipt_number'] ?: '—') ?></div>
             </div>
         </div>
@@ -259,7 +259,7 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
 
     <!-- ⑤ DESCRIPTION -->
     <div class="v-section">
-        <div class="v-label">Description / Purpose</div>
+        <div class="v-label"><?= t('Description / Purpose') ?></div>
         <div class="v-value mt-1" style="font-weight:400; line-height:1.6; min-height:36px;">
             <?= nl2br(htmlspecialchars($t['description'] ?: '—')) ?>
         </div>
@@ -267,14 +267,14 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
 
     <!-- ⑥ AMOUNT -->
     <div class="amount-section">
-        <div class="v-label" style="color:#495057;">Total Amount</div>
+        <div class="v-label" style="color:#495057;"><?= t('Total Amount') ?></div>
         <div class="amount-value"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format($t['amount'], 2) ?></div>
         <div class="amount-words">(<?= htmlspecialchars($amount_words) ?>)</div>
     </div>
 
     <!-- ⑦ SUPPORTING DOCUMENTS -->
     <div class="v-section">
-        <div class="v-label mb-2">Supporting Documents</div>
+        <div class="v-label mb-2"><?= t('Supporting Documents') ?></div>
         <div class="d-flex align-items-center flex-wrap gap-2">
             <?php
                 $rtype = strtolower($t['receipt_type'] ?? '');
@@ -290,22 +290,22 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
 
             <?php if ($t['receipt_number']): ?>
                 <span class="ms-3 text-muted" style="font-size:0.82rem;">
-                    <strong>No.:</strong> <?= htmlspecialchars($t['receipt_number']) ?>
+                    <strong><?= t('No.:') ?></strong> <?= htmlspecialchars($t['receipt_number']) ?>
                 </span>
             <?php endif; ?>
 
             <?php if ($t['receipt_file']): ?>
                 <span class="ms-3" style="font-size:0.82rem;">
                     <i class="bi bi-paperclip text-warning"></i>
-                    <strong>Attachment:</strong>
+                    <strong><?= t('Attachment:') ?></strong>
                     <a href="<?= getUrl('api/petty_cash/get_attachment.php') ?>?id=<?= $t['id'] ?>" target="_blank" class="d-print-none">
-                        View File
+                        <?= t('View File') ?>
                     </a>
-                    <span class="d-none d-print-inline">File attached</span>
+                    <span class="d-none d-print-inline"><?= t('File attached') ?></span>
                 </span>
             <?php else: ?>
                 <span class="ms-3 text-muted" style="font-size:0.82rem;">
-                    <i class="bi bi-x-circle"></i> No attachment
+                    <i class="bi bi-x-circle"></i> <?= t('No attachment') ?>
                 </span>
             <?php endif; ?>
         </div>
@@ -316,26 +316,26 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
         <div class="row">
             <div class="col-4">
                 <div class="sig-block">
-                    <div class="v-label text-center mb-1">Prepared By</div>
+                    <div class="v-label text-center mb-1"><?= t('Prepared By') ?></div>
                     <div class="sig-line"></div>
                     <div class="sig-name"><?= htmlspecialchars($prepared_by) ?></div>
-                    <div class="sig-date">Date: ___________________</div>
+                    <div class="sig-date"><?= t('Date: ___________________') ?></div>
                 </div>
             </div>
             <div class="col-4">
                 <div class="sig-block">
-                    <div class="v-label text-center mb-1">Verified By</div>
+                    <div class="v-label text-center mb-1"><?= t('Verified By') ?></div>
                     <div class="sig-line"></div>
                     <div class="sig-name">______________________</div>
-                    <div class="sig-date">Date: ___________________</div>
+                    <div class="sig-date"><?= t('Date: ___________________') ?></div>
                 </div>
             </div>
             <div class="col-4">
                 <div class="sig-block">
-                    <div class="v-label text-center mb-1">Approved By</div>
+                    <div class="v-label text-center mb-1"><?= t('Approved By') ?></div>
                     <div class="sig-line"></div>
                     <div class="sig-name">______________________</div>
-                    <div class="sig-date">Date: ___________________</div>
+                    <div class="sig-date"><?= t('Date: ___________________') ?></div>
                 </div>
             </div>
         </div>
@@ -344,7 +344,7 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
             <div class="col-8"></div>
             <div class="col-4">
                 <div class="stamp-box">
-                    <span>OFFICIAL<br>COMPANY STAMP</span>
+                    <span><?= t('OFFICIAL') ?><br><?= t('COMPANY STAMP') ?></span>
                 </div>
             </div>
         </div>
