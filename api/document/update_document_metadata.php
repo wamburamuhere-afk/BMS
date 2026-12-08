@@ -6,16 +6,16 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!canEdit('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to edit document metadata');
+        throw new Exception(t('Access Denied: you do not have permission to edit document metadata'));
     }
 
     $document_id = $_POST['document_id'] ?? null;
@@ -23,7 +23,7 @@ try {
     $source = $_POST['source'] ?? null;
 
     if (!$document_id || !$document_name) {
-        throw new Exception('Missing required fields');
+        throw new Exception(t('Missing required fields'));
     }
 
     $stmt = $pdo->prepare("UPDATE documents SET document_name = ?, source = ? WHERE id = ?");
@@ -33,7 +33,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Document updated successfully'
+        'message' => t('Document updated successfully')
     ]);
 
 } catch (Exception $e) {

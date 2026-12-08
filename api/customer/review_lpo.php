@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canReview('lpo')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to review LPOs']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to review LPOs')]);
     exit;
 }
 
@@ -48,7 +48,7 @@ try {
 
     $pdo->commit();
 
-    $response = ['success' => true, 'message' => 'LPO marked as reviewed.'];
+    $response = ['success' => true, 'message' => t('LPO marked as reviewed.')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

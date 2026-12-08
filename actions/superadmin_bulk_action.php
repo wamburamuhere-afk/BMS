@@ -18,13 +18,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -33,21 +33,21 @@ csrf_check();
 $action = (string)($_POST['action'] ?? '');
 if (!in_array($action, ['suspend', 'activate'], true)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Unknown bulk action.']);
+    echo json_encode(['success' => false, 'message' => t('Unknown bulk action.')]);
     exit;
 }
 
 $rawIds = $_POST['tenant_ids'] ?? [];
 if (!is_array($rawIds) || empty($rawIds)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenants selected.']);
+    echo json_encode(['success' => false, 'message' => t('No tenants selected.')]);
     exit;
 }
 
 $tenantIds = array_unique(array_filter(array_map('intval', $rawIds)));
 if (count($tenantIds) > 100) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Maximum 100 tenants per bulk action.']);
+    echo json_encode(['success' => false, 'message' => t('Maximum 100 tenants per bulk action.')]);
     exit;
 }
 

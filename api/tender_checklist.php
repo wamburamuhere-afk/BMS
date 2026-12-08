@@ -10,13 +10,13 @@ if (!isAuthenticated()) {
 
 if (!canEdit('tenders') && !canCreate('tenders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit the tender checklist']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit the tender checklist')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -28,14 +28,14 @@ $action = $_POST['action'] ?? '';
 $tender_id = (int)($_POST['tender_id'] ?? 0);
 
 if (!$tender_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Tender ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Tender ID')]);
     exit;
 }
 
 $tenderCheck = $pdo->prepare("SELECT tender_id FROM tenders WHERE tender_id = ?");
 $tenderCheck->execute([$tender_id]);
 if (!$tenderCheck->fetch()) {
-    echo json_encode(['success' => false, 'message' => 'Tender not found']);
+    echo json_encode(['success' => false, 'message' => t('Tender not found')]);
     exit;
 }
 
@@ -56,7 +56,7 @@ try {
             $own = $pdo->prepare("SELECT item_id FROM tender_checklist_items WHERE item_id = ? AND tender_id = ?");
             $own->execute([$itemId, $tender_id]);
             if (!$own->fetch()) {
-                echo json_encode(['success' => false, 'message' => 'Checklist item not found for this tender']);
+                echo json_encode(['success' => false, 'message' => t('Checklist item not found for this tender')]);
                 exit;
             }
             $pdo->prepare("UPDATE tender_checklist_items SET is_ready = ? WHERE item_id = ?")->execute([$isReady, $itemId]);
@@ -67,7 +67,7 @@ try {
         case 'ADD_ITEM':
             $text = trim($_POST['item_text'] ?? '');
             if ($text === '') {
-                echo json_encode(['success' => false, 'message' => 'Item text is required']);
+                echo json_encode(['success' => false, 'message' => t('Item text is required')]);
                 exit;
             }
             $orderStmt = $pdo->prepare("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM tender_checklist_items WHERE tender_id = ?");
@@ -89,7 +89,7 @@ try {
             $own = $pdo->prepare("SELECT item_id FROM tender_checklist_items WHERE item_id = ? AND tender_id = ? AND is_custom = 1");
             $own->execute([$itemId, $tender_id]);
             if (!$own->fetch()) {
-                echo json_encode(['success' => false, 'message' => 'Only custom checklist items can be removed']);
+                echo json_encode(['success' => false, 'message' => t('Only custom checklist items can be removed')]);
                 exit;
             }
             $pdo->prepare("DELETE FROM tender_checklist_items WHERE item_id = ?")->execute([$itemId]);
@@ -98,10 +98,10 @@ try {
             break;
 
         default:
-            echo json_encode(['success' => false, 'message' => 'Unknown action']);
+            echo json_encode(['success' => false, 'message' => t('Unknown action')]);
     }
 } catch (PDOException $e) {
     error_log("api/tender_checklist.php error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

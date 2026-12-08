@@ -12,12 +12,12 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canEdit('projects')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to save project attendance']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to save project attendance')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -60,11 +60,11 @@ try {
     if ($rec) {
         $pdo->prepare("UPDATE attendance SET check_in_time=?, check_out_time=?, total_hours=?, status=?, notes=?, updated_by=?, updated_at=NOW() WHERE attendance_id=?")
             ->execute([$check_in_time, $check_out_time, $total_hours, $status, $notes, $_SESSION['user_id'], $rec['attendance_id']]);
-        $msg = 'Attendance updated successfully';
+        $msg = t('Attendance updated successfully');
     } else {
         $pdo->prepare("INSERT INTO attendance (employee_id, attendance_date, check_in_time, check_out_time, total_hours, status, notes, created_by, created_at) VALUES (?,?,?,?,?,?,?,?,NOW())")
             ->execute([$employee_id, $attendance_date, $check_in_time, $check_out_time, $total_hours, $status, $notes, $_SESSION['user_id']]);
-        $msg = 'Attendance marked successfully';
+        $msg = t('Attendance marked successfully');
     }
 
     // Phase 3c — attendance drives project payroll calculations.

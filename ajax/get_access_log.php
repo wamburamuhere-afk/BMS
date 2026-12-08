@@ -12,7 +12,7 @@ require_once __DIR__ . '/../core/permissions.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('user_roles') || !isAdmin()) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('user_roles') || !isAdmin()) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $labels = [
     'create_role'      => t('Created role'),
@@ -83,5 +83,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_access_log: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Could not load the access log.']);
+    echo json_encode(['success' => false, 'message' => t('Could not load the access log.')]);
 }

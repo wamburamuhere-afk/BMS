@@ -15,7 +15,7 @@ require_once ROOT_DIR . '/core/permissions.php';
 // gates), but a direct hit on this URL should still be denied.
 if (!canView('journals')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t('Access Denied'));
 }
 
 ?>
@@ -26,9 +26,9 @@ if (!canView('journals')) {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="addJournalModalLabel">
-                    <i class="bi bi-plus-circle"></i> New Compound Journal Entry
+                    <i class="bi bi-plus-circle"></i> <?= t('New Compound Journal Entry') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addJournalForm">
                 <div class="modal-body">
@@ -36,16 +36,16 @@ if (!canView('journals')) {
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="entry_date" class="form-label">Entry Date <span class="text-danger">*</span></label>
+                            <label for="entry_date" class="form-label"><?= t('Entry Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="entry_date" name="entry_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="reference_number" class="form-label">Reference Number</label>
-                            <input type="text" class="form-control" id="reference_number" name="reference_number" placeholder="Auto-generated if empty" value="JRNL-<?= date('YmdHis') ?>">
+                            <label for="reference_number" class="form-label"><?= t('Reference Number') ?></label>
+                            <input type="text" class="form-control" id="reference_number" name="reference_number" placeholder="<?= htmlspecialchars(t('Auto-generated if empty')) ?>" value="JRNL-<?= date('YmdHis') ?>">
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="description" name="description" required placeholder="Brief description of the transaction">
+                            <label for="description" class="form-label"><?= t('Description') ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="description" name="description" required placeholder="<?= htmlspecialchars(t('Brief description of the transaction')) ?>">
                         </div>
                     </div>
 
@@ -53,9 +53,9 @@ if (!canView('journals')) {
                     <div class="card mb-3 border-0 shadow-sm">
                         <div class="card-header" style="background-color: #eceaeaff; color: #0d6efd;">
                             <div class="d-flex justify-content-between align-items-center">
-                                <h6 class="mb-0 fw-bold"><i class="bi bi-arrow-up-left"></i> DEBIT ACCOUNTS</h6>
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-arrow-up-left"></i> <?= t('DEBIT ACCOUNTS') ?></h6>
                                 <button type="button" class="btn btn-outline-primary btn-sm" onclick="addDebitRow()">
-                                    <i class="bi bi-plus-circle"></i> Add Debit
+                                    <i class="bi bi-plus-circle"></i> <?= t('Add Debit') ?>
                                 </button>
                             </div>
                         </div>
@@ -64,10 +64,10 @@ if (!canView('journals')) {
                                 <table class="table table-sm" id="debitAccountsTable">
                                     <thead>
                                         <tr>
-                                            <th>Account</th>
-                                            <th>Amount</th>
-                                            <th>Description</th>
-                                            <th>Action</th>
+                                            <th><?= t('Account') ?></th>
+                                            <th><?= t('Amount') ?></th>
+                                            <th><?= t('Description') ?></th>
+                                            <th><?= t('Action') ?></th>
                                         </tr>
                                     </thead>
                                     <tbody id="debitAccountsBody">
@@ -75,7 +75,7 @@ if (!canView('journals')) {
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td class="text-end fw-bold">Total Debits:</td>
+                                            <td class="text-end fw-bold"><?= t('Total Debits:') ?></td>
                                             <td>
                                                 <input type="text" class="form-control form-control-sm total-display total-debits-val" id="totalDebits" readonly value="0.00">
                                             </td>
@@ -91,9 +91,9 @@ if (!canView('journals')) {
                     <div class="card mb-3 border-0 shadow-sm">
                         <div class="card-header" style="background-color: #eceaeaff; color: #0d6efd;">
                             <div class="d-flex justify-content-between align-items-center">
-                                <h6 class="mb-0 fw-bold"><i class="bi bi-arrow-up-right"></i> CREDIT ACCOUNTS</h6>
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-arrow-up-right"></i> <?= t('CREDIT ACCOUNTS') ?></h6>
                                 <button type="button" class="btn btn-outline-primary btn-sm" onclick="addCreditRow()">
-                                    <i class="bi bi-plus-circle"></i> Add Credit
+                                    <i class="bi bi-plus-circle"></i> <?= t('Add Credit') ?>
                                 </button>
                             </div>
                         </div>
@@ -102,10 +102,10 @@ if (!canView('journals')) {
                                 <table class="table table-sm" id="creditAccountsTable">
                                     <thead>
                                         <tr>
-                                            <th>Account</th>
-                                            <th>Amount</th>
-                                            <th>Description</th>
-                                            <th>Action</th>
+                                            <th><?= t('Account') ?></th>
+                                            <th><?= t('Amount') ?></th>
+                                            <th><?= t('Description') ?></th>
+                                            <th><?= t('Action') ?></th>
                                         </tr>
                                     </thead>
                                     <tbody id="creditAccountsBody">
@@ -113,7 +113,7 @@ if (!canView('journals')) {
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <td class="text-end fw-bold">Total Credits:</td>
+                                            <td class="text-end fw-bold"><?= t('Total Credits:') ?></td>
                                             <td>
                                                 <input type="text" class="form-control form-control-sm total-display total-credits-val" id="totalCredits" readonly value="0.00">
                                             </td>
@@ -126,9 +126,9 @@ if (!canView('journals')) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary" id="saveJournalBtn" disabled>
-                        <i class="bi bi-check-circle"></i> Save Journal Entry
+                        <i class="bi bi-check-circle"></i> <?= t('Save Journal Entry') ?>
                     </button>
                 </div>
             </form>
@@ -193,7 +193,7 @@ function initSelect2(element) {
         theme: 'bootstrap-5',
         dropdownParent: $('#addJournalModal'),
         width: '100%',
-        placeholder: 'Search for Account...',
+        placeholder: <?= tj('Search for Account...') ?>,
         allowClear: true,
         dropdownAutoWidth: true,
         minimumInputLength: 1, // Start searching after 1 letter
@@ -224,7 +224,7 @@ function addDebitRow() {
     row.innerHTML = `
         <td>
             <select class="form-select form-select-sm account-select-ajax" name="debit_accounts[]" required>
-                <option value="">Select Account</option>
+                <option value="">${<?= tj('Select Account') ?>}</option>
             </select>
         </td>
         <td>
@@ -251,7 +251,7 @@ function addCreditRow() {
     row.innerHTML = `
         <td>
             <select class="form-select form-select-sm account-select-ajax" name="credit_accounts[]" required>
-                <option value="">Select Account</option>
+                <option value="">${<?= tj('Select Account') ?>}</option>
             </select>
         </td>
         <td>
@@ -321,7 +321,7 @@ $(document).ready(function() {
         e.preventDefault();
         
         const saveBtn = $('#saveJournalBtn');
-        saveBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+        saveBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Saving...') ?>+'');
         
         const formData = new FormData(this);
         
@@ -340,12 +340,12 @@ $(document).ready(function() {
                     }, 1500);
                 } else {
                     $('#add-journal-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    saveBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Journal Entry');
+                    saveBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Journal Entry') ?>+'');
                 }
             },
             error: function() {
-                $('#add-journal-message').html('<div class="alert alert-danger">Server error occurred</div>');
-                saveBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Journal Entry');
+                $('#add-journal-message').html('<div class="alert alert-danger">'+<?= tj('Server error occurred') ?>+'</div>');
+                saveBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Journal Entry') ?>+'');
             }
         });
     });

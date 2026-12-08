@@ -9,13 +9,13 @@
  */
 $tenderNavActive = $tenderNavActive ?? '';
 $tenderNavTabs = [
-    'view' => ['label' => 'Details',            'icon' => 'bi-file-earmark-text', 'route' => 'tender_view'],
-    'edit' => ['label' => 'Edit',                'icon' => 'bi-pencil',            'route' => 'tender_edit'],
-    'boq'  => ['label' => 'Bills of Quantities', 'icon' => 'bi-receipt-cutoff',    'route' => 'tender_boq'],
-    'materials' => ['label' => 'Materials Schedule', 'icon' => 'bi-boxes',         'route' => 'tender_materials'],
-    'checklist' => ['label' => 'Checklist',          'icon' => 'bi-check2-square', 'route' => 'tender_checklist'],
-    'fot'  => ['label' => 'Form of Tender',           'icon' => 'bi-envelope-paper', 'route' => 'tender_form_of_tender'],
-    'print' => ['label' => 'Preview & Print',          'icon' => 'bi-printer',        'route' => 'tender_print'],
+    'view' => ['label' => t('Details'),            'icon' => 'bi-file-earmark-text', 'route' => 'tender_view'],
+    'edit' => ['label' => t('Edit'),                'icon' => 'bi-pencil',            'route' => 'tender_edit'],
+    'boq'  => ['label' => t('Bills of Quantities'), 'icon' => 'bi-receipt-cutoff',    'route' => 'tender_boq'],
+    'materials' => ['label' => t('Materials Schedule'), 'icon' => 'bi-boxes',         'route' => 'tender_materials'],
+    'checklist' => ['label' => t('Checklist'),          'icon' => 'bi-check2-square', 'route' => 'tender_checklist'],
+    'fot'  => ['label' => t('Form of Tender'),           'icon' => 'bi-envelope-paper', 'route' => 'tender_form_of_tender'],
+    'print' => ['label' => t('Preview & Print'),          'icon' => 'bi-printer',        'route' => 'tender_print'],
 ];
 ?>
 <div class="d-flex flex-wrap gap-2 mb-3 no-print">

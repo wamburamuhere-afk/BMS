@@ -48,7 +48,7 @@ if (empty($_SESSION['scope']['is_admin'])) {
     $gate->execute([intval($supplier_id)]);
     if (!$gate->fetchColumn()) {
         if (!headers_sent()) http_response_code(403);
-        die('Access denied: this sub-contractor is not in your project scope.');
+        die(t('Access denied: this sub-contractor is not in your project scope.'));
     }
 }
 
@@ -175,7 +175,7 @@ $ri_count_stmt->execute([$supplier_id]);
 $received_invoices_count = (int)$ri_count_stmt->fetchColumn();
 
 // Company settings (needed for print dialog JS)
-$company_name = getSetting('company_name') ?: 'BJP Technologies';
+$company_name = getSetting('company_name') ?: t('BJP Technologies');
 $company_logo = getSetting('company_logo') ?: '';
 
 // Statistics
@@ -309,7 +309,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     <table class="table table-sm border-0">
                         <tr><td class="text-muted border-0"><?= t('Status:') ?></td><td class="border-0"><span class="badge bg-<?= get_status_badge($sc['status']) ?>"><?= ucfirst($sc['status']) ?></span></td></tr>
                         <tr><td class="text-muted border-0"><?= t('Type:') ?></td><td class="border-0"><?= !empty($sc['supplier_type']) ? caseFormat($sc['supplier_type']) : 'N/A' ?></td></tr>
-                        <tr><td class="text-muted border-0"><?= t('Category:') ?></td><td class="border-0"><?= !empty($sc['category_name']) ? caseFormat($sc['category_name']) : 'General' ?></td></tr>
+                        <tr><td class="text-muted border-0"><?= t('Category:') ?></td><td class="border-0"><?= !empty($sc['category_name']) ? caseFormat($sc['category_name']) : t('General') ?></td></tr>
                         <tr><td class="text-muted border-0"><?= t('Year:') ?></td><td class="border-0"><?= htmlspecialchars($sc['year'] ?? 'N/A') ?></td></tr>
                         <tr><td class="text-muted border-0"><?= t('Projects:') ?></td><td class="border-0"><span class="badge bg-primary"><?= $total_projects ?></span> <?= $total_projects == 1 ? t('project') : t('projects') ?></td></tr>
                         <tr><td class="text-muted border-0"><?= t('TIN:') ?></td><td class="border-0"><?= htmlspecialchars($sc['tax_id'] ?? 'N/A') ?></td></tr>
@@ -390,7 +390,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                         <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('Ward:') ?></strong> <?= !empty($sc['ward']) ? caseFormat($sc['ward']) : 'N/A' ?></p></div>
                         <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('Street/Village:') ?></strong> <?= !empty($sc['village']) ? caseFormat($sc['village']) : 'N/A' ?></p></div>
                         <div class="col-6"><p class="mb-0 text-muted small"><strong><?= t('Zip:') ?></strong> <?= htmlspecialchars($sc['postal_code'] ?: 'N/A') ?></p></div>
-                        <div class="col-12"><p class="mb-0 text-muted small"><strong><?= t('Country:') ?></strong> <?= !empty($sc['country']) ? caseFormat($sc['country']) : 'Tanzania' ?></p></div>
+                        <div class="col-12"><p class="mb-0 text-muted small"><strong><?= t('Country:') ?></strong> <?= !empty($sc['country']) ? caseFormat($sc['country']) : t('Tanzania') ?></p></div>
                     </div>
                 </div>
             </div>
@@ -468,7 +468,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                                 <?php if ($role): ?>
                                                     <br><small class="text-muted"><?= htmlspecialchars($role) ?></small>
                                                 <?php endif; ?>
-                                                <?php if (!empty($proj['is_primary'])): ?><br><small class="text-muted fst-italic">at registration</small><?php endif; ?>
+                                                <?php if (!empty($proj['is_primary'])): ?><br><small class="text-muted fst-italic"><?= t('at registration') ?></small><?php endif; ?>
                                             </td>
                                             <td><span class="badge bg-<?= get_status_badge($proj['status']) ?>"><?= ucfirst($proj['status']) ?></span></td>
                                             <td class="text-end">
@@ -624,7 +624,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-receipt me-1"></i> <span id="riScModalTitle">Record Bill</span></h5>
+                <h5 class="modal-title"><i class="bi bi-receipt me-1"></i> <span id="riScModalTitle"><?= t('Record Bill') ?></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="riScForm" enctype="multipart/form-data" autocomplete="off">
@@ -640,13 +640,13 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                             <label class="form-label"><?= t('Invoice Reference') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="text" class="form-control" name="invoice_ref" id="risc_invoice_ref" placeholder="<?= t('Auto-generating...') ?>" required>
-                                <button type="button" class="btn btn-outline-secondary" id="riScBtnRefresh" onclick="generateRiScRef()" title="Regenerate reference"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button type="button" class="btn btn-outline-secondary" id="riScBtnRefresh" onclick="generateRiScRef()" title="<?= htmlspecialchars(t('Regenerate reference')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
                             </div>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><?= t('Project') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="project_id" id="risc_project_id" required>
-                                <option value="">-- Select Project --</option>
+                                <option value="">-- <?= t('Select Project') ?> --</option>
                                 <?php foreach ($sc_projects as $proj): ?>
                                 <option value="<?= $proj['project_id'] ?>"><?= caseFormat($proj['project_name']) ?></option>
                                 <?php endforeach; ?>
@@ -664,7 +664,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><?= t('Basis Reference') ?></label>
-                            <input type="text" class="form-control" name="sc_basis_ref" id="risc_basis_ref" placeholder="e.g. IPC-03, Milestone-2">
+                            <input type="text" class="form-control" name="sc_basis_ref" id="risc_basis_ref" placeholder="<?= htmlspecialchars(t('e.g. IPC-03, Milestone-2')) ?>">
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><?= t('Date Raised') ?> <span class="text-danger">*</span></label>
@@ -705,7 +705,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> Record Payment — <?= !empty($sc['supplier_name']) ? caseFormat($sc['supplier_name']) : 'Sub-Contractor' ?></h5>
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> <?= t('Record Payment') ?> — <?= !empty($sc['supplier_name']) ? caseFormat($sc['supplier_name']) : t('Sub-Contractor') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -715,13 +715,13 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     <div class="col-12">
                         <label class="form-label fw-bold small"><?= t('Project') ?> <span class="text-danger">*</span></label>
                         <select class="form-select select2-static" id="scRpProject">
-                            <option value="">-- Select Project --</option>
+                            <option value="">-- <?= t('Select Project') ?> --</option>
                             <?php foreach ($sc_projects as $proj): ?>
                             <option value="<?= (int)$proj['project_id'] ?>"><?= caseFormat($proj['project_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                         <?php if (empty($sc_projects)): ?>
-                        <small class="text-danger">This sub-contractor is not assigned to any project yet. Assign a project before recording a payment.</small>
+                        <small class="text-danger"><?= t('This sub-contractor is not assigned to any project yet. Assign a project before recording a payment.') ?></small>
                         <?php endif; ?>
                     </div>
                     <div class="col-12">
@@ -759,10 +759,10 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     </div>
                     <div class="col-md-6">
                         <label class="form-label fw-bold small"><?= t('Reference Number') ?></label>
-                        <input type="text" class="form-control" id="scRpRef" placeholder="e.g. bank ref, cheque no...">
+                        <input type="text" class="form-control" id="scRpRef" placeholder="<?= htmlspecialchars(t('e.g. bank ref, cheque no...')) ?>">
                     </div>
                     <div class="col-md-6">
-                        <label class="form-label fw-bold small"><?= t('Receipt Number') ?> <span class="text-muted small fw-normal">(from SC)</span></label>
+                        <label class="form-label fw-bold small"><?= t('Receipt Number') ?> <span class="text-muted small fw-normal"><?= t('(from SC)') ?></span></label>
                         <input type="text" class="form-control" id="scRpReceipt" placeholder="<?= t('Receipt no. provided by SC') ?>">
                     </div>
                     <div class="col-12">
@@ -812,7 +812,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="editSCModalLabel"><i class="bi bi-pencil"></i> <?= t('Edit Sub-Contractor') ?></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="editSCForm" method="POST" enctype="multipart/form-data">
                 <input type="hidden" name="supplier_id" id="edit_sc_id">
@@ -853,18 +853,18 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Year') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select" id="edit_sc_year" name="year" required>
-                                        <option value="">Select Year</option>
+                                        <option value=""><?= t('Select Year') ?></option>
                                         <?php $cy = date('Y'); for ($y = $cy; $y >= $cy - 10; $y--) echo "<option value='$y'>$y</option>"; ?>
-                                        <option value="other">Other...</option>
+                                        <option value="other"><?= t('Other...') ?></option>
                                     </select>
                                     <div id="edit_sc_year_other_wrap" class="mt-2" style="display:none;"><input type="text" class="form-control" id="edit_sc_year_other" name="year_other" placeholder="<?= t('Enter year') ?>"></div>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Category') ?></label>
                                     <select class="form-select" id="edit_category_id" name="category_id">
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= t('Select Category') ?></option>
                                         <?php foreach ($categories as $cat): ?><option value="<?= $cat['category_id'] ?>"><?= caseFormat($cat['category_name']) ?></option><?php endforeach; ?>
-                                        <option value="other">Other...</option>
+                                        <option value="other"><?= t('Other...') ?></option>
                                     </select>
                                     <div id="edit_category_id_other_wrap" class="mt-2" style="display:none;"><input type="text" class="form-control" id="edit_category_id_other" name="category_other" placeholder="<?= t('Enter category') ?>"></div>
                                 </div>
@@ -881,7 +881,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Linked Project (Optional)') ?></label>
                                     <select class="form-select select2-static" id="edit_project_id" name="project_id">
-                                        <option value="">-- No linked project --</option>
+                                        <option value="">-- <?= t('No linked project') ?> --</option>
                                         <?php foreach ($all_projects as $proj): ?>
                                         <option value="<?= $proj['project_id'] ?>"><?= htmlspecialchars($proj['project_name']) ?></option>
                                         <?php endforeach; ?>
@@ -926,13 +926,13 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Payment Terms') ?></label>
                                     <select class="form-select" id="edit_payment_terms" name="payment_terms">
-                                        <option value="">Select...</option>
-                                        <option value="Cash">Cash</option>
-                                        <option value="Net 15">Net 15</option>
-                                        <option value="Net 30">Net 30</option>
-                                        <option value="Net 60">Net 60</option>
-                                        <option value="Due on Receipt">Due on Receipt</option>
-                                        <option value="other">Other...</option>
+                                        <option value=""><?= t('Select...') ?></option>
+                                        <option value="Cash"><?= t('Cash') ?></option>
+                                        <option value="Net 15"><?= t('Net 15') ?></option>
+                                        <option value="Net 30"><?= t('Net 30') ?></option>
+                                        <option value="Net 60"><?= t('Net 60') ?></option>
+                                        <option value="Due on Receipt"><?= t('Due on Receipt') ?></option>
+                                        <option value="other"><?= t('Other...') ?></option>
                                     </select>
                                     <div id="edit_payment_terms_other_wrap" class="mt-2" style="display:none;"><input type="text" class="form-control" id="edit_payment_terms_other" name="payment_terms_other" placeholder="<?= t('Enter terms') ?>"></div>
                                 </div>
@@ -940,13 +940,13 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                                     <label class="form-label"><?= t('Currency') ?></label>
                                     <select class="form-select" id="edit_currency" name="currency">
                                         <?php if (bmsIsDefaultCurrency()): /* TZS company: the list as before */ ?>
-                                        <option value="">Select...</option>
+                                        <option value=""><?= t('Select...') ?></option>
                                         <option value="TZS">TZS</option>
                                         <option value="USD">USD</option>
                                         <option value="KES">KES</option>
                                         <option value="EUR">EUR</option>
                                         <option value="GBP">GBP</option>
-                                        <option value="other">Other...</option>
+                                        <option value="other"><?= t('Other...') ?></option>
                                         <?php else: /* other currency: only the company's own (core/currency.php) */ ?>
                                         <?= bmsCompanyCurrencyOptionHtml() ?>
                                         <?php endif; ?>
@@ -1015,7 +1015,7 @@ function editSC(id) {
             // Location cascade prefill (unmatched legacy values are kept as
             // extra options instead of being wiped).
             editLocationCascade.setValues({
-                country:  d.country || 'Tanzania',
+                country:  d.country || <?= tj('Tanzania') ?>,
                 region:   d.state || '',
                 district: d.city || '',
                 ward:     d.ward || '',
@@ -1038,7 +1038,7 @@ function editSC(id) {
             }
             $('#editSCModal').modal('show');
         } else {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
         }
     });
 }
@@ -1055,9 +1055,9 @@ $('#editSCForm').on('submit', function(e) {
         dataType: 'json',
         success: function(res) {
             if (res.success) {
-                Swal.fire('Updated', res.message, 'success').then(() => location.reload());
+                Swal.fire(<?= tj('Updated') ?>, res.message, 'success').then(() => location.reload());
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }
     });
@@ -1076,14 +1076,14 @@ const scId = <?= (int)$supplier_id ?>;
 $('#editSCModal').on('shown.bs.modal', function () {
     const sel = $('#edit_project_id');
     if (!sel.hasClass('select2-hidden-accessible')) {
-        sel.select2({ theme: 'bootstrap-5', dropdownParent: $('#editSCModal'), placeholder: 'Search project...', allowClear: true, width: '100%' });
+        sel.select2({ theme: 'bootstrap-5', dropdownParent: $('#editSCModal'), placeholder: <?= tj('Search project...') ?>, allowClear: true, width: '100%' });
     }
 });
 
 $('#assignProjectModal').on('shown.bs.modal', function () {
     const sel = $('#assignProjectSelect');
     if (!sel.hasClass('select2-hidden-accessible')) {
-        sel.select2({ theme: 'bootstrap-5', dropdownParent: $('#assignProjectModal'), placeholder: 'Search project...', allowClear: true, width: '100%' });
+        sel.select2({ theme: 'bootstrap-5', dropdownParent: $('#assignProjectModal'), placeholder: <?= tj('Search project...') ?>, allowClear: true, width: '100%' });
     }
     sel.val(null).trigger('change');
 });
@@ -1096,16 +1096,16 @@ function openAssignProjectModal() {
 $(document).on('submit', '#assignProjectForm', function(e) {
     e.preventDefault();
     const projectId = $('#assignProjectSelect').val();
-    if (!projectId) { Swal.fire('Warning', 'Please select a project.', 'warning'); return; }
+    if (!projectId) { Swal.fire(<?= tj('Warning') ?>, <?= tj('Please select a project.') ?>, 'warning'); return; }
     $.post(APP_URL + '/api/assign_sc_to_project.php', {
         action: 'assign', supplier_id: scId, project_id: projectId
     }, function(res) {
         if (res.success) {
             $('#assignProjectModal').modal('hide');
-            Swal.fire({ icon: 'success', title: 'Assigned!', text: res.message, timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Assigned!') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
         }
     }, 'json');
 });
@@ -1116,7 +1116,7 @@ $(document).ready(function () {
         responsive: false,
         order: [[0, 'asc']],
         columnDefs: [{ orderable: false, targets: -1 }, $.extend({ targets: 0 }, BMSSerial.column())],
-        language: { emptyTable: 'Not assigned to any project yet.', zeroRecords: 'No matching projects found.' },
+        language: { emptyTable: <?= tj('Not assigned to any project yet.') ?>, zeroRecords: <?= tj('No matching projects found.') ?> },
         drawCallback: function () {
             renderProjectCards(this.api().rows({ page: 'current' }).data().toArray());
         }
@@ -1126,7 +1126,7 @@ $(document).ready(function () {
         responsive: false,
         order: [[0, 'asc']],
         columnDefs: [{ orderable: false, targets: -1 }, $.extend({ targets: 0 }, BMSSerial.column())],
-        language: { emptyTable: 'No recent payment history found.', zeroRecords: 'No matching payments found.' },
+        language: { emptyTable: <?= tj('No recent payment history found.') ?>, zeroRecords: <?= tj('No matching payments found.') ?> },
         drawCallback: function () {
             renderPaymentCards(this.api().rows({ page: 'current' }).data().toArray());
         }
@@ -1144,22 +1144,22 @@ $(document).ready(function () {
 
 function deletePayment(paymentId, voucherNo) {
     Swal.fire({
-        title: 'Delete Payment?',
-        text: 'Delete payment "' + (voucherNo || '#' + paymentId) + '"? This cannot be undone.',
+        title: <?= tj('Delete Payment?') ?>,
+        text: <?= tj('Delete payment "') ?> + (voucherNo || '#' + paymentId) + '"? This cannot be undone.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (r.isConfirmed) {
             // These rows are sub-contractor payments (sc_payments) — use the SC
             // endpoint so the cash/bank outflow is reversed and the balance restored.
             $.post(APP_URL + '/api/sc/delete_payment.php', { id: paymentId }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -1175,14 +1175,14 @@ function saveScRecordPayment() {
     const account    = $('#scRpAccount').val();
     const $msg = $('#scRpMsg');
 
-    if (!projectId) { $msg.html('<div class="alert alert-warning py-2 small mb-0">Please select the project this payment is for.</div>'); return; }
-    if (!amount || amount <= 0) { $msg.html('<div class="alert alert-warning py-2 small mb-0">Please enter a valid amount.</div>'); return; }
-    if (!method) { $msg.html('<div class="alert alert-warning py-2 small mb-0">Please select a payment method.</div>'); return; }
-    if (!account) { $msg.html('<div class="alert alert-warning py-2 small mb-0">Please choose the account the payment was made from (Paid From).</div>'); return; }
+    if (!projectId) { $msg.html('<div class="alert alert-warning py-2 small mb-0">'+<?= tj('Please select the project this payment is for.') ?>+'</div>'); return; }
+    if (!amount || amount <= 0) { $msg.html('<div class="alert alert-warning py-2 small mb-0">'+<?= tj('Please enter a valid amount.') ?>+'</div>'); return; }
+    if (!method) { $msg.html('<div class="alert alert-warning py-2 small mb-0">'+<?= tj('Please select a payment method.') ?>+'</div>'); return; }
+    if (!account) { $msg.html('<div class="alert alert-warning py-2 small mb-0">'+<?= tj('Please choose the account the payment was made from (Paid From).') ?>+'</div>'); return; }
 
     const $btn = $('#scRpSaveBtn');
     const orig = $btn.html();
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
     $.post(APP_URL + '/api/sc/add_payment.php', {
         supplier_id: supplierId,
@@ -1198,13 +1198,13 @@ function saveScRecordPayment() {
     }, function(res) {
         if (res.success) {
             $('#scRecordPaymentModal').modal('hide');
-            Swal.fire({ icon: 'success', title: 'Payment Recorded', timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Payment Recorded') ?>, timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            $msg.html('<div class="alert alert-danger py-2 small mb-0">' + (res.message || 'Failed to record payment.') + '</div>');
+            $msg.html('<div class="alert alert-danger py-2 small mb-0">' + (res.message || <?= tj('Failed to record payment.') ?>) + '</div>');
         }
     }, 'json').fail(function() {
-        $msg.html('<div class="alert alert-danger py-2 small mb-0">Server error. Please try again.</div>');
+        $msg.html('<div class="alert alert-danger py-2 small mb-0">'+<?= tj('Server error. Please try again.') ?>+'</div>');
     }).always(function() {
         $btn.prop('disabled', false).html(orig);
     });
@@ -1233,7 +1233,7 @@ function initRiScTable() {
         pageLength: 10,
         order: [[3, 'desc']],
         columnDefs: [{ orderable: false, targets: -1 }, $.extend({ targets: 0 }, BMSSerial.column())],
-        language: { emptyTable: 'No received invoices recorded yet.', zeroRecords: 'No matching invoices.' },
+        language: { emptyTable: <?= tj('No received invoices recorded yet.') ?>, zeroRecords: <?= tj('No matching invoices.') ?> },
         drawCallback: function () {
             renderRiScCards(this.api().rows({ page: 'current' }).data().toArray());
         }
@@ -1268,7 +1268,7 @@ function loadRiSc() {
         riScTable.draw();
     }).fail(function (xhr) {
         console.error('loadRiSc failed — HTTP ' + xhr.status + ': ' + xhr.responseText);
-        Swal.fire({ icon: 'error', title: 'Could not load invoices', text: 'HTTP ' + xhr.status + '. Check console for details.' });
+        Swal.fire({ icon: 'error', title: <?= tj('Could not load invoices') ?>, text: 'HTTP ' + xhr.status + '. Check console for details.' });
     });
 }
 
@@ -1280,13 +1280,13 @@ function riScStatusBadge(status) {
 function riScActions(row) {
     let items = '';
     if (row.attachment) {
-        items += `<li><button class="dropdown-item py-2 rounded" onclick="riScViewAttachment('${safeOutput(row.attachment)}')"><i class="bi bi-paperclip text-info me-2"></i> View Attachment</button></li>`;
+        items += `<li><button class="dropdown-item py-2 rounded" onclick="riScViewAttachment('${safeOutput(row.attachment)}')"><i class="bi bi-paperclip text-info me-2"></i> ${<?= tj('View Attachment') ?>}</button></li>`;
     }
     if (RI_CAN_EDIT) {
-        items += `<li><button class="dropdown-item py-2 rounded" onclick="riScEditRow(${row.id})"><i class="bi bi-pencil text-primary me-2"></i> Edit</button></li>`;
+        items += `<li><button class="dropdown-item py-2 rounded" onclick="riScEditRow(${row.id})"><i class="bi bi-pencil text-primary me-2"></i> ${<?= tj('Edit') ?>}</button></li>`;
     }
     if (RI_CAN_DEL) {
-        items += `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 rounded text-danger" onclick="riScDeleteRow(${row.id}, '${safeOutput(row.invoice_ref)}')"><i class="bi bi-trash text-danger me-2"></i> Delete</button></li>`;
+        items += `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 rounded text-danger" onclick="riScDeleteRow(${row.id}, '${safeOutput(row.invoice_ref)}')"><i class="bi bi-trash text-danger me-2"></i> ${<?= tj('Delete') ?>}</button></li>`;
     }
     return `<div class="dropdown d-flex justify-content-end">
         <button class="btn btn-sm btn-outline-primary dropdown-toggle shadow-sm px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -1310,8 +1310,8 @@ function openRiScModal(isEdit) {
     if (!isEdit) {
         $('#riScAction').val('create');
         $('#riScId').val('');
-        $('#riScModalTitle').text('Record Bill');
-        $('#riScSaveBtn').html('<i class="bi bi-check-circle me-1"></i> Save Invoice');
+        $('#riScModalTitle').text(<?= tj('Record Bill') ?>);
+        $('#riScSaveBtn').html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Invoice') ?>+'');
         document.getElementById('riScForm').reset();
         $('#risc_date_recorded').val('<?= date('Y-m-d') ?>');
         $('#risc_current_attachment').empty();
@@ -1325,12 +1325,12 @@ function openRiScModal(isEdit) {
 
 function riScEditRow(id) {
     $.getJSON(RI_SC_API_URL, { action: 'get', id: id }, function (res) {
-        if (!res.success) { Swal.fire('Error', res.message || 'Could not load record.', 'error'); return; }
+        if (!res.success) { Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Could not load record.') ?>, 'error'); return; }
         const d = res.data;
         $('#riScAction').val('update');
         $('#riScId').val(d.id);
-        $('#riScModalTitle').text('Edit Bill');
-        $('#riScSaveBtn').html('<i class="bi bi-check-circle me-1"></i> Update Invoice');
+        $('#riScModalTitle').text(<?= tj('Edit Bill') ?>);
+        $('#riScSaveBtn').html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Update Invoice') ?>+'');
         $('#risc_invoice_ref').val(d.invoice_ref);
         $('#risc_project_id').val(d.project_id).trigger('change');
         $('#risc_basis').val(d.sc_invoice_basis || '').trigger('change');
@@ -1341,7 +1341,7 @@ function riScEditRow(id) {
         $('#risc_notes').val(d.notes || '');
         if (d.attachment) {
             const fname = d.attachment.split('/').pop();
-            $('#risc_current_attachment').html('<i class="bi bi-paperclip me-1"></i>Current: <a href="' + APP_URL + '/' + d.attachment + '" target="_blank">' + fname + '</a>');
+            $('#risc_current_attachment').html('<i class="bi bi-paperclip me-1"></i>'+<?= tj('Current:') ?>+' <a href="' + APP_URL + '/' + d.attachment + '" target="_blank">' + fname + '</a>');
         } else {
             $('#risc_current_attachment').empty();
         }
@@ -1351,12 +1351,12 @@ function riScEditRow(id) {
 
 function riScDeleteRow(id, ref) {
     Swal.fire({
-        title: 'Delete Invoice?',
-        text: 'Delete invoice "' + ref + '"? This cannot be undone.',
+        title: <?= tj('Delete Invoice?') ?>,
+        text: <?= tj('Delete invoice "') ?> + ref + '"? This cannot be undone.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(RI_SC_API_URL, {
@@ -1364,10 +1364,10 @@ function riScDeleteRow(id, ref) {
             _csrf: $('input[name="_csrf"]').first().val()
         }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1500, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1500, showConfirmButton: false });
                 loadRiSc();
             } else {
-                Swal.fire('Error', res.message || 'Could not delete.', 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Could not delete.') ?>, 'error');
             }
         }, 'json');
     });
@@ -1377,7 +1377,7 @@ $('#riScForm').on('submit', function (e) {
     e.preventDefault();
     const btn  = $('#riScSaveBtn');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({
         url: RI_SC_API_URL,
         type: 'POST',
@@ -1389,12 +1389,12 @@ $('#riScForm').on('submit', function (e) {
             if (res.success) {
                 $('#riScModal').modal('hide');
                 loadRiSc();
-                Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, timer: 2000, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, timer: 2000, showConfirmButton: false });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Something went wrong.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Something went wrong.') ?> });
             }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
         complete: function () { btn.prop('disabled', false).html(orig); }
     });
 });
@@ -1402,7 +1402,7 @@ $('#riScForm').on('submit', function (e) {
 $('#riScModal').on('shown.bs.modal', function () {
     $('#risc_project_id, #risc_basis').each(function () {
         if (!$(this).hasClass('select2-hidden-accessible')) {
-            $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#riScModal'), placeholder: 'Select...', allowClear: true, width: '100%' });
+            $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#riScModal'), placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
         }
     });
 }).on('hidden.bs.modal', function () {
@@ -1415,7 +1415,7 @@ $('#riScModal').on('shown.bs.modal', function () {
 function renderRiScCards(rows) {
     const $cv = $('#scRiCardView');
     if (!rows.length) {
-        $cv.html('<div class="text-center py-4 text-muted small">No invoices recorded yet.</div>');
+        $cv.html('<div class="text-center py-4 text-muted small">'+<?= tj('No invoices recorded yet.') ?>+'</div>');
         return;
     }
     let html = '';
@@ -1434,10 +1434,10 @@ function renderRiScCards(rows) {
                 <div class="text-muted">${proj}</div>
                 <div class="text-muted">${basis}</div>
                 <div class="mt-1 d-flex justify-content-between">
-                    <span>Raised: ${raised}</span>
+                    <span>${<?= tj('Raised:') ?>} ${raised}</span>
                     <span class="ms-2">${status}</span>
                 </div>
-                <div class="mt-1 fw-bold">Amount: ${amt}</div>
+                <div class="mt-1 fw-bold">${<?= tj('Amount:') ?>} ${amt}</div>
             </div>
             <div class="card-footer bg-white border-top p-0">
                 <div style="display:flex;flex-wrap:nowrap;gap:4px;padding:6px;">${acts}</div>
@@ -1492,7 +1492,7 @@ function applyProjectsView() {
 function renderProjectCards(rows) {
     const $cv = $('#scProjectsCardView');
     if (!rows || !rows.length) {
-        $cv.html('<div class="text-center py-4 text-muted small">Not assigned to any project.</div>');
+        $cv.html('<div class="text-center py-4 text-muted small">'+<?= tj('Not assigned to any project.') ?>+'</div>');
         return;
     }
     let html = '';
@@ -1501,9 +1501,9 @@ function renderProjectCards(rows) {
         <div class="card border-0 shadow-sm mb-2">
             <div class="card-body p-3" style="font-size:0.8rem;">
                 <div class="fw-bold">${row[1]}</div>
-                <div class="text-muted">Contract: ${row[2]}</div>
+                <div class="text-muted">${<?= tj('Contract:') ?>} ${row[2]}</div>
                 <div class="d-flex justify-content-between mt-1">
-                    <span>Assigned: ${row[3]}</span>
+                    <span>${<?= tj('Assigned:') ?>} ${row[3]}</span>
                     <span>${row[5]}</span>
                 </div>
             </div>
@@ -1528,7 +1528,7 @@ function applyPaymentsView() {
 function renderPaymentCards(rows) {
     const $cv = $('#scPaymentsCardView');
     if (!rows || !rows.length) {
-        $cv.html('<div class="text-center py-4 text-muted small">No payment history found.</div>');
+        $cv.html('<div class="text-center py-4 text-muted small">'+<?= tj('No payment history found.') ?>+'</div>');
         return;
     }
     let html = '';
@@ -1539,10 +1539,10 @@ function renderPaymentCards(rows) {
                 <div class="fw-bold">${row[1]}</div>
                 <div class="text-muted">${row[5]}</div>
                 <div class="d-flex justify-content-between mt-1">
-                    <span>Date: ${row[2]}</span>
+                    <span>${<?= tj('Date:') ?>} ${row[2]}</span>
                     <span>${row[4]}</span>
                 </div>
-                <div class="mt-1 fw-bold">Amount: ${row[3]}</div>
+                <div class="mt-1 fw-bold">${<?= tj('Amount:') ?>} ${row[3]}</div>
             </div>
             <div class="card-footer bg-white border-top p-0">
                 <div style="display:flex;flex-wrap:nowrap;gap:4px;padding:6px;">${row[6]}</div>
@@ -1554,22 +1554,22 @@ function renderPaymentCards(rows) {
 
 function removeFromProject(projectId, projectName) {
     Swal.fire({
-        title: 'Remove from Project?',
-        text: 'Remove this sub-contractor from "' + projectName + '"?',
+        title: <?= tj('Remove from Project?') ?>,
+        text: <?= tj('Remove this sub-contractor from "') ?> + projectName + '"?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Remove'
+        confirmButtonText: <?= tj('Yes, Remove') ?>
     }).then(r => {
         if (r.isConfirmed) {
             $.post(APP_URL + '/api/assign_sc_to_project.php', {
                 action: 'unassign', supplier_id: scId, project_id: projectId
             }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Removed!', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Removed!') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -1583,23 +1583,23 @@ function removeFromProject(projectId, projectName) {
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius:12px;">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-diagram-3 me-2"></i> Assign to Project</h5>
+                <h5 class="modal-title"><i class="bi bi-diagram-3 me-2"></i> <?= t('Assign to Project') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="assignProjectForm">
                 <div class="modal-body p-4">
                     <label class="form-label fw-bold"><?= t('Select Project') ?></label>
                     <select class="form-select select2-static" id="assignProjectSelect" required>
-                        <option value="">-- Choose a project --</option>
+                        <option value="">-- <?= t('Choose a project') ?> --</option>
                         <?php foreach ($all_projects as $proj): ?>
                         <option value="<?= $proj['project_id'] ?>"><?= htmlspecialchars($proj['project_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <div class="form-text text-muted mt-1">Projects already assigned will be ignored (no duplicate).</div>
+                    <div class="form-text text-muted mt-1"><?= t('Projects already assigned will be ignored (no duplicate).') ?></div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Assign</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Assign') ?></button>
                 </div>
             </form>
         </div>

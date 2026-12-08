@@ -89,7 +89,7 @@ try {
     $paid  = (float)$pdo->query("SELECT COALESCE(SUM(amount),0) FROM pos_sale_payments WHERE sale_id = " . (int)$sale_id)->fetchColumn();
     $balance = round($grand - $paid, 2);
     if ($balance <= 0.01) { throw new Exception(t('This sale is already fully paid.')); }
-    if ($amount > $balance + 0.01) { throw new Exception(t('Payment exceeds the balance due (') . number_format($balance, 2) . ').'); }
+    if ($amount > $balance + 0.01) { throw new Exception(strtr(t('Payment exceeds the balance due ({0}).'), ['{0}' => (number_format($balance,2))])); }
 
     // Record the payment.
     $pdo->prepare("INSERT INTO pos_sale_payments (client_uuid, sale_id, amount, payment_method, reference, notes, received_by, created_at)

@@ -36,12 +36,12 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-tags"></i> Supplier Categories</h2>
-                    <p class="text-muted mb-0">Manage supplier categories for better organization</p>
+                    <h2><i class="bi bi-tags"></i> <?= t('Supplier Categories') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Manage supplier categories for better organization') ?></p>
                 </div>
                 <?php if ($can_create_categories): ?>
                 <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
-                    <i class="bi bi-plus-circle"></i> Add Category
+                    <i class="bi bi-plus-circle"></i> <?= t('Add Category') ?>
                 </button>
                 <?php endif; ?>
             </div>
@@ -51,7 +51,7 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- Categories Table -->
     <div class="card">
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">All Categories</h5>
+            <h5 class="mb-0"><?= t('All Categories') ?></h5>
         </div>
         <div class="card-body">
             <div id="form-message" class="mb-3"></div>
@@ -61,12 +61,12 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <table id="supplierCategoriesTable" class="table table-striped table-hover w-100">
                         <thead>
                             <tr>
-                                <th>Category Name</th>
-                                <th>Description</th>
-                                <th>Suppliers</th>
-                                <th>Status</th>
-                                <th>Created By</th>
-                                <th>Actions</th>
+                                <th><?= t('Category Name') ?></th>
+                                <th><?= t('Description') ?></th>
+                                <th><?= t('Suppliers') ?></th>
+                                <th><?= t('Status') ?></th>
+                                <th><?= t('Created By') ?></th>
+                                <th><?= t('Actions') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -101,19 +101,19 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if ($can_manage_categories): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="editCategory(<?= $category['category_id'] ?>)">
-                                                    <i class="bi bi-pencil"></i> Edit
+                                                    <i class="bi bi-pencil"></i> <?= t('Edit') ?>
                                                 </a>
                                             </li>
                                             <?php if ($category['status'] == 'active'): ?>
                                             <li>
                                                 <a class="dropdown-item text-warning" href="#" onclick="updateCategoryStatus(<?= $category['category_id'] ?>, 'inactive')">
-                                                    <i class="bi bi-pause-circle"></i> Deactivate
+                                                    <i class="bi bi-pause-circle"></i> <?= t('Deactivate') ?>
                                                 </a>
                                             </li>
                                             <?php else: ?>
                                             <li>
                                                 <a class="dropdown-item text-success" href="#" onclick="updateCategoryStatus(<?= $category['category_id'] ?>, 'active')">
-                                                    <i class="bi bi-play-circle"></i> Activate
+                                                    <i class="bi bi-play-circle"></i> <?= t('Activate') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -122,7 +122,7 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <?php if ($can_manage_categories): ?><li><hr class="dropdown-divider"></li><?php endif; ?>
                                             <li>
                                                 <a class="dropdown-item text-danger" href="#" onclick="confirmDeleteCategory(<?= $category['category_id'] ?>)">
-                                                    <i class="bi bi-trash"></i> Delete
+                                                    <i class="bi bi-trash"></i> <?= t('Delete') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -138,11 +138,11 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
             <?php else: ?>
                 <div class="text-center py-5">
                     <i class="bi bi-tags" style="font-size: 4rem; color: #6c757d;"></i>
-                    <h4 class="mt-3 text-muted">No Categories Found</h4>
-                    <p class="text-muted">Get started by adding your first category.</p>
+                    <h4 class="mt-3 text-muted"><?= t('No Categories Found') ?></h4>
+                    <p class="text-muted"><?= t('Get started by adding your first category.') ?></p>
                     <?php if ($can_create_categories): ?>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addCategoryModal">
-                        <i class="bi bi-plus-circle"></i> Add Your First Category
+                        <i class="bi bi-plus-circle"></i> <?= t('Add Your First Category') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -157,36 +157,36 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="addCategoryModalLabel">
-                    <i class="bi bi-plus-circle"></i> Add New Category
+                    <i class="bi bi-plus-circle"></i> <?= t('Add New Category') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addCategoryForm">
                 <div class="modal-body">
                     <div id="add-category-message" class="mb-3"></div>
                     
                     <div class="mb-3">
-                        <label for="category_name" class="form-label">Category Name <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="category_name" name="category_name" required placeholder="Enter category name">
+                        <label for="category_name" class="form-label"><?= t('Category Name') ?> <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="category_name" name="category_name" required placeholder="<?= htmlspecialchars(t('Enter category name')) ?>">
                     </div>
                     
                     <div class="mb-3">
-                        <label for="description" class="form-label">Description</label>
-                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="Category description"></textarea>
+                        <label for="description" class="form-label"><?= t('Description') ?></label>
+                        <textarea class="form-control" id="description" name="description" rows="3" placeholder="<?= htmlspecialchars(t('Category description')) ?>"></textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="status" class="form-label">Status</label>
+                        <label for="status" class="form-label"><?= t('Status') ?></label>
                         <select class="form-select" id="status" name="status">
-                            <option value="active" selected>Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active" selected><?= t('Active') ?></option>
+                            <option value="inactive"><?= t('Inactive') ?></option>
                         </select>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Save Category
+                        <i class="bi bi-check-circle"></i> <?= t('Save Category') ?>
                     </button>
                 </div>
             </form>
@@ -200,9 +200,9 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <div class="modal-header bg-warning text-dark">
                 <h5 class="modal-title" id="editCategoryModalLabel">
-                    <i class="bi bi-pencil"></i> Edit Category
+                    <i class="bi bi-pencil"></i> <?= t('Edit Category') ?>
                 </h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="editCategoryForm">
                 <div class="modal-body">
@@ -211,27 +211,27 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <input type="hidden" id="edit_category_id" name="category_id">
                     
                     <div class="mb-3">
-                        <label for="edit_category_name" class="form-label">Category Name <span class="text-danger">*</span></label>
+                        <label for="edit_category_name" class="form-label"><?= t('Category Name') ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="edit_category_name" name="category_name" required>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="edit_description" class="form-label">Description</label>
+                        <label for="edit_description" class="form-label"><?= t('Description') ?></label>
                         <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="edit_status" class="form-label">Status</label>
+                        <label for="edit_status" class="form-label"><?= t('Status') ?></label>
                         <select class="form-select" id="edit_status" name="status">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active"><?= t('Active') ?></option>
+                            <option value="inactive"><?= t('Inactive') ?></option>
                         </select>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-warning">
-                        <i class="bi bi-check-circle"></i> Update Category
+                        <i class="bi bi-check-circle"></i> <?= t('Update Category') ?>
                     </button>
                 </div>
             </form>
@@ -249,7 +249,7 @@ $(document).ready(function() {
             pageLength: 25,
             order: [[0, 'asc']],
             columnDefs: [{ orderable: false, targets: -1 }],
-            language: { emptyTable: 'No supplier categories found.', zeroRecords: 'No matching categories.' }
+            language: { emptyTable: <?= tj('No supplier categories found.') ?>, zeroRecords: <?= tj('No matching categories.') ?> }
         });
     }
 
@@ -260,7 +260,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: '<?= buildUrl('api/add_supplier_category.php') ?>',
@@ -275,12 +275,12 @@ $(document).ready(function() {
                     }, 1500);
                 } else {
                     $('#add-category-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Category');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Category') ?>+'');
                 }
             },
             error: function() {
-                $('#add-category-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Category');
+                $('#add-category-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred. Please try again.') ?>+'</div>');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Category') ?>+'');
             }
         });
     });
@@ -292,7 +292,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Updating...') ?>+'');
 
         $.ajax({
             url: '<?= buildUrl('api/update_supplier_category.php') ?>',
@@ -307,12 +307,12 @@ $(document).ready(function() {
                     }, 1500);
                 } else {
                     $('#edit-category-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Category');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Category') ?>+'');
                 }
             },
             error: function() {
-                $('#edit-category-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Category');
+                $('#edit-category-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred. Please try again.') ?>+'</div>');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Category') ?>+'');
             }
         });
     });
@@ -321,13 +321,13 @@ $(document).ready(function() {
     $('#addCategoryModal').on('hidden.bs.modal', function() {
         $('#addCategoryForm')[0].reset();
         $('#add-category-message').html('');
-        $('#addCategoryForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Category');
+        $('#addCategoryForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Category') ?>+'');
     });
     
     $('#editCategoryModal').on('hidden.bs.modal', function() {
         $('#editCategoryForm')[0].reset();
         $('#edit-category-message').html('');
-        $('#editCategoryForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Category');
+        $('#editCategoryForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Category') ?>+'');
     });
 });
 
@@ -349,13 +349,13 @@ function editCategory(categoryId) {
 
 function updateCategoryStatus(categoryId, status) {
     const c = SUPPLIER_CATEGORIES[categoryId];
-    const verb = status === 'active' ? 'Activate' : 'Deactivate';
+    const verb = status === 'active' ? <?= tj('Activate') ?> : <?= tj('Deactivate') ?>;
     Swal.fire({
         title: verb + ' category?',
         text: c ? c.category_name : '',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, ' + verb
+        confirmButtonText: <?= tj('Yes, ') ?> + verb
     }).then(r => {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -365,13 +365,13 @@ function updateCategoryStatus(categoryId, status) {
             dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Updated', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Updated') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); }
         });
     });
 }
@@ -379,12 +379,12 @@ function updateCategoryStatus(categoryId, status) {
 function confirmDeleteCategory(categoryId) {
     const c = SUPPLIER_CATEGORIES[categoryId];
     Swal.fire({
-        title: 'Delete category?',
+        title: <?= tj('Delete category?') ?>,
         text: (c ? c.category_name + ' — ' : '') + 'This cannot be undone.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -394,13 +394,13 @@ function confirmDeleteCategory(categoryId) {
             dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Deleted', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Deleted') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); }
         });
     });
 }

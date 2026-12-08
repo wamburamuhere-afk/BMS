@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated() || (!isAdmin() && !canEdit('cash_register'))) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized. Manager access required.']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized. Manager access required.')]);
     exit();
 }
 
@@ -53,7 +53,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Shift updated successfully'
+        'message' => t('Shift updated successfully')
     ]);
 
 } catch (Exception $e) {

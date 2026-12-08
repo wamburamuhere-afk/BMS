@@ -54,7 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         // Validation
         if (empty($debit_accounts) || empty($credit_accounts)) {
-            throw new Exception("Please add at least one debit and one credit account.");
+            throw new Exception(t('Please add at least one debit and one credit account.'));
         }
         
         $total_debits = 0;
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($credit_amounts as $amt) $total_credits += (float)$amt;
         
         if (abs($total_debits - $total_credits) > 0.01) {
-            throw new Exception("Journal entry is not balanced. Difference: " . abs($total_debits - $total_credits));
+            throw new Exception(t('Journal entry is not balanced. Difference: ') . abs($total_debits - $total_credits));
         }
         
         $pdo->beginTransaction();
@@ -145,11 +145,11 @@ includeHeader();
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-pencil"></i> Edit Journal Entry</h2>
-                    <p class="text-muted">Modify journal entry: <?= htmlspecialchars($journal['reference_number']) ?></p>
+                    <h2><i class="bi bi-pencil"></i> <?= t('Edit Journal Entry') ?></h2>
+                    <p class="text-muted"><?= t('Modify journal entry:') ?> <?= htmlspecialchars($journal['reference_number']) ?></p>
                 </div>
                 <a href="<?= getUrl('journals') ?>" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to Journals
+                    <i class="bi bi-arrow-left"></i> <?= t('Back to Journals') ?>
                 </a>
             </div>
         </div>
@@ -164,27 +164,27 @@ includeHeader();
             <div class="card-body">
                 <div class="row">
                     <div class="col-md-4 mb-3">
-                        <label class="form-label">Entry Date *</label>
+                        <label class="form-label"><?= t('Entry Date') ?> *</label>
                         <input type="date" class="form-control" name="entry_date" value="<?= $journal['entry_date'] ?>" required>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label">Reference Number</label>
+                        <label class="form-label"><?= t('Reference Number') ?></label>
                         <input type="text" class="form-control" value="<?= htmlspecialchars($journal['reference_number']) ?>" readonly>
                     </div>
                     <div class="col-md-4 mb-3">
-                        <label class="form-label">Status</label>
+                        <label class="form-label"><?= t('Status') ?></label>
                         <select class="form-select" name="status">
-                            <option value="draft" <?= $journal['status'] == 'draft' ? 'selected' : '' ?>>Draft</option>
-                            <option value="posted" <?= $journal['status'] == 'posted' ? 'selected' : '' ?>>Posted</option>
-                            <option value="void" <?= $journal['status'] == 'void' ? 'selected' : '' ?>>Void</option>
+                            <option value="draft" <?= $journal['status'] == 'draft' ? 'selected' : '' ?>><?= t('Draft') ?></option>
+                            <option value="posted" <?= $journal['status'] == 'posted' ? 'selected' : '' ?>><?= t('Posted') ?></option>
+                            <option value="void" <?= $journal['status'] == 'void' ? 'selected' : '' ?>><?= t('Void') ?></option>
                         </select>
                     </div>
                     <div class="col-12 mb-3">
-                        <label class="form-label">Description *</label>
+                        <label class="form-label"><?= t('Description') ?> *</label>
                         <input type="text" class="form-control" name="description" value="<?= htmlspecialchars($journal['description']) ?>" required>
                     </div>
                     <div class="col-12">
-                        <label class="form-label">Notes</label>
+                        <label class="form-label"><?= t('Notes') ?></label>
                         <textarea class="form-control" name="notes" rows="2"><?= htmlspecialchars($journal['notes']) ?></textarea>
                     </div>
                 </div>
@@ -196,15 +196,15 @@ includeHeader();
                 <!-- Debits -->
                 <div class="card mb-4 border-danger">
                     <div class="card-header bg-danger text-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Debits</h5>
-                        <button type="button" class="btn btn-sm btn-light" onclick="addRow('debit')">Add Row</button>
+                        <h5 class="mb-0"><?= t('Debits') ?></h5>
+                        <button type="button" class="btn btn-sm btn-light" onclick="addRow('debit')"><?= t('Add Row') ?></button>
                     </div>
                     <div class="card-body">
                         <table class="table table-sm" id="debitTable">
                             <thead>
                                 <tr>
-                                    <th>Account</th>
-                                    <th width="150">Amount</th>
+                                    <th><?= t('Account') ?></th>
+                                    <th width="150"><?= t('Amount') ?></th>
                                     <th width="40"></th>
                                 </tr>
                             </thead>
@@ -213,7 +213,7 @@ includeHeader();
                                 <tr>
                                     <td>
                                         <select class="form-select form-select-sm" name="debit_accounts[]" required>
-                                            <option value="">Select Account</option>
+                                            <option value=""><?= t('Select Account') ?></option>
                                             <?php foreach ($accounts as $acc): ?>
                                                 <option value="<?= $acc['account_id'] ?>" <?= $item['account_id'] == $acc['account_id'] ? 'selected' : '' ?>><?= htmlspecialchars($acc['account_code'] . ' — ' . $acc['account_name']) ?></option>
                                             <?php endforeach; ?>
@@ -232,15 +232,15 @@ includeHeader();
                 <!-- Credits -->
                 <div class="card mb-4 border-success">
                     <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
-                        <h5 class="mb-0">Credits</h5>
-                        <button type="button" class="btn btn-sm btn-light" onclick="addRow('credit')">Add Row</button>
+                        <h5 class="mb-0"><?= t('Credits') ?></h5>
+                        <button type="button" class="btn btn-sm btn-light" onclick="addRow('credit')"><?= t('Add Row') ?></button>
                     </div>
                     <div class="card-body">
                         <table class="table table-sm" id="creditTable">
                             <thead>
                                 <tr>
-                                    <th>Account</th>
-                                    <th width="150">Amount</th>
+                                    <th><?= t('Account') ?></th>
+                                    <th width="150"><?= t('Amount') ?></th>
                                     <th width="40"></th>
                                 </tr>
                             </thead>
@@ -249,7 +249,7 @@ includeHeader();
                                 <tr>
                                     <td>
                                         <select class="form-select form-select-sm" name="credit_accounts[]" required>
-                                            <option value="">Select Account</option>
+                                            <option value=""><?= t('Select Account') ?></option>
                                             <?php foreach ($accounts as $acc): ?>
                                                 <option value="<?= $acc['account_id'] ?>" <?= $item['account_id'] == $acc['account_id'] ? 'selected' : '' ?>><?= htmlspecialchars($acc['account_code'] . ' — ' . $acc['account_name']) ?></option>
                                             <?php endforeach; ?>
@@ -270,15 +270,15 @@ includeHeader();
             <div class="card-body bg-light">
                 <div class="row text-center">
                     <div class="col-md-4">
-                        <h6>Total Debits</h6>
+                        <h6><?= t('Total Debits') ?></h6>
                         <h4 id="displayTotalDebits">0.00</h4>
                     </div>
                     <div class="col-md-4">
-                        <h6>Total Credits</h6>
+                        <h6><?= t('Total Credits') ?></h6>
                         <h4 id="displayTotalCredits">0.00</h4>
                     </div>
                     <div class="col-md-4">
-                        <h6>Difference</h6>
+                        <h6><?= t('Difference') ?></h6>
                         <h4 id="displayDifference" class="text-danger">0.00</h4>
                     </div>
                 </div>
@@ -287,7 +287,7 @@ includeHeader();
 
         <div class="text-end mb-5">
             <button type="submit" class="btn btn-primary btn-lg" id="submitBtn">
-                <i class="bi bi-check-circle"></i> Update Journal Entry
+                <i class="bi bi-check-circle"></i> <?= t('Update Journal Entry') ?>
             </button>
         </div>
     </form>

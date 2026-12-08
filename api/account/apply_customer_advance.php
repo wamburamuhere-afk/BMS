@@ -25,12 +25,12 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 if (!canEdit('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you cannot apply receipts']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you cannot apply receipts')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -54,17 +54,17 @@ try {
                             FROM invoices WHERE invoice_id = ? FOR UPDATE");
     $inv->execute([$invoice_id]);
     $invoice = $inv->fetch(PDO::FETCH_ASSOC);
-    if (!$invoice) throw new Exception("Invoice #$invoice_id not found.");
+    if (!$invoice) throw new Exception(strtr(t('Invoice #{0} not found.'), ['{0}' => $invoice_id]));
     if ((int)$invoice['customer_id'] !== $customer_id) throw new Exception(t('That invoice does not belong to this customer.'));
     $balance_due = (float)$invoice['balance_due'];
     if ($amount > $balance_due + 0.01) {
-        throw new Exception(t('Apply amount (') . number_format($amount, 2) . t(') exceeds the invoice balance (') . number_format($balance_due, 2) . ').');
+        throw new Exception(strtr(t('Apply amount ({0}) exceeds the invoice balance ({1}).'), ['{0}' => (number_format($amount,2)), '{1}' => (number_format($balance_due,2))]));
     }
 
     // Available advance for this customer.
     $available = customerAdvanceAvailable($pdo, $customer_id);
     if ($amount > $available + 0.01) {
-        throw new Exception(t('Apply amount (') . number_format($amount, 2) . t(') exceeds the available advance (') . number_format($available, 2) . ').');
+        throw new Exception(strtr(t('Apply amount ({0}) exceeds the available advance ({1}).'), ['{0}' => (number_format($amount,2)), '{1}' => (number_format($available,2))]));
     }
 
     $project_id = $invoice['project_id'] !== null ? (int)$invoice['project_id'] : null;
@@ -97,7 +97,7 @@ try {
         $post = postAdvanceApplication($pdo, $allocId, $take, $apply_date, $project_id,
             (int)$_SESSION['user_id'], "{$ap['payment_number']} → invoice #$invoice_id");
         if (empty($post['posted'])) {
-            throw new Exception(t('Could not post the advance application to the ledger (') . ($post['reason'] ?? 'unknown') . ').');
+            throw new Exception(strtr(t('Could not post the advance application to the ledger ({0}).'), ['{0}' => (($post['reason']??'unknown'))]));
         }
         $remaining = round($remaining - $take, 2);
         $applied_total = round($applied_total + $take, 2);
@@ -130,7 +130,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => t('Advance applied: ') . number_format($applied_total, 2) . t(' to invoice #') . $invoice_id . '.',
+        'message' => strtr(t('Advance applied: {0} to invoice #{1}.'), ['{0}' => (number_format($applied_total,2)), '{1}' => $invoice_id]),
         'applied' => $applied_total,
         'invoice_status' => $newStatus,
         'available_balance' => customerAdvanceAvailable($pdo, $customer_id),

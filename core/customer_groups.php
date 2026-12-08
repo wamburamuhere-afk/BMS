@@ -75,7 +75,7 @@ if (!function_exists('customerGroupRuleFields')) {
     {
         $rule = customerGroupRuleSql($rules);
         if ($rule === null) {
-            return ['error' => 'This group\'s rule uses a field customers no longer have — edit the group and choose a field again.'];
+            return ['error' => t('This group\'s rule uses a field customers no longer have — edit the group and choose a field again.')];
         }
         [$where, $params] = $rule;
 

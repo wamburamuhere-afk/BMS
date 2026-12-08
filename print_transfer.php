@@ -3,7 +3,7 @@
 require_once __DIR__ . '/roots.php';
 
 if (!isset($_SESSION['user_id']) || !isset($_GET['id'])) {
-    die("Unauthorized or missing ID");
+    die(t('Unauthorized or missing ID'));
 }
 
 $transfer_id = intval($_GET['id']);
@@ -21,7 +21,7 @@ $stmt = $pdo->prepare($query);
 $stmt->execute([$transfer_id]);
 $transfer = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$transfer) die("Transfer not found");
+if (!$transfer) die(t('Transfer not found'));
 
 // Get Items
 $query = "
@@ -45,7 +45,7 @@ while($row = $stmt->fetch()) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Transfer Note - <?= $transfer['transfer_number'] ?></title>
+    <title><?= t('Transfer Note') ?> - <?= $transfer['transfer_number'] ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         body { font-size: 14px; color: #333; }
@@ -64,33 +64,33 @@ while($row = $stmt->fetch()) {
 <body onload="window.print()">
     <div class="container my-5">
         <div class="no-print mb-4">
-            <button class="btn btn-primary" onclick="window.print()">Print</button>
-            <button class="btn btn-secondary" onclick="window.close()">Close</button>
+            <button class="btn btn-primary" onclick="window.print()"><?= t('Print') ?></button>
+            <button class="btn btn-secondary" onclick="window.close()"><?= t('Close') ?></button>
         </div>
 
         <div class="print-header d-flex justify-content-between align-items-center">
             <div>
                 <div class="company-name"><?= htmlspecialchars($settings['company_name'] ?? 'BMS') ?></div>
                 <div><?= nl2br(htmlspecialchars($settings['company_address'] ?? '')) ?></div>
-                <div>Phone: <?= htmlspecialchars($settings['company_phone'] ?? '') ?></div>
+                <div><?= t('Phone:') ?> <?= htmlspecialchars($settings['company_phone'] ?? '') ?></div>
             </div>
             <div class="text-end">
-                <div class="transfer-label">STOCK TRANSFER NOTE</div>
+                <div class="transfer-label"><?= t('STOCK TRANSFER NOTE') ?></div>
                 <div class="h5 mb-0">#<?= $transfer['transfer_number'] ?></div>
-                <div class="text-muted">Date: <?= date('d M, Y', strtotime($transfer['transfer_date'])) ?></div>
+                <div class="text-muted"><?= t('Date:') ?> <?= date('d M, Y', strtotime($transfer['transfer_date'])) ?></div>
             </div>
         </div>
 
         <div class="row mb-4">
             <div class="col-6">
                 <div class="info-box">
-                    <small class="text-muted text-uppercase fw-bold">From Warehouse</small>
+                    <small class="text-muted text-uppercase fw-bold"><?= t('From Warehouse') ?></small>
                     <div class="h5 mb-1"><?= htmlspecialchars($transfer['from_wh']) ?></div>
                 </div>
             </div>
             <div class="col-6">
                 <div class="info-box">
-                    <small class="text-muted text-uppercase fw-bold">To Warehouse</small>
+                    <small class="text-muted text-uppercase fw-bold"><?= t('To Warehouse') ?></small>
                     <div class="h5 mb-1"><?= htmlspecialchars($transfer['to_wh']) ?></div>
                 </div>
             </div>
@@ -100,9 +100,9 @@ while($row = $stmt->fetch()) {
             <thead>
                 <tr>
                     <th width="60">#</th>
-                    <th>Product Description / SKU</th>
-                    <th class="text-center" width="120">Quantity</th>
-                    <th class="text-center" width="100">Unit</th>
+                    <th><?= t('Product Description / SKU') ?></th>
+                    <th class="text-center" width="120"><?= t('Quantity') ?></th>
+                    <th class="text-center" width="100"><?= t('Unit') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -111,7 +111,7 @@ while($row = $stmt->fetch()) {
                     <td><?= $index + 1 ?></td>
                     <td>
                         <div class="fw-bold"><?= htmlspecialchars($item['product_name']) ?></div>
-                        <small class="text-muted">SKU: <?= htmlspecialchars($item['sku'] ?: 'N/A') ?></small>
+                        <small class="text-muted"><?= t('SKU:') ?> <?= htmlspecialchars($item['sku'] ?: 'N/A') ?></small>
                     </td>
                     <td class="text-center fw-bold"><?= number_format($item['quantity'], 2) ?></td>
                     <td class="text-center"><?= htmlspecialchars($item['unit'] ?: 'Pcs') ?></td>
@@ -122,28 +122,28 @@ while($row = $stmt->fetch()) {
 
         <?php if (!empty($transfer['notes'])): ?>
         <div class="mt-4">
-            <div class="fw-bold border-bottom mb-2">Notes:</div>
+            <div class="fw-bold border-bottom mb-2"><?= t('Notes:') ?></div>
             <div class="text-muted"><?= nl2br(htmlspecialchars($transfer['notes'])) ?></div>
         </div>
         <?php endif; ?>
 
         <div class="row mt-5 pt-5">
             <div class="col-4 text-center">
-                <div class="border-top pt-2">Issued By</div>
+                <div class="border-top pt-2"><?= t('Issued By') ?></div>
                 <div class="fw-bold pt-1 small"><?= htmlspecialchars($transfer['created_by_name']) ?></div>
             </div>
             <div class="col-4 text-center">
-                <div class="border-top pt-2">Authorized By</div>
+                <div class="border-top pt-2"><?= t('Authorized By') ?></div>
                 <div class="pt-1 small">_________________</div>
             </div>
             <div class="col-4 text-center">
-                <div class="border-top pt-2">Received By</div>
+                <div class="border-top pt-2"><?= t('Received By') ?></div>
                 <div class="pt-1 small">_________________</div>
             </div>
         </div>
 
         <div class="mt-5 text-center text-muted x-small">
-            Generated on <?= date('Y-m-d H:i:s') ?>
+            <?= t('Generated on') ?> <?= date('Y-m-d H:i:s') ?>
         </div>
     </div>
 </body>

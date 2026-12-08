@@ -133,21 +133,21 @@ foreach($customers as $c) {
     
     <!-- Page-Specific Black Heading -->
     <h3 class="text-center fw-bold d-none d-print-block mb-3" style="color: #000; text-transform: uppercase;">
-        Official Customers Registry Report
+        <?= t('Official Customers Registry Report') ?>
     </h3>
 
     <!-- Screen-Only Controls -->
     <div class="d-print-none mb-4 d-flex justify-content-between align-items-center bg-light p-3 rounded border">
         <div>
-            <h4 class="mb-0">Print Preview: Customers Registry</h4>
-            <p class="text-muted small mb-0">Full database of active clients and financial summaries.</p>
+            <h4 class="mb-0"><?= t('Print Preview: Customers Registry') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Full database of active clients and financial summaries.') ?></p>
         </div>
         <div>
             <button class="btn btn-secondary me-2" onclick="window.location.href='<?= getUrl('customers') ?>'">
-                <i class="bi bi-arrow-left"></i> Back to Dashboard
+                <i class="bi bi-arrow-left"></i> <?= t('Back to Dashboard') ?>
             </button>
             <button class="btn btn-primary px-4" onclick="window.print()">
-                <i class="bi bi-printer"></i> Print Now
+                <i class="bi bi-printer"></i> <?= t('Print Now') ?>
             </button>
         </div>
     </div>
@@ -156,25 +156,25 @@ foreach($customers as $c) {
     <div class="row g-2 mb-4 align-items-stretch">
         <div class="col-3">
             <div class="border p-2 text-center rounded stat-card-box h-100 d-flex flex-column justify-content-center">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">Total Clients</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('Total Clients') ?></small>
                 <span class="fw-bold" style="font-size: 1.2rem;"><?= $count_total ?></span>
             </div>
         </div>
         <div class="col-3">
             <div class="border p-2 text-center rounded stat-card-box h-100 d-flex flex-column justify-content-center">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">Active</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('Active') ?></small>
                 <span class="fw-bold text-success" style="font-size: 1.2rem;"><?= $count_active ?></span>
             </div>
         </div>
         <div class="col-3">
             <div class="border p-2 text-center rounded stat-card-box h-100 d-flex flex-column justify-content-center">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">Inactive</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('Inactive') ?></small>
                 <span class="fw-bold text-secondary" style="font-size: 1.2rem;"><?= $count_inactive ?></span>
             </div>
         </div>
         <div class="col-3">
             <div class="border p-2 text-center rounded stat-card-box h-100 d-flex flex-column justify-content-center">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">Blacklisted</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('Blacklisted') ?></small>
                 <span class="fw-bold text-danger" style="font-size: 1.2rem;"><?= $count_blacklisted ?></span>
             </div>
         </div>
@@ -185,13 +185,13 @@ foreach($customers as $c) {
         <thead class="table-light text-uppercase small fw-bold">
             <tr>
                 <th class="text-center" style="width: 40px;">S/N</th>
-                <th>Code</th>
-                <th>Customer Name & Category</th>
-                <th>Contact Details</th>
-                <th class="text-center">Activity</th>
-                <th class="text-end">Paid (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
-                <th class="text-end">Unpaid (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
-                <th class="text-center">Status</th>
+                <th><?= t('Code') ?></th>
+                <th><?= t('Customer Name & Category') ?></th>
+                <th><?= t('Contact Details') ?></th>
+                <th class="text-center"><?= t('Activity') ?></th>
+                <th class="text-end"><?= t('Paid (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
+                <th class="text-end"><?= t('Unpaid (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
+                <th class="text-center"><?= t('Status') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -204,7 +204,7 @@ foreach($customers as $c) {
                     <td class="font-monospace small"><?= htmlspecialchars($row['customer_code']) ?></td>
                     <td>
                         <div class="fw-bold"><?= htmlspecialchars($row['customer_name']) ?></div>
-                        <small class="text-muted"><?= htmlspecialchars($row['category_name'] ?? 'General') ?></small>
+                        <small class="text-muted"><?= htmlspecialchars($row['category_name'] ?? t('General')) ?></small>
                     </td>
                     <td class="small">
                         <i class="bi bi-person text-muted me-1"></i> <?= htmlspecialchars($row['contact_person'] ?: 'N/A') ?><br>
@@ -212,8 +212,8 @@ foreach($customers as $c) {
                         <i class="bi bi-envelope text-muted me-1"></i> <?= htmlspecialchars($row['email'] ?: 'N/A') ?>
                     </td>
                     <td class="text-center small">
-                        Orders: <?= $row['total_orders'] ?><br>
-                        Invoices: <?= $row['total_invoices'] ?>
+                        <?= t('Orders:') ?> <?= $row['total_orders'] ?><br>
+                        <?= t('Invoices:') ?> <?= $row['total_invoices'] ?>
                     </td>
                     <td class="text-end fw-bold text-success"><?= number_format($row['total_paid'], 2) ?></td>
                     <td class="text-end fw-bold text-danger"><?= number_format($row['total_unpaid'], 2) ?></td>

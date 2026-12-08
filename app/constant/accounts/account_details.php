@@ -42,7 +42,7 @@ $stmt->execute([$account_id]);
 $account = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$account) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Account not found. <a href='" . getUrl('chart-of-accounts') . "'>Return to chart of accounts</a></div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Account not found.') . " <a href='" . getUrl('chart-of-accounts') . "'>Return to chart of accounts</a></div></div>";
     includeFooter();
     exit;
 }
@@ -354,7 +354,7 @@ $period_entry_count = count($transactions);
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4">
        
-        <h3 style="color: #333 !important; font-weight: 700; text-transform: uppercase; margin: 5px 0; font-size: 18pt; letter-spacing: 1px;">GENERAL LEDGER REPORT</h3>
+        <h3 style="color: #333 !important; font-weight: 700; text-transform: uppercase; margin: 5px 0; font-size: 18pt; letter-spacing: 1px;"><?= t('GENERAL LEDGER REPORT') ?></h3>
         <h5 class="text-dark fw-bold"><?= htmlspecialchars($account['account_name']) ?> (<?= htmlspecialchars($account['account_code']) ?>)</h5>
         <div style="border-bottom: 4px solid #0d6efd; margin-top: 15px; margin-bottom: 25px; width: 150px; margin-left: auto; margin-right: auto;"></div>
     </div>
@@ -363,7 +363,7 @@ $period_entry_count = count($transactions);
         <div class="col">
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-1">
-                    <li class="breadcrumb-item"><a href="<?= getUrl('chart-of-accounts') ?>">Chart of Accounts</a></li>
+                    <li class="breadcrumb-item"><a href="<?= getUrl('chart-of-accounts') ?>"><?= t('Chart of Accounts') ?></a></li>
                     <?php if ($parent): ?>
                     <li class="breadcrumb-item"><a href="<?= getUrl('accounts/account_details') ?>?account_id=<?= (int)$parent['account_id'] ?>"><?= htmlspecialchars($parent['account_code'] . ' ' . $parent['account_name']) ?></a></li>
                     <?php endif; ?>
@@ -374,9 +374,9 @@ $period_entry_count = count($transactions);
                 <span class="text-muted small fw-normal"><?= htmlspecialchars($account['account_code']) ?></span> -
                 <?= htmlspecialchars($account['account_name']) ?>
                 <?php if (count($children) > 0): ?>
-                    <span class="badge bg-primary bg-opacity-10 text-primary align-middle ms-2" style="font-size:.6em;"><i class="bi bi-diagram-3"></i> Parent · <?= count($children) ?> sub-accounts</span>
+                    <span class="badge bg-primary bg-opacity-10 text-primary align-middle ms-2" style="font-size:.6em;"><i class="bi bi-diagram-3"></i> <?= t('Parent') ?> · <?= count($children) ?> sub-accounts</span>
                 <?php else: ?>
-                    <span class="badge bg-secondary bg-opacity-10 text-secondary align-middle ms-2" style="font-size:.6em;">Postable account</span>
+                    <span class="badge bg-secondary bg-opacity-10 text-secondary align-middle ms-2" style="font-size:.6em;"><?= t('Postable account') ?></span>
                 <?php endif; ?>
             </h2>
             <div class="d-flex flex-wrap align-items-baseline gap-3 mt-1">
@@ -386,13 +386,13 @@ $period_entry_count = count($transactions);
                 </span>
                 <span class="badge rounded-pill bg-<?= ($account['status'] ?? 'active') === 'active' ? 'primary' : 'secondary' ?>"><?= ucfirst($account['status'] ?? 'active') ?></span>
                 <?php if ($bh_in_sync): ?>
-                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" title="Stored balance matches the posted ledger"><i class="bi bi-check-circle-fill me-1"></i>Reconciled</span>
+                    <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle" title="<?= htmlspecialchars(t('Stored balance matches the posted ledger')) ?>"><i class="bi bi-check-circle-fill me-1"></i><?= t('Reconciled') ?></span>
                 <?php else: ?>
-                    <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle" title="Stored balance differs from the posted ledger by <?= number_format(abs($bh_difference), 2) ?>"><i class="bi bi-exclamation-triangle-fill me-1"></i>Drift: <?= number_format($bh_difference, 2) ?></span>
+                    <span class="badge rounded-pill bg-warning-subtle text-warning border border-warning-subtle" title="Stored balance differs from the posted ledger by <?= number_format(abs($bh_difference), 2) ?>"><i class="bi bi-exclamation-triangle-fill me-1"></i><?= t('Drift:') ?> <?= number_format($bh_difference, 2) ?></span>
                 <?php endif; ?>
                 <?php if (count($children) > 0): ?>
                 <span class="ms-auto text-end">
-                    <span class="text-muted small text-uppercase d-block" style="font-size:.7rem;">Group balance (incl. sub-accounts)</span>
+                    <span class="text-muted small text-uppercase d-block" style="font-size:.7rem;"><?= t('Group balance (incl. sub-accounts)') ?></span>
                     <span class="h4 fw-bold mb-0 <?= $rollup_total < 0 ? 'text-danger' : 'text-primary' ?>"><?= format_currency($rollup_total) ?></span>
                 </span>
                 <?php endif; ?>
@@ -401,23 +401,23 @@ $period_entry_count = count($transactions);
         <div class="col-auto">
             <div class="d-flex gap-2">
                 <?php if (!$bh_in_sync && canEdit('chart_of_accounts')): ?>
-                <button onclick="reconcileAccount()" class="btn btn-warning border shadow-sm" title="Re-sync the stored balance to the posted ledger">
-                    <i class="bi bi-arrow-repeat me-1"></i> Reconcile
+                <button onclick="reconcileAccount()" class="btn btn-warning border shadow-sm" title="<?= htmlspecialchars(t('Re-sync the stored balance to the posted ledger')) ?>">
+                    <i class="bi bi-arrow-repeat me-1"></i> <?= t('Reconcile') ?>
                 </button>
                 <?php endif; ?>
                 <a href="<?= buildUrl('api/account/export_account_ledger.php') ?>?account_id=<?= (int)$account_id ?>&date_from=<?= urlencode($date_from) ?>&date_to=<?= urlencode($date_to) ?>" class="btn btn-light border shadow-sm" onclick="logReportAction('Exported Account Ledger', 'CSV export for account #<?= $account_id ?>')">
-                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <?= t('Excel') ?>
                 </a>
                 <button onclick="printLedger()" class="btn btn-light border shadow-sm">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                 </button>
                 <?php if (canEdit('chart_of_accounts')): ?>
                 <a href="<?= getUrl('chart-of-accounts') ?>?edit=<?= $account_id ?>" class="btn btn-primary" onclick="logReportAction('Initiated Account Edit', 'User clicked edit from account details for account #<?= $account_id ?>')">
-                    <i class="bi bi-pencil"></i> Edit Account
+                    <i class="bi bi-pencil"></i> <?= t('Edit Account') ?>
                 </a>
                 <?php endif; ?>
                 <a href="<?= getUrl('chart-of-accounts') ?>" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back
+                    <i class="bi bi-arrow-left"></i> <?= t('Back') ?>
                 </a>
             </div>
         </div>
@@ -435,31 +435,31 @@ $period_entry_count = count($transactions);
         <div class="col-lg-3">
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Period Filter</h6>
+                    <h6 class="mb-0 fw-bold"><?= t('Period Filter') ?></h6>
                 </div>
                 <div class="card-body">
                     <form method="GET" action="">
                         <input type="hidden" name="account_id" value="<?= $account_id ?>">
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">From Date</label>
+                            <label class="form-label small fw-bold"><?= t('From Date') ?></label>
                             <input type="date" class="form-control" name="date_from" value="<?= $date_from ?>">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold">To Date</label>
+                            <label class="form-label small fw-bold"><?= t('To Date') ?></label>
                             <input type="date" class="form-control" name="date_to" value="<?= $date_to ?>">
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">Update View</button>
+                        <button type="submit" class="btn btn-primary w-100"><?= t('Update View') ?></button>
                     </form>
                 </div>
             </div>
 
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white py-3">
-                    <h6 class="mb-0 fw-bold">Account Description</h6>
+                    <h6 class="mb-0 fw-bold"><?= t('Account Description') ?></h6>
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-0">
-                        <?= nl2br(htmlspecialchars($account['description'] ?: 'No description provided for this account.')) ?>
+                        <?= nl2br(htmlspecialchars($account['description'] ?: t('No description provided for this account.'))) ?>
                     </p>
                 </div>
             </div>
@@ -472,9 +472,9 @@ $period_entry_count = count($transactions);
             <!-- Account Composition: how this parent's balance is made up of its sub-accounts -->
             <div class="card border-0 shadow-sm mb-4">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill text-primary me-1"></i> Account Composition</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-pie-chart-fill text-primary me-1"></i> <?= t('Account Composition') ?></h6>
                     <?php if (canCreate('chart_of_accounts')): ?>
-                    <a href="<?= getUrl('chart-of-accounts') ?>?add_child=<?= $account_id ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-circle me-1"></i> Add sub-account</a>
+                    <a href="<?= getUrl('chart-of-accounts') ?>?add_child=<?= $account_id ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-plus-circle me-1"></i> <?= t('Add sub-account') ?></a>
                     <?php endif; ?>
                 </div>
                 <div class="card-body">
@@ -482,15 +482,15 @@ $period_entry_count = count($transactions);
                     <div class="row g-3 mb-3">
                         <div class="col-sm-6">
                             <div class="p-3 rounded" style="background:#e7f0ff;border:1px solid #b6ccfe;">
-                                <div class="text-muted small text-uppercase" style="font-size:.7rem;">Group balance (incl. sub-accounts)</div>
+                                <div class="text-muted small text-uppercase" style="font-size:.7rem;"><?= t('Group balance (incl. sub-accounts)') ?></div>
                                 <div class="h3 fw-bold mb-0 <?= $rollup_total < 0 ? 'text-danger' : 'text-primary' ?>"><?= format_currency($rollup_total) ?></div>
                             </div>
                         </div>
                         <div class="col-sm-6">
                             <div class="p-3 rounded border h-100">
-                                <div class="text-muted small text-uppercase" style="font-size:.7rem;">This account's own balance</div>
+                                <div class="text-muted small text-uppercase" style="font-size:.7rem;"><?= t('This account\'s own balance') ?></div>
                                 <div class="h5 fw-semibold mb-0 mt-1"><?= format_currency($own_balance) ?></div>
-                                <div class="text-muted" style="font-size:.72rem;">Direct postings to this account only</div>
+                                <div class="text-muted" style="font-size:.72rem;"><?= t('Direct postings to this account only') ?></div>
                             </div>
                         </div>
                     </div>
@@ -502,9 +502,9 @@ $period_entry_count = count($transactions);
                         <div style="width:<?= $c['pct'] ?>%;background:<?= $palette[$i % count($palette)] ?>;" title="<?= htmlspecialchars($c['account_name']) ?>: <?= $c['pct'] ?>%"></div>
                         <?php endforeach; ?>
                     </div>
-                    <div class="text-muted mb-3" style="font-size:.72rem;">Each segment is a sub-account's share of the group balance.</div>
+                    <div class="text-muted mb-3" style="font-size:.72rem;"><?= t('Each segment is a sub-account\'s share of the group balance.') ?></div>
                     <?php else: ?>
-                    <div class="alert alert-light border small mb-3"><i class="bi bi-info-circle me-1"></i> No balances yet — each sub-account's contribution will appear here once transactions are posted.</div>
+                    <div class="alert alert-light border small mb-3"><i class="bi bi-info-circle me-1"></i> <?= t('No balances yet — each sub-account\'s contribution will appear here once transactions are posted.') ?></div>
                     <?php endif; ?>
 
                     <!-- Breakdown table -->
@@ -513,10 +513,10 @@ $period_entry_count = count($transactions);
                             <thead>
                                 <tr class="text-muted text-uppercase" style="font-size:.7rem;">
                                     <th style="width:26px;"></th>
-                                    <th>Sub-Account</th>
-                                    <th>Description</th>
-                                    <th class="text-end">Balance</th>
-                                    <th style="width:170px;">Share of group</th>
+                                    <th><?= t('Sub-Account') ?></th>
+                                    <th><?= t('Description') ?></th>
+                                    <th class="text-end"><?= t('Balance') ?></th>
+                                    <th style="width:170px;"><?= t('Share of group') ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -529,7 +529,7 @@ $period_entry_count = count($transactions);
                                             <?= htmlspecialchars($c['account_name']) ?>
                                         </a>
                                         <?php if ($c['grandchildren'] > 0): ?>
-                                            <a href="<?= getUrl('accounts/account_details') ?>?account_id=<?= (int)$c['account_id'] ?>" class="badge bg-light text-primary border text-decoration-none ms-1" title="Drill into its own sub-accounts"><i class="bi bi-diagram-3"></i> <?= (int)$c['grandchildren'] ?></a>
+                                            <a href="<?= getUrl('accounts/account_details') ?>?account_id=<?= (int)$c['account_id'] ?>" class="badge bg-light text-primary border text-decoration-none ms-1" title="<?= htmlspecialchars(t('Drill into its own sub-accounts')) ?>"><i class="bi bi-diagram-3"></i> <?= (int)$c['grandchildren'] ?></a>
                                         <?php endif; ?>
                                     </td>
                                     <td class="text-muted small"><?= $c['description'] ? htmlspecialchars($c['description']) : '<span class="text-muted">—</span>' ?></td>
@@ -548,8 +548,8 @@ $period_entry_count = count($transactions);
                             <tfoot>
                                 <tr class="border-top">
                                     <td></td>
-                                    <td class="fw-bold">Group total</td>
-                                    <td class="text-muted small">incl. this account's own <?= format_currency($own_balance) ?></td>
+                                    <td class="fw-bold"><?= t('Group total') ?></td>
+                                    <td class="text-muted small"><?= t('incl. this account\'s own') ?> <?= format_currency($own_balance) ?></td>
                                     <td class="text-end fw-bold"><?= format_currency($rollup_total) ?></td>
                                     <td class="text-end fw-bold">100%</td>
                                 </tr>
@@ -565,7 +565,7 @@ $period_entry_count = count($transactions);
                 <div class="col-6 col-lg-3">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body py-3">
-                            <div class="text-muted small text-uppercase" style="font-size:.68rem;">Opening Balance</div>
+                            <div class="text-muted small text-uppercase" style="font-size:.68rem;"><?= t('Opening Balance') ?></div>
                             <div class="h5 fw-bold mb-0 mt-1"><?= number_format($opening_period_balance, 2) ?></div>
                             <div class="text-muted" style="font-size:.68rem;"><?= date('M d, Y', strtotime($date_from)) ?></div>
                         </div>
@@ -574,7 +574,7 @@ $period_entry_count = count($transactions);
                 <div class="col-6 col-lg-3">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body py-3">
-                            <div class="text-muted small text-uppercase" style="font-size:.68rem;">Total Debits</div>
+                            <div class="text-muted small text-uppercase" style="font-size:.68rem;"><?= t('Total Debits') ?></div>
                             <div class="h5 fw-bold mb-0 mt-1 text-danger"><?= number_format($period_total_debit, 2) ?></div>
                             <div class="text-muted" style="font-size:.68rem;"><?= $period_entry_count ?> entr<?= $period_entry_count === 1 ? 'y' : 'ies' ?></div>
                         </div>
@@ -583,16 +583,16 @@ $period_entry_count = count($transactions);
                 <div class="col-6 col-lg-3">
                     <div class="card border-0 shadow-sm h-100">
                         <div class="card-body py-3">
-                            <div class="text-muted small text-uppercase" style="font-size:.68rem;">Total Credits</div>
+                            <div class="text-muted small text-uppercase" style="font-size:.68rem;"><?= t('Total Credits') ?></div>
                             <div class="h5 fw-bold mb-0 mt-1 text-success"><?= number_format($period_total_credit, 2) ?></div>
-                            <div class="text-muted" style="font-size:.68rem;">Net <?= ($period_net_movement < 0 ? '−' : '') . number_format(abs($period_net_movement), 2) ?></div>
+                            <div class="text-muted" style="font-size:.68rem;"><?= t('Net') ?> <?= ($period_net_movement < 0 ? '−' : '') . number_format(abs($period_net_movement), 2) ?></div>
                         </div>
                     </div>
                 </div>
                 <div class="col-6 col-lg-3">
                     <div class="card border-0 shadow-sm h-100" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
                         <div class="card-body py-3">
-                            <div class="text-muted small text-uppercase" style="font-size:.68rem;">Closing Balance</div>
+                            <div class="text-muted small text-uppercase" style="font-size:.68rem;"><?= t('Closing Balance') ?></div>
                             <div class="h5 fw-bold mb-0 mt-1 <?= $closing_period_balance < 0 ? 'text-danger' : 'text-primary' ?>"><?= number_format($closing_period_balance, 2) ?></div>
                             <div class="text-muted" style="font-size:.68rem;"><?= date('M d, Y', strtotime($date_to)) ?></div>
                         </div>
@@ -605,10 +605,10 @@ $period_entry_count = count($transactions);
             <div class="d-flex gap-2 mb-3 d-print-none" id="glTabBar">
                 <button class="btn btn-primary btn-sm" id="tabSubLedger" onclick="switchGlTab('sub')">
                     <i class="bi bi-people-fill me-1"></i>
-                    <?= $is_ap_control ? 'Payable by Vendor' : 'Receivable by Customer' ?>
+                    <?= $is_ap_control ? t('Payable by Vendor') : t('Receivable by Customer') ?>
                 </button>
                 <button class="btn btn-outline-secondary btn-sm" id="tabFullGL" onclick="switchGlTab('gl')">
-                    <i class="bi bi-journal-text me-1"></i> Full GL Ledger
+                    <i class="bi bi-journal-text me-1"></i> <?= t('Full GL Ledger') ?>
                 </button>
             </div>
             <?php endif; ?>
@@ -617,7 +617,7 @@ $period_entry_count = count($transactions);
             <!-- ── AP Sub-Ledger: one card per vendor ───────────────────────── -->
             <div class="card border-0 shadow-sm mb-4" id="apSubLedgerSection" style="border-top:3px solid #0d6efd!important;">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-people-fill text-primary me-2"></i>Payable by Vendor — Sub-Ledger</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-people-fill text-primary me-2"></i><?= t('Payable by Vendor — Sub-Ledger') ?></h6>
                     <span class="badge bg-primary rounded-pill"><?= count($apSubLedger) ?> vendor<?= count($apSubLedger) !== 1 ? 's' : '' ?></span>
                 </div>
                 <div class="card-body p-0">
@@ -626,12 +626,12 @@ $period_entry_count = count($transactions);
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4">#</th>
-                                    <th>Vendor</th>
-                                    <th>Type</th>
-                                    <th class="text-center">Open Invoices</th>
-                                    <th class="text-end">Dr</th>
-                                    <th class="text-end">Cr</th>
-                                    <th class="text-end pe-2">Balance</th>
+                                    <th><?= t('Vendor') ?></th>
+                                    <th><?= t('Type') ?></th>
+                                    <th class="text-center"><?= t('Open Invoices') ?></th>
+                                    <th class="text-end"><?= t('Dr') ?></th>
+                                    <th class="text-end"><?= t('Cr') ?></th>
+                                    <th class="text-end pe-2"><?= t('Balance') ?></th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -639,7 +639,7 @@ $period_entry_count = count($transactions);
                             <?php $currency = get_setting('currency', 'TZS'); $slSn = 1; ?>
                             <?php foreach ($apSubLedger as $v): ?>
                                 <?php
-                                    $vType  = $v['vendor_type'] === 'sub_contractor' ? 'Sub-contractor' : 'Supplier';
+                                    $vType  = $v['vendor_type'] === 'sub_contractor' ? t('Sub-contractor') : t('Supplier');
                                     $vClass = $v['vendor_type'] === 'sub_contractor' ? 'bg-purple text-white' : 'bg-primary text-white';
                                     $stmtUrl = getUrl('vendor_statement') . '?vendor_id=' . (int)$v['supplier_id'] . '&vendor_type=' . urlencode($v['vendor_type']);
                                 ?>
@@ -665,7 +665,7 @@ $period_entry_count = count($transactions);
                                                 <i class="bi bi-gear"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                <li><a class="dropdown-item" href="<?= $stmtUrl ?>"><i class="bi bi-file-earmark-text text-primary me-2"></i>View Account</a></li>
+                                                <li><a class="dropdown-item" href="<?= $stmtUrl ?>"><i class="bi bi-file-earmark-text text-primary me-2"></i><?= t('View Account') ?></a></li>
                                             </ul>
                                         </div>
                                     </td>
@@ -674,7 +674,7 @@ $period_entry_count = count($transactions);
                             </tbody>
                             <tfoot class="table-light fw-bold">
                                 <tr>
-                                    <td colspan="4" class="ps-4">Totals</td>
+                                    <td colspan="4" class="ps-4"><?= t('Totals') ?></td>
                                     <td class="text-end"><?= $currency . ' ' . number_format(array_sum(array_column($apSubLedger, 'total_billed')), 2) ?></td>
                                     <td class="text-end text-success"><?= $currency . ' ' . number_format(array_sum(array_column($apSubLedger, 'total_paid')), 2) ?></td>
                                     <td class="text-end pe-2 text-danger" colspan="2"><?= $currency . ' ' . number_format(array_sum(array_column($apSubLedger, 'balance')), 2) ?></td>
@@ -690,7 +690,7 @@ $period_entry_count = count($transactions);
             <!-- ── AR Sub-Ledger: one row per customer ───────────────────── -->
             <div class="card border-0 shadow-sm mb-4" id="arSubLedgerSection" style="border-top:3px solid #198754!important;">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-people-fill text-success me-2"></i>Receivable by Customer — Sub-Ledger</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-people-fill text-success me-2"></i><?= t('Receivable by Customer — Sub-Ledger') ?></h6>
                     <span class="badge bg-success rounded-pill"><?= count($arSubLedger) ?> customer<?= count($arSubLedger) !== 1 ? 's' : '' ?></span>
                 </div>
                 <div class="card-body p-0">
@@ -699,11 +699,11 @@ $period_entry_count = count($transactions);
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4">#</th>
-                                    <th>Customer</th>
-                                    <th class="text-center">Open Invoices</th>
-                                    <th class="text-end">Dr</th>
-                                    <th class="text-end">Cr</th>
-                                    <th class="text-end pe-2">Balance</th>
+                                    <th><?= t('Customer') ?></th>
+                                    <th class="text-center"><?= t('Open Invoices') ?></th>
+                                    <th class="text-end"><?= t('Dr') ?></th>
+                                    <th class="text-end"><?= t('Cr') ?></th>
+                                    <th class="text-end pe-2"><?= t('Balance') ?></th>
                                     <th></th>
                                 </tr>
                             </thead>
@@ -737,7 +737,7 @@ $period_entry_count = count($transactions);
                                                 <i class="bi bi-gear"></i>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end">
-                                                <li><a class="dropdown-item" href="<?= $custUrl ?>"><i class="bi bi-file-earmark-text text-primary me-2"></i>View Account</a></li>
+                                                <li><a class="dropdown-item" href="<?= $custUrl ?>"><i class="bi bi-file-earmark-text text-primary me-2"></i><?= t('View Account') ?></a></li>
                                             </ul>
                                         </div>
                                     </td>
@@ -746,7 +746,7 @@ $period_entry_count = count($transactions);
                             </tbody>
                             <tfoot class="table-light fw-bold">
                                 <tr>
-                                    <td colspan="3" class="ps-4">Totals</td>
+                                    <td colspan="3" class="ps-4"><?= t('Totals') ?></td>
                                     <td class="text-end"><?= $arCurrency . ' ' . number_format(array_sum(array_column($arSubLedger, 'total_invoiced')), 2) ?></td>
                                     <td class="text-end text-success"><?= $arCurrency . ' ' . number_format(array_sum(array_column($arSubLedger, 'total_paid')), 2) ?></td>
                                     <td class="text-end pe-2 text-danger" colspan="2"><?= $arCurrency . ' ' . number_format(array_sum(array_column($arSubLedger, 'balance')), 2) ?></td>
@@ -761,17 +761,17 @@ $period_entry_count = count($transactions);
             <div class="card border-0 shadow-sm mb-4" id="glLedgerSection"
                  <?= ($is_ap_control && count($apSubLedger) > 0) || ($is_ar_control && count($arSubLedger) > 0) ? 'style="display:none"' : '' ?>>
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2 d-print-none">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text text-primary me-1"></i> <?= ($is_ap_control || $is_ar_control) ? 'Full GL Ledger' : (count($children) > 0 ? "This account's own ledger" : 'Ledger') ?></h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text text-primary me-1"></i> <?= ($is_ap_control || $is_ar_control) ? t('Full GL Ledger') : (count($children) > 0 ? t("This account's own ledger") : t('Ledger')) ?></h6>
                     <div class="d-flex align-items-center gap-2">
-                        <div class="btn-group btn-group-sm" role="group" aria-label="Filter by side">
+                        <div class="btn-group btn-group-sm" role="group" aria-label="<?= htmlspecialchars(t('Filter by side')) ?>">
                             <input type="radio" class="btn-check" name="ledgerSide" id="side_all" value="" checked onchange="applyLedgerSide(this.value)">
-                            <label class="btn btn-outline-secondary" for="side_all">All</label>
+                            <label class="btn btn-outline-secondary" for="side_all"><?= t('All') ?></label>
                             <input type="radio" class="btn-check" name="ledgerSide" id="side_debit" value="debit" onchange="applyLedgerSide(this.value)">
-                            <label class="btn btn-outline-danger" for="side_debit">Debits</label>
+                            <label class="btn btn-outline-danger" for="side_debit"><?= t('Debits') ?></label>
                             <input type="radio" class="btn-check" name="ledgerSide" id="side_credit" value="credit" onchange="applyLedgerSide(this.value)">
-                            <label class="btn btn-outline-success" for="side_credit">Credits</label>
+                            <label class="btn btn-outline-success" for="side_credit"><?= t('Credits') ?></label>
                         </div>
-                        <input type="search" id="ledgerSearch" class="form-control form-control-sm" style="max-width:200px;" placeholder="Search reference / description…">
+                        <input type="search" id="ledgerSearch" class="form-control form-control-sm" style="max-width:200px;" placeholder="<?= htmlspecialchars(t('Search reference / description…')) ?>">
                     </div>
                 </div>
                 <div class="card-body p-0">
@@ -780,14 +780,14 @@ $period_entry_count = count($transactions);
                             <thead class="bg-light">
                                 <tr>
                                     <th style="width: 20px;"></th> <!-- Control Column -->
-                                    <th style="width: 70px;">S/NO</th>
-                                    <th>Date</th>
-                                    <th>Reference</th>
-                                    <th>Description</th>
-                                    <th>Contra Account</th>
-                                    <th class="text-end">Debit</th>
-                                    <th class="text-end">Credit</th>
-                                    <th class="text-end pe-4">Balance</th>
+                                    <th style="width: 70px;"><?= t('S/NO') ?></th>
+                                    <th><?= t('Date') ?></th>
+                                    <th><?= t('Reference') ?></th>
+                                    <th><?= t('Description') ?></th>
+                                    <th><?= t('Contra Account') ?></th>
+                                    <th class="text-end"><?= t('Debit') ?></th>
+                                    <th class="text-end"><?= t('Credit') ?></th>
+                                    <th class="text-end pe-4"><?= t('Balance') ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -798,8 +798,8 @@ $period_entry_count = count($transactions);
                                     <td>
                                         <small class="text-muted"><?= date('M d, Y', strtotime($date_from)) ?></small>
                                     </td>
-                                    <td><span class="badge bg-secondary">OPENING</span></td>
-                                    <td class="fw-bold">Balance Brought Forward</td>
+                                    <td><span class="badge bg-secondary"><?= t('OPENING') ?></span></td>
+                                    <td class="fw-bold"><?= t('Balance Brought Forward') ?></td>
                                     <td class="text-muted">-</td>
                                     <td class="text-end">-</td>
                                     <td class="text-end">-</td>
@@ -828,7 +828,7 @@ $period_entry_count = count($transactions);
                                                 <code><?= htmlspecialchars($tx['reference_number'] ?: '#' . $tx['entry_id']) ?></code>
                                             </a>
                                             <?php if (!empty($tx['posted_by']) || !empty($tx['posted_at'])): ?>
-                                            <div class="text-muted" style="font-size:.66rem;" title="Audit trail">
+                                            <div class="text-muted" style="font-size:.66rem;" title="<?= htmlspecialchars(t('Audit trail')) ?>">
                                                 <i class="bi bi-person-check"></i> <?= htmlspecialchars($tx['posted_by'] ?: 'system') ?><?php if (!empty($tx['posted_at'])): ?> · <?= date('M d, Y H:i', strtotime($tx['posted_at'])) ?><?php endif; ?>
                                             </div>
                                             <?php endif; ?>
@@ -842,7 +842,7 @@ $period_entry_count = count($transactions);
                                         <td>
                                             <?php $cx = $contra[(int)$tx['entry_id']] ?? null; ?>
                                             <?php if ($cx && $cx['split']): ?>
-                                                <span class="badge bg-light text-secondary border" title="This entry hits several accounts"><i class="bi bi-diagram-2"></i> <?= htmlspecialchars($cx['label']) ?></span>
+                                                <span class="badge bg-light text-secondary border" title="<?= htmlspecialchars(t('This entry hits several accounts')) ?>"><i class="bi bi-diagram-2"></i> <?= htmlspecialchars($cx['label']) ?></span>
                                             <?php elseif ($cx && !empty($cx['id'])): ?>
                                                 <a href="<?= getUrl('accounts/account_details') ?>?account_id=<?= (int)$cx['id'] ?>" class="text-decoration-none small"><?= htmlspecialchars($cx['label']) ?></a>
                                             <?php elseif ($cx): ?>
@@ -864,7 +864,7 @@ $period_entry_count = count($transactions);
                                         <td></td>
                                         <td></td>
                                         <td></td>
-                                        <td class="text-center py-4 text-muted">No transactions found for this period.</td>
+                                        <td class="text-center py-4 text-muted"><?= t('No transactions found for this period.') ?></td>
                                         <td></td>
                                         <td></td>
                                         <td></td>
@@ -878,7 +878,7 @@ $period_entry_count = count($transactions);
                                 <tr>
                                     <td></td>
                                     <td></td>
-                                    <td class="ps-4 text-nowrap">Period Totals &amp; Ending Balance</td>
+                                    <td class="ps-4 text-nowrap"><?= t('Period Totals & Ending Balance') ?></td>
                                     <td class="text-muted small"><?= date('M d, Y', strtotime($date_to)) ?></td>
                                     <td></td>
                                     <td></td>
@@ -1064,11 +1064,11 @@ $period_entry_count = count($transactions);
         // Initialize DataTable
         const table = $('#ledgerTable').DataTable({
             language: {
-                search: "_INPUT_",
+                search: <?= tj('_INPUT_') ?>,
                 searchPlaceholder: "Search ledger...",
-                lengthMenu: "Show _MENU_",
-                info: "Showing _START_ to _END_ of _TOTAL_ entries",
-                paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
+                lengthMenu: <?= tj('Show _MENU_') ?>,
+                info: <?= tj('Showing _START_ to _END_ of _TOTAL_ entries') ?>,
+                paginate: { first: <?= tj('First') ?>, last: <?= tj('Last') ?>, next: <?= tj('Next') ?>, previous: <?= tj('Previous') ?> }
             },
             responsive: {
                 details: {
@@ -1157,10 +1157,10 @@ $period_entry_count = count($transactions);
 
     function reconcileAccount() {
         Swal.fire({
-            title: 'Reconcile balance?',
-            text: 'This re-syncs the stored balance to the posted ledger. Postings are unaffected.',
+            title: <?= tj('Reconcile balance?') ?>,
+            text: <?= tj('This re-syncs the stored balance to the posted ledger. Postings are unaffected.') ?>,
             icon: 'question', showCancelButton: true,
-            confirmButtonText: 'Yes, reconcile', confirmButtonColor: '#0d6efd'
+            confirmButtonText: <?= tj('Yes, reconcile') ?>, confirmButtonColor: '#0d6efd'
         }).then(r => {
             if (!r.isConfirmed) return;
             $.ajax({
@@ -1170,13 +1170,13 @@ $period_entry_count = count($transactions);
                 success: function (res) {
                     if (res.success) {
                         logReportAction('Reconciled Account', 'Account #<?= $account_id ?> balance reconciled to the ledger');
-                        Swal.fire({ icon: 'success', title: 'Reconciled', text: res.message, timer: 1800, showConfirmButton: false })
+                        Swal.fire({ icon: 'success', title: <?= tj('Reconciled') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                             .then(() => location.reload());
                     } else {
-                        Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not reconcile.' });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not reconcile.') ?> });
                     }
                 },
-                error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); }
+                error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
             });
         });
     }

@@ -26,12 +26,12 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('pos_config_settings')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied: you cannot change POS settings']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied: you cannot change POS settings')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
@@ -88,20 +88,20 @@ $allowed = [
 // The web only saves loyalty settings for tenants entitled to POS Advanced.
 if (str_starts_with($key, 'pos_loyalty_') && !canView('pos_advanced')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Loyalty is not included in your plan']);
+    echo json_encode(['success' => false, 'message' => t('Loyalty is not included in your plan')]);
     exit;
 }
 
 if (!isset($allowed[$key])) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => "Unknown setting key: $key"]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Unknown setting key: {0}'), ['{0}' => $key])]);
     exit;
 }
 
 $clean = ($allowed[$key])($value);
 if ($clean === null) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => "Invalid value for $key: $value"]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Invalid value for {0}: {1}'), ['{0}' => $key, '{1}' => $value])]);
     exit;
 }
 
@@ -112,5 +112,5 @@ try {
 } catch (Throwable $e) {
     error_log('save_pos_setting.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

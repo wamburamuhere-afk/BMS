@@ -7,7 +7,7 @@ try {
     $categoryId = $_GET['category_id'] ?? null;
     
     if (!$categoryId) {
-        throw new Exception('Category ID is required');
+        throw new Exception(t('Category ID is required'));
     }
     
     $query = "
@@ -28,7 +28,7 @@ try {
     $category = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$category) {
-        throw new Exception('Category not found');
+        throw new Exception(t('Category not found'));
     }
     
     echo json_encode([
@@ -39,7 +39,7 @@ try {
 } catch (Exception $e) {
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }
 ?>

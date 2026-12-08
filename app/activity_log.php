@@ -99,8 +99,8 @@ $date_to = $_GET['date_to'] ?? '';
 //    can never drift. (audit_log.md §6)
 $period = $_GET['period'] ?? 'today';
 $period_labels = [
-    'today' => 'Today', 'week' => 'This Week', 'month' => 'This Month',
-    'year'  => 'This Year', 'all' => 'All Time', 'custom' => 'Selected Range',
+    'today' => t('Today'), 'week' => t('This Week'), 'month' => t('This Month'),
+    'year'  => t('This Year'), 'all' => t('All Time'), 'custom' => t('Selected Range'),
 ];
 if (!isset($period_labels[$period])) $period = 'today';
 $today = date('Y-m-d');
@@ -492,7 +492,7 @@ $company_vrn = get_setting('company_vrn', '');
         echo json_encode(['success' => false, 'error' => $e->getMessage()]);
         exit;
     }
-    $error = "Failed to load activities: " . $e->getMessage();
+    $error = t('Failed to load activities:') . ' ' . $e->getMessage();
 }
 
 // Smart Pagination Helper
@@ -934,7 +934,7 @@ $page_title = "Activity Log";
                 $modes = [
                     'briefing'        => ['icon' => 'bi-file-text',            'label' => 'Daily Briefing',      'color' => '#7c3aed'],
                     'anomalies'       => ['icon' => 'bi-exclamation-triangle',  'label' => 'Anomaly Scanner',     'color' => '#dc2626'],
-                    'ask'             => ['icon' => 'bi-chat-dots',             'label' => 'Ask the Log',         'color' => '#0d6efd'],
+                    'ask'             => ['icon' => 'bi-chat-dots',             'label' => t('Ask the Log'),         'color' => '#0d6efd'],
                     'report'          => ['icon' => 'bi-journal-bookmark-fill', 'label' => 'Audit Report',        'color' => '#059669'],
                     'activity_report' => ['icon' => 'bi-pie-chart-fill',        'label' => 'User Activity Report','color' => '#0891b2'],
                 ];

@@ -5,12 +5,12 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!isAdmin() && !canEdit('products')) {
-    echo json_encode(['success' => false, 'message' => 'Insufficient permissions']);
+    echo json_encode(['success' => false, 'message' => t('Insufficient permissions')]);
     exit();
 }
 
@@ -18,7 +18,7 @@ $product_id = intval($_POST['product_id'] ?? 0);
 $status = $_POST['status'] ?? '';
 
 if (!$product_id || !in_array($status, ['active', 'inactive'])) {
-    echo json_encode(['success' => false, 'message' => 'Invalid parameters']);
+    echo json_encode(['success' => false, 'message' => t('Invalid parameters')]);
     exit();
 }
 
@@ -39,8 +39,8 @@ try {
     $p_name = $p_stmt->fetchColumn();
     logActivity($pdo, $_SESSION['user_id'], ucfirst($status === 'active' ? 'Activated' : 'Deactivated') . " product: $p_name");
     
-    echo json_encode(['success' => true, 'message' => "Product " . ($status === 'active' ? 'activated' : 'deactivated') . " successfully"]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Product {0} successfully'), ['{0}' => (($status==='active'?'activated':'deactivated'))])]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

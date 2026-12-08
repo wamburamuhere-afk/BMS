@@ -80,7 +80,7 @@ try {
 
 $doc_title  = 'QUOTATION';
 $doc_label  = 'Quote #:';
-$date_label = 'Quote Date:';
+$date_label = t('Quote Date:');
 $currency   = $order['currency'] ?? bmsCompanyCurrency();
 
 $order['subtotal']        = $order['subtotal']        ?? $order['total_amount'] ?? 0;
@@ -116,9 +116,9 @@ $reviewer_role = trim($order['reviewer_role'] ?? '');
 $approver_name = trim($order['approver_name'] ?? '');
 $approver_role = trim($order['approver_role'] ?? '');
 
-$creator_label  = $creator_name  ? applyCaseMode($creator_name)  . ($creator_role  ? ' (' . ucfirst($creator_role)  . ')' : '') : 'Unknown';
-$reviewer_label = $reviewer_name ? $reviewer_name . ($reviewer_role ? ' (' . ucfirst($reviewer_role) . ')' : '') : 'Not yet reviewed';
-$approver_label = $approver_name ? $approver_name . ($approver_role ? ' (' . ucfirst($approver_role) . ')' : '') : 'Not yet approved';
+$creator_label  = $creator_name  ? applyCaseMode($creator_name)  . ($creator_role  ? ' (' . ucfirst($creator_role)  . ')' : '') : t('Unknown');
+$reviewer_label = $reviewer_name ? $reviewer_name . ($reviewer_role ? ' (' . ucfirst($reviewer_role) . ')' : '') : t('Not yet reviewed');
+$approver_label = $approver_name ? $approver_name . ($approver_role ? ' (' . ucfirst($approver_role) . ')' : '') : t('Not yet approved');
 
 $quote_id_for_sig = $order['sales_order_id'] ?? 0;
 $wf_sigs = $quote_id_for_sig ? getWorkflowSignatures($pdo, 'quotation', $quote_id_for_sig) : [];
@@ -503,7 +503,7 @@ if ($cust_address !== '') {
                 <td class="svc-desc" style="overflow-wrap:anywhere;word-break:break-word;white-space:pre-line;"><?= htmlspecialchars(trim($svcDesc), ENT_QUOTES, 'UTF-8') ?></td>
                 <?php else: ?>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= caseFormat($item['product_name'] ?? $item['item_name'] ?? 'Unknown Product') ?><?php if (!empty($item['description'])): ?><br><small style="color:#6c757d;font-size:10px;"><?= htmlspecialchars($item['description']) ?></small><?php endif; ?></td>
+                <td><?= caseFormat($item['product_name'] ?? $item['item_name'] ?? t('Unknown Product')) ?><?php if (!empty($item['description'])): ?><br><small style="color:#6c757d;font-size:10px;"><?= htmlspecialchars($item['description']) ?></small><?php endif; ?></td>
                 <?php endif; ?>
                 <td class="text-right"><?= floatval($item['quantity']) ?><?= $unit ?></td>
                 <td class="text-right"><?= number_format($item['unit_price'], 2) ?></td>
@@ -539,7 +539,7 @@ if ($cust_address !== '') {
             </div>
             <?php endif; ?>
             <div class="totals-row">
-                <span>VAT (18%):</span>
+                <span><?= t('VAT (18%):') ?></span>
                 <span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span>
             </div>
             <?php if (floatval($order['shipping_cost']) > 0): ?>

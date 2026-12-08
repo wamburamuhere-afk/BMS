@@ -451,7 +451,7 @@ function getPermissionSummary($pageKey)
         $perms[] = 'Delete';
     }
     
-    return empty($perms) ? 'No Access' : implode(', ', $perms);
+    return empty($perms) ? t('No Access') : implode(', ', $perms);
 }
 
 /**

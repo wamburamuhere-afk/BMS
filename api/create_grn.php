@@ -319,7 +319,7 @@ try {
         'entity_id'   => (int)$receipt_id,
         'project_id'  => !empty($project_id) ? (int)$project_id : null,
         'title'       => 'GRN pending: ' . $receipt_number,
-        'message'     => 'A new goods received note ' . $receipt_number . ' has been created and needs review/approval.',
+        'message'     => strtr(t('A new goods received note {0} has been created and needs review/approval.'), ['{0}' => $receipt_number]),
         'action_url'  => 'grn_view?id=' . (int)$receipt_id,
     ]);
 

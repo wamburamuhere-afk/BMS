@@ -29,7 +29,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([$do_id]);
 $do = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$do) die("Delivery Order not found");
+if (!$do) die(t('Delivery Order not found'));
 
 $items = [];
 try {
@@ -90,7 +90,7 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Delivery Order #<?= htmlspecialchars($do['do_number']) ?></title>
+    <title><?= t('Delivery Order #') ?><?= htmlspecialchars($do['do_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -205,8 +205,8 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= t('Print') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= t('Close') ?></button>
     </div>
 
     <div class="print-scale-wrapper">
@@ -216,12 +216,12 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?><p><?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
-                    <?php if (!empty($comp['phone'])): ?><p>Phone: <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
+                    <?php if (!empty($comp['phone'])): ?><p><?= t('Phone:') ?> <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
                     <?php
                     $we = [];
                     if (!empty($comp['website'])) $we[] = 'Web: ' . htmlspecialchars($comp['website']);
@@ -231,9 +231,9 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
             </div>
         </div>
         <div class="do-title">
-            <h2>DELIVERY ORDER</h2>
-            <p><strong>DO #:</strong> <?= htmlspecialchars($do['do_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($do['do_date'])) ?></p>
+            <h2><?= t('DELIVERY ORDER') ?></h2>
+            <p><strong><?= t('DO #:') ?></strong> <?= htmlspecialchars($do['do_number']) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($do['do_date'])) ?></p>
             <div class="status-pill"><?= htmlspecialchars(str_replace('_', ' ', strtoupper($do['status']))) ?></div>
         </div>
     </div>
@@ -241,27 +241,27 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
     <!-- SUPPLIER + DELIVERY INFO -->
     <div class="details-grid">
         <div class="box">
-            <h3>Supplier</h3>
+            <h3><?= t('Supplier') ?></h3>
             <p><strong><?= htmlspecialchars($do['supplier_name'] ?? 'N/A') ?></strong></p>
             <?php if (!empty($do['company_name'])): ?><p><?= htmlspecialchars($do['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($do['supplier_contact'])): ?><p>Contact: <?= htmlspecialchars($do['supplier_contact']) ?></p><?php endif; ?>
+            <?php if (!empty($do['supplier_contact'])): ?><p><?= t('Contact:') ?> <?= htmlspecialchars($do['supplier_contact']) ?></p><?php endif; ?>
             <?php if (!empty($do['supplier_phone'])): ?><p><?= htmlspecialchars($do['supplier_phone']) ?></p><?php endif; ?>
         </div>
         <div class="box">
-            <h3>Delivery Information</h3>
-            <?php if (!empty($do['project_name'])): ?><p><strong>Project:</strong> <?= htmlspecialchars($do['project_name']) ?></p><?php endif; ?>
-            <?php if (!empty($do['contract_no'])): ?><p><strong>Contract No:</strong> <?= htmlspecialchars($do['contract_no']) ?></p><?php endif; ?>
+            <h3><?= t('Delivery Information') ?></h3>
+            <?php if (!empty($do['project_name'])): ?><p><strong><?= t('Project:') ?></strong> <?= htmlspecialchars($do['project_name']) ?></p><?php endif; ?>
+            <?php if (!empty($do['contract_no'])): ?><p><strong><?= t('Contract No:') ?></strong> <?= htmlspecialchars($do['contract_no']) ?></p><?php endif; ?>
             <?php if (!empty($do['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= htmlspecialchars($do['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Expected Date:</strong> <?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : 'Not specified' ?></p>
-            <p><strong>Created By:</strong> <?= htmlspecialchars($do_creator_name ?: 'N/A') ?></p>
+            <p><strong><?= t('Expected Date:') ?></strong> <?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : t('Not specified') ?></p>
+            <p><strong><?= t('Created By:') ?></strong> <?= htmlspecialchars($do_creator_name ?: 'N/A') ?></p>
         </div>
         <?php if (!empty($do['driver_name']) || !empty($do['vehicle_number']) || !empty($do['contact_person'])): ?>
         <div class="box" style="width:100%;">
-            <h3>Transport &amp; Site Contact</h3>
+            <h3><?= t('Transport & Site Contact') ?></h3>
             <div style="display:flex; gap:24px; flex-wrap:wrap;">
-                <?php if (!empty($do['driver_name'])): ?><p><strong>Driver:</strong> <?= htmlspecialchars($do['driver_name']) ?></p><?php endif; ?>
-                <?php if (!empty($do['vehicle_number'])): ?><p><strong>Vehicle:</strong> <?= htmlspecialchars($do['vehicle_number']) ?></p><?php endif; ?>
-                <?php if (!empty($do['contact_person'])): ?><p><strong>Site Contact:</strong> <?= htmlspecialchars($do['contact_person']) ?><?= !empty($do['contact_phone']) ? ' — ' . htmlspecialchars($do['contact_phone']) : '' ?></p><?php endif; ?>
+                <?php if (!empty($do['driver_name'])): ?><p><strong><?= t('Driver:') ?></strong> <?= htmlspecialchars($do['driver_name']) ?></p><?php endif; ?>
+                <?php if (!empty($do['vehicle_number'])): ?><p><strong><?= t('Vehicle:') ?></strong> <?= htmlspecialchars($do['vehicle_number']) ?></p><?php endif; ?>
+                <?php if (!empty($do['contact_person'])): ?><p><strong><?= t('Site Contact:') ?></strong> <?= htmlspecialchars($do['contact_person']) ?><?= !empty($do['contact_phone']) ? ' — ' . htmlspecialchars($do['contact_phone']) : '' ?></p><?php endif; ?>
             </div>
         </div>
         <?php endif; ?>
@@ -271,11 +271,11 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:44px;">S/NO</th>
-                <th>Product / Description</th>
-                <th class="text-right" style="width:110px;">Available Qty</th>
-                <th class="text-right" style="width:110px;">Qty to Issue</th>
-                <th class="text-center" style="width:80px;">Unit</th>
+                <th class="text-center" style="width:44px;"><?= t('S/NO') ?></th>
+                <th><?= t('Product / Description') ?></th>
+                <th class="text-right" style="width:110px;"><?= t('Available Qty') ?></th>
+                <th class="text-right" style="width:110px;"><?= t('Qty to Issue') ?></th>
+                <th class="text-center" style="width:80px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -288,7 +288,7 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
                 <td class="text-center"><?= htmlspecialchars($item['unit'] ?: '—') ?></td>
             </tr>
             <?php endforeach; else: ?>
-            <tr><td colspan="5" class="no-items">No items recorded on this Delivery Order.</td></tr>
+            <tr><td colspan="5" class="no-items"><?= t('No items recorded on this Delivery Order.') ?></td></tr>
             <?php endif; ?>
         </tbody>
     </table>
@@ -298,9 +298,9 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
     <table class="dn-table">
         <thead>
             <tr>
-                <th style="width:38%;">Delivery Note Issued</th>
-                <th style="width:32%;">Date</th>
-                <th style="width:30%;">Status</th>
+                <th style="width:38%;"><?= t('Delivery Note Issued') ?></th>
+                <th style="width:32%;"><?= t('Date') ?></th>
+                <th style="width:30%;"><?= t('Status') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -321,7 +321,7 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
     <!-- NOTES -->
     <div class="notes-section">
         <?php if (!empty($do['notes'])): ?>
-        <div><strong>Notes / Delivery Instructions:</strong><p><?= nl2br(htmlspecialchars($do['notes'])) ?></p></div>
+        <div><strong><?= t('Notes / Delivery Instructions:') ?></strong><p><?= nl2br(htmlspecialchars($do['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

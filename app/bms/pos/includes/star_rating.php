@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * Shared 1–5 star rating widget (Tier 3, §8.4).
  * Used identically by the designation target matrix (Phase 3.2) and the
@@ -63,7 +64,7 @@ if (!function_exists('starRatingWidget')) {
             $html .= '<button type="button" class="star' . $filled . $mark . '" data-val="' . $i . '" title="' . $i . '">&#9733;</button>';
         }
         if (!$readonly) {
-            $html .= '<span class="star-clear" title="Clear">clear</span>';
+            $html .= '<span class="star-clear" title="' . htmlspecialchars(t('Clear')) . '">clear</span>';
         }
         $html .= '</span>';
         return $html;

@@ -7,13 +7,13 @@ require_once __DIR__ . '/../core/document_letter_pdf.php';
 
 if (!isAuthenticated()) {
     http_response_code(401);
-    echo 'Unauthorized';
+    echo t('Unauthorized');
     exit;
 }
 
 if (!canView('tenders')) {
     http_response_code(403);
-    echo 'Access Denied';
+    echo t('Access Denied');
     exit;
 }
 
@@ -24,7 +24,7 @@ $tender_id = (int)($_GET['tender_id'] ?? 0);
 
 if (!$tender_id) {
     http_response_code(400);
-    echo 'Invalid Tender ID';
+    echo t('Invalid Tender ID');
     exit;
 }
 
@@ -33,14 +33,14 @@ $tenderStmt->execute([$tender_id]);
 $tender = $tenderStmt->fetch(PDO::FETCH_ASSOC);
 if (!$tender) {
     http_response_code(404);
-    echo 'Tender not found';
+    echo t('Tender not found');
     exit;
 }
 
 $printable = ['PRINT_BOQ', 'PRINT_MATERIALS', 'PRINT_CHECKLIST'];
 if (!in_array($action, $printable, true)) {
     http_response_code(400);
-    echo 'Unknown action';
+    echo t('Unknown action');
     exit;
 }
 
@@ -60,7 +60,7 @@ switch ($action) {
             }
         }
         $content = buildTenderBoqPrintHtml($tender, $bills, $itemsByBill);
-        $subject = 'Bills of Quantities — ' . $tender['tender_no'];
+        $subject = t('Bills of Quantities') . ' — ' . $tender['tender_no'];
         $filenameBase = 'BOQ';
         break;
 

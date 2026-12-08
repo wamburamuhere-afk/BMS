@@ -335,7 +335,7 @@ if (canView('payroll') && (int)date('d') >= 25) {
                 'reference' => $current_period,
                 'period'    => date('F Y'),
                 'days_left' => (int)date('t') - (int)date('d'),
-                'message'   => 'Payroll not yet processed for ' . date('F Y'),
+                'message'   => strtr(t('Payroll not yet processed for {0}'), ['{0}' => (date('F Y'))]),
             ];
         }
     } catch (PDOException $e) {}
@@ -609,7 +609,7 @@ if (function_exists('bmsCurrentTenant') && ($__t = bmsCurrentTenant())) {
             'id'        => 0,
             'reference' => substr($__ends, 0, 10),
             'days_left' => $__days,
-            'message'   => ($__trial ? 'Your free trial ends ' : 'Your subscription ends ') . $__when($__days) . '.',
+            'message'   => ($__trial ? t('Your free trial ends ') : t('Your subscription ends ')) . $__when($__days) . '.',
         ];
     } elseif ($__ends !== null && $__days !== null && $__days < 0 && !empty($__t['grace_until'])) {
         $__g = max(0, (int)floor((strtotime(substr((string)$__t['grace_until'], 0, 10)) - strtotime('today')) / 86400));
@@ -618,8 +618,8 @@ if (function_exists('bmsCurrentTenant') && ($__t = bmsCurrentTenant())) {
             'id'        => 0,
             'reference' => substr((string)$__t['grace_until'], 0, 10),
             'days_left' => $__g,
-            'message'   => ($__trial ? 'Your free trial has ended. ' : 'Your subscription has ended. ')
-                         . ($__g === 0 ? 'Your grace period expires today.' : "Your grace period ends in $__g day" . ($__g === 1 ? '' : 's') . '.'),
+            'message'   => ($__trial ? t('Your free trial has ended. ') : t('Your subscription has ended. '))
+                         . ($__g === 0 ? t('Your grace period expires today.') : "Your grace period ends in $__g day" . ($__g === 1 ? '' : 's') . '.'),
         ];
     }
 }

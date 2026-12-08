@@ -13,7 +13,7 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canDelete('products')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete brands']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete brands')]);
     exit();
 }
 
@@ -21,7 +21,7 @@ try {
     $brand_id = $_POST['brand_id'] ?? null;
 
     if (!$brand_id) {
-        throw new Exception("Brand ID is required");
+        throw new Exception(t('Brand ID is required'));
     }
 
     $stmt = $pdo->prepare("DELETE FROM brands WHERE brand_id = ?");
@@ -32,7 +32,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => "Brand deleted successfully"
+        'message' => t('Brand deleted successfully')
     ]);
 
 } catch (Exception $e) {

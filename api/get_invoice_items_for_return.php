@@ -4,10 +4,10 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('purchase_returns')) { echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('purchase_returns')) { echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 $invoice_id = intval($_GET['invoice_id'] ?? 0);
-if (!$invoice_id) { echo json_encode(['success'=>false,'message'=>'Invoice ID required']); exit; }
+if (!$invoice_id) { echo json_encode(['success'=>false,'message'=>t('Invoice ID required')]); exit; }
 
 // Fetch invoice items with already-returned qty per item
 $stmt = $pdo->prepare("

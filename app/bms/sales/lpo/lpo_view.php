@@ -208,7 +208,7 @@ if ($lpo_id) {
         <div class="d-print-none mt-4">
             <div class="d-flex align-items-center justify-content-between mb-3">
                 <h5 class="fw-bold mb-0"><i class="bi bi-truck me-2 text-primary"></i><?= htmlspecialchars(t('Delivery Notes (Outbound)')) ?></h5>
-                <small class="text-muted"><?= count($dn_list) ?> delivery note<?= count($dn_list) > 1 ? 's' : '' ?></small>
+                <small class="text-muted"><?= count($dn_list) ?> <?= t('delivery note') ?><?= count($dn_list) > 1 ? 's' : '' ?></small>
             </div>
             <?php foreach ($dn_list as $dn): ?>
             <div class="card shadow-sm border-0 mb-3">
@@ -346,7 +346,7 @@ function renderLpo(o) {
 
     // Authorization trail
     $('#workflowCard').show();
-    $('#preparedByDisplay').html(`${o.prepared_by_name || o.created_by_name || 'N/A'} <br><small class="text-muted fw-normal">${o.prepared_by_role || 'Staff'}</small>`);
+    $('#preparedByDisplay').html(`${o.prepared_by_name || o.created_by_name || 'N/A'} <br><small class="text-muted fw-normal">${o.prepared_by_role || <?= tj('Staff') ?>}</small>`);
     if (o.reviewed_by_name) {
         $('#reviewedByRow').show();
         $('#reviewedByDisplay').html(`${o.reviewed_by_name} <br><small class="text-muted fw-normal">${o.reviewed_by_role}</small>`);

@@ -287,7 +287,7 @@ function generateProductVariants(btn) {
 
 $(document).ready(function() {
     $('.select2-static').each(function() {
-        $(this).select2({ theme: 'bootstrap-5', placeholder: 'Select...', allowClear: true, width: '100%' });
+        $(this).select2({ theme: 'bootstrap-5', placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
     });
 
     // Phase 15 (pos_upgrade_plan.md §8) — Selling Units grid.
@@ -1694,7 +1694,7 @@ function deleteSellingUnit(id) {
                 <h5 class="modal-title" id="barcodeScannerModalLabel">
                     <i class="bi bi-upc"></i> <?= t('Scan Barcode') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center mb-3">
@@ -1729,7 +1729,7 @@ function deleteSellingUnit(id) {
                 <h5 class="modal-title" id="quickCategoryModalLabel">
                     <i class="bi bi-plus-circle"></i> <?= t('Quick Add Category') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -1760,7 +1760,7 @@ function deleteSellingUnit(id) {
                 <h5 class="modal-title" id="quickBrandModalLabel">
                     <i class="bi bi-plus-circle"></i> <?= t('Quick Add Brand') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -1788,7 +1788,7 @@ function deleteSellingUnit(id) {
                 <h5 class="modal-title" id="addPromoModalLabel">
                     <i class="bi bi-tags"></i> <?= t('Add Promotion') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addPromoForm" autocomplete="off">
                 <div class="modal-body">
@@ -1889,7 +1889,7 @@ function renderPromotions(rows) {
 function togglePromo(id, newStatus) {
     if (newStatus === 'inactive' && !confirm(PROMO_I18N.confirm_deactivate)) return;
     $.post('<?= buildUrl('api/toggle_product_promotion.php') ?>', { id: id, status: newStatus, _csrf: <?= json_encode(csrf_token()) ?> }, function (res) {
-        if (res.success) { loadPromotions(); } else { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); }
+        if (res.success) { loadPromotions(); } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); }
     }, 'json');
 }
 

@@ -129,7 +129,7 @@ includeHeader();
                     <label class="form-label small fw-bold text-muted mb-1"><?= t('Search') ?></label>
                     <div class="input-group shadow-sm" style="border-radius: 8px; overflow: hidden; border: 1px solid #eee;">
                         <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-                        <input type="text" id="searchFilter" class="form-control border-0 p-2" placeholder="Search maintenance logs...">
+                        <input type="text" id="searchFilter" class="form-control border-0 p-2" placeholder="<?= htmlspecialchars(t('Search maintenance logs...')) ?>">
                     </div>
                 </div>
                 <div class="col-md-5 d-flex align-items-end gap-2">
@@ -203,7 +203,7 @@ includeHeader();
                 <h5 class="modal-title" id="maintenanceModalLabel">
                     <i class="bi bi-tools me-2"></i><?= t('Log Maintenance Task') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="maintenanceForm">
                 <input type="hidden" name="log_id" id="log_id">
@@ -212,7 +212,7 @@ includeHeader();
                         <div class="col-md-12">
                             <label class="form-label fw-semibold"><?= t('Asset') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="asset_id" id="assetSelect" required>
-                                <option value="">Select Asset</option>
+                                <option value=""><?= t('Select Asset') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -242,7 +242,7 @@ includeHeader();
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Expense Account') ?> <span class="text-danger gl-account-required d-none">*</span></label>
                             <select class="form-select select2-static" name="expense_account_id" id="expenseAccountSelect">
-                                <option value="">— Select account (required when Completed/Paid) —</option>
+                                <option value="">— <?= t('Select account (required when Completed/Paid)') ?> —</option>
                                 <?php
                                 require_once __DIR__ . '/../../../core/payment_source.php';
                                 foreach (expenseAccounts($pdo) as $acc):
@@ -264,7 +264,7 @@ includeHeader();
                         <div class="col-md-6 d-none" id="paidFromBlock">
                             <label class="form-label fw-semibold"><?= t('Paid From Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="paid_from_account_id" id="paidFromAccountSelect">
-                                <option value="">— Select the account money left from —</option>
+                                <option value="">— <?= t('Select the account money left from') ?> —</option>
                                 <?php foreach (cashBankAccounts($pdo) as $acc): ?>
                                 <option value="<?= $acc['account_id'] ?>"><?= caseFormat($acc['account_code']) ?> — <?= caseFormat($acc['account_name']) ?></option>
                                 <?php endforeach; ?>
@@ -284,7 +284,7 @@ includeHeader();
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold"><?= t('Additional Notes') ?></label>
-                            <textarea class="form-control" name="notes" rows="2" placeholder="Parts replaced, warranties, etc."></textarea>
+                            <textarea class="form-control" name="notes" rows="2" placeholder="<?= htmlspecialchars(t('Parts replaced, warranties, etc.')) ?>"></textarea>
                         </div>
                     </div>
                 </div>
@@ -419,7 +419,7 @@ $(document).ready(function() {
     $.get('/api/operations/get_assets.php', { length: 1000 }, function(res) {
         if (res.data) {
             res.data.forEach(asset => {
-                $('#assetSelect').append(`<option value="${asset.asset_id}">${asset.asset_name} (${asset.asset_code || 'No Code'})</option>`);
+                $('#assetSelect').append(`<option value="${asset.asset_id}">${asset.asset_name} (${asset.asset_code || <?= tj('No Code') ?>})</option>`);
             });
         }
     });
@@ -445,7 +445,7 @@ $(document).ready(function() {
         },
         columns: [
             BMSSerial.column({
-                title: 'S/NO',
+                title: <?= tj('S/NO') ?>,
                 className: 'ps-4',
                 createdCell: (td) => $(td).attr('data-label', 'S/NO')
             }),
@@ -497,10 +497,10 @@ $(document).ready(function() {
                                 <i class="bi bi-gear"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                                <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewDetails(${row.log_id})"><i class="bi bi-eye me-2 text-info"></i> View Details</a></li>
-                                <li><a class="dropdown-item" href="javascript:void(0)" onclick="editLog(${row.log_id})"><i class="bi bi-pencil me-2 text-primary"></i> Edit Log</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewDetails(${row.log_id})"><i class="bi bi-eye me-2 text-info"></i> ${<?= tj('View Details') ?>}</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0)" onclick="editLog(${row.log_id})"><i class="bi bi-pencil me-2 text-primary"></i> ${<?= tj('Edit Log') ?>}</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteLog(${row.log_id})"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteLog(${row.log_id})"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>
                             </ul>
                         </div>
                     `;
@@ -515,7 +515,7 @@ $(document).ready(function() {
         },
         drawCallback: function() {
             const info = this.api().page.info();
-            $('#tableInfoContainer').html(`Showing ${info.start + 1} to ${info.end} of ${info.recordsDisplay} logs`);
+            $('#tableInfoContainer').html(`${<?= tj('Showing {0} to {1} of {2} logs') ?>.replace('{0}', () => (info.start + 1)).replace('{1}', () => (info.end)).replace('{2}', () => (info.recordsDisplay))}`);
         }
     });
 
@@ -529,7 +529,7 @@ $(document).ready(function() {
     $('#maintenanceForm').on('submit', function(e) {
         e.preventDefault();
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
         $.post('<?= buildUrl('api/operations/save_maintenance_log.php') ?>', $(this).serialize(), function(res) {
             if (res.success) {
@@ -540,14 +540,14 @@ $(document).ready(function() {
                 showToast('error', res.message);
             }
         }).always(() => {
-            $btn.prop('disabled', false).html('<i class="bi bi-check-lg me-1"></i> Save Log');
+            $btn.prop('disabled', false).html('<i class="bi bi-check-lg me-1"></i> '+<?= tj('Save Log') ?>+'');
         });
     });
 
     $('#maintenanceModal').on('hidden.bs.modal', function() {
         $('#maintenanceForm')[0].reset();
         $('#log_id').val('');
-        $('#maintenanceModalLabel').html('<i class="bi bi-tools me-2"></i>Log Maintenance Task');
+        $('#maintenanceModalLabel').html('<i class="bi bi-tools me-2"></i>'+<?= tj('Log Maintenance Task') ?>+'');
     });
 });
 
@@ -558,11 +558,11 @@ function viewDetails(id) {
         if (res.success) {
             const d = res.data;
             const statusMap = {
-                'pending': { cls: 'warning text-dark', label: 'PENDING' },
-                'in_progress': { cls: 'primary', label: 'IN PROGRESS' },
-                'completed': { cls: 'success', label: 'COMPLETED' },
+                'pending': { cls: 'warning text-dark', label: <?= tj('PENDING') ?> },
+                'in_progress': { cls: 'primary', label: <?= tj('IN PROGRESS') ?> },
+                'completed': { cls: 'success', label: <?= tj('COMPLETED') ?> },
                 'paid': { cls: 'dark', label: 'PAID' },
-                'cancelled': { cls: 'danger', label: 'CANCELLED' }
+                'cancelled': { cls: 'danger', label: <?= tj('CANCELLED') ?> }
             };
             const s = statusMap[d.status] || { cls: 'secondary', label: d.status.toUpperCase() };
             const paymentBlock = d.status === 'paid'
@@ -575,7 +575,7 @@ function viewDetails(id) {
                     <span class="status-badge bg-${s.cls} fs-6">${s.label}</span>
                 </div>
                 <div class="row g-3">
-                    <div class="col-12"><small class="text-muted d-block">Asset</small><strong>${d.asset_name || 'Asset ID: '+d.asset_id}</strong></div>
+                    <div class="col-12"><small class="text-muted d-block">Asset</small><strong>${d.asset_name || <?= tj('Asset ID: ') ?>+d.asset_id}</strong></div>
                     <div class="col-6"><small class="text-muted d-block">Log Date</small><strong>${d.maintenance_date}</strong></div>
                     <div class="col-6"><small class="text-muted d-block">Type</small><strong>${d.maintenance_type.toUpperCase()}</strong></div>
                     <div class="col-6"><small class="text-muted d-block">Cost</small><strong class="text-danger">${parseFloat(d.cost).toLocaleString()} <?= htmlspecialchars(bmsCompanyCurrency()) ?></strong></div>
@@ -585,7 +585,7 @@ function viewDetails(id) {
                     <div class="col-6"><small class="text-muted d-block">Date Logged</small><strong>${d.created_at || 'N/A'}</strong></div>
                     ${paymentBlock}
                     <div class="col-12"><small class="text-muted d-block font-weight-bold">Description</small><div class="bg-light p-3 rounded border mt-1">${d.description}</div></div>
-                    <div class="col-12"><small class="text-muted d-block font-weight-bold">Additional Notes</small><div class="bg-light p-3 rounded border mt-1 small text-muted">${d.notes || 'No extra notes provided.'}</div></div>
+                    <div class="col-12"><small class="text-muted d-block font-weight-bold">Additional Notes</small><div class="bg-light p-3 rounded border mt-1 small text-muted">${d.notes || <?= tj('No extra notes provided.') ?>}</div></div>
                 </div>
             `;
             $('#viewDetailsContent').html(html);
@@ -629,7 +629,7 @@ function editLog(id) {
             $('textarea[name="notes"]').val(d.notes);
             if (d.expense_account_id) $('select[name="expense_account_id"]').val(d.expense_account_id).trigger('change');
             if (d.paid_from_account_id) $('select[name="paid_from_account_id"]').val(d.paid_from_account_id).trigger('change');
-            $('#maintenanceModalLabel').text('Edit Maintenance Task');
+            $('#maintenanceModalLabel').text(<?= tj('Edit Maintenance Task') ?>);
             $('#maintenanceModal').modal('show');
         }
     });
@@ -637,14 +637,14 @@ function editLog(id) {
 
 function deleteLog(id) {
     Swal.fire({
-        title: 'Delete Log?',
-        text: 'Are you sure you want to delete this maintenance log? This action cannot be undone.',
+        title: <?= tj('Delete Log?') ?>,
+        text: <?= tj('Are you sure you want to delete this maintenance log? This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'No, cancel'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>,
+        cancelButtonText: <?= tj('No, cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('/api/operations/delete_maintenance_log.php', { log_id: id }, function(res) {

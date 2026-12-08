@@ -13,12 +13,12 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-person-plus"></i> Lead Generation</h2>
-                    <p class="text-muted mb-0">Capture, track and convert potential customers into active loans</p>
+                    <h2><i class="bi bi-person-plus"></i> <?= t('Lead Generation') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Capture, track and convert potential customers into active loans') ?></p>
                 </div>
                 <div>
                     <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addLeadModal">
-                        <i class="bi bi-person-plus-fill"></i> New Lead
+                        <i class="bi bi-person-plus-fill"></i> <?= t('New Lead') ?>
                     </button>
                 </div>
             </div>
@@ -33,7 +33,7 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-total">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Total Leads</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Total Leads') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-people" style="font-size: 2rem;"></i>
@@ -49,7 +49,7 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-new">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">New Leads</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('New Leads') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-star" style="font-size: 2rem;"></i>
@@ -65,7 +65,7 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-score">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Avg. Lead Score</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Avg. Lead Score') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-graph-up-arrow" style="font-size: 2rem;"></i>
@@ -81,7 +81,7 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-converted">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Converted</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Converted') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-person-check-fill" style="font-size: 2rem;"></i>
@@ -97,21 +97,21 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
         <div class="col-lg-9">
             <div class="card shadow-sm mb-4">
                 <div class="card-header border-0 bg-white py-3">
-                    <h5 class="mb-0 fw-bold">Active Prospects</h5>
+                    <h5 class="mb-0 fw-bold"><?= t('Active Prospects') ?></h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table id="leadsTable" class="table table-hover align-middle mb-0" style="width:100%">
                             <thead class="bg-light text-muted small uppercase">
                                 <tr>
-                                    <th>S/NO</th>
-                                    <th>Lead Name</th>
-                                    <th>Contact</th>
-                                    <th>Source</th>
-                                    <th class="text-center">Score</th>
-                                    <th>Status</th>
-                                    <th>Created</th>
-                                    <th class="text-end">Actions</th>
+                                    <th><?= t('S/NO') ?></th>
+                                    <th><?= t('Lead Name') ?></th>
+                                    <th><?= t('Contact') ?></th>
+                                    <th><?= t('Source') ?></th>
+                                    <th class="text-center"><?= t('Score') ?></th>
+                                    <th><?= t('Status') ?></th>
+                                    <th><?= t('Created') ?></th>
+                                    <th class="text-end"><?= t('Actions') ?></th>
                                 </tr>
                             </thead>
                             <tbody class="small">
@@ -127,26 +127,26 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
         <div class="col-lg-3">
             <div class="card shadow-sm border-0 mb-4">
                 <div class="card-body">
-                    <h6 class="fw-bold mb-3">Filter Options</h6>
+                    <h6 class="fw-bold mb-3"><?= t('Filter Options') ?></h6>
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Lead Status</label>
+                        <label class="form-label small text-muted"><?= t('Lead Status') ?></label>
                         <select class="form-select form-select-sm" id="filter_status">
-                            <option value="">All Statuses</option>
+                            <option value=""><?= t('All Statuses') ?></option>
                             <?php foreach ($statuses as $stat): ?>
                                 <option value="<?= $stat ?>"><?= $stat ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Source</label>
+                        <label class="form-label small text-muted"><?= t('Source') ?></label>
                         <select class="form-select form-select-sm" id="filter_source">
-                            <option value="">All Sources</option>
+                            <option value=""><?= t('All Sources') ?></option>
                             <?php foreach ($sources as $src): ?>
                                 <option value="<?= $src ?>"><?= $src ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <button class="btn btn-dark btn-sm w-100 shadow-sm" onclick="reloadTable()">Apply Search</button>
+                    <button class="btn btn-dark btn-sm w-100 shadow-sm" onclick="reloadTable()"><?= t('Apply Search') ?></button>
                 </div>
             </div>
         </div>
@@ -158,31 +158,31 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Capture New Lead</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><?= t('Capture New Lead') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="leadForm">
                 <input type="hidden" name="lead_id" id="lead_id">
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">First Name</label>
+                            <label class="form-label"><?= t('First Name') ?></label>
                             <input type="text" name="first_name" class="form-control" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Last Name</label>
+                            <label class="form-label"><?= t('Last Name') ?></label>
                             <input type="text" name="last_name" class="form-control" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Email</label>
+                            <label class="form-label"><?= t('Email') ?></label>
                             <input type="email" name="email" class="form-control">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Phone</label>
+                            <label class="form-label"><?= t('Phone') ?></label>
                             <input type="text" name="phone" class="form-control">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Source</label>
+                            <label class="form-label"><?= t('Source') ?></label>
                             <select name="source" class="form-select">
                                 <?php foreach ($sources as $src): ?>
                                     <option value="<?= $src ?>"><?= $src ?></option>
@@ -190,18 +190,18 @@ $statuses = ['New', 'Contacted', 'Qualified', 'Converted', 'Lost', 'Nurturing'];
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Lead Score (0-100)</label>
+                            <label class="form-label"><?= t('Lead Score (0-100)') ?></label>
                             <input type="number" name="score" class="form-control" min="0" max="100" value="50">
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Notes</label>
+                            <label class="form-label"><?= t('Notes') ?></label>
                             <textarea name="notes" class="form-control" rows="3"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Lead</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><?= t('Save Lead') ?></button>
                 </div>
             </form>
         </div>
@@ -256,7 +256,7 @@ $(document).ready(function() {
             },
             { 
                 data: 'first_name',
-                render: (data, t, row) => `<strong>${data} ${row.last_name}</strong><br><small class="text-muted"><i class="bi bi-person-badge"></i> ID: ${row.lead_id}</small>`
+                render: (data, t, row) => `<strong>${data} ${row.last_name}</strong><br><small class="text-muted"><i class="bi bi-person-badge"></i> ${<?= tj('ID:') ?>} ${row.lead_id}</small>`
             },
             { 
                 data: 'email',
@@ -295,10 +295,10 @@ $(document).ready(function() {
                             <i class="bi bi-gear"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="editLead(${row.lead_id})"><i class="bi bi-pencil me-2"></i> Edit Lead</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewLead(${row.lead_id})"><i class="bi bi-search me-2"></i> View Details</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="editLead(${row.lead_id})"><i class="bi bi-pencil me-2"></i> ${<?= tj('Edit Lead') ?>}</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewLead(${row.lead_id})"><i class="bi bi-search me-2"></i> ${<?= tj('View Details') ?>}</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteLead(${row.lead_id})"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteLead(${row.lead_id})"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>
                         </ul>
                     </div>`
             }
@@ -325,8 +325,8 @@ function editLead(id) {
     $('[name="score"]').val(row.score);
     $('[name="notes"]').val(row.notes);
 
-    $('#addLeadModal .modal-title').text('Edit Lead Detail');
-    $('#addLeadModal button[type="submit"]').text('Update Lead');
+    $('#addLeadModal .modal-title').text(<?= tj('Edit Lead Detail') ?>);
+    $('#addLeadModal button[type="submit"]').text(<?= tj('Update Lead') ?>);
     
     const modalEl = document.getElementById('addLeadModal');
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
@@ -341,13 +341,13 @@ function viewLead(id) {
     if (row) {
         logReportAction('Viewed Lead Detail', 'User viewed details for lead: ' + row.first_name + ' ' + row.last_name + ' (ID: ' + id + ')');
         Swal.fire({
-            title: 'Lead Details',
+            title: <?= tj('Lead Details') ?>,
             html: `
                 <div class="text-start">
-                    <p><strong>Name:</strong> ${row.first_name} ${row.last_name}</p>
-                    <p><strong>Phone:</strong> ${row.phone || 'N/A'}</p>
-                    <p><strong>Score:</strong> ${row.score}</p>
-                    <p><strong>Notes:</strong> ${row.notes || 'No notes available'}</p>
+                    <p><strong>${<?= tj('Name:') ?>}</strong> ${row.first_name} ${row.last_name}</p>
+                    <p><strong>${<?= tj('Phone:') ?>}</strong> ${row.phone || 'N/A'}</p>
+                    <p><strong>${<?= tj('Score:') ?>}</strong> ${row.score}</p>
+                    <p><strong>${<?= tj('Notes:') ?>}</strong> ${row.notes || <?= tj('No notes available') ?>}</p>
                 </div>
             `,
             icon: 'info',
@@ -359,14 +359,14 @@ function viewLead(id) {
 
 function deleteLead(id) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You want to delete this lead?",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You want to delete this lead?') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('/api/delete_lead.php', { lead_id: id }, function(res) {
@@ -374,7 +374,7 @@ function deleteLead(id) {
                     logReportAction('Deleted Lead', 'User successfully deleted lead ID: ' + id);
                     reloadTable();
                     Swal.fire({
-                        title: 'Deleted!',
+                        title: <?= tj('Deleted!') ?>,
                         text: res.message,
                         icon: 'success',
                         timer: 3000,
@@ -384,7 +384,7 @@ function deleteLead(id) {
                     });
                 } else {
                     Swal.fire({
-                        title: 'Error!',
+                        title: <?= tj('Error!') ?>,
                         text: res.message,
                         icon: 'error',
                         confirmButtonText: 'OK',
@@ -400,17 +400,17 @@ function deleteLead(id) {
 $('#addLeadModal').on('hidden.bs.modal', function () {
     $('#leadForm')[0].reset();
     $('#lead_id').val('');
-    $('#addLeadModal .modal-title').text('Capture New Lead');
-    $('#addLeadModal button[type="submit"]').text('Save Lead');
+    $('#addLeadModal .modal-title').text(<?= tj('Capture New Lead') ?>);
+    $('#addLeadModal button[type="submit"]').text(<?= tj('Save Lead') ?>);
 });
 
 $('#leadForm').on('submit', function(e) {
     e.preventDefault();
     const submitBtn = $(this).find('button[type="submit"]');
-    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span> Processing...');
+    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span> '+<?= tj('Processing...') ?>+'');
 
     $.post('/api/save_lead.php', $(this).serialize(), function(res) {
-        submitBtn.prop('disabled', false).text($('#lead_id').val() ? 'Update Lead' : 'Save Lead');
+        submitBtn.prop('disabled', false).text($('#lead_id').val() ? <?= tj('Update Lead') ?> : <?= tj('Save Lead') ?>);
         
         if (res.success) {
             const isEdit = $('#lead_id').val();
@@ -423,7 +423,7 @@ $('#leadForm').on('submit', function(e) {
             $('#leadForm')[0].reset();
             reloadTable();
             Swal.fire({
-                title: 'Success!',
+                title: <?= tj('Success!') ?>,
                 text: res.message,
                 icon: 'success',
                 timer: 3000,
@@ -433,7 +433,7 @@ $('#leadForm').on('submit', function(e) {
             });
         } else {
             Swal.fire({
-                title: 'Error!',
+                title: <?= tj('Error!') ?>,
                 text: res.message,
                 icon: 'error',
                 confirmButtonText: 'OK',
@@ -441,10 +441,10 @@ $('#leadForm').on('submit', function(e) {
             });
         }
     }).fail(function() {
-        submitBtn.prop('disabled', false).text($('#lead_id').val() ? 'Update Lead' : 'Save Lead');
+        submitBtn.prop('disabled', false).text($('#lead_id').val() ? <?= tj('Update Lead') ?> : <?= tj('Save Lead') ?>);
         Swal.fire({
-            title: 'Error!',
-            text: 'Server connection failed.',
+            title: <?= tj('Error!') ?>,
+            text: <?= tj('Server connection failed.') ?>,
             icon: 'error',
             confirmButtonColor: '#6c757d'
         });

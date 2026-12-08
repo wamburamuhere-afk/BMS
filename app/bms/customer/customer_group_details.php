@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // scope-audit: skip — customer group details; groups have no project_id
 // Start the buffer
 ob_start();
@@ -91,8 +92,8 @@ $group_type_display = [
 $operator_display = [
     'equals' => 'Equals',
     'contains' => 'Contains',
-    'starts_with' => 'Starts With',
-    'ends_with' => 'Ends With'
+    'starts_with' => t('Starts With'),
+    'ends_with' => t('Ends With')
 ];
 ?>
 
@@ -380,7 +381,7 @@ $operator_display = [
                         <?php if ($group['customer_count'] > 10): ?>
                         <div class="text-center mt-3">
                             <a href="<?= getUrl('customers/group_members') ?>?id=<?= $group_id ?>" class="btn btn-sm btn-outline-primary">
-                                <i class="bi bi-list-ul"></i> <?= htmlspecialchars(t('View All')) ?> <?= $group['customer_count'] ?> Members
+                                <i class="bi bi-list-ul"></i> <?= htmlspecialchars(t('View All')) ?> <?= $group['customer_count'] ?> <?= t('Members') ?>
                             </a>
                         </div>
                         <?php endif; ?>
@@ -390,9 +391,9 @@ $operator_display = [
                             <h5 class="mt-3 text-muted"><?= t('No Members in Group') ?></h5>
                             <p class="text-muted">
                                 <?php if ($group['group_type'] === 'dynamic'): ?>
-                                    No customers match the current group rules.
+                                    <?= t('No customers match the current group rules.') ?>
                                 <?php else: ?>
-                                    This group doesn't have any members yet.
+                                    <?= t('This group doesn\'t have any members yet.') ?>
                                 <?php endif; ?>
                             </p>
                             <a href="<?= getUrl('customers/group_members') ?>?id=<?= $group_id ?>" class="btn btn-primary">

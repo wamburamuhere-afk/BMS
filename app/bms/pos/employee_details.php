@@ -691,7 +691,7 @@ $sr_status_badge = [
                             <p class="fw-bold"><?= !empty($employee['bank_branch']) ? caseFormat($employee['bank_branch']) : 'N/A' ?></p>
                         </div>
                         <div class="col-sm-6 col-md-4">
-                            <label class="text-muted small text-uppercase"><?= htmlspecialchars(t('Bank Identifier Code')) ?> <small>(SWIFT/routing)</small></label>
+                            <label class="text-muted small text-uppercase"><?= htmlspecialchars(t('Bank Identifier Code')) ?> <small><?= t('(SWIFT/routing)') ?></small></label>
                             <p class="fw-bold"><?= caseFormat($employee['bank_swift_code'] ?? 'N/A') ?></p>
                         </div>
                         <div class="col-sm-6 col-md-4">
@@ -1022,9 +1022,9 @@ $sr_status_badge = [
                                     $chip = '';
                                     if (!empty($d['expire_date'])) {
                                         $dte = (int)$d['days_to_expiry'];
-                                        if ($dte < 0)        $chip = '<span class="badge bg-danger">Expired</span>';
+                                        if ($dte < 0)        $chip = '<span class="badge bg-danger">' . t('Expired') . '</span>';
                                         elseif ($dte <= 30)  $chip = '<span class="badge bg-warning text-dark">' . $dte . 'd left</span>';
-                                        else                 $chip = '<span class="badge bg-success">Valid</span>';
+                                        else                 $chip = '<span class="badge bg-success">' . t('Valid') . '</span>';
                                     }
                                 ?>
                                     <tr>
@@ -1063,7 +1063,7 @@ $sr_status_badge = [
                             'certificates' => ['label' => 'Certificates', 'icon' => 'bi-patch-check'],
                             'intro_letter' => ['label' => 'Introduction Letter', 'icon' => 'bi-house-check'],
                             'app_letter' => ['label' => 'Application Letter', 'icon' => 'bi-file-earmark-text'],
-                            'other_doc' => ['label' => (!empty($employee['other_doc_name']) ? $employee['other_doc_name'] : 'Other Document'), 'icon' => 'bi-paperclip']
+                            'other_doc' => ['label' => (!empty($employee['other_doc_name']) ? $employee['other_doc_name'] : t('Other Document')), 'icon' => 'bi-paperclip']
                         ];
 
                         $has_docs = false;
@@ -1190,7 +1190,7 @@ $sr_status_badge = [
                                 $chip = '';
                                 if ($isActive && !empty($c['end_date'])) {
                                     $dte = (int)$c['days_to_expiry'];
-                                    if ($dte < 0)       $chip = '<span class="badge bg-danger">Expired</span>';
+                                    if ($dte < 0)       $chip = '<span class="badge bg-danger">' . t('Expired') . '</span>';
                                     elseif ($dte <= 60) $chip = '<span class="badge bg-warning text-dark">' . $dte . 'd left</span>';
                                 }
                                 $status_colors = ['draft' => 'secondary', 'active' => 'primary', 'expired' => 'danger', 'renewed' => 'secondary', 'terminated' => 'danger'];
@@ -1238,13 +1238,13 @@ $sr_status_badge = [
                     <div class="mb-3 p-3 rounded" style="background:#e7f0ff;border:1px solid #b6ccfe">
                         <div class="d-flex justify-content-between align-items-start flex-wrap">
                             <div>
-                                <div class="small text-muted">Latest — <?= caseFormat($latest_appraisal['cycle_name']) ?></div>
+                                <div class="small text-muted"><?= t('Latest') ?> — <?= caseFormat($latest_appraisal['cycle_name']) ?></div>
                                 <div class="fs-5"><?= $starRow($latest_appraisal['overall_rating']) ?>
                                     <strong class="ms-1"><?= number_format((float)$latest_appraisal['overall_rating'], 2) ?>/5</strong></div>
                             </div>
                             <div class="small text-muted text-end">
                                 <?= caseFormat($latest_appraisal['appraisal_date']) ?><br>
-                                <?php if (!empty($latest_appraisal['approved_by_name'])): ?>Approved by <?= caseFormat($latest_appraisal['approved_by_name']) ?><?php endif; ?>
+                                <?php if (!empty($latest_appraisal['approved_by_name'])): ?><?= t('Approved by') ?> <?= caseFormat($latest_appraisal['approved_by_name']) ?><?php endif; ?>
                             </div>
                         </div>
                     </div>
@@ -1307,7 +1307,7 @@ $sr_status_badge = [
                                 $cchip = '';
                                 if (!empty($th['certificate_path']) && !empty($th['certificate_expire_date'])) {
                                     $cd = (int)$th['cert_days_left'];
-                                    if ($cd < 0) $cchip = '<span class="badge bg-danger">Expired</span>';
+                                    if ($cd < 0) $cchip = '<span class="badge bg-danger">' . t('Expired') . '</span>';
                                     elseif ($cd <= 30) $cchip = '<span class="badge bg-warning text-dark">' . $cd . 'd</span>';
                                 }
                             ?>
@@ -1460,12 +1460,12 @@ $sr_status_badge = [
                     $totalHours = (float)($totalHours ?? 0);
                     if ($totalHours <= 0) return '';
                     if ($totalHours > $empStandardHours) {
-                        return '<span class="badge bg-warning text-dark">Overtime</span>';
+                        return '<span class="badge bg-warning text-dark">' . t('Overtime') . '</span>';
                     }
                     if ($totalHours < $empStandardHours) {
-                        return '<span class="badge bg-secondary">Under</span>';
+                        return '<span class="badge bg-secondary">' . t('Under') . '</span>';
                     }
-                    return '<span class="badge bg-success-subtle text-success-emphasis">On Time</span>';
+                    return '<span class="badge bg-success-subtle text-success-emphasis">' . t('On Time') . '</span>';
                 };
                 $attStatusBadge = function ($s) {
                     $map = [
@@ -1498,7 +1498,7 @@ $sr_status_badge = [
                     <h5 class="mb-0"><i class="bi bi-calendar-check text-primary me-2"></i><?= htmlspecialchars(t('Attendance History')) ?></h5>
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <span class="small text-muted me-1">
-                            <?= $attTotal ?> record(s) total<?= $attTotal > $attLimit ? " · showing most recent $attLimit" : '' ?>
+                            <?= $attTotal ?> <?= t('record(s) total') ?><?= $attTotal > $attLimit ? " · showing most recent $attLimit" : '' ?>
                         </span>
                         <?php if ($can_mark_attendance && $is_active_employee): ?>
                         <button type="button" class="btn btn-sm btn-outline-success d-print-none" id="btnCheckInNow" onclick="checkInNow()" <?= $hasCheckedInToday ? 'disabled' : '' ?>>
@@ -1558,7 +1558,7 @@ $sr_status_badge = [
                 <div class="modal-dialog">
                     <div class="modal-content border-0 shadow">
                         <div class="modal-header bg-primary text-white">
-                            <h5 class="modal-title"><i class="bi bi-clock-history me-1"></i> Mark Attendance — <?= caseFormat($employee['first_name'] . ' ' . $employee['last_name']) ?></h5>
+                            <h5 class="modal-title"><i class="bi bi-clock-history me-1"></i> <?= t('Mark Attendance') ?> — <?= caseFormat($employee['first_name'] . ' ' . $employee['last_name']) ?></h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
                         <form id="markEmpAttendanceForm" autocomplete="off">
@@ -1639,7 +1639,7 @@ $sr_status_badge = [
              <div class="card shadow-sm mb-4" id="payrollHistoryCard">
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h5 class="mb-0"><i class="bi bi-cash-stack text-primary me-2"></i><?= htmlspecialchars(t('Payroll & Payment History')) ?></h5>
-                    <span class="small text-muted"><?= count($all_payrolls) ?> record(s) · Paid to date: <strong><?= format_currency($paid_total) ?></strong></span>
+                    <span class="small text-muted"><?= count($all_payrolls) ?> <?= t('record(s) · Paid to date:') ?> <strong><?= format_currency($paid_total) ?></strong></span>
                 </div>
                 <div class="table-responsive">
                     <table class="table table-hover align-middle mb-0" id="payrollHistoryTable">
@@ -1718,7 +1718,7 @@ $sr_status_badge = [
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <h5 class="mb-0"><i class="bi bi-calendar-week text-primary me-2"></i><?= htmlspecialchars(t('Leave History')) ?></h5>
                     <div class="d-flex align-items-center gap-3">
-                        <span class="small text-muted"><?= count($all_leaves) ?> record(s) total</span>
+                        <span class="small text-muted"><?= count($all_leaves) ?> <?= t('record(s) total') ?></span>
                         <?php if ($can_apply_leave && $is_active_employee): ?>
                         <button type="button" class="btn btn-sm btn-primary d-print-none" data-bs-toggle="modal" data-bs-target="#applyEmpLeaveModal">
                             <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('Apply for Leave')) ?>
@@ -1785,7 +1785,7 @@ $sr_status_badge = [
                 <div class="modal-dialog modal-lg">
                     <div class="modal-content border-0 shadow">
                         <div class="modal-header bg-primary text-white">
-                            <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> Apply for Leave — <?= caseFormat($employee['first_name'] . ' ' . $employee['last_name']) ?></h5>
+                            <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> <?= t('Apply for Leave') ?> — <?= caseFormat($employee['first_name'] . ' ' . $employee['last_name']) ?></h5>
                             <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                         </div>
                         <form id="applyEmpLeaveForm" autocomplete="off">
@@ -1803,7 +1803,7 @@ $sr_status_badge = [
                                                     data-max-days="<?= (int)$type['max_days_per_year'] ?>"
                                                     data-requires-doc="<?= (int)$type['requires_document'] ?>"
                                                     data-is-paid="<?= (int)$type['is_paid'] ?>">
-                                                <?= caseFormat($type['type_name']) ?> (Max: <?= (int)$type['max_days_per_year'] ?> days/year, <?= (int)$type['max_consecutive_days'] ?> consecutive)
+                                                <?= caseFormat($type['type_name']) ?> <?= t('(Max:') ?> <?= (int)$type['max_days_per_year'] ?> days/year, <?= (int)$type['max_consecutive_days'] ?> <?= t('consecutive)') ?>
                                             </option>
                                             <?php endforeach; ?>
                                         </select>
@@ -1930,9 +1930,9 @@ $(document).ready(function() {
     // internal machinery, since it generates that row itself) replaces it.
     var empEmptyMessages = {
         salaryStructureTable: "No components assigned. Payroll will use this employee's basic salary (and any legacy allowances/deductions).",
-        attendanceHistoryTable: 'No attendance records found.',
-        payrollHistoryTable: 'No payroll records found.',
-        leaveHistoryTable: 'No leave records found.'
+        attendanceHistoryTable: <?= tj('No attendance records found.') ?>,
+        payrollHistoryTable: <?= tj('No payroll records found.') ?>,
+        leaveHistoryTable: <?= tj('No leave records found.') ?>
     };
     for (var __i = 0; __i < empTableIds.length; __i++) {
         try {
@@ -1946,7 +1946,7 @@ $(document).ready(function() {
                     order: [],
                     columnDefs: [$.extend({ targets: 0 }, BMSSerial.column()), { orderable: false, targets: 'no-sort' }],
                     language: {
-                        search: "_INPUT_",
+                        search: <?= tj('_INPUT_') ?>,
                         searchPlaceholder: <?= tj('Search...') ?>,
                         emptyTable: empEmptyMessages[__id] || <?= tj('No records found.') ?>
                     }
@@ -1997,7 +1997,7 @@ $(document).ready(function() {
     $('#assignCompForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({ url:SC_ASSIGN_URL, type:'POST', data:new FormData(this), contentType:false, processData:false, dataType:'json',
             success:function(res){
                 if (res.success) {
@@ -2036,7 +2036,7 @@ $(document).ready(function() {
             $('#mea_check_out').val(rec.check_out_time ? rec.check_out_time.slice(0,5) : '');
             $('#mea_status').val(rec.status || 'present');
             $('#mea_notes').val(rec.notes || '');
-            $('#mea-existing-note').removeClass('d-none').html('<i class="bi bi-info-circle me-1"></i> A record already exists for this date — shown below. Saving will update it, not duplicate it.');
+            $('#mea-existing-note').removeClass('d-none').html('<i class="bi bi-info-circle me-1"></i> '+<?= tj('A record already exists for this date — shown below. Saving will update it, not duplicate it.') ?>+'');
         } else {
             $('#mea_check_in').val('');
             $('#mea_check_out').val('');
@@ -2049,7 +2049,7 @@ $(document).ready(function() {
     $('#markEmpAttendanceForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/mark_attendance.php') ?>', type: 'POST',
             data: new FormData(this), contentType: false, processData: false, dataType: 'json',
@@ -2146,7 +2146,7 @@ $(document).ready(function() {
         $('#ael_documentSection').toggle(requiresDoc);
         const $badge = $('#ael_paid_badge').empty();
         if ($('#ael_leave_type').val()) {
-            $badge.append($('<span>').addClass('badge').css({ background:isPaid?'#0d6efd':'#6c757d', color:'#fff' }).text(isPaid?'Paid Leave':'Unpaid Leave'));
+            $badge.append($('<span>').addClass('badge').css({ background:isPaid?'#0d6efd':'#6c757d', color:'#fff' }).text(isPaid?<?= tj('Paid Leave') ?>:<?= tj('Unpaid Leave') ?>));
         }
         updateEmpLeaveBalance();
     };
@@ -2177,7 +2177,7 @@ $(document).ready(function() {
     $('#applyEmpLeaveForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Submitting...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Submitting...') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/apply_leave.php') ?>', type: 'POST',
             data: new FormData(this), contentType: false, processData: false, dataType: 'json',
@@ -2256,14 +2256,14 @@ $(document).ready(function() {
 
     $('#upload_doc_type_id').on('change', function () {
         const requiresExpiry = $(this).find(':selected').data('requires-expiry') == 1;
-        $('#upload_expiry_label').html('Expiry Date' + (requiresExpiry ? ' <span class="text-danger">*</span>' : ''));
+        $('#upload_expiry_label').html(<?= tj('Expiry Date') ?> + (requiresExpiry ? ' <span class="text-danger">*</span>' : ''));
         $('#upload_expire_date').prop('required', requiresExpiry);
     });
 
     $('#uploadDocForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Uploading...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Uploading...') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/add_employee_document.php') ?>', type: 'POST',
             data: new FormData(this), contentType: false, processData: false, dataType: 'json',

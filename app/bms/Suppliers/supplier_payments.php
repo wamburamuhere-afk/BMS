@@ -83,28 +83,28 @@ if (!empty($filter_supplier_id)) {
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('suppliers') ?>">Suppliers</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('suppliers') ?>"><?= t('Suppliers') ?></a></li>
             <?php if (!empty($breadcrumb_supplier)): ?>
             <li class="breadcrumb-item">
                 <a href="<?= getUrl('suppliers/view') ?>?id=<?= (int)$filter_supplier_id ?>"><?= caseFormat($breadcrumb_supplier) ?></a>
             </li>
             <?php endif; ?>
-            <li class="breadcrumb-item active">Payments</li>
+            <li class="breadcrumb-item active"><?= t('Payments') ?></li>
         </ol>
     </nav>
 
     <!-- Page header -->
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0"><i class="bi bi-cash-stack me-2"></i>Supplier Payments</h4>
+        <h4 class="mb-0"><i class="bi bi-cash-stack me-2"></i><?= t('Supplier Payments') ?></h4>
         <div class="d-flex gap-2">
             <?php if ($can_create): ?>
             <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addModal">
-                <i class="bi bi-plus-circle me-1"></i> Add Payment
+                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Payment') ?>
             </button>
             <?php endif; ?>
             <button class="btn btn-outline-success" onclick="exportPayments()">
-                <i class="bi bi-download me-1"></i> Export
+                <i class="bi bi-download me-1"></i> <?= t('Export') ?>
             </button>
         </div>
     </div>
@@ -114,25 +114,25 @@ if (!empty($filter_supplier_id)) {
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background-color:#d1e7dd;">
                 <div class="fs-4 fw-bold text-primary"><?= $total_count ?></div>
-                <div class="small text-muted">Total Payments</div>
+                <div class="small text-muted"><?= t('Total Payments') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background-color:#d1e7dd;">
                 <div class="fs-4 fw-bold text-success"><?= format_currency($total_amount) ?></div>
-                <div class="small text-muted">Total Amount</div>
+                <div class="small text-muted"><?= t('Total Amount') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background-color:#d1e7dd;">
                 <div class="fs-4 fw-bold text-warning"><?= $month_count ?></div>
-                <div class="small text-muted">This Month</div>
+                <div class="small text-muted"><?= t('This Month') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background-color:#d1e7dd;">
                 <div class="fs-4 fw-bold text-info"><?= format_currency($month_amount) ?></div>
-                <div class="small text-muted">Month Amount</div>
+                <div class="small text-muted"><?= t('Month Amount') ?></div>
             </div>
         </div>
     </div>
@@ -144,7 +144,7 @@ if (!empty($filter_supplier_id)) {
                 <div class="col-md-3 col-12">
                     <label class="form-label small mb-1"><?= t('Supplier') ?></label>
                     <select class="form-select select2-static" name="id" id="filter_supplier">
-                        <option value="">All Suppliers</option>
+                        <option value=""><?= t('All Suppliers') ?></option>
                         <?php foreach ($suppliers as $s): ?>
                         <option value="<?= $s['supplier_id'] ?>" <?= $filter_supplier_id == $s['supplier_id'] ? 'selected' : '' ?>>
                             <?= caseFormat($s['supplier_name']) ?>
@@ -155,12 +155,12 @@ if (!empty($filter_supplier_id)) {
                 <div class="col-md-2 col-6">
                     <label class="form-label small mb-1"><?= t('Method') ?></label>
                     <select class="form-select select2-static" name="payment_method" id="filter_method">
-                        <option value="">All Methods</option>
-                        <option value="cash"          <?= $filter_payment_method === 'cash'          ? 'selected' : '' ?>>Cash</option>
-                        <option value="bank_transfer" <?= $filter_payment_method === 'bank_transfer' ? 'selected' : '' ?>>Bank Transfer</option>
-                        <option value="cheque"        <?= $filter_payment_method === 'cheque'        ? 'selected' : '' ?>>Cheque</option>
-                        <option value="mobile_money"  <?= $filter_payment_method === 'mobile_money'  ? 'selected' : '' ?>>Mobile Money</option>
-                        <option value="credit_card"   <?= $filter_payment_method === 'credit_card'   ? 'selected' : '' ?>>Credit Card</option>
+                        <option value=""><?= t('All Methods') ?></option>
+                        <option value="cash"          <?= $filter_payment_method === 'cash'          ? 'selected' : '' ?>><?= t('Cash') ?></option>
+                        <option value="bank_transfer" <?= $filter_payment_method === 'bank_transfer' ? 'selected' : '' ?>><?= t('Bank Transfer') ?></option>
+                        <option value="cheque"        <?= $filter_payment_method === 'cheque'        ? 'selected' : '' ?>><?= t('Cheque') ?></option>
+                        <option value="mobile_money"  <?= $filter_payment_method === 'mobile_money'  ? 'selected' : '' ?>><?= t('Mobile Money') ?></option>
+                        <option value="credit_card"   <?= $filter_payment_method === 'credit_card'   ? 'selected' : '' ?>><?= t('Credit Card') ?></option>
                     </select>
                 </div>
                 <div class="col-md-2 col-6">
@@ -173,7 +173,7 @@ if (!empty($filter_supplier_id)) {
                 </div>
                 <div class="col-md-3 col-6 d-flex gap-2">
                     <button type="submit" class="btn btn-primary flex-fill">
-                        <i class="bi bi-funnel me-1"></i> Filter
+                        <i class="bi bi-funnel me-1"></i> <?= t('Filter') ?>
                     </button>
                     <a href="<?= getUrl('suppliers/payments') ?>" class="btn btn-outline-secondary">
                         <i class="bi bi-arrow-clockwise"></i>
@@ -245,13 +245,13 @@ if (!empty($filter_supplier_id)) {
                                             <i class="bi bi-gear-fill me-1"></i>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                                            <li><a class="dropdown-item py-2 rounded" href="#" onclick="viewPayment(<?= $payment['payment_id'] ?>)"><i class="bi bi-eye text-info me-2"></i> View Details</a></li>
+                                            <li><a class="dropdown-item py-2 rounded" href="#" onclick="viewPayment(<?= $payment['payment_id'] ?>)"><i class="bi bi-eye text-info me-2"></i> <?= t('View Details') ?></a></li>
                                             <?php if ($can_edit): ?>
-                                            <li><a class="dropdown-item py-2 rounded" href="#" onclick="editPayment(<?= $payment['payment_id'] ?>)"><i class="bi bi-pencil text-primary me-2"></i> Edit</a></li>
+                                            <li><a class="dropdown-item py-2 rounded" href="#" onclick="editPayment(<?= $payment['payment_id'] ?>)"><i class="bi bi-pencil text-primary me-2"></i> <?= t('Edit') ?></a></li>
                                             <?php endif; ?>
                                             <?php if ($can_delete): ?>
                                             <li><hr class="dropdown-divider"></li>
-                                            <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deletePayment(<?= $payment['payment_id'] ?>)"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                            <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deletePayment(<?= $payment['payment_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= t('Delete') ?></a></li>
                                             <?php endif; ?>
                                         </ul>
                                     </div>
@@ -276,7 +276,7 @@ if (!empty($filter_supplier_id)) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> Add Payment</h5>
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> <?= t('Add Payment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addForm" autocomplete="off">
@@ -285,9 +285,9 @@ if (!empty($filter_supplier_id)) {
                     <div id="add-message" class="mb-2"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Supplier <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Supplier') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="supplier_id" id="add_supplier_id" required>
-                                <option value="">Select Supplier</option>
+                                <option value=""><?= t('Select Supplier') ?></option>
                                 <?php foreach ($suppliers as $s): ?>
                                 <option value="<?= $s['supplier_id'] ?>" <?= $filter_supplier_id == $s['supplier_id'] ? 'selected' : '' ?>>
                                     <?= caseFormat($s['supplier_name']) ?>
@@ -296,28 +296,28 @@ if (!empty($filter_supplier_id)) {
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Purchase Order <span class="text-muted small">(Optional)</span></label>
+                            <label class="form-label"><?= t('Purchase Order') ?> <span class="text-muted small"><?= t('(Optional)') ?></span></label>
                             <select class="form-select select2-static" name="purchase_order_id" id="add_po_id">
-                                <option value="">Select Order</option>
+                                <option value=""><?= t('Select Order') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Payment Date <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="payment_date" id="add_payment_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Amount <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" name="amount" id="add_amount" step="0.01" min="0.01" required placeholder="0.00" oninput="recalcAddNet()">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><?= t('Withholding Tax (WHT)') ?></label>
                             <select class="form-select" name="wht_rate_id" id="add_wht_rate" onchange="recalcAddNet()">
-                                <option value="" data-rate="0">No withholding tax</option>
+                                <option value="" data-rate="0"><?= t('No withholding tax') ?></option>
                                 <?php foreach ($ps_wht_rates as $w): $pct = rtrim(rtrim(number_format((float)$w['rate_percentage'], 2), '0'), '.'); ?>
                                 <option value="<?= (int)$w['rate_id'] ?>" data-rate="<?= htmlspecialchars($w['rate_percentage']) ?>"><?= caseFormat($w['rate_name']) ?> (<?= $pct ?>%)</option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">Withheld from the supplier and remitted to TRA.</small>
+                            <small class="text-muted"><?= t('Withheld from the supplier and remitted to TRA.') ?></small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><?= t('Withheld (−)') ?></label>
@@ -331,36 +331,36 @@ if (!empty($filter_supplier_id)) {
                             <label class="form-label"><?= t('Currency') ?></label>
                             <select class="form-select select2-static" name="currency">
                                 <?php if (bmsIsDefaultCurrency()): /* TZS company: the list as before */ ?>
-                                <option value="TZS" selected>Tanzanian Shilling (TZS)</option>
-                                <option value="USD">US Dollar (USD)</option>
-                                <option value="EUR">Euro (EUR)</option>
-                                <option value="GBP">British Pound (GBP)</option>
-                                <option value="KES">Kenyan Shilling (KES)</option>
+                                <option value="TZS" selected><?= t('Tanzanian Shilling (TZS)') ?></option>
+                                <option value="USD"><?= t('US Dollar (USD)') ?></option>
+                                <option value="EUR"><?= t('Euro (EUR)') ?></option>
+                                <option value="GBP"><?= t('British Pound (GBP)') ?></option>
+                                <option value="KES"><?= t('Kenyan Shilling (KES)') ?></option>
                                 <?php else: /* other currency: only the company's own (core/currency.php) */ ?>
                                 <?= bmsCompanyCurrencyOptionHtml() ?>
                                 <?php endif; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Payment Method <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Payment Method') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="payment_method" required>
-                                <option value="">Select Method</option>
-                                <option value="cash">Cash</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="mobile_money">Mobile Money</option>
-                                <option value="credit_card">Credit Card</option>
+                                <option value=""><?= t('Select Method') ?></option>
+                                <option value="cash"><?= t('Cash') ?></option>
+                                <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                                <option value="cheque"><?= t('Cheque') ?></option>
+                                <option value="mobile_money"><?= t('Mobile Money') ?></option>
+                                <option value="credit_card"><?= t('Credit Card') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Paid From <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Paid From') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="paid_from_account_id" required>
-                                <option value="">Select account…</option>
+                                <option value=""><?= t('Select account…') ?></option>
                                 <?php foreach ($ps_cash_accounts as $acc): ?>
                                 <option value="<?= (int)$acc['account_id'] ?>"><?= caseFormat($acc['account_name'] . ($acc['account_code'] ? ' (' . $acc['account_code'] . ')' : '')) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">Cash/bank account the money is paid from.</small>
+                            <small class="text-muted"><?= t('Cash/bank account the money is paid from.') ?></small>
                         </div>
                         <div class="col-12">
                             <label class="form-label"><?= t('Reference Number') ?></label>
@@ -373,8 +373,8 @@ if (!empty($filter_supplier_id)) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save Payment</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Save Payment') ?></button>
                 </div>
             </form>
         </div>
@@ -388,7 +388,7 @@ if (!empty($filter_supplier_id)) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-pencil me-1"></i> Edit Payment</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil me-1"></i> <?= t('Edit Payment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editForm" autocomplete="off">
@@ -398,37 +398,37 @@ if (!empty($filter_supplier_id)) {
                     <div id="edit-message" class="mb-2"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Supplier <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Supplier') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="supplier_id" id="edit_supplier_id" required>
-                                <option value="">Select Supplier</option>
+                                <option value=""><?= t('Select Supplier') ?></option>
                                 <?php foreach ($suppliers as $s): ?>
                                 <option value="<?= $s['supplier_id'] ?>"><?= caseFormat($s['supplier_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Purchase Order <span class="text-muted small">(Optional)</span></label>
+                            <label class="form-label"><?= t('Purchase Order') ?> <span class="text-muted small"><?= t('(Optional)') ?></span></label>
                             <select class="form-select select2-static" name="purchase_order_id" id="edit_po_id">
-                                <option value="">Select Order</option>
+                                <option value=""><?= t('Select Order') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Payment Date <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="payment_date" id="edit_payment_date" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Amount <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" name="amount" id="edit_amount" step="0.01" min="0.01" required oninput="recalcEditNet()">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><?= t('Withholding Tax (WHT)') ?></label>
                             <select class="form-select" name="wht_rate_id" id="edit_wht_rate" onchange="recalcEditNet()">
-                                <option value="" data-rate="0">No withholding tax</option>
+                                <option value="" data-rate="0"><?= t('No withholding tax') ?></option>
                                 <?php foreach ($ps_wht_rates as $w): $pct = rtrim(rtrim(number_format((float)$w['rate_percentage'], 2), '0'), '.'); ?>
                                 <option value="<?= (int)$w['rate_id'] ?>" data-rate="<?= htmlspecialchars($w['rate_percentage']) ?>"><?= caseFormat($w['rate_name']) ?> (<?= $pct ?>%)</option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">Withheld from the supplier and remitted to TRA.</small>
+                            <small class="text-muted"><?= t('Withheld from the supplier and remitted to TRA.') ?></small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label"><?= t('Withheld (−)') ?></label>
@@ -442,36 +442,36 @@ if (!empty($filter_supplier_id)) {
                             <label class="form-label"><?= t('Currency') ?></label>
                             <select class="form-select select2-static" name="currency" id="edit_currency">
                                 <?php if (bmsIsDefaultCurrency()): /* TZS company: the list as before */ ?>
-                                <option value="TZS">Tanzanian Shilling (TZS)</option>
-                                <option value="USD">US Dollar (USD)</option>
-                                <option value="EUR">Euro (EUR)</option>
-                                <option value="GBP">British Pound (GBP)</option>
-                                <option value="KES">Kenyan Shilling (KES)</option>
+                                <option value="TZS"><?= t('Tanzanian Shilling (TZS)') ?></option>
+                                <option value="USD"><?= t('US Dollar (USD)') ?></option>
+                                <option value="EUR"><?= t('Euro (EUR)') ?></option>
+                                <option value="GBP"><?= t('British Pound (GBP)') ?></option>
+                                <option value="KES"><?= t('Kenyan Shilling (KES)') ?></option>
                                 <?php else: /* other currency: only the company's own (core/currency.php) */ ?>
                                 <?= bmsCompanyCurrencyOptionHtml() ?>
                                 <?php endif; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Payment Method <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Payment Method') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="payment_method" id="edit_payment_method" required>
-                                <option value="">Select Method</option>
-                                <option value="cash">Cash</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="mobile_money">Mobile Money</option>
-                                <option value="credit_card">Credit Card</option>
+                                <option value=""><?= t('Select Method') ?></option>
+                                <option value="cash"><?= t('Cash') ?></option>
+                                <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                                <option value="cheque"><?= t('Cheque') ?></option>
+                                <option value="mobile_money"><?= t('Mobile Money') ?></option>
+                                <option value="credit_card"><?= t('Credit Card') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Paid From <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Paid From') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="paid_from_account_id" id="edit_paid_from" required>
-                                <option value="">Select account…</option>
+                                <option value=""><?= t('Select account…') ?></option>
                                 <?php foreach ($ps_cash_accounts as $acc): ?>
                                 <option value="<?= (int)$acc['account_id'] ?>"><?= caseFormat($acc['account_name'] . ($acc['account_code'] ? ' (' . $acc['account_code'] . ')' : '')) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">Cash/bank account the money is paid from.</small>
+                            <small class="text-muted"><?= t('Cash/bank account the money is paid from.') ?></small>
                         </div>
                         <div class="col-12">
                             <label class="form-label"><?= t('Reference Number') ?></label>
@@ -484,8 +484,8 @@ if (!empty($filter_supplier_id)) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Update Payment</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Update Payment') ?></button>
                 </div>
             </form>
         </div>
@@ -498,7 +498,7 @@ if (!empty($filter_supplier_id)) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-light d-print-none">
-                <h5 class="modal-title"><i class="bi bi-receipt me-1"></i> Payment Voucher</h5>
+                <h5 class="modal-title"><i class="bi bi-receipt me-1"></i> <?= t('Payment Voucher') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-0">
@@ -526,8 +526,8 @@ if (!empty($filter_supplier_id)) {
                         <h5 class="fw-bold text-uppercase" style="letter-spacing:2px;"><?= t('Payment Voucher') ?></h5>
                     </div>
                     <div class="d-flex justify-content-between mb-3">
-                        <div><span class="text-muted small">Voucher No:</span> <strong id="slip_number" class="text-primary"></strong></div>
-                        <div><span class="text-muted small">Date:</span> <strong id="slip_date"></strong></div>
+                        <div><span class="text-muted small"><?= t('Voucher No:') ?></span> <strong id="slip_number" class="text-primary"></strong></div>
+                        <div><span class="text-muted small"><?= t('Date:') ?></span> <strong id="slip_date"></strong></div>
                     </div>
 
                     <!-- Payment Details Table (always visible) -->
@@ -564,19 +564,19 @@ if (!empty($filter_supplier_id)) {
                     <div class="row mt-5 pt-3">
                         <div class="col-4 text-center">
                             <div class="border-top pt-2 mx-2">
-                                <div class="small text-muted">Prepared By</div>
+                                <div class="small text-muted"><?= t('Prepared By') ?></div>
                                 <div class="small fw-bold mt-1" id="slip_prepared_by"></div>
                             </div>
                         </div>
                         <div class="col-4 text-center">
                             <div class="border-top pt-2 mx-2">
-                                <div class="small text-muted">Approved By</div>
+                                <div class="small text-muted"><?= t('Approved By') ?></div>
                                 <div class="small fw-bold mt-1">&nbsp;</div>
                             </div>
                         </div>
                         <div class="col-4 text-center">
                             <div class="border-top pt-2 mx-2">
-                                <div class="small text-muted">Received By</div>
+                                <div class="small text-muted"><?= t('Received By') ?></div>
                                 <div class="small fw-bold mt-1">&nbsp;</div>
                             </div>
                         </div>
@@ -590,8 +590,8 @@ if (!empty($filter_supplier_id)) {
                 </div>
             </div>
             <div class="modal-footer d-print-none">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i> Close</button>
-                <button type="button" class="btn btn-primary" onclick="printSlip()"><i class="bi bi-printer me-1"></i> Print</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><i class="bi bi-x-circle me-1"></i> <?= t('Close') ?></button>
+                <button type="button" class="btn btn-primary" onclick="printSlip()"><i class="bi bi-printer me-1"></i> <?= t('Print') ?></button>
             </div>
         </div>
     </div>
@@ -641,7 +641,7 @@ $(document).ready(function () {
         buttons: [
             { extend: 'excelHtml5', className: 'd-none', filename: 'supplier_payments_<?= date('Y-m-d') ?>', exportOptions: { columns: ':not(:last-child)' } }
         ],
-        language: { emptyTable: 'No payments found.' },
+        language: { emptyTable: <?= tj('No payments found.') ?> },
         drawCallback: function () { renderCards(this.api()); }
     });
 
@@ -669,7 +669,7 @@ $(document).ready(function () {
         const modal = $(this);
         modal.find('.select2-static').each(function () {
             if (!$(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2({ theme: 'bootstrap-5', dropdownParent: modal, placeholder: 'Select...', allowClear: true, width: '100%' });
+                $(this).select2({ theme: 'bootstrap-5', dropdownParent: modal, placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
             }
         });
     });
@@ -716,7 +716,7 @@ $(document).ready(function () {
 function submitForm(form, url, onSuccess) {
     const btn  = $(form).find('[type="submit"]');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({
         url: url, type: 'POST',
         data: new FormData(form), contentType: false, processData: false, dataType: 'json',
@@ -725,12 +725,12 @@ function submitForm(form, url, onSuccess) {
                 const modalEl = $(form).closest('.modal')[0];
                 const bsModal = modalEl ? bootstrap.Modal.getInstance(modalEl) : null;
                 if (bsModal) bsModal.hide();
-                Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, showConfirmButton: true }).then(() => onSuccess());
+                Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, showConfirmButton: true }).then(() => onSuccess());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Something went wrong.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Something went wrong.') ?> });
             }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
         complete: function () { btn.prop('disabled', false).html(orig); }
     });
 }
@@ -738,7 +738,7 @@ function submitForm(form, url, onSuccess) {
 // Load purchase orders for a supplier
 function loadPOs(supplierId, targetSel, selectedId) {
     const $sel = $(targetSel);
-    $sel.empty().append('<option value="">Select Order</option>');
+    $sel.empty().append('<option value="">'+<?= tj('Select Order') ?>+'</option>');
     if (!supplierId) return;
     $.getJSON('<?= buildUrl('api/get_supplier_orders.php') ?>', { supplier_id: supplierId }, function (res) {
         if (res.success && res.data && res.data.length) {
@@ -752,7 +752,7 @@ function loadPOs(supplierId, targetSel, selectedId) {
 
 // View payment slip
 function viewPayment(id) {
-    Swal.fire({ title: 'Loading...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Loading...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.ajax({
         url: '<?= buildUrl('api/get_supplier_payment.php') ?>',
         type: 'GET',
@@ -795,14 +795,14 @@ function viewPayment(id) {
 
                 new bootstrap.Modal(document.getElementById('viewModal')).show();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not load payment.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not load payment.') ?> });
             }
         },
         error: function (xhr) {
             const msg = xhr.status === 404
                 ? 'API endpoint not found. Check api/get_supplier_payment.php exists.'
-                : 'Request failed (HTTP ' + xhr.status + '): ' + (xhr.responseText || '').substring(0, 150);
-            Swal.fire({ icon: 'error', title: 'Error', text: msg });
+                : <?= tj('Request failed (HTTP ') ?> + xhr.status + '): ' + (xhr.responseText || '').substring(0, 150);
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
         }
     });
 }
@@ -843,7 +843,7 @@ function editPayment(id) {
             loadPOs(p.supplier_id, '#edit_po_id', p.purchase_order_id);
             new bootstrap.Modal(document.getElementById('editModal')).show();
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not load payment.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not load payment.') ?> });
         }
     });
 }
@@ -851,23 +851,23 @@ function editPayment(id) {
 // Delete payment
 function deletePayment(id) {
     Swal.fire({
-        title: 'Delete Payment?',
-        text: 'This will remove the record and reverse the linked PO paid amount.',
+        title: <?= tj('Delete Payment?') ?>,
+        text: <?= tj('This will remove the record and reverse the linked PO paid amount.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
-        Swal.fire({ title: 'Deleting...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+        Swal.fire({ title: <?= tj('Deleting...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
         $.post('<?= buildUrl('api/delete_supplier_payment.php') ?>', { payment_id: id }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, showConfirmButton: true }).then(() => location.reload());
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, showConfirmButton: true }).then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json').fail(function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> });
         });
     });
 }
@@ -884,7 +884,7 @@ function renderCards(api) {
     grid.empty();
     const nodes = api.rows({ page: 'current' }).nodes();
     if (!nodes.length) {
-        grid.html('<div class="col-12 text-center py-5 text-muted">No payments found.</div>');
+        grid.html('<div class="col-12 text-center py-5 text-muted">'+<?= tj('No payments found.') ?>+'</div>');
         return;
     }
     const canEdit = <?= json_encode($can_edit) ?>;
@@ -913,8 +913,8 @@ function renderCards(api) {
                         <span class="fw-bold text-success" style="font-size:0.9rem">${safeOutput(amount)} <small class="text-muted">${safeOutput(currency)}</small></span>
                     </div>
                     <div style="font-size:0.8rem;color:#555;">
-                        <small class="text-muted">Date:</small> ${safeOutput(date)} &nbsp;
-                        <small class="text-muted">Method:</small> ${safeOutput(method)}
+                        <small class="text-muted">${<?= tj('Date:') ?>}</small> ${safeOutput(date)} &nbsp;
+                        <small class="text-muted">${<?= tj('Method:') ?>}</small> ${safeOutput(method)}
                         ${ref && ref !== '—' ? '<br><small class="text-muted">Ref:</small> ' + safeOutput(ref) : ''}
                     </div>
                 </div>

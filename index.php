@@ -36,7 +36,7 @@ if (empty($clean_uri) || $clean_uri === 'index.php') {
         $handled = handleRoute();
         if (!$handled) {
             http_response_code(404);
-            echo "404 - Page Not Found";
+            echo t('404 - Page Not Found');
             exit();
         }
     } elseif (isset($_SESSION['user_id']) && !empty($_SESSION['user_id'])) {
@@ -58,7 +58,7 @@ if (empty($clean_uri) || $clean_uri === 'index.php') {
     // If route not found, show 404
     if (!$handled) {
         http_response_code(404);
-        echo "404 - Page Not Found";
+        echo t('404 - Page Not Found');
         exit();
     }
 }

@@ -22,19 +22,19 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-pen-fill"></i> Electronic Signatures</h2>
-                    <p class="text-muted mb-0">Manage your digital signatures and sign documents electronically</p>
+                    <h2><i class="bi bi-pen-fill"></i> <?= t('Electronic Signatures') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Manage your digital signatures and sign documents electronically') ?></p>
                 </div>
                 <div>
                     <?php if (canCreate('documents')): ?>
                     <button type="button" class="btn btn-primary btn-sm" onclick="openUploadSignatureModal()">
-                        <i class="bi bi-cloud-upload"></i> Upload Signature
+                        <i class="bi bi-cloud-upload"></i> <?= t('Upload Signature') ?>
                     </button>
                     <button type="button" class="btn btn-success btn-sm" onclick="openDrawSignatureModal()">
-                        <i class="bi bi-pencil"></i> Draw Signature
+                        <i class="bi bi-pencil"></i> <?= t('Draw Signature') ?>
                     </button>
                     <button type="button" class="btn btn-info btn-sm" onclick="location.href='select_document_add_esignature'">
-                        <i class="bi bi-file-earmark-check"></i> Sign Document
+                        <i class="bi bi-file-earmark-check"></i> <?= t('Sign Document') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -50,7 +50,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-my-signatures">0</h4>
-                            <p class="mb-0">My Signatures</p>
+                            <p class="mb-0"><?= t('My Signatures') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-signature" style="font-size: 2rem;"></i>
@@ -65,7 +65,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-pending-signatures">0</h4>
-                            <p class="mb-0">Pending Signatures</p>
+                            <p class="mb-0"><?= t('Pending Signatures') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-clock-history" style="font-size: 2rem;"></i>
@@ -80,7 +80,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-signed-documents">0</h4>
-                            <p class="mb-0">Signed Documents</p>
+                            <p class="mb-0"><?= t('Signed Documents') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-check-circle-fill" style="font-size: 2rem;"></i>
@@ -95,7 +95,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-total-history">0</h4>
-                            <p class="mb-0">Total History</p>
+                            <p class="mb-0"><?= t('Total History') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-archive" style="font-size: 2rem;"></i>
@@ -110,17 +110,17 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
     <ul class="nav nav-tabs mb-4" id="signatureTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="my-signatures-tab" data-bs-toggle="tab" data-bs-target="#my-signatures" type="button" role="tab">
-                <i class="bi bi-signature"></i> My Signatures
+                <i class="bi bi-signature"></i> <?= t('My Signatures') ?>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="pending-tab" data-bs-toggle="tab" data-bs-target="#pending" type="button" role="tab">
-                <i class="bi bi-clock-history"></i> Pending Signatures <span class="badge bg-warning text-dark" id="pending-count">0</span>
+                <i class="bi bi-clock-history"></i> <?= t('Pending Signatures') ?> <span class="badge bg-warning text-dark" id="pending-count">0</span>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="history-tab" data-bs-toggle="tab" data-bs-target="#history" type="button" role="tab">
-                <i class="bi bi-archive"></i> Signature History
+                <i class="bi bi-archive"></i> <?= t('Signature History') ?>
             </button>
         </li>
     </ul>
@@ -133,7 +133,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                 <div class="card-header custom-table-header bg-light">
                     <div class="d-flex justify-content-between align-items-center">
                         <h5 class="mb-0"><?= t('My Saved Signatures') ?></h5>
-                        <span class="badge bg-light text-dark" id="stat-signatures-count">0 signatures</span>
+                        <span class="badge bg-light text-dark" id="stat-signatures-count"><?= t('0 signatures') ?></span>
                     </div>
                 </div>
                 <div class="card-body">
@@ -164,7 +164,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                 <div class="card-header custom-table-header bg-light">
                     <div class="d-flex justify-content-between align-items-center">
                         <h5 class="mb-0"><?= t('Documents Awaiting Your Signature') ?></h5>
-                        <span class="badge bg-light text-dark" id="stat-pending-count">0 documents</span>
+                        <span class="badge bg-light text-dark" id="stat-pending-count"><?= t('0 documents') ?></span>
                     </div>
                 </div>
                 <div class="card-body">
@@ -196,7 +196,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                 <div class="card-header custom-table-header bg-light">
                     <div class="d-flex justify-content-between align-items-center">
                         <h5 class="mb-0"><?= t('Signature History') ?></h5>
-                        <span class="badge bg-light text-dark" id="stat-history-count">0 records</span>
+                        <span class="badge bg-light text-dark" id="stat-history-count"><?= t('0 records') ?></span>
                     </div>
                 </div>
                 <div class="card-body">
@@ -229,8 +229,8 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="uploadSignatureModalLabel"><i class="bi bi-cloud-upload"></i> Upload Signature</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title" id="uploadSignatureModalLabel"><i class="bi bi-cloud-upload"></i> <?= t('Upload Signature') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="uploadSignatureForm" enctype="multipart/form-data">
                 <div class="modal-body">
@@ -239,18 +239,17 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                         <input type="file" class="form-control" id="signature_file" name="signature_file"
                                accept=".png,.jpg,.jpeg" required>
                         <div class="form-text">
-                            Upload a clear image of your signature. Supported formats: PNG, JPG. Max size: 2&nbsp;MB.
-                            The paper background is removed automatically, so only the ink appears on documents.
+                            <?= t('Upload a clear image of your signature. Supported formats: PNG, JPG. Max size: 2 MB. The paper background is removed automatically, so only the ink appears on documents.') ?>
                         </div>
                     </div>
                     <div class="alert alert-info">
                         <i class="bi bi-info-circle"></i> 
-                        For best results, use a white background and black ink signature.
+                        <?= t('For best results, use a white background and black ink signature.') ?>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="btnUploadSignature">Upload Signature</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary" id="btnUploadSignature"><?= t('Upload Signature') ?></button>
                 </div>
             </form>
         </div>
@@ -262,8 +261,8 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="drawSignatureModalLabel"><i class="bi bi-pencil"></i> Draw Your Signature</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title" id="drawSignatureModalLabel"><i class="bi bi-pencil"></i> <?= t('Draw Your Signature') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="drawSignatureForm">
                 <input type="hidden" name="signature_data" id="signatureData">
@@ -274,21 +273,21 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     </div>
                     <div class="d-flex justify-content-between mb-3">
                         <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearSignature()">
-                            <i class="bi bi-eraser"></i> Clear
+                            <i class="bi bi-eraser"></i> <?= t('Clear') ?>
                         </button>
                         <div>
-                            <small class="text-muted">Draw your signature in the box above</small>
+                            <small class="text-muted"><?= t('Draw your signature in the box above') ?></small>
                         </div>
                     </div>
                     <div class="alert alert-warning">
                         <i class="bi bi-exclamation-triangle"></i> 
-                        By saving this signature, you acknowledge it as your legally binding electronic signature.
+                        <?= t('By saving this signature, you acknowledge it as your legally binding electronic signature.') ?>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="button" class="btn btn-warning" onclick="clearSignature()">Clear</button>
-                    <button type="submit" class="btn btn-primary" id="saveSignatureBtn" disabled>Save Signature</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="button" class="btn btn-warning" onclick="clearSignature()"><?= t('Clear') ?></button>
+                    <button type="submit" class="btn btn-primary" id="saveSignatureBtn" disabled><?= t('Save Signature') ?></button>
                 </div>
             </form>
         </div>
@@ -300,8 +299,8 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="applySignatureModalLabel"><i class="bi bi-pen"></i> Sign Document</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title" id="applySignatureModalLabel"><i class="bi bi-pen"></i> <?= t('Sign Document') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="applySignatureForm">
                 <input type="hidden" name="document_id" id="applyDocumentId">
@@ -316,26 +315,26 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     <div class="mb-3">
                         <label class="form-label"><?= t('Signature Position') ?></label>
                         <select class="form-select" name="signature_position" id="signaturePosition">
-                            <option value="bottom_right">Bottom Right</option>
-                            <option value="bottom_left">Bottom Left</option>
-                            <option value="bottom_center">Bottom Center</option>
-                            <option value="custom">Custom Position</option>
+                            <option value="bottom_right"><?= t('Bottom Right') ?></option>
+                            <option value="bottom_left"><?= t('Bottom Left') ?></option>
+                            <option value="bottom_center"><?= t('Bottom Center') ?></option>
+                            <option value="custom"><?= t('Custom Position') ?></option>
                         </select>
                     </div>
                     <div class="alert alert-info">
                         <i class="bi bi-shield-check"></i> 
-                        This action will apply your electronic signature to the document. This is legally binding.
+                        <?= t('This action will apply your electronic signature to the document. This is legally binding.') ?>
                     </div>
                     <div class="form-check">
                         <input class="form-check-input" type="checkbox" id="legalAgreement" required>
                         <label class="form-check-label" for="legalAgreement">
-                            I agree that this electronic signature is legally binding and equivalent to my handwritten signature.
+                            <?= t('I agree that this electronic signature is legally binding and equivalent to my handwritten signature.') ?>
                         </label>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="applySignatureBtn" disabled>Apply Signature</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary" id="applySignatureBtn" disabled><?= t('Apply Signature') ?></button>
                 </div>
             </form>
         </div>
@@ -347,8 +346,8 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title" id="signDocumentModalLabel"><i class="bi bi-file-earmark-check"></i> Sign Document</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title" id="signDocumentModalLabel"><i class="bi bi-file-earmark-check"></i> <?= t('Sign Document') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <!-- Step Indicator -->
@@ -357,17 +356,17 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                         <div class="d-flex justify-content-between align-items-center">
                             <div class="step-item active" id="step1-indicator">
                                 <div class="step-circle">1</div>
-                                <div class="step-label">Select Document</div>
+                                <div class="step-label"><?= t('Select Document') ?></div>
                             </div>
                             <div class="step-line"></div>
                             <div class="step-item" id="step2-indicator">
                                 <div class="step-circle">2</div>
-                                <div class="step-label">Choose Signature</div>
+                                <div class="step-label"><?= t('Choose Signature') ?></div>
                             </div>
                             <div class="step-line"></div>
                             <div class="step-item" id="step3-indicator">
                                 <div class="step-circle">3</div>
-                                <div class="step-label">Download</div>
+                                <div class="step-label"><?= t('Download') ?></div>
                             </div>
                         </div>
                     </div>
@@ -378,12 +377,12 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     <ul class="nav nav-tabs mb-3" id="documentSelectTabs" role="tablist">
                         <li class="nav-item" role="presentation">
                             <button class="nav-link active" id="existing-doc-tab" data-bs-toggle="tab" data-bs-target="#existing-doc" type="button" role="tab">
-                                <i class="bi bi-folder2-open"></i> Select Existing Document
+                                <i class="bi bi-folder2-open"></i> <?= t('Select Existing Document') ?>
                             </button>
                         </li>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="upload-doc-tab" data-bs-toggle="tab" data-bs-target="#upload-doc" type="button" role="tab">
-                                <i class="bi bi-cloud-upload"></i> Upload New Document
+                                <i class="bi bi-cloud-upload"></i> <?= t('Upload New Document') ?>
                             </button>
                         </li>
                     </ul>
@@ -397,7 +396,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                                 </div>
                                 <div class="col-md-4">
                                     <select class="form-select" id="docCategoryFilter">
-                                        <option value="">All Categories</option>
+                                        <option value=""><?= t('All Categories') ?></option>
                                         <?php 
                                         $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_name ASC")->fetchAll(PDO::FETCH_ASSOC);
                                         foreach ($categories as $cat): 
@@ -408,7 +407,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                                 </div>
                                 <div class="col-md-4">
                                     <button type="button" class="btn btn-primary w-100" onclick="loadDocuments()">
-                                        <i class="bi bi-search"></i> Search
+                                        <i class="bi bi-search"></i> <?= t('Search') ?>
                                     </button>
                                 </div>
                             </div>
@@ -426,7 +425,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                                     <tbody id="documentsSelectBody">
                                         <tr>
                                             <td colspan="5" class="text-center text-muted">
-                                                <i class="bi bi-search"></i> Click search to load documents
+                                                <i class="bi bi-search"></i> <?= t('Click search to load documents') ?>
                                             </td>
                                         </tr>
                                     </tbody>
@@ -445,7 +444,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                                     <div class="col-md-6">
                                         <label for="quick_category_id" class="form-label"><?= t('Category') ?></label>
                                         <select class="form-select" id="quick_category_id" name="category_id">
-                                            <option value="">Select Category</option>
+                                            <option value=""><?= t('Select Category') ?></option>
                                             <?php foreach ($categories as $cat): ?>
                                                 <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['category_name']) ?></option>
                                             <?php endforeach; ?>
@@ -458,11 +457,11 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                                     <div class="col-12">
                                         <label for="quick_document_file" class="form-label"><?= t('File Selection *') ?></label>
                                         <input type="file" class="form-control" id="quick_document_file" name="document_file" required accept=".pdf,.doc,.docx,.xls,.xlsx,.png,.jpg,.jpeg">
-                                        <div class="form-text">PDF, Word, Excel, Images. Max size: 50MB</div>
+                                        <div class="form-text"><?= t('PDF, Word, Excel, Images. Max size: 50MB') ?></div>
                                     </div>
                                     <div class="col-12">
                                         <button type="submit" class="btn btn-primary" id="btnQuickUpload">
-                                            <i class="bi bi-cloud-upload"></i> Upload & Continue
+                                            <i class="bi bi-cloud-upload"></i> <?= t('Upload & Continue') ?>
                                         </button>
                                     </div>
                                 </div>
@@ -474,26 +473,26 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                 <!-- Step 2: Choose Signature -->
                 <div id="step2-content" class="step-content" style="display: none;">
                     <div class="alert alert-info">
-                        <i class="bi bi-info-circle"></i> Selected Document: <strong id="selectedDocName">-</strong>
+                        <i class="bi bi-info-circle"></i> <?= t('Selected Document:') ?> <strong id="selectedDocName">-</strong>
                     </div>
                     <h6 class="mb-3"><?= t('Select Your Signature') ?></h6>
                     <div class="row" id="signatureSelectionGrid">
                         <div class="col-12 text-center text-muted">
-                            <i class="bi bi-hourglass-split"></i> Loading signatures...
+                            <i class="bi bi-hourglass-split"></i> <?= t('Loading signatures...') ?>
                         </div>
                     </div>
                     <div class="mt-3">
                         <label class="form-label"><?= t('Signature Position') ?></label>
                         <select class="form-select" id="finalSignaturePosition">
-                            <option value="bottom_right">Bottom Right</option>
-                            <option value="bottom_left">Bottom Left</option>
-                            <option value="bottom_center">Bottom Center</option>
+                            <option value="bottom_right"><?= t('Bottom Right') ?></option>
+                            <option value="bottom_left"><?= t('Bottom Left') ?></option>
+                            <option value="bottom_center"><?= t('Bottom Center') ?></option>
                         </select>
                     </div>
                     <div class="form-check mt-3">
                         <input class="form-check-input" type="checkbox" id="finalLegalAgreement" required>
                         <label class="form-check-label" for="finalLegalAgreement">
-                            I agree that this electronic signature is legally binding and equivalent to my handwritten signature.
+                            <?= t('I agree that this electronic signature is legally binding and equivalent to my handwritten signature.') ?>
                         </label>
                     </div>
                 </div>
@@ -503,35 +502,35 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                     <div class="text-center py-5">
                         <div id="processingIndicator">
                             <div class="spinner-border text-primary mb-3" role="status" style="width: 3rem; height: 3rem;">
-                                <span class="visually-hidden">Processing...</span>
+                                <span class="visually-hidden"><?= t('Processing...') ?></span>
                             </div>
                             <h5><?= t('Processing your signed document...') ?></h5>
-                            <p class="text-muted">Please wait while we apply your signature</p>
+                            <p class="text-muted"><?= t('Please wait while we apply your signature') ?></p>
                         </div>
                         <div id="downloadReady" style="display: none;">
                             <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
                             <h5 class="mt-3"><?= t('Document Signed Successfully!') ?></h5>
-                            <p class="text-muted">Your document is ready for download</p>
+                            <p class="text-muted"><?= t('Your document is ready for download') ?></p>
                             <button type="button" class="btn btn-success btn-lg mt-3" id="btnDownloadSigned">
-                                <i class="bi bi-download"></i> Download Signed Document
+                                <i class="bi bi-download"></i> <?= t('Download Signed Document') ?>
                             </button>
                             <div class="mt-3">
-                                <small class="text-muted">File: <span id="signedFileName">-</span></small>
+                                <small class="text-muted"><?= t('File:') ?> <span id="signedFileName">-</span></small>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Close') ?></button>
                 <button type="button" class="btn btn-outline-secondary" id="btnPrevStep" style="display: none;" onclick="previousStep()">
-                    <i class="bi bi-arrow-left"></i> Previous
+                    <i class="bi bi-arrow-left"></i> <?= t('Previous') ?>
                 </button>
                 <button type="button" class="btn btn-primary" id="btnNextStep" onclick="nextStep()" disabled>
-                    Next <i class="bi bi-arrow-right"></i>
+                    <?= t('Next') ?> <i class="bi bi-arrow-right"></i>
                 </button>
                 <button type="button" class="btn btn-success" id="btnApplySignature" style="display: none;" onclick="applySignatureToDocument()" disabled>
-                    <i class="bi bi-pen"></i> Apply Signature
+                    <i class="bi bi-pen"></i> <?= t('Apply Signature') ?>
                 </button>
             </div>
         </div>
@@ -603,8 +602,8 @@ $(document).ready(function() {
             { 
                 data: 'status',
                 render: data => data === 'active' ? 
-                    '<span class="badge bg-success-subtle text-success border border-success-subtle px-3"><i class="bi bi-check-circle"></i> Active</span>' : 
-                    '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3"><i class="bi bi-x-circle"></i> Inactive</span>'
+                    '<span class="badge bg-success-subtle text-success border border-success-subtle px-3"><i class="bi bi-check-circle"></i> '+<?= tj('Active') ?>+'</span>' : 
+                    '<span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle px-3"><i class="bi bi-x-circle"></i> '+<?= tj('Inactive') ?>+'</span>'
             },
             {
                 data: null,
@@ -616,12 +615,12 @@ $(document).ready(function() {
                             <i class="bi bi-gear"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="#" onclick="selectSignature(${row.id}, this)"><i class="bi bi-check"></i> Select</a></li>
-                            <li><a class="dropdown-item" href="${APP_URL}/${row.file_path.replace(/^\//, '')}" target="_blank"><i class="bi bi-eye"></i> View Full Size</a></li>`;
+                            <li><a class="dropdown-item" href="#" onclick="selectSignature(${row.id}, this)"><i class="bi bi-check"></i> ${<?= tj('Select') ?>}</a></li>
+                            <li><a class="dropdown-item" href="${APP_URL}/${row.file_path.replace(/^\//, '')}" target="_blank"><i class="bi bi-eye"></i> ${<?= tj('View Full Size') ?>}</a></li>`;
                     
                     if (userPermissions.canDelete) {
                         html += `<li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#" onclick="confirmDeleteSignature(${row.id})"><i class="bi bi-trash"></i> Delete</a></li>`;
+                            <li><a class="dropdown-item text-danger" href="#" onclick="confirmDeleteSignature(${row.id})"><i class="bi bi-trash"></i> ${<?= tj('Delete') ?>}</a></li>`;
                     }
                     
                     html += `</ul></div>`;
@@ -663,7 +662,7 @@ $(document).ready(function() {
             { 
                 data: 'due_date',
                 render: data => {
-                    if (!data) return '<span class="text-muted">No due date</span>';
+                    if (!data) return '<span class="text-muted">'+<?= tj('No due date') ?>+'</span>';
                     const dueDate = new Date(data);
                     const today = new Date();
                     const isOverdue = dueDate < today;
@@ -685,18 +684,18 @@ $(document).ready(function() {
                 render: (data, t, row) => row.signer_type === 'external'
                     // This row is a request WE sent to an outside party — we
                     // can't sign it ourselves, just wait for them (or cancel it).
-                    ? `<span class="badge bg-secondary-subtle text-secondary border px-3">Awaiting external signer</span>
-                       <button class="btn btn-sm btn-outline-danger" onclick="cancelExternalRequest(${row.id})" title="Cancel this signature request">
-                           <i class="bi bi-x-circle"></i> Cancel
+                    ? `<span class="badge bg-secondary-subtle text-secondary border px-3">${<?= tj('Awaiting external signer') ?>}</span>
+                       <button class="btn btn-sm btn-outline-danger" onclick="cancelExternalRequest(${row.id})" title="${<?= tj('Cancel this signature request') ?>.replace(/"/g,'&quot;')}">
+                           <i class="bi bi-x-circle"></i> ${<?= tj('Cancel') ?>}
                        </button>
                        <button class="btn btn-sm btn-outline-secondary" onclick="previewDocument(${row.document_id})">
-                           <i class="bi bi-eye"></i> Preview
+                           <i class="bi bi-eye"></i> ${<?= tj('Preview') ?>}
                        </button>`
                     : `<button class="btn btn-sm btn-primary" onclick="signDocument(${row.document_id}, ${row.id})">
-                           <i class="bi bi-pen"></i> Sign
+                           <i class="bi bi-pen"></i> ${<?= tj('Sign') ?>}
                        </button>
                        <button class="btn btn-sm btn-outline-secondary" onclick="previewDocument(${row.document_id})">
-                           <i class="bi bi-eye"></i> Preview
+                           <i class="bi bi-eye"></i> ${<?= tj('Preview') ?>}
                        </button>`
             }
         ],
@@ -748,7 +747,7 @@ $(document).ready(function() {
                 className: 'text-end',
                 render: (data, t, row) => `
                     <button class="btn btn-sm btn-outline-secondary" onclick="viewSignedDocument(${row.document_id})">
-                        <i class="bi bi-file-earmark-check"></i> View
+                        <i class="bi bi-file-earmark-check"></i> ${<?= tj('View') ?>}
                     </button>
                 `
             }
@@ -923,7 +922,7 @@ $('#uploadSignatureForm').on('submit', function(e) {
     e.preventDefault();
     const formData = new FormData(this);
     const btn = $('#btnUploadSignature');
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Uploading...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Uploading...') ?>+'');
 
     $.ajax({
         url: `${APP_URL}/api/document/upload_signature.php`,
@@ -938,10 +937,10 @@ $('#uploadSignatureForm').on('submit', function(e) {
                 const modal = bootstrap.Modal.getInstance(document.getElementById('uploadSignatureModal'));
                 if (modal) modal.hide();
                 $('#signaturesTable').DataTable().ajax.reload();
-                showAlert('success', 'Signature uploaded successfully!');
+                showAlert('success', <?= tj('Signature uploaded successfully!') ?>);
                 $('#uploadSignatureForm')[0].reset();
             } else {
-                showAlert('error', res.message || 'Failed to upload signature');
+                showAlert('error', res.message || <?= tj('Failed to upload signature') ?>);
             }
         },
         error: function(xhr, status, error) {
@@ -953,7 +952,7 @@ $('#uploadSignatureForm').on('submit', function(e) {
             } catch(e) {}
             showAlert('error', errorMsg);
         },
-        complete: () => btn.prop('disabled', false).html('Upload Signature')
+        complete: () => btn.prop('disabled', false).html(<?= tj('Upload Signature') ?>)
     });
 });
 
@@ -962,14 +961,14 @@ $('#drawSignatureForm').on('submit', function(e) {
     e.preventDefault();
 
     if (!canvas) {
-        showAlert('error', 'Signature canvas not found');
+        showAlert('error', <?= tj('Signature canvas not found') ?>);
         return;
     }
 
     const signatureData = canvas.toDataURL('image/png');
     
     const btn = $('#saveSignatureBtn');
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
 
     $.ajax({
         url: `${APP_URL}/ajax/save_drawn_signature.php`,
@@ -982,10 +981,10 @@ $('#drawSignatureForm').on('submit', function(e) {
                 const modal = bootstrap.Modal.getInstance(document.getElementById('drawSignatureModal'));
                 if (modal) modal.hide();
                 $('#signaturesTable').DataTable().ajax.reload();
-                showAlert('success', 'Signature saved successfully!');
+                showAlert('success', <?= tj('Signature saved successfully!') ?>);
                 clearSignature();
             } else {
-                showAlert('error', res.message || 'Failed to save signature');
+                showAlert('error', res.message || <?= tj('Failed to save signature') ?>);
             }
         },
         error: function(xhr, status, error) {
@@ -998,7 +997,7 @@ $('#drawSignatureForm').on('submit', function(e) {
             showAlert('error', errorMsg);
         },
         complete: function() {
-            btn.prop('disabled', false).html('Save Signature');
+            btn.prop('disabled', false).html(<?= tj('Save Signature') ?>);
         }
     });
 });
@@ -1015,12 +1014,12 @@ function selectSignature(signatureId, el) {
     $row.addClass('table-success selected-sig-row');
     $(el).prepend('<i class="bi bi-check-circle-fill text-success select-check-icon me-1"></i>');
 
-    showAlert('success', 'Signature #' + signatureId + ' selected — use it to sign any pending document.');
+    showAlert('success', <?= tj('Signature #') ?> + signatureId + ' selected — use it to sign any pending document.');
 }
 
 function signDocument(documentId, signatureDocId) {
     if (!selectedSignatureId) {
-        showAlert('warning', 'Please select a signature first from "My Signatures" tab.');
+        showAlert('warning', <?= tj('Please select a signature first from "My Signatures" tab.') ?>);
         return;
     }
     
@@ -1066,7 +1065,7 @@ $('#applySignatureForm').on('submit', function(e) {
     e.preventDefault();
     const formData = $(this).serialize();
     const btn = $('#applySignatureBtn');
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Applying...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Applying...') ?>+'');
 
     $.post(`${APP_URL}/api/document/apply_signature.php`, formData, function(res) {
         if (res.success) {
@@ -1074,32 +1073,32 @@ $('#applySignatureForm').on('submit', function(e) {
             $('#applySignatureModal').modal('hide');
             $('#pendingTable').DataTable().ajax.reload();
             $('#historyTable').DataTable().ajax.reload();
-            showAlert('success', 'Signature applied successfully!');
+            showAlert('success', <?= tj('Signature applied successfully!') ?>);
         } else {
             showAlert('error', res.message);
         }
-    }, 'json').fail(() => showAlert('error', 'Failed to apply signature'))
-    .always(() => btn.prop('disabled', false).html('Apply Signature'));
+    }, 'json').fail(() => showAlert('error', <?= tj('Failed to apply signature') ?>))
+    .always(() => btn.prop('disabled', false).html(<?= tj('Apply Signature') ?>));
 });
 
 function confirmDeleteSignature(id) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "This signature will be permanently removed!",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('This signature will be permanently removed!') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post(`${APP_URL}/api/document/delete_signature.php`, { id: id }, function(res) {
                 if (res.success) {
                     logReportAction('Deleted E-Signature', 'User deleted electronic signature ID: ' + id);
                     $('#signaturesTable').DataTable().ajax.reload();
-                    Swal.fire('Deleted!', 'Signature has been removed.', 'success');
+                    Swal.fire(<?= tj('Deleted!') ?>, <?= tj('Signature has been removed.') ?>, 'success');
                 } else {
-                    Swal.fire('Error!', res.message, 'error');
+                    Swal.fire(<?= tj('Error!') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -1113,24 +1112,24 @@ function previewDocument(docId) {
 
 function cancelExternalRequest(signatureId) {
     Swal.fire({
-        title: 'Cancel this signature request?',
-        text: "The link already sent to the external signer will stop working immediately.",
+        title: <?= tj('Cancel this signature request?') ?>,
+        text: <?= tj('The link already sent to the external signer will stop working immediately.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, cancel it'
+        confirmButtonText: <?= tj('Yes, cancel it') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post(`${APP_URL}/api/document/cancel_external_signature.php`, { signature_id: signatureId }, function(res) {
                 if (res.success) {
                     logReportAction('Cancelled External Signature Request', 'Signature request ID: ' + signatureId);
                     $('#pendingTable').DataTable().ajax.reload();
-                    Swal.fire('Cancelled', res.message, 'success');
+                    Swal.fire(<?= tj('Cancelled') ?>, res.message, 'success');
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
-            }, 'json').fail(() => Swal.fire('Error', 'Server error while cancelling.', 'error'));
+            }, 'json').fail(() => Swal.fire(<?= tj('Error') ?>, <?= tj('Server error while cancelling.') ?>, 'error'));
         }
     });
 }
@@ -1215,11 +1214,11 @@ function loadDocuments() {
     const category = $('#docCategoryFilter').val();
     const tbody = $('#documentsSelectBody');
     
-    tbody.html('<tr><td colspan="5" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div> Searching...</td></tr>');
+    tbody.html('<tr><td colspan="5" class="text-center"><div class="spinner-border spinner-border-sm text-primary"></div> '+<?= tj('Searching...') ?>+'</td></tr>');
     
     $.get(`${APP_URL}/api/get_documents.php`, { search: { value: search }, category_id: category, length: 100 }, function(res) {
         if (!res.data || res.data.length === 0) {
-            tbody.html('<tr><td colspan="5" class="text-center text-muted">No documents found</td></tr>');
+            tbody.html('<tr><td colspan="5" class="text-center text-muted">'+<?= tj('No documents found') ?>+'</td></tr>');
             return;
         }
         
@@ -1232,7 +1231,7 @@ function loadDocuments() {
                     </div>
                 </td>
                 <td><strong>${escapeHtml(doc.document_name)}</strong></td>
-                <td>${escapeHtml(doc.category_name || 'General')}</td>
+                <td>${escapeHtml(doc.category_name || <?= tj('General') ?>)}</td>
                 <td>${formatFileSize(doc.file_size)}</td>
                 <td>${new Date(doc.uploaded_at).toLocaleDateString()}</td>
             </tr>`;
@@ -1250,11 +1249,11 @@ function selectDocument(id, name) {
 
 function loadSignaturesForSelect() {
     const grid = $('#signatureSelectionGrid');
-    grid.html('<div class="col-12 text-center text-muted"><i class="bi bi-hourglass-split"></i> Loading signatures...</div>');
+    grid.html('<div class="col-12 text-center text-muted"><i class="bi bi-hourglass-split"></i> '+<?= tj('Loading signatures...') ?>+'</div>');
     
     $.get(`${APP_URL}/api/document/get_user_signatures_list.php`, function(signatures) {
         if (!signatures || signatures.length === 0) {
-            grid.html('<div class="col-12 text-center p-4"><p>No signatures found.</p><button class="btn btn-sm btn-outline-primary" onclick="$(\'#signDocumentModal\').modal(\'hide\'); openDrawSignatureModal();">Draw One Now</button></div>');
+            grid.html('<div class="col-12 text-center p-4"><p>'+<?= tj('No signatures found.') ?>+'</p><button class="btn btn-sm btn-outline-primary" onclick="$(\'#signDocumentModal\').modal(\'hide\'); openDrawSignatureModal();">'+<?= tj('Draw One Now') ?>+'</button></div>');
             return;
         }
         
@@ -1293,7 +1292,7 @@ $('#quickUploadForm').on('submit', function(e) {
     e.preventDefault();
     const formData = new FormData(this);
     const btn = $('#btnQuickUpload');
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Uploading...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Uploading...') ?>+'');
 
     $.ajax({
         url: `${APP_URL}/api/document/quick_upload_document.php`,
@@ -1304,15 +1303,15 @@ $('#quickUploadForm').on('submit', function(e) {
         success: function(res) {
             if (res.success) {
                 logReportAction('Quick Uploaded Document', 'User quick-uploaded document: ' + res.document_name + ' for signing');
-                showAlert('success', 'Document uploaded successfully!');
+                showAlert('success', <?= tj('Document uploaded successfully!') ?>);
                 selectDocument(res.document_id, res.document_name);
                 nextStep();
             } else {
                 showAlert('error', res.message);
             }
         },
-        error: () => showAlert('error', 'Upload failed'),
-        complete: () => btn.prop('disabled', false).html('<i class="bi bi-cloud-upload"></i> Upload & Continue')
+        error: () => showAlert('error', <?= tj('Upload failed') ?>),
+        complete: () => btn.prop('disabled', false).html('<i class="bi bi-cloud-upload"></i> '+<?= tj('Upload & Continue') ?>+'')
     });
 });
 
@@ -1342,14 +1341,14 @@ function applySignatureToDocument() {
                 });
                 
                 logReportAction('Applied E-Signature (Wizard)', 'User applied an e-signature to document ID: ' + selectedDocId + ' via wizard');
-                showAlert('success', 'Signature applied successfully!');
+                showAlert('success', <?= tj('Signature applied successfully!') ?>);
             }, 1500);
         } else {
             showAlert('error', res.message);
             previousStep();
         }
     }, 'json').fail(() => {
-        showAlert('error', 'Failed to apply signature');
+        showAlert('error', <?= tj('Failed to apply signature') ?>);
         previousStep();
     });
 }

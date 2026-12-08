@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/settings.php — platform-wide branding + email (SMTP) settings.
  *
@@ -38,16 +39,16 @@ $isManaged      = in_array($emailProvider, ['ses', 'mailgun', 'sendgrid'], true)
 $providerNames  = ['ses' => 'Amazon SES', 'mailgun' => 'Mailgun', 'sendgrid' => 'SendGrid', 'own' => 'Own Server'];
 $emailConfigured = $isManaged ? $smtpUsername !== '' : ($smtpHost !== '' && $smtpUsername !== '');
 
-$userLabels  = ['ses' => 'SMTP Access Key ID', 'mailgun' => 'SMTP Username', 'sendgrid' => 'Username (always "apikey")', 'own' => 'Username'];
-$passLabels  = ['ses' => 'SMTP Password',      'mailgun' => 'SMTP Password', 'sendgrid' => 'API Key',                    'own' => 'Password'];
+$userLabels  = ['ses' => t('SMTP Access Key ID'), 'mailgun' => t('SMTP Username'), 'sendgrid' => t('Username (always "apikey")'), 'own' => t('Username')];
+$passLabels  = ['ses' => t('SMTP Password'),      'mailgun' => t('SMTP Password'), 'sendgrid' => t('API Key'),                    'own' => t('Password')];
 $userHints   = [
-    'ses'      => 'Generate SMTP credentials in AWS Console → SES → SMTP settings for the selected region.',
-    'mailgun'  => 'Found in Mailgun → Sending → Domain settings → SMTP credentials.',
-    'sendgrid' => 'Username must be the literal text <code>apikey</code> — it is auto-filled.',
+    'ses'      => t('Generate SMTP credentials in AWS Console → SES → SMTP settings for the selected region.'),
+    'mailgun'  => t('Found in Mailgun → Sending → Domain settings → SMTP credentials.'),
+    'sendgrid' => '' . t('Username must be the literal text') . ' <code>apikey</code> — ' . t('it is auto-filled.') . '',
     'own'      => '',
 ];
-$curUserLabel = $userLabels[$emailProvider] ?? 'Username';
-$curPassLabel = $passLabels[$emailProvider] ?? 'Password';
+$curUserLabel = $userLabels[$emailProvider] ?? t('Username');
+$curPassLabel = $passLabels[$emailProvider] ?? t('Password');
 $curUserHint  = $userHints[$emailProvider]  ?? '';
 $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apikey"
 ?>
@@ -58,7 +59,7 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Platform Settings | Platform Administration</title>
+<title><?= t('Platform Settings | Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
@@ -72,42 +73,42 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
 <?php renderSuperadminHeader('settings', $me); ?>
 
 <div class="container-fluid p-3">
-    <h5 class="mb-3 fw-bold"><i class="bi bi-gear-wide-connected text-primary me-1"></i> Platform Settings</h5>
+    <h5 class="mb-3 fw-bold"><i class="bi bi-gear-wide-connected text-primary me-1"></i> <?= t('Platform Settings') ?></h5>
 
     <div class="row g-3">
 
         <!-- Branding -->
         <div class="col-12 col-lg-5">
             <div class="card panel-card h-100">
-                <div class="card-header"><i class="bi bi-badge-tm text-primary me-1"></i> Branding</div>
+                <div class="card-header"><i class="bi bi-badge-tm text-primary me-1"></i> <?= t('Branding') ?></div>
                 <div class="card-body">
                     <form id="brandingForm" autocomplete="off">
                         <input type="hidden" name="action" value="save_branding">
                         <div class="mb-3">
-                            <label class="form-label">Platform name <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Platform name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="platform_name" required maxlength="191"
                                    value="<?= safe_output($platformName, '') ?>">
-                            <div class="form-text">Shown as the default sender name on platform-originated email (welcome messages, announcements) when no From Name is set below.</div>
+                            <div class="form-text"><?= t('Shown as the default sender name on platform-originated email (welcome messages, announcements) when no From Name is set below.') ?></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="platform_legal_name">Company legal name</label>
+                            <label class="form-label" for="platform_legal_name"><?= t('Company legal name') ?></label>
                             <input type="text" class="form-control" id="platform_legal_name" name="platform_legal_name" maxlength="191"
                                    value="<?= safe_output($publicSite['legal_name'], '') ?>">
-                            <div class="form-text">The company that runs this platform. Shown in the public website footer and to search engines.</div>
+                            <div class="form-text"><?= t('The company that runs this platform. Shown in the public website footer and to search engines.') ?></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="platform_address">Company address <span class="text-muted">(optional)</span></label>
+                            <label class="form-label" for="platform_address"><?= t('Company address') ?> <span class="text-muted"><?= t('(optional)') ?></span></label>
                             <input type="text" class="form-control" id="platform_address" name="platform_address" maxlength="255"
                                    value="<?= safe_output($publicSite['address'], '') ?>">
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="platform_public_url">Main public website <span class="text-muted">(optional)</span></label>
+                            <label class="form-label" for="platform_public_url"><?= t('Main public website') ?> <span class="text-muted"><?= t('(optional)') ?></span></label>
                             <input type="url" class="form-control" id="platform_public_url" name="platform_public_url" maxlength="191" placeholder="https://bms.example.co.tz"
                                    value="<?= safe_output($publicSite['public_url_setting'], '') ?>">
-                            <div class="form-text">Leave empty on the main site. On a second copy (e.g. a demo), enter the main site's address: this copy is then hidden from search engines and points them to the main site.</div>
+                            <div class="form-text"><?= t('Leave empty on the main site. On a second copy (e.g. a demo), enter the main site\'s address: this copy is then hidden from search engines and points them to the main site.') ?></div>
                         </div>
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle me-1"></i> Save branding
+                            <i class="bi bi-check-circle me-1"></i> <?= t('Save branding') ?>
                         </button>
                     </form>
                 </div>
@@ -118,29 +119,29 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
         <div class="col-12 col-lg-7">
             <div class="card panel-card h-100">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-envelope-at text-primary me-1"></i> Email (SMTP)</span>
+                    <span><i class="bi bi-envelope-at text-primary me-1"></i> <?= t('Email (SMTP)') ?></span>
                     <span class="badge <?= $emailConfigured ? 'bg-primary' : 'bg-secondary' ?>">
-                        <?= $emailConfigured ? 'Configured' : 'Not configured' ?>
+                        <?= $emailConfigured ? t('Configured') : t('Not configured') ?>
                     </span>
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-3">
-                        Platform-wide relay — tenant welcome emails, broadcasts. Tenants with
-                        <em>Use platform email</em> on (the default) also route their own mail here.
+                        <?= t('Platform-wide relay — tenant welcome emails, broadcasts. Tenants with') ?>
+                        <em><?= t('Use platform email') ?></em> <?= t('on (the default) also route their own mail here.') ?>
                     </p>
                     <form id="emailForm" autocomplete="off">
                         <input type="hidden" name="action" value="save_email">
 
                         <!-- ── Provider selector ─────────────────────────────── -->
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Email Provider</label>
+                            <label class="form-label fw-semibold"><?= t('Email Provider') ?></label>
                             <div class="d-flex flex-wrap gap-2">
                                 <div>
                                     <input class="btn-check" type="radio" name="email_provider"
                                            id="ep_own" value="own"
                                            <?= $emailProvider === 'own' ? 'checked' : '' ?>>
                                     <label class="btn btn-sm btn-outline-secondary" for="ep_own">
-                                        <i class="bi bi-server me-1"></i> Own Server
+                                        <i class="bi bi-server me-1"></i> <?= t('Own Server') ?>
                                     </label>
                                 </div>
                                 <div>
@@ -148,7 +149,7 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                                            id="ep_ses" value="ses"
                                            <?= $emailProvider === 'ses' ? 'checked' : '' ?>>
                                     <label class="btn btn-sm btn-outline-warning" for="ep_ses">
-                                        <i class="bi bi-cloud me-1"></i> Amazon SES
+                                        <i class="bi bi-cloud me-1"></i> <?= t('Amazon SES') ?>
                                     </label>
                                 </div>
                                 <div>
@@ -156,7 +157,7 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                                            id="ep_mailgun" value="mailgun"
                                            <?= $emailProvider === 'mailgun' ? 'checked' : '' ?>>
                                     <label class="btn btn-sm btn-outline-danger" for="ep_mailgun">
-                                        <i class="bi bi-mailbox2 me-1"></i> Mailgun
+                                        <i class="bi bi-mailbox2 me-1"></i> <?= t('Mailgun') ?>
                                     </label>
                                 </div>
                                 <div>
@@ -164,7 +165,7 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                                            id="ep_sendgrid" value="sendgrid"
                                            <?= $emailProvider === 'sendgrid' ? 'checked' : '' ?>>
                                     <label class="btn btn-sm btn-outline-success" for="ep_sendgrid">
-                                        <i class="bi bi-grid-3x3-gap me-1"></i> SendGrid
+                                        <i class="bi bi-grid-3x3-gap me-1"></i> <?= t('SendGrid') ?>
                                     </label>
                                 </div>
                             </div>
@@ -172,7 +173,7 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
 
                         <!-- ── SES Region (only shown for Amazon SES) ─────────── -->
                         <div id="ses_region_row" class="mb-3 <?= $emailProvider === 'ses' ? '' : 'd-none' ?>">
-                            <label class="form-label">AWS Region <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('AWS Region') ?> <span class="text-danger">*</span></label>
                             <select class="form-select form-select-sm" name="ses_region" id="f_ses_region">
                                 <?php
                                 $sesRegions = [
@@ -195,7 +196,7 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                                 <option value="<?= $rv ?>" <?= $sesRegion === $rv ? 'selected' : '' ?>><?= $rl ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text">Generate SMTP credentials in <strong>AWS Console → SES → SMTP settings</strong> for this region.</div>
+                            <div class="form-text"><?= t('Generate SMTP credentials in') ?> <strong><?= t('AWS Console → SES → SMTP settings') ?></strong> <?= t('for this region.') ?></div>
                         </div>
 
                         <!-- ── Managed provider info box (hidden for own server) ── -->
@@ -203,11 +204,10 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                             <div class="p-2 rounded border border-primary-subtle bg-primary-subtle text-primary-emphasis small d-flex align-items-start gap-2">
                                 <i class="bi bi-plug-fill fs-5 mt-1 flex-shrink-0"></i>
                                 <div>
-                                    Connecting via <strong id="managed_provider_name"><?= safe_output($providerNames[$emailProvider] ?? '') ?></strong>
+                                    <?= t('Connecting via') ?> <strong id="managed_provider_name"><?= safe_output($providerNames[$emailProvider] ?? '') ?></strong>
                                     — <code id="managed_host"><?= safe_output($smtpHost) ?></code>
                                     port <code id="managed_port"><?= safe_output($smtpPort, '587') ?></code>
-                                    (<span id="managed_enc"><?= strtoupper(safe_output($smtpEncryption, 'TLS')) ?></span>).
-                                    Host, port and encryption are fixed — no manual entry needed.
+                                    (<span id="managed_enc"><?= strtoupper(safe_output($smtpEncryption, 'TLS')) ?></span><?= t('). Host, port and encryption are fixed — no manual entry needed.') ?>
                                 </div>
                             </div>
                         </div>
@@ -215,26 +215,26 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                         <!-- ── Own Server: host + port + encryption (hidden for managed) ── -->
                         <div id="own_server_row" class="row g-3 mb-3 <?= $isManaged ? 'd-none' : '' ?>">
                             <div class="col-md-8">
-                                <label class="form-label">SMTP Host <span class="text-danger">*</span></label>
+                                <label class="form-label"><?= t('SMTP Host') ?> <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control" name="smtp_host" id="f_host"
                                        value="<?= !$isManaged ? safe_output($smtpHost, '') : '' ?>"
                                        placeholder="mail.example.com"
                                        <?= !$isManaged ? 'required' : 'disabled' ?>>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label">Port <span class="text-danger">*</span></label>
+                                <label class="form-label"><?= t('Port') ?> <span class="text-danger">*</span></label>
                                 <input type="number" class="form-control" name="smtp_port" id="f_port"
                                        value="<?= !$isManaged ? safe_output($smtpPort, '587') : '587' ?>"
                                        min="1" max="65535"
                                        <?= !$isManaged ? 'required' : 'disabled' ?>>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Encryption</label>
+                                <label class="form-label"><?= t('Encryption') ?></label>
                                 <select class="form-select form-select-sm" name="smtp_encryption" id="f_enc"
                                         <?= $isManaged ? 'disabled' : '' ?>>
-                                    <option value="tls" <?= $smtpEncryption === 'tls' ? 'selected' : '' ?>>TLS — port 587 (recommended)</option>
-                                    <option value="ssl" <?= $smtpEncryption === 'ssl' ? 'selected' : '' ?>>SSL — port 465 (SMTPS)</option>
-                                    <option value=""    <?= $smtpEncryption === ''    ? 'selected' : '' ?>>None</option>
+                                    <option value="tls" <?= $smtpEncryption === 'tls' ? 'selected' : '' ?>><?= t('TLS — port 587 (recommended)') ?></option>
+                                    <option value="ssl" <?= $smtpEncryption === 'ssl' ? 'selected' : '' ?>><?= t('SSL — port 465 (SMTPS)') ?></option>
+                                    <option value=""    <?= $smtpEncryption === ''    ? 'selected' : '' ?>><?= t('None') ?></option>
                                 </select>
                             </div>
                         </div>
@@ -262,19 +262,19 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                                 <input type="password" class="form-control" name="smtp_password" id="f_pass"
                                        autocomplete="new-password"
                                        <?= $hasSavedPassword ? '' : 'required' ?>>
-                                <div class="form-text"><?= $hasSavedPassword ? 'Leave blank to keep the saved credential.' : 'Required on first setup.' ?></div>
+                                <div class="form-text"><?= $hasSavedPassword ? t('Leave blank to keep the saved credential.') : t('Required on first setup.') ?></div>
                             </div>
                         </div>
 
                         <!-- ── Sender identity ────────────────────────────────── -->
                         <div class="row g-3 mb-3">
                             <div class="col-md-6">
-                                <label class="form-label">From email</label>
+                                <label class="form-label"><?= t('From email') ?></label>
                                 <input type="email" class="form-control" name="from_email" id="f_from_email"
                                        value="<?= safe_output($fromEmail, '') ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">From name</label>
+                                <label class="form-label"><?= t('From name') ?></label>
                                 <input type="text" class="form-control" name="from_name" id="f_from_name"
                                        value="<?= safe_output($fromName, '') ?>"
                                        placeholder="<?= safe_output($platformName, 'BMS Platform') ?>">
@@ -283,12 +283,12 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
 
                         <div class="d-flex flex-wrap gap-2 mt-1">
                             <button type="submit" class="btn btn-primary">
-                                <i class="bi bi-check-circle me-1"></i> Save email settings
+                                <i class="bi bi-check-circle me-1"></i> <?= t('Save email settings') ?>
                             </button>
                             <button type="button" class="btn btn-outline-primary" id="btnTestEmail">
-                                <i class="bi bi-send me-1"></i> Send test email
+                                <i class="bi bi-send me-1"></i> <?= t('Send test email') ?>
                             </button>
-                            <input type="email" class="form-control w-auto" id="f_test_to" placeholder="Recipient (optional)">
+                            <input type="email" class="form-control w-auto" id="f_test_to" placeholder="<?= htmlspecialchars(t('Recipient (optional)')) ?>">
                         </div>
                     </form>
                 </div>
@@ -298,28 +298,26 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
         <!-- Trial & grace defaults -->
         <div class="col-12 col-lg-6">
             <div class="card panel-card h-100">
-                <div class="card-header"><i class="bi bi-hourglass-split text-primary me-1"></i> Trial &amp; Grace Period</div>
+                <div class="card-header"><i class="bi bi-hourglass-split text-primary me-1"></i> <?= t('Trial & Grace Period') ?></div>
                 <div class="card-body">
                     <p class="text-muted small">
-                        Both numbers used to be written into the code — the trial length in
-                        <code>tenant_provisioner.php</code> and the grace period in <em>two</em> separate
-                        places — so changing either meant a deploy. A single tenant can still be given
-                        their own grace period on that tenant's page.
+                        <?= t('Both numbers used to be written into the code — the trial length in') ?>
+                        <code>tenant_provisioner.php</code> <?= t('and the grace period in') ?> <em>two</em> <?= t('separate places — so changing either meant a deploy. A single tenant can still be given their own grace period on that tenant\'s page.') ?>
                     </p>
                     <form id="lifecycleForm" autocomplete="off">
                         <input type="hidden" name="action" value="save_lifecycle">
                         <div class="mb-3">
-                            <label class="form-label" for="default_trial_days">Default trial length</label>
+                            <label class="form-label" for="default_trial_days"><?= t('Default trial length') ?></label>
                             <div class="input-group">
                                 <input type="number" class="form-control" id="default_trial_days"
                                        name="default_trial_days" min="1" max="365" required
                                        value="<?= (int)tenantDefaultTrialDays() ?>">
                                 <span class="input-group-text">days</span>
                             </div>
-                            <div class="form-text">How long a new company's trial runs when no explicit date is given.</div>
+                            <div class="form-text"><?= t('How long a new company\'s trial runs when no explicit date is given.') ?></div>
                         </div>
                         <div class="mb-3">
-                            <label class="form-label" for="default_grace_days">Default grace period</label>
+                            <label class="form-label" for="default_grace_days"><?= t('Default grace period') ?></label>
                             <div class="input-group">
                                 <input type="number" class="form-control" id="default_grace_days"
                                        name="default_grace_days" min="0" max="90" required
@@ -327,13 +325,12 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                                 <span class="input-group-text">days</span>
                             </div>
                             <div class="form-text">
-                                Extra days a company keeps working after their trial or subscription
-                                date passes, before they are suspended automatically.
-                                <strong>0</strong> cuts them off the moment it expires.
+                                <?= t('Extra days a company keeps working after their trial or subscription date passes, before they are suspended automatically.') ?>
+                                <strong>0</strong> <?= t('cuts them off the moment it expires.') ?>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle me-1"></i> Save
+                            <i class="bi bi-check-circle me-1"></i> <?= t('Save') ?>
                         </button>
                     </form>
                 </div>
@@ -343,13 +340,11 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
         <!-- Self-registration starting modules -->
         <div class="col-12 col-lg-6">
             <div class="card panel-card h-100">
-                <div class="card-header"><i class="bi bi-signpost-split text-primary me-1"></i> Self-Registration Starting Modules</div>
+                <div class="card-header"><i class="bi bi-signpost-split text-primary me-1"></i> <?= t('Self-Registration Starting Modules') ?></div>
                 <div class="card-body">
                     <p class="text-muted small">
-                        Governs ONLY a company that signs itself up through the public registration form —
-                        nobody at the platform involved yet. Creating a company by hand from
-                        <a href="<?= saUrl('tenants/new') ?>">New Company</a> always lets you pick a plan
-                        explicitly there, regardless of this setting.
+                        <?= t('Governs ONLY a company that signs itself up through the public registration form — nobody at the platform involved yet. Creating a company by hand from') ?>
+                        <a href="<?= saUrl('tenants/new') ?>"><?= t('New Company') ?></a> <?= t('always lets you pick a plan explicitly there, regardless of this setting.') ?>
                     </p>
                     <form id="provisioningForm" autocomplete="off">
                         <input type="hidden" name="action" value="save_provisioning">
@@ -358,20 +353,19 @@ $isAutoUser   = ($emailProvider === 'sendgrid');   // auto-fill username = "apik
                                 <input class="form-check-input" type="radio" name="provisioning_mode" id="pm_all"
                                        value="all" <?= $provisioningMode === 'all' ? 'checked' : '' ?>>
                                 <label class="form-check-label" for="pm_all">
-                                    <strong>Everything on</strong> — reduce afterward if needed (today's behaviour)
+                                    <strong><?= t('Everything on') ?></strong> — <?= t('reduce afterward if needed (today\'s behaviour)') ?>
                                 </label>
                             </div>
                             <div class="form-check">
                                 <input class="form-check-input" type="radio" name="provisioning_mode" id="pm_none"
                                        value="none" <?= $provisioningMode === 'none' ? 'checked' : '' ?>>
                                 <label class="form-check-label" for="pm_none">
-                                    <strong>Nothing but the base essentials</strong> — grant modules one at a time
-                                    as the company asks or as agreed
+                                    <strong><?= t('Nothing but the base essentials') ?></strong> — <?= t('grant modules one at a time as the company asks or as agreed') ?>
                                 </label>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-primary">
-                            <i class="bi bi-check-circle me-1"></i> Save
+                            <i class="bi bi-check-circle me-1"></i> <?= t('Save') ?>
                         </button>
                     </form>
                 </div>
@@ -390,9 +384,9 @@ $.ajaxSetup({ headers: { 'X-CSRF-Token': SA_CSRF_TOKEN } });
 
 // ── Email provider presets ────────────────────────────────────────────────────
 const EMAIL_PROVIDERS = {
-    ses:      { name: 'Amazon SES',  port: '587', enc: 'tls', userLabel: 'SMTP Access Key ID',          passLabel: 'SMTP Password', userHint: 'Generate SMTP credentials in AWS Console → SES → SMTP settings.', autoUser: '' },
-    mailgun:  { name: 'Mailgun',     port: '587', enc: 'tls', userLabel: 'SMTP Username',               passLabel: 'SMTP Password', userHint: 'Found in Mailgun → Sending → Domain settings → SMTP credentials.',  autoUser: '' },
-    sendgrid: { name: 'SendGrid',    port: '587', enc: 'tls', userLabel: 'Username',                    passLabel: 'API Key',       userHint: 'Username is always the literal text <code>apikey<\/code> — auto-filled.',   autoUser: 'apikey' },
+    ses:      { name: 'Amazon SES',  port: '587', enc: 'tls', userLabel: <?= tj('SMTP Access Key ID') ?>,          passLabel: <?= tj('SMTP Password') ?>, userHint: <?= tj('Generate SMTP credentials in AWS Console → SES → SMTP settings.') ?>, autoUser: '' },
+    mailgun:  { name: 'Mailgun',     port: '587', enc: 'tls', userLabel: <?= tj('SMTP Username') ?>,               passLabel: <?= tj('SMTP Password') ?>, userHint: <?= tj('Found in Mailgun → Sending → Domain settings → SMTP credentials.') ?>,  autoUser: '' },
+    sendgrid: { name: 'SendGrid',    port: '587', enc: 'tls', userLabel: <?= tj('Username') ?>,                    passLabel: <?= tj('API Key') ?>,       userHint: ''+<?= tj('Username is always the literal text') ?>+' <code>apikey<\/code> — '+<?= tj('auto-filled.') ?>+'',   autoUser: 'apikey' },
 };
 
 function getSmtpValue(name) {
@@ -453,8 +447,8 @@ function applyEmailProvider(provider) {
         $('#managed_info_row').addClass('d-none');
         $('#ses_region_row').addClass('d-none');
 
-        $('#lbl_user').html('Username <span class="text-danger">*</span>');
-        $('#lbl_pass').html('Password' + (<?= json_encode($hasSavedPassword) ?> ? '' : ' <span class="text-danger">*</span>'));
+        $('#lbl_user').html(''+<?= tj('Username') ?>+' <span class="text-danger">*</span>');
+        $('#lbl_pass').html(<?= tj('Password') ?> + (<?= json_encode($hasSavedPassword) ?> ? '' : ' <span class="text-danger">*</span>'));
         $('#user_hint').text('').addClass('d-none');
         $('#f_user').prop('readonly', false);
     }
@@ -479,7 +473,7 @@ function submitSettingsForm(form, url, successTitle, onDone) {
     const $f   = $(form);
     const btn  = $f.find('[type="submit"]');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
     const data = $f.serializeArray();
     data.push({ name: '_csrf', value: SA_CSRF_TOKEN });
@@ -490,13 +484,13 @@ function submitSettingsForm(form, url, successTitle, onDone) {
                 Swal.fire({ icon: 'success', title: successTitle, text: res.message, timer: 2200, showConfirmButton: false });
                 if (onDone) onDone();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'The change could not be saved.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('The change could not be saved.') ?> });
             }
         })
         .fail(function (xhr) {
             let msg = 'The change could not be saved.';
             try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-            Swal.fire({ icon: 'error', title: 'Error', text: msg });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
         })
         .always(function () { btn.prop('disabled', false).html(orig); });
 }
@@ -528,7 +522,7 @@ $('#lifecycleForm').on('submit', function (e) {
 $('#btnTestEmail').on('click', function () {
     const btn = $(this);
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Sending...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Sending...') ?>+'');
 
     $.ajax({
         url: '/actions/superadmin_test_platform_email.php',
@@ -547,14 +541,14 @@ $('#btnTestEmail').on('click', function () {
         }
     }).done(function (res) {
         if (res && res.success) {
-            Swal.fire({ icon: 'success', title: 'Sent', text: res.message });
+            Swal.fire({ icon: 'success', title: <?= tj('Sent') ?>, text: res.message });
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Send failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Send failed.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Send failed.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     }).always(function () { btn.prop('disabled', false).html(orig); });
 });
 </script>

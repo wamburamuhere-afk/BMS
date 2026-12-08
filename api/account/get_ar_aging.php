@@ -27,7 +27,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('financial_reports')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -36,12 +36,12 @@ $customer_id = (isset($_GET['customer_id']) && $_GET['customer_id'] !== '') ? (i
 $project_id  = (isset($_GET['project_id'])  && $_GET['project_id']  !== '') ? (int)$_GET['project_id']  : null;
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $as_of)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid as-of date']);
+    echo json_encode(['success' => false, 'message' => t('Invalid as-of date')]);
     exit;
 }
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     exit;
 }
 
@@ -150,5 +150,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_ar_aging error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

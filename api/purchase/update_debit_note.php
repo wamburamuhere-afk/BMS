@@ -8,8 +8,8 @@ require_once __DIR__ . '/../../core/permissions.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canEdit('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 global $pdo;
@@ -20,16 +20,16 @@ $reason      = trim($_POST['reason'] ?? '');
 $notes       = trim($_POST['notes'] ?? '');
 $items       = json_decode($_POST['items'] ?? '[]', true);
 
-if ($id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid debit note ID']); exit; }
-if ($supplier_id <= 0) { echo json_encode(['success' => false, 'message' => 'Supplier is required']); exit; }
-if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => 'At least one line item is required']); exit; }
+if ($id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid debit note ID')]); exit; }
+if ($supplier_id <= 0) { echo json_encode(['success' => false, 'message' => t('Supplier is required')]); exit; }
+if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => t('At least one line item is required')]); exit; }
 
 try {
     $stmt = $pdo->prepare("SELECT debit_note_number, status FROM debit_notes WHERE debit_note_id = ?");
     $stmt->execute([$id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn || $dn['status'] === 'deleted') { echo json_encode(['success' => false, 'message' => 'Debit note not found']); exit; }
-    if ($dn['status'] !== 'pending') { echo json_encode(['success' => false, 'message' => 'Only a pending debit note can be edited.']); exit; }
+    if (!$dn || $dn['status'] === 'deleted') { echo json_encode(['success' => false, 'message' => t('Debit note not found')]); exit; }
+    if ($dn['status'] !== 'pending') { echo json_encode(['success' => false, 'message' => t('Only a pending debit note can be edited.')]); exit; }
 
     $pdo->beginTransaction();
 
@@ -45,7 +45,7 @@ try {
         $subtotal += $base; $total_tax += $tax;
         $clean[] = ['pid'=>$pid,'desc'=>$desc,'qty'=>$qty,'price'=>$price,'rate'=>$rate,'tax'=>$tax,'total'=>$base+$tax];
     }
-    if (count($clean) === 0) { throw new Exception('No valid line items.'); }
+    if (count($clean) === 0) { throw new Exception(t('No valid line items.')); }
     $grand_total = $subtotal + $total_tax;
 
     $pdo->prepare("
@@ -80,7 +80,7 @@ try {
         $att = saveNoteAttachments($pdo, 'debit_note_attachments', 'debit_note_id', $id, 'debit_notes');
     } catch (Throwable $e) { error_log('debit note attachments (update): ' . $e->getMessage()); }
 
-    $msg = 'Debit note updated successfully.';
+    $msg = t('Debit note updated successfully.');
     if ($att['saved'] > 0) $msg .= " {$att['saved']} attachment(s) uploaded.";
     echo json_encode(['success' => true, 'message' => $msg, 'attachment_errors' => $att['errors']]);
 } catch (Exception $e) {

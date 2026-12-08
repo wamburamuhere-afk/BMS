@@ -65,7 +65,7 @@ const MH_CSRF = <?= json_encode(csrf_token()) ?>;
 function esc(v){ return safeOutput(v); }
 function chip(days){ if (days===null||days===undefined) return ''; days=Number(days); if (days<0) return '<span class="badge bg-danger"><?= htmlspecialchars(t('Expired')) ?></span>'; if (days<=30) return `<span class="badge bg-warning text-dark">${days}d</span>`; return '<span class="badge bg-success"><?= htmlspecialchars(t('Valid')) ?></span>'; }
 
-function loadProfile(){ $.getJSON(MH_API, { section:'profile' }, function(r){ if (!r.success){ $('#pane-profile .card-body').html('Could not load.'); return; } const d=r.data;
+function loadProfile(){ $.getJSON(MH_API, { section:'profile' }, function(r){ if (!r.success){ $('#pane-profile .card-body').html(<?= tj('Could not load.') ?>); return; } const d=r.data;
     $('#pane-profile').html(`<div class="card-body"><div class="row">
         <div class="col-md-6"><table class="table table-sm">
             <tr><th style="width:40%"><?= t('Name') ?></th><td>${esc((d.first_name||'')+' '+(d.middle_name||'')+' '+(d.last_name||''))}</td></tr>
@@ -95,7 +95,7 @@ function loadLeave(){ $.getJSON(MH_API, { section:'leave' }, function(r){ if (!r
 function loadDocs(){ $.getJSON(MH_API, { section:'documents' }, function(r){ if (!r.success) return;
     const docs = r.documents.map(d=>`<tr><td>${esc(d.type_name)}</td><td>${esc(d.document_name)}</td><td>${esc(d.expire_date||'—')} ${chip(d.expire_date?d.days_to_expiry:null)}</td>
         <td><a class="btn btn-sm btn-outline-primary py-0" href="<?= buildUrl('api/download_employee_document.php') ?>?emp_doc_id=${d.emp_doc_id}" target="_blank"><i class="bi bi-download"></i></a></td></tr>`).join('') || '<tr><td colspan="4" class="text-muted text-center"><?= htmlspecialchars(t('No documents.')) ?></td></tr>';
-    const cons = r.contracts.map(c=>`<tr><td>${esc(c.contract_type)}</td><td>${esc(c.start_date)}</td><td>${esc(c.end_date||'Open-ended')} ${c.status==='active'&&c.end_date?chip(c.days_to_expiry):''}</td><td><span class="badge bg-secondary">${esc(c.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="text-muted text-center"><?= htmlspecialchars(t('No contracts.')) ?></td></tr>';
+    const cons = r.contracts.map(c=>`<tr><td>${esc(c.contract_type)}</td><td>${esc(c.start_date)}</td><td>${esc(c.end_date||<?= tj('Open-ended') ?>)} ${c.status==='active'&&c.end_date?chip(c.days_to_expiry):''}</td><td><span class="badge bg-secondary">${esc(c.status)}</span></td></tr>`).join('') || '<tr><td colspan="4" class="text-muted text-center"><?= htmlspecialchars(t('No contracts.')) ?></td></tr>';
     $('#pane-docs').html(`<div class="card-body"><h6><?= t('My Documents') ?></h6><table class="table table-sm"><thead><tr><th><?= t('Type') ?></th><th><?= t('Name') ?></th><th><?= t('Expiry') ?></th><th></th></tr></thead><tbody>${docs}</tbody></table>
         <h6 class="mt-3"><?= t('My Contracts') ?></h6><table class="table table-sm"><thead><tr><th><?= t('Type') ?></th><th><?= t('Start') ?></th><th><?= t('End') ?></th><th><?= t('Status') ?></th></tr></thead><tbody>${cons}</tbody></table></div>`);
 }); }

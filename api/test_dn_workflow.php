@@ -74,7 +74,7 @@ try {
     $result = json_decode($result_json, true);
 
     if (!$result || !$result['success']) {
-        throw new Exception("DN Creation Failed: " . ($result['message'] ?? 'Unknown error') . "\nFull Result: " . $result_json);
+        throw new Exception("DN Creation Failed: " . ($result['message'] ?? t('Unknown error')) . "\nFull Result: " . $result_json);
     }
 
     $delivery_id = $result['delivery_id'];

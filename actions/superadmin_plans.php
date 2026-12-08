@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_plans.php — create/update/retire a plan. Control
  * database only. Guard order mirrors every other superadmin action: host,
@@ -16,13 +17,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -69,7 +70,7 @@ if ($action === 'create' || $action === 'update') {
         $id = (int)($_POST['id'] ?? 0);
         if ($id <= 0) {
             http_response_code(422);
-            echo json_encode(['success' => false, 'message' => 'No plan specified.']);
+            echo json_encode(['success' => false, 'message' => t('No plan specified.')]);
             exit;
         }
         $r = updatePlan($id, $in);
@@ -80,7 +81,7 @@ if ($action === 'create' || $action === 'update') {
         echo json_encode(['success' => false, 'message' => $r['error']]);
         exit;
     }
-    echo json_encode(['success' => true, 'message' => $action === 'create' ? 'Plan created.' : 'Plan updated.']);
+    echo json_encode(['success' => true, 'message' => $action === 'create' ? t('Plan created.') : t('Plan updated.')]);
     exit;
 }
 
@@ -97,7 +98,7 @@ if ($action === 'save_product') {
         echo json_encode(['success' => false, 'message' => $r['error']]);
         exit;
     }
-    echo json_encode(['success' => true, 'message' => 'Product saved.']);
+    echo json_encode(['success' => true, 'message' => t('Product saved.')]);
     exit;
 }
 
@@ -106,7 +107,7 @@ if ($action === 'toggle_active') {
     $active = (string)($_POST['active'] ?? '') === '1';
     if ($id <= 0) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'No plan specified.']);
+        echo json_encode(['success' => false, 'message' => t('No plan specified.')]);
         exit;
     }
     $r = setPlanActive($id, $active);
@@ -115,9 +116,9 @@ if ($action === 'toggle_active') {
         echo json_encode(['success' => false, 'message' => $r['error']]);
         exit;
     }
-    echo json_encode(['success' => true, 'message' => $active ? 'Plan restored.' : 'Plan retired.']);
+    echo json_encode(['success' => true, 'message' => $active ? t('Plan restored.') : t('Plan retired.')]);
     exit;
 }
 
 http_response_code(422);
-echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+echo json_encode(['success' => false, 'message' => t('Unknown action.')]);

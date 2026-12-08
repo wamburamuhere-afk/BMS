@@ -12,7 +12,7 @@ require_once __DIR__ . '/../core/project_scope.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
@@ -23,7 +23,7 @@ $ok = $need === 'create' ? canCreate('announcements') : ($need === 'delete' ? ca
 if (in_array($action, ['publish', 'archive'], true)) {
     $ok = function_exists('canPublish') ? canPublish('announcements') : canEdit('announcements');
 }
-if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
 
 try {
     switch ($action) {
@@ -65,7 +65,7 @@ try {
                                WHERE announcement_id=? AND status!='deleted'")
                     ->execute([$title, $body, $priority, $audience, $dept, $proj, $pub, ($exp !== '' ? $exp : null), $_SESSION['user_id'], $id]);
                 logActivity($pdo, $_SESSION['user_id'], 'Edit announcement', "updated announcement #$id");
-                echo json_encode(['success' => true, 'message' => 'Announcement updated']);
+                echo json_encode(['success' => true, 'message' => t('Announcement updated')]);
             }
             break;
         }
@@ -109,7 +109,7 @@ try {
                 'activity_type' => 'status_change', 'entity_type' => 'announcement', 'entity_id' => $id,
                 'description' => "Published announcement '{$ann['title']}'", 'new_values' => ['status' => 'published', 'notified' => $sent],
             ]);
-            echo json_encode(['success' => true, 'message' => "Published — notified $sent user(s)"]);
+            echo json_encode(['success' => true, 'message' => strtr(t('Published — notified {0} user(s)'), ['{0}' => $sent])]);
             break;
         }
         case 'archive': {
@@ -117,7 +117,7 @@ try {
             if (!$id) throw new Exception(t('Announcement id is required'));
             $pdo->prepare("UPDATE announcements SET status='archived', updated_by=? WHERE announcement_id=? AND status!='deleted'")->execute([$_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Archive announcement', "archived announcement #$id");
-            echo json_encode(['success' => true, 'message' => 'Announcement archived']);
+            echo json_encode(['success' => true, 'message' => t('Announcement archived')]);
             break;
         }
         case 'delete': {
@@ -125,7 +125,7 @@ try {
             if (!$id) throw new Exception(t('Announcement id is required'));
             $pdo->prepare("UPDATE announcements SET status='deleted', updated_by=? WHERE announcement_id=?")->execute([$_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete announcement', "deleted announcement #$id");
-            echo json_encode(['success' => true, 'message' => 'Announcement deleted']);
+            echo json_encode(['success' => true, 'message' => t('Announcement deleted')]);
             break;
         }
         default:

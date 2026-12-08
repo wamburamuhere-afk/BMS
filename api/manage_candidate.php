@@ -8,13 +8,13 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
 $need = ($action === 'add') ? 'create' : (($action === 'delete') ? 'delete' : 'edit');
 $ok = $need === 'create' ? canCreate('recruitment') : ($need === 'delete' ? canDelete('recruitment') : canEdit('recruitment'));
-if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
 
 $cv_path = null;
 try {
@@ -73,7 +73,7 @@ try {
                         ->execute([$opening, $name, ($email!==''?$email:null), ($phone!==''?$phone:null), ($source!==''?$source:null), $_SESSION['user_id'], $id]);
                 }
                 logActivity($pdo, $_SESSION['user_id'], 'Update candidate', "candidate #$id");
-                echo json_encode(['success' => true, 'message' => 'Candidate updated']);
+                echo json_encode(['success' => true, 'message' => t('Candidate updated')]);
             }
             break;
         }
@@ -81,7 +81,7 @@ try {
             $id = intval($_POST['candidate_id'] ?? 0);
             if (!$id) throw new Exception(t('Candidate id is required'));
             $pdo->prepare("UPDATE candidates SET status='deleted', updated_by=? WHERE candidate_id=?")->execute([$_SESSION['user_id'], $id]);
-            echo json_encode(['success' => true, 'message' => 'Candidate removed']);
+            echo json_encode(['success' => true, 'message' => t('Candidate removed')]);
             break;
         }
         default:

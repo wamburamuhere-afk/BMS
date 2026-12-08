@@ -15,7 +15,7 @@ try {
     $as_of           = trim($_GET['as_of'] ?? '');
 
     if ($bank_account_id <= 0) {
-        throw new Exception('Bank Account ID is required');
+        throw new Exception(t('Bank Account ID is required'));
     }
 
     $stmt = $pdo->prepare("SELECT account_name, account_code FROM accounts WHERE account_id = ?");
@@ -23,7 +23,7 @@ try {
     $account = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$account) {
-        throw new Exception('Account not found');
+        throw new Exception(t('Account not found'));
     }
 
     // Return ledger-true balance. When an as_of date is supplied (reconciliation

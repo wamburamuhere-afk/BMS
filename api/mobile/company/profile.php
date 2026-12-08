@@ -103,4 +103,4 @@ foreach ($in as $k => $v) {
 }
 if (isset($in['company_physical_address']) && (string)get_setting('company_address', '') === '') $data['address'] = $in['company_physical_address'];
 logActivity($pdo, $_SESSION['user_id'], 'Updated company profile (mobile): ' . implode(', ', array_keys($in)));
-echo json_encode(['success' => true, 'message' => 'Company profile updated successfully!', 'data' => $data]);
+echo json_encode(['success' => true, 'message' => t('Company profile updated successfully!'), 'data' => $data]);

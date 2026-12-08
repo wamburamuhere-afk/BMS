@@ -40,7 +40,7 @@ try {
         $to = $phone;
     } else {
         // Gateway Config test
-        $to = $sender_id ?: 'System Test'; 
+        $to = $sender_id ?: t('System Test'); 
         $message = "BMS SMS Test: Configuration for $gateway_type is working correctly.";
     }
 

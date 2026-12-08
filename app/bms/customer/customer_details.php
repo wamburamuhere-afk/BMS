@@ -121,11 +121,11 @@ $businessAttachments = [];
 if (!$isCompany) {
     $attachmentFields = [
         'local_gov_letter_path' => 'Letter from Local Government',
-        'brela_certificate_path' => 'BRELA Business Name Certificate',
-        'tin_certificate_path' => 'Tax Payer Identification Number (TIN) Certificate',
+        'brela_certificate_path' => t('BRELA Business Name Certificate'),
+        'tin_certificate_path' => t('Tax Payer Identification Number (TIN) Certificate'),
         'tax_clearance_path' => 'Tax Clearance Certificate',
         'business_license_path' => 'Business License',
-        'lease_agreement_path' => 'Lease Agreement/Proof of Ownership'
+        'lease_agreement_path' => t('Lease Agreement/Proof of Ownership')
     ];
     
     foreach ($attachmentFields as $field => $label) {
@@ -358,7 +358,7 @@ global $company_name, $company_logo;
     <div class="d-none d-print-block text-center mb-4" style="margin-top: 0 !important; padding-top: 0 !important;">
         
         <h4 class="fw-bold text-dark text-uppercase"><?= t('CUSTOMER INFORMATION REPORT') ?></h4>
-        <h5 class="text-muted"><?= caseFormat($customer_name) ?> (ID: <?= $customer_id ?>)</h5>
+        <h5 class="text-muted"><?= caseFormat($customer_name) ?> <?= t('(ID:') ?> <?= $customer_id ?>)</h5>
         <div class="mt-2" style="border-top: 2px solid #0d6efd; width: 150px; margin: 0 auto;"></div>
     </div>
 
@@ -786,7 +786,7 @@ global $company_name, $company_logo;
                                     <span class="text-muted small fw-semibold"><?= htmlspecialchars(t('Total Paid')) ?></span>
                                 </div>
                                 <h5 class="mb-0 fw-bold text-success"><?= number_format($fin_total_paid) ?></h5>
-                                <small class="text-muted"><?= $fin_total_billed > 0 ? round(($fin_total_paid / $fin_total_billed) * 100) : 0 ?>% cleared</small>
+                                <small class="text-muted"><?= $fin_total_billed > 0 ? round(($fin_total_paid / $fin_total_billed) * 100) : 0 ?><?= t('% cleared') ?></small>
                             </div>
                         </div>
                     </div>
@@ -919,7 +919,7 @@ global $company_name, $company_logo;
                  never asked for, so an "N/A" row for it is clutter, not information. -->
             <div class="card mb-4">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-<?= $isCompany ? 'person-badge' : 'person-lines-fill' ?>"></i> <?= $isCompany ? 'Company Representative' : 'Personal' ?> Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-<?= $isCompany ? 'person-badge' : 'person-lines-fill' ?>"></i> <?= $isCompany ? t('Company Representative') : t('Personal') ?> <?= t('Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
@@ -1007,7 +1007,7 @@ global $company_name, $company_logo;
                         </div>
                         <div class="col-6 col-md-3 mb-3">
                             <label class="form-label text-muted small mb-1"><?= t('Country') ?></label>
-                            <p class="mb-0 fw-semibold fs-7"><?= !empty($customer['country']) ? caseFormat($customer['country']) : 'Tanzania' ?></p>
+                            <p class="mb-0 fw-semibold fs-7"><?= !empty($customer['country']) ? caseFormat($customer['country']) : t('Tanzania') ?></p>
                         </div>
                         <div class="col-6 col-md-3 mb-3">
                             <label class="form-label text-muted small mb-1"><?= t('Postal Code') ?></label>
@@ -1260,7 +1260,7 @@ global $company_name, $company_logo;
                 <?php endif; ?>
                 <?php if ($show_credit_tab): ?>
                 <li class="nav-item flex-shrink-0" role="presentation">
-                    <button class="nav-link <?= $default_tab_id === 'pane-madeni' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#pane-madeni" type="button" role="tab"><i class="bi bi-cash-coin me-1"></i> Madeni
+                    <button class="nav-link <?= $default_tab_id === 'pane-madeni' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#pane-madeni" type="button" role="tab"><i class="bi bi-cash-coin me-1"></i> <?= t('Madeni') ?>
                         <?php if ($credit_counters['currently_owed'] > 0): ?><span class="badge bg-danger ms-1"><?= number_format($credit_counters['currently_owed']) ?></span><?php endif; ?>
                     </button>
                 </li>
@@ -1278,7 +1278,7 @@ global $company_name, $company_logo;
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
                         <i class="bi bi-cart-check me-2"></i> <?= htmlspecialchars(t('Sales Order History')) ?>
-                        <span class="badge bg-primary ms-2"><?= count($customer_orders) ?> Records</span>
+                        <span class="badge bg-primary ms-2"><?= count($customer_orders) ?> <?= t('Records') ?></span>
                     </h6>
                     <div class="d-flex align-items-center gap-2">
                         <a href="<?= getUrl('sales_order_create') ?>?customer=<?= $customer_id ?>" class="btn btn-primary btn-sm rounded-pill">
@@ -1338,7 +1338,7 @@ global $company_name, $company_logo;
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
                         <i class="bi bi-file-earmark-ruled me-2"></i> <?= htmlspecialchars(t('Quotations')) ?>
-                        <span class="badge bg-primary ms-2"><?= count($customer_quotations) ?> Records</span>
+                        <span class="badge bg-primary ms-2"><?= count($customer_quotations) ?> <?= t('Records') ?></span>
                     </h6>
                     <div class="d-flex align-items-center gap-2">
                         <a href="<?= getUrl('quotation_create') ?>" class="btn btn-primary btn-sm rounded-pill">
@@ -1433,7 +1433,7 @@ global $company_name, $company_logo;
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
                         <i class="bi bi-file-earmark-text me-2"></i> <?= htmlspecialchars(t('Invoice & Payment History')) ?>
-                        <span class="badge bg-success ms-2"><?= count($customer_invoices) ?> Records</span>
+                        <span class="badge bg-success ms-2"><?= count($customer_invoices) ?> <?= t('Records') ?></span>
                     </h6>
                     <div class="d-flex align-items-center gap-2">
                         <a href="<?= getUrl('invoice_create') ?>?customer=<?= $customer_id ?>" class="btn btn-success btn-sm rounded-pill">
@@ -1511,7 +1511,7 @@ global $company_name, $company_logo;
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
                         <i class="bi bi-cash-coin me-2"></i> <?= htmlspecialchars(t('Payments')) ?>
-                        <span class="badge bg-success ms-2"><?= count($customer_payments) ?> Records</span>
+                        <span class="badge bg-success ms-2"><?= count($customer_payments) ?> <?= t('Records') ?></span>
                     </h6>
                 </div>
                 <div class="card-body p-0">
@@ -1593,7 +1593,7 @@ global $company_name, $company_logo;
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
                         <i class="bi bi-truck me-2"></i> <?= htmlspecialchars(t('Deliveries')) ?>
-                        <span class="badge bg-primary ms-2"><?= count($customer_deliveries) ?> Records</span>
+                        <span class="badge bg-primary ms-2"><?= count($customer_deliveries) ?> <?= t('Records') ?></span>
                     </h6>
                 </div>
                 <div class="card-body p-0">
@@ -1847,7 +1847,7 @@ global $company_name, $company_logo;
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
                     <h6 class="mb-0 fw-bold text-primary">
                         <i class="bi bi-arrow-counterclockwise me-2"></i> <?= htmlspecialchars(t('Credit Notes')) ?>
-                        <span class="badge bg-primary ms-2"><?= count($customer_credit_notes) ?> Records</span>
+                        <span class="badge bg-primary ms-2"><?= count($customer_credit_notes) ?> <?= t('Records') ?></span>
                     </h6>
                 </div>
                 <div class="card-body p-0">
@@ -3192,7 +3192,7 @@ $(document).ready(function () {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]');
         const originalHtml = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Updating...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Updating...') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/process_edit_customer.php') ?>',
             type: 'POST',
@@ -3308,7 +3308,7 @@ function editCustomer(customerId) {
                 // plain hidden inputs.
                 <?php if (!$simpleCustomerForm): ?>
                 editLocationCascade.setValues({
-                    country:  c.country || 'Tanzania',
+                    country:  c.country || <?= tj('Tanzania') ?>,
                     region:   c.state || '',
                     district: c.city || '',
                     ward:     c.ward || '',
@@ -3321,7 +3321,7 @@ function editCustomer(customerId) {
                     if (tab) bootstrap.Tab.getOrCreateInstance(tab).show();
                 }, 200);
             } else {
-                Swal.fire(<?= tj('Error') ?>, 'Error loading customer: ' + (response.message || <?= tj('Unknown error') ?>), 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Error loading customer: ') ?> + (response.message || <?= tj('Unknown error') ?>), 'error');
             }
         },
         error: function () {

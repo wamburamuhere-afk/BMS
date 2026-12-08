@@ -259,7 +259,7 @@ function changeSummary(r) {
         case 'termination': return safeOutput(r.termination_type || '—');
         case 'leadership': {
             let s = `Leader of ${safeOutput(r.new_department_name || '—')}`;
-            if (r.leadership_assistant_name) s += `<br><small class="text-muted">Assistant: ${safeOutput(r.leadership_assistant_name)}</small>`;
+            if (r.leadership_assistant_name) s += `<br><small class="text-muted">${<?= tj('Assistant:') ?>} ${safeOutput(r.leadership_assistant_name)}</small>`;
             return s;
         }
         default: return '—';
@@ -408,34 +408,34 @@ function viewEvent(id) {
             ${r.resolution ? `<tr><th><?= htmlspecialchars(t('Resolution')) ?></th><td>${safeOutput(r.resolution)}</td></tr>` : ''}
             ${r.reject_reason ? `<tr><th class="text-danger"><?= htmlspecialchars(t('Reject reason')) ?></th><td class="text-danger">${safeOutput(r.reject_reason)}</td></tr>` : ''}
             <tr><th><?= htmlspecialchars(t('Recorded by')) ?></th><td>${safeOutput(r.created_by_name || '—')} <small class="text-muted">on ${safeOutput((r.created_at || '').substring(0, 10))}</small></td></tr>
-            ${r.approved_by_name ? `<tr><th>${r.status === 'rejected' ? 'Rejected' : 'Approved'} by</th><td>${safeOutput(r.approved_by_name)} <small class="text-muted">on ${safeOutput((r.approved_at || '').substring(0, 10))}</small></td></tr>` : ''}
+            ${r.approved_by_name ? `<tr><th>${r.status === 'rejected' ? <?= tj('Rejected') ?> : <?= tj('Approved') ?>} by</th><td>${safeOutput(r.approved_by_name)} <small class="text-muted">on ${safeOutput((r.approved_at || '').substring(0, 10))}</small></td></tr>` : ''}
             ${r.effect_applied_at ? `<tr><th><?= htmlspecialchars(t('Effect applied')) ?></th><td>${safeOutput(r.effect_applied_at)}</td></tr>` : ''}
             ${['warning', 'complaint'].includes(r.event_type) ? `<tr><th><?= htmlspecialchars(t('Employee acknowledgment')) ?></th><td>${
                 r.acknowledged_at
                     ? `<span class="badge bg-success"><?= htmlspecialchars(t('Acknowledged')) ?></span> <small class="text-muted">on ${safeOutput(r.acknowledged_at)}</small>${r.acknowledgment_note ? `<div class="small text-muted mt-1">"${safeOutput(r.acknowledgment_note)}"</div>` : ''}`
                     : `<span class="badge bg-warning text-dark"><?= htmlspecialchars(t('Pending — not yet acknowledged')) ?></span>`
             }</td></tr>` : ''}
-            ${r.attachment_path ? `<tr><th><?= htmlspecialchars(t('Attachment')) ?></th><td><a href="<?= buildUrl('api/download_lifecycle_attachment.php') ?>?event_id=${r.event_id}"><i class="bi bi-download me-1"></i>${safeOutput(r.attachment_name || 'Download')}</a></td></tr>` : ''}
+            ${r.attachment_path ? `<tr><th><?= htmlspecialchars(t('Attachment')) ?></th><td><a href="<?= buildUrl('api/download_lifecycle_attachment.php') ?>?event_id=${r.event_id}"><i class="bi bi-download me-1"></i>${safeOutput(r.attachment_name || <?= tj('Download') ?>)}</a></td></tr>` : ''}
         </table>`;
     $('#viewBody').html(html);
     new bootstrap.Modal(document.getElementById('viewModal')).show();
 }
 
 function doAction(id, action) {
-    const labels = { approve: 'Approve', reject: 'Reject', cancel: 'Cancel' };
+    const labels = { approve: <?= tj('Approve') ?>, reject: <?= tj('Reject') ?>, cancel: <?= tj('Cancel') ?> };
     const opts = {
         title: labels[action] + '?',
         icon: action === 'approve' ? 'question' : 'warning',
         showCancelButton: true,
         confirmButtonColor: action === 'reject' ? '#dc3545' : '#0d6efd',
-        confirmButtonText: 'Yes, ' + labels[action]
+        confirmButtonText: <?= tj('Yes, ') ?> + labels[action]
     };
     if (action === 'approve') opts.text = 'The change will be applied to the employee record.';
     if (action === 'cancel')  opts.text = 'The pending action will be withdrawn.';
     if (action === 'reject') {
         opts.input = 'text';
         opts.inputPlaceholder = 'Reason for rejection (required)';
-        opts.inputValidator = v => !v ? 'A reason is required to reject' : undefined;
+        opts.inputValidator = v => !v ? <?= tj('A reason is required to reject') ?> : undefined;
     }
     Swal.fire(opts).then(res => {
         if (!res.isConfirmed) return;

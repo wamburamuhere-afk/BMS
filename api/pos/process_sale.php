@@ -152,7 +152,7 @@ try {
     // accepted as-is; idempotency is handled above via client_uuid.
     // A platform subscription extends the company only through a paid invoice (service_plans_plan.md Phase 6).
     if (is_array($items) && ($mapped = spPlatformMappedNames($pdo, array_column(array_filter($items, 'is_array'), 'product_id')))) {
-        throw new Exception('"' . reset($mapped) . t('" is a system subscription. Sell this through an invoice so the company\'s subscription is extended.'), 422);
+        throw new Exception(strtr(t('"{0}" is a system subscription. Sell this through an invoice so the company\'s subscription is extended.'), ['{0}' => reset($mapped)]), 422);
     }
     // Allocated below, once the sale's own date is known (an old sale numbers on its day).
     $receipt_number = $input['receipt_number'] ?? null;
@@ -523,7 +523,7 @@ try {
         $shortfalls = checkComboAvailability($pdo, $pid, $qty, (int)$warehouse_id);
         if (!empty($shortfalls)) {
             $names = implode(', ', array_map(fn($s) => "{$s['product_name']} (need {$s['needed']}, have {$s['available']})", $shortfalls));
-            throw new Exception("Insufficient stock for combo '{$db_product['product_name']}' component(s): $names", 409);
+            throw new Exception(strtr(t('Insufficient stock for combo \'{0}\' component(s): {1}'), ['{0}' => $db_product['product_name'], '{1}' => $names]), 409);
         }
     }
 
@@ -591,13 +591,13 @@ try {
         $db_product = $products_map[$pid] ?? null;
 
         if (!$db_product) {
-            throw new Exception("Product ID $pid not found", 404);
+            throw new Exception(strtr(t('Product ID {0} not found'), ['{0}' => $pid]), 404);
         }
 
         // A line still carrying a hand-typed price (a cart or held order saved before "Edit Price" was
         // removed): refused by name, never silently re-priced — the cashier must see the real total.
         if (!empty($item['manual_price_override'])) {
-            throw new Exception("The price of '{$db_product['product_name']}' was typed by hand. Prices can no longer be changed at the till: remove '{$db_product['product_name']}' and add it again (use Discount for a lower price).", 422);
+            throw new Exception(strtr(t('The price of \'{0}\' was typed by hand. Prices can no longer be changed at the till: remove \'{1}\' and add it again (use Discount for a lower price).'), ['{0}' => $db_product['product_name'], '{1}' => $db_product['product_name']]), 422);
         }
 
         // Phase 30 (pos_upgrade_plan.md §9) — modifier choices for this line,
@@ -681,7 +681,7 @@ try {
         // because of it (core/pos_min_price.php). Full BMS keeps the check.
         require_once __DIR__ . '/../../core/pos_min_price.php';
         if (!posMinPriceOff() && $requested_price < ($min_price - 0.01)) {
-            throw new Exception("Price for '{$db_product['product_name']}' is below minimum selling price.", 422);
+            throw new Exception(strtr(t('Price for \'{0}\' is below minimum selling price.'), ['{0}' => $db_product['product_name']]), 422);
         }
         
         // Calculate item values
@@ -694,7 +694,7 @@ try {
             $total_allowed = $general_avail + ($project_id > 0 ? $project_avail : 0);
 
             if ($qty > $total_allowed) {
-                $msg = "Insufficient stock for '{$db_product['product_name']}'. ";
+                $msg = strtr(t('Insufficient stock for \'{0}\'. '), ['{0}' => $db_product['product_name']]);
                 if ($project_id > 0) {
                     $msg .= "Available for this project: $total_allowed (General: $general_avail, Project Reserved: $project_avail)";
                 } else {

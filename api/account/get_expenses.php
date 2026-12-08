@@ -389,7 +389,7 @@ echo json_encode($response);
         'recordsTotal'    => 0,
         'recordsFiltered' => 0,
         'data'            => [],
-        'error'           => 'Database error: ' . $e->getMessage(),
+        'error'           => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()]),
     ]);
 } catch (Exception $e) {
     ob_clean();
@@ -400,7 +400,7 @@ echo json_encode($response);
         'recordsTotal'    => 0,
         'recordsFiltered' => 0,
         'data'            => [],
-        'error'           => 'Server error: ' . $e->getMessage(),
+        'error'           => strtr(t('Server error: {0}'), ['{0}' => $e->getMessage()]),
     ]);
 }
 ?>

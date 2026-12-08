@@ -12,12 +12,12 @@ if (!isAuthenticated()) {
 
 if (!canEdit('sales_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit sales returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit sales returns')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ $items = $_POST['items'] ?? []; // Key is product_id, value is qty
 $tax_rates = $_POST['tax_rates'] ?? []; // BMS VAT standard {0, 18} per item
 
 if ($return_id <= 0 || empty($items)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid return ID or no items']);
+    echo json_encode(['success' => false, 'message' => t('Invalid return ID or no items')]);
     exit;
 }
 
@@ -44,7 +44,7 @@ try {
     $current = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$current || $current['status'] !== 'pending') {
-        throw new Exception("Only pending returns can be edited");
+        throw new Exception(t('Only pending returns can be edited'));
     }
 
     // 1. Clear existing items
@@ -106,7 +106,7 @@ try {
     }
 
     if ($subtotal <= 0) {
-        throw new Exception("At least one item must have a quantity greater than 0");
+        throw new Exception(t('At least one item must have a quantity greater than 0'));
     }
 
     $grand_total = $subtotal + $total_tax;
@@ -130,10 +130,10 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Edit Sales Return', "$user_name updated Sales Return #$return_num (Total: " . number_format($grand_total, 2) . ")");
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Return updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Return updated successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

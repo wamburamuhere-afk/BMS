@@ -47,14 +47,14 @@ if ($is_update ? !canEdit('assets') : !canCreate('assets')) {
     http_response_code(403);
     echo json_encode([
         'success' => false,
-        'message' => 'Access denied: you do not have permission to ' . ($is_update ? 'edit' : 'create') . ' asset categories',
+        'message' => strtr(t('Access denied: you do not have permission to {0} asset categories'), ['{0}' => (($is_update?'edit':'create'))]),
     ]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -87,27 +87,27 @@ if (!$is_depreciable) {
 
 // ── Validation ──────────────────────────────────────────────────────────
 $errors = [];
-if ($category_name === '') $errors[] = 'category_name is required';
+if ($category_name === '') $errors[] = t('category_name is required');
 if (!in_array($method, ['straight_line', 'reducing_balance'], true)) {
-    $errors[] = "default_method must be 'straight_line' or 'reducing_balance'";
+    $errors[] = t('default_method must be \'straight_line\' or \'reducing_balance\'');
 }
-if ($life_years !== null && $life_years < 1) $errors[] = 'default_useful_life_years must be >= 1';
-if ($rb_rate !== null && ($rb_rate < 0 || $rb_rate > 100)) $errors[] = 'default_annual_rate_percent must be 0..100';
-if ($salvage_pct < 0 || $salvage_pct > 100) $errors[] = 'default_salvage_percent must be 0..100';
-if ($tax_rate !== null && ($tax_rate < 0 || $tax_rate > 100)) $errors[] = 'tax_rate must be 0..100';
-if (strlen($code_prefix) > 10) $errors[] = 'code_prefix must be 10 characters or fewer';
-if (!in_array($status, ['active','archived'], true)) $errors[] = "status must be 'active' or 'archived'";
+if ($life_years !== null && $life_years < 1) $errors[] = t('default_useful_life_years must be >= 1');
+if ($rb_rate !== null && ($rb_rate < 0 || $rb_rate > 100)) $errors[] = t('default_annual_rate_percent must be 0..100');
+if ($salvage_pct < 0 || $salvage_pct > 100) $errors[] = t('default_salvage_percent must be 0..100');
+if ($tax_rate !== null && ($tax_rate < 0 || $tax_rate > 100)) $errors[] = t('tax_rate must be 0..100');
+if (strlen($code_prefix) > 10) $errors[] = t('code_prefix must be 10 characters or fewer');
+if (!in_array($status, ['active','archived'], true)) $errors[] = t('status must be \'active\' or \'archived\'');
 
 // §2.2 — depreciable-category rules.
 if ($is_depreciable) {
     if ($method === 'straight_line' && ($life_years === null || $life_years < 1)) {
-        $errors[] = 'A depreciable straight-line category requires a useful life (years)';
+        $errors[] = t('A depreciable straight-line category requires a useful life (years)');
     }
     if ($method === 'reducing_balance' && ($rb_rate === null || $rb_rate <= 0)) {
-        $errors[] = 'A depreciable reducing-balance category requires an RB rate (%)';
+        $errors[] = t('A depreciable reducing-balance category requires an RB rate (%)');
     }
     if ($tax_rate === null) {
-        $errors[] = 'A depreciable category requires a tax rate (%) for the tax depreciation area';
+        $errors[] = t('A depreciable category requires a tax rate (%) for the tax depreciation area');
     }
 }
 
@@ -144,7 +144,7 @@ try {
             $description, $status, $sort_order, $category_id,
         ]);
         logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Updated Asset Category', "id={$category_id}, name={$category_name}");
-        echo json_encode(['success' => true, 'message' => 'Asset category updated.', 'category_id' => $category_id]);
+        echo json_encode(['success' => true, 'message' => t('Asset category updated.'), 'category_id' => $category_id]);
     } else {
         $stmt = $pdo->prepare("
             INSERT INTO asset_categories
@@ -164,14 +164,14 @@ try {
         ]);
         $new_id = (int)$pdo->lastInsertId();
         logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Created Asset Category', "id={$new_id}, name={$category_name}");
-        echo json_encode(['success' => true, 'message' => 'Asset category created.', 'category_id' => $new_id]);
+        echo json_encode(['success' => true, 'message' => t('Asset category created.'), 'category_id' => $new_id]);
     }
 } catch (PDOException $e) {
     if ($e->getCode() === '23000') {  // unique violation
-        echo json_encode(['success' => false, 'message' => 'A category with that name already exists.']);
+        echo json_encode(['success' => false, 'message' => t('A category with that name already exists.')]);
         exit;
     }
     error_log('save_asset_category error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

@@ -12,18 +12,18 @@ header('Content-Type: application/json');
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('leaves')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to bulk update leave status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to bulk update leave status')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -78,7 +78,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => "Successfully updated $affected leave(s) to $status"
+        'message' => strtr(t('Successfully updated {0} leave(s) to {1}'), ['{0}' => $affected, '{1}' => $status])
     ]);
 
 } catch (Exception $e) {

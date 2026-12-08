@@ -94,7 +94,7 @@ try {
     } else {
         echo json_encode([
             'success' => false,
-            'message' => 'Please provide income parameter'
+            'message' => t('Please provide income parameter')
         ]);
     }
     

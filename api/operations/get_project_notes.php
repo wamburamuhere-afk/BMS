@@ -8,22 +8,22 @@ require_once __DIR__ . '/../../helpers.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 if (!canView('projects')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied']);
+    echo json_encode(['success' => false, 'message' => t('Access denied')]);
     exit();
 }
 
 try {
     $project_id = intval($_GET['project_id'] ?? 0);
-    if ($project_id <= 0) throw new Exception('Project is required');
+    if ($project_id <= 0) throw new Exception(t('Project is required'));
 
     if (function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope')]);
         exit();
     }
 

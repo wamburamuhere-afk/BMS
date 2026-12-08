@@ -15,13 +15,13 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 if (!canApprove('sales_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to approve quotations']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to approve quotations')]);
     exit;
 }
 
@@ -43,7 +43,7 @@ try {
         throw new Exception(t("Quotation not found"));
     }
     if ($quote['status'] !== 'reviewed') {
-        throw new Exception(t("Only a reviewed quotation can be approved (current status: ") . ucfirst($quote['status']) . ").");
+        throw new Exception(strtr(t('Only a reviewed quotation can be approved (current status: {0}).'), ['{0}' => ucfirst($quote['status'])]));
     }
 
     $actor = workflowActorSnapshot();
@@ -64,7 +64,7 @@ try {
     require_once __DIR__ . '/../../core/customer_documents.php';
     cdNotifyIfLinked($pdo, 'quotation', $id);
 
-    $response = ['success' => true, 'message' => 'Quotation approved.'];
+    $response = ['success' => true, 'message' => t('Quotation approved.')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

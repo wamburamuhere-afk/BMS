@@ -187,14 +187,14 @@ try {
             <?php if ($success_msg): ?>
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i><?= $success_msg ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
             <?php endif; ?>
 
             <?php if ($error_msg): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i><?= $error_msg ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
             <?php endif; ?>
         </div>
@@ -215,7 +215,7 @@ try {
                                 <div class="d-flex align-items-center gap-4">
                                     <div class="bg-light rounded-3 d-flex align-items-center justify-content-center" style="width: 100px; height: 100px; overflow: hidden; border: 2px dashed #dee2e6;">
                                         <?php if (!empty($current_settings['company_logo'])): ?>
-                                            <img src="<?= htmlspecialchars('../../../' . $current_settings['company_logo']) ?>" alt="Logo" class="img-fluid" style="max-height: 100%; width: auto;">
+                                            <img src="<?= htmlspecialchars('../../../' . $current_settings['company_logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" class="img-fluid" style="max-height: 100%; width: auto;">
                                         <?php else: ?>
                                             <i class="bi bi-image text-muted fs-2"></i>
                                         <?php endif; ?>
@@ -245,13 +245,13 @@ try {
                                 <div class="input-group">
                                     <input type="text" class="form-control text-uppercase fw-bold" id="company_code_prefix" name="company_code_prefix"
                                            value="<?= htmlspecialchars($current_settings['company_code_prefix']) ?>"
-                                           maxlength="5" style="max-width:120px" placeholder="e.g. BFS">
+                                           maxlength="5" style="max-width:120px" placeholder="<?= htmlspecialchars(t('e.g. BFS')) ?>">
                                     <button type="button" class="btn btn-outline-secondary" id="suggestPrefixBtn" title="<?= t('Suggest from company name') ?>">
                                         <i class="bi bi-magic"></i>
                                     </button>
                                 </div>
                                 <div class="form-text">
-                                    <?= t('New codes will look like') ?> <code id="prefixPreview">BFS-INV-0001</code>.
+                                    <?= t('New codes will look like') ?> <code id="prefixPreview"><?= t('BFS-INV-0001') ?></code>.
                                     <?= t('Existing documents keep their old code unless re-saved while still editable.') ?>
                                 </div>
                             </div>
@@ -268,12 +268,12 @@ try {
 
                             <div class="col-md-6">
                                 <label for="company_postal_address" class="form-label"><?= t('Postal Address') ?></label>
-                                <input type="text" class="form-control" id="company_postal_address" name="company_postal_address" value="<?= htmlspecialchars($current_settings['company_postal_address']) ?>" placeholder="e.g. P.O. Box 123, Machame">
+                                <input type="text" class="form-control" id="company_postal_address" name="company_postal_address" value="<?= htmlspecialchars($current_settings['company_postal_address']) ?>" placeholder="<?= htmlspecialchars(t('e.g. P.O. Box 123, Machame')) ?>">
                             </div>
 
                             <div class="col-md-6">
                                 <label for="company_physical_address" class="form-label"><?= t('Physical Address') ?></label>
-                                <input type="text" class="form-control" id="company_physical_address" name="company_physical_address" value="<?= htmlspecialchars($current_settings['company_physical_address']) ?>" placeholder="e.g. Moshi-Kilimanjaro">
+                                <input type="text" class="form-control" id="company_physical_address" name="company_physical_address" value="<?= htmlspecialchars($current_settings['company_physical_address']) ?>" placeholder="<?= htmlspecialchars(t('e.g. Moshi-Kilimanjaro')) ?>">
                             </div>
 
 

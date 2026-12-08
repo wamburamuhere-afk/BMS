@@ -35,7 +35,7 @@ if (ob_get_level() === 0) ob_start();
 global $pdo, $pdo_accounts;
 
 // Define root directory
-define('ROOT_DIR', __DIR__);
+defined('ROOT_DIR') || define('ROOT_DIR', __DIR__);
 
 // ============================================================================
 // MODULE DIRECTORY DEFINITIONS
@@ -2293,7 +2293,7 @@ function handleRoute() {
                 // DEBUG: Show what path we were looking for
                 if (str_starts_with($clean_uri, 'api/')) {
                     header('Content-Type: application/json');
-                    echo json_encode(['success' => false, 'message' => 'API file not found at path: ' . $file]);
+                    echo json_encode(['success' => false, 'message' => strtr(t('API file not found at path: {0}'), ['{0}' => $file])]);
                     exit;
                 }
                 require_once COMING_SOON_FILE;

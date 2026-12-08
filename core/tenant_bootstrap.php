@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_bootstrap.php
  * -------------------------
@@ -83,8 +84,7 @@ if (!function_exists('bmsLegacyPdo')) {
     {
         if (!defined('DB_SERVER') || !defined('DB_NAME')) {
             throw new RuntimeException(
-                'bmsConnectPdo(): the DB_* constants are not defined. includes/config.php must '
-                . 'define DB_SERVER/DB_USERNAME/DB_PASSWORD/DB_NAME before calling this.'
+                t('bmsConnectPdo(): the DB_* constants are not defined. includes/config.php must define DB_SERVER/DB_USERNAME/DB_PASSWORD/DB_NAME before calling this.')
             );
         }
         try {
@@ -93,7 +93,7 @@ if (!function_exists('bmsLegacyPdo')) {
             $pdo->exec("SET time_zone = '+03:00'");
             return $pdo;
         } catch (PDOException $e) {
-            die("Connection failed: " . $e->getMessage());
+            die(strtr(t('Connection failed: {0}'), ['{0}' => $e->getMessage()]));
         }
     }
 }
@@ -128,7 +128,7 @@ if (!function_exists('bmsTenantHalt')) {
                 if ($s['support_phone'] !== '') $rows[] = 'Phone: <a href="tel:' . $e(preg_replace('/[^0-9+]/', '', $s['support_phone'])) . '">' . $e($s['support_phone']) . '</a>';
                 if ($s['support_whatsapp'] !== '') $rows[] = 'WhatsApp: <a href="https://wa.me/' . $e(ltrim(preg_replace('/[^0-9+]/', '', $s['support_whatsapp']), '+')) . '" rel="noopener">' . $e($s['support_whatsapp']) . '</a>';
                 if ($rows) {
-                    $help = '<div class="help"><strong>Need help?</strong><br>' . implode('<br>', $rows)
+                    $help = '<div class="help"><strong>' . t('Need help?') . '</strong><br>' . implode('<br>', $rows)
                           . ($s['support_hours'] !== '' ? '<br><span class="muted">' . $e($s['support_hours']) . '</span>' : '') . '</div>';
                 }
             } catch (Throwable $ex) {
@@ -297,7 +297,7 @@ if (!function_exists('bmsConnectPdo')) {
                     ")->execute([
                         (int)$tenant['id'],
                         (string)($tenant['subdomain'] ?? ''),
-                        ($trialExpired ? 'Trial' : 'Subscription') . ' expired — grace period started, ends ' . $graceDate,
+                        ($trialExpired ? t('Trial') : t('Subscription')) . ' expired — grace period started, ends ' . $graceDate,
                     ]);
                     insertSaNotification(
                         (int)$tenant['id'], $notifType,
@@ -315,10 +315,10 @@ if (!function_exists('bmsConnectPdo')) {
                 $suspReason = $trialExpired ? 'trial_expired' : 'subscription_expired';
                 $logAction  = $trialExpired ? 'auto_suspend_trial' : 'auto_suspend_subscription';
                 $notifType  = $trialExpired ? 'trial_expired' : 'subscription_expired';
-                $haltTitle  = $trialExpired ? 'Trial ended' : 'Subscription ended';
+                $haltTitle  = $trialExpired ? t('Trial ended') : t('Subscription ended');
                 $haltMsg    = $trialExpired
-                    ? 'Your free trial has ended. Please contact us to continue.'
-                    : 'Your subscription has expired. Please contact us to renew.';
+                    ? t('Your free trial has ended. Please contact us to continue.')
+                    : t('Your subscription has expired. Please contact us to renew.');
 
                 try {
                     require_once __DIR__ . '/control_db.php';
@@ -492,7 +492,7 @@ if (!function_exists('bmsCurrentDbConfig')) {
         if ($t === null) {
             // Single-tenant, CLI, or a platform host — the legacy connection.
             if (!defined('DB_SERVER') || !defined('DB_NAME')) {
-                throw new RuntimeException('bmsCurrentDbConfig(): DB_* constants are not defined.');
+                throw new RuntimeException(t('bmsCurrentDbConfig(): DB_* constants are not defined.'));
             }
             return [
                 'host' => DB_SERVER,
@@ -508,8 +508,7 @@ if (!function_exists('bmsCurrentDbConfig')) {
         }
         if ($pass === null) {
             throw new RuntimeException(
-                'bmsCurrentDbConfig(): cannot decrypt credentials for tenant ' . ($t['id'] ?? '?')
-                . ' — check TENANT_CRED_KEY.'
+                strtr(t('bmsCurrentDbConfig(): cannot decrypt credentials for tenant {0} — check TENANT_CRED_KEY.'), ['{0}' => (($t['id']??'?'))])
             );
         }
 

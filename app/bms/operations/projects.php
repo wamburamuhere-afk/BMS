@@ -96,15 +96,15 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
 </style>
 
 <div class="fixed-print-footer d-none d-print-block">
-    <p class="mb-1">This document was <strong>Printed</strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? 'Staff' ?></span> on <span class="text-dark fw-bold"><?= date('d M, Y \a\t H:i:s') ?></span></p>
-    <p class="mb-0 fw-bold text-primary">Powered By BJP Technologies @ 2026, All Rights Reserved</p>
+    <p class="mb-1"><?= t('This document was') ?> <strong><?= t('Printed') ?></strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? t('Staff') ?></span> on <span class="text-dark fw-bold"><?= date('d M, Y \a\t H:i:s') ?></span></p>
+    <p class="mb-0 fw-bold text-primary"><?= t('Powered By BJP Technologies @ 2026, All Rights Reserved') ?></p>
 </div>
 
 <!-- Print Only Header: company logo + name come from the global renderPrintHeader() in header.php; do NOT repeat them here or they print twice. -->
 <div class="header-section text-center mb-4 d-none d-print-block">
-    <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT MANAGEMENT LIST REPORT</h3>
+    <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT MANAGEMENT LIST REPORT') ?></h3>
     <div class="mx-auto bg-primary mb-3" style="width: 60px; height: 3px; border-radius: 2px;"></div>
-    <div class="small fw-bold">Generated on: <?= date('M d, Y') ?></div>
+    <div class="small fw-bold"><?= t('Generated on:') ?> <?= date('M d, Y') ?></div>
 </div>
 
 
@@ -312,7 +312,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                             <div class="col-md-6">
                                 <label for="customerSelect" class="form-label fw-bold small"><?= t('Client/Employer') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select select2-static" name="customer_id" id="customerSelect" required>
-                                    <option value="">Select Customer</option>
+                                    <option value=""><?= t('Select Customer') ?></option>
                                     <?php foreach ($customers as $c): ?>
                                         <option value="<?= $c['customer_id'] ?>" data-name="<?= htmlspecialchars($c['customer_name'] . ($c['company_name'] ? ' (' . $c['company_name'] . ')' : '')) ?>">
                                             <?= htmlspecialchars($c['customer_name'] . ($c['company_name'] ? ' (' . $c['company_name'] . ')' : '')) ?>
@@ -325,14 +325,14 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                                 <label for="disciplineSelect" class="form-label fw-bold small"><?= t('Discipline') ?> <span class="text-danger">*</span></label>
                                 <div class="modern-other-container" id="disciplineContainer">
                                     <select class="form-select" name="discipline" id="disciplineSelect" onchange="handleModernOther(this)" required>
-                                        <option value="">Select Discipline</option>
-                                        <option value="Electrical works">Electrical works</option>
-                                        <option value="Civil Works">Civil Works</option>
-                                        <option value="Building Work">Building Work</option>
-                                        <option value="mechanical works">mechanical works</option>
-                                        <option value="Telecommunication">Telecommunication</option>
-                                        <option value="Renewable Energy works">Renewable Energy works</option>
-                                        <option value="Other">Other (Specify...)</option>
+                                        <option value=""><?= t('Select Discipline') ?></option>
+                                        <option value="Electrical works"><?= t('Electrical works') ?></option>
+                                        <option value="Civil Works"><?= t('Civil Works') ?></option>
+                                        <option value="Building Work"><?= t('Building Work') ?></option>
+                                        <option value="mechanical works"><?= t('mechanical works') ?></option>
+                                        <option value="Telecommunication"><?= t('Telecommunication') ?></option>
+                                        <option value="Renewable Energy works"><?= t('Renewable Energy works') ?></option>
+                                        <option value="Other"><?= t('Other (Specify...)') ?></option>
                                     </select>
                                     <div class="modern-input-wrapper mt-2" style="display: none;">
                                         <div class="input-group">
@@ -347,11 +347,11 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                                 <label for="positionSelect" class="form-label fw-bold small"><?= t('Position') ?> <span class="text-danger">*</span></label>
                                 <div class="modern-other-container" id="positionContainer">
                                     <select class="form-select" name="role_position" id="positionSelect" onchange="handleModernOther(this)" required>
-                                        <option value="">Select Position</option>
-                                        <option value="Main Contractor">Main Contractor</option>
-                                        <option value="Sub Contractor">Sub Contractor</option>
-                                        <option value="Supplier">Supplier</option>
-                                        <option value="Other">Other (Specify...)</option>
+                                        <option value=""><?= t('Select Position') ?></option>
+                                        <option value="Main Contractor"><?= t('Main Contractor') ?></option>
+                                        <option value="Sub Contractor"><?= t('Sub Contractor') ?></option>
+                                        <option value="Supplier"><?= t('Supplier') ?></option>
+                                        <option value="Other"><?= t('Other (Specify...)') ?></option>
                                     </select>
                                     <div class="modern-input-wrapper mt-2" style="display: none;">
                                         <div class="input-group">
@@ -417,7 +417,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                                 <input type="date" class="form-control" name="start_date" id="project_start_date" value="<?= date('Y-m-d') ?>" required>
                             </div>
                             <div class="col-md-6">
-                                <label for="project_days_total" class="form-label fw-bold small"><?= t('Duration') ?> <span class="text-muted">(Total Days)</span> <span class="text-danger">*</span></label>
+                                <label for="project_days_total" class="form-label fw-bold small"><?= t('Duration') ?> <span class="text-muted"><?= t('(Total Days)') ?></span> <span class="text-danger">*</span></label>
                                 <input type="number" class="form-control" name="duration_days" id="project_days_total" placeholder="<?= t('Enter number of days') ?>" required>
                                 <input type="hidden" name="deadline" id="project_deadline">
                             </div>
@@ -428,7 +428,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                             <div class="col-12 mt-3 p-3 bg-light border-dashed rounded-3">
                                 <label for="contractFile" class="form-label fw-bold small"><i class="bi bi-cloud-arrow-up me-1"></i> <?= t('Contract Attachment') ?> <span class="text-danger">*</span></label>
                                 <input type="file" class="form-control" name="contract_file" id="contractFile" accept=".pdf,.doc,.docx,.jpg,.png" required>
-                                <small class="text-muted" style="font-size:0.7rem">Max 5MB (PDF, Microsoft Word, or Images)</small>
+                                <small class="text-muted" style="font-size:0.7rem"><?= t('Max 5MB (PDF, Microsoft Word, or Images)') ?></small>
                             </div>
                         </div>
                     </div>
@@ -529,15 +529,15 @@ $(document).ready(function() {
                 // project_manager were interpolated completely unescaped before —
                 // caseFormatJs() escapes (same as safeOutput()) in addition to
                 // applying the case transform.
-                render: (data, t, row) => `<strong>${caseFormatJs(data)}</strong><br><small class="text-muted text-uppercase" style="font-size:0.65rem">Manager: ${row.project_manager ? caseFormatJs(row.project_manager) : 'N/A'}</small>`
+                render: (data, t, row) => `<strong>${caseFormatJs(data)}</strong><br><small class="text-muted text-uppercase" style="font-size:0.65rem">${<?= tj('Manager:') ?>} ${row.project_manager ? caseFormatJs(row.project_manager) : 'N/A'}</small>`
             },
             { 
                 data: 'deadline',
                 responsivePriority: 3,
                 render: (data, t, row) => `
                     <div class="small">
-                        <span class="text-muted">Start:</span> ${row.start_date}<br>
-                        <span class="text-muted">End:</span> ${data || 'No Deadline'}
+                        <span class="text-muted">${<?= tj('Start:') ?>}</span> ${row.start_date}<br>
+                        <span class="text-muted">${<?= tj('End:') ?>}</span> ${data || <?= tj('No Deadline') ?>}
                     </div>
                 `
             },
@@ -613,10 +613,10 @@ $(document).ready(function() {
                                 <i class="bi bi-gear"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                                <li><a class="dropdown-item" href="project_view?id=${row.project_id}" onclick="logReportAction('Viewed Project Details Link', 'User clicked to view details for project: ' + row.project_name)"><i class="bi bi-eye me-2 text-info"></i> View Detail</a></li>
-                                <li><a class="dropdown-item" href="javascript:void(0)" onclick="editProject(${row.project_id})"><i class="bi bi-pencil me-2 text-primary"></i> Edit Project</a></li>
+                                <li><a class="dropdown-item" href="project_view?id=${row.project_id}" onclick="logReportAction('Viewed Project Details Link', 'User clicked to view details for project: ' + row.project_name)"><i class="bi bi-eye me-2 text-info"></i> ${<?= tj('View Detail') ?>}</a></li>
+                                <li><a class="dropdown-item" href="javascript:void(0)" onclick="editProject(${row.project_id})"><i class="bi bi-pencil me-2 text-primary"></i> ${<?= tj('Edit Project') ?>}</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteProject(${row.project_id})"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteProject(${row.project_id})"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>
                             </ul>
                         </div>
                     `;
@@ -638,7 +638,7 @@ $(document).ready(function() {
     $('#projectForm').on('submit', function(e) {
         e.preventDefault();
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
         
         const formData = new FormData(this);
         
@@ -658,10 +658,10 @@ $(document).ready(function() {
                 }
             },
             error: function() {
-                showToast('error', 'Server error. Please try again.');
+                showToast('error', <?= tj('Server error. Please try again.') ?>);
             },
             complete: function() {
-                $btn.prop('disabled', false).text('Save Project');
+                $btn.prop('disabled', false).text(<?= tj('Save Project') ?>);
             }
         });
     });
@@ -703,7 +703,7 @@ $(document).ready(function() {
         $('.modern-input-wrapper').hide().find('input').val('').prop('required', false);
         $('.modern-other-container select').show().val('');
         $('#contractFile').prop('required', true);
-        $('#projectModalLabel').html('<i class="bi bi-briefcase me-2"></i>New Project');
+        $('#projectModalLabel').html('<i class="bi bi-briefcase me-2"></i>'+<?= tj('New Project') ?>+'');
 
         // Hide status for new projects, default to draft
         $('#project_status_container').hide();
@@ -715,7 +715,7 @@ $(document).ready(function() {
             $('#customerSelect').select2({
                 theme: 'bootstrap-5',
                 dropdownParent: $('#projectModal'),
-                placeholder: 'Select Customer',
+                placeholder: <?= tj('Select Customer') ?>,
                 allowClear: true,
                 width: '100%'
             });
@@ -758,7 +758,7 @@ function viewProject(id) {
                 endDate = `${yyyy}-${mm}-${dd}`;
             }
 
-            let attachmentLink = d.contract_attachment ? `<a href="<?= buildUrl('') ?>${d.contract_attachment}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-pdf"></i> View Contract</a>` : '<span class="text-danger small">No attachment</span>';
+            let attachmentLink = d.contract_attachment ? `<a href="<?= buildUrl('') ?>${d.contract_attachment}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-pdf"></i> View Contract</a>` : '<span class="text-danger small">'+<?= tj('No attachment') ?>+'</span>';
 
             const html = `
                 <div class="mb-4 text-center">
@@ -766,21 +766,21 @@ function viewProject(id) {
                     <span class="badge bg-light text-dark border mt-1">${d.contract_number || 'No Contract #'}</span>
                 </div>
                 <div class="row g-3">
-                    <div class="col-6"><small class="text-muted d-block">Client/Employer</small><strong>${d.client_name || 'N/A'}</strong></div>
-                    <div class="col-6"><small class="text-muted d-block">Start Date</small><strong>${d.start_date}</strong></div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Client/Employer') ?>}</small><strong>${d.client_name || 'N/A'}</strong></div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Start Date') ?>}</small><strong>${d.start_date}</strong></div>
 
-                    <div class="col-6"><small class="text-muted d-block">Discipline</small><strong>${disc || 'N/A'}</strong></div>
-                    <div class="col-6"><small class="text-muted d-block">Position</small><strong>${pos || 'N/A'}</strong></div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Discipline') ?>}</small><strong>${disc || 'N/A'}</strong></div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Position') ?>}</small><strong>${pos || 'N/A'}</strong></div>
 
-                    <div class="col-6"><small class="text-muted d-block">Duration</small><strong>${duration} Days</strong></div>
-                    <div class="col-6"><small class="text-muted d-block">Expected End Date</small><strong>${endDate}</strong></div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Duration') ?>}</small><strong>${duration} ${<?= tj('Days') ?>}</strong></div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Expected End Date') ?>}</small><strong>${endDate}</strong></div>
 
-                    <div class="col-6"><small class="text-muted d-block">Contract</small>${attachmentLink}</div>
-                    <div class="col-6"><small class="text-muted d-block">Priority</small><strong>${d.priority.toUpperCase()}</strong></div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Contract') ?>}</small>${attachmentLink}</div>
+                    <div class="col-6"><small class="text-muted d-block">${<?= tj('Priority') ?>}</small><strong>${d.priority.toUpperCase()}</strong></div>
 
-                    <div class="col-12"><small class="text-muted d-block">Manager</small><strong>${d.project_manager || 'N/A'}</strong></div>
+                    <div class="col-12"><small class="text-muted d-block">${<?= tj('Manager') ?>}</small><strong>${d.project_manager || 'N/A'}</strong></div>
 
-                    <div class="col-12"><small class="text-muted d-block">Description</small><div class="bg-light p-3 rounded border mt-1">${d.description || 'No description provided.'}</div></div>
+                    <div class="col-12"><small class="text-muted d-block">${<?= tj('Description') ?>}</small><div class="bg-light p-3 rounded border mt-1">${d.description || <?= tj('No description provided.') ?>}</div></div>
                 </div>
             `;
             $('#viewDetailsContent').html(html);
@@ -846,7 +846,7 @@ function editProject(id) {
             $('#contractFile').prop('required', false);
             
             $('#project_status_container').show();
-            $('#projectModalLabel').text('Edit Project');
+            $('#projectModalLabel').text(<?= tj('Edit Project') ?>);
             $('#projectModal').modal('show');
         }
     });
@@ -854,14 +854,14 @@ function editProject(id) {
 
 function deleteProject(id) {
     Swal.fire({
-        title: 'Delete Project?',
-        text: 'Are you sure you want to delete this project? This action cannot be undone.',
+        title: <?= tj('Delete Project?') ?>,
+        text: <?= tj('Are you sure you want to delete this project? This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'No, keep it'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>,
+        cancelButtonText: <?= tj('No, keep it') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('<?= buildUrl('api/operations/delete_project.php') ?>', { project_id: id }, function(res) {
@@ -966,7 +966,7 @@ function renderProjectCards() {
                         <div class="d-flex justify-content-between align-items-start mb-2">
                             <div>
                                 <div class="fw-bold" style="font-size:0.9rem">${caseFormatJs(row.project_name)}</div>
-                                <small class="text-muted">${row.project_manager ? caseFormatJs(row.project_manager) : 'No Manager'}</small>
+                                <small class="text-muted">${row.project_manager ? caseFormatJs(row.project_manager) : <?= tj('No Manager') ?>}</small>
                             </div>
                             <span class="badge ${statusCls} text-uppercase" style="font-size:0.65rem">${(row.status||'').replace('_',' ')}</span>
                         </div>
@@ -988,7 +988,7 @@ function renderProjectCards() {
                             </div>
                         </div>
                         <div class="small text-muted">
-                            <i class="bi bi-calendar3 me-1"></i>${row.start_date} → ${row.deadline || 'No Deadline'}
+                            <i class="bi bi-calendar3 me-1"></i>${row.start_date} → ${row.deadline || <?= tj('No Deadline') ?>}
                         </div>
                     </div>
                     <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * includes/restaurant/online_menu_share.php — "Share menu" modal on the
  * restaurant Menu page (restaurant_online_menu_plan.md Phase 4).
@@ -62,7 +63,7 @@
                                         <button class="btn btn-outline-secondary" type="button" id="smCopy" title="<?= htmlspecialchars(t('Copy')) ?>" aria-label="<?= htmlspecialchars(t('Copy')) ?>"><i class="bi bi-clipboard"></i></button>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 mt-2">
-                                        <a class="btn btn-sm btn-outline-primary" id="smWhatsapp" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a>
+                                        <a class="btn btn-sm btn-outline-primary" id="smWhatsapp" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-1"></i><?= t('WhatsApp') ?></a>
                                         <a class="btn btn-sm btn-outline-primary" id="smOpen" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-1"></i><?= t('Open') ?></a>
                                         <button class="btn btn-sm btn-outline-primary" type="button" id="smDownload"><i class="bi bi-download me-1"></i><?= t('Download QR') ?></button>
                                     </div>

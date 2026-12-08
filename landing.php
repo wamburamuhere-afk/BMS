@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * landing.php — the public website on the platform's own address (Option B "Showcase", 2026-11-11;
  * redesign the same day: Products menu, separate Retail / Restaurant pages, one language at a time).
@@ -26,7 +27,7 @@ require_once __DIR__ . '/helpers.php';                   // csrf_token()
 if (!publicSiteIsPlatformRoot()) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('Not found');
+    exit(t('Not found'));
 }
 
 $path = trim((string)strtok((string)($_SERVER['REQUEST_URI'] ?? '/'), '?'), '/');
@@ -34,7 +35,7 @@ $pages = publicSitePages();
 if (!array_key_exists($path, $pages)) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('Not found');
+    exit(t('Not found'));
 }
 
 // Language: ?lang= → cookie → English (same rule as login.php / register.php).
@@ -437,7 +438,7 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
 <body>
 <header class="hdr">
   <div class="hdr-in">
-    <a class="brand" href="<?= $h($url('')) ?>" aria-label="Smart BMS — <?= $h($T['home']) ?>"><?= $brandMark ?>Smart BMS</a>
+    <a class="brand" href="<?= $h($url('')) ?>" aria-label="Smart BMS — <?= $h($T['home']) ?>"><?= $brandMark ?><?= t('Smart BMS') ?></a>
     <nav class="nav" aria-label="<?= $h($T['menu']) ?>">
       <button type="button" id="prodBtn" class="<?= $inPos ? 'cur' : '' ?>" aria-expanded="false" aria-controls="mega"><?= $h($T['products']) ?> <?= $icon('chev', 14, 'caret') ?></button>
       <a href="<?= $h($url('pricing')) ?>"<?= $path === 'pricing' ? ' aria-current="page"' : '' ?>><?= $h($T['pricing']) ?></a>
@@ -446,11 +447,11 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
     </nav>
     <div class="hdr-act">
       <div class="lang">
-        <button type="button" class="lang-btn" id="langBtn" aria-expanded="false" aria-controls="langMenu" aria-label="<?= $h($T['language']) ?>: <?= $sw ? 'Kiswahili' : 'English' ?>"><?= $icon('globe', 17) ?><?= $sw ? 'SW' : 'EN' ?><?= $icon('chev', 13, 'caret') ?></button>
+        <button type="button" class="lang-btn" id="langBtn" aria-expanded="false" aria-controls="langMenu" aria-label="<?= $h($T['language']) ?>: <?= $sw ? t('Kiswahili') : t('English') ?>"><?= $icon('globe', 17) ?><?= $sw ? 'SW' : 'EN' ?><?= $icon('chev', 13, 'caret') ?></button>
         <div class="pop" id="langMenu" hidden>
           <?php /* ?lang=en on purpose: a plain link would let a remembered Kiswahili choice (cookie) win */ ?>
-          <a href="<?= $h('/' . $path . '?lang=en') ?>" hreflang="en" lang="en"<?= !$sw ? ' aria-current="true"' : '' ?>>English<?= !$sw ? $icon('check', 16, 'tick') : '' ?></a>
-          <a href="<?= $h($url($path, 'sw')) ?>" hreflang="sw" lang="sw"<?= $sw ? ' aria-current="true"' : '' ?>>Kiswahili<?= $sw ? $icon('check', 16, 'tick') : '' ?></a>
+          <a href="<?= $h('/' . $path . '?lang=en') ?>" hreflang="en" lang="en"<?= !$sw ? ' aria-current="true"' : '' ?>><?= t('English') ?><?= !$sw ? $icon('check', 16, 'tick') : '' ?></a>
+          <a href="<?= $h($url($path, 'sw')) ?>" hreflang="sw" lang="sw"<?= $sw ? ' aria-current="true"' : '' ?>><?= t('Kiswahili') ?><?= $sw ? $icon('check', 16, 'tick') : '' ?></a>
         </div>
       </div>
       <button type="button" class="linkbtn" data-open-login><?= $h($T['login']) ?></button>
@@ -464,13 +465,13 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
 
     <?php // Products panel (computer) and the phone menu share the same three links. ?>
     <?php $prodLinks = function (bool $phone) use ($h, $url, $T, $icon, $path) { ob_start(); ?>
-      <a class="mitem" href="<?= $h($url('smart-pos/retail')) ?>"<?= $path === 'smart-pos/retail' ? ' aria-current="page"' : '' ?>><span class="ico b"><?= $icon('store', 21) ?></span><span><strong><?= $phone ? 'Smart POS · ' : '' ?><?= $h($T['m_ret']) ?></strong><small><?= $h($T['m_ret_s']) ?></small></span><?= $icon('arrow', 18) ?></a>
-      <a class="mitem" href="<?= $h($url('smart-pos/restaurant')) ?>"<?= $path === 'smart-pos/restaurant' ? ' aria-current="page"' : '' ?>><span class="ico w"><?= $icon('fork', 21) ?></span><span><strong><?= $phone ? 'Smart POS · ' : '' ?><?= $h($T['m_res']) ?></strong><small><?= $h($T['m_res_s']) ?></small></span><?= $icon('arrow', 18) ?></a>
+      <a class="mitem" href="<?= $h($url('smart-pos/retail')) ?>"<?= $path === 'smart-pos/retail' ? ' aria-current="page"' : '' ?>><span class="ico b"><?= $icon('store', 21) ?></span><span><strong><?= $phone ? t('Smart POS · ') : '' ?><?= $h($T['m_ret']) ?></strong><small><?= $h($T['m_ret_s']) ?></small></span><?= $icon('arrow', 18) ?></a>
+      <a class="mitem" href="<?= $h($url('smart-pos/restaurant')) ?>"<?= $path === 'smart-pos/restaurant' ? ' aria-current="page"' : '' ?>><span class="ico w"><?= $icon('fork', 21) ?></span><span><strong><?= $phone ? t('Smart POS · ') : '' ?><?= $h($T['m_res']) ?></strong><small><?= $h($T['m_res_s']) ?></small></span><?= $icon('arrow', 18) ?></a>
     <?php return ob_get_clean(); };
-    $bmsLink = '<a class="mitem" href="' . $h($url('smart-bms')) . '"' . ($path === 'smart-bms' ? ' aria-current="page"' : '') . '><span class="ico n">' . $icon('ledger', 21) . '</span><span><strong>Smart BMS</strong><small>' . $h($T['m_bms_s']) . '</small></span>' . $icon('arrow', 18) . '</a>'; ?>
+    $bmsLink = '<a class="mitem" href="' . $h($url('smart-bms')) . '"' . ($path === 'smart-bms' ? ' aria-current="page"' : '') . '><span class="ico n">' . $icon('ledger', 21) . '</span><span><strong>' . t('Smart BMS') . '</strong><small>' . $h($T['m_bms_s']) . '</small></span>' . $icon('arrow', 18) . '</a>'; ?>
     <div class="pop mega" id="mega" hidden>
-      <div class="mcol"><h4>Smart BMS</h4><p><?= $h($T['m_bms_d']) ?></p><?= $bmsLink ?></div>
-      <div class="mcol"><h4><a href="<?= $h($url('smart-pos')) ?>" style="color:inherit;text-decoration:none">Smart POS</a></h4><p><?= $h($T['m_pos_d']) ?></p><?= $prodLinks(false) ?></div>
+      <div class="mcol"><h4><?= t('Smart BMS') ?></h4><p><?= $h($T['m_bms_d']) ?></p><?= $bmsLink ?></div>
+      <div class="mcol"><h4><a href="<?= $h($url('smart-pos')) ?>" style="color:inherit;text-decoration:none"><?= t('Smart POS') ?></a></h4><p><?= $h($T['m_pos_d']) ?></p><?= $prodLinks(false) ?></div>
     </div>
     <div class="sheet" id="sheet" hidden>
       <h4><?= $h($T['products']) ?></h4>
@@ -560,7 +561,7 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
   <section class="phero">
     <div class="glow" aria-hidden="true"></div>
     <div class="wrap">
-      <p class="crumb"><a href="<?= $h($url('')) ?>"><?= $h($T['home']) ?></a> / Smart POS</p>
+      <p class="crumb"><a href="<?= $h($url('')) ?>"><?= $h($T['home']) ?></a> / <?= t('Smart POS') ?></p>
       <p class="kick" style="margin-top:16px"><?= $h($T['pos_hub_k']) ?></p>
       <h1><?= $h($T['pos_hub_h']) ?></h1>
       <p class="lead"><?= $h($T['pos_hub_sub']) ?></p>
@@ -582,7 +583,7 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
   $kind  = $path === 'smart-bms' ? 'bms' : ($path === 'smart-pos/restaurant' ? 'res' : 'ret');
   $pc    = $kind === 'bms' ? bmsProductCopy($sw)['bms_full'] : ($kind === 'res' ? bmsRestaurantCopy($sw) : bmsProductCopy($sw)['bms_shop']);
   $offer = $kind === 'bms' ? $bmsOffer : $posOffer;
-  $pname = $offer['name'] ?? ($kind === 'bms' ? 'Smart BMS' : 'Smart POS');
+  $pname = $offer['name'] ?? ($kind === 'bms' ? t('Smart BMS') : t('Smart POS'));
   $tone  = $kind === 'res' ? 'w' : ($kind === 'bms' ? 'n' : '');
   $btn   = $kind === 'res' ? 'btn-warm' : 'btn-blue';
   $signupHref = $reg(['product' => $kind === 'bms' ? 'bms_full' : 'bms_shop', 'business' => $kind === 'res' ? 'restaurant' : '']);
@@ -592,7 +593,7 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
     <div class="glow <?= $tone ?>" aria-hidden="true"></div>
     <div class="wrap split">
       <div>
-        <p class="crumb"><a href="<?= $h($url('')) ?>"><?= $h($T['home']) ?></a> / <?php if ($kind !== 'bms'): ?><a href="<?= $h($url('smart-pos')) ?>">Smart POS</a> / <?= $h($kind === 'res' ? $T['m_res'] : $T['m_ret']) ?><?php else: ?>Smart BMS<?php endif; ?></p>
+        <p class="crumb"><a href="<?= $h($url('')) ?>"><?= $h($T['home']) ?></a> / <?php if ($kind !== 'bms'): ?><a href="<?= $h($url('smart-pos')) ?>"><?= t('Smart POS') ?></a> / <?= $h($kind === 'res' ? $T['m_res'] : $T['m_ret']) ?><?php else: ?><?= t('Smart BMS') ?><?php endif; ?></p>
         <p class="kick" style="margin-top:16px;<?= $kind === 'res' ? 'color:var(--warm)' : ($kind === 'bms' ? 'color:var(--indigo)' : '') ?>"><?= $h($T[$kind . '_k']) ?></p>
         <h1><?= $h($kind === 'bms' ? $T['bms_h'] : $pc['head']) ?></h1>
         <p class="lead"><?= $h($kind === 'bms' ? $T['bms_sub'] : $pc['sub']) ?></p>
@@ -793,8 +794,8 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
         <div class="split-l">
           <h1 style="font-size:clamp(28px,3.6vw,40px);font-weight:800"><?= $h($T['contact_title']) ?></h1>
           <p style="color:#cbd5e1;margin:10px 0 0"><?= $h($T['contact_sub']) ?></p>
-          <?php if ($site['whatsapp'] !== ''): ?><a class="ch" href="https://wa.me/<?= $h(ltrim($tel($site['whatsapp']), '+')) ?>" target="_blank" rel="noopener"><span class="ci">WA</span><span><strong style="display:block">WhatsApp</strong><span style="color:#cbd5e1"><?= $h($site['whatsapp']) ?></span></span></a><?php endif; ?>
-          <?php if ($site['phone'] !== ''): ?><a class="ch" href="tel:<?= $h($tel($site['phone'])) ?>"><span class="ci">Tel</span><span><strong style="display:block"><?= $h($T['phone']) ?></strong><span style="color:#cbd5e1"><?= $h($site['phone']) ?></span></span></a><?php endif; ?>
+          <?php if ($site['whatsapp'] !== ''): ?><a class="ch" href="https://wa.me/<?= $h(ltrim($tel($site['whatsapp']), '+')) ?>" target="_blank" rel="noopener"><span class="ci">WA</span><span><strong style="display:block"><?= t('WhatsApp') ?></strong><span style="color:#cbd5e1"><?= $h($site['whatsapp']) ?></span></span></a><?php endif; ?>
+          <?php if ($site['phone'] !== ''): ?><a class="ch" href="tel:<?= $h($tel($site['phone'])) ?>"><span class="ci"><?= t('Tel') ?></span><span><strong style="display:block"><?= $h($T['phone']) ?></strong><span style="color:#cbd5e1"><?= $h($site['phone']) ?></span></span></a><?php endif; ?>
           <?php if ($site['email'] !== ''): ?><a class="ch" href="mailto:<?= $h($site['email']) ?>"><span class="ci">@</span><span><strong style="display:block"><?= $h($T['email']) ?></strong><span style="color:#cbd5e1"><?= $h($site['email']) ?></span></span></a><?php endif; ?>
           <?php if ($site['hours'] !== ''): ?><div class="ch"><span class="ci"><?= $h($T['hrs']) ?></span><span><strong style="display:block"><?= $h($T['hours']) ?></strong><span style="color:#cbd5e1"><?= $h($site['hours']) ?></span></span></div><?php endif; ?>
           <p style="margin:28px 0 0;font-size:14px;color:#94a3b8"><?= $h($site['legal_name']) ?><?= $site['address'] !== '' ? ' · ' . $h($site['address']) : '' ?></p>
@@ -814,14 +815,14 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
             <input type="hidden" name="t" value="<?= time() ?>">
             <label class="f" for="m-name"><?= $h($T['f_name']) ?></label><input class="in" id="m-name" name="name" maxlength="100" autocomplete="name" required>
             <div class="two">
-              <div><label class="f" for="m-phone"><?= $h($T['f_phone']) ?></label><input class="in" id="m-phone" name="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="07XX XXX XXX"></div>
+              <div><label class="f" for="m-phone"><?= $h($T['f_phone']) ?></label><input class="in" id="m-phone" name="phone" type="tel" maxlength="40" inputmode="tel" autocomplete="tel" placeholder="<?= htmlspecialchars(t('07XX XXX XXX')) ?>"></div>
               <div><label class="f" for="m-email"><?= $h($T['f_email']) ?></label><input class="in" id="m-email" name="email" type="email" maxlength="120" autocomplete="email"></div>
             </div>
             <p class="hint"><?= $h($T['f_either']) ?></p>
             <label class="f" for="m-biz"><?= $h($T['f_biz']) ?></label>
             <select class="in" id="m-biz" name="business"><option value=""><?= $h($T['f_biz_pick']) ?></option><?php foreach (websiteEnquiryBusinessTypes($sw) as $k => $o): ?><option value="<?= $h($k) ?>"><?= $h($o) ?></option><?php endforeach; ?></select>
             <label class="f" for="m-msg"><?= $h($T['f_msg']) ?></label><textarea class="in" id="m-msg" name="message" maxlength="2000" required></textarea>
-            <div class="hp" aria-hidden="true"><label for="m-web">Website</label><input id="m-web" name="website" tabindex="-1" autocomplete="off"></div>
+            <div class="hp" aria-hidden="true"><label for="m-web"><?= t('Website') ?></label><input id="m-web" name="website" tabindex="-1" autocomplete="off"></div>
             <p class="err" id="m-err" role="alert"><?= is_array($flash) && empty($flash['ok']) ? $h($flash['message']) : '' ?></p>
             <button class="btn btn-blue" type="submit" id="m-send"><?= $h($T['send']) ?> →</button>
           </form>
@@ -835,15 +836,15 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
 <footer class="ftr">
   <div class="ftr-in">
     <div>
-      <a class="fb" href="<?= $h($url('')) ?>"><?= $brandMark ?>Smart BMS</a>
+      <a class="fb" href="<?= $h($url('')) ?>"><?= $brandMark ?><?= t('Smart BMS') ?></a>
       <p><?= $h($T['foot_about']) ?></p>
     </div>
     <div>
       <h2><?= $h($T['f_products']) ?></h2>
       <ul>
-        <li><a href="<?= $h($url('smart-pos/retail')) ?>">Smart POS · <?= $h($T['m_ret']) ?></a></li>
-        <li><a href="<?= $h($url('smart-pos/restaurant')) ?>">Smart POS · <?= $h($T['m_res']) ?></a></li>
-        <li><a href="<?= $h($url('smart-bms')) ?>">Smart BMS · <?= $h($T['f_acct']) ?></a></li>
+        <li><a href="<?= $h($url('smart-pos/retail')) ?>"><?= t('Smart POS') ?> · <?= $h($T['m_ret']) ?></a></li>
+        <li><a href="<?= $h($url('smart-pos/restaurant')) ?>"><?= t('Smart POS') ?> · <?= $h($T['m_res']) ?></a></li>
+        <li><a href="<?= $h($url('smart-bms')) ?>"><?= t('Smart BMS') ?> · <?= $h($T['f_acct']) ?></a></li>
       </ul>
     </div>
     <div>
@@ -857,7 +858,7 @@ textarea.in{min-height:110px;padding:12px 16px;border-radius:16px;resize:vertica
     <div>
       <h2><?= $h($T['f_talk']) ?></h2>
       <ul>
-        <?php if ($site['whatsapp'] !== ''): ?><li><a href="https://wa.me/<?= $h(ltrim($tel($site['whatsapp']), '+')) ?>" target="_blank" rel="noopener">WhatsApp · <?= $h($site['whatsapp']) ?></a></li><?php endif; ?>
+        <?php if ($site['whatsapp'] !== ''): ?><li><a href="https://wa.me/<?= $h(ltrim($tel($site['whatsapp']), '+')) ?>" target="_blank" rel="noopener"><?= t('WhatsApp') ?> · <?= $h($site['whatsapp']) ?></a></li><?php endif; ?>
         <?php if ($site['phone'] !== ''): ?><li><a href="tel:<?= $h($tel($site['phone'])) ?>"><?= $h($T['phone']) ?> · <?= $h($site['phone']) ?></a></li><?php endif; ?>
         <?php if ($site['email'] !== ''): ?><li><a href="mailto:<?= $h($site['email']) ?>"><?= $h($site['email']) ?></a></li><?php endif; ?>
         <?php if ($site['whatsapp'] === '' && $site['phone'] === '' && $site['email'] === ''): ?><li><a href="<?= $h($url('contact')) ?>"><?= $h($T['contact']) ?></a></li><?php endif; ?>

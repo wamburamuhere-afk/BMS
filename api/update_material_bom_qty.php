@@ -4,18 +4,18 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
 
     if (!canEdit('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to edit material BOM quantities');
+        throw new Exception(t('Access Denied: you do not have permission to edit material BOM quantities'));
     }
 
     $component_id = intval($_POST['component_product_id'] ?? 0);
     $rows         = $_POST['rows'] ?? [];
 
-    if (!$component_id) throw new Exception('Invalid component.');
-    if (empty($rows) || !is_array($rows)) throw new Exception('No rows provided.');
+    if (!$component_id) throw new Exception(t('Invalid component.'));
+    if (empty($rows) || !is_array($rows)) throw new Exception(t('No rows provided.'));
 
     // Phase E — project-scope gate on the component product
     if (function_exists('assertScopeForRecord')) {
@@ -48,14 +48,14 @@ try {
         $updated++;
     }
 
-    if (!$updated) throw new Exception('No valid rows to update.');
+    if (!$updated) throw new Exception(t('No valid rows to update.'));
 
     $pdo->commit();
 
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $_SESSION['user_id'], "Updated material BOM quantities for component #$component_id ($updated rows)");
 
-    echo json_encode(['success' => true, 'message' => "Updated $updated component specification(s)."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Updated {0} component specification(s).'), ['{0}' => $updated])]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

@@ -36,7 +36,7 @@ try {
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     
     $output = fopen('php://output', 'w');
-    fputcsv($output, ['Asset Name', 'Asset Code', 'Date', 'Type', 'Performed By', 'Cost', 'Status', 'Description']);
+    fputcsv($output, [t('Asset Name'), t('Asset Code'), t('Date'), t('Type'), t('Performed By'), t('Cost'), t('Status'), t('Description')]);
     
     foreach ($logs as $log) {
         fputcsv($output, $log);
@@ -44,5 +44,5 @@ try {
     fclose($output);
     exit;
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()]));
 }

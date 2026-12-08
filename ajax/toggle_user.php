@@ -16,20 +16,20 @@ if (!isset($_SESSION['user_id'])) {
 require_once __DIR__ . '/../core/permissions.php';
 if (!isAdmin()) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit();
 }
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     $user_id = isset($_POST['user_id']) ? intval($_POST['user_id']) : 0;
     $action = isset($_POST['action']) ? $_POST['action'] : '';
 
     if ($user_id <= 0) {
-        throw new Exception('Invalid user ID');
+        throw new Exception(t('Invalid user ID'));
     }
 
     // Determine new status
@@ -37,7 +37,7 @@ try {
 
     // Prevent deactivating own account
     if ($user_id == $_SESSION['user_id']) {
-        throw new Exception('You cannot deactivate your own account');
+        throw new Exception(t('You cannot deactivate your own account'));
     }
 
     // Get old status for audit
@@ -52,8 +52,7 @@ try {
     // an already-active row (redundant click) must never be blocked by its own
     // future self.
     if ($new_status === 1 && (int)$old_status === 0 && !tenantWithinUserLimit($pdo)) {
-        throw new Exception("You have reached your plan's user limit. Deactivate a different "
-            . "user to free a seat, or ask the platform to raise your limit.");
+        throw new Exception(t('You have reached your plan\'s user limit. Deactivate a different user to free a seat, or ask the platform to raise your limit.'));
     }
 
     // Update user status
@@ -121,10 +120,10 @@ try {
             'new_values' => ['is_active' => $new_status]
         ]);
 
-        $message = ($action === 'activate') ? 'User activated successfully' : 'User deactivated successfully';
+        $message = ($action === 'activate') ? t('User activated successfully') : t('User deactivated successfully');
         echo json_encode(['success' => true, 'message' => $message]);
     } else {
-        throw new Exception('Failed to update user status');
+        throw new Exception(t('Failed to update user status'));
     }
 
 } catch (Exception $e) {

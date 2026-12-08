@@ -22,7 +22,7 @@ if (!isAuthenticated()) {
 // 2. Method check (permission gate is per-action below)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -33,11 +33,11 @@ $contract_id = intval($_POST['contract_id'] ?? 0);
 $action      = trim($_POST['action'] ?? '');
 
 if (!$contract_id) {
-    echo json_encode(['success' => false, 'message' => 'Contract ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Contract ID is required')]);
     exit;
 }
 if (!in_array($action, ['activate', 'terminate'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid action']);
+    echo json_encode(['success' => false, 'message' => t('Invalid action')]);
     exit;
 }
 
@@ -49,7 +49,7 @@ if (function_exists('assertScopeForEmployeeRecord')) {
 // 5. Permission gate — both transitions are approval-grade actions
 if (!canApprove('employee_contracts')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to ') . $action . ' contracts']);
+    echo json_encode(['success' => false, 'message' => strtr(t('Access Denied: you do not have permission to {0} contracts'), ['{0}' => $action])]);
     exit;
 }
 
@@ -126,7 +126,7 @@ try {
         logActivity($pdo, $_SESSION['user_id'], 'Activate employee contract',
             "activated {$contract['contract_type']} contract for \"$emp_name\"" . ($old ? " (renewal)" : ''));
 
-        $message = 'Contract activated' . ($old ? ' — previous contract marked as renewed' : '');
+        $message = t('Contract activated') . ($old ? ' — previous contract marked as renewed' : '');
 
     } else { // terminate
         if ($contract['status'] !== 'active') {
@@ -147,7 +147,7 @@ try {
         logActivity($pdo, $_SESSION['user_id'], 'Terminate employee contract',
             "terminated {$contract['contract_type']} contract for \"$emp_name\"");
 
-        $message = 'Contract terminated';
+        $message = t('Contract terminated');
 
         // Cascade: if the employee has no other draft/active contract left,
         // they have no live employment contract — deactivate them so

@@ -8,7 +8,7 @@ if (!isAuthenticated()) {
 }
 
 // Phase 5b — project budget reports gated by projects view
-if (!canView('projects')) die("Access Denied");
+if (!canView('projects')) die(t('Access Denied'));
 
 // Ensure user info is in session for print footer
 if (isset($_SESSION['user_id']) && (!isset($_SESSION['first_name']) || empty($_SESSION['first_name']) || !isset($_SESSION['username']))) {
@@ -25,13 +25,13 @@ if (isset($_SESSION['user_id']) && (!isset($_SESSION['first_name']) || empty($_S
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if (!$id) {
-    die("Error: Project ID is required.");
+    die(t('Error: Project ID is required.'));
 }
 
 // Phase B (scope) — block project-budget report for projects not in user scope
 if (!userCan('project', $id)) {
     http_response_code(403);
-    die('Access denied: this project is not in your scope.');
+    die(t('Access denied: this project is not in your scope.'));
 }
 
 global $pdo;
@@ -43,7 +43,7 @@ try {
     $project = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$project) {
-        die("Error: Project not found.");
+        die(t('Error: Project not found.'));
     }
 
     // 2. Fetch Budget Items grouped by category
@@ -125,14 +125,14 @@ try {
     $company_logo = getSetting('company_logo', '');
     
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()]));
 }
 ?>
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Budget Analysis - <?= htmlspecialchars($project['project_name']) ?></title>
+    <title><?= t('Budget Analysis') ?> - <?= htmlspecialchars($project['project_name']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
@@ -174,14 +174,14 @@ try {
 
 <div class="report-card">
     <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-        <button onclick="window.close()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> Back</button>
-        <button onclick="window.print()" class="btn btn-dark px-4 shadow-sm"><i class="bi bi-printer me-2"></i> Print Analysis</button>
+        <button onclick="window.close()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-arrow-left"></i> <?= t('Back') ?></button>
+        <button onclick="window.print()" class="btn btn-dark px-4 shadow-sm"><i class="bi bi-printer me-2"></i> <?= t('Print Analysis') ?></button>
     </div>
 
     <div class="header-top text-center mb-5">
         <?php if(!empty($company_logo)): ?>
             <div class="mb-3">
-                <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h1>
@@ -191,7 +191,7 @@ try {
         <div class="d-flex justify-content-center gap-4 mt-3">
             <div class="text-start">
                 <div class="fw-bold text-dark"><?= htmlspecialchars($project['project_name'] ?? '') ?></div>
-                <div class="small text-muted">Project ID: #<?= $project['project_id'] ?></div>
+                <div class="small text-muted"><?= t('Project ID: #') ?><?= $project['project_id'] ?></div>
             </div>
             <div class="text-end border-start ps-4">
                 <div class="small text-muted text-uppercase fw-bold"><?= t('Analysis Date') ?></div>
@@ -276,11 +276,11 @@ try {
                 <h6 class="fw-bold text-uppercase small mb-3"><i class="bi bi-info-circle me-2"></i><?= t('Summary Findings') ?></h6>
                 <p class="small text-muted mb-0">
                     <?php if ($total_util > 100): ?>
-                        <span class="text-danger fw-bold"><?= t('CRITICAL:') ?></span> The project has exceeded the total allocated budget by <?= format_currency(abs($total_variance)) ?>. Urgent cost containment measures are required.
+                        <span class="text-danger fw-bold"><?= t('CRITICAL:') ?></span> <?= t('The project has exceeded the total allocated budget by') ?> <?= format_currency(abs($total_variance)) ?><?= t('. Urgent cost containment measures are required.') ?>
                     <?php elseif ($total_util > 90): ?>
-                        <span class="text-warning fw-bold"><?= t('WARNING:') ?></span> Budget utilization is at <?= round($total_util) ?>%. Very limited funds remaining for the remaining project scope.
+                        <span class="text-warning fw-bold"><?= t('WARNING:') ?></span> <?= t('Budget utilization is at') ?> <?= round($total_util) ?><?= t('%. Very limited funds remaining for the remaining project scope.') ?>
                     <?php else: ?>
-                        <span class="text-success fw-bold"><?= t('HEALTHY:') ?></span> Current spending is within the allocated budget. Total savings/buffer of <?= format_currency($total_variance) ?> identified.
+                        <span class="text-success fw-bold"><?= t('HEALTHY:') ?></span> <?= t('Current spending is within the allocated budget. Total savings/buffer of') ?> <?= format_currency($total_variance) ?> identified.
                     <?php endif; ?>
                 </p>
             </div>
@@ -290,11 +290,11 @@ try {
                 <h6 class="fw-bold text-uppercase small mb-3"><i class="bi bi-lightning-charge me-2"></i><?= t('Action Items') ?></h6>
                 <ul class="small text-muted ps-3 mb-0">
                     <?php if ($total_util > 85): ?>
-                        <li>Re-evaluate category allocations.</li>
-                        <li>Audit high-utilization categories.</li>
+                        <li><?= t('Re-evaluate category allocations.') ?></li>
+                        <li><?= t('Audit high-utilization categories.') ?></li>
                     <?php else: ?>
-                        <li>Continue regular spending monitoring.</li>
-                        <li>Verify all vouchers are captured.</li>
+                        <li><?= t('Continue regular spending monitoring.') ?></li>
+                        <li><?= t('Verify all vouchers are captured.') ?></li>
                     <?php endif; ?>
                 </ul>
             </div>
@@ -302,9 +302,9 @@ try {
     </div>
 
     <div class="fixed-print-footer d-none d-print-block">
-        This report was <strong>Printed</strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? 'Staff' ?></span> 
+        <?= t('This report was') ?> <strong><?= t('Printed') ?></strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? t('Staff') ?></span> 
         on <span class="text-dark fw-bold"><?= date('d M, Y \a\t H:i:s') ?></span>
-        <div class="mt-1 fw-bold text-primary">Powered By BJP Technologies</div>
+        <div class="mt-1 fw-bold text-primary"><?= t('Powered By BJP Technologies') ?></div>
     </div>
 </div>
 

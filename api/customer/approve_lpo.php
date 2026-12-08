@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canApprove('lpo')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to approve LPOs']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to approve LPOs')]);
     exit;
 }
 
@@ -48,7 +48,7 @@ try {
 
     $pdo->commit();
 
-    $response = ['success' => true, 'message' => 'LPO approved.'];
+    $response = ['success' => true, 'message' => t('LPO approved.')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

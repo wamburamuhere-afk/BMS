@@ -31,52 +31,52 @@ $can_delete = canDelete('debit_notes');
 <div class="container-fluid mt-4" style="background:#fff;">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-            <li class="breadcrumb-item active">Debit Notes</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Debit Notes') ?></li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff text-primary me-2"></i>Debit Notes</h4>
-            <p class="text-muted small mb-0">Supplier debit notes — issue, approve and record the refund received</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-receipt-cutoff text-primary me-2"></i><?= t('Debit Notes') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Supplier debit notes — issue, approve and record the refund received') ?></p>
         </div>
         <?php if ($can_create): ?>
         <a href="<?= getUrl('debit_note_create') ?>" class="btn btn-primary shadow-sm px-4">
-            <i class="bi bi-plus-circle me-1"></i> New Debit Note
+            <i class="bi bi-plus-circle me-1"></i> <?= t('New Debit Note') ?>
         </a>
         <?php endif; ?>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num text-primary" id="dnStatTotal">0</div><div class="small text-muted">Total Notes</div></div></div>
-        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num text-secondary" id="dnStatPending">0</div><div class="small text-muted">Pending</div></div></div>
-        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num text-primary" id="dnStatApproved">0</div><div class="small text-muted">Approved</div></div></div>
-        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num" style="color:#052c65" id="dnStatValue">0</div><div class="small text-muted"><?= htmlspecialchars(bmsCompanyCurrency()) ?> Value (<span id="dnStatPaid">0</span> settled)</div></div></div>
+        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num text-primary" id="dnStatTotal">0</div><div class="small text-muted"><?= t('Total Notes') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num text-secondary" id="dnStatPending">0</div><div class="small text-muted"><?= t('Pending') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num text-primary" id="dnStatApproved">0</div><div class="small text-muted"><?= t('Approved') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card dn-stat-card text-center p-3 h-100"><div class="stat-num" style="color:#052c65" id="dnStatValue">0</div><div class="small text-muted"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= t('Value (') ?><span id="dnStatPaid">0</span> <?= t('settled)') ?></div></div></div>
     </div>
 
     <div class="card border-0 shadow-sm mb-3">
         <div class="card-body py-3">
             <div class="row g-2 align-items-end">
                 <div class="col-md-4">
-                    <label class="form-label small fw-bold text-muted">Supplier</label>
+                    <label class="form-label small fw-bold text-muted"><?= t('Supplier') ?></label>
                     <!-- Options filled from the API response (see onSuppliers below) -->
-                    <select id="filterSupplier" class="form-select"><option value="">All Suppliers</option></select>
+                    <select id="filterSupplier" class="form-select"><option value=""><?= t('All Suppliers') ?></option></select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted">Status</label>
-                    <select id="filterStatus" class="form-select"><option value="">All Statuses</option>
-                        <option value="pending">Pending</option><option value="reviewed">Reviewed</option>
-                        <option value="approved">Approved</option><option value="paid">Paid</option>
-                        <option value="rejected">Rejected</option><option value="cancelled">Cancelled</option>
+                    <label class="form-label small fw-bold text-muted"><?= t('Status') ?></label>
+                    <select id="filterStatus" class="form-select"><option value=""><?= t('All Statuses') ?></option>
+                        <option value="pending"><?= t('Pending') ?></option><option value="reviewed"><?= t('Reviewed') ?></option>
+                        <option value="approved"><?= t('Approved') ?></option><option value="paid"><?= t('Paid') ?></option>
+                        <option value="rejected"><?= t('Rejected') ?></option><option value="cancelled"><?= t('Cancelled') ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted">Search</label>
-                    <input type="text" id="filterSearch" class="form-control" placeholder="Number / origin...">
+                    <label class="form-label small fw-bold text-muted"><?= t('Search') ?></label>
+                    <input type="text" id="filterSearch" class="form-control" placeholder="<?= htmlspecialchars(t('Number / origin...')) ?>">
                 </div>
                 <div class="col-md-2">
-                    <button id="btnResetFilters" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-clockwise me-1"></i> Reset</button>
+                    <button id="btnResetFilters" class="btn btn-outline-secondary w-100"><i class="bi bi-arrow-clockwise me-1"></i> <?= t('Reset') ?></button>
                 </div>
             </div>
         </div>
@@ -122,8 +122,8 @@ $can_delete = canDelete('debit_notes');
 $(document).ready(function () {
     if (typeof logReportAction === 'function') logReportAction('Viewed Debit Notes List', 'User viewed the debit notes list');
 
-    $('#filterSupplier').select2({ theme: 'bootstrap-5', placeholder: 'All Suppliers', allowClear: true, width: '100%' });
-    $('#filterStatus').select2({ theme: 'bootstrap-5', placeholder: 'All Statuses', allowClear: true, width: '100%' });
+    $('#filterSupplier').select2({ theme: 'bootstrap-5', placeholder: <?= tj('All Suppliers') ?>, allowClear: true, width: '100%' });
+    $('#filterStatus').select2({ theme: 'bootstrap-5', placeholder: <?= tj('All Statuses') ?>, allowClear: true, width: '100%' });
 
     // Column indexes come from the table instance, so these filters keep working
     // whatever set of columns the host chose to show.

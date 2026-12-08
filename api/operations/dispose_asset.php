@@ -17,19 +17,19 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('assets')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: you do not have permission to dispose assets']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: you do not have permission to dispose assets')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $asset_id = isset($_POST['asset_id']) ? (int)$_POST['asset_id'] : 0;
 if (!$asset_id) {
-    echo json_encode(['success' => false, 'message' => 'Asset ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Asset ID is required')]);
     exit;
 }
 

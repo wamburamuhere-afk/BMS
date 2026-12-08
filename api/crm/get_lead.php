@@ -9,13 +9,13 @@ if (!isAuthenticated()) {
 }
 
 if (!canView('crm_leads')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $id = intval($_GET['id'] ?? 0);
 if (!$id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid ID')]);
     exit;
 }
 
@@ -36,7 +36,7 @@ try {
     $lead = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$lead) {
-        echo json_encode(['success' => false, 'message' => 'Lead not found']);
+        echo json_encode(['success' => false, 'message' => t('Lead not found')]);
         exit;
     }
 
@@ -55,5 +55,5 @@ try {
 } catch (PDOException $e) {
     error_log("get_lead error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

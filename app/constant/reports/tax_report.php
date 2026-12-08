@@ -22,19 +22,19 @@ $currency  = get_setting('currency', 'TZS');
 
 <div class="container-fluid py-4">
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">TAXATION & VAT REPORT</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Period: <?= date('d M Y', strtotime($date_from)) ?> &ndash; <?= date('d M Y', strtotime($date_to)) ?></p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('TAXATION & VAT REPORT') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Period:') ?> <?= date('d M Y', strtotime($date_from)) ?> &ndash; <?= date('d M Y', strtotime($date_to)) ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-percent me-2"></i>Taxation Report</h2>
-            <p class="text-muted mb-0">Output vs input VAT reconciliation</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-percent me-2"></i><?= t('Taxation Report') ?></h2>
+            <p class="text-muted mb-0"><?= t('Output vs input VAT reconciliation') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print</button>
+            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
 
@@ -48,11 +48,11 @@ $currency  = get_setting('currency', 'TZS');
                 <?php if (projectsModuleActive()): ?>
                 <div class="col-md-4"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Project') ?></label>
                     <select name="project_id" id="f-project" class="form-select" style="width:100%">
-                        <option value="">All My Projects</option>
+                        <option value=""><?= t('All My Projects') ?></option>
                         <?php foreach ($projects as $p): ?><option value="<?= (int)$p['project_id'] ?>"><?= caseFormat($p['project_name']) ?></option><?php endforeach; ?>
                     </select></div>
                 <?php endif; ?>
-                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> Apply</button></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> <?= t('Apply') ?></button></div>
             </form>
         </div>
     </div>
@@ -60,7 +60,7 @@ $currency  = get_setting('currency', 'TZS');
     <div class="row g-3 mb-4" id="summaryCards">
         <?php foreach ([['Tax Out','stat-output'],['Tax In','stat-input'],['Net Tax','stat-net'],['Documents','stat-docs']] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h4></div></div></div>
         <?php endforeach; ?>
     </div>
@@ -71,17 +71,17 @@ $currency  = get_setting('currency', 'TZS');
 
     <div class="row g-3 mb-4" id="chartRow">
         <div class="col-12 col-md-8"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart text-primary me-2"></i>Output vs Input Tax (Monthly)</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart text-primary me-2"></i><?= t('Output vs Input Tax (Monthly)') ?></div>
             <div class="card-body"><div style="height:250px;"><canvas id="chartMonthly"></canvas></div></div></div></div>
         <div class="col-12 col-md-4"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i>Tax Split</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i><?= t('Tax Split') ?></div>
             <div class="card-body"><div style="height:250px;"><canvas id="chartSplit"></canvas></div></div></div></div>
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
-            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i>Monthly Reconciliation</h6>
-            <span class="badge" style="background:#cfe2ff;color:#084298;">ACCRUAL BASIS</span>
+            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i><?= t('Monthly Reconciliation') ?></h6>
+            <span class="badge" style="background:#cfe2ff;color:#084298;"><?= t('ACCRUAL BASIS') ?></span>
         </div>
         <div class="card-body p-0"><div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="taxTable">
@@ -91,7 +91,7 @@ $currency  = get_setting('currency', 'TZS');
                 </tr></thead>
                 <tbody></tbody>
                 <tfoot class="table-light fw-bold"><tr>
-                    <td colspan="3" class="ps-3">GRAND TOTAL</td>
+                    <td colspan="3" class="ps-3"><?= t('GRAND TOTAL') ?></td>
                     <td class="text-end" id="ft-output">—</td><td class="text-end" id="ft-input">—</td><td class="pe-3 text-end" id="ft-net">—</td>
                 </tr></tfoot>
             </table>
@@ -134,7 +134,7 @@ $(function () {
     const table = $('#taxTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[0, 'asc']],
         dom: 'rtip', columnDefs: [{ targets: [3, 4, 5], className: 'text-end' }],
-        language: { emptyTable: 'No taxation activity for this period.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('No taxation activity for this period.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
 
     let cMonthly, cSplit;
@@ -145,8 +145,8 @@ $(function () {
         cMonthly = new Chart(document.getElementById('chartMonthly'), {
             type: 'bar',
             data: { labels: charts.monthly.map(r=>r.label), datasets: [
-                { label:'Output Tax', data: charts.monthly.map(r=>+r.output), backgroundColor: BLUE },
-                { label:'Input Tax',  data: charts.monthly.map(r=>+r.input),  backgroundColor: '#6ea8fe' }
+                { label:<?= tj('Output Tax') ?>, data: charts.monthly.map(r=>+r.output), backgroundColor: BLUE },
+                { label:<?= tj('Input Tax') ?>,  data: charts.monthly.map(r=>+r.input),  backgroundColor: '#6ea8fe' }
             ] },
             options: { ...baseOpts, scales:{y:{ticks:{font:{size:9}}},x:{ticks:{font:{size:9}}}} } });
         cSplit = new Chart(document.getElementById('chartSplit'), {
@@ -158,7 +158,7 @@ $(function () {
     function loadReport() {
         const params = { date_from: $('#f-from').val(), date_to: $('#f-to').val(), project_id: $('#f-project').val() || '' };
         $.getJSON(DATA_URL, params).done(function (res) {
-            if (!res || !res.success) { Swal.fire({ icon:'error', title:'Error', text:(res&&res.message)||'Could not load the report.' }); return; }
+            if (!res || !res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:(res&&res.message)||<?= tj('Could not load the report.') ?> }); return; }
             const s = res.summary;
             $('#stat-output').text(fmt(s.output_tax));
             $('#stat-input').text(fmt(s.input_tax));
@@ -177,13 +177,13 @@ $(function () {
                 const netLabel = (+L.net >= 0 ? 'PAYABLE' : 'REFUNDABLE');
                 if (matched) {
                     $rec.addClass('alert-success').html(
-                        '<i class="bi bi-check-circle-fill me-1"></i> <strong>Reconciled.</strong> '
+                        '<i class="bi bi-check-circle-fill me-1"></i> <strong>'+<?= tj('Reconciled.') ?>+'</strong> '
                         + 'This report\'s Tax Out and Tax In equal the tax control accounts on the Balance Sheet — '
-                        + 'ledger net <strong>' + fmt(Math.abs(L.net)) + ' ' + netLabel + '</strong>.');
+                        + ''+<?= tj('ledger net') ?>+' <strong>' + fmt(Math.abs(L.net)) + ' ' + netLabel + '</strong>.');
                 } else {
                     $rec.addClass('alert-info').html(
-                        '<i class="bi bi-info-circle-fill me-1"></i> <strong>Ledger position</strong> (Balance Sheet tax control accounts): '
-                        + 'Tax Out <strong>' + fmt(L.output) + '</strong>, Tax In <strong>' + fmt(L.input) + '</strong>, '
+                        '<i class="bi bi-info-circle-fill me-1"></i> <strong>'+<?= tj('Ledger position') ?>+'</strong> '+<?= tj('(Balance Sheet tax control accounts):') ?>+' '
+                        + ''+<?= tj('Tax Out') ?>+' <strong>' + fmt(L.output) + '</strong>'+<?= tj(', Tax In') ?>+' <strong>' + fmt(L.input) + '</strong>, '
                         + 'net <strong>' + fmt(Math.abs(L.net)) + ' ' + netLabel + '</strong>. '
                         + 'Widen the date range to cover all invoices to match this report to the Balance Sheet.');
                 }
@@ -195,7 +195,7 @@ $(function () {
             table.clear();
             res.rows.forEach((r, i) => table.row.add([ i + 1, r.month || '', (r.tax_type || 'VAT (18%)'), fmt(r.output), fmt(r.input), fmt(r.net) ]));
             table.draw();
-        }).fail(() => Swal.fire({ icon:'error', title:'Error', text:'Server error loading the report.' }));
+        }).fail(() => Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error loading the report.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

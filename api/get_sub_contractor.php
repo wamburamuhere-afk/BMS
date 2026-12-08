@@ -7,7 +7,7 @@ global $pdo;
 // Check if user is logged in
 if (!isAuthenticated()) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -16,7 +16,7 @@ $id = $_GET['id'] ?? null;
 
 if (!$id) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'ID is required']);
+    echo json_encode(['success' => false, 'message' => t('ID is required')]);
     exit();
 }
 
@@ -35,5 +35,5 @@ if ($sub_contractor) {
     echo json_encode(['success' => true, 'data' => $sub_contractor]);
 } else {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Sub-Contractor not found']);
+    echo json_encode(['success' => false, 'message' => t('Sub-Contractor not found')]);
 }

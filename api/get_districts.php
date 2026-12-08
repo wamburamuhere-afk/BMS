@@ -5,7 +5,7 @@ require_once __DIR__ . '/../roots.php';
 $region_id = isset($_GET['region_id']) ? intval($_GET['region_id']) : 0;
 
 if (!$region_id) {
-    echo json_encode(['success' => false, 'message' => 'Region ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Region ID is required')]);
     exit;
 }
 

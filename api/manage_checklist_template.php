@@ -8,8 +8,8 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canEdit('hr_checklists')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('hr_checklists')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
@@ -41,7 +41,7 @@ try {
             $name = trim($_POST['template_name'] ?? '');
             if (!$id || $name === '') throw new Exception(t('Template id and name are required'));
             $pdo->prepare("UPDATE checklist_templates SET template_name=? WHERE template_id=? AND status!='deleted'")->execute([$name, $id]);
-            echo json_encode(['success' => true, 'message' => 'Template renamed']);
+            echo json_encode(['success' => true, 'message' => t('Template renamed')]);
             break;
         }
         case 'set_default': {
@@ -57,14 +57,14 @@ try {
             $pdo->prepare("UPDATE checklist_templates SET is_default=1 WHERE template_id=?")->execute([$id]);
             $pdo->commit();
             logActivity($pdo, $_SESSION['user_id'], 'Set default checklist', "template #$id is now the default $type");
-            echo json_encode(['success' => true, 'message' => "Set as the default $type template"]);
+            echo json_encode(['success' => true, 'message' => strtr(t('Set as the default {0} template'), ['{0}' => $type])]);
             break;
         }
         case 'delete_template': {
             $id = intval($_POST['template_id'] ?? 0);
             if (!$id) throw new Exception(t('Template id is required'));
             $pdo->prepare("UPDATE checklist_templates SET status='deleted', is_default=0 WHERE template_id=?")->execute([$id]);
-            echo json_encode(['success' => true, 'message' => 'Template deleted']);
+            echo json_encode(['success' => true, 'message' => t('Template deleted')]);
             break;
         }
         case 'add_item': {
@@ -82,14 +82,14 @@ try {
             $sort = intval($_POST['sort_order'] ?? 0);
             if (!$iid || $text === '') throw new Exception(t('Item id and text are required'));
             $pdo->prepare("UPDATE checklist_template_items SET item_text=?, sort_order=? WHERE item_id=?")->execute([$text, $sort, $iid]);
-            echo json_encode(['success' => true, 'message' => 'Item updated']);
+            echo json_encode(['success' => true, 'message' => t('Item updated')]);
             break;
         }
         case 'delete_item': {
             $iid = intval($_POST['item_id'] ?? 0);
             if (!$iid) throw new Exception(t('Item id is required'));
             $pdo->prepare("DELETE FROM checklist_template_items WHERE item_id=?")->execute([$iid]);
-            echo json_encode(['success' => true, 'message' => 'Item removed']);
+            echo json_encode(['success' => true, 'message' => t('Item removed')]);
             break;
         }
         default:

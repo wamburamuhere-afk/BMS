@@ -11,7 +11,7 @@ if (!isAuthenticated()) {
 
 if (!canEdit('tenders') && !canCreate('tenders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to use tender workflow']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to use tender workflow')]);
     exit;
 }
 
@@ -24,7 +24,7 @@ $tender_id = $_REQUEST['tender_id'] ?? 0;
 $no_tender_actions = ['GET_STAFF_LIST', 'ADD_EMPLOYEE'];
 
 if (!$tender_id && !in_array($action, $no_tender_actions)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Tender ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Tender ID')]);
     exit;
 }
 
@@ -37,14 +37,14 @@ try {
             
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Status Update] Changed tender #$tender_id status to $new_status");
             
-            echo json_encode(['success' => true, 'message' => "Status updated to $new_status"]);
+            echo json_encode(['success' => true, 'message' => strtr(t('Status updated to {0}'), ['{0}' => $new_status])]);
             break;
 
         case 'APPROVE_TENDER':
             $stmt = $pdo->prepare("UPDATE tenders SET status = 'APPROVED', updated_at = NOW() WHERE tender_id = ?");
             $stmt->execute([$tender_id]);
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Approval] Approved tender #$tender_id. Moved to APPROVED status.");
-            echo json_encode(['success' => true, 'message' => "Tender approved successfully!"]);
+            echo json_encode(['success' => true, 'message' => t('Tender approved successfully!')]);
             break;
 
         case 'RECORD_FEE':
@@ -66,7 +66,7 @@ try {
             break;
 
         case 'SUBMISSION_PROCESS':
-            $currency_choice = $_POST['sub_currency_choice'] ?? 'Tshs';
+            $currency_choice = $_POST['sub_currency_choice'] ?? t('Tshs');
             $amount_tzs = ($currency_choice === 'Tshs' || $currency_choice === 'Both') ? ($_POST['sub_amount_tzs'] ?? 0) : null;
             $amount_usd = ($currency_choice === 'USD' || $currency_choice === 'Both') ? ($_POST['sub_amount_usd'] ?? 0) : null;
             
@@ -103,7 +103,7 @@ try {
                 WHERE tender_id = ?");
             
             $stmt->execute([
-                $currency_choice === 'Both' ? 'Tshs & USD' : $currency_choice,
+                $currency_choice === 'Both' ? t('Tshs & USD') : $currency_choice,
                 $amount_tzs,
                 $amount_usd,
                 $doc_tzs,
@@ -119,13 +119,13 @@ try {
                 
                 $staff_stmt = $pdo->prepare("INSERT INTO tender_staff (tender_id, employee_id, role_position) VALUES (?, ?, ?)");
                 foreach ($staff_ids as $idx => $emp_id) {
-                    $role = $staff_roles[$idx] ?? 'Staff';
+                    $role = $staff_roles[$idx] ?? t('Staff');
                     $staff_stmt->execute([$tender_id, $emp_id, $role]);
                 }
             }
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Submission] Recorded financial & technical submission for tender #$tender_id ($currency_choice).");
-            echo json_encode(['success' => true, 'message' => "Financial & Technical submission recorded successfully! Status moved to SUBMISSION."]);
+            echo json_encode(['success' => true, 'message' => t('Financial & Technical submission recorded successfully! Status moved to SUBMISSION.')]);
             break;
 
         case 'OPENING':
@@ -135,7 +135,7 @@ try {
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Opening Confirmed] Confirmed opening for tender #$tender_id. Status moved to OPENING.");
 
-            echo json_encode(['success' => true, 'message' => "Tender opening confirmed. Status updated to OPENING."]);
+            echo json_encode(['success' => true, 'message' => t('Tender opening confirmed. Status updated to OPENING.')]);
             break;
 
         case 'EVALUATION_PROCESS':
@@ -145,7 +145,7 @@ try {
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Evaluation Confirmed] Confirmed evaluation for tender #$tender_id. Status moved to EVALUATION.");
 
-            echo json_encode(['success' => true, 'message' => "Tender evaluation confirmed. Status updated to EVALUATION."]);
+            echo json_encode(['success' => true, 'message' => t('Tender evaluation confirmed. Status updated to EVALUATION.')]);
             break;
 
         case 'POST_QUALIFICATION_PROCESS':
@@ -175,12 +175,12 @@ try {
 
             logActivity($pdo, $user_id, 'UPDATE', "[Post-Qualification Confirmed] Tender #$tender_id moved to POST-QUALIFICATION." . ($file_path ? " Document uploaded." : ""));
 
-            echo json_encode(['success' => true, 'message' => "Tender moved to POST-QUALIFICATION successfully."]);
+            echo json_encode(['success' => true, 'message' => t('Tender moved to POST-QUALIFICATION successfully.')]);
             break;
 
         case 'NEGOTIATION_CONFIRM':
             $confirmed_sum = $_POST['confirmed_tender_sum'] ?? 0;
-            $confirmed_currency = $_POST['confirmed_currency'] ?? 'Tshs';
+            $confirmed_currency = $_POST['confirmed_currency'] ?? t('Tshs');
             $notes = $_POST['negotiation_notes'] ?? '';
 
             $stmt = $pdo->prepare("UPDATE tenders SET status = 'NEGOTIATION', tender_sum = ?, currency = ?, negotiation_notes = ?, updated_at = NOW() WHERE tender_id = ?");
@@ -188,7 +188,7 @@ try {
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Negotiation] Tender #$tender_id moved to NEGOTIATION. Confirmed Amount: $confirmed_currency $confirmed_sum");
 
-            echo json_encode(['success' => true, 'message' => "Tender moved to NEGOTIATION stage successfully"]);
+            echo json_encode(['success' => true, 'message' => t('Tender moved to NEGOTIATION stage successfully')]);
             break;
 
         case 'DECISION':
@@ -201,7 +201,7 @@ try {
                 $stmt->execute([$loss_reason, $tender_id]);
 
                 logActivity($pdo, $user_id, 'UPDATE', "[Tender Decision] Tender #$tender_id marked LOSS.");
-                echo json_encode(['success' => true, 'message' => 'Decision recorded.']);
+                echo json_encode(['success' => true, 'message' => t('Decision recorded.')]);
                 break;
             }
 
@@ -235,7 +235,7 @@ try {
 
             echo json_encode([
                 'success' => true,
-                'message' => "Tender awarded and moved to Projects: {$result['project_name']}",
+                'message' => strtr(t('Tender awarded and moved to Projects: {0}'), ['{0}' => $result['project_name']]),
                 'project_id' => $result['project_id'],
                 'project_name' => $result['project_name'],
             ]);
@@ -259,13 +259,13 @@ try {
                 $pdo->commit();
             } catch (Throwable $e) {
                 $pdo->rollBack();
-                echo json_encode(['success' => false, 'message' => 'Error deleting tender: ' . $e->getMessage()]);
+                echo json_encode(['success' => false, 'message' => strtr(t('Error deleting tender: {0}'), ['{0}' => $e->getMessage()])]);
                 break;
             }
 
             logActivity($pdo, $user_id, 'DELETE', "[Tender Deletion] Deleted tender #$tender_id");
 
-            echo json_encode(['success' => true, 'message' => "Tender deleted successfully"]);
+            echo json_encode(['success' => true, 'message' => t('Tender deleted successfully')]);
             break;
 
         case 'GET_STAFF_LIST':
@@ -290,7 +290,7 @@ try {
             $type_id = !empty($_POST['employment_type_id']) ? $_POST['employment_type_id'] : null;
 
             if (!$first_name || !$last_name || !$emp_no) {
-                echo json_encode(['success' => false, 'message' => "Required fields missing (Name or Employee ID)"]);
+                echo json_encode(['success' => false, 'message' => t('Required fields missing (Name or Employee ID)')]);
                 exit;
             }
 
@@ -301,9 +301,9 @@ try {
                 $new_id = $pdo->lastInsertId();
                 logActivity($pdo, $user_id, 'CREATE', "[Employee Full Add] Created employee $first_name $last_name ($emp_no) during tender submission.");
                 
-                echo json_encode(['success' => true, 'message' => "Employee $first_name registered successfully!", 'employee_id' => $new_id]);
+                echo json_encode(['success' => true, 'message' => strtr(t('Employee {0} registered successfully!'), ['{0}' => $first_name]), 'employee_id' => $new_id]);
             } catch (PDOException $e) {
-                echo json_encode(['success' => false, 'message' => "Registration Failed: " . $e->getMessage()]);
+                echo json_encode(['success' => false, 'message' => strtr(t('Registration Failed: {0}'), ['{0}' => $e->getMessage()])]);
             }
             exit;
 
@@ -312,9 +312,9 @@ try {
             if (isset($_POST['status']) && !isset($action)) {
                  // handle as decision
             }
-            echo json_encode(['success' => false, 'message' => "Unknown action: $action"]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Unknown action: {0}'), ['{0}' => $action])]);
             break;
     }
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

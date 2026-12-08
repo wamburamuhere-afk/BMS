@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('expenses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('expenses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 try {
     $search       = trim($_GET['search']   ?? '');
@@ -30,7 +30,7 @@ try {
         $where[] = "e.status = ?"; $params[] = $status;
     }
     if ($warehouse_id > 0) {
-        if (!userCan('warehouse', $warehouse_id)) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Access denied: warehouse not in your scope']); exit; }
+        if (!userCan('warehouse', $warehouse_id)) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Access denied: warehouse not in your scope')]); exit; }
         $where[] = "e.warehouse_id = ?"; $params[] = $warehouse_id;
     }
 
@@ -68,5 +68,5 @@ try {
 } catch (Throwable $e) {
     error_log('mobile/expenses/list.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error']);
+    echo json_encode(['success'=>false,'message'=>t('Server error')]);
 }

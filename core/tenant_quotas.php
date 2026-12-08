@@ -359,7 +359,7 @@ if (!function_exists('assertUploadWithinQuota')) {
         }
         echo json_encode([
             'success' => false,
-            'message' => 'Storage limit exceeded. Please delete files or ask the platform to raise your limit.',
+            'message' => t('Storage limit exceeded. Please delete files or ask the platform to raise your limit.'),
         ]);
         exit;
     }

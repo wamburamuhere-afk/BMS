@@ -30,7 +30,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('vendor_statement')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -45,7 +45,7 @@ if ($vendor_id <= 0) {
     exit;
 }
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_to) || $date_from > $date_to) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date range']);
+    echo json_encode(['success' => false, 'message' => t('Invalid date range')]);
     exit;
 }
 
@@ -79,7 +79,7 @@ try {
         $vendor = $v->fetch(PDO::FETCH_ASSOC);
         if ($vendor) { $vendor_type = $vendor['src_type']; unset($vendor['src_type']); }
     }
-    if (!$vendor) { echo json_encode(['success' => false, 'message' => 'Vendor not found']); exit; }
+    if (!$vendor) { echo json_encode(['success' => false, 'message' => t('Vendor not found')]); exit; }
 
     // From here on, $vendor_type is always resolved to 'supplier' or 'sub_contractor'
     // (whichever table this id actually came from), and every query below filters
@@ -143,7 +143,7 @@ try {
     ");
     $billStmt->execute([$vendor_id, $vendor_type, $date_from, $date_to]);
     foreach ($billStmt->fetchAll(PDO::FETCH_ASSOC) as $b) {
-        $typeLabel  = $b['itype'] === 'sub_contractor' ? 'Sub-contractor invoice' : 'Invoice';
+        $typeLabel  = $b['itype'] === 'sub_contractor' ? t('Sub-contractor invoice') : t('Invoice');
         $statusNote = !in_array($b['status'], ['approved','paid'], true) ? " [{$b['status']}]" : '';
         $events[] = ['date' => $b['d'], 'type' => 'bill', 'ref' => $b['ref'],
                      'description' => "{$typeLabel} — {$b['ref']}{$statusNote}",
@@ -242,5 +242,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_vendor_statement error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

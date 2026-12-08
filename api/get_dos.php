@@ -5,12 +5,12 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
 try {
     $project_id = intval($_GET['project_id'] ?? 0);
-    if ($project_id <= 0) throw new Exception('Project ID required.');
+    if ($project_id <= 0) throw new Exception(t('Project ID required.'));
 
     // Phase C — block reads against projects not in user scope
     if (!userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     $stmt = $pdo->prepare("

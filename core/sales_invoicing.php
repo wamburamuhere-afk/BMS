@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/sales_invoicing.php
  *
@@ -134,7 +135,8 @@ if (!function_exists('soAssertInvoiceable')) {
             }
         }
         if ($problems) {
-            throw new Exception("This sales order cannot be invoiced as entered:\n- " . implode("\n- ", $problems));
+            throw new Exception(t('This sales order cannot be invoiced as entered:
+- ') . implode("\n- ", $problems));
         }
         return array_keys($soIds);
     }

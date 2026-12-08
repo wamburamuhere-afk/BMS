@@ -14,7 +14,7 @@ global $pdo;
 // reversal — required above.
 
 if (!isAuthenticated()) {
-    echo json_encode(["success" => false, "message" => "Unauthorized access"]);
+    echo json_encode(["success" => false, "message" => t('Unauthorized access')]);
     exit;
 }
 
@@ -22,7 +22,7 @@ $log_id = $_POST['log_id'] ?? null;
 
 if (!empty($log_id) ? !canEdit('maintenance') : !canCreate('maintenance')) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access Denied: you do not have permission to " . (!empty($log_id) ? 'edit' : 'create') . " maintenance logs"]);
+    echo json_encode(["success" => false, "message" => strtr(t('Access Denied: you do not have permission to {0} maintenance logs'), ['{0}' => ((!empty($log_id)?'edit':'create'))])]);
     exit;
 }
 
@@ -47,18 +47,18 @@ $paid_from_account_id = !empty($_POST['paid_from_account_id']) ? (int)$_POST['pa
 // throwing keeps every path safely inside the one catch.
 try {
     if (!$asset_id || !$maintenance_date || !$description) {
-        throw new Exception('Please fill required fields');
+        throw new Exception(t('Please fill required fields'));
     }
     if ($next_due_date !== '' && !DateTime::createFromFormat('Y-m-d', $next_due_date)) {
-        throw new Exception('Next due date must be a valid date or blank');
+        throw new Exception(t('Next due date must be a valid date or blank'));
     }
     // Require an expense account when completing (or paying) a log that has a cost.
     if (($status === 'completed' || $status === 'paid') && $cost > 0 && !$expense_account_id) {
-        throw new Exception('Please select an Expense Account to post this maintenance cost to the GL.');
+        throw new Exception(t('Please select an Expense Account to post this maintenance cost to the GL.'));
     }
     // Paying requires a Paid-From account — the money must leave a real cash/bank account.
     if ($status === 'paid' && $cost > 0 && !$paid_from_account_id) {
-        throw new Exception('Please select the account this maintenance was Paid From.');
+        throw new Exception(t('Please select the account this maintenance was Paid From.'));
     }
 
     $userId = (int)($_SESSION['user_id'] ?? 0);
@@ -73,7 +73,7 @@ try {
         $oldEntryId = $oldRow['gl_journal_entry_id'] ?? null;
 
         if (($oldRow['status'] ?? '') === 'deleted') {
-            throw new Exception('This maintenance log has been deleted and cannot be edited.');
+            throw new Exception(t('This maintenance log has been deleted and cannot be edited.'));
         }
     }
 
@@ -89,7 +89,7 @@ try {
             (int)$expense_account_id !== (int)($oldRow['expense_account_id'] ?? 0) ||
             (int)$paid_from_account_id !== (int)($oldRow['paid_from_account_id'] ?? 0);
         if ($moneyFieldsChanged) {
-            throw new Exception('This maintenance log is already marked paid. Cancel it first if you need to correct the amount or account.');
+            throw new Exception(t('This maintenance log is already marked paid. Cancel it first if you need to correct the amount or account.'));
         }
         // No money-affecting change — fall through to Step 1, but Step 2 must
         // skip re-posting (handled below: the 'paid' branch is only reachable
@@ -112,7 +112,7 @@ try {
             $expense_account_id,
             $log_id,
         ]);
-        $msg = "Log updated";
+        $msg = t('Log updated');
     } else {
         $stmt = $pdo->prepare("INSERT INTO maintenance_logs
             (asset_id, maintenance_date, maintenance_type, description, cost, performed_by,
@@ -124,7 +124,7 @@ try {
             $expense_account_id,
         ]);
         $log_id = (int)$pdo->lastInsertId();
-        $msg = "Log saved";
+        $msg = t('Log saved');
 
         // Auto-set asset to maintenance status if not completed/paid.
         if (!in_array($status, ['completed', 'paid'], true)) {
@@ -174,7 +174,7 @@ try {
         // pending/in_progress to paid without ever passing through
         // 'completed' explicitly (the form allows picking Paid directly).
         if (!$expense_account_id) {
-            throw new Exception('Cannot mark paid: an Expense Account is required.');
+            throw new Exception(t('Cannot mark paid: an Expense Account is required.'));
         }
         if (!accrualEntryId($pdo, 'maintenance_log', (int)$log_id)) {
             $accrResult = postAccrualEntry(
@@ -197,7 +197,7 @@ try {
         $payDate = $completion_date ?: date('Y-m-d');
         $txnId = postOutflow($pdo, 'maintenance', $paid_from_account_id, $settleDebit, $cost, $payDate, $ref, $label, null);
         if (!$txnId) {
-            throw new Exception('Ledger posting failed — check the Paid-From and Expense accounts are active.');
+            throw new Exception(t('Ledger posting failed — check the Paid-From and Expense accounts are active.'));
         }
         recordBankTransaction($pdo, $paid_from_account_id, $cost, 'withdrawal', $payDate, $ref, $label, $userId);
 

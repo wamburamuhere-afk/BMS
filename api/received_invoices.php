@@ -89,7 +89,7 @@ if ($method === 'GET') {
     if ($action === 'list') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $type        = $_GET['type']        ?? '';
@@ -148,11 +148,11 @@ if ($method === 'GET') {
     if ($action === 'get') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $id = intval($_GET['id'] ?? 0);
-        if (!$id) { echo json_encode(['success' => false, 'message' => 'ID required']); exit; }
+        if (!$id) { echo json_encode(['success' => false, 'message' => t('ID required')]); exit; }
 
         try {
             $stmt = $pdo->prepare("
@@ -171,11 +171,11 @@ if ($method === 'GET') {
             ");
             $stmt->execute([$id]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!$row) { echo json_encode(['success' => false, 'message' => 'Invoice not found']); exit; }
+            if (!$row) { echo json_encode(['success' => false, 'message' => t('Invoice not found')]); exit; }
             // Phase C — scope gate by the invoice's project
             if (!empty($row['project_id']) && !userCan('project', (int)$row['project_id'])) {
                 http_response_code(403);
-                echo json_encode(['success' => false, 'message' => 'Access denied: this invoice belongs to a project not in your scope.']);
+                echo json_encode(['success' => false, 'message' => t('Access denied: this invoice belongs to a project not in your scope.')]);
                 exit;
             }
             // Found 2026-07-18: same gate was missing for warehouse — a
@@ -185,7 +185,7 @@ if ($method === 'GET') {
             // invoice could still fetch it directly by id.
             if (!empty($row['warehouse_id']) && !userCan('warehouse', (int)$row['warehouse_id'])) {
                 http_response_code(403);
-                echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this invoice belongs to a shop not in your scope.') : 'Access denied: this invoice belongs to a warehouse not in your scope.']);
+                echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this invoice belongs to a shop not in your scope.') : t('Access denied: this invoice belongs to a warehouse not in your scope.')]);
                 exit;
             }
             // Line items (supplier invoices) for edit / view / print.
@@ -205,7 +205,7 @@ if ($method === 'GET') {
     if ($action === 'get_suppliers') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $rows = $pdo->query("
@@ -223,7 +223,7 @@ if ($method === 'GET') {
     if ($action === 'get_warehouses') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $project_id = intval($_GET['project_id'] ?? 0);
@@ -251,7 +251,7 @@ if ($method === 'GET') {
     if ($action === 'get_sub_contractors') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $rows = $pdo->query("
@@ -268,7 +268,7 @@ if ($method === 'GET') {
     if ($action === 'check_duplicate') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $supplier_id = intval($_GET['supplier_id'] ?? 0);
@@ -311,7 +311,7 @@ if ($method === 'GET') {
             echo json_encode(['success' => true, 'exact' => $exact, 'fuzzy' => $fuzzy]);
         } catch (PDOException $e) {
             http_response_code(500);
-            echo json_encode(['success' => false, 'message' => 'Database error']);
+            echo json_encode(['success' => false, 'message' => t('Database error')]);
         }
         exit;
     }
@@ -319,12 +319,12 @@ if ($method === 'GET') {
     if ($action === 'po_summary') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $po_id      = intval($_GET['po_id']      ?? 0);
         $exclude_id = intval($_GET['exclude_id'] ?? 0); // when editing an invoice, exclude itself from the SUM
-        if (!$po_id) { echo json_encode(['success' => false, 'message' => 'po_id required']); exit; }
+        if (!$po_id) { echo json_encode(['success' => false, 'message' => t('po_id required')]); exit; }
 
         try {
             $po = $pdo->prepare("SELECT po.purchase_order_id, po.order_number, po.grand_total,
@@ -334,7 +334,7 @@ if ($method === 'GET') {
                                  WHERE po.purchase_order_id = ?");
             $po->execute([$po_id]);
             $poRow = $po->fetch(PDO::FETCH_ASSOC);
-            if (!$poRow) { echo json_encode(['success' => false, 'message' => 'PO not found']); exit; }
+            if (!$poRow) { echo json_encode(['success' => false, 'message' => t('PO not found')]); exit; }
 
             // Billed/remaining come from the SHARED helper (ri_po_billing) so this page
             // and the PO details page can never disagree. When EDITING an invoice we
@@ -369,7 +369,7 @@ if ($method === 'GET') {
         } catch (PDOException $e) {
             error_log('received_invoices po_summary: ' . $e->getMessage());
             http_response_code(500);
-            echo json_encode(['success' => false, 'message' => 'Database error']);
+            echo json_encode(['success' => false, 'message' => t('Database error')]);
         }
         exit;
     }
@@ -377,7 +377,7 @@ if ($method === 'GET') {
     if ($action === 'get_pos') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $supplier_id  = intval($_GET['supplier_id'] ?? 0);
@@ -410,7 +410,7 @@ if ($method === 'GET') {
     if ($action === 'get_po_items') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $po_id = intval($_GET['po_id'] ?? 0);
@@ -455,7 +455,7 @@ if ($method === 'GET') {
     if ($action === 'get_next_ref') {
         if (!canCreate('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $year = date('Y');
@@ -478,7 +478,7 @@ if ($method === 'GET') {
     if ($action === 'get_projects') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         if (!projectsModuleActive()) {
@@ -511,7 +511,7 @@ if ($method === 'GET') {
     if ($action === 'get_cost_accounts') {
         if (!canView('received_invoices')) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Permission denied']);
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]);
             exit;
         }
         $rows = $pdo->query("
@@ -530,7 +530,7 @@ if ($method === 'GET') {
     }
 
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Unknown action']);
+    echo json_encode(['success' => false, 'message' => t('Unknown action')]);
     exit;
 }
 
@@ -538,7 +538,7 @@ if ($method === 'GET') {
 
 if ($method !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -548,7 +548,7 @@ csrf_check();
 if ($action === 'create') {
     if (!canCreate('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
 
@@ -568,7 +568,7 @@ if ($action === 'create') {
     $due_date = ri_compute_due_date($date_raised, $payment_terms, trim($_POST['due_date'] ?? ''));
 
     if (!in_array($invoice_type, ['supplier', 'sub_contractor'], true)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid invoice type']); exit;
+        echo json_encode(['success' => false, 'message' => t('Invalid invoice type')]); exit;
     }
 
     // Both supplier and sub-contractor invoices derive the amount from line items
@@ -584,7 +584,7 @@ if ($action === 'create') {
     }
 
     if (!$supplier_id || !$invoice_ref || !$date_raised || $amount <= 0) {
-        echo json_encode(['success' => false, 'message' => 'Required fields missing or amount must be greater than 0']); exit;
+        echo json_encode(['success' => false, 'message' => t('Required fields missing or amount must be greater than 0')]); exit;
     }
 
     $po_id            = null;
@@ -600,7 +600,7 @@ if ($action === 'create') {
         $sc_invoice_basis = !empty($_POST['sc_invoice_basis']) ? trim($_POST['sc_invoice_basis']) : null;
         $sc_basis_ref     = !empty($_POST['sc_basis_ref'])     ? trim($_POST['sc_basis_ref'])     : null;
         if ($sc_invoice_basis && !in_array($sc_invoice_basis, ['IPC','Milestone','Scope','Final'], true)) {
-            echo json_encode(['success' => false, 'message' => 'Invalid invoice basis']); exit;
+            echo json_encode(['success' => false, 'message' => t('Invalid invoice basis')]); exit;
         }
     }
 
@@ -613,7 +613,7 @@ if ($action === 'create') {
         $ca = $pdo->prepare("SELECT account_id FROM accounts WHERE account_id = ? AND status = 'active'");
         $ca->execute([$cost_account_id]);
         if (!$ca->fetchColumn()) {
-            echo json_encode(['success' => false, 'message' => 'Selected cost account is invalid or inactive']); exit;
+            echo json_encode(['success' => false, 'message' => t('Selected cost account is invalid or inactive')]); exit;
         }
     }
 
@@ -622,7 +622,7 @@ if ($action === 'create') {
     $dupChk->execute([$supplier_id, $invoice_ref]);
     $dupRow = $dupChk->fetch(PDO::FETCH_ASSOC);
     if ($dupRow) {
-        echo json_encode(['success' => false, 'message' => "Duplicate: invoice reference \"{$invoice_ref}\" already exists for this supplier (Invoice #{$dupRow['id']}, status: {$dupRow['status']}). Please verify this is not a duplicate."]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Duplicate: invoice reference "{0}" already exists for this supplier (Invoice #{1}, status: {2}). Please verify this is not a duplicate.'), ['{0}' => $invoice_ref, '{1}' => $dupRow['id'], '{2}' => $dupRow['status']])]);
         exit;
     }
 
@@ -683,7 +683,7 @@ if ($action === 'create') {
 if ($action === 'update') {
     if (!canEdit('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
 
@@ -697,13 +697,13 @@ if ($action === 'update') {
     // Amount is validated after the supplier items recompute below (a supplier
     // invoice posts amount=0 and derives it from the line items).
     if (!$id || !$invoice_ref || !$date_raised) {
-        echo json_encode(['success' => false, 'message' => 'Required fields missing']); exit;
+        echo json_encode(['success' => false, 'message' => t('Required fields missing')]); exit;
     }
 
     $existing = $pdo->prepare("SELECT * FROM supplier_invoices WHERE id = ? AND status != 'deleted'");
     $existing->execute([$id]);
     $row = $existing->fetch(PDO::FETCH_ASSOC);
-    if (!$row) { echo json_encode(['success' => false, 'message' => 'Invoice not found']); exit; }
+    if (!$row) { echo json_encode(['success' => false, 'message' => t('Invoice not found')]); exit; }
 
     // Payment terms + due date
     $payment_terms = trim($_POST['payment_terms'] ?? $row['payment_terms'] ?? '');
@@ -723,7 +723,7 @@ if ($action === 'update') {
         [$sub, $tax, $grand, $item_rows] = ri_compute_items($_POST['items']);
         if ($item_rows) { $amount = $grand; $ri_subtotal = $sub; $ri_tax = $tax; }
     }
-    if ($amount <= 0) { echo json_encode(['success' => false, 'message' => 'Amount must be greater than 0']); exit; }
+    if ($amount <= 0) { echo json_encode(['success' => false, 'message' => t('Amount must be greater than 0')]); exit; }
 
     $po_id            = $row['po_id'];
     $project_id       = $row['project_id'];
@@ -748,7 +748,7 @@ if ($action === 'update') {
             $ca = $pdo->prepare("SELECT account_id FROM accounts WHERE account_id = ? AND status = 'active'");
             $ca->execute([$cost_account_id]);
             if (!$ca->fetchColumn()) {
-                echo json_encode(['success' => false, 'message' => 'Selected cost account is invalid or inactive']); exit;
+                echo json_encode(['success' => false, 'message' => t('Selected cost account is invalid or inactive')]); exit;
             }
         }
     }
@@ -757,7 +757,7 @@ if ($action === 'update') {
     $dupChk2 = $pdo->prepare("SELECT id FROM supplier_invoices WHERE supplier_id = ? AND LOWER(TRIM(invoice_ref)) = LOWER(TRIM(?)) AND status != 'deleted' AND id != ? LIMIT 1");
     $dupChk2->execute([$row['supplier_id'], $invoice_ref, $id]);
     if ($dupChk2->fetch()) {
-        echo json_encode(['success' => false, 'message' => "Duplicate: invoice reference \"{$invoice_ref}\" already exists for this supplier. Change the reference or verify this is not a duplicate."]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Duplicate: invoice reference "{0}" already exists for this supplier. Change the reference or verify this is not a duplicate.'), ['{0}' => $invoice_ref])]);
         exit;
     }
 
@@ -805,7 +805,7 @@ if ($action === 'update') {
         }
         $pdo->commit();
         logActivity($pdo, $_SESSION['user_id'], "Updated received invoice #{$invoice_ref} (ID {$id})");
-        echo json_encode(['success' => true, 'message' => 'Invoice updated successfully']);
+        echo json_encode(['success' => true, 'message' => t('Invoice updated successfully')]);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices update: ' . $e->getMessage());
@@ -819,37 +819,37 @@ if ($action === 'update') {
 if ($action === 'change_status') {
     if (!canEdit('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
 
     $id         = intval($_POST['id'] ?? 0);
     $new_status = trim($_POST['new_status'] ?? '');
     if (!$id || !$new_status) {
-        echo json_encode(['success' => false, 'message' => 'Invalid request']); exit;
+        echo json_encode(['success' => false, 'message' => t('Invalid request')]); exit;
     }
 
     $stmt = $pdo->prepare("SELECT status, invoice_ref FROM supplier_invoices WHERE id = ? AND status != 'deleted'");
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$row) { echo json_encode(['success' => false, 'message' => 'Invoice not found']); exit; }
+    if (!$row) { echo json_encode(['success' => false, 'message' => t('Invoice not found')]); exit; }
 
     $current     = $row['status'];
     // Three-stage workflow: pending -> reviewed -> approved.
     $transitions = ['pending' => 'reviewed', 'reviewed' => 'approved'];
 
     if (!isset($transitions[$current]) || $transitions[$current] !== $new_status) {
-        echo json_encode(['success' => false, 'message' => "Cannot change status from {$current} to {$new_status}"]); exit;
+        echo json_encode(['success' => false, 'message' => strtr(t('Cannot change status from {0} to {1}'), ['{0}' => $current, '{1}' => $new_status])]); exit;
     }
 
     // Gate each transition by its workflow permission.
     if ($new_status === 'reviewed' && !canReview('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'You do not have permission to review invoices']); exit;
+        echo json_encode(['success' => false, 'message' => t('You do not have permission to review invoices')]); exit;
     }
     if ($new_status === 'approved' && !canApprove('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'You do not have permission to approve invoices']); exit;
+        echo json_encode(['success' => false, 'message' => t('You do not have permission to approve invoices')]); exit;
     }
 
     try {
@@ -875,7 +875,7 @@ if ($action === 'change_status') {
         $pdo->commit();
         logActivity($pdo, $_SESSION['user_id'], "Invoice #{$row['invoice_ref']}: {$current} → {$new_status}");
         $labels = ['reviewed' => 'Reviewed', 'approved' => 'Approved'];
-        echo json_encode(['success' => true, 'message' => t('Invoice ') . ($labels[$new_status] ?? $new_status) . ' successfully']);
+        echo json_encode(['success' => true, 'message' => strtr(t('Invoice {0} successfully'), ['{0}' => (($labels[$new_status]??$new_status))])]);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices change_status: ' . $e->getMessage());
@@ -889,11 +889,11 @@ if ($action === 'change_status') {
 if ($action === 'get_invoice_payments') {
     if (!canView('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
     $invoice_id = intval($_GET['invoice_id'] ?? 0);
-    if (!$invoice_id) { echo json_encode(['success' => false, 'message' => 'invoice_id required']); exit; }
+    if (!$invoice_id) { echo json_encode(['success' => false, 'message' => t('invoice_id required')]); exit; }
     try {
         $rows = $pdo->prepare("
             SELECT sip.*,
@@ -918,7 +918,7 @@ if ($action === 'get_invoice_payments') {
 if ($action === 'record_payment') {
     if (!canApprove('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied — you do not have permission to record payments']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied — you do not have permission to record payments')]);
         exit;
     }
 
@@ -933,21 +933,21 @@ if ($action === 'record_payment') {
     $payment_amount_raw = isset($_POST['payment_amount']) && $_POST['payment_amount'] !== '' ? (float)$_POST['payment_amount'] : null;
 
     if (!$invoice_id || !$payment_date || !$payment_method) {
-        echo json_encode(['success' => false, 'message' => 'Payment date and method are required']); exit;
+        echo json_encode(['success' => false, 'message' => t('Payment date and method are required')]); exit;
     }
     if (!$payment_account) {
-        echo json_encode(['success' => false, 'message' => 'Please choose the account the payment was made from (Paid From)']); exit;
+        echo json_encode(['success' => false, 'message' => t('Please choose the account the payment was made from (Paid From)')]); exit;
     }
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $payment_date)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid payment date format']); exit;
+        echo json_encode(['success' => false, 'message' => t('Invalid payment date format')]); exit;
     }
 
     $stmt = $pdo->prepare("SELECT status, invoice_ref, amount, amount_paid, subtotal, supplier_id, project_id FROM supplier_invoices WHERE id = ? AND status != 'deleted'");
     $stmt->execute([$invoice_id]);
     $inv = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$inv) { echo json_encode(['success' => false, 'message' => 'Invoice not found']); exit; }
+    if (!$inv) { echo json_encode(['success' => false, 'message' => t('Invoice not found')]); exit; }
     if (!in_array($inv['status'], ['approved', 'partial'])) {
-        echo json_encode(['success' => false, 'message' => 'Only approved or partially paid invoices can receive payments']); exit;
+        echo json_encode(['success' => false, 'message' => t('Only approved or partially paid invoices can receive payments')]); exit;
     }
 
     $inv_total    = (float)$inv['amount'];
@@ -958,11 +958,11 @@ if ($action === 'record_payment') {
     $payment_amount = $payment_amount_raw !== null ? round($payment_amount_raw, 2) : $remaining;
 
     if ($payment_amount <= 0) {
-        echo json_encode(['success' => false, 'message' => 'Payment amount must be greater than zero']); exit;
+        echo json_encode(['success' => false, 'message' => t('Payment amount must be greater than zero')]); exit;
     }
 
     if ($payment_amount > $remaining + 0.005) {
-        echo json_encode(['success' => false, 'message' => t('Payment amount (') . number_format($payment_amount, 2) . t(') exceeds the remaining balance (') . number_format($remaining, 2) . ')']); exit;
+        echo json_encode(['success' => false, 'message' => strtr(t('Payment amount ({0}) exceeds the remaining balance ({1})'), ['{0}' => (number_format($payment_amount,2)), '{1}' => (number_format($remaining,2))])]); exit;
     }
 
     // WHT is proportional to the fraction of invoice this payment covers.
@@ -974,10 +974,10 @@ if ($action === 'record_payment') {
     $wht_amt       = $wht_rate > 0 ? computeWht($wht_base, $wht_rate) : 0.0;
     $wht_acc       = $wht_amt > 0 ? whtPayableAccountId($pdo) : null;
     if ($wht_amt > 0 && !$wht_acc) {
-        echo json_encode(['success' => false, 'message' => 'WHT was selected but no WHT Payable account is configured. Ask an admin to set it in settings.']); exit;
+        echo json_encode(['success' => false, 'message' => t('WHT was selected but no WHT Payable account is configured. Ask an admin to set it in settings.')]); exit;
     }
     if ($wht_amt > 0 && $wht_amt >= $payment_amount) {
-        echo json_encode(['success' => false, 'message' => 'Withholding tax cannot meet or exceed the payment amount.']); exit;
+        echo json_encode(['success' => false, 'message' => t('Withholding tax cannot meet or exceed the payment amount.')]); exit;
     }
 
     $new_amount_paid = round($already_paid + $payment_amount, 2);
@@ -1065,9 +1065,10 @@ if ($action === 'record_payment') {
         $wht_note = $wht_amt > 0
             ? " WHT " . number_format($wht_amt, 2) . " withheld; net paid " . number_format($payment_amount - $wht_amt, 2) . "."
             : "";
-        $status_note = $new_status === 'paid' ? 'Invoice fully paid.' : 'Remaining balance: ' . bmsCompanyCurrency() . ' ' . number_format($remaining - $payment_amount, 2) . '.';
+        $status_note_en = $new_status === 'paid' ? 'Invoice fully paid.' : 'Remaining balance: ' . bmsCompanyCurrency() . ' ' . number_format($remaining - $payment_amount, 2) . '.';
+        $status_note = $new_status === 'paid' ? t('Invoice fully paid.') : t('Remaining balance: ') . bmsCompanyCurrency() . ' ' . number_format($remaining - $payment_amount, 2) . '.';
         logActivity($pdo, $_SESSION['user_id'],
-            "Payment of " . number_format($payment_amount, 2) . " recorded for invoice #{$inv['invoice_ref']} — method: {$payment_method}. {$status_note}{$wht_note}");
+            "Payment of " . number_format($payment_amount, 2) . " recorded for invoice #{$inv['invoice_ref']} — method: {$payment_method}. {$status_note_en}{$wht_note}");
         $warn_note = $funds_warn ? ' ' . $funds_warn : '';
         echo json_encode(['success' => true, 'message' => t('Payment recorded. ') . $status_note . $wht_note . $warn_note, 'new_status' => $new_status, 'funds_warning' => $funds_warn]);
     } catch (MoneyPostingException $e) {
@@ -1087,23 +1088,23 @@ if ($action === 'record_payment') {
 if ($action === 'delete') {
     if (!canDelete('received_invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
 
     $id = intval($_POST['id'] ?? 0);
-    if (!$id) { echo json_encode(['success' => false, 'message' => 'ID required']); exit; }
+    if (!$id) { echo json_encode(['success' => false, 'message' => t('ID required')]); exit; }
 
     $chk = $pdo->prepare("SELECT invoice_ref, amount_paid, status, payment_transaction_id FROM supplier_invoices WHERE id = ? AND status != 'deleted'");
     $chk->execute([$id]);
     $row = $chk->fetch(PDO::FETCH_ASSOC);
-    if (!$row) { echo json_encode(['success' => false, 'message' => 'Invoice not found']); exit; }
+    if (!$row) { echo json_encode(['success' => false, 'message' => t('Invoice not found')]); exit; }
 
     // Guard: a Bill with recorded payment(s) must not be deleted. Deleting reverses
     // the AP accrual, but the payment's (Dr AP / Cr Bank) entry would remain →
     // AP corrupted. Require the payment(s) be removed/voided first.
     if (supplierInvoiceHasPayments($pdo, (int)$id)) {
-        echo json_encode(['success' => false, 'message' => 'This Bill has recorded payment(s) and cannot be deleted. Remove or void the payment(s) first.']);
+        echo json_encode(['success' => false, 'message' => t('This Bill has recorded payment(s) and cannot be deleted. Remove or void the payment(s) first.')]);
         exit;
     }
 
@@ -1121,7 +1122,7 @@ if ($action === 'delete') {
             ->execute([$id]);
         $pdo->commit();
         logActivity($pdo, $_SESSION['user_id'], "Deleted received invoice #{$row['invoice_ref']} (ID {$id})");
-        echo json_encode(['success' => true, 'message' => 'Invoice deleted']);
+        echo json_encode(['success' => true, 'message' => t('Invoice deleted')]);
     } catch (PDOException $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log('received_invoices delete: ' . $e->getMessage());
@@ -1132,7 +1133,7 @@ if ($action === 'delete') {
 }
 
 http_response_code(400);
-echo json_encode(['success' => false, 'message' => 'Unknown action']);
+echo json_encode(['success' => false, 'message' => t('Unknown action')]);
 
 // ── File upload helper ─────────────────────────────────────────────────────
 function handleAttachmentUpload(): array {
@@ -1150,17 +1151,17 @@ function handleAttachmentUpload(): array {
 
     $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     if (!in_array($ext, $allowed_ext, true)) {
-        return ['success' => false, 'message' => 'File type not allowed'];
+        return ['success' => false, 'message' => t('File type not allowed')];
     }
 
     $finfo     = new finfo(FILEINFO_MIME_TYPE);
     $real_mime = $finfo->file($file['tmp_name']);
     if (!in_array($real_mime, $allowed_mime, true)) {
-        return ['success' => false, 'message' => 'File content does not match allowed types'];
+        return ['success' => false, 'message' => t('File content does not match allowed types')];
     }
 
     if ($file['size'] > 5 * 1024 * 1024) {
-        return ['success' => false, 'message' => 'File exceeds 5 MB limit'];
+        return ['success' => false, 'message' => t('File exceeds 5 MB limit')];
     }
 
     $safe_name  = bin2hex(random_bytes(16)) . '.' . $ext;
@@ -1178,7 +1179,7 @@ function handleAttachmentUpload(): array {
 
     assertUploadWithinQuota($pdo, (int)$file['size']);
     if (!move_uploaded_file($file['tmp_name'], $upload_dir . $safe_name)) {
-        return ['success' => false, 'message' => 'Upload failed — could not save file'];
+        return ['success' => false, 'message' => t('Upload failed — could not save file')];
     }
 
     return ['success' => true, 'path' => 'uploads/finance/received_invoices/' . $safe_name];

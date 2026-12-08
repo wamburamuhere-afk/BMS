@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit(); }
 
 $id = $_GET['id'] ?? null;
-if (!$id) { echo json_encode(['success'=>false,'message'=>'ID required']); exit(); }
+if (!$id) { echo json_encode(['success'=>false,'message'=>t('ID required')]); exit(); }
 
 $stmt = $pdo->prepare("
     SELECT i.*, m.description as milestone_description
@@ -17,7 +17,7 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$id]);
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$row) { echo json_encode(['success'=>false,'message'=>'Inspection not found']); exit(); }
+if (!$row) { echo json_encode(['success'=>false,'message'=>t('Inspection not found')]); exit(); }
 
 // Load inspectors from inspection_inspectors table
 $ins_stmt = $pdo->prepare("SELECT inspector_name, inspector_org FROM inspection_inspectors WHERE inspection_id = ? ORDER BY sort_order ASC");

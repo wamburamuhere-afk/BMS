@@ -36,23 +36,23 @@ try {
             $rows = $repo->countries($q);
             break;
         case 'regions':
-            if (!$parent_id) throw new InvalidArgumentException('parent_id (country) is required');
+            if (!$parent_id) throw new InvalidArgumentException(t('parent_id (country) is required'));
             $rows = $repo->regionsOf($parent_id, $q);
             break;
         case 'districts':
-            if (!$parent_id) throw new InvalidArgumentException('parent_id (region) is required');
+            if (!$parent_id) throw new InvalidArgumentException(t('parent_id (region) is required'));
             $rows = $repo->districtsOf($parent_id, $q);
             break;
         case 'wards':
-            if (!$parent_id) throw new InvalidArgumentException('parent_id (district) is required');
+            if (!$parent_id) throw new InvalidArgumentException(t('parent_id (district) is required'));
             $rows = $repo->wardsOf($parent_id, $q);
             break;
         case 'villages':
-            if (!$parent_id) throw new InvalidArgumentException('parent_id (ward) is required');
+            if (!$parent_id) throw new InvalidArgumentException(t('parent_id (ward) is required'));
             $rows = $repo->villagesOf($parent_id, $q);
             break;
         default:
-            throw new InvalidArgumentException('Invalid level. Use countries|regions|districts|wards|villages');
+            throw new InvalidArgumentException(t('Invalid level. Use countries|regions|districts|wards|villages'));
     }
 
     // Select2 shape: id + text (+ extras the cascade component uses).
@@ -70,5 +70,5 @@ try {
 } catch (Throwable $e) {
     error_log('location options error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

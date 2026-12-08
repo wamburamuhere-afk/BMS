@@ -7,18 +7,18 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     // Deleting accounts is ADMIN-ONLY (regardless of the chart_of_accounts delete permission).
     if (!isAdmin()) {
-        throw new Exception('Access Denied: only an administrator can delete accounts');
+        throw new Exception(t('Access Denied: only an administrator can delete accounts'));
     }
 
     $account_id = $_POST['delete_id'] ?? $_POST['account_id'] ?? '';
     
     if (empty($account_id)) {
-        throw new Exception('Account ID is required');
+        throw new Exception(t('Account ID is required'));
     }
 
     // Fetch account details for logging BEFORE deletion
@@ -27,7 +27,7 @@ try {
     $account = $accountStmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$account) {
-        throw new Exception('Account not found');
+        throw new Exception(t('Account not found'));
     }
 
     $account_display = $account['account_code'] . ' - ' . $account['account_name'];
@@ -52,9 +52,7 @@ try {
     }
     if (!empty($wiredInto)) {
         throw new Exception(
-            "Cannot delete \"$account_display\" — it is wired into the system ("
-            . implode('; ', $wiredInto)
-            . "). Re-point or clear those configurations first, then delete it."
+            strtr(t('Cannot delete "{0}" — it is wired into the system ({1}). Re-point or clear those configurations first, then delete it.'), ['{0}' => $account_display, '{1}' => (implode('; ',$wiredInto))])
         );
     }
     
@@ -66,7 +64,7 @@ try {
     $result = $checkStmt->fetch(PDO::FETCH_ASSOC);
     
     if ($result['count'] > 0) {
-        throw new Exception('Cannot delete account with existing transactions. Please set it to inactive instead.');
+        throw new Exception(t('Cannot delete account with existing transactions. Please set it to inactive instead.'));
     }
     
     // Check if account has sub-accounts
@@ -77,7 +75,7 @@ try {
     $subResult = $subAccountStmt->fetch(PDO::FETCH_ASSOC);
     
     if ($subResult['count'] > 0) {
-        throw new Exception('Cannot delete account with sub-accounts. Please delete or reassign sub-accounts first.');
+        throw new Exception(t('Cannot delete account with sub-accounts. Please delete or reassign sub-accounts first.'));
     }
     
     // Delete the account (not wired into the system, no transactions, no
@@ -89,7 +87,7 @@ try {
     
     echo json_encode([
         'success' => true,
-        'message' => 'Account deleted successfully'
+        'message' => t('Account deleted successfully')
     ]);
     
 } catch (Exception $e) {

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // scope-audit: skip — customer group members; groups have no project_id
 // Start the buffer
 ob_start();
@@ -147,7 +148,7 @@ function formatCustomerName($customer) {
         <div class="col-md-3">
             <div class="card custom-stat-card text-white"><div class="card-body text-center">
                     <h4 class="mb-0">
-                        <?= $group['group_type'] === 'static' ? t('Manual') : 'Auto' ?>
+                        <?= $group['group_type'] === 'static' ? t('Manual') : t('Auto') ?>
                     </h4>
                     <p class="mb-0"><?= htmlspecialchars(t('Group Type')) ?></p>
                 </div>
@@ -307,9 +308,9 @@ function formatCustomerName($customer) {
                     <h4 class="mt-3 text-muted"><?= htmlspecialchars(t('No Members in Group')) ?></h4>
                     <p class="text-muted">
                         <?php if ($group['group_type'] === 'dynamic'): ?>
-                            No customers currently match the group rules.
+                            <?= t('No customers currently match the group rules.') ?>
                         <?php else: ?>
-                            This group doesn't have any members yet.
+                            <?= t('This group doesn\'t have any members yet.') ?>
                         <?php endif; ?>
                     </p>
                     <?php if ($group['group_type'] === 'static' && $can_edit && count($available_customers) > 0): ?>
@@ -449,20 +450,20 @@ $(document).ready(function() {
         buttons: [
             {
                 extend: 'copyHtml5',
-                text: '<i class="bi bi-clipboard"></i> Copy',
-                titleAttr: 'Copy to clipboard'
+                text: '<i class="bi bi-clipboard"></i> '+<?= tj('Copy') ?>+'',
+                titleAttr: <?= tj('Copy to clipboard') ?>
             },
             {
                 extend: 'excelHtml5',
-                text: '<i class="bi bi-file-excel"></i> Excel',
-                titleAttr: 'Export to Excel',
+                text: '<i class="bi bi-file-excel"></i> '+<?= tj('Excel') ?>+'',
+                titleAttr: <?= tj('Export to Excel') ?>,
                 exportOptions: { columns: ':not(:last-child)' },
                 title: EXPORT_TITLE
             },
             {
                 extend: 'csvHtml5',
                 text: '<i class="bi bi-file-text"></i> CSV',
-                titleAttr: 'Export to CSV',
+                titleAttr: <?= tj('Export to CSV') ?>,
                 exportOptions: { columns: ':not(:last-child)' },
                 title: EXPORT_TITLE
             }
@@ -501,7 +502,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $('#addMembersBtn');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Adding...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Adding...') ?>+'');
 
         $.ajax({
             url: GROUP_URLS.add,
@@ -516,12 +517,12 @@ $(document).ready(function() {
                     }, 1500);
                 } else {
                     $('#add-members-message').empty().append($('<div class="alert alert-danger"></div>').text(response.message));
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-person-plus"></i> Add Selected Members');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-person-plus"></i> '+<?= tj('Add Selected Members') ?>+'');
                 }
             },
             error: function() {
                 $('#add-members-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('An error occurred. Please try again.')) ?></div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-person-plus"></i> Add Selected Members');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-person-plus"></i> '+<?= tj('Add Selected Members') ?>+'');
             }
         });
     });
@@ -534,7 +535,7 @@ $(document).ready(function() {
         updateSelectedCount();
         $('#searchAvailableCustomers').val('');
         $('.customer-row').show();
-        $('#addMembersBtn').prop('disabled', false).html('<i class="bi bi-person-plus"></i> Add Selected Members');
+        $('#addMembersBtn').prop('disabled', false).html('<i class="bi bi-person-plus"></i> '+<?= tj('Add Selected Members') ?>+'');
     });
 });
 

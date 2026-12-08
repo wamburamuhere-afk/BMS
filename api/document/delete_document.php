@@ -6,18 +6,18 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
 
     if (!canDelete('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to delete documents');
+        throw new Exception(t('Access Denied: you do not have permission to delete documents'));
     }
 
     $document_id = isset($_POST['document_id']) ? (int)$_POST['document_id'] : 0;
 
     if ($document_id <= 0) {
-        throw new Exception('Invalid document ID');
+        throw new Exception(t('Invalid document ID'));
     }
 
     // Fetch document details (name included so the log is human-readable)
@@ -26,7 +26,7 @@ try {
     $document = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$document) {
-        throw new Exception('Document not found');
+        throw new Exception(t('Document not found'));
     }
 
     // Check permissions - Admin can delete any file, others can only delete their own
@@ -34,7 +34,7 @@ try {
     $isOwner = $document['uploaded_by'] == $_SESSION['user_id'];
 
     if (!$isAdmin && !$isOwner) {
-        throw new Exception('Permission denied. You can only delete your own documents.');
+        throw new Exception(t('Permission denied. You can only delete your own documents.'));
     }
 
     // Start transaction
@@ -68,7 +68,7 @@ try {
 
         echo json_encode([
             'success' => true,
-            'message' => 'Document deleted successfully'
+            'message' => t('Document deleted successfully')
         ]);
 
     } catch (Exception $e) {

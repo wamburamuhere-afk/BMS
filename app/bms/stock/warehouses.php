@@ -85,7 +85,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Hiding the option in the dropdown is not a control — a tampered POST
         // could still attach the warehouse to a project outside the user's scope.
         if ($project_id !== null && !userCan('project', (int)$project_id)) {
-            $errors[] = "Access denied: that project is not in your assigned scope.";
+            $errors[] = t('Access denied: that project is not in your assigned scope.');
         }
         // The plan's shop limit (+ extra shops bought) — service_plans_plan.md Phase 5.
         if ($status === 'active' && function_exists('tenantCanActivateShop') && !tenantCanActivateShop($pdo)) {
@@ -193,7 +193,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 $safe_name = caseFormat($warehouse_name);
                 if ($visible_to_creator) {
-                    $_SESSION['success'] = [isShopLabel() ? 'Shop added successfully!' : 'Warehouse added successfully!'];
+                    $_SESSION['success'] = [isShopLabel() ? t('Shop added successfully!') : t('Warehouse added successfully!')];
                 } else {
                     // Only reachable if the auto-grant insert itself failed
                     // (e.g. a DB error) — a genuine "created but contact your
@@ -290,7 +290,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
         // Gate the project being assigned — hiding the option is not a control.
         if ($project_id !== null && !userCan('project', (int)$project_id)) {
-            $errors[] = "Access denied: that project is not in your assigned scope.";
+            $errors[] = t('Access denied: that project is not in your assigned scope.');
         }
         if ($status === 'active' && function_exists('tenantCanActivateShop') && !tenantCanActivateShop($pdo, (int)$warehouse_id)) {
             $errors[] = tenantShopLimitMessage();
@@ -338,7 +338,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     require_once __DIR__ . '/../../../core/restaurant_ready_roles.php';
                     restaurantReadyRolesSync($pdo, true);
                 }
-                $_SESSION['success'] = [isShopLabel() ? 'Shop updated successfully!' : 'Warehouse updated successfully!'];
+                $_SESSION['success'] = [isShopLabel() ? t('Shop updated successfully!') : t('Warehouse updated successfully!')];
                 header("Location: warehouses.php");
                 exit();
             } catch (PDOException $e) {
@@ -367,7 +367,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $del_current_project = $del_project_id->fetchColumn();
         if ($del_current_project !== false && $del_current_project !== null
             && !userCan('project', (int)$del_current_project)) {
-            $_SESSION['error'] = [isShopLabel() ? 'Access denied: this shop belongs to a project not in your scope.' : 'Access denied: this warehouse belongs to a project not in your scope.'];
+            $_SESSION['error'] = [isShopLabel() ? t('Access denied: this shop belongs to a project not in your scope.') : t('Access denied: this warehouse belongs to a project not in your scope.')];
             header("Location: warehouses.php");
             exit();
         }
@@ -389,7 +389,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             logActivity($pdo, $user_id, 'Deleted Warehouse', "User deleted warehouse ID: $warehouse_id (movement history preserved)");
-            $_SESSION['success'] = [isShopLabel() ? 'Shop deleted successfully!' : 'Warehouse deleted successfully!'];
+            $_SESSION['success'] = [isShopLabel() ? t('Shop deleted successfully!') : t('Warehouse deleted successfully!')];
             header("Location: warehouses.php");
             exit();
         } catch (PDOException $e) {
@@ -409,7 +409,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $ts_current_project = $ts_project_id->fetchColumn();
         if ($ts_current_project !== false && $ts_current_project !== null
             && !userCan('project', (int)$ts_current_project)) {
-            $_SESSION['error'] = [isShopLabel() ? 'Access denied: this shop belongs to a project not in your scope.' : 'Access denied: this warehouse belongs to a project not in your scope.'];
+            $_SESSION['error'] = [isShopLabel() ? t('Access denied: this shop belongs to a project not in your scope.') : t('Access denied: this warehouse belongs to a project not in your scope.')];
             header("Location: warehouses.php");
             exit();
         }
@@ -425,7 +425,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute([$new_status, $user_id, $warehouse_id]);
 
             logActivity($pdo, $user_id, 'Updated Warehouse Status', "User changed warehouse ID $warehouse_id status to $new_status");
-            $_SESSION['success'] = [isShopLabel() ? 'Shop status updated!' : 'Warehouse status updated!'];
+            $_SESSION['success'] = [isShopLabel() ? t('Shop status updated!') : t('Warehouse status updated!')];
             header("Location: warehouses.php");
             exit();
         } catch (PDOException $e) {
@@ -982,7 +982,7 @@ function get_primary_badge($is_primary) {
         <?php if (!empty($_SESSION['error'])): ?>
         <div class="alert alert-danger alert-dismissible fade show" role="alert">
             <i class="bi bi-exclamation-triangle"></i> <?= implode('<br>', array_map('t', (array)$_SESSION['error'])) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
         </div>
         <?php unset($_SESSION['error']); ?>
         <?php endif; ?>
@@ -990,7 +990,7 @@ function get_primary_badge($is_primary) {
         <?php if (!empty($_SESSION['success'])): ?>
         <div class="alert alert-success alert-dismissible fade show" role="alert">
             <i class="bi bi-check-circle"></i> <?= implode('<br>', array_map('t', (array)$_SESSION['success'])) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
         </div>
         <?php unset($_SESSION['success']); ?>
         <?php endif; ?>
@@ -998,7 +998,7 @@ function get_primary_badge($is_primary) {
         <?php if (!empty($_SESSION['warning'])): ?>
         <div class="alert alert-warning alert-dismissible fade show" role="alert">
             <i class="bi bi-exclamation-circle"></i> <?= implode('<br>', array_map('t', (array)$_SESSION['warning'])) ?>
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
         </div>
         <?php unset($_SESSION['warning']); ?>
         <?php endif; ?>
@@ -1267,7 +1267,7 @@ function get_primary_badge($is_primary) {
                     
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title"><i class="bi bi-plus-circle"></i> <?= wLabel('Add New Warehouse', 'Add New Shop') ?></h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                     </div>
 
                     <div class="modal-body">
@@ -1410,7 +1410,7 @@ function get_primary_badge($is_primary) {
                     
                     <div class="modal-header bg-primary text-white">
                         <h5 class="modal-title"><i class="bi bi-pencil"></i> <?= wLabel('Edit Warehouse', 'Edit Shop') ?></h5>
-                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                     </div>
 
                     <div class="modal-body">
@@ -1435,7 +1435,7 @@ function get_primary_badge($is_primary) {
                 <form method="GET" action="">
                     <div class="modal-header">
                         <h5 class="modal-title"><i class="bi bi-funnel"></i> <?= t('Filters') ?></h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                     </div>
 
                     <div class="modal-body">

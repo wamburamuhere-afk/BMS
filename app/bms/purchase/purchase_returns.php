@@ -474,7 +474,7 @@ $initial_stats = [
                     'own_toggle'  => true,
                     'card'        => '#prCardGrid',
                     'page_length' => 25,
-                    'on_count'    => 'function (n) { $("#returns-count-badge").html(\'<i class="bi bi-check-circle-fill me-1"></i> \' + n + \' records found\'); }',
+                    'on_count'    => 'function (n) { $("#returns-count-badge").html(\'<i class="bi bi-check-circle-fill me-1"></i> \' + n + \' \' + ' . json_encode(t('records found')) . '); }',
                     'on_reload'   => 'loadStats',
                     'filters_js'  => 'function () {
                         return {
@@ -502,7 +502,7 @@ $initial_stats = [
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title"><i class="bi bi-plus-circle"></i> <?= t('Create Purchase Return') ?></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addReturnForm">
                 <div class="modal-body">
@@ -667,7 +667,7 @@ $initial_stats = [
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title"><i class="bi bi-pencil"></i> <?= t('Edit Purchase Return') ?></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="editReturnForm">
                 <div class="modal-body">
@@ -831,7 +831,7 @@ $(document).ready(function() {
     logReportAction('Viewed Purchase Returns List', 'User viewed the purchase returns management list');
 
     // Select2 on filter supplier
-    $('#filter_supplier').select2({ theme: 'bootstrap-5', width: '100%', allowClear: true, placeholder: 'All Suppliers' });
+    $('#filter_supplier').select2({ theme: 'bootstrap-5', width: '100%', allowClear: true, placeholder: <?= tj('All Suppliers') ?> });
 
     // Select2 on warehouse selects in modals
     $('#addReturnModal').on('shown.bs.modal', function() {
@@ -1039,7 +1039,7 @@ function addReturnItem(type = 'add', data = null) {
             <td class="row-sn text-center fw-bold text-muted">${$(container + ' tr').length + 1}</td>
             <td>
                 <input type="text" class="form-control form-control-sm item-name" name="items[${i}][name]"
-                       placeholder="Product name" required readonly
+                       placeholder="${<?= tj('Product name') ?>.replace(/"/g,'&quot;')}" required readonly
                        value="${data ? data.product_name : ''}">
                 <input type="hidden" class="item-product-id"         name="items[${i}][product_id]"              value="${data ? data.product_id || '' : ''}">
                 <input type="hidden" class="item-orig-inv-item-id"   name="items[${i}][original_invoice_item_id]" value="${origInvItemId}">
@@ -1116,7 +1116,7 @@ function searchProducts(term = '') {
     }
     
     if (results.length === 0) {
-        tbody.append(`<tr><td colspan="4" class="text-center text-danger p-3">No products found</td></tr>`);
+        tbody.append(`<tr><td colspan="4" class="text-center text-danger p-3">${<?= tj('No products found') ?>}</td></tr>`);
         return;
     }
     
@@ -1125,7 +1125,7 @@ function searchProducts(term = '') {
             <tr onclick="selectProduct(${product.product_id})">
                 <td>
                     <strong>${product.product_name}</strong><br>
-                    <small class="text-muted">${product.sku || 'No SKU'}</small>
+                    <small class="text-muted">${product.sku || <?= tj('No SKU') ?>}</small>
                 </td>
                 <td>${product.sku || 'N/A'}</td>
                 
@@ -1153,7 +1153,7 @@ function loadWarehouseSuppliers(warehouseId, targetId) {
     const $el = $(`#${targetId}`);
     if ($el.hasClass('select2-hidden-accessible')) $el.select2('destroy');
     if (!warehouseId) {
-        $el.html('<option value="">Select Supplier First</option>');
+        $el.html('<option value="">'+<?= tj('Select Supplier First') ?>+'</option>');
         return;
     }
     $.ajax({
@@ -1162,7 +1162,7 @@ function loadWarehouseSuppliers(warehouseId, targetId) {
         data: { warehouse_id: warehouseId },
         dataType: 'json',
         success: function(response) {
-            let html = '<option value="">Select Supplier</option>';
+            let html = '<option value="">'+<?= tj('Select Supplier') ?>+'</option>';
             if (response.success && response.data) {
                 response.data.forEach(supplier => {
                     html += `<option value="${supplier.supplier_id}">${supplier.supplier_name}</option>`;
@@ -1170,7 +1170,7 @@ function loadWarehouseSuppliers(warehouseId, targetId) {
             }
             $el.html(html);
             const $modal = $el.closest('.modal');
-            $el.select2({ theme: 'bootstrap-5', dropdownParent: $modal.length ? $modal : null, width: '100%', allowClear: true, placeholder: 'Select Supplier' });
+            $el.select2({ theme: 'bootstrap-5', dropdownParent: $modal.length ? $modal : null, width: '100%', allowClear: true, placeholder: <?= tj('Select Supplier') ?> });
 
             // Arrived from a supplier's Purchase Returns tab: the supplier list
             // only exists once a warehouse is chosen, so pre-select it here —
@@ -1186,7 +1186,7 @@ function loadWarehouseSupplierGRNs(warehouseId, supplierId, targetId) {
     const $el = $(`#${targetId}`);
     if ($el.hasClass('select2-hidden-accessible')) $el.select2('destroy');
     if (!warehouseId || !supplierId) {
-        $el.html('<option value="">Select GRN</option>');
+        $el.html('<option value="">'+<?= tj('Select GRN') ?>+'</option>');
         return;
     }
     $.ajax({
@@ -1195,7 +1195,7 @@ function loadWarehouseSupplierGRNs(warehouseId, supplierId, targetId) {
         data: { warehouse_id: warehouseId, supplier_id: supplierId },
         dataType: 'json',
         success: function(response) {
-            let html = '<option value="">Select GRN</option>';
+            let html = '<option value="">'+<?= tj('Select GRN') ?>+'</option>';
             if (response.success && response.data) {
                 response.data.forEach(grn => {
                     html += `<option value="${grn.receipt_id}">${grn.receipt_number} (${formatDate(grn.receipt_date)})</option>`;
@@ -1203,7 +1203,7 @@ function loadWarehouseSupplierGRNs(warehouseId, supplierId, targetId) {
             }
             $el.html(html);
             const $modal = $el.closest('.modal');
-            $el.select2({ theme: 'bootstrap-5', dropdownParent: $modal.length ? $modal : null, width: '100%', allowClear: true, placeholder: 'Select GRN' });
+            $el.select2({ theme: 'bootstrap-5', dropdownParent: $modal.length ? $modal : null, width: '100%', allowClear: true, placeholder: <?= tj('Select GRN') ?> });
         }
     });
 }
@@ -1239,7 +1239,7 @@ function loadGRNItems(receiptId, tableBodyId, type = 'add') {
 function loadInvoicesForReturn(supplierId, targetId) {
     const sel = document.getElementById(targetId);
     if (!sel) return;
-    sel.innerHTML = '<option value="">Select Invoice</option>';
+    sel.innerHTML = '<option value="">'+<?= tj('Select Invoice') ?>+'</option>';
     if (!supplierId) return;
     $.getJSON('<?= getUrl('api/get_invoices_for_return.php') ?>', { supplier_id: supplierId }, function(res) {
         if (res.success && res.data && res.data.length) {
@@ -1276,7 +1276,7 @@ function loadInvoiceItemsForReturn(invoiceId, bodyId) {
                 addReturnItem('add', mappedItem);
             });
         } else {
-            Swal.fire({ icon: 'info', title: 'No items', text: 'No returnable items found on this invoice.' });
+            Swal.fire({ icon: 'info', title: <?= tj('No items') ?>, text: <?= tj('No returnable items found on this invoice.') ?> });
         }
     });
 }
@@ -1309,7 +1309,7 @@ function createPurchaseReturn() {
         }
     });
     if (overError) {
-        Swal.fire({ icon: 'error', title: 'Qty exceeded', text: overError });
+        Swal.fire({ icon: 'error', title: <?= tj('Qty exceeded') ?>, text: overError });
         return;
     }
 
@@ -1325,14 +1325,14 @@ function createPurchaseReturn() {
             if (response.success) {
                 logReportAction('Created Purchase Return', 'User created a new purchase return');
                 $('#addReturnModal').modal('hide');
-                Swal.fire('Success', response.message, 'success');
+                Swal.fire(<?= tj('Success') ?>, response.message, 'success');
                 refreshTable();
             } else {
                 $('#add-return-message').html('<div class="alert alert-danger">' + response.message + '</div>');
             }
         },
         error: function() {
-            $('#add-return-message').html('<div class="alert alert-danger">Server error. Please try again.</div>');
+            $('#add-return-message').html('<div class="alert alert-danger">'+<?= tj('Server error. Please try again.') ?>+'</div>');
         }
     });
 }
@@ -1384,7 +1384,7 @@ function editReturn(id) {
 
             $('#editReturnModal').modal('show');
         } else {
-            Swal.fire('Error', response.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, response.message, 'error');
         }
     }, 'json');
 }
@@ -1402,14 +1402,14 @@ function updatePurchaseReturn() {
             if (response.success) {
                 logReportAction('Updated Purchase Return', 'User updated purchase return');
                 $('#editReturnModal').modal('hide');
-                Swal.fire('Success', response.message, 'success');
+                Swal.fire(<?= tj('Success') ?>, response.message, 'success');
                 refreshTable();
             } else {
                 $('#edit-return-message').html('<div class="alert alert-danger">' + response.message + '</div>');
             }
         },
         error: function() {
-            $('#edit-return-message').html('<div class="alert alert-danger">Server error. Please try again.</div>');
+            $('#edit-return-message').html('<div class="alert alert-danger">'+<?= tj('Server error. Please try again.') ?>+'</div>');
         }
     });
 }

@@ -14,7 +14,7 @@ if (!canView('leaves')) die(t("Access Denied"));
 // Get current user name for the footer
 $user_stmt = $pdo->prepare("SELECT username FROM users WHERE user_id = ?");
 $user_stmt->execute([$_SESSION['user_id']]);
-$current_username = $user_stmt->fetchColumn() ?: 'System';
+$current_username = $user_stmt->fetchColumn() ?: t('System');
 
 // Get Leave ID
 $leave_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
@@ -149,7 +149,7 @@ $company_logo = $settings['company_logo'] ?? '';
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt; font-family: sans-serif;"><?= caseFormat($company_name) ?></h1>
         <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px; font-family: sans-serif;"><?= htmlspecialchars(t('LEAVE APPLICATION REPORT')) ?></h2>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
-        <p style="text-align: right; font-weight: 600; color: #475569; margin-bottom: 20px; font-size: 12px; font-family: sans-serif;"><?= htmlspecialchars(t('REFERENCE:')) ?> #LEV-<?= $leave['leave_id'] ?> &nbsp;|&nbsp; DATE: <?= date('d M Y') ?></p>
+        <p style="text-align: right; font-weight: 600; color: #475569; margin-bottom: 20px; font-size: 12px; font-family: sans-serif;"><?= htmlspecialchars(t('REFERENCE:')) ?> #LEV-<?= $leave['leave_id'] ?> &nbsp;|&nbsp; <?= t('DATE:') ?> <?= date('d M Y') ?></p>
     </div>
 
     <!-- Employee Section -->
@@ -215,7 +215,7 @@ $company_logo = $settings['company_logo'] ?? '';
             </div>
             <div class="field">
                 <div class="label"><?= htmlspecialchars(t('Authorized By')) ?></div>
-                <div class="value"><?= caseFormat($leave['approved_by_name'] ?? 'PENDING REVIEW') ?></div>
+                <div class="value"><?= caseFormat($leave['approved_by_name'] ?? t('PENDING REVIEW')) ?></div>
             </div>
         </div>
     </div>

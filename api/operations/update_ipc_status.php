@@ -9,7 +9,7 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canEdit('projects')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to change IPC status']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to change IPC status')]);
     exit();
 }
 
@@ -17,7 +17,7 @@ $ipc_id    = intval($_POST['ipc_id'] ?? 0);
 $newStatus = trim($_POST['status'] ?? '');
 
 if (!$ipc_id || !in_array($newStatus, ['Viewed', 'Approved'])) {
-    echo json_encode(['success'=>false,'message'=>'Invalid request']); exit();
+    echo json_encode(['success'=>false,'message'=>t('Invalid request')]); exit();
 }
 
 try {
@@ -27,7 +27,7 @@ try {
     $ipc_project_id = $proj->fetchColumn();
     if ($ipc_project_id && function_exists('userCan') && !userCan('project', (int)$ipc_project_id)) {
         http_response_code(403);
-        echo json_encode(['success'=>false,'message'=>'Access denied: project not in your scope.']);
+        echo json_encode(['success'=>false,'message'=>t('Access denied: project not in your scope.')]);
         exit();
     }
 
@@ -36,10 +36,10 @@ try {
     $current = $stmt->fetchColumn();
 
     if ($newStatus === 'Viewed' && $current !== 'Draft') {
-        echo json_encode(['success'=>false,'message'=>'Only Draft IPCs can be marked as Reviewed']); exit();
+        echo json_encode(['success'=>false,'message'=>t('Only Draft IPCs can be marked as Reviewed')]); exit();
     }
     if ($newStatus === 'Approved' && $current !== 'Viewed') {
-        echo json_encode(['success'=>false,'message'=>'Only Viewed IPCs can be Approved']); exit();
+        echo json_encode(['success'=>false,'message'=>t('Only Viewed IPCs can be Approved')]); exit();
     }
 
     $userId = $_SESSION['user_id'];
@@ -71,19 +71,18 @@ try {
     // a ledger warning. Idempotent on (entity_type='ipc', ipc_id), so a warned
     // approval is healed by re-approving flows or the posting backfill.
     // (postIpcRevenue posts via ledger_post.php, which is internally atomic.)
-    $resp = ['success' => true, 'message' => 'Status updated to ' . $newStatus];
+    $resp = ['success' => true, 'message' => strtr(t('Status updated to {0}'), ['{0}' => $newStatus])];
     if ($newStatus === 'Approved') {
         $ipc_post = postIpcRevenue($pdo, (int)$ipc_id, (int)$userId);
         if (!empty($ipc_post['posted']) && !empty($ipc_post['entry_id'])) {
             $resp['journal_entry_id'] = $ipc_post['entry_id'];
         } elseif (($ipc_post['reason'] ?? '') === 'accounts_not_configured') {
-            $resp['ledger_warning'] = 'IPC approved, but no ledger entry was created — the Accounts '
-                                    . 'Receivable / Contract Revenue account could not be resolved.';
+            $resp['ledger_warning'] = t('IPC approved, but no ledger entry was created — the Accounts Receivable / Contract Revenue account could not be resolved.');
         } elseif (($ipc_post['reason'] ?? '') === 'post_error') {
-            $resp['ledger_warning'] = 'IPC approved, but the contract-revenue entry failed to post — see the server log.';
+            $resp['ledger_warning'] = t('IPC approved, but the contract-revenue entry failed to post — see the server log.');
         }
     }
     echo json_encode($resp);
 } catch (Throwable $e) {
-    echo json_encode(['success'=>false,'message'=>'DB error: '.$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>strtr(t('DB error: {0}'), ['{0}' => $e->getMessage()])]);
 }

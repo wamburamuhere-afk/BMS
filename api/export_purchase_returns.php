@@ -7,7 +7,7 @@ require_once __DIR__ . '/../roots.php';
 
 // Check permissions
 if (!isset($_SESSION['user_id'])) {
-    die("Unauthorized access");
+    die(t('Unauthorized access'));
 }
 
 try {
@@ -25,7 +25,7 @@ try {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, ['Return Number', 'Date', 'Supplier', 'PO Number', 'Items Count', 'Total Value', 'Reason', 'Status', 'Notes']);
+    fputcsv($output, [t('Return Number'), 'Date', 'Supplier', 'PO Number', 'Items Count', t('Total Value'), 'Reason', 'Status', 'Notes']);
 
     // Build query with filters
     $query = "
@@ -89,6 +89,6 @@ try {
     exit();
 
 } catch (Exception $e) {
-    die("Export Failed: " . $e->getMessage());
+    die(strtr(t('Export Failed: {0}'), ['{0}' => $e->getMessage()]));
 }
 ?>

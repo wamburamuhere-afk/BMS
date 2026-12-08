@@ -23,11 +23,11 @@ $attention = (isset($_GET['attention']) && $_GET['attention'] === '1');
 if (($action === 'download' || $action === 'view') && $document_id > 0) {
     if (!isAuthenticated() || !canView('document_library')) {
         http_response_code(403);
-        die('Access Denied');
+        die(t('Access Denied'));
     }
     if (!userCanAccessDocument($pdo, $document_id)) {
         http_response_code(403);
-        die('Access Denied: this document is not shared with you');
+        die(t('Access Denied: this document is not shared with you'));
     }
     serveDocumentLocal($pdo, $document_id, $action === 'view');
     exit;
@@ -50,7 +50,7 @@ function handleDocumentUploadLocal($pdo, $post_data, $files) {
         $upload_dir = 'uploads/document_library/';
         if (!file_exists($upload_dir)) {
             if (!mkdir($upload_dir, 0755, true)) {
-                throw new Exception("Failed to create upload directory");
+                throw new Exception(t('Failed to create upload directory'));
             }
         }
 
@@ -60,11 +60,11 @@ function handleDocumentUploadLocal($pdo, $post_data, $files) {
         $max_size = 50 * 1024 * 1024; // 50MB
 
         if (!in_array($file_ext, $allowed_types)) {
-            throw new Exception("File type not allowed.");
+            throw new Exception(t('File type not allowed.'));
         }
 
         if ($file['size'] > $max_size) {
-            throw new Exception("File size exceeds 50MB limit");
+            throw new Exception(t('File size exceeds 50MB limit'));
         }
 
         $filename = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9\.]/', '_', $file['name']);
@@ -72,7 +72,7 @@ function handleDocumentUploadLocal($pdo, $post_data, $files) {
 
         assertUploadWithinQuota($pdo, (int)$file['size']);
         if (!move_uploaded_file($file['tmp_name'], $target_path)) {
-            throw new Exception("Failed to upload file");
+            throw new Exception(t('Failed to upload file'));
         }
 
         $stmt = $pdo->prepare("
@@ -119,10 +119,10 @@ function deleteDocumentLocal($pdo, $document_id) {
         $stmt->execute([$document_id]);
         $document = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$document) throw new Exception("Document not found");
+        if (!$document) throw new Exception(t('Document not found'));
 
         if ($_SESSION['user_role'] !== 'Admin' && $document['uploaded_by'] != $_SESSION['user_id']) {
-            throw new Exception("Permission denied");
+            throw new Exception(t('Permission denied'));
         }
 
         if (file_exists($document['file_path'])) {
@@ -161,7 +161,7 @@ function serveDocumentLocal($pdo, $document_id, $inline = false) {
         $document = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$document) {
-            die("Document record not found.");
+            die(t('Document record not found.'));
         }
 
         $file_path = $document['file_path'];
@@ -171,7 +171,7 @@ function serveDocumentLocal($pdo, $document_id, $inline = false) {
         }
 
         if (!file_exists($file_path)) {
-            die("Physical file not found at: " . $file_path);
+            die(strtr(t('Physical file not found at: {0}'), ['{0}' => $file_path]));
         }
 
         if (!$inline) {
@@ -218,13 +218,13 @@ function serveDocumentLocal($pdo, $document_id, $inline = false) {
 
         // Final check to ensure no output
         if (headers_sent()) {
-            die("Headers already sent. Cannot download file.");
+            die(t('Headers already sent. Cannot download file.'));
         }
 
         readfile($file_path);
         exit;
     } catch (Exception $e) {
-        die("Download Error: " . $e->getMessage());
+        die(strtr(t('Download Error: {0}'), ['{0}' => $e->getMessage()]));
     }
 }
 
@@ -237,16 +237,16 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
                 <div class="card-body p-4">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h2 class="mb-1 fw-bold text-primary"><i class="bi bi-folder2-open"></i> Document Library</h2>
-                            <p class="mb-0 text-muted">Manage and organize your business documents securely</p>
+                            <h2 class="mb-1 fw-bold text-primary"><i class="bi bi-folder2-open"></i> <?= t('Document Library') ?></h2>
+                            <p class="mb-0 text-muted"><?= t('Manage and organize your business documents securely') ?></p>
                         </div>
                         <div class="d-flex gap-2">
                             <?php if (canCreate('documents')): ?>
                             <a href="<?= getUrl('new_document') ?>" class="btn btn-outline-primary shadow-sm px-4">
-                                <i class="bi bi-file-earmark-plus me-1"></i> Create Document
+                                <i class="bi bi-file-earmark-plus me-1"></i> <?= t('Create Document') ?>
                             </a>
                             <button type="button" class="btn btn-primary shadow-sm px-4" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
-                                <i class="bi bi-cloud-upload me-1"></i> Upload Document
+                                <i class="bi bi-cloud-upload me-1"></i> <?= t('Upload Document') ?>
                             </button>
                             <?php endif; ?>
                         </div>
@@ -264,7 +264,7 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0 fw-bold" id="stat-total-docs">0</h4>
-                            <p class="small mb-0 opacity-75">Total Documents</p>
+                            <p class="small mb-0 opacity-75"><?= t('Total Documents') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-files opacity-50" style="font-size: 2rem;"></i>
@@ -278,8 +278,8 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
-                            <h4 class="mb-0 fw-bold" id="stat-total-size">0 KB</h4>
-                            <p class="small mb-0 opacity-75">Storage Used</p>
+                            <h4 class="mb-0 fw-bold" id="stat-total-size"><?= t('0 KB') ?></h4>
+                            <p class="small mb-0 opacity-75"><?= t('Storage Used') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-hdd-fill opacity-50" style="font-size: 2rem;"></i>
@@ -294,7 +294,7 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0 fw-bold" id="stat-recent-uploads">0</h4>
-                            <p class="small mb-0 opacity-75">Recent Uploads</p>
+                            <p class="small mb-0 opacity-75"><?= t('Recent Uploads') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-cloud-arrow-up opacity-50" style="font-size: 2rem;"></i>
@@ -309,7 +309,7 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0 fw-bold" id="stat-recent-downloads">0</h4>
-                            <p class="small mb-0 opacity-75">Recent Downloads</p>
+                            <p class="small mb-0 opacity-75"><?= t('Recent Downloads') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-download opacity-50" style="font-size: 2rem;"></i>
@@ -324,7 +324,7 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
                     <div class="d-flex justify-content-between align-items-center">
                         <div>
                             <h4 class="mb-0 fw-bold" id="stat-expiring-soon">0</h4>
-                            <p class="small mb-0 opacity-75">Expiring Soon</p>
+                            <p class="small mb-0 opacity-75"><?= t('Expiring Soon') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-hourglass-split opacity-50" style="font-size: 2rem;"></i>
@@ -339,10 +339,10 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
     <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center gap-2 mb-4 d-print-none" style="background:#fff9e6; border-left:5px solid #ffc107 !important; border-radius:10px;">
         <i class="bi bi-funnel-fill fs-5 text-warning"></i>
         <div class="flex-grow-1">
-            <strong>Showing only documents that need attention</strong>
-            <span class="text-muted small d-block">Expiring within 30 days.</span>
+            <strong><?= t('Showing only documents that need attention') ?></strong>
+            <span class="text-muted small d-block"><?= t('Expiring within 30 days.') ?></span>
         </div>
-        <a href="<?= getUrl('document_library') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> Show all documents</a>
+        <a href="<?= getUrl('document_library') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> <?= t('Show all documents') ?></a>
     </div>
     <?php endif; ?>
 
@@ -352,49 +352,49 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
             <form id="filterForm">
                 <div class="row g-3 align-items-center">
                     <div class="col-md-3">
-                        <label class="form-label small fw-bold text-muted mb-1">Category</label>
+                        <label class="form-label small fw-bold text-muted mb-1"><?= t('Category') ?></label>
                         <select class="form-select bg-light border-0 select2-static" id="categoryFilter" style="border-radius: 8px;">
-                            <option value="">All Categories</option>
+                            <option value=""><?= t('All Categories') ?></option>
                             <?php foreach ($categories as $cat): ?>
                                 <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['category_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold text-muted mb-1">File Type</label>
+                        <label class="form-label small fw-bold text-muted mb-1"><?= t('File Type') ?></label>
                         <select class="form-select bg-light border-0" id="typeFilter" style="border-radius: 8px;">
-                            <option value="">All Types</option>
+                            <option value=""><?= t('All Types') ?></option>
                             <option value="pdf">PDF</option>
-                            <option value="doc">Word (.doc/docx)</option>
-                            <option value="xls">Excel (.xls/xlsx)</option>
-                            <option value="jpg">Image (JPG/PNG)</option>
+                            <option value="doc"><?= t('Word (.doc/docx)') ?></option>
+                            <option value="xls"><?= t('Excel (.xls/xlsx)') ?></option>
+                            <option value="jpg"><?= t('Image (JPG/PNG)') ?></option>
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold text-muted mb-1">Access</label>
+                        <label class="form-label small fw-bold text-muted mb-1"><?= t('Access') ?></label>
                         <select class="form-select bg-light border-0" id="accessFilter" style="border-radius: 8px;">
-                            <option value="">All Access</option>
-                            <option value="public">Public</option>
-                            <option value="private">Private</option>
-                            <option value="restricted">Restricted</option>
+                            <option value=""><?= t('All Access') ?></option>
+                            <option value="public"><?= t('Public') ?></option>
+                            <option value="private"><?= t('Private') ?></option>
+                            <option value="restricted"><?= t('Restricted') ?></option>
                         </select>
                     </div>
                     <div class="col-md-2">
-                        <label class="form-label small fw-bold text-muted mb-1">Expiry Status</label>
+                        <label class="form-label small fw-bold text-muted mb-1"><?= t('Expiry Status') ?></label>
                         <select class="form-select bg-light border-0" id="expiryFilter" style="border-radius: 8px;">
-                            <option value="" <?= $attention ? '' : 'selected' ?>>All Expiry</option>
-                            <option value="expiring" <?= $attention ? 'selected' : '' ?>>Expiring Soon (&le;30d)</option>
-                            <option value="expired">Expired</option>
-                            <option value="active">Active</option>
-                            <option value="none">No Expiry Date</option>
+                            <option value="" <?= $attention ? '' : 'selected' ?>><?= t('All Expiry') ?></option>
+                            <option value="expiring" <?= $attention ? 'selected' : '' ?>><?= t('Expiring Soon (≤30d)') ?></option>
+                            <option value="expired"><?= t('Expired') ?></option>
+                            <option value="active"><?= t('Active') ?></option>
+                            <option value="none"><?= t('No Expiry Date') ?></option>
                         </select>
                     </div>
                     <div class="col-md-3 d-flex align-items-end gap-2">
                         <button type="button" class="btn btn-primary px-4 shadow-sm" onclick="applyFilters()" style="border-radius: 8px; height: 38px;">
-                            <i class="bi bi-funnel"></i> Filter
+                            <i class="bi bi-funnel"></i> <?= t('Filter') ?>
                         </button>
                         <button type="button" class="btn btn-outline-secondary px-4" onclick="clearFilters()" style="border-radius: 8px; height: 38px;">
-                            <i class="bi bi-x-circle"></i> Clear
+                            <i class="bi bi-x-circle"></i> <?= t('Clear') ?>
                         </button>
                     </div>
                 </div>
@@ -406,24 +406,24 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
     <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
         <div class="d-flex align-items-center gap-3">
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#documentsTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
-                    <option value="-1">All</option>
+                    <option value="-1"><?= t('All') ?></option>
                 </select>
             </div>
 
             <button type="button" class="btn btn-white shadow-sm border px-3 py-1 d-flex align-items-center gap-2" id="exportDocuments" style="border-radius: 8px; background: white;">
-                <i class="bi bi-file-earmark-excel text-success"></i> <span class="small fw-bold text-muted">Export List</span>
+                <i class="bi bi-file-earmark-excel text-success"></i> <span class="small fw-bold text-muted"><?= t('Export List') ?></span>
             </button>
         </div>
 
         <div class="input-group input-group-sm shadow-sm" style="width: 250px; border-radius: 8px; overflow: hidden; border: 1px solid #dee2e6;">
             <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-            <input type="text" id="lib_search" class="form-control border-0 p-2" placeholder="Search library...">
+            <input type="text" id="lib_search" class="form-control border-0 p-2" placeholder="<?= htmlspecialchars(t('Search library...')) ?>">
         </div>
     </div>
 
@@ -431,13 +431,13 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
     <div class="card shadow-sm border-0" style="border-radius: 12px; overflow: hidden;">
         <div class="card-header bg-white py-3 border-bottom">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0 fw-bold text-primary">Document List</h5>
+                <h5 class="mb-0 fw-bold text-primary"><?= t('Document List') ?></h5>
                 <div class="d-flex align-items-center gap-2">
                     <div class="btn-group shadow-sm d-none d-md-flex" role="group">
                         <button type="button" class="btn btn-primary btn-sm border" onclick="toggleDocsView('table')" id="docs-btn-table"><i class="bi bi-table"></i></button>
                         <button type="button" class="btn btn-light btn-sm border" onclick="toggleDocsView('card')" id="docs-btn-card"><i class="bi bi-grid"></i></button>
                     </div>
-                    <span class="badge bg-success-soft text-success" id="stat-records-filtered">0 documents</span>
+                    <span class="badge bg-success-soft text-success" id="stat-records-filtered"><?= t('0 documents') ?></span>
                 </div>
             </div>
         </div>
@@ -447,16 +447,16 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
                 <table id="documentsTable" data-bms-toggle="off" class="table table-hover align-middle" style="width:100%">
                     <thead class="bg-light text-muted small uppercase">
                         <tr>
-                            <th>S/NO</th>
-                            <th>Document Name</th>
-                            <th>Category</th>
-                            <th>Size</th>
-                            <th>Downloads</th>
-                            <th>Uploaded By</th>
-                            <th>Uploaded At</th>
-                            <th>Access</th>
-                            <th>Expiry</th>
-                            <th class="text-end">Actions</th>
+                            <th><?= t('S/NO') ?></th>
+                            <th><?= t('Document Name') ?></th>
+                            <th><?= t('Category') ?></th>
+                            <th><?= t('Size') ?></th>
+                            <th><?= t('Downloads') ?></th>
+                            <th><?= t('Uploaded By') ?></th>
+                            <th><?= t('Uploaded At') ?></th>
+                            <th><?= t('Access') ?></th>
+                            <th><?= t('Expiry') ?></th>
+                            <th class="text-end"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody class="small">
@@ -475,65 +475,65 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-cloud-upload"></i> Upload New Document</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><i class="bi bi-cloud-upload"></i> <?= t('Upload New Document') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="uploadDocumentForm" enctype="multipart/form-data">
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label for="document_name" class="form-label">Document Title</label>
-                            <input type="text" class="form-control" id="document_name" name="document_name" required placeholder="e.g. Loan Agreement Template">
+                            <label for="document_name" class="form-label"><?= t('Document Title') ?></label>
+                            <input type="text" class="form-control" id="document_name" name="document_name" required placeholder="<?= htmlspecialchars(t('e.g. Loan Agreement Template')) ?>">
                         </div>
                         <div class="col-md-6">
-                            <label for="category_id" class="form-label">Category</label>
+                            <label for="category_id" class="form-label"><?= t('Category') ?></label>
                             <select class="form-select select2-static" id="category_id" name="category_id">
-                                <option value="">Select Category</option>
+                                <option value=""><?= t('Select Category') ?></option>
                                 <?php foreach ($categories as $cat): ?>
                                     <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['category_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label for="description" class="form-label">Description</label>
-                            <textarea class="form-control" id="description" name="description" rows="2" placeholder="Brief details about the document..."></textarea>
+                            <label for="description" class="form-label"><?= t('Description') ?></label>
+                            <textarea class="form-control" id="description" name="description" rows="2" placeholder="<?= htmlspecialchars(t('Brief details about the document...')) ?>"></textarea>
                         </div>
                         <div class="col-md-6">
-                            <label for="version" class="form-label">Version</label>
+                            <label for="version" class="form-label"><?= t('Version') ?></label>
                             <input type="text" class="form-control" id="version" name="version" value="1.0">
                         </div>
                         <div class="col-md-6">
-                            <label for="access_level" class="form-label">Access Level</label>
+                            <label for="access_level" class="form-label"><?= t('Access Level') ?></label>
                             <select class="form-select" id="access_level" name="access_level">
-                                <option value="private">Private</option>
-                                <option value="restricted">Restricted</option>
-                                <option value="public">Public</option>
+                                <option value="private"><?= t('Private') ?></option>
+                                <option value="restricted"><?= t('Restricted') ?></option>
+                                <option value="public"><?= t('Public') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label for="issue_date" class="form-label">Issue Date</label>
+                            <label for="issue_date" class="form-label"><?= t('Issue Date') ?></label>
                             <input type="date" class="form-control" id="issue_date" name="issue_date">
-                            <div class="form-text">Date the document was issued / became valid.</div>
+                            <div class="form-text"><?= t('Date the document was issued / became valid.') ?></div>
                         </div>
                         <div class="col-md-6">
-                            <label for="expire_date" class="form-label">Expire Date</label>
+                            <label for="expire_date" class="form-label"><?= t('Expire Date') ?></label>
                             <input type="date" class="form-control" id="expire_date" name="expire_date">
-                            <div class="form-text">Leave blank if the document never expires. Reminders fire 30, 14, 7 &amp; 1 day before.</div>
+                            <div class="form-text"><?= t('Leave blank if the document never expires. Reminders fire 30, 14, 7 & 1 day before.') ?></div>
                         </div>
                         <div class="col-12">
-                            <label for="tags" class="form-label">Tags (comma separated)</label>
-                            <input type="text" class="form-control" id="tags" name="tags" placeholder="legal, loan, agreement">
+                            <label for="tags" class="form-label"><?= t('Tags (comma separated)') ?></label>
+                            <input type="text" class="form-control" id="tags" name="tags" placeholder="<?= htmlspecialchars(t('legal, loan, agreement')) ?>">
                         </div>
                         <div class="col-12">
-                            <label for="document_file" class="form-label">File Selection</label>
+                            <label for="document_file" class="form-label"><?= t('File Selection') ?></label>
                             <input type="file" class="form-control" id="document_file" name="document_file" required>
-                            <div class="form-text">PDF, Word, Excel, Images are allowed. Max size 50MB.</div>
+                            <div class="form-text"><?= t('PDF, Word, Excel, Images are allowed. Max size 50MB.') ?></div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary" id="btnUploadDoc">Start Upload</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary" id="btnUploadDoc"><?= t('Start Upload') ?></button>
                 </div>
             </form>
         </div>
@@ -604,7 +604,7 @@ $(document).ready(function() {
             { 
                 data: 'category_name',
                 render: (data, t, row) => {
-                    let html = data ? `<span class="badge mb-1" style="background-color: ${row.category_color || '#6c757d'}">${escapeHtml(data)}</span>` : '<span class="text-muted small">General</span>';
+                    let html = data ? `<span class="badge mb-1" style="background-color: ${row.category_color || '#6c757d'}">${escapeHtml(data)}</span>` : '<span class="text-muted small">'+<?= tj('General') ?>+'</span>';
                     if (row.template_name) {
                         html += `<br><span class="badge bg-purple-subtle text-purple border border-purple-subtle small" style="font-size: 0.7rem;"><i class="bi bi-magic"></i> ${escapeHtml(row.template_name)}</span>`;
                     }
@@ -652,21 +652,21 @@ $(document).ready(function() {
                             <i class="bi bi-gear"></i> <i class="bi bi-caret-down-fill" style="font-size: 0.75rem;"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="${APP_URL}/document_library?action=download&document_id=${row.id}"><i class="bi bi-download"></i> Download</a></li>
+                            <li><a class="dropdown-item" href="${APP_URL}/document_library?action=download&document_id=${row.id}"><i class="bi bi-download"></i> ${<?= tj('Download') ?>}</a></li>
                             <li><a class="dropdown-item" href="${APP_URL}/document_library?action=view&document_id=${row.id}" target="_blank" onclick="logReportAction('Viewed Document Online', 'User viewed document: ${escapeHtml(row.document_name).replace(/'/g, '&apos;')} in browser')"><i class="bi bi-eye"></i> View Online</a></li>
-                            <li><a class="dropdown-item" href="#" onclick="openDocActivity(${row.id}, '${escapeHtml(row.document_name).replace(/'/g, '&apos;')}'); return false;"><i class="bi bi-chat-square-text"></i> Comments &amp; Access</a></li>`;
+                            <li><a class="dropdown-item" href="#" onclick="openDocActivity(${row.id}, '${escapeHtml(row.document_name).replace(/'/g, '&apos;')}'); return false;"><i class="bi bi-chat-square-text"></i> ${<?= tj('Comments & Access') ?>}</a></li>`;
 
                     // "Create Document" letters only — the creator (or an admin) can
                     // reopen it for further editing, or duplicate it as a new draft.
                     const ownsIt = row.source === 'created' && (String(row.uploaded_by) === String(userPermissions.currentUserId) || userPermissions.isAdmin);
                     if (ownsIt && userPermissions.canCreate) {
-                        html += `<li><a class="dropdown-item" href="${APP_URL}/create_document?document_id=${row.id}"><i class="bi bi-pencil"></i> Edit</a></li>
-                            <li><a class="dropdown-item" href="#" onclick="duplicateLibraryDocument(${row.id})"><i class="bi bi-files"></i> Duplicate</a></li>`;
+                        html += `<li><a class="dropdown-item" href="${APP_URL}/create_document?document_id=${row.id}"><i class="bi bi-pencil"></i> ${<?= tj('Edit') ?>}</a></li>
+                            <li><a class="dropdown-item" href="#" onclick="duplicateLibraryDocument(${row.id})"><i class="bi bi-files"></i> ${<?= tj('Duplicate') ?>}</a></li>`;
                     }
 
                     if (userPermissions.canDelete) {
                         html += `<li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#" onclick="confirmDelete(${row.id})"><i class="bi bi-trash"></i> Delete</a></li>`;
+                            <li><a class="dropdown-item text-danger" href="#" onclick="confirmDelete(${row.id})"><i class="bi bi-trash"></i> ${<?= tj('Delete') ?>}</a></li>`;
                     }
 
                     html += `</ul></div>`;
@@ -689,7 +689,7 @@ $(document).ready(function() {
     // Select2 for filter
     $('#categoryFilter').select2({
         theme: 'bootstrap-5',
-        placeholder: 'All Categories',
+        placeholder: <?= tj('All Categories') ?>,
         allowClear: true,
         width: '100%'
     });
@@ -700,7 +700,7 @@ $(document).ready(function() {
             $('#category_id').select2({
                 theme: 'bootstrap-5',
                 dropdownParent: $('#uploadDocumentModal'),
-                placeholder: 'Select Category',
+                placeholder: <?= tj('Select Category') ?>,
                 allowClear: true,
                 width: '100%'
             });
@@ -766,7 +766,7 @@ function renderDocsCards() {
     if (!dtDocs) return;
     const rows = dtDocs.rows({ page: 'current' }).data();
     if (!rows.length) {
-        grid.append('<div class="col-12"><p class="text-center text-muted py-4">No documents found.</p></div>');
+        grid.append('<div class="col-12"><p class="text-center text-muted py-4">'+<?= tj('No documents found.') ?>+'</p></div>');
         return;
     }
     rows.each(function(row) {
@@ -775,7 +775,7 @@ function renderDocsCards() {
         const date = new Date(row.uploaded_at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'});
         const categoryHtml = row.category_name
             ? `<span class="badge" style="background-color:${row.category_color || '#6c757d'};font-size:0.68rem;">${escapeHtml(row.category_name)}</span>`
-            : '<span class="text-muted" style="font-size:0.75rem;">General</span>';
+            : '<span class="text-muted" style="font-size:0.75rem;">'+<?= tj('General') ?>+'</span>';
         grid.append(`
             <div class="col-12">
                 <div class="card border-0 shadow-sm" style="border-radius:10px;">
@@ -789,10 +789,10 @@ function renderDocsCards() {
                         </div>
                         <div style="font-size:0.78rem;color:#555;">
                             ${categoryHtml} &nbsp;
-                            <small class="text-muted">Size:</small> ${formatFileSize(row.file_size)} &nbsp;
-                            <small class="text-muted">By:</small> ${escapeHtml(row.uploaded_by_name)}<br>
-                            <small class="text-muted">Date:</small> ${date} &nbsp;
-                            <small class="text-muted">Expiry:</small> ${getExpiryBadge(row.expire_date)}
+                            <small class="text-muted">${<?= tj('Size:') ?>}</small> ${formatFileSize(row.file_size)} &nbsp;
+                            <small class="text-muted">${<?= tj('By:') ?>}</small> ${escapeHtml(row.uploaded_by_name)}<br>
+                            <small class="text-muted">${<?= tj('Date:') ?>}</small> ${date} &nbsp;
+                            <small class="text-muted">${<?= tj('Expiry:') ?>}</small> ${getExpiryBadge(row.expire_date)}
                         </div>
                     </div>
                     <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
@@ -808,13 +808,13 @@ function renderDocsCards() {
 
 function confirmDelete(id) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You won't be able to revert this document deletion!",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You won\'t be able to revert this document deletion!') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -826,13 +826,13 @@ function confirmDelete(id) {
                     if (response.success) {
                         logReportAction('Deleted Document', 'User successfully deleted document ID: ' + id);
                         $('#documentsTable').DataTable().ajax.reload();
-                        Swal.fire('Deleted!', 'Document has been deleted.', 'success');
+                        Swal.fire(<?= tj('Deleted!') ?>, <?= tj('Document has been deleted.') ?>, 'success');
                     } else {
-                        Swal.fire('Error!', response.message, 'error');
+                        Swal.fire(<?= tj('Error!') ?>, response.message, 'error');
                     }
                 },
                 error: function() {
-                    Swal.fire('Error!', 'Failed to delete document. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error!') ?>, <?= tj('Failed to delete document. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -841,9 +841,9 @@ function confirmDelete(id) {
 
 function duplicateLibraryDocument(id) {
     Swal.fire({
-        title: 'Duplicate this document?',
-        text: 'Creates a new, separate draft with its own reference number — this one is left unchanged.',
-        icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, duplicate'
+        title: <?= tj('Duplicate this document?') ?>,
+        text: <?= tj('Creates a new, separate draft with its own reference number — this one is left unchanged.') ?>,
+        icon: 'question', showCancelButton: true, confirmButtonText: <?= tj('Yes, duplicate') ?>
     }).then(function (r) {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -855,12 +855,12 @@ function duplicateLibraryDocument(id) {
                 if (res.success) {
                     logReportAction('Duplicated Document', 'User duplicated document ID: ' + id + ' as ' + res.document_id);
                     $('#documentsTable').DataTable().ajax.reload();
-                    Swal.fire({ icon: 'success', title: 'Duplicated', text: 'Reference: ' + res.document_code, timer: 1800, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Duplicated') ?>, text: <?= tj('Reference: ') ?> + res.document_code, timer: 1800, showConfirmButton: false });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not duplicate the document.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not duplicate the document.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error while duplicating.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error while duplicating.') ?> }); }
         });
     });
 }
@@ -873,12 +873,12 @@ $('#uploadDocumentForm').on('submit', function(e) {
     const issueDate = $('#issue_date').val();
     const expireDate = $('#expire_date').val();
     if (issueDate && expireDate && expireDate <= issueDate) {
-        Swal.fire('Invalid Dates', 'Expire Date must be later than the Issue Date.', 'warning');
+        Swal.fire(<?= tj('Invalid Dates') ?>, <?= tj('Expire Date must be later than the Issue Date.') ?>, 'warning');
         return;
     }
 
     const btn = $('#btnUploadDoc');
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Uploading...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Uploading...') ?>+'');
     
     const formData = new FormData(this);
     $.ajax({
@@ -891,8 +891,8 @@ $('#uploadDocumentForm').on('submit', function(e) {
             if (res.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Uploaded!',
-                    text: 'Document uploaded successfully!',
+                    title: <?= tj('Uploaded!') ?>,
+                    text: <?= tj('Document uploaded successfully!') ?>,
                     timer: 2000,
                     showConfirmButton: false
                 });
@@ -900,11 +900,11 @@ $('#uploadDocumentForm').on('submit', function(e) {
                 $('#documentsTable').DataTable().ajax.reload();
                 $('#uploadDocumentForm')[0].reset();
             } else {
-                Swal.fire('Error!', res.message, 'error');
+                Swal.fire(<?= tj('Error!') ?>, res.message, 'error');
             }
         },
-        error: () => Swal.fire('Error!', 'System error during upload.', 'error'),
-        complete: () => btn.prop('disabled', false).html('Start Upload')
+        error: () => Swal.fire(<?= tj('Error!') ?>, <?= tj('System error during upload.') ?>, 'error'),
+        complete: () => btn.prop('disabled', false).html(<?= tj('Start Upload') ?>)
     });
 });
 
@@ -947,15 +947,15 @@ function escapeHtml(text) {
 // Build an expiry status badge from a document's expire_date
 function getExpiryBadge(expireDate) {
     if (!expireDate || expireDate === '0000-00-00') {
-        return '<span class="badge bg-light text-muted border">No expiry</span>';
+        return '<span class="badge bg-light text-muted border">'+<?= tj('No expiry') ?>+'</span>';
     }
     const today = new Date(); today.setHours(0, 0, 0, 0);
     const exp = new Date(expireDate + 'T00:00:00');
     const days = Math.round((exp - today) / 86400000);
-    if (days < 0)   return '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">Expired</span>';
-    if (days === 0) return '<span class="badge bg-danger text-white">Expires today</span>';
-    if (days <= 30) return `<span class="badge bg-warning-subtle text-warning border border-warning-subtle">Expires in ${days}d</span>`;
-    return '<span class="badge bg-success-subtle text-success border border-success-subtle">Active</span>';
+    if (days < 0)   return '<span class="badge bg-danger-subtle text-danger border border-danger-subtle">'+<?= tj('Expired') ?>+'</span>';
+    if (days === 0) return '<span class="badge bg-danger text-white">'+<?= tj('Expires today') ?>+'</span>';
+    if (days <= 30) return `<span class="badge bg-warning-subtle text-warning border border-warning-subtle">${<?= tj('Expires in {0}d') ?>.replace('{0}', () => (days))}</span>`;
+    return '<span class="badge bg-success-subtle text-success border border-success-subtle">'+<?= tj('Active') ?>+'</span>';
 }
 </script>
 

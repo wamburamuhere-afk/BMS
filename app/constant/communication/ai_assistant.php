@@ -17,25 +17,25 @@ $ready = aiConfigured();
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0"><i class="bi bi-stars text-primary me-2"></i>Ask BMS</h4>
-            <p class="text-muted mb-0">Ask about your business in plain language — revenue, debtors, cash, stock and more.</p>
+            <h4 class="mb-0"><i class="bi bi-stars text-primary me-2"></i><?= t('Ask BMS') ?></h4>
+            <p class="text-muted mb-0"><?= t('Ask about your business in plain language — revenue, debtors, cash, stock and more.') ?></p>
         </div>
         <?php if (isAdmin()): ?>
-        <a href="<?= getUrl('ai_settings') ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-gear me-1"></i> AI Settings</a>
+        <a href="<?= getUrl('ai_settings') ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-gear me-1"></i> <?= t('AI Settings') ?></a>
         <?php endif; ?>
     </div>
 
     <?php if (!$ready): ?>
     <div class="alert alert-warning"><i class="bi bi-exclamation-triangle me-1"></i>
-        The AI Assistant isn't configured yet.
-        <?= isAdmin() ? 'Go to <a href="' . getUrl('ai_settings') . '">AI Settings</a> to connect a provider.' : 'Ask an administrator to enable it.' ?>
+        <?= t('The AI Assistant isn\'t configured yet.') ?>
+        <?= isAdmin() ? strtr(t('Go to {0}AI Settings{1} to connect a provider.'), ['{0}' => '<a href="' . getUrl('ai_settings') . '">', '{1}' => '</a>']) : t('Ask an administrator to enable it.') ?>
     </div>
     <?php else: ?>
 
     <div class="card border-0 shadow-sm">
         <div class="card-body">
             <div id="aiChat" class="mb-3" style="min-height:280px; max-height:55vh; overflow-y:auto;">
-                <div class="text-muted small mb-3">Try one of these:</div>
+                <div class="text-muted small mb-3"><?= t('Try one of these:') ?></div>
                 <div class="d-flex flex-wrap gap-2 mb-2" id="aiSuggestions">
                     <?php foreach ([
                         'What was my revenue this month?',
@@ -47,13 +47,13 @@ $ready = aiConfigured();
                         'Which products are low on stock?',
                         'How much profit did I make last month?',
                     ] as $sug): ?>
-                    <button type="button" class="btn btn-sm btn-outline-primary ai-suggest"><?= htmlspecialchars($sug) ?></button>
+                    <button type="button" class="btn btn-sm btn-outline-primary ai-suggest"><?= htmlspecialchars(t($sug)) ?></button>
                     <?php endforeach; ?>
                 </div>
             </div>
             <form id="aiAskForm" class="d-flex gap-2">
                 <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
-                <input type="text" id="aiQuestion" class="form-control" placeholder="Ask a question about your business…" autocomplete="off" maxlength="500">
+                <input type="text" id="aiQuestion" class="form-control" placeholder="<?= htmlspecialchars(t('Ask a question about your business…')) ?>" autocomplete="off" maxlength="500">
                 <button type="submit" class="btn btn-primary"><i class="bi bi-send"></i></button>
             </form>
         </div>
@@ -71,7 +71,7 @@ $ready = aiConfigured();
         function ask(q){
             if(!q.trim()) return;
             bubble('user', $('<div>').text(q).html());
-            const thinking = bubble('ai', '<span class="spinner-border spinner-border-sm me-1"></span>Thinking…');
+            const thinking = bubble('ai', '<span class="spinner-border spinner-border-sm me-1"></span>'+<?= tj('Thinking…') ?>+'');
             $('#aiQuestion').val('');
             $.ajax({ url:'<?= buildUrl('api/ai/ask.php') ?>', type:'POST', dataType:'json',
                 data:{ _csrf: CSRF_TOKEN, question: q },
@@ -81,10 +81,10 @@ $ready = aiConfigured();
                         thinking.querySelector('div').innerHTML = $('<div>').text(r.answer).html().replace(/\n/g,'<br>') + prov;
                     } else {
                         thinking.querySelector('div').classList.add('text-danger');
-                        thinking.querySelector('div').textContent = r.message || 'Could not answer.';
+                        thinking.querySelector('div').textContent = r.message || <?= tj('Could not answer.') ?>;
                     }
                 },
-                error:()=>{ thinking.querySelector('div').classList.add('text-danger'); thinking.querySelector('div').textContent='Server error.'; },
+                error:()=>{ thinking.querySelector('div').classList.add('text-danger'); thinking.querySelector('div').textContent=<?= tj('Server error.') ?>; },
                 complete:()=>{ chat.scrollTop = chat.scrollHeight; }
             });
         }

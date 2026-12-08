@@ -29,10 +29,10 @@ if (!function_exists('awardTenderToProject')) {
         $tenderStmt->execute([$tenderId]);
         $tender = $tenderStmt->fetch(PDO::FETCH_ASSOC);
         if (!$tender) {
-            return ['success' => false, 'message' => 'Tender not found'];
+            return ['success' => false, 'message' => t('Tender not found')];
         }
         if (strtoupper($tender['status']) === 'AWARDED') {
-            return ['success' => false, 'message' => 'This tender has already been awarded — a project was already created for it.'];
+            return ['success' => false, 'message' => t('This tender has already been awarded — a project was already created for it.')];
         }
 
         // Same $ownTxn convention as core/code_generator.php::nextCode() —
@@ -171,7 +171,7 @@ if (!function_exists('awardTenderToProject')) {
 
             if ($ownTxn) $pdo->commit();
 
-            return ['success' => true, 'message' => 'Tender awarded and moved to Projects.', 'project_id' => $projectId, 'project_name' => $projectName];
+            return ['success' => true, 'message' => t('Tender awarded and moved to Projects.'), 'project_id' => $projectId, 'project_name' => $projectName];
         } catch (Throwable $e) {
             if ($ownTxn) $pdo->rollBack();
             throw $e;

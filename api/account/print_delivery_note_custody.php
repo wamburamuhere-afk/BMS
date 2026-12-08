@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../core/workflow.php';
 if (!isAuthenticated()) die("Unauthorized");
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) die("Invalid Delivery Note ID");
+if ($id <= 0) die(t('Invalid Delivery Note ID'));
 assertScopeForRecordHtml('deliveries', 'delivery_id', $id);
 
 global $pdo;
@@ -55,11 +55,11 @@ $stmt = $pdo->prepare("
 $stmt->execute([$id]);
 $dn = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$dn) die("Delivery Note not found");
+if (!$dn) die(t('Delivery Note not found'));
 
 $is_inbound     = ($dn['dn_type'] ?? 'inbound') !== 'outbound';
 $is_to_customer = (!$is_inbound && ($dn['party_type'] ?? '') === 'customer');
-$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? 'Sub-Contractor' : 'Supplier';
+$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? t('Sub-Contractor') : t('Supplier');
 $dn_no          = $is_inbound ? ($dn['dn_number'] ?: $dn['delivery_number']) : $dn['delivery_number'];
 
 $stmtItems = $pdo->prepare("
@@ -92,7 +92,7 @@ $wf_sigs = getWorkflowSignatures($pdo, 'delivery', $id);
 $dn_creator_name = trim(($dn['creator_first'] ?? '') . ' ' . ($dn['creator_last'] ?? ''))
                    ?: ($dn['created_by_username'] ?? '')
                    ?: ($dn['prepared_by_name']    ?? '');
-$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? 'Authorized Staff');
+$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? t('Authorized Staff'));
 
 $wf = [
     'created_by_name'    => $dn_creator_name,
@@ -116,7 +116,7 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Delivery Note #<?= htmlspecialchars($dn['delivery_number']) ?></title>
+    <title><?= t('Delivery Note #') ?><?= htmlspecialchars($dn['delivery_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -201,8 +201,8 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin:16px 0; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= t('Print Document') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= t('Close Tab') ?></button>
     </div>
 
 
@@ -214,11 +214,11 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
         </span>
     </div>
 
-    <div class="title-bar">DELIVERY FORM</div>
+    <div class="title-bar"><?= t('DELIVERY FORM') ?></div>
 
     <div class="company-block">
         <?php if (!empty($comp['logo'])): ?>
-        <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+        <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
         <?php endif; ?>
         <div>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
@@ -239,48 +239,48 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
 
     <div class="panel-row">
         <div class="panel">
-            <h3>Sender Information</h3>
-            <div class="field-line"><span class="flabel">Name:</span> <?= htmlspecialchars($comp['name']) ?></div>
-            <div class="field-line"><span class="flabel">Address:</span> <?= htmlspecialchars($comp['address'] ?: '') ?></div>
-            <div class="field-line"><span class="flabel">Phone:</span> <?= htmlspecialchars($comp['phone'] ?: '') ?></div>
-            <?php if (!empty($comp['email'])): ?><div class="field-line"><span class="flabel">E-mail:</span> <?= htmlspecialchars($comp['email']) ?></div><?php endif; ?>
+            <h3><?= t('Sender Information') ?></h3>
+            <div class="field-line"><span class="flabel"><?= t('Name:') ?></span> <?= htmlspecialchars($comp['name']) ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Address:') ?></span> <?= htmlspecialchars($comp['address'] ?: '') ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Phone:') ?></span> <?= htmlspecialchars($comp['phone'] ?: '') ?></div>
+            <?php if (!empty($comp['email'])): ?><div class="field-line"><span class="flabel"><?= t('E-mail:') ?></span> <?= htmlspecialchars($comp['email']) ?></div><?php endif; ?>
         </div>
         <div class="panel">
-            <h3><?= $is_to_customer ? 'Receipt Information' : (($is_inbound ? 'Received From' : 'Sent To') . ' (' . $party_label . ')') ?></h3>
+            <h3><?= $is_to_customer ? t('Receipt Information') : (($is_inbound ? t('Received From') : t('Sent To')) . ' (' . $party_label . ')') ?></h3>
             <?php if ($is_to_customer): ?>
-            <div class="field-line"><span class="flabel">Name:</span> <?= htmlspecialchars($dn['customer_name'] ?: 'N/A') ?></div>
-            <div class="field-line"><span class="flabel">Address:</span> <?= htmlspecialchars($dn['c_address'] ?: '') ?></div>
-            <div class="field-line"><span class="flabel">Phone:</span> <?= htmlspecialchars($dn['c_phone'] ?: '') ?></div>
-            <?php if (!empty($dn['c_email'])): ?><div class="field-line"><span class="flabel">E-mail:</span> <?= htmlspecialchars($dn['c_email']) ?></div><?php endif; ?>
+            <div class="field-line"><span class="flabel"><?= t('Name:') ?></span> <?= htmlspecialchars($dn['customer_name'] ?: 'N/A') ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Address:') ?></span> <?= htmlspecialchars($dn['c_address'] ?: '') ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Phone:') ?></span> <?= htmlspecialchars($dn['c_phone'] ?: '') ?></div>
+            <?php if (!empty($dn['c_email'])): ?><div class="field-line"><span class="flabel"><?= t('E-mail:') ?></span> <?= htmlspecialchars($dn['c_email']) ?></div><?php endif; ?>
             <?php else: ?>
-            <div class="field-line"><span class="flabel">Name:</span> <?= htmlspecialchars($dn['supplier_name'] ?: 'Local Inventory') ?></div>
-            <div class="field-line"><span class="flabel">Address:</span> <?= htmlspecialchars($dn['s_address'] ?: '') ?></div>
-            <div class="field-line"><span class="flabel">Phone:</span> <?= htmlspecialchars($dn['s_phone'] ?: '') ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Name:') ?></span> <?= htmlspecialchars($dn['supplier_name'] ?: t('Local Inventory')) ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Address:') ?></span> <?= htmlspecialchars($dn['s_address'] ?: '') ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Phone:') ?></span> <?= htmlspecialchars($dn['s_phone'] ?: '') ?></div>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="panel">
-        <h3>Delivery Details</h3>
-        <div class="field-line"><span class="flabel">DN #:</span> <?= htmlspecialchars($dn_no) ?></div>
-        <div class="field-line"><span class="flabel">Type:</span> <?= $is_inbound ? 'Inbound (Received)' : 'Outbound (Sent)' ?></div>
-        <div class="field-line"><span class="flabel">Date:</span> <?= date('d M Y', strtotime($dn['delivery_date'])) ?></div>
-        <div class="field-line"><span class="flabel">Status:</span> <?= strtoupper($dn['status']) ?></div>
+        <h3><?= t('Delivery Details') ?></h3>
+        <div class="field-line"><span class="flabel"><?= t('DN #:') ?></span> <?= htmlspecialchars($dn_no) ?></div>
+        <div class="field-line"><span class="flabel"><?= t('Type:') ?></span> <?= $is_inbound ? t('Inbound (Received)') : t('Outbound (Sent)') ?></div>
+        <div class="field-line"><span class="flabel"><?= t('Date:') ?></span> <?= date('d M Y', strtotime($dn['delivery_date'])) ?></div>
+        <div class="field-line"><span class="flabel"><?= t('Status:') ?></span> <?= strtoupper($dn['status']) ?></div>
         <div class="field-line"><span class="flabel"><?= wLabel('Warehouse:', 'Shop:') ?></span> <?= htmlspecialchars($dn['warehouse_name'] ?: 'N/A') ?></div>
-        <?php if (!empty($dn['project_name'])): ?><div class="field-line"><span class="flabel">Project:</span> <?= htmlspecialchars($dn['project_name']) ?></div><?php endif; ?>
-        <?php if (!empty($dn['project_contract_no'])): ?><div class="field-line"><span class="flabel">Contract:</span> <?= htmlspecialchars($dn['project_contract_no']) ?></div><?php endif; ?>
-        <?php if ($linked_invoice): ?><div class="field-line"><span class="flabel">Invoice:</span> <?= htmlspecialchars($linked_invoice['invoice_number']) ?> &mdash; <?= strtoupper(htmlspecialchars($linked_invoice['status'])) ?></div><?php endif; ?>
+        <?php if (!empty($dn['project_name'])): ?><div class="field-line"><span class="flabel"><?= t('Project:') ?></span> <?= htmlspecialchars($dn['project_name']) ?></div><?php endif; ?>
+        <?php if (!empty($dn['project_contract_no'])): ?><div class="field-line"><span class="flabel"><?= t('Contract:') ?></span> <?= htmlspecialchars($dn['project_contract_no']) ?></div><?php endif; ?>
+        <?php if ($linked_invoice): ?><div class="field-line"><span class="flabel"><?= t('Invoice:') ?></span> <?= htmlspecialchars($linked_invoice['invoice_number']) ?> &mdash; <?= strtoupper(htmlspecialchars($linked_invoice['status'])) ?></div><?php endif; ?>
     </div>
 
-    <div class="section-title">Items</div>
+    <div class="section-title"><?= t('Items') ?></div>
     <table class="items-table">
         <thead>
             <tr>
-                <th style="width:34px;">No.</th>
+                <th style="width:34px;"><?= t('No.') ?></th>
                 <th style="width:100px;">SKU</th>
-                <th>Item Description</th>
-                <th class="text-right" style="width:90px;"><?= $is_inbound ? 'Qty Received' : 'Qty Sent' ?></th>
-                <th class="text-center" style="width:70px;">Unit</th>
+                <th><?= t('Item Description') ?></th>
+                <th class="text-right" style="width:90px;"><?= $is_inbound ? t('Qty Received') : t('Qty Sent') ?></th>
+                <th class="text-center" style="width:70px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -290,30 +290,30 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($item['product_name'] ?? 'Unknown Product') ?></td>
+                <td><?= htmlspecialchars($item['product_name'] ?? t('Unknown Product')) ?></td>
                 <td class="text-right fw-bold"><?= number_format($item['quantity_delivered'], 2) ?></td>
                 <td class="text-center"><?= htmlspecialchars($item['unit'] ?: 'pcs') ?></td>
             </tr>
             <?php endforeach; ?>
         </tbody>
     </table>
-    <div class="total-qty-line"><strong>Total Qty:</strong> <?= number_format($totalQty, 2) ?></div>
+    <div class="total-qty-line"><strong><?= t('Total Qty:') ?></strong> <?= number_format($totalQty, 2) ?></div>
 
     <div class="ack-panel">
-        <div class="section-title">Acknowledgment</div>
+        <div class="section-title"><?= t('Acknowledgment') ?></div>
         <div class="ack-row">
             <div class="ack-col">
-                <div class="ack-label">Delivered By: <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: 'Staff')) ?></div>
+                <div class="ack-label"><?= t('Delivered By:') ?> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: t('Staff'))) ?></div>
             </div>
             <div class="ack-col">
-                <div class="ack-label">Received By:</div>
+                <div class="ack-label"><?= t('Received By:') ?></div>
             </div>
         </div>
     </div>
 
     <?php if (!empty($dn['notes'])): ?>
     <div class="notes-section">
-        <strong>Notes:</strong>
+        <strong><?= t('Notes:') ?></strong>
         <p><?= nl2br(htmlspecialchars($dn['notes'])) ?></p>
     </div>
     <?php endif; ?>

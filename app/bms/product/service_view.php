@@ -402,7 +402,7 @@ $company_logo = getSetting('company_logo', '');
                         <div style="min-width:0;">
                             <h3 class="fw-bold mb-0 text-dark" style="word-break:break-word;overflow-wrap:anywhere;"><?= caseFormat($svc['product_name']) ?></h3>
                             <?php if (!$hideMaterialComponents): // Simple POS never shows SKUs ?>
-                            <span class="badge bg-light text-primary border border-primary border-opacity-25 mt-1">SKU: <?= htmlspecialchars($svc['sku'] ?: 'N/A') ?></span>
+                            <span class="badge bg-light text-primary border border-primary border-opacity-25 mt-1"><?= t('SKU:') ?> <?= htmlspecialchars($svc['sku'] ?: 'N/A') ?></span>
                             <?php endif; ?>
                         </div>
                     </div>
@@ -473,16 +473,16 @@ $company_logo = getSetting('company_logo', '');
                 <div class="col-md-6">
                     <div class="svc-info-box p-4 bg-light rounded-4 h-100 border">
                         <h6 class="fw-bold text-dark text-uppercase small mb-3 border-bottom pb-2">
-                            <i class="bi bi-layers me-2 text-primary"></i> Assembly Information
+                            <i class="bi bi-layers me-2 text-primary"></i> <?= t('Assembly Information') ?>
                         </h6>
                         <div class="d-flex flex-column gap-1">
                             <div class="spec-item">
-                                <span class="spec-label">Contract Item No</span>
+                                <span class="spec-label"><?= t('Contract Item No') ?></span>
                                 <span class="spec-value text-primary"><?= htmlspecialchars($svc['contract_item_no'] ?: '---') ?></span>
                             </div>
                             <div class="spec-item">
-                                <span class="spec-label">Base Assembly Qty</span>
-                                <span class="spec-value"><?= number_format($svc['assembly_quantity'] ?: 1, 2) ?> Jobs</span>
+                                <span class="spec-label"><?= t('Base Assembly Qty') ?></span>
+                                <span class="spec-value"><?= number_format($svc['assembly_quantity'] ?: 1, 2) ?> <?= t('Jobs') ?></span>
                             </div>
                             <?php if (!$show_components): ?>
                             <div class="spec-item">
@@ -545,17 +545,17 @@ $company_logo = getSetting('company_logo', '');
                     <div class="svc-comp-panel bg-white rounded-4 border overflow-hidden mt-2">
                         <div class="svc-comp-header p-3 bg-primary text-white d-flex justify-content-between align-items-center">
                             <div>
-                                <h6 class="mb-0 fw-bold"><i class="bi bi-list-check me-2"></i> Material Components List</h6>
-                                <small class="opacity-75" id="svcCompCount">Loading...</small>
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-list-check me-2"></i> <?= t('Material Components List') ?></h6>
+                                <small class="opacity-75" id="svcCompCount"><?= t('Loading...') ?></small>
                             </div>
                             <div class="d-flex gap-2 d-print-none">
                                 <?php if ($from_project > 0): ?>
                                 <a href="<?= getUrl('project_view') ?>?id=<?= $from_project ?>&open_add=1" class="btn btn-sm btn-light fw-bold btn-mobile-sm">
-                                    <i class="bi bi-boxes me-1"></i> Add Materials
+                                    <i class="bi bi-boxes me-1"></i> <?= t('Add Materials') ?>
                                 </a>
                                 <?php else: ?>
                                 <a href="<?= getUrl('nip_materials') ?>" class="btn btn-sm btn-light fw-bold btn-mobile-sm">
-                                    <i class="bi bi-boxes me-1"></i> Add Materials
+                                    <i class="bi bi-boxes me-1"></i> <?= t('Add Materials') ?>
                                 </a>
                                 <?php endif; ?>
                             </div>
@@ -564,12 +564,12 @@ $company_logo = getSetting('company_logo', '');
                             <table class="table table-hover align-middle mb-0" id="svcViewCompTable">
                                 <thead class="bg-light">
                                     <tr class="small text-uppercase">
-                                        <th class="ps-4 py-3" style="width:6%;">S/No</th>
-                                        <th>Material Name</th>
-                                        <th style="width:10%;">Unit</th>
-                                        <th class="text-end" style="width:14%;">Qty / Unit</th>
-                                        <th class="text-end" style="width:18%;">Unit Cost (<?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
-                                        <th class="text-end" style="width:18%;">Total Cost (<?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
+                                        <th class="ps-4 py-3" style="width:6%;"><?= t('S/No') ?></th>
+                                        <th><?= t('Material Name') ?></th>
+                                        <th style="width:10%;"><?= t('Unit') ?></th>
+                                        <th class="text-end" style="width:14%;"><?= t('Qty / Unit') ?></th>
+                                        <th class="text-end" style="width:18%;"><?= t('Unit Cost (') ?><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
+                                        <th class="text-end" style="width:18%;"><?= t('Total Cost (') ?><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
                                     </tr>
                                 </thead>
                                 <tbody id="svcCompTbody">
@@ -577,7 +577,7 @@ $company_logo = getSetting('company_logo', '');
                                 </tbody>
                                 <tfoot class="bg-light" id="svcCompTfoot" style="display:none;">
                                     <tr>
-                                        <td colspan="5" class="text-end fw-bold py-3">Total Material Cost:</td>
+                                        <td colspan="5" class="text-end fw-bold py-3"><?= t('Total Material Cost:') ?></td>
                                         <td class="text-end fw-bold text-primary fs-6 py-3" id="svcTotalCostDisplay"></td>
                                     </tr>
                                 </tfoot>
@@ -719,7 +719,7 @@ function loadSvcComponents(page) {
         per_page: SVC_COMP_PER_PAGE
     }, function(res) {
         if (!res.success) {
-            $tbody.html('<tr><td colspan="6" class="text-center py-3 text-danger">Failed to load components.</td></tr>');
+            $tbody.html('<tr><td colspan="6" class="text-center py-3 text-danger">'+<?= tj('Failed to load components.') ?>+'</td></tr>');
             return;
         }
         var p = res.pagination;
@@ -729,7 +729,7 @@ function loadSvcComponents(page) {
         $('#svcCompCount').text(p.total + ' component' + (p.total !== 1 ? 's' : ''));
 
         if (!comps.length) {
-            $tbody.html('<tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-3 opacity-25"></i>No material components defined.</td></tr>');
+            $tbody.html('<tr><td colspan="6" class="text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-3 opacity-25"></i>'+<?= tj('No material components defined.') ?>+'</td></tr>');
             return;
         }
 
@@ -740,14 +740,14 @@ function loadSvcComponents(page) {
             var skuSafe  = $('<span>').text(c.sku || '').html();
             var unitSafe = $('<span>').text(c.unit || '').html();
             rows += '<tr>'
-                + '<td class="ps-4 fw-bold text-muted" data-label="S/No">' + (startIdx + i + 1) + '</td>'
-                + '<td data-label="Material Name"><div class="fw-bold text-dark">' + nameSafe + '</div>'
+                + '<td class="ps-4 fw-bold text-muted" data-label="'+<?= tj('S/No') ?>.replace(/"/g,'&quot;')+'">' + (startIdx + i + 1) + '</td>'
+                + '<td data-label="'+<?= tj('Material Name') ?>.replace(/"/g,'&quot;')+'"><div class="fw-bold text-dark">' + nameSafe + '</div>'
                 + (c.sku ? '<small class="text-muted">' + skuSafe + '</small>' : '')
                 + '</td>'
-                + '<td data-label="Unit"><span class="badge bg-light text-dark border">' + unitSafe + '</span></td>'
-                + '<td class="text-end fw-bold text-primary" data-label="Qty/Unit">' + parseFloat(c.qty_per_unit).toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>'
-                + '<td class="text-end text-muted" data-label="Unit Cost">' + parseFloat(c.component_cost).toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>'
-                + '<td class="text-end fw-bold" data-label="Total Cost">' + rowCost.toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>'
+                + '<td data-label="'+<?= tj('Unit') ?>.replace(/"/g,'&quot;')+'"><span class="badge bg-light text-dark border">' + unitSafe + '</span></td>'
+                + '<td class="text-end fw-bold text-primary" data-label="'+<?= tj('Qty/Unit') ?>.replace(/"/g,'&quot;')+'">' + parseFloat(c.qty_per_unit).toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>'
+                + '<td class="text-end text-muted" data-label="'+<?= tj('Unit Cost') ?>.replace(/"/g,'&quot;')+'">' + parseFloat(c.component_cost).toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>'
+                + '<td class="text-end fw-bold" data-label="'+<?= tj('Total Cost') ?>.replace(/"/g,'&quot;')+'">' + rowCost.toLocaleString('en', {minimumFractionDigits:2, maximumFractionDigits:2}) + '</td>'
                 + '</tr>';
         });
         $tbody.html(rows);
@@ -757,7 +757,7 @@ function loadSvcComponents(page) {
 
         var from = startIdx + 1;
         var to   = Math.min(startIdx + comps.length, p.total);
-        $('#svcCompPaginationInfo').text('Showing ' + from + ' to ' + to + ' of ' + p.total + ' entries');
+        $('#svcCompPaginationInfo').text(<?= tj('Showing ') ?> + from + ' to ' + to + ' of ' + p.total + ' entries');
 
         var html = '';
         html += '<li class="page-item ' + (p.page <= 1 ? 'disabled' : '') + '"><a class="page-link" href="#" onclick="loadSvcComponents(' + (p.page - 1) + ');return false;">Previous</a></li>';
@@ -773,7 +773,7 @@ function loadSvcComponents(page) {
         $('#svcCompPaginationBar').show();
 
     }).fail(function() {
-        $tbody.html('<tr><td colspan="6" class="text-center py-3 text-danger">Server error. Please refresh.</td></tr>');
+        $tbody.html('<tr><td colspan="6" class="text-center py-3 text-danger">'+<?= tj('Server error. Please refresh.') ?>+'</td></tr>');
     });
 }
 

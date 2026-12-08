@@ -5,11 +5,11 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception('Invalid method');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception(t('Invalid method'));
 
     if (!canCreate('projects')) {
-        throw new Exception('Access Denied: you do not have permission to save progress reports');
+        throw new Exception(t('Access Denied: you do not have permission to save progress reports'));
     }
 
     $project_id  = $_POST['project_id'] ?? null;
@@ -20,12 +20,12 @@ try {
     $comments    = $_POST['comments'] ?? '';
     $removed_ids = json_decode($_POST['removed_attachment_ids'] ?? '[]', true);
 
-    if (!$project_id) throw new Exception('Project ID is required');
+    if (!$project_id) throw new Exception(t('Project ID is required'));
 
     // Phase B (scope) — block writes against projects not in user scope
     if (!userCan('project', (int)$project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     $allowed_ext = ['pdf', 'jpg', 'jpeg', 'png'];
@@ -111,7 +111,7 @@ try {
     // Phase 3c — progress reports drive billing percentages (IPCs).
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Saved Project Progress Report", "Project ID: $project_id, overall: $new_overall_progress%");
 
-    echo json_encode(['success' => true, 'message' => 'Progress report saved successfully', 'overall_progress' => $new_overall_progress]);
+    echo json_encode(['success' => true, 'message' => t('Progress report saved successfully'), 'overall_progress' => $new_overall_progress]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

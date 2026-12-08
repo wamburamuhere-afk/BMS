@@ -21,7 +21,7 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -31,13 +31,13 @@ $is_update = ($quotation_id > 0);
 if ($is_update) {
     if (!canEdit('quotations')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to edit quotations']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to edit quotations')]);
         exit;
     }
 } else {
     if (!canCreate('quotations')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to create quotations']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to create quotations')]);
         exit;
     }
 }
@@ -52,7 +52,7 @@ try {
     }
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit;
     }
 
@@ -235,7 +235,7 @@ try {
             $c = $c->fetch(PDO::FETCH_ASSOC);
             $me  = (int)$_SESSION['user_id'];
             $who = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?: ('user #' . $me);
-            $r = $c ? vlSetTenantCustomer((int)$t['id'], (int)$c['customer_id'], $who, $c['customer_code'] . ' — ' . $c['customer_name']) : ['ok' => false, 'error' => 'Customer not found.'];
+            $r = $c ? vlSetTenantCustomer((int)$t['id'], (int)$c['customer_id'], $who, $c['customer_code'] . ' — ' . $c['customer_name']) : ['ok' => false, 'error' => t('Customer not found.')];
             if ($r['ok']) {
                 logActivity($pdo, $me, 'Link platform company', "{$c['customer_code']} now pays for {$t['subdomain']} (from request {$srLink['request_number']})");
                 vendorRequeueCustomer($pdo, (int)$c['customer_id']);

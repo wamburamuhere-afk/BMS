@@ -7,8 +7,8 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canEdit('hr_checklists')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('hr_checklists')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 try {
@@ -34,7 +34,7 @@ try {
         $pdo->prepare("UPDATE employee_checklist_items SET is_done=0, done_by=NULL, done_at=NULL WHERE item_id=?")->execute([$item_id]);
     }
     logActivity($pdo, $_SESSION['user_id'], 'Tick checklist item', ($done ? 'completed' : 'reopened') . " '{$r['item_text']}'" . ($note !== '' ? ": $note" : ''));
-    echo json_encode(['success' => true, 'message' => $done ? t('Item completed') : 'Item reopened']);
+    echo json_encode(['success' => true, 'message' => $done ? t('Item completed') : t('Item reopened')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

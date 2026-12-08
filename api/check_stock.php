@@ -13,7 +13,7 @@ try {
     if (!$product_id) {
         echo json_encode([
             'success' => false,
-            'message' => 'Product ID is required'
+            'message' => t('Product ID is required')
         ]);
         exit;
     }
@@ -38,7 +38,7 @@ try {
     if (!$product) {
         echo json_encode([
             'success' => false,
-            'message' => 'Product not found or inactive'
+            'message' => t('Product not found or inactive')
         ]);
         exit;
     }
@@ -52,6 +52,6 @@ try {
     error_log("Check stock error: " . $e->getMessage());
     echo json_encode([
         'success' => false,
-        'message' => 'Database error occurred'
+        'message' => t('Database error occurred')
     ]);
 }

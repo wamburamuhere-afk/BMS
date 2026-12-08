@@ -4,12 +4,12 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
     $user_id = $_SESSION['user_id'];
 
     if (!canEdit('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to edit material lists');
+        throw new Exception(t('Access Denied: you do not have permission to edit material lists'));
     }
 
     $id           = intval($_POST['id']           ?? 0);
@@ -17,8 +17,8 @@ try {
     $project_id   = !empty($_POST['project_id'])  ? intval($_POST['project_id'])   : null;
     $warehouse_id = !empty($_POST['warehouse_id']) ? intval($_POST['warehouse_id']) : null;
 
-    if (!$id)       throw new Exception('Invalid list ID.');
-    if (!$name)     throw new Exception('Material List Name is required.');
+    if (!$id)       throw new Exception(t('Invalid list ID.'));
+    if (!$name)     throw new Exception(t('Material List Name is required.'));
 
     // Phase E — project-scope gate on existing list and new project if reassigned
     if (function_exists('assertScopeForRecord')) {
@@ -26,7 +26,7 @@ try {
     }
     if (!empty($project_id) && function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: target project not in your scope.');
+        throw new Exception(t('Access denied: target project not in your scope.'));
     }
 
     // Warehouse-scope gate — a user restricted to one warehouse must not
@@ -36,11 +36,11 @@ try {
     $curWarehouseId = $curWh->fetchColumn();
     if (!empty($curWarehouseId) && function_exists('userCan') && !userCan('warehouse', (int)$curWarehouseId)) {
         http_response_code(403);
-        throw new Exception('Access denied: this material list is not in your warehouse scope.');
+        throw new Exception(t('Access denied: this material list is not in your warehouse scope.'));
     }
     if (!empty($warehouse_id) && function_exists('userCan') && !userCan('warehouse', $warehouse_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: target warehouse not in your scope.');
+        throw new Exception(t('Access denied: target warehouse not in your scope.'));
     }
 
     $nip_rows = [];
@@ -53,7 +53,7 @@ try {
             $nip_rows[] = ['product_id' => $pid, 'quantity' => $qty];
         }
     }
-    if (empty($nip_rows)) throw new Exception('Select at least one Non-Inventory Product.');
+    if (empty($nip_rows)) throw new Exception(t('Select at least one Non-Inventory Product.'));
 
     $pdo->beginTransaction();
 
@@ -88,7 +88,7 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $user_id, "Updated Material List: $name");
 
-    echo json_encode(['success' => true, 'message' => 'Material list updated successfully!']);
+    echo json_encode(['success' => true, 'message' => t('Material list updated successfully!')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

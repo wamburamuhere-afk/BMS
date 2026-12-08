@@ -18,7 +18,7 @@ if (isset($_SESSION['user_lang'])) {
 }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('pos'))    { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('pos'))    { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 global $pdo;
 
@@ -69,5 +69,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_shift_history: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error.']);
+    echo json_encode(['success' => false, 'message' => t('Server error.')]);
 }

@@ -754,7 +754,7 @@ const CAN_EDIT    = <?= json_encode($can_edit) ?>;
 const CAN_EDIT_TARGETS = <?= json_encode($can_view_targets && $can_edit_targets) ?>;
 <?php
 $_print_username = htmlspecialchars(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-$_print_role     = htmlspecialchars($_SESSION['user_role'] ?? 'User');
+$_print_role     = htmlspecialchars($_SESSION['user_role'] ?? t('User'));
 $_print_year     = date('Y');
 ?>
 const PRINT_USER  = '<?= addslashes($_print_username) ?>';
@@ -1032,7 +1032,7 @@ function initHistoryTable() {
         buttons: [
             {
                 extend: 'copyHtml5',
-                text: '<i class="bi bi-clipboard"></i> Copy',
+                text: '<i class="bi bi-clipboard"></i> '+<?= tj('Copy') ?>+'',
                 className: 'd-none',
                 exportOptions: { columns: ':not(:last-child)' }
             },

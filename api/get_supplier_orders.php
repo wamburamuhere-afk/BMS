@@ -6,14 +6,14 @@ global $pdo;
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 $supplier_id = $_GET['supplier_id'] ?? '';
 
 if (empty($supplier_id)) {
-    echo json_encode(['success' => false, 'message' => 'Supplier ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Supplier ID is required')]);
     exit();
 }
 
@@ -29,5 +29,5 @@ try {
 
     echo json_encode(['success' => true, 'data' => $orders]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

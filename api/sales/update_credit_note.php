@@ -8,8 +8,8 @@ require_once __DIR__ . '/../../core/permissions.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canEdit('credit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('credit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 global $pdo;
@@ -20,16 +20,16 @@ $reason      = trim($_POST['reason'] ?? '');
 $notes       = trim($_POST['notes'] ?? '');
 $items       = json_decode($_POST['items'] ?? '[]', true);
 
-if ($id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid credit note ID']); exit; }
-if ($customer_id <= 0) { echo json_encode(['success' => false, 'message' => 'Customer is required']); exit; }
-if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => 'At least one line item is required']); exit; }
+if ($id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid credit note ID')]); exit; }
+if ($customer_id <= 0) { echo json_encode(['success' => false, 'message' => t('Customer is required')]); exit; }
+if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => t('At least one line item is required')]); exit; }
 
 try {
     $stmt = $pdo->prepare("SELECT credit_note_number, status FROM credit_notes WHERE credit_note_id = ?");
     $stmt->execute([$id]);
     $cn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$cn || $cn['status'] === 'deleted') { echo json_encode(['success' => false, 'message' => 'Credit note not found']); exit; }
-    if ($cn['status'] !== 'pending') { echo json_encode(['success' => false, 'message' => 'Only a pending credit note can be edited.']); exit; }
+    if (!$cn || $cn['status'] === 'deleted') { echo json_encode(['success' => false, 'message' => t('Credit note not found')]); exit; }
+    if ($cn['status'] !== 'pending') { echo json_encode(['success' => false, 'message' => t('Only a pending credit note can be edited.')]); exit; }
 
     $pdo->beginTransaction();
 
@@ -78,7 +78,7 @@ try {
         $att = saveNoteAttachments($pdo, 'credit_note_attachments', 'credit_note_id', $id, 'credit_notes');
     } catch (Throwable $e) { error_log('credit note attachments (update): ' . $e->getMessage()); }
 
-    $msg = 'Credit note updated successfully.';
+    $msg = t('Credit note updated successfully.');
     if ($att['saved'] > 0) $msg .= " {$att['saved']} attachment(s) uploaded.";
     echo json_encode(['success' => true, 'message' => $msg, 'attachment_errors' => $att['errors']]);
 } catch (Exception $e) {

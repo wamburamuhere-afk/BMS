@@ -9,12 +9,12 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canCreate('categories')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -23,11 +23,11 @@ $name        = trim($_POST['category_name'] ?? '');
 $description = trim($_POST['description'] ?? '');
 $status      = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 if ($name === '') {
-    echo json_encode(['success' => false, 'message' => 'Category name is required']);
+    echo json_encode(['success' => false, 'message' => t('Category name is required')]);
     exit;
 }
 if (mb_strlen($name) > 255) {
-    echo json_encode(['success' => false, 'message' => 'Category name is too long']);
+    echo json_encode(['success' => false, 'message' => t('Category name is too long')]);
     exit;
 }
 
@@ -38,7 +38,7 @@ try {
     $existing = $st->fetch(PDO::FETCH_ASSOC);
 
     if ($existing && $existing['status'] !== 'deleted') {
-        echo json_encode(['success' => false, 'message' => 'A category with this name already exists']);
+        echo json_encode(['success' => false, 'message' => t('A category with this name already exists')]);
         exit;
     }
 
@@ -56,10 +56,10 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Created supplier category: $name");
 
-    echo json_encode(['success' => true, 'message' => 'Category created successfully.', 'id' => $id]);
+    echo json_encode(['success' => true, 'message' => t('Category created successfully.'), 'id' => $id]);
 
 } catch (PDOException $e) {
     error_log("add_supplier_category: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

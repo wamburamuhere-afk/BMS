@@ -397,7 +397,7 @@ Best regards,
                         <div class="alert alert-info">
                             <i class="bi bi-info-circle"></i>
                             <strong><?= t('Available Template Variables:') ?></strong><br>
-                            <code>{customer_name}, {loan_id}, {loan_amount}, {interest_rate}, {loan_term}, {monthly_payment}, {due_date}, {due_amount}, {outstanding_balance}, {overdue_days}, {late_fee}, {disbursement_date}, {disbursement_method}, {first_payment_date}, {company_name}, {company_phone}, {company_email}</code>
+                            <code><?= t('{customer_name}, {loan_id}, {loan_amount}, {interest_rate}, {loan_term}, {monthly_payment}, {due_date}, {due_amount}, {outstanding_balance}, {overdue_days}, {late_fee}, {disbursement_date}, {disbursement_method}, {first_payment_date}, {company_name}, {company_phone}, {company_email}') ?></code>
                         </div>
 
                         <div class="mt-4">
@@ -958,7 +958,7 @@ $(document).ready(function() {
         var toast = '<div class="toast align-items-center text-white bg-' + type + ' border-0" role="alert" aria-live="assertive" aria-atomic="true">';
         toast += '<div class="d-flex">';
         toast += '<div class="toast-body">' + message + '</div>';
-        toast += '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>';
+        toast += '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="'+<?= tj('Close') ?>.replace(/"/g,'&quot;')+'"></button>';
         toast += '</div></div>';
 
         var $toast = $(toast);

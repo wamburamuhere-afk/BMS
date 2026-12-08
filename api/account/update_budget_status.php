@@ -6,13 +6,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('budget')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change budget status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change budget status')]);
     exit();
 }
 
@@ -22,7 +22,7 @@ try {
     $reason    = $_POST['rejection_reason'] ?? null;
 
     if ($budget_id <= 0 || empty($status)) {
-        throw new Exception('Missing required parameters');
+        throw new Exception(t('Missing required parameters'));
     }
 
     // Phase C — block status changes against budgets on projects not in user scope
@@ -74,8 +74,8 @@ try {
     }
 
     $msg = ($status === 'rejected' && !empty($paid_expenses))
-        ? 'Budget rejected and ' . count($paid_expenses) . ' GL posting(s) reversed.'
-        : 'Budget status updated successfully.';
+        ? t('Budget rejected and ') . count($paid_expenses) . ' GL posting(s) reversed.'
+        : t('Budget status updated successfully.');
 
     echo json_encode(['success' => true, 'message' => $msg]);
 

@@ -14,7 +14,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('assets')) {   // same key app/bms/operations/maintenance.php enforces
     http_response_code(403);
-    echo json_encode(["error" => "Permission denied"]);
+    echo json_encode(["error" => t('Permission denied')]);
     exit;
 }
 

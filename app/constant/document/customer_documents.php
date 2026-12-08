@@ -83,19 +83,19 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-person-badge"></i> Customer Documents</h2>
-                    <p class="text-muted mb-0">Manage KYC, identity, and personal documents for customers</p>
+                    <h2><i class="bi bi-person-badge"></i> <?= t('Customer Documents') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Manage KYC, identity, and personal documents for customers') ?></p>
                 </div>
                 <div>
                     <?php if ($customer_id > 0): ?>
                     <div class="dropdown">
                         <button class="btn btn-primary btn-sm dropdown-toggle" type="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-upload"></i> Manage Uploads
+                            <i class="bi bi-upload"></i> <?= t('Manage Uploads') ?>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow">
-                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalKYC"><i class="bi bi-person-vcard me-2"></i> KYC Document</a></li>
-                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalAdditional"><i class="bi bi-plus-circle me-2"></i> Additional Attachment</a></li>
-                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalProfile"><i class="bi bi-person-lines-fill me-2"></i> Profile Certificate/Doc</a></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalKYC"><i class="bi bi-person-vcard me-2"></i> <?= t('KYC Document') ?></a></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalAdditional"><i class="bi bi-plus-circle me-2"></i> <?= t('Additional Attachment') ?></a></li>
+                            <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#modalProfile"><i class="bi bi-person-lines-fill me-2"></i> <?= t('Profile Certificate/Doc') ?></a></li>
                         </ul>
                     </div>
                     <?php endif; ?>
@@ -109,9 +109,9 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
         <div class="card-body">
             <form method="GET" class="row g-3 align-items-end">
                 <div class="col-md-9">
-                    <label class="form-label">Search Customer</label>
+                    <label class="form-label"><?= t('Search Customer') ?></label>
                     <select class="form-select select2-cust" name="customer_id" id="customer_id_select">
-                        <option value="">Choose customer...</option>
+                        <option value=""><?= t('Choose customer...') ?></option>
                         <?php if ($customer): ?>
                             <option value="<?= $customer['customer_id'] ?>" selected>
                                 <?= htmlspecialchars($customer['full_name'] ?? '') ?>
@@ -120,7 +120,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <a href="/customers/documents" class="btn btn-outline-secondary w-100">Clear</a>
+                    <a href="/customers/documents" class="btn btn-outline-secondary w-100"><?= t('Clear') ?></a>
                 </div>
             </form>
         </div>
@@ -138,28 +138,28 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
                                     <i class="bi bi-person-circle fs-1"></i>
                                 </div>
                                 <h4 class="mb-1"><?= htmlspecialchars($customer['full_name']) ?></h4>
-                                <p class="mb-0 text-white-50">ID: <?= $customer['customer_id'] ?></p>
+                                <p class="mb-0 text-white-50"><?= t('ID:') ?> <?= $customer['customer_id'] ?></p>
                             </div>
                         </div>
                         <div class="col-md-8 p-4">
                             <div class="row g-3">
                                 <div class="col-6">
-                                    <p class="text-muted small mb-1">Email</p>
+                                    <p class="text-muted small mb-1"><?= t('Email') ?></p>
                                     <h6><?= htmlspecialchars($customer['email'] ?? 'N/A') ?></h6>
                                 </div>
                                 <div class="col-6">
-                                    <p class="text-muted small mb-1">Phone</p>
+                                    <p class="text-muted small mb-1"><?= t('Phone') ?></p>
                                     <h6><?= htmlspecialchars($customer['phone_number'] ?? 'N/A') ?></h6>
                                 </div>
                                 <div class="col-12 mt-4">
                                     <div class="d-flex gap-2">
                                         <div class="px-3 py-2 bg-light rounded text-center">
                                             <h5 class="mb-0" id="stat-total-docs">0</h5>
-                                            <small class="text-muted">Documents</small>
+                                            <small class="text-muted"><?= t('Documents') ?></small>
                                         </div>
                                         <div class="px-3 py-2 bg-light rounded text-center">
                                             <h5 class="mb-0 text-danger" id="stat-expired-docs">0</h5>
-                                            <small class="text-muted">Expired</small>
+                                            <small class="text-muted"><?= t('Expired') ?></small>
                                         </div>
                                     </div>
                                 </div>
@@ -174,19 +174,19 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
     <!-- Documents List Table -->
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3">
-            <h5 class="mb-0">KYC & Supporting Documents</h5>
+            <h5 class="mb-0"><?= t('KYC & Supporting Documents') ?></h5>
         </div>
         <div class="card-body">
             <div class="table-responsive">
                 <table id="custDocsTable" class="table table-hover align-middle" style="width:100%">
                     <thead class="bg-light text-muted small uppercase">
                         <tr>
-                            <th>Document Name</th>
-                            <th>Type</th>
-                            <th>File Info</th>
-                            <th>Document Date</th>
-                            <th>Status</th>
-                            <th class="text-end">Actions</th>
+                            <th><?= t('Document Name') ?></th>
+                            <th><?= t('Type') ?></th>
+                            <th><?= t('File Info') ?></th>
+                            <th><?= t('Document Date') ?></th>
+                            <th><?= t('Status') ?></th>
+                            <th class="text-end"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody class="small">
@@ -199,8 +199,8 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
     <?php else: ?>
     <div class="text-center py-5 border rounded bg-light">
         <i class="bi bi-person-lines-fill fs-1 text-muted mb-3 d-block"></i>
-        <h4>No Customer Selected</h4>
-        <p class="text-muted">Select a customer above to manage their KYC documents.</p>
+        <h4><?= t('No Customer Selected') ?></h4>
+        <p class="text-muted"><?= t('Select a customer above to manage their KYC documents.') ?></p>
     </div>
     <?php endif; ?>
 </div>
@@ -213,28 +213,28 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
             <input type="hidden" name="source" id="edit_doc_source">
             <input type="hidden" name="customer_id" value="<?= $customer_id ?>">
             <div class="modal-header bg-warning text-dark">
-                <h5 class="modal-title"><i class="bi bi-pencil"></i> Edit Document Details</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil"></i> <?= t('Edit Document Details') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">Document Name/Label</label>
+                    <label class="form-label"><?= t('Document Name/Label') ?></label>
                     <input type="text" class="form-control" name="document_name" id="edit_doc_name" required>
                 </div>
                 <div class="mb-3" id="edit_type_container">
-                    <label class="form-label">Document Type</label>
+                    <label class="form-label"><?= t('Document Type') ?></label>
                     <select class="form-select" name="document_type" id="edit_doc_type">
-                        <option value="ID Document">ID Document</option>
-                        <option value="Passport Photo">Passport Photo</option>
-                        <option value="Proof of Address">Proof of Address</option>
-                        <option value="Income Proof">Income Proof</option>
-                        <option value="Standard">Standard</option>
-                        <option value="Additional">Additional</option>
+                        <option value="ID Document"><?= t('ID Document') ?></option>
+                        <option value="Passport Photo"><?= t('Passport Photo') ?></option>
+                        <option value="Proof of Address"><?= t('Proof of Address') ?></option>
+                        <option value="Income Proof"><?= t('Income Proof') ?></option>
+                        <option value="Standard"><?= t('Standard') ?></option>
+                        <option value="Additional"><?= t('Additional') ?></option>
                     </select>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="submit" class="btn btn-warning">Update Changes</button>
+                <button type="submit" class="btn btn-warning"><?= t('Update Changes') ?></button>
             </div>
         </form>
     </div>
@@ -246,26 +246,26 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
         <form class="modal-content upload-form" action="/ajax/upload_kyc.php">
             <input type="hidden" name="customer_id" value="<?= $customer_id ?>">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Upload KYC Document</h5>
+                <h5 class="modal-title"><?= t('Upload KYC Document') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">Document Category</label>
+                    <label class="form-label"><?= t('Document Category') ?></label>
                     <select class="form-select" name="file_type" required>
-                        <option value="ID Document">National ID / ID Document</option>
-                        <option value="Passport Photo">Passport Photo</option>
-                        <option value="Proof of Address">Proof of Address</option>
-                        <option value="Income Proof">Income Proof / Bank Statement</option>
+                        <option value="ID Document"><?= t('National ID / ID Document') ?></option>
+                        <option value="Passport Photo"><?= t('Passport Photo') ?></option>
+                        <option value="Proof of Address"><?= t('Proof of Address') ?></option>
+                        <option value="Income Proof"><?= t('Income Proof / Bank Statement') ?></option>
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Select File</label>
+                    <label class="form-label"><?= t('Select File') ?></label>
                     <input type="file" class="form-control" name="document_file" required>
                 </div>
             </div>
             <div class="modal-footer bg-light text-center">
-                <button type="submit" class="btn btn-primary w-100">Upload to KYC List</button>
+                <button type="submit" class="btn btn-primary w-100"><?= t('Upload to KYC List') ?></button>
             </div>
         </form>
     </div>
@@ -277,21 +277,21 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
         <form class="modal-content upload-form" action="/ajax/upload_additional.php">
             <input type="hidden" name="customer_id" value="<?= $customer_id ?>">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title">Add Extra Attachment</h5>
+                <h5 class="modal-title"><?= t('Add Extra Attachment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">Attachment Label (e.g. Guarantee Letter)</label>
-                    <input type="text" class="form-control" name="attachment_type" placeholder="What is this document?" required>
+                    <label class="form-label"><?= t('Attachment Label (e.g. Guarantee Letter)') ?></label>
+                    <input type="text" class="form-control" name="attachment_type" placeholder="<?= htmlspecialchars(t('What is this document?')) ?>" required>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Select File</label>
+                    <label class="form-label"><?= t('Select File') ?></label>
                     <input type="file" class="form-control" name="document_file" required>
                 </div>
             </div>
             <div class="modal-footer bg-light">
-                <button type="submit" class="btn btn-success w-100">Upload as Additional</button>
+                <button type="submit" class="btn btn-success w-100"><?= t('Upload as Additional') ?></button>
             </div>
         </form>
     </div>
@@ -303,30 +303,30 @@ if (isset($_GET['action']) && $_GET['action'] === 'delete' && isset($_GET['doc_i
         <form class="modal-content upload-form" action="/ajax/upload_profile_doc.php">
             <input type="hidden" name="customer_id" value="<?= $customer_id ?>">
             <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title">Update Profile Certificates</h5>
+                <h5 class="modal-title"><?= t('Update Profile Certificates') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
-                    <label class="form-label">Select Target Certificate/Column</label>
+                    <label class="form-label"><?= t('Select Target Certificate/Column') ?></label>
                     <select class="form-select" name="column_name" required>
-                        <option value="tin_certificate_path">TIN Certificate</option>
-                        <option value="vat_cert_path">VAT Certificate</option>
-                        <option value="brela_certificate_path">BRELA Certificate</option>
-                        <option value="incorporation_cert_path">Incorporation Cert</option>
-                        <option value="business_license_path">Business License</option>
-                        <option value="tax_clearance_path">Tax Clearance</option>
-                        <option value="bank_statement_path">Bank Statement (Profile)</option>
-                        <option value="local_gov_letter_path">Local Gov Letter</option>
+                        <option value="tin_certificate_path"><?= t('TIN Certificate') ?></option>
+                        <option value="vat_cert_path"><?= t('VAT Certificate') ?></option>
+                        <option value="brela_certificate_path"><?= t('BRELA Certificate') ?></option>
+                        <option value="incorporation_cert_path"><?= t('Incorporation Cert') ?></option>
+                        <option value="business_license_path"><?= t('Business License') ?></option>
+                        <option value="tax_clearance_path"><?= t('Tax Clearance') ?></option>
+                        <option value="bank_statement_path"><?= t('Bank Statement (Profile)') ?></option>
+                        <option value="local_gov_letter_path"><?= t('Local Gov Letter') ?></option>
                     </select>
                 </div>
                 <div class="mb-3">
-                    <label class="form-label">Select File</label>
+                    <label class="form-label"><?= t('Select File') ?></label>
                     <input type="file" class="form-control" name="document_file" required>
                 </div>
             </div>
             <div class="modal-footer bg-light">
-                <button type="submit" class="btn btn-dark w-100">Update Profile Field</button>
+                <button type="submit" class="btn btn-dark w-100"><?= t('Update Profile Field') ?></button>
             </div>
         </form>
     </div>
@@ -373,7 +373,7 @@ $(document).ready(function() {
     function formatCustomerResult(c) {
         if (c.loading) return c.text;
         let badgeClass = c.entity_type === 'company' ? 'bg-secondary' : 'bg-info';
-        let badgeLabel = c.entity_type === 'company' ? 'Company' : 'Individual';
+        let badgeLabel = c.entity_type === 'company' ? <?= tj('Company') ?> : <?= tj('Individual') ?>;
         return $(`<div>${escapeHtml(c.text)} <span class="badge ${badgeClass} float-end">${badgeLabel}</span></div>`);
     }
 
@@ -386,7 +386,7 @@ $(document).ready(function() {
             data: { customer_id: <?= $customer_id ?> },
             dataSrc: function(json) {
                 if (!json || json.error) {
-                    console.error('DataTables error:', json ? json.error : 'Invalid response');
+                    console.error('DataTables error:', json ? json.error : <?= tj('Invalid response') ?>);
                     return [];
                 }
                 $('#stat-total-docs').text(json.recordsTotal);
@@ -410,8 +410,8 @@ $(document).ready(function() {
                     if (!data) return '<span class="text-muted small">N/A</span>';
                     let expiry = new Date(data);
                     let now = new Date();
-                    if (expiry < now) return '<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3"><i class="bi bi-x-circle"></i> Expired</span>';
-                    return '<span class="badge bg-success-subtle text-success border border-success-subtle px-3"><i class="bi bi-check-circle"></i> Valid</span>';
+                    if (expiry < now) return '<span class="badge bg-danger-subtle text-danger border border-danger-subtle px-3"><i class="bi bi-x-circle"></i> '+<?= tj('Expired') ?>+'</span>';
+                    return '<span class="badge bg-success-subtle text-success border border-success-subtle px-3"><i class="bi bi-check-circle"></i> '+<?= tj('Valid') ?>+'</span>';
                 }
             },
             {
@@ -423,12 +423,12 @@ $(document).ready(function() {
                             <i class="bi bi-gear"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="${APP_URL}/${row.file_path}" target="_blank"><i class="bi bi-eye"></i> View Document</a></li>
+                            <li><a class="dropdown-item" href="${APP_URL}/${row.file_path}" target="_blank"><i class="bi bi-eye"></i> ${<?= tj('View Document') ?>}</a></li>
                             <li><a class="dropdown-item" href="#" onclick="editDocument(${JSON.stringify(row).replace(/"/g, '&quot;')})"><i class="bi bi-pencil text-warning"></i> Edit Details</a></li>`;
                     
                     if (userPermissions.canDelete) {
                         html += `<li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="#" onclick="confirmDeleteCustDoc(${row.id}, '${row.source}')"><i class="bi bi-trash"></i> Delete</a></li>`;
+                            <li><a class="dropdown-item text-danger" href="#" onclick="confirmDeleteCustDoc(${row.id}, '${row.source}')"><i class="bi bi-trash"></i> ${<?= tj('Delete') ?>}</a></li>`;
                     }
                     
                     html += `</ul></div>`;
@@ -446,7 +446,7 @@ $(document).ready(function() {
         let btn = form.find('button[type="submit"]');
         let originalText = btn.text();
         
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Uploading...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Uploading...') ?>+'');
 
         $.ajax({
             url: form.attr('action'),
@@ -460,14 +460,14 @@ $(document).ready(function() {
                     logReportAction('Uploaded Customer Document', 'User uploaded document: ' + (formData.get('document_name') || formData.get('attachment_type') || formData.get('column_name')) + ' for Customer ID: <?= $customer_id ?>');
                     form.closest('.modal').modal('hide');
                     table.ajax.reload();
-                    Swal.fire('Success', 'Document uploaded successfully', 'success');
+                    Swal.fire(<?= tj('Success') ?>, <?= tj('Document uploaded successfully') ?>, 'success');
                     form[0].reset();
                 } else {
-                    Swal.fire('Error', res.message || 'Upload failed', 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Upload failed') ?>, 'error');
                 }
             },
             error: function() {
-                Swal.fire('Error', 'Server error occurred', 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Server error occurred') ?>, 'error');
             },
             complete: function() {
                 btn.prop('disabled', false).text(originalText);
@@ -479,7 +479,7 @@ $(document).ready(function() {
         e.preventDefault();
         let formData = new FormData(this);
         let btn = $(this).find('button[type="submit"]');
-        btn.prop('disabled', true).text('Updating...');
+        btn.prop('disabled', true).text(<?= tj('Updating...') ?>);
 
         $.ajax({
             url: `${APP_URL}/ajax/update_customer_document.php`,
@@ -493,13 +493,13 @@ $(document).ready(function() {
                     logReportAction('Updated Customer Document', 'User updated document details: ' + formData.get('document_name') + ' (ID: ' + formData.get('doc_id') + ')');
                     $('#modalEditDoc').modal('hide');
                     table.ajax.reload();
-                    Swal.fire('Updated', 'Changes saved successfully', 'success');
+                    Swal.fire(<?= tj('Updated') ?>, <?= tj('Changes saved successfully') ?>, 'success');
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             },
             complete: function() {
-                btn.prop('disabled', false).text('Update Changes');
+                btn.prop('disabled', false).text(<?= tj('Update Changes') ?>);
             }
         });
     });
@@ -524,13 +524,13 @@ function editDocument(doc) {
 
 function confirmDeleteCustDoc(id, source) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You won't be able to revert this document deletion!",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You won\'t be able to revert this document deletion!') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             window.location.href = `${APP_URL}/customers/documents?customer_id=<?= $customer_id ?>&action=delete&doc_id=${id}&source=${source}`;

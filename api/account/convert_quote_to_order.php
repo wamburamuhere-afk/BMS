@@ -19,7 +19,7 @@ if (!isAuthenticated()) {
 
 if (!canCreate('sales_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to create sales orders from quotations']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to create sales orders from quotations')]);
     exit;
 }
 
@@ -28,7 +28,7 @@ try {
 
     $id = intval($_POST['id'] ?? $_POST['quotation_id'] ?? 0);
     if (!$id) {
-        throw new Exception("Missing quotation ID");
+        throw new Exception(t('Missing quotation ID'));
     }
 
     // Phase C — block conversions against quotations on projects not in user scope
@@ -39,10 +39,10 @@ try {
     $stmt->execute([$id]);
     $quote = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$quote) {
-        throw new Exception("Quotation not found");
+        throw new Exception(t('Quotation not found'));
     }
     if (($quote['status'] ?? '') !== 'approved') {
-        throw new Exception("Only an approved quotation can be converted to a sales order.");
+        throw new Exception(t('Only an approved quotation can be converted to a sales order.'));
     }
     if (!empty($quote['converted_to_so_id'])) {
         // Allow re-conversion only if the previously created SO was cancelled.
@@ -50,7 +50,7 @@ try {
         $prevStatus->execute([$quote['converted_to_so_id']]);
         $prev = $prevStatus->fetchColumn();
         if ($prev !== false && $prev !== 'cancelled') {
-            throw new Exception("This quotation has already been converted to Sales Order #{$quote['converted_to_so_id']}. Cancel that order first if you want to convert again.");
+            throw new Exception(strtr(t('This quotation has already been converted to Sales Order #{0}. Cancel that order first if you want to convert again.'), ['{0}' => $quote['converted_to_so_id']]));
         }
     }
 
@@ -123,7 +123,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Convert Quotation',
         "$user_name converted Quotation #{$quote['order_number']} to Sales Order #$so_number");
 
-    echo json_encode(['success' => true, 'message' => 'Converted successfully', 'sales_order_id' => $new_so_id]);
+    echo json_encode(['success' => true, 'message' => t('Converted successfully'), 'sales_order_id' => $new_so_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

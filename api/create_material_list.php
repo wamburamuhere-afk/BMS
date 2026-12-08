@@ -4,12 +4,12 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
     $user_id = $_SESSION['user_id'];
 
     if (!canCreate('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to create material lists');
+        throw new Exception(t('Access Denied: you do not have permission to create material lists'));
     }
 
     // Auto-create tables if they don't exist yet
@@ -54,12 +54,12 @@ try {
     $project_id   = !empty($_POST['project_id'])  ? intval($_POST['project_id'])   : null;
     $warehouse_id = !empty($_POST['warehouse_id']) ? intval($_POST['warehouse_id']) : null;
 
-    if (empty($name)) throw new Exception('Material List Name is required.');
+    if (empty($name)) throw new Exception(t('Material List Name is required.'));
 
     // Phase E — project-scope gate
     if (!empty($project_id) && function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: project not in your scope.');
+        throw new Exception(t('Access denied: project not in your scope.'));
     }
 
     // Collect and validate NIP rows
@@ -73,7 +73,7 @@ try {
             $nip_rows[] = ['product_id' => $pid, 'quantity' => $qty];
         }
     }
-    if (empty($nip_rows)) throw new Exception('Select at least one Non-Inventory Product.');
+    if (empty($nip_rows)) throw new Exception(t('Select at least one Non-Inventory Product.'));
 
     $pdo->beginTransaction();
 
@@ -103,7 +103,7 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $user_id, "Created Material List: $name");
 
-    echo json_encode(['success' => true, 'message' => 'Material list created successfully!', 'id' => $list_id, 'list_no' => $list_no]);
+    echo json_encode(['success' => true, 'message' => t('Material list created successfully!'), 'id' => $list_id, 'list_no' => $list_no]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

@@ -18,10 +18,10 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('invoices')) { echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('invoices')) { echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $customer_id = (int)($_GET['customer_id'] ?? 0);
-if ($customer_id <= 0) { echo json_encode(['success' => false, 'message' => 'customer_id is required']); exit; }
+if ($customer_id <= 0) { echo json_encode(['success' => false, 'message' => t('customer_id is required')]); exit; }
 
 try {
     // §23 — a non-admin only sees advances tagged to their projects (+ untagged);
@@ -69,5 +69,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_customer_advances error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

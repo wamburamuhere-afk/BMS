@@ -142,7 +142,7 @@ if ($enable_projects) {
 
 // Get payment terms
 $payment_terms = [
-    'cod' => 'Cash on Delivery',
+    'cod' => t('Cash on Delivery'),
     '7_days' => '7 Days',
     '15_days' => '15 Days',
     '30_days' => '30 Days',
@@ -284,7 +284,7 @@ $is_quote = isset($_GET['quote']) ? true : false;
                         $sp = $spStmt->fetch(PDO::FETCH_ASSOC);
                         $sp_label = $sp
                             ? trim($sp['username'] . (trim($sp['full_name']) !== '' ? ' (' . trim($sp['full_name']) . ')' : ''))
-                            : 'Unknown';
+                            : t('Unknown');
                     ?>
                     <div class="<?= $enable_projects ? 'col-md-4' : 'col-md-6' ?> mb-3">
                         <label for="salesperson_display" class="form-label"><?= htmlspecialchars(t('Salesperson')) ?></label>
@@ -488,7 +488,7 @@ $is_quote = isset($_GET['quote']) ? true : false;
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>VAT (18%):</span>
+                                    <span><?= t('VAT (18%):') ?></span>
                                     <span id="tax-total">0.00</span>
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
@@ -1067,13 +1067,13 @@ function toggleServiceOrderMode() {
         $('#warehouse_id').prop('required', false).val('');
         $('.price-col-header').text(<?= tj('Amount') ?>);
         $('#addItemBtnText').text(<?= tj('Add Service') ?>);
-        $('#totalSummaryLabel').html('Total Amount: <span id="totalAmountSummary">0.00</span> <span class="currency-symbol">' + $('#currency').val() + '</span>');
+        $('#totalSummaryLabel').html(''+<?= tj('Total Amount:') ?>+' <span id="totalAmountSummary">0.00</span> <span class="currency-symbol">' + $('#currency').val() + '</span>');
     } else {
         $('#warehouse_container').show();
         $('#warehouse_id').prop('required', true);
         $('.price-col-header').text(<?= tj('Unit Price') ?>);
         $('#addItemBtnText').text(<?= tj('Add Item') ?>);
-        $('#totalSummaryLabel').html('Total Quantity: <span id="totalQuantity">0.000</span>');
+        $('#totalSummaryLabel').html(''+<?= tj('Total Quantity:') ?>+' <span id="totalQuantity">0.000</span>');
     }
 
     toggleProductInputs($('#warehouse_id').val() || (isService ? 'SERVICE' : ''));
@@ -1086,7 +1086,7 @@ function toggleProductInputs(warehouseId) {
     if (!isEnabled) {
         $('.item-name').attr('placeholder', SOC_I18N.selectWarehouseFirstPlaceholder);
     } else {
-        $('.item-name').attr('placeholder', 'Type to search product...');
+        $('.item-name').attr('placeholder', <?= tj('Type to search product...') ?>);
     }
 }
 
@@ -1523,7 +1523,7 @@ function createSalesOrder(status = 'pending') {
         const clickedBtn = $('button[type="submit"]');
         const originalText = clickedBtn.html();
         submitBtn.prop('disabled', true);
-        clickedBtn.html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        clickedBtn.html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: '<?= getUrl('/api/account/save_sales_order.php') ?>',
@@ -1602,7 +1602,7 @@ function createSalesOrder(status = 'pending') {
                 }
 
                 const list = (res.shortages || []).map(s =>
-                    `<li><b>${escapeHtml(s.product_name)}</b> (available: ${s.available}, requested: ${s.requested})</li>`
+                    `<li><b>${escapeHtml(s.product_name)}</b> ${<?= tj('(available: {0}, requested: {1})') ?>.replace('{0}', () => (s.available)).replace('{1}', () => (s.requested))}</li>`
                 ).join('');
 
                 Swal.fire({

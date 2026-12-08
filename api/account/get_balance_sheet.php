@@ -52,8 +52,7 @@ try { $fc_ready = $pdo->query("SHOW COLUMNS FROM account_types LIKE 'category'")
 catch (Throwable $e) { $fc_ready = false; }
 if (!$fc_ready) {
     echo json_encode(['success' => false, 'message' =>
-        'Report unavailable: account-type classification not installed on this server. '
-      . 'Run migration 2026_05_27_account_types_classification.php (see /migrations/status.php).']);
+        t('Report unavailable: account-type classification not installed on this server. Run migration 2026_05_27_account_types_classification.php (see /migrations/status.php).')]);
     exit;
 }
 
@@ -65,7 +64,7 @@ $project_id = isset($_GET['project_id']) && $_GET['project_id'] !== '' && (int)$
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $as_of_date)) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'as_of_date must be YYYY-MM-DD']);
+    echo json_encode(['success' => false, 'message' => t('as_of_date must be YYYY-MM-DD')]);
     exit;
 }
 
@@ -81,7 +80,7 @@ if (!$is_admin) {
 }
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     exit;
 }
 
@@ -232,5 +231,5 @@ try {
 } catch (Throwable $e) {
     error_log('Balance Sheet API error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -180,17 +180,17 @@ function viewTrip(id){
                 ${t.status==='paid'?`<tr><th><?= t('Paid') ?></th><td>${Number(t.paid_amount).toLocaleString()} from ${safeOutput((t.paid_from_account_code?t.paid_from_account_code+' — ':'')+t.paid_from_account_name)} on ${safeOutput(t.payment_date)}</td></tr>`:''}
                 ${t.report?`<tr><th><?= t('Trip report') ?></th><td>${safeOutput(t.report)}</td></tr>`:''}
                 ${t.reject_reason?`<tr><th class="text-danger"><?= t('Reject reason') ?></th><td class="text-danger">${safeOutput(t.reject_reason)}</td></tr>`:''}
-                ${t.approved_by_name?`<tr><th>${t.status==='rejected'?'Rejected':'Approved'} by</th><td>${safeOutput(t.approved_by_name)}</td></tr>`:''}
-                ${t.attachment_path?`<tr><th><?= htmlspecialchars(t('Attachment')) ?></th><td><a href="<?= buildUrl('api/download_trip_attachment.php') ?>?trip_id=${t.trip_id}" target="_blank"><i class="bi bi-download"></i> ${safeOutput(t.attachment_name||'Download')}</a></td></tr>`:''}
+                ${t.approved_by_name?`<tr><th>${t.status==='rejected'?<?= tj('Rejected') ?>:<?= tj('Approved') ?>} by</th><td>${safeOutput(t.approved_by_name)}</td></tr>`:''}
+                ${t.attachment_path?`<tr><th><?= htmlspecialchars(t('Attachment')) ?></th><td><a href="<?= buildUrl('api/download_trip_attachment.php') ?>?trip_id=${t.trip_id}" target="_blank"><i class="bi bi-download"></i> ${safeOutput(t.attachment_name||<?= tj('Download') ?>)}</a></td></tr>`:''}
             </table>`);
         new bootstrap.Modal(document.getElementById('tripViewModal')).show();
     });
 }
 function tripAction(id, status){
-    const labels={approved:'Approve',rejected:'Reject',completed:'Complete',cancelled:'Cancel'};
+    const labels={approved:<?= tj('Approve') ?>,rejected:<?= tj('Reject') ?>,completed:<?= tj('Complete') ?>,cancelled:<?= tj('Cancel') ?>};
     const opts={ title:labels[status]+' trip?', icon: (status==='rejected'||status==='cancelled')?'warning':'question', showCancelButton:true, confirmButtonColor:(status==='rejected')?'#dc3545':'#0d6efd', confirmButtonText:<?= tj('Yes') ?> };
-    if (status==='rejected'){ opts.input='text'; opts.inputPlaceholder='Reason (required)'; opts.inputValidator=v=>!v?'A reason is required':undefined; }
-    if (status==='completed'){ opts.input='textarea'; opts.inputPlaceholder='Trip report (required)'; opts.inputValidator=v=>!v?'A trip report is required':undefined; }
+    if (status==='rejected'){ opts.input='text'; opts.inputPlaceholder='Reason (required)'; opts.inputValidator=v=>!v?<?= tj('A reason is required') ?>:undefined; }
+    if (status==='completed'){ opts.input='textarea'; opts.inputPlaceholder='Trip report (required)'; opts.inputValidator=v=>!v?<?= tj('A trip report is required') ?>:undefined; }
     Swal.fire(opts).then(res=>{
         if (!res.isConfirmed) return;
         const data={ action:'change_status', trip_id:id, status, _csrf:TP_CSRF };

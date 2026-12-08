@@ -10,13 +10,13 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 // Phase 5d — print pages get a canView gate (admin auto-bypass)
-if (!canView('products')) die("Access Denied");
+if (!canView('products')) die(t('Access Denied'));
 
 $product_id = intval($_GET['product_id'] ?? 0);
 $quantity   = max(1, min(100, intval($_GET['quantity'] ?? 10)));
 
 if (!$product_id) {
-    echo '<div style="color:red;padding:20px;">Invalid product ID.</div>';
+    echo '<div style="color:red;padding:20px;">' . t('Invalid product ID.') . '</div>';
     exit();
 }
 
@@ -31,7 +31,7 @@ $stmt->execute([$product_id]);
 $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$product) {
-    echo '<div style="color:red;padding:20px;">Product not found.</div>';
+    echo '<div style="color:red;padding:20px;">' . t('Product not found.') . '</div>';
     exit();
 }
 
@@ -45,7 +45,7 @@ $price        = format_currency($product['selling_price']);
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Barcode - <?= $product_name ?></title>
+    <title><?= t('Barcode') ?> - <?= $product_name ?></title>
     <style>
         * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
@@ -148,10 +148,10 @@ $price        = format_currency($product['selling_price']);
 </head>
 <body>
     <div class="controls">
-        <h4>🔖 Barcode Labels — <?= $product_name ?> (<?= $quantity ?> labels)</h4>
+        <h4>🔖 <?= t('Barcode Labels') ?> — <?= $product_name ?> (<?= $quantity ?> <?= t('labels)') ?></h4>
         <div>
-            <button class="btn btn-secondary" onclick="history.back()">← Back</button>
-            <button class="btn" onclick="window.print()">🖨 Print Labels</button>
+            <button class="btn btn-secondary" onclick="history.back()">← <?= t('Back') ?></button>
+            <button class="btn" onclick="window.print()">🖨 <?= t('Print Labels') ?></button>
         </div>
     </div>
 
@@ -164,7 +164,7 @@ $price        = format_currency($product['selling_price']);
                 <!-- JS-generated barcode lines -->
             </div>
             <div class="barcode-text"><?= $barcode_val ?></div>
-            <div class="sku-text">SKU: <?= $sku ?></div>
+            <div class="sku-text"><?= t('SKU:') ?> <?= $sku ?></div>
             <div class="price-text"><?= $price ?></div>
         </div>
         <?php endfor; ?>

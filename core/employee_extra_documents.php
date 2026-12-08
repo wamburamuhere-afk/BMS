@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * BMS — Employee "Additional / Optional Documents" (wizard Step 5).
  *
@@ -27,7 +28,7 @@ if (!function_exists('hrOtherDocTypeId')) {
         $stmt->execute();
         $id = $stmt->fetchColumn();
         if ($id === false) {
-            throw new Exception("Document type 'Other' is missing from employee_document_types");
+            throw new Exception(t('Document type \'Other\' is missing from employee_document_types'));
         }
         return (int)$id;
     }
@@ -60,8 +61,8 @@ if (!function_exists('hrExtraDocsFromRequest')) {
                 && $files['error'][$i] !== UPLOAD_ERR_NO_FILE;
 
             if ($name === '' && !$hasFile) continue;                 // untouched row
-            if ($name === '') throw new Exception('Each additional document needs a name. Please name the file you uploaded, or remove the row.');
-            if (!$hasFile)    throw new Exception("Please choose a file for the additional document '$name', or remove the row.");
+            if ($name === '') throw new Exception(t('Each additional document needs a name. Please name the file you uploaded, or remove the row.'));
+            if (!$hasFile)    throw new Exception(strtr(t('Please choose a file for the additional document \'{0}\', or remove the row.'), ['{0}' => $name]));
 
             $rows[] = ['name' => $name, 'idx' => $i];
         }
@@ -108,27 +109,27 @@ if (!function_exists('hrSaveExtraDocuments')) {
             $name = $row['name'];
 
             if ($files['error'][$i] !== UPLOAD_ERR_OK) {
-                throw new Exception("Upload failed for additional document '$name'");
+                throw new Exception(strtr(t('Upload failed for additional document \'{0}\''), ['{0}' => $name]));
             }
 
             $ext = strtolower(pathinfo($files['name'][$i], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowed_ext, true)) {
-                throw new Exception("File type not allowed for '$name'");
+                throw new Exception(strtr(t('File type not allowed for \'{0}\''), ['{0}' => $name]));
             }
 
             $finfo     = new finfo(FILEINFO_MIME_TYPE);
             $real_mime = $finfo->file($files['tmp_name'][$i]);
             if (!in_array($real_mime, $allowed_mime, true)) {
-                throw new Exception("File content does not match allowed types for '$name'");
+                throw new Exception(strtr(t('File content does not match allowed types for \'{0}\''), ['{0}' => $name]));
             }
 
             if ($files['size'][$i] > 10 * 1024 * 1024) {
-                throw new Exception("'$name' exceeds the 10MB size limit");
+                throw new Exception(strtr(t('\'{0}\' exceeds the 10MB size limit'), ['{0}' => $name]));
             }
 
             $safe_name = bin2hex(random_bytes(16)) . '.' . $ext;
             if (!move_uploaded_file($files['tmp_name'][$i], $target_dir . $safe_name)) {
-                throw new Exception("Upload failed for '$name'");
+                throw new Exception(strtr(t('Upload failed for \'{0}\''), ['{0}' => $name]));
             }
             $moved[]  = $target_dir . $safe_name;
             $file_rel = 'uploads/employee_docs/' . $safe_name;

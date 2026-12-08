@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/service_price_terms.php — optional "price by term" for services.
  *
@@ -101,34 +102,34 @@ if (!function_exists('sptParse')) {
             $raw = trim($raw);
             if ($raw === '') return [];
             $raw = json_decode($raw, true);
-            if (!is_array($raw)) throw new InvalidArgumentException('Price terms could not be read. Please try again.');
+            if (!is_array($raw)) throw new InvalidArgumentException(t('Price terms could not be read. Please try again.'));
         }
-        if (!is_array($raw)) throw new InvalidArgumentException('Price terms could not be read. Please try again.');
-        if (count($raw) > SPT_MAX_TERMS) throw new InvalidArgumentException('A service can have at most ' . SPT_MAX_TERMS . ' price terms.');
+        if (!is_array($raw)) throw new InvalidArgumentException(t('Price terms could not be read. Please try again.'));
+        if (count($raw) > SPT_MAX_TERMS) throw new InvalidArgumentException(strtr(t('A service can have at most {0} price terms.'), ['{0}' => SPT_MAX_TERMS]));
 
         $out = []; $seen = []; $defaults = 0;
         foreach (array_values($raw) as $i => $r) {
-            if (!is_array($r)) throw new InvalidArgumentException('Price terms could not be read. Please try again.');
+            if (!is_array($r)) throw new InvalidArgumentException(t('Price terms could not be read. Please try again.'));
             $n = $i + 1;
             $label = trim((string)($r['term_label'] ?? ''));
-            if ($label === '') throw new InvalidArgumentException("Price term #$n needs a name (e.g. \"3 Months\").");
-            if (mb_strlen($label) > 100) throw new InvalidArgumentException("Price term #$n: the name is too long (100 characters max).");
+            if ($label === '') throw new InvalidArgumentException(strtr(t('Price term #{0} needs a name (e.g. "3 Months").'), ['{0}' => $n]));
+            if (mb_strlen($label) > 100) throw new InvalidArgumentException(strtr(t('Price term #{0}: the name is too long (100 characters max).'), ['{0}' => $n]));
             $key = mb_strtolower($label);
-            if (isset($seen[$key])) throw new InvalidArgumentException("Two price terms are both called \"$label\".");
+            if (isset($seen[$key])) throw new InvalidArgumentException(strtr(t('Two price terms are both called "{0}".'), ['{0}' => $label]));
             $seen[$key] = true;
 
             $val = filter_var($r['duration_value'] ?? null, FILTER_VALIDATE_INT);
-            if ($val === false || $val < 1 || $val > 1000) throw new InvalidArgumentException("Price term \"$label\": length must be a whole number from 1 to 1000.");
+            if ($val === false || $val < 1 || $val > 1000) throw new InvalidArgumentException(strtr(t('Price term "{0}": length must be a whole number from 1 to 1000.'), ['{0}' => $label]));
             $unit = (string)($r['duration_unit'] ?? '');
-            if (!in_array($unit, SPT_UNITS, true)) throw new InvalidArgumentException("Price term \"$label\": choose days, weeks, months or years.");
+            if (!in_array($unit, SPT_UNITS, true)) throw new InvalidArgumentException(strtr(t('Price term "{0}": choose days, weeks, months or years.'), ['{0}' => $label]));
 
             $priceRaw = $r['price'] ?? '';
-            if ($priceRaw === '' || !is_numeric($priceRaw)) throw new InvalidArgumentException("Price term \"$label\" needs a price.");
+            if ($priceRaw === '' || !is_numeric($priceRaw)) throw new InvalidArgumentException(strtr(t('Price term "{0}" needs a price.'), ['{0}' => $label]));
             $price = round((float)$priceRaw, 2);
-            if ($price < 0 || $price > 9999999999999) throw new InvalidArgumentException("Price term \"$label\": the price is out of range.");
+            if ($price < 0 || $price > 9999999999999) throw new InvalidArgumentException(strtr(t('Price term "{0}": the price is out of range.'), ['{0}' => $label]));
 
             $desc = trim((string)($r['description'] ?? ''));
-            if (mb_strlen($desc) > 1000) throw new InvalidArgumentException("Price term \"$label\": the description is too long.");
+            if (mb_strlen($desc) > 1000) throw new InvalidArgumentException(strtr(t('Price term "{0}": the description is too long.'), ['{0}' => $label]));
 
             $def = !empty($r['is_default']) ? 1 : 0;
             $defaults += $def;
@@ -137,7 +138,7 @@ if (!function_exists('sptParse')) {
             $out[] = ['term_id' => $tid, 'term_label' => $label, 'duration_value' => (int)$val, 'duration_unit' => $unit,
                       'price' => $price, 'description' => $desc !== '' ? $desc : null, 'is_default' => $def, 'sort_order' => $i];
         }
-        if ($defaults > 1) throw new InvalidArgumentException('Only one price term can be the default.');
+        if ($defaults > 1) throw new InvalidArgumentException(t('Only one price term can be the default.'));
         if ($out && $defaults === 0) $out[0]['is_default'] = 1;
         return $out;
     }
@@ -241,7 +242,7 @@ if (!function_exists('sptAssertNotMapped')) {
     function sptAssertNotMapped(PDO $pdo, int $productId): void
     {
         if (vssPlatformProduct($pdo, $productId) !== null) {
-            throw new InvalidArgumentException("This service's plans and prices are managed in Superadmin → Plans. They cannot be changed here.");
+            throw new InvalidArgumentException(t('This service\'s plans and prices are managed in Superadmin → Plans. They cannot be changed here.'));
         }
     }
 }
@@ -326,7 +327,7 @@ if (!function_exists('sptSave')) {
             $plan = isset($r['plan_id']) && (int)$r['plan_id'] > 0 ? (int)$r['plan_id'] : null;
             if ($r['term_id'] !== null) {
                 if (!isset($existing[$r['term_id']])) {
-                    throw new InvalidArgumentException('One of the price terms no longer exists. Reload the page and try again.');
+                    throw new InvalidArgumentException(t('One of the price terms no longer exists. Reload the page and try again.'));
                 }
                 $args = [$r['term_label'], $r['duration_value'], $r['duration_unit'], $r['price'], $r['description'],
                          $r['sort_order'], $r['is_default'], $userId];
@@ -392,7 +393,7 @@ if (!function_exists('vssSetContractTemplate')) {
         if ($templateId > 0) {
             $ok = $pdo->prepare("SELECT 1 FROM document_templates WHERE id = ? AND is_active = 1 AND content IS NOT NULL");
             $ok->execute([$templateId]);
-            if (!$ok->fetchColumn()) throw new InvalidArgumentException('The chosen contract template is not available.');
+            if (!$ok->fetchColumn()) throw new InvalidArgumentException(t('The chosen contract template is not available.'));
         }
         $pdo->prepare("UPDATE vendor_subscription_services SET contract_template_id = ? WHERE product_id = ?")
             ->execute([$templateId > 0 ? $templateId : null, $productId]);
@@ -411,10 +412,10 @@ if (!function_exists('vssSet')) {
     {
         if ($on) {
             // A service mapped to a platform product takes its prices from Superadmin — no local terms.
-            if (!$terms && !$mapped) throw new InvalidArgumentException('A system subscription needs at least one price term (e.g. 1 Month, 1 Year).');
+            if (!$terms && !$mapped) throw new InvalidArgumentException(t('A system subscription needs at least one price term (e.g. 1 Month, 1 Year).'));
             foreach ($terms as $t) {
                 if (sptMonths((int)$t['duration_value'], (string)$t['duration_unit']) === null) {
-                    throw new InvalidArgumentException('Price term "' . $t['term_label'] . '": a system subscription can only use months or years.');
+                    throw new InvalidArgumentException(strtr(t('Price term "{0}": a system subscription can only use months or years.'), ['{0}' => $t['term_label']]));
                 }
             }
             $pdo->prepare("INSERT IGNORE INTO vendor_subscription_services (product_id, created_by) VALUES (?, ?)")
@@ -509,7 +510,7 @@ if (!function_exists('sptResolveLineTerm')) {
         $st->execute([$termId]);
         $t = $st->fetch(PDO::FETCH_ASSOC);
         if (!$t || (int)$t['product_id'] !== (int)$productId) {
-            throw new InvalidArgumentException("The term chosen for $lineName does not belong to that service. Choose the term again.");
+            throw new InvalidArgumentException(strtr(t('The term chosen for {0} does not belong to that service. Choose the term again.'), ['{0}' => $lineName]));
         }
         // A plan's term is recorded as "Plan — Term" so the line says which plan was sold.
         $label = sptDisplayLabel($t['plan_name'], (string)$t['term_label']);
@@ -593,7 +594,7 @@ if (!function_exists('sptResolvePlanToken')) {
             $st->execute([(int)$pp['id'], $tok['addon_id']]);
             $a = $st->fetch(PDO::FETCH_ASSOC);
             if (!$a || (int)$a['plan_id'] !== (int)$pp['plan_id']) {
-                throw new InvalidArgumentException("The extra chosen for $lineName is not sold with that plan and term. Choose it again.");
+                throw new InvalidArgumentException(strtr(t('The extra chosen for {0} is not sold with that plan and term. Choose it again.'), ['{0}' => $lineName]));
             }
             $out['price_term_label'] = sptDisplayLabel((string)$a['name'], $planLabel);
             $out['plan_addon_id']    = (int)$a['id'];
@@ -621,9 +622,9 @@ if (!function_exists('sptAssertPlanLines')) {
         foreach ($lines as $l) {
             $t = $l['term'];
             if (empty($t['plan_price_id']) || !empty($t['plan_addon_id'])) continue;
-            if ($planPrice !== null) throw new InvalidArgumentException('A document can sell only one plan. Remove the second plan line.');
+            if ($planPrice !== null) throw new InvalidArgumentException(t('A document can sell only one plan. Remove the second plan line.'));
             if ((float)$l['qty'] != 1.0) {
-                throw new InvalidArgumentException("The plan line \"{$l['name']}\" must have quantity 1 — for a longer period choose a longer term instead.");
+                throw new InvalidArgumentException(strtr(t('The plan line "{0}" must have quantity 1 — for a longer period choose a longer term instead.'), ['{0}' => $l['name']]));
             }
             $planPrice = (int)$t['plan_price_id'];
         }
@@ -631,10 +632,10 @@ if (!function_exists('sptAssertPlanLines')) {
             $t = $l['term'];
             if (empty($t['plan_addon_id'])) continue;
             if ($planPrice === null || (int)$t['plan_price_id'] !== $planPrice) {
-                throw new InvalidArgumentException("The extra \"{$l['name']}\" must be sold with its plan on the same document and the same term.");
+                throw new InvalidArgumentException(strtr(t('The extra "{0}" must be sold with its plan on the same document and the same term.'), ['{0}' => $l['name']]));
             }
             $q = (float)$l['qty'];
-            if ($q < 1 || floor($q) != $q) throw new InvalidArgumentException("The quantity of \"{$l['name']}\" must be a whole number (1, 2, 3…).");
+            if ($q < 1 || floor($q) != $q) throw new InvalidArgumentException(strtr(t('The quantity of "{0}" must be a whole number (1, 2, 3…).'), ['{0}' => $l['name']]));
         }
     }
 }
@@ -700,7 +701,7 @@ if (!function_exists('sptStampLine')) {
         if (empty($resolved['price_term_id']) && !$isPlan) return;
         if (!sptLineColumnsReady($pdo, $table)) return;
         if ($isPlan && !sptPlanLineColumnsReady($pdo, $table)) {
-            throw new RuntimeException('Plan lines need the latest database update. Ask the administrator to run the migrations.');
+            throw new RuntimeException(t('Plan lines need the latest database update. Ask the administrator to run the migrations.'));
         }
         $pk = SPT_LINE_TABLES[$table];
         $sql = "UPDATE `$table` SET price_term_id = ?, price_term_label = ?, term_duration_value = ?, term_duration_unit = ?";

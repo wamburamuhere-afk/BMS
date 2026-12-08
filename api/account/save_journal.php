@@ -17,7 +17,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 if (!canCreate('journals')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit();
 }
 
@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         // Validation
         if (empty($debit_accounts) || empty($credit_accounts)) {
-            throw new Exception("Please add at least one debit and one credit account.");
+            throw new Exception(t('Please add at least one debit and one credit account.'));
         }
         
         $total_debits = 0;
@@ -49,7 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         foreach ($credit_amounts as $amt) $total_credits += (float)$amt;
         
         if (abs($total_debits - $total_credits) > 0.01) {
-            throw new Exception("Journal entry is not balanced. Difference: " . abs($total_debits - $total_credits));
+            throw new Exception(t('Journal entry is not balanced. Difference: ') . abs($total_debits - $total_credits));
         }
         
         $pdo->beginTransaction();
@@ -117,7 +117,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // We use $pdo which is already in a transaction
         $txnResult = recordGlobalTransaction($transactionData, $pdo);
         if (!$txnResult['success']) {
-            throw new Exception("Global Transaction Recording Failed: " . $txnResult['error']);
+            throw new Exception(t('Global Transaction Recording Failed: ') . $txnResult['error']);
         }
 
         // Update journal with transaction_id
@@ -128,16 +128,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         logActivity($pdo, $_SESSION['user_id'], 'Create journal entry', "User created a new journal entry: $reference_number (ID $entry_id)");
         
         $pdo->commit();
-        echo json_encode(['success' => true, 'message' => 'Journal entry created successfully']);
+        echo json_encode(['success' => true, 'message' => t('Journal entry created successfully')]);
         
     } catch (Exception $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         $message = $e->getMessage();
         if (strpos($message, '1062') !== false && strpos($message, 'reference_number') !== false) {
-            $message = "A journal entry with this reference number already exists. Please use a unique reference.";
+            $message = t('A journal entry with this reference number already exists. Please use a unique reference.');
         }
         echo json_encode(['success' => false, 'message' => $message]);
     }
 } else {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
 }

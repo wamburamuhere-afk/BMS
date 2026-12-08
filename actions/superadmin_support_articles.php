@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_support_articles.php — help articles + categories
  * (support_center_plan.md, Phase 2). Control database only.
@@ -23,9 +24,9 @@ function sa_out(int $code, array $body): void
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') sa_out(405, ['success' => false, 'message' => 'Method not allowed.']);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') sa_out(405, ['success' => false, 'message' => t('Method not allowed.')]);
 $me = currentSuperadmin();
-if ($me === null) sa_out(401, ['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+if ($me === null) sa_out(401, ['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
 csrf_check();
 
 $action = (string)($_POST['action'] ?? '');
@@ -37,16 +38,16 @@ try {
         case 'save_article': {
             $r = supportValidateArticle($_POST, getControlPdo());
             if (!$r['ok']) sa_out(422, ['success' => false, 'message' => reset($r['errors']), 'errors' => $r['errors']]);
-            if ($id && !supportArticleGet($id)) sa_out(404, ['success' => false, 'message' => 'That article no longer exists.']);
+            if ($id && !supportArticleGet($id)) sa_out(404, ['success' => false, 'message' => t('That article no longer exists.')]);
             $publish = (string)($_POST['publish'] ?? '0') === '1';
             $newId = supportArticleSave($r['values'], $id ?: null, $actor, $publish ? 'published' : null);
             logTenantAdminAction(null, null, 'support_article', ($id ? 'Updated' : 'Created') . " help article #{$newId}" . ($publish ? ' (published)' : ''));
-            sa_out(200, ['success' => true, 'id' => $newId, 'message' => $publish ? 'Article published.' : 'Article saved.']);
+            sa_out(200, ['success' => true, 'id' => $newId, 'message' => $publish ? t('Article published.') : t('Article saved.')]);
         }
         case 'set_status': {
             $status = (string)($_POST['status'] ?? '');
-            if (!in_array($status, ['draft', 'published', 'archived'], true)) sa_out(422, ['success' => false, 'message' => 'Unknown status.']);
-            if (!$id || !supportArticleGet($id)) sa_out(404, ['success' => false, 'message' => 'That article no longer exists.']);
+            if (!in_array($status, ['draft', 'published', 'archived'], true)) sa_out(422, ['success' => false, 'message' => t('Unknown status.')]);
+            if (!$id || !supportArticleGet($id)) sa_out(404, ['success' => false, 'message' => t('That article no longer exists.')]);
             supportArticleSetStatus($id, $status, $actor);
             logTenantAdminAction(null, null, 'support_article', "Help article #{$id} → {$status}");
             $msg = ['draft' => 'Moved to drafts.', 'published' => 'Article published.', 'archived' => 'Article archived.'][$status];
@@ -58,23 +59,23 @@ try {
             if ($id) {
                 $chk = getControlPdo()->prepare('SELECT 1 FROM support_categories WHERE id = ?');
                 $chk->execute([$id]);
-                if (!$chk->fetchColumn()) sa_out(404, ['success' => false, 'message' => 'That category no longer exists.']);
+                if (!$chk->fetchColumn()) sa_out(404, ['success' => false, 'message' => t('That category no longer exists.')]);
             }
             $cid = supportCategorySave($r['values'], $id ?: null);
             logTenantAdminAction(null, null, 'support_category', ($id ? 'Updated' : 'Created') . " help category #{$cid}");
-            sa_out(200, ['success' => true, 'id' => $cid, 'message' => 'Category saved.']);
+            sa_out(200, ['success' => true, 'id' => $cid, 'message' => t('Category saved.')]);
         }
         case 'set_category_active': {
             $active = (string)($_POST['active'] ?? '') === '1';
-            if (!$id || !supportCategorySetActive($id, $active)) sa_out(404, ['success' => false, 'message' => 'That category no longer exists.']);
+            if (!$id || !supportCategorySetActive($id, $active)) sa_out(404, ['success' => false, 'message' => t('That category no longer exists.')]);
             logTenantAdminAction(null, null, 'support_category', "Help category #{$id} " . ($active ? 'shown' : 'hidden'));
-            sa_out(200, ['success' => true, 'message' => $active ? 'Category shown.' : 'Category hidden.']);
+            sa_out(200, ['success' => true, 'message' => $active ? t('Category shown.') : t('Category hidden.')]);
         }
         case 'preview': {
             $r = supportValidateArticle($_POST, null);
             $v = $r['values'];
             foreach (['body_en', 'body_sw', 'simple_body_en', 'simple_body_sw'] as $k) {
-                if (mb_strlen($v[$k]) > 20000) sa_out(422, ['success' => false, 'message' => 'This text is too long to preview.']);
+                if (mb_strlen($v[$k]) > 20000) sa_out(422, ['success' => false, 'message' => t('This text is too long to preview.')]);
             }
             $product = ($_POST['product'] ?? '') === 'bms' ? 'bms' : 'pos';
             $role    = ($_POST['role'] ?? '') === 'staff' ? 'staff' : 'admin';
@@ -91,9 +92,9 @@ try {
             ]);
         }
         default:
-            sa_out(400, ['success' => false, 'message' => 'Unknown action.']);
+            sa_out(400, ['success' => false, 'message' => t('Unknown action.')]);
     }
 } catch (Throwable $e) {
     error_log('superadmin_support_articles: ' . $e->getMessage());
-    sa_out(500, ['success' => false, 'message' => 'Something went wrong. Please try again.']);
+    sa_out(500, ['success' => false, 'message' => t('Something went wrong. Please try again.')]);
 }

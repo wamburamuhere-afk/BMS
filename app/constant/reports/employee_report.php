@@ -19,19 +19,19 @@ $currency = get_setting('currency', 'TZS');
 
 <div class="container-fluid py-4">
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">WORKFORCE ANALYSIS REPORT</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Headcount, departmental distribution &amp; payroll commitment</p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('WORKFORCE ANALYSIS REPORT') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Headcount, departmental distribution & payroll commitment') ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-person-badge me-2"></i>Employee Report</h2>
-            <p class="text-muted mb-0">Human capital and departmental distribution</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-person-badge me-2"></i><?= t('Employee Report') ?></h2>
+            <p class="text-muted mb-0"><?= t('Human capital and departmental distribution') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print</button>
+            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
 
@@ -41,24 +41,24 @@ $currency = get_setting('currency', 'TZS');
                 <?php if (projectsModuleActive()): ?>
                 <div class="col-md-4"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Project') ?></label>
                     <select name="project_id" id="f-project" class="form-select" style="width:100%">
-                        <option value="">All My Projects</option>
+                        <option value=""><?= t('All My Projects') ?></option>
                         <?php foreach ($projects as $p): ?><option value="<?= (int)$p['project_id'] ?>"><?= caseFormat($p['project_name']) ?></option><?php endforeach; ?>
                     </select></div>
                 <?php endif; ?>
                 <div class="col-md-4"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Department') ?></label>
                     <select name="department_id" id="f-dept" class="form-select" style="width:100%">
-                        <option value="">All Departments</option>
+                        <option value=""><?= t('All Departments') ?></option>
                         <?php foreach ($departments as $d): ?><option value="<?= (int)$d['department_id'] ?>"><?= safe_output($d['department_name']) ?></option><?php endforeach; ?>
                     </select></div>
                 <div class="col-md-3"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Status') ?></label>
                     <select name="status" id="f-status" class="form-select" style="width:100%">
-                        <option value="">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="probation">Probation</option>
-                        <option value="contract">Contract</option>
-                        <option value="on_leave">On Leave</option>
-                        <option value="terminated">Terminated</option>
-                        <option value="resigned">Resigned</option>
+                        <option value=""><?= t('All Statuses') ?></option>
+                        <option value="active"><?= t('Active') ?></option>
+                        <option value="probation"><?= t('Probation') ?></option>
+                        <option value="contract"><?= t('Contract') ?></option>
+                        <option value="on_leave"><?= t('On Leave') ?></option>
+                        <option value="terminated"><?= t('Terminated') ?></option>
+                        <option value="resigned"><?= t('Resigned') ?></option>
                     </select></div>
                 <div class="col-md-1"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter"></i></button></div>
             </form>
@@ -68,25 +68,25 @@ $currency = get_setting('currency', 'TZS');
     <div class="row g-3 mb-4" id="summaryCards">
         <?php foreach ([['Total Workforce','stat-total'],['Active Staff','stat-active'],['Payroll Commitment','stat-salary'],['Departments','stat-depts']] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h4></div></div></div>
         <?php endforeach; ?>
     </div>
 
     <div class="row g-3 mb-4" id="chartRow">
         <div class="col-12 col-md-5"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-diagram-3 text-primary me-2"></i>Headcount by Department</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-diagram-3 text-primary me-2"></i><?= t('Headcount by Department') ?></div>
             <div class="card-body"><div style="height:230px;"><canvas id="chartDept"></canvas></div></div></div></div>
         <div class="col-12 col-md-3"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i>By Status</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i><?= t('By Status') ?></div>
             <div class="card-body"><div style="height:230px;"><canvas id="chartStatus"></canvas></div></div></div></div>
         <div class="col-12 col-md-4"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-cash-stack text-primary me-2"></i>Payroll by Department</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-cash-stack text-primary me-2"></i><?= t('Payroll by Department') ?></div>
             <div class="card-body"><div style="height:230px;"><canvas id="chartSalary"></canvas></div></div></div></div>
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
-        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people me-2"></i>Employees</h6></div>
+        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people me-2"></i><?= t('Employees') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="empTable">
                 <thead class="table-light"><tr>
@@ -140,7 +140,7 @@ $(function () {
     const table = $('#empTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[0, 'asc']],
         dom: 'rtip', columnDefs: [{ targets: 5, className: 'text-center' }, { targets: 6, className: 'text-end' }],
-        language: { emptyTable: 'No employees found.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('No employees found.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
 
     let cDept, cStatus, cSalary;
@@ -150,19 +150,19 @@ $(function () {
         [cDept, cStatus, cSalary].forEach(c => c && c.destroy());
         const blues = ['#0d6efd', '#052c65', '#6ea8fe', '#cfe2ff', '#1e3a8a', '#9ec5fe'];
         cDept = new Chart(document.getElementById('chartDept'), {
-            type: 'bar', data: { labels: charts.by_department.map(r=>r.label), datasets: [{ label:'Headcount', data: charts.by_department.map(r=>+r.value), backgroundColor: BLUE }] },
+            type: 'bar', data: { labels: charts.by_department.map(r=>r.label), datasets: [{ label:<?= tj('Headcount') ?>, data: charts.by_department.map(r=>+r.value), backgroundColor: BLUE }] },
             options: { ...baseOpts, indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{ticks:{font:{size:9}}},y:{ticks:{font:{size:9}}}} } });
         cStatus = new Chart(document.getElementById('chartStatus'), {
             type: 'doughnut', data: { labels: charts.by_status.map(r=>r.label), datasets: [{ data: charts.by_status.map(r=>+r.value), backgroundColor: blues }] }, options: { ...baseOpts } });
         cSalary = new Chart(document.getElementById('chartSalary'), {
-            type: 'bar', data: { labels: charts.salary_by_dept.map(r=>r.label), datasets: [{ label:'Payroll', data: charts.salary_by_dept.map(r=>+r.value), backgroundColor: '#052c65' }] },
+            type: 'bar', data: { labels: charts.salary_by_dept.map(r=>r.label), datasets: [{ label:<?= tj('Payroll') ?>, data: charts.salary_by_dept.map(r=>+r.value), backgroundColor: '#052c65' }] },
             options: { ...baseOpts, plugins:{legend:{display:false}}, scales:{y:{ticks:{font:{size:9}}},x:{ticks:{font:{size:9}}}} } });
     }
 
     function loadReport() {
         const params = { project_id: $('#f-project').val() || '', department_id: $('#f-dept').val() || '', status: $('#f-status').val() || '' };
         $.getJSON(DATA_URL, params).done(function (res) {
-            if (!res || !res.success) { Swal.fire({ icon:'error', title:'Error', text:(res&&res.message)||'Could not load the report.' }); return; }
+            if (!res || !res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:(res&&res.message)||<?= tj('Could not load the report.') ?> }); return; }
             const s = res.summary;
             $('#stat-total').text(Number(s.total_workforce).toLocaleString());
             $('#stat-active').text(Number(s.active).toLocaleString());
@@ -175,7 +175,7 @@ $(function () {
                 r.hire_date ? new Date(r.hire_date).toLocaleDateString() : '—', badge(r.status), fmt(r.basic_salary)
             ]));
             table.draw();
-        }).fail(() => Swal.fire({ icon:'error', title:'Error', text:'Server error loading the report.' }));
+        }).fail(() => Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error loading the report.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

@@ -18,12 +18,12 @@ if (!isAuthenticated()) {
 }
 if (!isAdmin()) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: admin only']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: admin only')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -37,9 +37,9 @@ try {
     logActivity($pdo, $_SESSION['user_id'],
         "Location sync ({$report['provider']}): +{$report['wards_inserted']} wards, +{$report['villages_inserted']} villages");
 
-    echo json_encode(['success' => true, 'message' => 'Location sync complete.', 'report' => $report]);
+    echo json_encode(['success' => true, 'message' => t('Location sync complete.'), 'report' => $report]);
 } catch (Throwable $e) {
     error_log('location sync error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Sync failed: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Sync failed: {0}'), ['{0}' => $e->getMessage()])]);
 }

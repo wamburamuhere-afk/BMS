@@ -41,7 +41,7 @@ $budget = $stmt->fetch(PDO::FETCH_ASSOC);
 $budget_id_for_action = $budget['budget_id'] ?? null;
 
 if (!$budget) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Budget not found. <a href='" . getUrl('budget') . "'>Return to list</a></div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Budget not found.') . " <a href='" . getUrl('budget') . "'>Return to list</a></div></div>";
     includeFooter();
     exit();
 }
@@ -49,7 +49,7 @@ if (!$budget) {
 // Phase C — block viewing budgets on projects not in user scope (HTML-safe)
 if (!empty($budget['project_id']) && !userCan('project', (int)$budget['project_id'])) {
     http_response_code(403);
-    die('Access denied: this budget belongs to a project not in your scope.');
+    die(t('Access denied: this budget belongs to a project not in your scope.'));
 }
 
 // Get expenses for this budget:
@@ -117,7 +117,7 @@ global $company_name, $company_logo;
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4">
         
-        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Budget Performance Report</h2>
+        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('Budget Performance Report') ?></h2>
         <h5 class="text-muted"><?= htmlspecialchars($budget['category_name']) ?> (<?= date('F Y', mktime(0, 0, 0, $month, 1, $year)) ?>)</h5>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
@@ -126,37 +126,37 @@ global $company_name, $company_logo;
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-pie-chart"></i> Budget Details</h2>
+                    <h2><i class="bi bi-pie-chart"></i> <?= t('Budget Details') ?></h2>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb">
-                            <li class="breadcrumb-item"><a href="<?= getUrl('budget') ?>">Budget Management</a></li>
+                            <li class="breadcrumb-item"><a href="<?= getUrl('budget') ?>"><?= t('Budget Management') ?></a></li>
                             <li class="breadcrumb-item active"><?= htmlspecialchars($budget['category_name']) ?></li>
                         </ol>
                     </nav>
                 </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-primary shadow-sm" onclick="printReport()">
-                        <i class="bi bi-printer"></i> Print Report
+                        <i class="bi bi-printer"></i> <?= t('Print Report') ?>
                     </button>
                     <?php
                     $enable_projects = projectsModuleActive() ? 1 : 0;
                     if ($enable_projects && !empty($budget['project_id'])): ?>
                     <a href="<?= getUrl('project_view') ?>?id=<?= $budget['project_id'] ?>" class="btn btn-outline-primary">
-                        <i class="bi bi-kanban"></i> Back to Project
+                        <i class="bi bi-kanban"></i> <?= t('Back to Project') ?>
                     </a>
                     <?php endif; ?>
                     <a href="<?= getUrl('budget') ?>?year=<?= $year ?>&month=<?= $month ?>" class="btn btn-outline-secondary">
-                        <i class="bi bi-arrow-left"></i> Back to Budget
+                        <i class="bi bi-arrow-left"></i> <?= t('Back to Budget') ?>
                     </a>
                     <?php if ($can_approve && $budget_id_for_action): ?>
                         <?php if ($budget['status'] !== 'approved' && $budget['status'] !== 'paid'): ?>
                         <button type="button" class="btn btn-success shadow-sm" onclick="approveBudget(<?= $budget_id_for_action ?>)">
-                            <i class="bi bi-check-circle"></i> Approve
+                            <i class="bi bi-check-circle"></i> <?= t('Approve') ?>
                         </button>
                         <?php endif; ?>
                         <?php if ($budget['status'] !== 'rejected' && $budget['status'] !== 'paid'): ?>
                         <button type="button" class="btn btn-warning shadow-sm" onclick="rejectBudget(<?= $budget_id_for_action ?>)">
-                            <i class="bi bi-x-circle"></i> Reject
+                            <i class="bi bi-x-circle"></i> <?= t('Reject') ?>
                         </button>
                         <?php endif; ?>
                     <?php endif; ?>
@@ -168,11 +168,11 @@ global $company_name, $company_logo;
     <!-- Status Workflow Banner -->
     <?php
         $statusConfig = [
-            'draft'    => ['bg' => 'secondary', 'icon' => 'bi-pencil-square', 'text' => 'This budget is a <strong>Draft</strong>. It needs to be reviewed and approved before it becomes active.'],
-            'pending'  => ['bg' => 'warning',   'icon' => 'bi-hourglass-split', 'text' => 'This budget is <strong>Pending Approval</strong>. Awaiting review by an authorized manager.'],
-            'approved' => ['bg' => 'success',   'icon' => 'bi-check-circle-fill', 'text' => 'This budget has been <strong>Approved</strong>. It is now active and expenses can be allocated against it.'],
-            'rejected' => ['bg' => 'danger',    'icon' => 'bi-x-circle-fill', 'text' => 'This budget has been <strong>Rejected</strong>. Please revise and resubmit for review.'],
-            'paid'     => ['bg' => 'primary',   'icon' => 'bi-cash-stack', 'text' => 'This budget has been <strong>Paid/Closed</strong>. No further changes can be made.'],
+            'draft'    => ['bg' => 'secondary', 'icon' => 'bi-pencil-square', 'text' => t('This budget is a <strong>Draft</strong>. It needs to be reviewed and approved before it becomes active.')],
+            'pending'  => ['bg' => 'warning',   'icon' => 'bi-hourglass-split', 'text' => t('This budget is <strong>Pending Approval</strong>. Awaiting review by an authorized manager.')],
+            'approved' => ['bg' => 'success',   'icon' => 'bi-check-circle-fill', 'text' => t('This budget has been <strong>Approved</strong>. It is now active and expenses can be allocated against it.')],
+            'rejected' => ['bg' => 'danger',    'icon' => 'bi-x-circle-fill', 'text' => t('This budget has been <strong>Rejected</strong>. Please revise and resubmit for review.')],
+            'paid'     => ['bg' => 'primary',   'icon' => 'bi-cash-stack', 'text' => t('This budget has been <strong>Paid/Closed</strong>. No further changes can be made.')],
         ];
         $sc = $statusConfig[$budget['status']] ?? $statusConfig['draft'];
     ?>
@@ -184,28 +184,28 @@ global $company_name, $company_logo;
     <!-- Budget Overview Card -->
     <div class="card mb-4 print-flow-card">
         <div class="card-header bg-primary text-white">
-            <h5 class="mb-0">Budget Overview</h5>
+            <h5 class="mb-0"><?= t('Budget Overview') ?></h5>
         </div>
         <div class="card-body">
             <div class="row">
                 <div class="col-md-4">
-                    <h6>Budget Name: <strong><?= htmlspecialchars($budget['category_name']) ?></strong></h6>
-                    <p class="text-muted"><?= htmlspecialchars($budget['category_description'] ?? 'No description') ?></p>
+                    <h6><?= t('Budget Name:') ?> <strong><?= htmlspecialchars($budget['category_name']) ?></strong></h6>
+                    <p class="text-muted"><?= htmlspecialchars($budget['category_description'] ?? t('No description')) ?></p>
                 </div>
                 <div class="col-md-4">
-                    <h6>Period: <strong><?= date('F Y', mktime(0, 0, 0, $month, 1, $year)) ?></strong></h6>
-                    <p class="text-muted">Year: <?= $year ?>, Month: <?= $month ?></p>
+                    <h6><?= t('Period:') ?> <strong><?= date('F Y', mktime(0, 0, 0, $month, 1, $year)) ?></strong></h6>
+                    <p class="text-muted"><?= t('Year:') ?> <?= $year ?><?= t(', Month:') ?> <?= $month ?></p>
                 </div>
                 <div class="col-md-4">
-                    <h6>Status: 
+                    <h6><?= t('Status:') ?> 
                         <span class="badge bg-<?= get_status_badge($budget['status']) ?>">
                             <?= ucfirst($budget['status']) ?>
                         </span>
                     </h6>
                     <p class="text-muted">
-                        Created by: <?= htmlspecialchars($budget['created_by_name']) ?><br>
+                        <?= t('Created by:') ?> <?= htmlspecialchars($budget['created_by_name']) ?><br>
                         <?php if ($budget['approved_by_name']): ?>
-                        Approved by: <?= htmlspecialchars($budget['approved_by_name']) ?>
+                        <?= t('Approved by:') ?> <?= htmlspecialchars($budget['approved_by_name']) ?>
                         <?php endif; ?>
                     </p>
                 </div>
@@ -216,7 +216,7 @@ global $company_name, $company_logo;
             <!-- Budget Progress Bar -->
             <div class="mb-3">
                 <div class="d-flex justify-content-between mb-1">
-                    <span>Budget Utilization</span>
+                    <span><?= t('Budget Utilization') ?></span>
                     <span><?= number_format($utilization_percentage, 1) ?>%</span>
                 </div>
                 <div class="progress" style="height: 20px;">
@@ -230,9 +230,9 @@ global $company_name, $company_logo;
                 </div>
                 <div class="mt-1">
                     <small class="text-muted">
-                        Spent: <?= format_currency($total_expenses) ?> | 
-                        Allocated: <?= format_currency($budget['allocated_amount']) ?> | 
-                        Remaining: <?= format_currency($remaining_budget) ?>
+                        <?= t('Spent:') ?> <?= format_currency($total_expenses) ?> | 
+                        <?= t('Allocated:') ?> <?= format_currency($budget['allocated_amount']) ?> | 
+                        <?= t('Remaining:') ?> <?= format_currency($remaining_budget) ?>
                     </small>
                 </div>
             </div>
@@ -255,18 +255,18 @@ global $company_name, $company_logo;
             if (!empty($line_items)):
             ?>
             <div class="mt-4 mb-3">
-                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-list-nested"></i> Planned Items Breakdown</h6>
+                <h6 class="fw-bold text-primary mb-3"><i class="bi bi-list-nested"></i> <?= t('Planned Items Breakdown') ?></h6>
                 <div class="table-responsive border rounded bg-white shadow-sm">
                     <table class="table table-sm table-striped mb-0 align-middle">
                         <thead class="bg-light bg-opacity-75">
                             <tr>
                                 <th class="ps-3" style="width: 45px;">#</th>
-                                <th>Description</th>
-                                <th class="text-center" style="width: 90px;">Units</th>
-                                <th class="text-center" style="width: 70px;">Qty</th>
-                                <th class="text-end" style="width: 120px;">Price (<?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
-                                <th class="text-end" style="width: 75px;">Tax %</th>
-                                <th class="text-end pe-3" style="width: 130px;">Total (<?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
+                                <th><?= t('Description') ?></th>
+                                <th class="text-center" style="width: 90px;"><?= t('Units') ?></th>
+                                <th class="text-center" style="width: 70px;"><?= t('Qty') ?></th>
+                                <th class="text-end" style="width: 120px;"><?= t('Price (') ?><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
+                                <th class="text-end" style="width: 75px;"><?= t('Tax %') ?></th>
+                                <th class="text-end pe-3" style="width: 130px;"><?= t('Total (') ?><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -289,7 +289,7 @@ global $company_name, $company_logo;
                         </tbody>
                         <tfoot class="table-light">
                             <tr class="fw-bold">
-                                <td colspan="6" class="ps-3">Grand Total Planned Amount</td>
+                                <td colspan="6" class="ps-3"><?= t('Grand Total Planned Amount') ?></td>
                                 <td class="text-end pe-3 text-primary"><?= format_currency($budget['allocated_amount']) ?></td>
                             </tr>
                         </tfoot>
@@ -301,7 +301,7 @@ global $company_name, $company_logo;
             <!-- Budget Notes -->
             <?php if (!empty($budget['notes'])): ?>
             <div class="mt-3">
-                <h6>Notes:</h6>
+                <h6><?= t('Notes:') ?></h6>
                 <div class="alert alert-info">
                     <?= nl2br(htmlspecialchars($budget['notes'])) ?>
                 </div>
@@ -310,20 +310,20 @@ global $company_name, $company_logo;
 
             <!-- Budget Attachment -->
             <div class="mt-3">
-                <h6>Attachment:</h6>
+                <h6><?= t('Attachment:') ?></h6>
                 <?php if (!empty($budget['attachment'])): ?>
                 <div class="d-flex align-items-center gap-3 p-3 border rounded bg-light">
                     <i class="bi bi-paperclip fs-4 text-primary"></i>
                     <div class="flex-grow-1">
                         <div class="fw-bold small"><?= htmlspecialchars(basename($budget['attachment'])) ?></div>
-                        <small class="text-muted">Attached document</small>
+                        <small class="text-muted"><?= t('Attached document') ?></small>
                     </div>
                     <a href="<?= getUrl('') . '/' . htmlspecialchars($budget['attachment']) ?>" target="_blank" class="btn btn-sm btn-primary">
-                        <i class="bi bi-download me-1"></i> Download
+                        <i class="bi bi-download me-1"></i> <?= t('Download') ?>
                     </a>
                 </div>
                 <?php else: ?>
-                <div class="p-3 border rounded bg-light text-muted"><i class="bi bi-paperclip me-2"></i>No document attached to this budget.</div>
+                <div class="p-3 border rounded bg-light text-muted"><i class="bi bi-paperclip me-2"></i><?= t('No document attached to this budget.') ?></div>
                 <?php endif; ?>
             </div>
         </div>
@@ -332,13 +332,13 @@ global $company_name, $company_logo;
     <div class="card print-flow-card">
         <div class="card-header bg-primary text-white">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Expenses for this Period</h5>
+                <h5 class="mb-0"><?= t('Expenses for this Period') ?></h5>
                 <div class="d-flex gap-2 align-items-center">
                     <span class="badge bg-light text-dark">
                         <?= count($expenses) ?> expenses
                     </span>
                     <button type="button" class="btn btn-primary btn-sm rounded-pill" data-bs-toggle="modal" data-bs-target="#quickExpenseModal">
-                        <i class="bi bi-plus-circle"></i> Quick Add
+                        <i class="bi bi-plus-circle"></i> <?= t('Quick Add') ?>
                     </button>
                 </div>
             </div>
@@ -350,14 +350,14 @@ global $company_name, $company_logo;
                         <thead class="bg-light">
                             <tr>
                                 <th style="width: 20px;"></th> <!-- Control Column -->
-                                <th style="width: 30px;">S/NO</th>
-                                <th>Date</th>
-                                <th>Vendor & Description</th>
-                                <th class="text-end">Amount</th>
-                                <th>Bank/Cash</th>
-                                <th>Ref #</th>
-                                <th>Status</th>
-                                <th>Created By</th>
+                                <th style="width: 30px;"><?= t('S/NO') ?></th>
+                                <th><?= t('Date') ?></th>
+                                <th><?= t('Vendor & Description') ?></th>
+                                <th class="text-end"><?= t('Amount') ?></th>
+                                <th><?= t('Bank/Cash') ?></th>
+                                <th><?= t('Ref #') ?></th>
+                                <th><?= t('Status') ?></th>
+                                <th><?= t('Created By') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -384,7 +384,7 @@ global $company_name, $company_logo;
                         </tbody>
                         <tfoot>
                             <tr class="table-light">
-                                <td colspan="4"><strong>Total Expenses</strong></td>
+                                <td colspan="4"><strong><?= t('Total Expenses') ?></strong></td>
                                 <td class="text-end"><strong><?= format_currency($total_expenses) ?></strong></td>
                                 <td colspan="4"></td>
                             </tr>
@@ -394,10 +394,10 @@ global $company_name, $company_logo;
             <?php else: ?>
                 <div class="text-center py-5">
                     <i class="bi bi-receipt-cutoff" style="font-size: 4rem; color: #dee2e6;"></i>
-                    <h5 class="mt-3 text-muted fw-bold">No Expenses Recorded</h5>
-                    <p class="text-muted">No expenses have been recorded for this category and period yet.</p>
+                    <h5 class="mt-3 text-muted fw-bold"><?= t('No Expenses Recorded') ?></h5>
+                    <p class="text-muted"><?= t('No expenses have been recorded for this category and period yet.') ?></p>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#quickExpenseModal">
-                        <i class="bi bi-plus-circle"></i> Add First Expense
+                        <i class="bi bi-plus-circle"></i> <?= t('Add First Expense') ?>
                     </button>
                 </div>
             <?php endif; ?>
@@ -410,8 +410,8 @@ global $company_name, $company_logo;
     <div class="modal-dialog">
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="quickExpenseModalLabel"><i class="bi bi-lightning-fill"></i> Quick Expense</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title" id="quickExpenseModalLabel"><i class="bi bi-lightning-fill"></i> <?= t('Quick Expense') ?></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="quickExpenseForm">
                 <input type="hidden" name="expense_date" value="<?= date('Y-m-d', mktime(0, 0, 0, $month, 1, $year)) ?>">
@@ -423,7 +423,7 @@ global $company_name, $company_logo;
                     <div id="modal-message"></div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Budget Category</label>
+                        <label class="form-label small fw-bold"><?= t('Budget Category') ?></label>
                         <input type="text" class="form-control bg-light" value="<?= htmlspecialchars($budget['category_name']) ?>" readonly>
                     </div>
 
@@ -432,11 +432,11 @@ global $company_name, $company_logo;
                         $qe_pct   = (float)$utilization_percentage;
                         $qe_bar   = $qe_pct >= 100 ? 'bg-danger' : ($qe_pct >= 80 ? 'bg-warning' : 'bg-success');
                         $qe_badge = $qe_pct >= 100 ? 'bg-danger' : ($qe_pct >= 80 ? 'bg-warning text-dark' : ($qe_pct > 0 ? 'bg-info text-dark' : 'bg-secondary'));
-                        $qe_label = $qe_pct >= 100 ? 'Fully Used' : ($qe_pct >= 80 ? 'Nearly Full' : ($qe_pct > 0 ? 'Partially Used' : 'Unused'));
+                        $qe_label = $qe_pct >= 100 ? t('Fully Used') : ($qe_pct >= 80 ? t('Nearly Full') : ($qe_pct > 0 ? t('Partially Used') : t('Unused')));
                     ?>
                     <div class="mb-3 p-3 rounded border <?= $qe_pct >= 100 ? 'border-danger bg-danger bg-opacity-10' : 'bg-light' ?>">
                         <div class="d-flex justify-content-between align-items-center mb-1">
-                            <span class="small fw-bold text-muted">Budget Utilisation</span>
+                            <span class="small fw-bold text-muted"><?= t('Budget Utilisation') ?></span>
                             <span class="badge <?= $qe_badge ?>"><?= $qe_label ?> — <?= number_format($qe_pct, 1) ?>%</span>
                         </div>
                         <div class="progress mb-2" style="height:6px">
@@ -444,23 +444,23 @@ global $company_name, $company_logo;
                                  style="width:<?= min($qe_pct, 100) ?>%"></div>
                         </div>
                         <div class="d-flex justify-content-between small">
-                            <span class="text-muted">Used: <strong><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format((float)$total_expenses, 0) ?></strong></span>
-                            <span class="text-muted">Remaining: <strong id="qeRemaining" class="<?= (float)$remaining_budget <= 0 ? 'text-danger' : 'text-success' ?>"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format((float)$remaining_budget, 0) ?></strong></span>
+                            <span class="text-muted"><?= t('Used:') ?> <strong><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format((float)$total_expenses, 0) ?></strong></span>
+                            <span class="text-muted"><?= t('Remaining:') ?> <strong id="qeRemaining" class="<?= (float)$remaining_budget <= 0 ? 'text-danger' : 'text-success' ?>"><?= htmlspecialchars(bmsCurrencySymbol()) ?><?= number_format((float)$remaining_budget, 0) ?></strong></span>
                         </div>
                         <div id="qeAfterThis" class="small mt-1" style="display:none"></div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-bold mb-1">Expense Account <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold mb-1"><?= t('Expense Account') ?> <span class="text-danger">*</span></label>
                         <select name="expense_account_id" id="quickExpenseAccountSelect" style="width:100%" required>
-                            <option value="">Type to search expense account…</option>
+                            <option value=""><?= t('Type to search expense account…') ?></option>
                         </select>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Paid From (Cash/Bank) <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold"><?= t('Paid From (Cash/Bank)') ?> <span class="text-danger">*</span></label>
                         <select name="bank_account_id" id="quickBankAccountSelect" style="width:100%" required>
-                            <option value="">Select cash/bank account…</option>
+                            <option value=""><?= t('Select cash/bank account…') ?></option>
                             <?php foreach ($bank_accounts as $acc): ?>
                                 <option value="<?= $acc['account_id'] ?>">
                                     <?= htmlspecialchars(($acc['account_code'] ? $acc['account_code'] . ' — ' : '') . $acc['account_name']) ?>
@@ -470,7 +470,7 @@ global $company_name, $company_logo;
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Amount <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text"><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?></span>
                             <input type="number" class="form-control" name="amount" id="qeAmount" step="0.01" min="0" required placeholder="0.00">
@@ -478,14 +478,14 @@ global $company_name, $company_logo;
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label small fw-bold">Description <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" name="description" required placeholder="Description of the expense">
+                        <label class="form-label small fw-bold"><?= t('Description') ?> <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="description" required placeholder="<?= htmlspecialchars(t('Description of the expense')) ?>">
                     </div>
                 </div>
                 <div class="modal-footer bg-light border-0">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary btn-sm px-4">
-                        <i class="bi bi-save"></i> Save Expense
+                        <i class="bi bi-save"></i> <?= t('Save Expense') ?>
                     </button>
                 </div>
             </form>
@@ -500,11 +500,11 @@ $(document).ready(function() {
     if ($('#expensesTable').length) {
         expensesTable = $('#expensesTable').DataTable({
             language: {
-                search: "_INPUT_",
+                search: <?= tj('_INPUT_') ?>,
                 searchPlaceholder: "Search records...",
-                lengthMenu: "Show _MENU_",
-                info: "Showing _START_ to _END_ of _TOTAL_ entries",
-                paginate: { first: "First", last: "Last", next: "Next", previous: "Previous" }
+                lengthMenu: <?= tj('Show _MENU_') ?>,
+                info: <?= tj('Showing _START_ to _END_ of _TOTAL_ entries') ?>,
+                paginate: { first: <?= tj('First') ?>, last: <?= tj('Last') ?>, next: <?= tj('Next') ?>, previous: <?= tj('Previous') ?> }
             },
             responsive: {
                 details: {
@@ -557,7 +557,7 @@ $(document).ready(function() {
                 theme: 'bootstrap-5',
                 dropdownParent: $('#quickExpenseModal'),
                 width: '100%',
-                placeholder: 'Type to search expense account…',
+                placeholder: <?= tj('Type to search expense account…') ?>,
                 allowClear: true,
                 minimumInputLength: 1,
                 ajax: {
@@ -575,7 +575,7 @@ $(document).ready(function() {
                 theme: 'bootstrap-5',
                 dropdownParent: $('#quickExpenseModal'),
                 width: '100%',
-                placeholder: 'Select cash/bank account…',
+                placeholder: <?= tj('Select cash/bank account…') ?>,
                 allowClear: true
             });
         }
@@ -603,20 +603,20 @@ $(document).ready(function() {
         if (amt <= 0) { $el.hide().html(''); return; }
         const after = QE_BUDGET_REMAINING - amt;
         if (after < 0) {
-            $el.show().html('<span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> EXCEEDS budget by ' + qeFmt(-after) + ' — save will be blocked.</span>');
+            $el.show().html('<span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle-fill"></i> '+<?= tj('EXCEEDS budget by') ?>+' ' + qeFmt(-after) + ' — '+<?= tj('save will be blocked.') ?>+'</span>');
         } else {
-            $el.show().html('<span class="text-success"><i class="bi bi-check-circle-fill"></i> After this: <strong>' + qeFmt(after) + '</strong> remaining</span>');
+            $el.show().html('<span class="text-success"><i class="bi bi-check-circle-fill"></i> '+<?= tj('After this:') ?>+' <strong>' + qeFmt(after) + '</strong> remaining</span>');
         }
     });
 
     $('#quickExpenseForm').on('submit', function(e) {
         e.preventDefault();
         if (!$('#quickExpenseAccountSelect').val()) {
-            $('#modal-message').html('<div class="alert alert-danger">Please select an expense account.</div>');
+            $('#modal-message').html('<div class="alert alert-danger">'+<?= tj('Please select an expense account.') ?>+'</div>');
             return;
         }
         if (!$('#quickBankAccountSelect').val()) {
-            $('#modal-message').html('<div class="alert alert-danger">Please select a cash/bank account.</div>');
+            $('#modal-message').html('<div class="alert alert-danger">'+<?= tj('Please select a cash/bank account.') ?>+'</div>');
             return;
         }
 
@@ -625,21 +625,21 @@ $(document).ready(function() {
         if (qeAmt > QE_BUDGET_REMAINING) {
             Swal.fire({
                 icon: 'error',
-                title: 'Cannot Exceed Budget',
-                html: '<p class="mb-3">This expense of <strong>' + qeFmt(qeAmt) + '</strong> would push spending past the approved budget limit.</p>'
+                title: <?= tj('Cannot Exceed Budget') ?>,
+                html: '<p class="mb-3">'+<?= tj('This expense of') ?>+' <strong>' + qeFmt(qeAmt) + '</strong> '+<?= tj('would push spending past the approved budget limit.') ?>+'</p>'
                     + '<table class="table table-sm table-bordered text-start mb-0">'
-                    + '<tr><td class="text-muted">Budget Allocated</td><td class="text-end fw-bold">' + qeFmt(QE_BUDGET_ALLOCATED) + '</td></tr>'
-                    + '<tr><td class="text-muted">Already Used</td><td class="text-end fw-bold text-warning">' + qeFmt(QE_BUDGET_USED) + '</td></tr>'
-                    + '<tr class="table-danger"><td class="fw-bold">Remaining (Maximum)</td><td class="text-end fw-bold text-danger">' + qeFmt(QE_BUDGET_REMAINING) + '</td></tr>'
+                    + '<tr><td class="text-muted">'+<?= tj('Budget Allocated') ?>+'</td><td class="text-end fw-bold">' + qeFmt(QE_BUDGET_ALLOCATED) + '</td></tr>'
+                    + '<tr><td class="text-muted">'+<?= tj('Already Used') ?>+'</td><td class="text-end fw-bold text-warning">' + qeFmt(QE_BUDGET_USED) + '</td></tr>'
+                    + '<tr class="table-danger"><td class="fw-bold">'+<?= tj('Remaining (Maximum)') ?>+'</td><td class="text-end fw-bold text-danger">' + qeFmt(QE_BUDGET_REMAINING) + '</td></tr>'
                     + '</table>',
-                confirmButtonText: 'OK, I will adjust the amount',
+                confirmButtonText: <?= tj('OK, I will adjust the amount') ?>,
                 confirmButtonColor: '#dc3545'
             });
             return;
         }
         const $btn = $(this).find('button[type="submit"]');
         const orig = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving…');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving…') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/account/add_expense.php') ?>',
             type: 'POST',
@@ -648,21 +648,21 @@ $(document).ready(function() {
             success: function(res) {
                 $btn.prop('disabled', false).html(orig);
                 if (res.success) {
-                    let html = '<p class="mb-2">Expense <strong>#' + res.id + '</strong> has been saved.</p>';
+                    let html = '<p class="mb-2">'+<?= tj('Expense') ?>+' <strong>#' + res.id + '</strong> '+<?= tj('has been saved.') ?>+'</p>';
                     if (res.posted && res.ledger) {
                         html += '<table class="table table-sm table-bordered text-start mt-2 mb-0">'
                               + '<thead class="table-light"><tr><th>Side</th><th>Account</th><th class="text-end">Amount (<?= htmlspecialchars(trim(bmsCurrencySymbol())) ?>)</th></tr></thead>'
                               + '<tbody>'
-                              + '<tr><td><span class="badge bg-danger">Dr</span></td><td>' + res.ledger.dr + '</td><td class="text-end fw-bold">' + res.ledger.amount + '</td></tr>'
-                              + '<tr><td><span class="badge bg-success">Cr</span></td><td>' + res.ledger.cr + '</td><td class="text-end fw-bold">' + res.ledger.amount + '</td></tr>'
+                              + '<tr><td><span class="badge bg-danger">'+<?= tj('Dr') ?>+'</span></td><td>' + res.ledger.dr + '</td><td class="text-end fw-bold">' + res.ledger.amount + '</td></tr>'
+                              + '<tr><td><span class="badge bg-success">'+<?= tj('Cr') ?>+'</span></td><td>' + res.ledger.cr + '</td><td class="text-end fw-bold">' + res.ledger.amount + '</td></tr>'
                               + '</tbody></table>'
-                              + '<p class="text-muted small mt-2 mb-0">Both sides of the ledger are updated. The expense appears in the P&amp;L and cash is reduced on the Balance Sheet.</p>';
+                              + '<p class="text-muted small mt-2 mb-0">'+<?= tj('Both sides of the ledger are updated. The expense appears in the P&L and cash is reduced on the Balance Sheet.') ?>+'</p>';
                     } else {
-                        html += '<p class="text-muted small mb-0">Saved as <strong>Pending</strong> — no ledger entry yet. It will post when approved and marked paid.</p>';
+                        html += '<p class="text-muted small mb-0">'+<?= tj('Saved as') ?>+' <strong>'+<?= tj('Pending') ?>+'</strong> — '+<?= tj('no ledger entry yet. It will post when approved and marked paid.') ?>+'</p>';
                     }
                     Swal.fire({
                         icon: 'success',
-                        title: res.posted ? 'Expense Posted to Ledger' : 'Expense Saved',
+                        title: res.posted ? <?= tj('Expense Posted to Ledger') ?> : <?= tj('Expense Saved') ?>,
                         html: html,
                         confirmButtonText: 'OK',
                         confirmButtonColor: '#0d6efd',
@@ -671,8 +671,8 @@ $(document).ready(function() {
                 } else {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Could Not Save Expense',
-                        text: res.message || 'An unexpected error occurred.',
+                        title: <?= tj('Could Not Save Expense') ?>,
+                        text: res.message || <?= tj('An unexpected error occurred.') ?>,
                         confirmButtonText: 'OK',
                         confirmButtonColor: '#dc3545'
                     });
@@ -680,10 +680,10 @@ $(document).ready(function() {
             },
             error: function(xhr) {
                 $btn.prop('disabled', false).html(orig);
-                const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Server error — please try again.';
+                const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : <?= tj('Server error — please try again.') ?>;
                 Swal.fire({
                     icon: 'error',
-                    title: 'Server Error',
+                    title: <?= tj('Server Error') ?>,
                     text: msg,
                     confirmButtonText: 'OK',
                     confirmButtonColor: '#dc3545'
@@ -695,27 +695,27 @@ $(document).ready(function() {
 
 function approveBudget(budgetId) {
     Swal.fire({
-        title: 'Approve Budget?',
-        text: 'This budget will be marked as Approved and become active.',
+        title: <?= tj('Approve Budget?') ?>,
+        text: <?= tj('This budget will be marked as Approved and become active.') ?>,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#198754',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="bi bi-check-circle"></i> Yes, Approve',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: '<i class="bi bi-check-circle"></i> '+<?= tj('Yes, Approve') ?>+'',
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('/api/account/update_budget_status.php', { budget_id: budgetId, status: 'approved' }, function(res) {
                 if (res.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Budget Approved!',
-                        text: 'The budget has been approved successfully.',
+                        title: <?= tj('Budget Approved!') ?>,
+                        text: <?= tj('The budget has been approved successfully.') ?>,
                         timer: 1800,
                         showConfirmButton: false
                     }).then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message || 'Failed to approve budget', 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Failed to approve budget') ?>, 'error');
                 }
             }, 'json');
         }
@@ -724,27 +724,27 @@ function approveBudget(budgetId) {
 
 function rejectBudget(budgetId) {
     Swal.fire({
-        title: 'Reject Budget?',
-        text: 'This budget will be marked as Rejected.',
+        title: <?= tj('Reject Budget?') ?>,
+        text: <?= tj('This budget will be marked as Rejected.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: '<i class="bi bi-x-circle"></i> Yes, Reject',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: '<i class="bi bi-x-circle"></i> '+<?= tj('Yes, Reject') ?>+'',
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('/api/account/update_budget_status.php', { budget_id: budgetId, status: 'rejected' }, function(res) {
                 if (res.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Budget Rejected',
-                        text: 'The budget has been rejected.',
+                        title: <?= tj('Budget Rejected') ?>,
+                        text: <?= tj('The budget has been rejected.') ?>,
                         timer: 1800,
                         showConfirmButton: false
                     }).then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message || 'Failed to reject budget', 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Failed to reject budget') ?>, 'error');
                 }
             }, 'json');
         }

@@ -7,20 +7,20 @@ require_once __DIR__ . '/../core/employee_status.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Same authorization boundary the old Delete action used.
 if (!canDelete('employees')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to inactivate employees']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to inactivate employees')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit();
 }
 
@@ -72,7 +72,7 @@ try {
         "inactivated employee \"{$emp_name}\" ({$outcomeLabel}){$reasonSuffix}");
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Employee inactivated successfully.']);
+    echo json_encode(['success' => true, 'message' => t('Employee inactivated successfully.')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

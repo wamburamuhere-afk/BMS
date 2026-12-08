@@ -116,9 +116,9 @@ $reviewer_role = trim($invoice['reviewer_role'] ?? '');
 $approver_name = trim($invoice['approver_name'] ?? '');
 $approver_role = trim($invoice['approver_role'] ?? '');
 
-$creator_label  = $creator_name  ? applyCaseMode($creator_name)  . ($creator_role  ? ' (' . ucfirst($creator_role)  . ')' : '') : 'Unknown';
-$reviewer_label = $reviewer_name ? applyCaseMode($reviewer_name) . ($reviewer_role ? ' (' . ucfirst($reviewer_role) . ')' : '') : 'Not yet reviewed';
-$approver_label = $approver_name ? applyCaseMode($approver_name) . ($approver_role ? ' (' . ucfirst($approver_role) . ')' : '') : 'Not yet approved';
+$creator_label  = $creator_name  ? applyCaseMode($creator_name)  . ($creator_role  ? ' (' . ucfirst($creator_role)  . ')' : '') : t('Unknown');
+$reviewer_label = $reviewer_name ? applyCaseMode($reviewer_name) . ($reviewer_role ? ' (' . ucfirst($reviewer_role) . ')' : '') : t('Not yet reviewed');
+$approver_label = $approver_name ? applyCaseMode($approver_name) . ($approver_role ? ' (' . ucfirst($approver_role) . ')' : '') : t('Not yet approved');
 
 // Three-approval watermark + e-signature data
 $wf_status = $invoice['status'] ?? 'pending';
@@ -598,7 +598,7 @@ $wf = [
             <?php endif;
             if ($tax_amount > 0): ?>
             <div class="totals-row">
-                <span>VAT:</span>
+                <span><?= t('VAT:') ?></span>
                 <span><?= $currency ?> <?= number_format($tax_amount, 2) ?></span>
             </div>
             <?php endif; ?>

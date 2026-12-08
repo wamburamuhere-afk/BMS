@@ -5,7 +5,7 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
 
     // Auto-migrate missing columns (safe — ignored if already exist)
     try { $pdo->exec("ALTER TABLE nip_material_lists ADD COLUMN warehouse_id INT NULL DEFAULT NULL"); } catch (Exception $e) {}
@@ -17,7 +17,7 @@ try {
     // can't read another project's material lists.
     if ($project_id !== null && !userCan('project', $project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit;
     }
 

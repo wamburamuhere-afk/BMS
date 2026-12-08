@@ -10,12 +10,12 @@ if (!isAuthenticated()) {
 
 if (!canEdit('projects')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to assign sub-contractors to projects']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to assign sub-contractors to projects')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -25,14 +25,14 @@ $project_id  = intval($_POST['project_id']  ?? 0);
 $entity_type = trim($_POST['entity_type']   ?? 'sub_contractor'); // 'sub_contractor' | 'supplier'
 
 if (!$supplier_id || !$project_id) {
-    echo json_encode(['success' => false, 'message' => 'ID and project ID are required']);
+    echo json_encode(['success' => false, 'message' => t('ID and project ID are required')]);
     exit();
 }
 
 // Phase E — project-scope gate: user must have scope on the target project
 if (function_exists('userCan') && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
     exit();
 }
 
@@ -40,23 +40,23 @@ try {
     if ($entity_type === 'supplier') {
         $chk = $pdo->prepare("SELECT supplier_id FROM suppliers WHERE supplier_id = ? AND status != 'deleted'");
         $chk->execute([$supplier_id]);
-        if (!$chk->fetch()) { echo json_encode(['success' => false, 'message' => 'Supplier not found']); exit(); }
+        if (!$chk->fetch()) { echo json_encode(['success' => false, 'message' => t('Supplier not found')]); exit(); }
         $tbl          = 'supplier_projects';
-        $msg_assigned = 'Supplier assigned to project successfully';
+        $msg_assigned = t('Supplier assigned to project successfully');
         $msg_removed  = 'Supplier removed from project';
     } else {
         $chk = $pdo->prepare("SELECT supplier_id FROM sub_contractors WHERE supplier_id = ? AND status != 'deleted'");
         $chk->execute([$supplier_id]);
-        if (!$chk->fetch()) { echo json_encode(['success' => false, 'message' => 'Sub-contractor not found']); exit(); }
+        if (!$chk->fetch()) { echo json_encode(['success' => false, 'message' => t('Sub-contractor not found')]); exit(); }
         $tbl          = 'sub_contractor_projects';
-        $msg_assigned = 'Sub-contractor assigned to project successfully';
+        $msg_assigned = t('Sub-contractor assigned to project successfully');
         $msg_removed  = 'Sub-contractor removed from project';
     }
 
     $pr = $pdo->prepare("SELECT project_id FROM projects WHERE project_id = ?");
     $pr->execute([$project_id]);
     if (!$pr->fetch()) {
-        echo json_encode(['success' => false, 'message' => 'Project not found']);
+        echo json_encode(['success' => false, 'message' => t('Project not found')]);
         exit();
     }
 
@@ -72,5 +72,5 @@ try {
         echo json_encode(['success' => true, 'message' => $msg_assigned]);
     }
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -3,13 +3,13 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../roots.php';
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
 
     $id = $_POST['template_id'] ?? null;
 
     if (!empty($id) ? !canEdit('document_templates') : !canCreate('document_templates')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to ' . (!empty($id) ? 'edit' : 'create') . ' document templates');
+        throw new Exception(strtr(t('Access Denied: you do not have permission to {0} document templates'), ['{0}' => ((!empty($id)?'edit':'create'))]));
     }
 
     $name = $_POST['template_name'] ?? '';
@@ -20,7 +20,7 @@ try {
     $userId = $_SESSION['user_id'] ?? null;
 
     if (empty($name)) {
-        throw new Exception("Template name is required");
+        throw new Exception(t('Template name is required'));
     }
 
     $filePath = null;
@@ -59,12 +59,12 @@ try {
             $stmt = $pdo->prepare("UPDATE document_templates SET template_name = ?, category_id = ?, description = ?, is_active = ? WHERE id = ?");
             $stmt->execute([$name, $categoryId, $description, $isActive, $id]);
         }
-        $msg = "Template updated successfully";
+        $msg = t('Template updated successfully');
     } else {
         // Create
         $stmt = $pdo->prepare("INSERT INTO document_templates (template_name, category_id, file_path, file_type, description, is_active, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([$name, $categoryId, $filePath, $fileType, $description, $isActive, $userId]);
-        $msg = "Template saved successfully";
+        $msg = t('Template saved successfully');
     }
 
     echo json_encode(['success' => true, 'message' => $msg]);

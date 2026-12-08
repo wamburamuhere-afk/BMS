@@ -15,10 +15,10 @@ require_once __DIR__ . '/../../core/asset_audit_service.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('assets'))  { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('assets'))  { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 $code = trim($_GET['code'] ?? '');
-if ($code === '') { echo json_encode(['success'=>false,'found'=>false,'message'=>'No code provided']); exit; }
+if ($code === '') { echo json_encode(['success'=>false,'found'=>false,'message'=>t('No code provided')]); exit; }
 
 try {
     global $pdo;
@@ -33,7 +33,7 @@ try {
 
     if (!$asset) {
         echo json_encode(['success'=>true, 'found'=>false, 'code'=>$code,
-            'message'=>"No registered asset matches '$code' (found-not-registered)."]);
+            'message'=>strtr(t('No registered asset matches \'{0}\' (found-not-registered).'), ['{0}' => $code])]);
         exit;
     }
 
@@ -44,5 +44,5 @@ try {
 } catch (Throwable $e) {
     error_log('verify_asset error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false, 'message'=>'Database error']);
+    echo json_encode(['success'=>false, 'message'=>t('Database error')]);
 }

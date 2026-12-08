@@ -124,7 +124,7 @@ try {
         ]);
 
     } else {
-        throw new Exception('Missing product ID or project ID.');
+        throw new Exception(t('Missing product ID or project ID.'));
     }
 
 } catch (Exception $e) {

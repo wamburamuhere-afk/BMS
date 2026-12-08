@@ -11,7 +11,7 @@ if (!isAuthenticated()) {
 
 $supplier_id = intval($_GET['supplier_id'] ?? 0);
 if (!$supplier_id) {
-    echo json_encode(['success' => false, 'message' => 'Sub-contractor ID required']);
+    echo json_encode(['success' => false, 'message' => t('Sub-contractor ID required')]);
     exit();
 }
 

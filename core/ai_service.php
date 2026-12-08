@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/ai_service.php
  * -------------------
@@ -49,9 +50,9 @@ if (!function_exists('aiProductName')) {
             require_once __DIR__ . '/support_articles.php';
             $key = supportTenantProductKey();
         }
-        if ($key !== null) return $name = ($key === 'bms_shop' ? 'Smart POS' : 'Smart BMS');
+        if ($key !== null) return $name = ($key === 'bms_shop' ? t('Smart POS') : t('Smart BMS'));
         $simple = function_exists('posSimpleModeEnabled') ? posSimpleModeEnabled() : (getSetting('pos_simple_mode', '0') === '1');
-        return $name = $simple ? 'Smart POS' : 'Smart BMS';
+        return $name = $simple ? t('Smart POS') : t('Smart BMS');
     }
 }
 
@@ -234,7 +235,7 @@ if (!function_exists('aiComplete')) {
         $s = aiSettings();
 
         if (!$s['enabled'] || $s['model'] === '' || $s['api_key'] === '') {
-            return ['ok' => false, 'text' => '', 'usage' => [], 'error' => 'AI is not configured.'];
+            return ['ok' => false, 'text' => '', 'usage' => [], 'error' => t('AI is not configured.')];
         }
 
         $isPlatform = $s['source'] === 'platform';
@@ -268,7 +269,7 @@ if (!function_exists('aiComplete')) {
             $cap = aiCapInfo();
             if ($cap['exceeded']) {
                 aiLogUsage($feature, $s['provider'], $s['model'], 0, 0, 0, 'blocked', 'monthly cost cap reached');
-                return ['ok' => false, 'text' => '', 'usage' => [], 'error' => 'Monthly AI cost cap reached. Ask an admin to raise it in AI Settings.'];
+                return ['ok' => false, 'text' => '', 'usage' => [], 'error' => t('Monthly AI cost cap reached. Ask an admin to raise it in AI Settings.')];
             }
         }
 
@@ -283,7 +284,7 @@ if (!function_exists('aiComplete')) {
                     aiPlatformLogUsage($tid, $uid, $feature, $s['provider'], $s['model'], 0, 0, 0, 'error', 'base URL refused: ' . $g['error']);
                     return $unavailable;
                 }
-                return ['ok' => false, 'text' => '', 'usage' => [], 'error' => 'The AI base URL is not allowed: ' . $g['error']];
+                return ['ok' => false, 'text' => '', 'usage' => [], 'error' => strtr(t('The AI base URL is not allowed: {0}'), ['{0}' => $g['error']])];
             }
             $s['_pin'] = $g;
         }
@@ -310,7 +311,7 @@ if (!function_exists('aiComplete')) {
             $err = aiSanitizeError($e->getMessage(), $secrets);
             aiLogUsage($feature, $logProvider, $logModel, 0, 0, 0, 'error', $err);
             if ($isPlatform) aiPlatformLogUsage($tid, $uid, $feature, $s['provider'], $s['model'], 0, 0, 0, 'error', $err);
-            return ['ok' => false, 'text' => '', 'usage' => [], 'error' => 'AI request failed.'];
+            return ['ok' => false, 'text' => '', 'usage' => [], 'error' => t('AI request failed.')];
         }
 
         if (!$res['ok']) {
@@ -324,7 +325,7 @@ if (!function_exists('aiComplete')) {
                 }
                 return $unavailable;
             }
-            return ['ok' => false, 'text' => '', 'usage' => [], 'error' => $err !== '' ? $err : 'AI request failed.'];
+            return ['ok' => false, 'text' => '', 'usage' => [], 'error' => $err !== '' ? $err : t('AI request failed.')];
         }
 
         $pt = (int)($res['usage']['prompt'] ?? 0);
@@ -386,7 +387,7 @@ if (!function_exists('_aiHttp')) {
             curl_close($ch);
         }
 
-        if ($raw === false) return ['ok' => false, 'error' => 'Network error: ' . $err];
+        if ($raw === false) return ['ok' => false, 'error' => strtr(t('Network error: {0}'), ['{0}' => $err])];
         $json = json_decode($raw, true);
         if ($code < 200 || $code >= 300) {
             // Provider throttling/overload → a clean, friendly message (not the raw quota dump).
@@ -394,12 +395,11 @@ if (!function_exists('_aiHttp')) {
                 $detail = strtolower(json_encode($json));
                 if (strpos($detail, 'perday') !== false || strpos($detail, 'per day') !== false) {
                     // Daily free-tier cap — waiting within the day won't help.
-                    $msg = 'Your AI plan\'s DAILY free limit is used up. The free tier allows very few requests per day. '
-                         . 'It resets tomorrow — but for real use, enable billing on your AI provider (pay-as-you-go costs only cents) to remove the limit.';
+                    $msg = t('Your AI plan\'s DAILY free limit is used up. The free tier allows very few requests per day. It resets tomorrow — but for real use, enable billing on your AI provider (pay-as-you-go costs only cents) to remove the limit.');
                 } elseif ($code === 503) {
-                    $msg = 'The AI provider is temporarily overloaded. Please try again in a moment.';
+                    $msg = t('The AI provider is temporarily overloaded. Please try again in a moment.');
                 } else {
-                    $msg = 'The AI is busy right now (per-minute rate limit). Please wait a few seconds and try again.';
+                    $msg = t('The AI is busy right now (per-minute rate limit). Please wait a few seconds and try again.');
                 }
                 return ['ok' => false, 'rate_limited' => true, 'error' => $msg];
             }
@@ -491,17 +491,17 @@ if (!function_exists('aiPlatformTest')) {
     {
         $s = aiPlatformSettings(true);
         if ($s['model'] === '' || $s['api_key'] === '') {
-            return ['ok' => false, 'message' => 'Save a model and an API key first.'];
+            return ['ok' => false, 'message' => t('Save a model and an API key first.')];
         }
         try {
             $st = getControlPdo()->query("SELECT COUNT(*) FROM platform_ai_usage WHERE tenant_id IS NULL AND feature = 'test' AND created_at >= (NOW() - INTERVAL 60 SECOND)");
-            if ((int)$st->fetchColumn() >= 10) return ['ok' => false, 'message' => 'Too many tests in the last minute. Please wait.'];
+            if ((int)$st->fetchColumn() >= 10) return ['ok' => false, 'message' => t('Too many tests in the last minute. Please wait.')];
         } catch (Throwable $e) {
-            return ['ok' => false, 'message' => 'AI usage metering is not available (control database).'];
+            return ['ok' => false, 'message' => t('AI usage metering is not available (control database).')];
         }
         if ($s['base_url'] !== '' && !in_array($s['provider'], ['anthropic', 'gemini'], true)) {
             $g = aiSafeBaseUrl($s['base_url']);
-            if (!$g['ok']) return ['ok' => false, 'message' => 'Base URL refused: ' . $g['error']];
+            if (!$g['ok']) return ['ok' => false, 'message' => strtr(t('Base URL refused: {0}'), ['{0}' => $g['error']])];
             $s['_pin'] = $g;
         }
         $messages = [['role' => 'system', 'content' => 'You are a connection test. Reply with the single word OK.'],
@@ -518,7 +518,7 @@ if (!function_exists('aiPlatformTest')) {
         if (!$res['ok']) {
             $err = aiSanitizeError($res['error'] ?? 'unknown', [$s['api_key']]);
             aiPlatformLogUsage(null, $superadminId, 'test', $s['provider'], $s['model'], 0, 0, 0, 'error', $err);
-            return ['ok' => false, 'message' => 'The provider said: ' . ($err !== '' ? $err : 'no answer')];
+            return ['ok' => false, 'message' => strtr(t('The provider said: {0}'), ['{0}' => (($err!==''?$err:'no answer'))])];
         }
         $pt = (int)($res['usage']['prompt'] ?? 0);
         $ct = (int)($res['usage']['completion'] ?? 0);

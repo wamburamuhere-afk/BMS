@@ -46,16 +46,16 @@ $currency = get_setting('currency', 'TZS');
 
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4">
-        <h2 style="color:#495057;font-weight:600;text-transform:uppercase;font-size:16pt;letter-spacing:2px;">Payment Voucher Report</h2>
-        <p style="color:#6c757d;margin:0;font-size:10pt;">Generated on: <?= date('F j, Y, g:i a') ?></p>
+        <h2 style="color:#495057;font-weight:600;text-transform:uppercase;font-size:16pt;letter-spacing:2px;"><?= t('Payment Voucher Report') ?></h2>
+        <p style="color:#6c757d;margin:0;font-size:10pt;"><?= t('Generated on:') ?> <?= date('F j, Y, g:i a') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin-top:10px;margin-bottom:20px;"></div>
     </div>
 
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-            <li class="breadcrumb-item active">Payment Vouchers</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Payment Vouchers') ?></li>
         </ol>
     </nav>
 
@@ -63,12 +63,12 @@ $currency = get_setting('currency', 'TZS');
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2 d-print-none"
          style="position:sticky;top:0;z-index:1020;background:#fff;padding:8px 0;">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text text-primary me-2"></i>Payment Vouchers</h4>
-            <p class="text-muted small mb-0">Create and manage payment vouchers for expenses.</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text text-primary me-2"></i><?= t('Payment Vouchers') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Create and manage payment vouchers for expenses.') ?></p>
         </div>
         <div class="d-flex gap-2 align-items-center">
             <button class="btn btn-primary px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#voucherModal" onclick="resetVoucherForm()">
-                <i class="bi bi-plus-circle me-1"></i> New Voucher
+                <i class="bi bi-plus-circle me-1"></i> <?= t('New Voucher') ?>
             </button>
         </div>
     </div>
@@ -81,7 +81,7 @@ $currency = get_setting('currency', 'TZS');
                     <div class="me-3 p-2 rounded" style="background:rgba(13,110,253,.12);"><i class="bi bi-check-circle text-primary fs-5"></i></div>
                     <div>
                         <div class="fw-bold fs-6 text-primary" id="stat_paid">...</div>
-                        <div class="small text-muted text-uppercase fw-semibold">Total Paid</div>
+                        <div class="small text-muted text-uppercase fw-semibold"><?= t('Total Paid') ?></div>
                     </div>
                 </div>
             </div>
@@ -92,7 +92,7 @@ $currency = get_setting('currency', 'TZS');
                     <div class="me-3 p-2 rounded" style="background:rgba(13,110,253,.12);"><i class="bi bi-clock-history text-primary fs-5"></i></div>
                     <div>
                         <div class="fw-bold fs-6 text-primary" id="stat_pending">...</div>
-                        <div class="small text-muted text-uppercase fw-semibold">Pending Approval</div>
+                        <div class="small text-muted text-uppercase fw-semibold"><?= t('Pending Approval') ?></div>
                     </div>
                 </div>
             </div>
@@ -103,7 +103,7 @@ $currency = get_setting('currency', 'TZS');
                     <div class="me-3 p-2 rounded" style="background:rgba(13,110,253,.12);"><i class="bi bi-files text-primary fs-5"></i></div>
                     <div>
                         <div class="fw-bold fs-6 text-primary" id="stat_total">...</div>
-                        <div class="small text-muted text-uppercase fw-semibold">Total Vouchers</div>
+                        <div class="small text-muted text-uppercase fw-semibold"><?= t('Total Vouchers') ?></div>
                     </div>
                 </div>
             </div>
@@ -123,7 +123,7 @@ $currency = get_setting('currency', 'TZS');
                 </div>
                 <div class="col-md-3">
                     <button type="button" class="btn btn-outline-secondary w-100" onclick="$('#pvSearch').val('');table.search('').draw();">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> <?= t('Clear') ?>
                     </button>
                 </div>
             </div>
@@ -151,7 +151,7 @@ $currency = get_setting('currency', 'TZS');
                     <th class="ps-3" style="width:50px;"><?= t('S/No') ?></th>
                     <th><?= t('PV No') ?></th>
                     <th><?= t('Date') ?></th>
-                    <?php if ($enable_projects): ?><th>Project</th><?php endif; ?>
+                    <?php if ($enable_projects): ?><th><?= t('Project') ?></th><?php endif; ?>
                     <th><?= t('Pay To') ?></th>
                     <th class="text-end"><?= t('Amount') ?></th>
                     <th><?= t('Method') ?></th>
@@ -174,7 +174,7 @@ $currency = get_setting('currency', 'TZS');
             <!-- §UI-1 modal header always bg-primary text-white -->
             <div class="modal-header bg-primary text-white border-0">
                 <h5 class="modal-title fw-bold" id="voucherModalTitle">
-                    <i class="bi bi-plus-circle me-2"></i>Create Payment Voucher
+                    <i class="bi bi-plus-circle me-2"></i><?= t('Create Payment Voucher') ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -184,31 +184,31 @@ $currency = get_setting('currency', 'TZS');
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small text-muted">Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small text-muted"><?= t('Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date" id="voucher_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small text-muted">Payment Amount <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small text-muted"><?= t('Payment Amount') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light border-end-0"><?= htmlspecialchars($currency) ?></span>
                                 <input type="number" class="form-control border-start-0 fw-bold" name="amount" id="voucher_amount" step="0.01" required>
                             </div>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-bold small text-muted">Pay To (Payee) <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="payee_name" id="voucher_payee" placeholder="e.g. Supplier Name, Staff Name" required>
+                            <label class="form-label fw-bold small text-muted"><?= t('Pay To (Payee)') ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="payee_name" id="voucher_payee" placeholder="<?= htmlspecialchars(t('e.g. Supplier Name, Staff Name')) ?>" required>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-bold small text-muted"><?= t('Amount in Words') ?></label>
-                            <input type="text" class="form-control" name="amount_in_words" id="voucher_words" placeholder="e.g. Fifty Thousand Only">
+                            <input type="text" class="form-control" name="amount_in_words" id="voucher_words" placeholder="<?= htmlspecialchars(t('e.g. Fifty Thousand Only')) ?>">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold small text-muted"><?= t('Payment Method') ?></label>
                             <select class="form-select" name="payment_method" id="voucher_method">
-                                <option value="cash">Cash</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="mobile_money">Mobile Money</option>
+                                <option value="cash"><?= t('Cash') ?></option>
+                                <option value="cheque"><?= t('Cheque') ?></option>
+                                <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                                <option value="mobile_money"><?= t('Mobile Money') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -219,18 +219,18 @@ $currency = get_setting('currency', 'TZS');
                             <label class="form-label fw-bold small text-muted"><?= t('Expense Account') ?></label>
                             <!-- §UI-3 DB-backed select → Select2 -->
                             <select class="form-select select2-static" name="expense_account_id" id="voucher_expense_account">
-                                <option value="">Select expense account</option>
+                                <option value=""><?= t('Select expense account') ?></option>
                                 <?php foreach ($expense_accounts as $ea): ?>
                                 <option value="<?= (int)$ea['account_id'] ?>"><?= htmlspecialchars($ea['account_code'] . ' — ' . $ea['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">The cost is booked here (P&amp;L) when the voucher is paid.</small>
+                            <small class="text-muted"><?= t('The cost is booked here (P&L) when the voucher is paid.') ?></small>
                         </div>
                         <?php if ($enable_projects): ?>
                         <div class="col-md-6">
                             <label class="form-label fw-bold small text-muted"><?= t('Project') ?></label>
                             <select class="form-select select2-static" name="project_id" id="voucher_project">
-                                <option value="">Select Project</option>
+                                <option value=""><?= t('Select Project') ?></option>
                                 <?php foreach ($projects as $proj): ?>
                                 <option value="<?= $proj['project_id'] ?>"><?= htmlspecialchars($proj['project_name']) ?></option>
                                 <?php endforeach; ?>
@@ -238,15 +238,15 @@ $currency = get_setting('currency', 'TZS');
                         </div>
                         <?php endif; ?>
                         <div class="col-12">
-                            <label class="form-label fw-bold small text-muted">Description / Narration <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small text-muted"><?= t('Description / Narration') ?> <span class="text-danger">*</span></label>
                             <textarea class="form-control" name="description" id="voucher_desc" rows="3" required></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-light">
-                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-bold" id="submitBtn">
-                        <i class="bi bi-save me-1"></i> Save Voucher
+                        <i class="bi bi-save me-1"></i> <?= t('Save Voucher') ?>
                     </button>
                 </div>
             </form>
@@ -259,7 +259,7 @@ $currency = get_setting('currency', 'TZS');
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-cash-coin me-2"></i>Record Payment</h5>
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-2"></i><?= t('Record Payment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="payVoucherForm" autocomplete="off">
@@ -270,56 +270,56 @@ $currency = get_setting('currency', 'TZS');
                     <!-- Voucher summary -->
                     <div class="rounded p-3 mb-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                         <div class="d-flex justify-content-between small">
-                            <span class="text-muted">Voucher</span><strong id="pay_voucher_no">—</strong>
+                            <span class="text-muted"><?= t('Voucher') ?></span><strong id="pay_voucher_no">—</strong>
                         </div>
                         <div class="d-flex justify-content-between small">
-                            <span class="text-muted">Payee</span><strong id="pay_payee">—</strong>
+                            <span class="text-muted"><?= t('Payee') ?></span><strong id="pay_payee">—</strong>
                         </div>
                         <div class="d-flex justify-content-between small mt-1">
-                            <span class="text-muted">Total Amount</span><strong id="pay_amount">—</strong>
+                            <span class="text-muted"><?= t('Total Amount') ?></span><strong id="pay_amount">—</strong>
                         </div>
                         <div class="d-flex justify-content-between small">
-                            <span class="text-muted">Already Paid</span><strong class="text-success" id="pay_already_paid">—</strong>
+                            <span class="text-muted"><?= t('Already Paid') ?></span><strong class="text-success" id="pay_already_paid">—</strong>
                         </div>
                         <div class="d-flex justify-content-between mt-1">
-                            <span class="text-muted fw-bold">Outstanding Balance</span>
+                            <span class="text-muted fw-bold"><?= t('Outstanding Balance') ?></span>
                             <strong class="text-danger fs-5" id="pay_balance_due">—</strong>
                         </div>
                     </div>
 
                     <!-- Amount to pay -->
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Amount to Pay Now <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-muted"><?= t('Amount to Pay Now') ?> <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0"><?= htmlspecialchars($currency) ?></span>
                             <input type="number" class="form-control border-start-0 fw-bold" name="payment_amount"
                                    id="pay_payment_amount" step="0.01" min="0.01" required>
                         </div>
-                        <small class="text-muted">Enter less than the balance to record a partial payment.</small>
+                        <small class="text-muted"><?= t('Enter less than the balance to record a partial payment.') ?></small>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Paid From (Bank/Cash) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-muted"><?= t('Paid From (Bank/Cash)') ?> <span class="text-danger">*</span></label>
                         <select class="form-select select2-static" name="paid_from_account_id" id="pay_paid_from" required>
-                            <option value="">Select cash/bank account…</option>
+                            <option value=""><?= t('Select cash/bank account…') ?></option>
                             <?php foreach (cashBankAccounts($pdo) as $cb): ?>
                                 <option value="<?= (int)$cb['account_id'] ?>"><?= htmlspecialchars(($cb['account_code'] ? $cb['account_code'] . ' — ' : '') . $cb['account_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">The cash/bank account the money leaves from (Cr on the GL).</small>
+                        <small class="text-muted"><?= t('The cash/bank account the money leaves from (Cr on the GL).') ?></small>
                     </div>
                     <div class="row g-3">
                         <div class="col-6">
-                            <label class="form-label fw-bold small text-muted">Payment Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small text-muted"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="payment_date" id="pay_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-bold small text-muted"><?= t('Method') ?></label>
                             <select class="form-select" name="payment_method" id="pay_method">
-                                <option value="cash">Cash</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="mobile_money">Mobile Money</option>
+                                <option value="cash"><?= t('Cash') ?></option>
+                                <option value="cheque"><?= t('Cheque') ?></option>
+                                <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                                <option value="mobile_money"><?= t('Mobile Money') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
@@ -332,12 +332,12 @@ $currency = get_setting('currency', 'TZS');
                         </div>
                     </div>
                     <div class="alert alert-light border mt-3 mb-0 small text-muted">
-                        <i class="bi bi-info-circle me-1"></i> Posts <strong>Dr Accrued Expenses / Cr Bank</strong> to the GL for this payment amount.
+                        <i class="bi bi-info-circle me-1"></i> <?= t('Posts') ?> <strong><?= t('Dr Accrued Expenses / Cr Bank') ?></strong> <?= t('to the GL for this payment amount.') ?>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Record Payment</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Record Payment') ?></button>
                 </div>
             </form>
         </div>
@@ -408,7 +408,7 @@ $currency = get_setting('currency', 'TZS');
                 <!-- Payment History -->
                 <div class="mt-3 p-4 bg-light rounded-4" id="detail_payments_section" style="display:none;">
                     <label class="small text-muted text-uppercase fw-bold d-block mb-2">
-                        <i class="bi bi-clock-history me-1"></i>Payment History
+                        <i class="bi bi-clock-history me-1"></i><?= t('Payment History') ?>
                     </label>
                     <div id="detail_payments_list"></div>
                 </div>
@@ -416,24 +416,24 @@ $currency = get_setting('currency', 'TZS');
                 <div class="mt-4 px-2">
                     <div class="row text-center">
                         <div class="col-4">
-                            <div class="py-2 border-bottom mb-2"><small class="text-muted">Prepared By</small></div>
-                            <p class="fw-bold small mb-0" id="detail_user">System</p>
+                            <div class="py-2 border-bottom mb-2"><small class="text-muted"><?= t('Prepared By') ?></small></div>
+                            <p class="fw-bold small mb-0" id="detail_user"><?= t('System') ?></p>
                         </div>
                         <div class="col-4">
-                            <div class="py-2 border-bottom mb-2"><small class="text-muted">Checked By</small></div>
+                            <div class="py-2 border-bottom mb-2"><small class="text-muted"><?= t('Checked By') ?></small></div>
                             <p class="small text-muted mb-0">________________</p>
                         </div>
                         <div class="col-4">
-                            <div class="py-2 border-bottom mb-2"><small class="text-muted">Authorized By</small></div>
+                            <div class="py-2 border-bottom mb-2"><small class="text-muted"><?= t('Authorized By') ?></small></div>
                             <p class="small text-muted mb-0">________________</p>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer border-0 bg-light py-3" style="border-bottom-left-radius:20px;border-bottom-right-radius:20px;">
-                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Close') ?></button>
                 <button type="button" class="btn btn-primary px-4 fw-bold" id="detail_print_btn">
-                    <i class="bi bi-printer me-2"></i>Print Voucher
+                    <i class="bi bi-printer me-2"></i><?= t('Print Voucher') ?>
                 </button>
             </div>
         </div>
@@ -475,18 +475,18 @@ function pvActions(r) {
     const s = r.status;
     let statusItems = '';
     if (s === 'pending' || s === 'draft') {
-        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="mark_reviewed" data-id="${r.id}"><i class="bi bi-check2 text-info me-2"></i>Mark as Reviewed</a></li>`;
+        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="mark_reviewed" data-id="${r.id}"><i class="bi bi-check2 text-info me-2"></i>${<?= tj('Mark as Reviewed') ?>}</a></li>`;
     }
     if (s === 'reviewed') {
-        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="approve" data-id="${r.id}"><i class="bi bi-check2-all text-success me-2"></i>Approve</a></li>`;
-        statusItems += `<li><a class="dropdown-item py-2 rounded text-danger pv-act" href="#" data-action="cancel" data-id="${r.id}"><i class="bi bi-x-circle text-danger me-2"></i>Cancel Voucher</a></li>`;
+        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="approve" data-id="${r.id}"><i class="bi bi-check2-all text-success me-2"></i>${<?= tj('Approve') ?>}</a></li>`;
+        statusItems += `<li><a class="dropdown-item py-2 rounded text-danger pv-act" href="#" data-action="cancel" data-id="${r.id}"><i class="bi bi-x-circle text-danger me-2"></i>${<?= tj('Cancel Voucher') ?>}</a></li>`;
     }
     if (s === 'approved' || s === 'partially_paid') {
-        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="pay" data-id="${r.id}"><i class="bi bi-cash-coin text-primary me-2"></i>${s === 'partially_paid' ? 'Pay Remaining' : 'Pay Voucher'}</a></li>`;
+        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="pay" data-id="${r.id}"><i class="bi bi-cash-coin text-primary me-2"></i>${s === 'partially_paid' ? <?= tj('Pay Remaining') ?> : <?= tj('Pay Voucher') ?>}</a></li>`;
     }
 
-    const canEdit   = (s === 'pending' || s === 'draft') ? `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="edit" data-id="${r.id}"><i class="bi bi-pencil text-primary me-2"></i>Edit Voucher</a></li>` : '';
-    const canDelete = (s === 'pending' || s === 'draft' || s === 'reviewed') ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded text-danger pv-act" href="#" data-action="delete" data-id="${r.id}"><i class="bi bi-trash text-danger me-2"></i>Delete</a></li>` : '';
+    const canEdit   = (s === 'pending' || s === 'draft') ? `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="edit" data-id="${r.id}"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit Voucher') ?>}</a></li>` : '';
+    const canDelete = (s === 'pending' || s === 'draft' || s === 'reviewed') ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded text-danger pv-act" href="#" data-action="delete" data-id="${r.id}"><i class="bi bi-trash text-danger me-2"></i>${<?= tj('Delete') ?>}</a></li>` : '';
     const hasDivider = (statusItems && canEdit) ? '<li><hr class="dropdown-divider"></li>' : '';
 
     return `<div class="dropdown d-flex justify-content-end">
@@ -494,8 +494,8 @@ function pvActions(r) {
             <i class="bi bi-gear-fill me-1"></i>
         </button>
         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-            <li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="view" data-id="${r.id}"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>
-            <li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="print" data-id="${r.id}"><i class="bi bi-printer text-primary me-2"></i>Print Voucher</a></li>
+            <li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="view" data-id="${r.id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
+            <li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="print" data-id="${r.id}"><i class="bi bi-printer text-primary me-2"></i>${<?= tj('Print Voucher') ?>}</a></li>
             ${canEdit ? '<li><hr class="dropdown-divider"></li>' : ''}
             ${canEdit}
             ${statusItems ? '<li><hr class="dropdown-divider"></li>' : ''}
@@ -527,8 +527,8 @@ const table = $('#vouchersTable').DataTable({
     order:      [[2, 'desc']],
     dom:        'rtipB',
     columns:    colDefs,
-    buttons:    [{ extend: 'excelHtml5', className: 'd-none', title: 'Payment Vouchers', exportOptions: { columns: ':not(:last-child)' } }],
-    language:   { emptyTable: 'No vouchers found.', zeroRecords: 'No matching vouchers.' },
+    buttons:    [{ extend: 'excelHtml5', className: 'd-none', title: <?= tj('Payment Vouchers') ?>, exportOptions: { columns: ':not(:last-child)' } }],
+    language:   { emptyTable: <?= tj('No vouchers found.') ?>, zeroRecords: <?= tj('No matching vouchers.') ?> },
     drawCallback: function () {
         renderCards(this.api().rows({ page: 'current' }).data().toArray());
     }
@@ -559,7 +559,7 @@ applyView();
 function renderCards(rows) {
     const $grid = $('#pvCardView');
     if (!rows.length) {
-        $grid.html('<div class="col-12 text-center py-5 text-muted">No vouchers found.</div>');
+        $grid.html('<div class="col-12 text-center py-5 text-muted">'+<?= tj('No vouchers found.') ?>+'</div>');
         return;
     }
     let html = '';
@@ -576,13 +576,13 @@ function renderCards(rows) {
             </div>
             <div class="card-footer bg-white border-top p-0">
                 <div style="display:flex;flex-wrap:nowrap;gap:4px;padding:6px;">
-                    <button class="btn btn-sm btn-outline-primary pv-act" data-action="view" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="View"><i class="bi bi-eye"></i></button>
-                    <button class="btn btn-sm btn-outline-secondary pv-act" data-action="print" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Print"><i class="bi bi-printer"></i></button>
+                    <button class="btn btn-sm btn-outline-primary pv-act" data-action="view" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${<?= tj('View') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-eye"></i></button>
+                    <button class="btn btn-sm btn-outline-secondary pv-act" data-action="print" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${<?= tj('Print') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-printer"></i></button>
                     ${(r.status==='pending'||r.status==='draft') ? `<button class="btn btn-sm btn-outline-primary pv-act" data-action="edit" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Edit"><i class="bi bi-pencil"></i></button>` : ''}
                     ${(r.status==='pending'||r.status==='draft') ? `<button class="btn btn-sm btn-outline-info pv-act" data-action="mark_reviewed" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Mark Reviewed"><i class="bi bi-check2"></i></button>` : ''}
                     ${r.status==='reviewed' ? `<button class="btn btn-sm btn-outline-success pv-act" data-action="approve" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Approve"><i class="bi bi-check2-all"></i></button>` : ''}
                     ${r.status==='reviewed' ? `<button class="btn btn-sm btn-outline-danger pv-act" data-action="cancel" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Cancel"><i class="bi bi-x-circle"></i></button>` : ''}
-                    ${(r.status==='approved'||r.status==='partially_paid') ? `<button class="btn btn-sm btn-outline-primary pv-act" data-action="pay" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${r.status==='partially_paid'?'Pay Remaining':'Pay Voucher'}"><i class="bi bi-cash-coin"></i></button>` : ''}
+                    ${(r.status==='approved'||r.status==='partially_paid') ? `<button class="btn btn-sm btn-outline-primary pv-act" data-action="pay" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${r.status==='partially_paid'?<?= tj('Pay Remaining') ?>:<?= tj('Pay Voucher') ?>}"><i class="bi bi-cash-coin"></i></button>` : ''}
                     ${(r.status==='pending'||r.status==='draft'||r.status==='reviewed') ? `<button class="btn btn-sm btn-outline-danger pv-act" data-action="delete" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Delete"><i class="bi bi-trash"></i></button>` : ''}
                 </div>
             </div>
@@ -619,18 +619,18 @@ function renderTable(vouchers) {
 // Load all vouchers into DataTable
 function loadVouchers() {
     // §UI-4 loading spinner
-    Swal.fire({ title: 'Loading...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Loading...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.getJSON('<?= buildUrl('api/account/get_vouchers.php') ?>', { page: 1, limit: 9999 }, function (res) {
         Swal.close();
         if (res.success) {
             renderTable(res.vouchers);
             if (res.stats) updateStats(res.stats);
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Failed to load vouchers.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Failed to load vouchers.') ?> });
         }
     }).fail(function () {
         Swal.close();
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> });
     });
 }
 
@@ -652,8 +652,8 @@ function resetVoucherForm() {
     document.getElementById('voucherForm').reset();
     document.getElementById('voucher_id').value = 0;
     document.getElementById('voucher_date').value = new Date().toISOString().split('T')[0];
-    $('#voucherModalTitle').html('<i class="bi bi-plus-circle me-2"></i>Create Payment Voucher');
-    $('#submitBtn').html('<i class="bi bi-save me-1"></i> Save Voucher');
+    $('#voucherModalTitle').html('<i class="bi bi-plus-circle me-2"></i>'+<?= tj('Create Payment Voucher') ?>+'');
+    $('#submitBtn').html('<i class="bi bi-save me-1"></i> '+<?= tj('Save Voucher') ?>+'');
 }
 
 function editVoucher(data) {
@@ -667,8 +667,8 @@ function editVoucher(data) {
     $('#voucher_expense_account').val(data.expense_account_id || '').trigger('change.select2');
     if (enableProjects && $('#voucher_project').length) $('#voucher_project').val(data.project_id || '').trigger('change.select2');
     $('#voucher_desc').val(data.description || '');
-    $('#voucherModalTitle').html('<i class="bi bi-pencil me-2"></i>Edit Voucher ' + esc(data.voucher_number));
-    $('#submitBtn').html('<i class="bi bi-check-circle me-1"></i> Update Voucher');
+    $('#voucherModalTitle').html('<i class="bi bi-pencil me-2"></i>'+<?= tj('Edit Voucher') ?>+' ' + esc(data.voucher_number));
+    $('#submitBtn').html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Update Voucher') ?>+'');
     new bootstrap.Modal(document.getElementById('voucherModal')).show();
 }
 
@@ -677,7 +677,7 @@ $('#voucherForm').on('submit', function (e) {
     e.preventDefault();
     const btn  = $(this).find('[type="submit"]');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({
         url: '<?= buildUrl('api/account/save_voucher.php') ?>',
         type: 'POST', data: new FormData(this), contentType: false, processData: false, dataType: 'json',
@@ -686,14 +686,14 @@ $('#voucherForm').on('submit', function (e) {
                 // §UI-4: hide modal + reload BEFORE Swal
                 bootstrap.Modal.getInstance(document.getElementById('voucherModal')).hide();
                 loadVouchers();
-                Swal.fire({ icon: 'success', title: 'Saved!', text: data.message, showConfirmButton: true });
+                Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: data.message, showConfirmButton: true });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: data.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message });
                 btn.prop('disabled', false).html(orig);
             }
         },
         error: function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> });
             btn.prop('disabled', false).html(orig);
         }
     });
@@ -702,16 +702,16 @@ $('#voucherForm').on('submit', function (e) {
 function deleteVoucher(id) {
     // §UI-4 delete confirmation
     Swal.fire({
-        title: 'Delete Voucher?', text: 'This cannot be undone.', icon: 'warning',
-        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, Delete'
+        title: <?= tj('Delete Voucher?') ?>, text: <?= tj('This cannot be undone.') ?>, icon: 'warning',
+        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/account/delete_voucher.php') ?>', { id }, function (data) {
             if (data.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', showConfirmButton: true });
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, showConfirmButton: true });
                 loadVouchers();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: data.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message });
             }
         }, 'json');
     });
@@ -724,12 +724,12 @@ function viewVoucherDetails(data) {
     $('#detail_status_badge').html(pvBadge(data.status));
     $('#detail_method_badge').html(`<span class="badge bg-light text-dark border text-uppercase px-3">${esc((data.payment_method||'').replace(/_/g,' '))}</span>`);
     $('#detail_payee').text(data.payee_name);
-    $('#detail_category').text(data.expense_account_name || data.category_name || 'Uncategorized');
+    $('#detail_category').text(data.expense_account_name || data.category_name || <?= tj('Uncategorized') ?>);
     $('#detail_amount').text(money(data.amount));
-    $('#detail_words').text(data.amount_in_words ? 'In Words: ' + data.amount_in_words : '');
-    $('#detail_reference').text(data.reference_number || 'None');
-    $('#detail_description').text(data.description || 'No description provided');
-    $('#detail_user').text(data.prepared_by_name || data.username || 'System Admin');
+    $('#detail_words').text(data.amount_in_words ? <?= tj('In Words: ') ?> + data.amount_in_words : '');
+    $('#detail_reference').text(data.reference_number || <?= tj('None') ?>);
+    $('#detail_description').text(data.description || <?= tj('No description provided') ?>);
+    $('#detail_user').text(data.prepared_by_name || data.username || <?= tj('System Admin') ?>);
     if (enableProjects && $('#detail_project').length) $('#detail_project').text(data.project_name || 'N/A');
     $('#detail_print_btn').off('click').on('click', () => printVoucher(data.id));
 
@@ -751,7 +751,7 @@ function viewVoucherDetails(data) {
                         </div>
                     </div>`).join('');
                 rows += `<div class="d-flex justify-content-between border-top pt-2 mt-1">
-                            <strong class="small text-muted">Total Paid</strong>
+                            <strong class="small text-muted">${<?= tj('Total Paid') ?>}</strong>
                             <strong class="text-success">${money(res.total_paid)}</strong>
                          </div>`;
                 $('#detail_payments_list').html(rows);
@@ -770,20 +770,20 @@ function printVoucher(id) {
 // §UI-4 — undo a mistakenly-recorded voucher payment (contra-entry reversal)
 function reverseVoucherPayment(voucherPaymentId, voucherId) {
     Swal.fire({
-        title: 'Reverse this payment?',
-        text: 'This will undo the ledger entry and bank record for this payment. The voucher balance will be restored. This cannot be undone.',
+        title: <?= tj('Reverse this payment?') ?>,
+        text: <?= tj('This will undo the ledger entry and bank record for this payment. The voucher balance will be restored. This cannot be undone.') ?>,
         icon: 'warning', showCancelButton: true,
-        confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, reverse it', cancelButtonText: 'Back'
+        confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, reverse it') ?>, cancelButtonText: <?= tj('Back') ?>
     }).then(result => {
         if (!result.isConfirmed) return;
         $.post('<?= buildUrl('api/account/reverse_voucher_payment.php') ?>',
             { voucher_payment_id: voucherPaymentId, _csrf: CSRF_TOKEN },
             function (data) {
                 if (data.success) {
-                    Swal.fire({ icon: 'success', title: 'Reversed!', text: data.message, showConfirmButton: true })
+                    Swal.fire({ icon: 'success', title: <?= tj('Reversed!') ?>, text: data.message, showConfirmButton: true })
                         .then(() => { bootstrap.Modal.getInstance(document.getElementById('detailsModal'))?.hide(); loadVouchers(); });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: data.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message });
                 }
             }, 'json');
     });
@@ -794,10 +794,10 @@ function submitVoucherStatus(id, status) {
         { id, status, _csrf: CSRF_TOKEN },
         function (data) {
             if (data.success) {
-                Swal.fire({ icon: 'success', title: 'Updated!', showConfirmButton: true });
+                Swal.fire({ icon: 'success', title: <?= tj('Updated!') ?>, showConfirmButton: true });
                 loadVouchers();
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: data.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message });
             }
         }, 'json');
 }
@@ -809,8 +809,8 @@ function pvChangeStatus(v, newStatus, title, text) {
         icon: newStatus === 'cancelled' ? 'warning' : 'question',
         showCancelButton: true,
         confirmButtonColor: newStatus === 'cancelled' ? '#dc3545' : '#0d6efd',
-        confirmButtonText: newStatus === 'cancelled' ? 'Yes, Cancel' : 'Confirm',
-        cancelButtonText: 'Back'
+        confirmButtonText: newStatus === 'cancelled' ? <?= tj('Yes, Cancel') ?> : 'Confirm',
+        cancelButtonText: <?= tj('Back') ?>
     }).then(result => {
         if (!result.isConfirmed) return;
         submitVoucherStatus(v.id, newStatus);
@@ -837,10 +837,10 @@ function openPayVoucher(v) {
 // §UI-4 — Pay form submit
 $('#payVoucherForm').on('submit', function (e) {
     e.preventDefault();
-    if (!$('#pay_paid_from').val()) { Swal.fire({ icon: 'warning', title: 'Required', text: 'Choose the Paid From account.' }); return; }
+    if (!$('#pay_paid_from').val()) { Swal.fire({ icon: 'warning', title: <?= tj('Required') ?>, text: <?= tj('Choose the Paid From account.') ?> }); return; }
     const btn  = $(this).find('[type="submit"]');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Recording…');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Recording…') ?>+'');
     $.ajax({
         url: '<?= buildUrl('api/account/record_voucher_payment.php') ?>',
         type: 'POST', data: new FormData(this), contentType: false, processData: false, dataType: 'json',
@@ -848,12 +848,12 @@ $('#payVoucherForm').on('submit', function (e) {
             if (data.success) {
                 bootstrap.Modal.getInstance(document.getElementById('payVoucherModal')).hide();
                 loadVouchers();
-                Swal.fire({ icon: 'success', title: 'Payment Recorded', text: data.message, showConfirmButton: true });
+                Swal.fire({ icon: 'success', title: <?= tj('Payment Recorded') ?>, text: data.message, showConfirmButton: true });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: data.message || 'Could not record payment.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Could not record payment.') ?> });
             }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
         complete: function () { btn.prop('disabled', false).html(orig); }
     });
 });
@@ -863,7 +863,7 @@ $('#voucherModal').on('shown.bs.modal', function () {
     $(this).find('.select2-static').each(function () {
         if (!$(this).hasClass('select2-hidden-accessible')) {
             $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#voucherModal'), allowClear: true, width: '100%',
-                placeholder: $(this).find('option[value=""]').text() || 'Select...' });
+                placeholder: $(this).find('option[value=""]').text() || <?= tj('Select...') ?> });
         }
     });
 });
@@ -872,7 +872,7 @@ $('#voucherModal').on('shown.bs.modal', function () {
 $('#payVoucherModal').on('shown.bs.modal', function () {
     const $s = $('#pay_paid_from');
     if (!$s.hasClass('select2-hidden-accessible')) {
-        $s.select2({ theme: 'bootstrap-5', dropdownParent: $('#payVoucherModal'), placeholder: 'Select cash/bank account…', allowClear: true, width: '100%' });
+        $s.select2({ theme: 'bootstrap-5', dropdownParent: $('#payVoucherModal'), placeholder: <?= tj('Select cash/bank account…') ?>, allowClear: true, width: '100%' });
     }
 });
 

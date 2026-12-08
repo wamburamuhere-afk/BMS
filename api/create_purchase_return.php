@@ -6,12 +6,12 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!canCreate('purchase_returns')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ try {
     $items = $_POST['items'] ?? [];
 
     if (empty($supplierId) || empty($returnDate) || empty($items)) {
-        throw new Exception("Please fill in all required fields and add at least one item.");
+        throw new Exception(t('Please fill in all required fields and add at least one item.'));
     }
 
     // Phase E — project-scope gate via linked GRN when provided
@@ -71,12 +71,12 @@ try {
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
         $allowed = ['pdf','jpg','jpeg','png'];
         $ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, $allowed)) throw new Exception('Invalid file type. Only PDF, JPG, PNG allowed.');
-        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception('File too large. Max 10MB.');
+        if (!in_array($ext, $allowed)) throw new Exception(t('Invalid file type. Only PDF, JPG, PNG allowed.'));
+        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception(t('File too large. Max 10MB.'));
         $filename = 'RET_' . time() . '_' . uniqid() . '.' . $ext;
         assertUploadWithinQuota($pdo, (int)$_FILES['attachment']['size']);
         if (!move_uploaded_file($_FILES['attachment']['tmp_name'], $uploadDir . $filename)) {
-            throw new Exception('Failed to upload attachment.');
+            throw new Exception(t('Failed to upload attachment.'));
         }
         $attachmentPath = 'uploads/procurement/purchase_returns/' . $filename;
     }
@@ -156,7 +156,7 @@ try {
             if ($row) {
                 $maxRet = max(0, floatval($row['original_qty']) - floatval($row['already_returned']));
                 if ($quantity > $maxRet) {
-                    throw new Exception("Return qty for '$productName' ($quantity) exceeds max returnable ($maxRet).");
+                    throw new Exception(strtr(t('Return qty for \'{0}\' ({1}) exceeds max returnable ({2}).'), ['{0}' => $productName, '{1}' => $quantity, '{2}' => $maxRet]));
                 }
             }
         }
@@ -167,7 +167,7 @@ try {
             $stmtCheck->execute([$productId, $warehouseId]);
             $available = $stmtCheck->fetchColumn() ?: 0;
             if (floatval($available) < $quantity) {
-                throw new Exception("Insufficient stock for '$productName'. Required: $quantity, Available: $available.");
+                throw new Exception(strtr(t('Insufficient stock for \'{0}\'. Required: {1}, Available: {2}.'), ['{0}' => $productName, '{1}' => $quantity, '{2}' => $available]));
             }
         }
 
@@ -187,16 +187,16 @@ try {
         'entity_type' => 'purchase_return',
         'entity_id'   => (int)$returnId,
         'title'       => 'Purchase return pending: ' . $returnNumber,
-        'message'     => 'A new purchase return ' . $returnNumber . ' has been created and needs attention.',
+        'message'     => strtr(t('A new purchase return {0} has been created and needs attention.'), ['{0}' => $returnNumber]),
         'action_url'  => 'purchase_return_view?id=' . (int)$returnId,
     ]);
 
-    echo json_encode(['success' => true, 'message' => 'Purchase return created successfully']);
+    echo json_encode(['success' => true, 'message' => t('Purchase return created successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

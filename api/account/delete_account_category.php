@@ -6,12 +6,12 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     // Deleting account categories is ADMIN-ONLY.
     if (!isAdmin()) {
-        throw new Exception('Access Denied: only an administrator can delete account categories');
+        throw new Exception(t('Access Denied: only an administrator can delete account categories'));
     }
 
     // Accept either `category_id` or the shared delete form's `delete_id`.
@@ -20,7 +20,7 @@ try {
     $forceDelete = isset($_POST['force_delete']) ? filter_var($_POST['force_delete'], FILTER_VALIDATE_BOOLEAN) : false;
 
     if (!$categoryId) {
-        throw new Exception('Category ID is required');
+        throw new Exception(t('Category ID is required'));
     }
 
     $pdo->beginTransaction();
@@ -34,7 +34,7 @@ try {
     $category = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$category) {
-        throw new Exception('Category not found');
+        throw new Exception(t('Category not found'));
     }
 
     $categoryName = $category['category_name'];
@@ -76,10 +76,10 @@ try {
             $stmt->execute([$reassignToCategoryId]);
             $targetCategory = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$targetCategory) {
-                throw new Exception('Target category for reassignment not found');
+                throw new Exception(t('Target category for reassignment not found'));
             }
             if ($category['category_type'] !== $targetCategory['category_type']) {
-                throw new Exception('Cannot reassign accounts to a category with different type');
+                throw new Exception(t('Cannot reassign accounts to a category with different type'));
             }
             $stmt = $pdo->prepare("UPDATE accounts SET category_id = ? WHERE category_id = ?");
             $stmt->execute([$reassignToCategoryId, $categoryId]);
@@ -127,7 +127,7 @@ try {
     $stmt = $pdo->prepare("DELETE FROM account_categories WHERE category_id = ?");
     $stmt->execute([$categoryId]);
     if ($stmt->rowCount() === 0) {
-        throw new Exception('Failed to delete category');
+        throw new Exception(t('Failed to delete category'));
     }
 
     $pdo->commit();
@@ -137,7 +137,7 @@ try {
         "deleted account category \"$categoryName\" with id $categoryId — deleted $deletedAccounts account(s), unlinked $unlinkedAccounts, reassigned $reassignedAccounts, moved $movedSubCategories sub-categor(ies)");
 
     // Build success message
-    $message = "Category '{$categoryName}' deleted.";
+    $message = strtr(t('Category \'{0}\' deleted.'), ['{0}' => $categoryName]);
     if ($deletedAccounts > 0)    $message .= " {$deletedAccounts} empty account(s) removed.";
     if ($unlinkedAccounts > 0)   $message .= " {$unlinkedAccounts} account(s) with transactions were kept and unlinked (to protect your reports).";
     if ($reassignedAccounts > 0) $message .= " {$reassignedAccounts} account(s) reassigned.";

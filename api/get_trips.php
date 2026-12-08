@@ -6,7 +6,7 @@ require_once __DIR__ . '/../core/project_scope.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('employee_trips')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('employee_trips')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 try {
     $trip_id = intval($_GET['trip_id'] ?? 0);
@@ -25,7 +25,7 @@ try {
         ");
         $stmt->execute([$trip_id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$row) { echo json_encode(['success' => false, 'message' => 'Trip not found']); exit; }
+        if (!$row) { echo json_encode(['success' => false, 'message' => t('Trip not found')]); exit; }
         echo json_encode(['success' => true, 'data' => $row]);
         exit;
     }
@@ -65,5 +65,5 @@ try {
 } catch (Exception $e) {
     error_log("get_trips error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

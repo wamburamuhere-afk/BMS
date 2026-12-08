@@ -13,8 +13,8 @@ header('Content-Type: application/json');
 $out = function (array $b, int $code = 200) { http_response_code($code); echo json_encode($b); exit; };
 
 if (!isAuthenticated()) $out(['success' => false, 'message' => 'Unauthorized'], 401);
-if (!isPlatformVendorContext()) $out(['success' => false, 'message' => 'Not available here.'], 404);
-if (!canView('quotations')) $out(['success' => false, 'message' => 'Permission denied'], 403);
+if (!isPlatformVendorContext()) $out(['success' => false, 'message' => t('Not available here.')], 404);
+if (!canView('quotations')) $out(['success' => false, 'message' => t('Permission denied')], 403);
 if (!srReady($pdo)) $out(['success' => true, 'requests' => [], 'can_create' => false]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
@@ -39,21 +39,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     ], $rows)]);
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => 'Method not allowed'], 405);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => t('Method not allowed')], 405);
 csrf_check();
-if (!canCreate('quotations')) $out(['success' => false, 'message' => 'Permission denied'], 403);
+if (!canCreate('quotations')) $out(['success' => false, 'message' => t('Permission denied')], 403);
 
 $me = (int)$_SESSION['user_id'];
 if ((string)($_POST['action'] ?? '') === 'decline') {
     $r = srGet($pdo, (int)($_POST['id'] ?? 0));
-    if (!$r) $out(['success' => false, 'message' => 'Request not found.'], 404);
+    if (!$r) $out(['success' => false, 'message' => t('Request not found.')], 404);
     $reason = trim((string)($_POST['reason'] ?? ''));
-    if ($reason === '') $out(['success' => false, 'message' => 'Give the company a reason.'], 422);
-    if (!srDecline($pdo, $r['id'], $me, $reason)) $out(['success' => false, 'message' => 'This request was already handled.'], 409);
+    if ($reason === '') $out(['success' => false, 'message' => t('Give the company a reason.')], 422);
+    if (!srDecline($pdo, $r['id'], $me, $reason)) $out(['success' => false, 'message' => t('This request was already handled.')], 409);
     logActivity($pdo, $me, 'Decline subscription request', "{$r['request_number']} from {$r['subdomain']}: $reason");
     logAudit($pdo, $me, 'subscription_request_declined', ['entity_type' => 'subscription_request', 'entity_id' => $r['id'],
         'new_values' => ['status' => 'declined', 'reason' => $reason]]);
-    $out(['success' => true, 'message' => "{$r['request_number']} declined. {$r['company_name']} sees the reason on its Subscription page."]);
+    $out(['success' => true, 'message' => strtr(t('{0} declined. {1} sees the reason on its Subscription page.'), ['{0}' => $r['request_number'], '{1}' => $r['company_name']])]);
 }
 
-$out(['success' => false, 'message' => 'Unknown action'], 422);
+$out(['success' => false, 'message' => t('Unknown action')], 422);

@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../roots.php';
 global $pdo;
 
 if (!isAuthenticated()) {
-    die('Unauthorized access');
+    die(t('Unauthorized access'));
 }
 
 // Fetch journals with totals
@@ -35,7 +35,7 @@ $output = fopen('php://output', 'w');
 fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
 
 // Add headers
-fputcsv($output, ['Date', 'Reference', 'Description', 'Total Debits', 'Total Credits', 'Status', 'Created By']);
+fputcsv($output, ['Date', 'Reference', 'Description', t('Total Debits'), t('Total Credits'), 'Status', t('Created By')]);
 
 // Add data
 foreach ($journals as $row) {

@@ -12,14 +12,14 @@ if (!isAuthenticated()) {
 
 // 2. Permission check
 if (!canEdit('crm_leads')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 // 3. Method check
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -28,19 +28,19 @@ csrf_check();
 
 $lead_id = intval($_POST['lead_id'] ?? 0);
 if (!$lead_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid lead ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid lead ID')]);
     exit;
 }
 
 $first_name = trim($_POST['first_name'] ?? '');
 if ($first_name === '') {
-    echo json_encode(['success' => false, 'message' => 'First name is required']);
+    echo json_encode(['success' => false, 'message' => t('First name is required')]);
     exit;
 }
 
 $email = trim($_POST['email'] ?? '');
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid email address']);
+    echo json_encode(['success' => false, 'message' => t('Invalid email address')]);
     exit;
 }
 
@@ -54,7 +54,7 @@ if ($lead_value < 0) $lead_value = 0;
 
 $expected_close_date = trim($_POST['expected_close_date'] ?? '');
 if ($expected_close_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $expected_close_date)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid expected close date']);
+    echo json_encode(['success' => false, 'message' => t('Invalid expected close date')]);
     exit;
 }
 
@@ -62,7 +62,7 @@ $assigned_to = intval($_POST['assigned_to'] ?? 0) ?: null;
 $project_id  = (isset($_POST['project_id']) && $_POST['project_id'] !== '') ? intval($_POST['project_id']) : null;
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     exit;
 }
 
@@ -73,7 +73,7 @@ try {
     $chk->execute([$lead_id]);
     $lead = $chk->fetch(PDO::FETCH_ASSOC);
     if (!$lead) {
-        echo json_encode(['success' => false, 'message' => 'Lead not found']);
+        echo json_encode(['success' => false, 'message' => t('Lead not found')]);
         exit;
     }
 
@@ -83,11 +83,11 @@ try {
         $stg = $pdo->prepare("SELECT stage_id FROM crm_pipeline_stages WHERE stage_id = ? AND status = 'active'");
         $stg->execute([$stage_id]);
         if (!$stg->fetchColumn()) {
-            echo json_encode(['success' => false, 'message' => 'Invalid pipeline stage']);
+            echo json_encode(['success' => false, 'message' => t('Invalid pipeline stage')]);
             exit;
         }
     } else {
-        echo json_encode(['success' => false, 'message' => 'Pipeline stage is required']);
+        echo json_encode(['success' => false, 'message' => t('Pipeline stage is required')]);
         exit;
     }
 
@@ -114,7 +114,7 @@ try {
             trim($_POST['website'] ?? '') ?: null,
             trim($_POST['address'] ?? '') ?: null,
             trim($_POST['city'] ?? '') ?: null,
-            trim($_POST['country'] ?? '') ?: 'Tanzania',
+            trim($_POST['country'] ?? '') ?: t('Tanzania'),
             $lead_source,
             $stage_id,
             $assigned_to,
@@ -154,10 +154,10 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Edit lead', "User edited lead: {$lead['lead_code']} (ID $lead_id)");
 
-    echo json_encode(['success' => true, 'message' => "Lead {$lead['lead_code']} updated successfully."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Lead {0} updated successfully.'), ['{0}' => $lead['lead_code']])]);
 
 } catch (PDOException $e) {
     error_log("edit_lead error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

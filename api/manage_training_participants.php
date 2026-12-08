@@ -9,10 +9,10 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 if (!canEdit('trainings')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to manage participants']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to manage participants')]);
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
@@ -63,7 +63,7 @@ try {
             $pdo->prepare("UPDATE training_participants SET status=?, score=?, remarks=?, updated_by=? WHERE participant_id=?")
                 ->execute([$status, ($score!==''?$score:null), ($remarks!==''?$remarks:null), $_SESSION['user_id'], $participant_id]);
             logActivity($pdo, $_SESSION['user_id'], 'Update participant', "participant #$participant_id → $status");
-            echo json_encode(['success' => true, 'message' => 'Participant updated']);
+            echo json_encode(['success' => true, 'message' => t('Participant updated')]);
             break;
         }
         case 'remove': {
@@ -76,7 +76,7 @@ try {
             if (function_exists('assertScopeForEmployee')) assertScopeForEmployee((int)$eid);
             $pdo->prepare("DELETE FROM training_participants WHERE participant_id=?")->execute([$participant_id]);
             logActivity($pdo, $_SESSION['user_id'], 'Remove participant', "removed participant #$participant_id");
-            echo json_encode(['success' => true, 'message' => 'Participant removed']);
+            echo json_encode(['success' => true, 'message' => t('Participant removed')]);
             break;
         }
         default:

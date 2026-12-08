@@ -25,19 +25,19 @@ $currency = get_setting('currency', 'TZS');
 
 <div class="container-fluid py-4">
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">HISTORICAL TRENDS ANALYSIS</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Sales, Expenses &amp; Profit over time</p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('HISTORICAL TRENDS ANALYSIS') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Sales, Expenses & Profit over time') ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-activity me-2"></i>Trends Analysis</h2>
-            <p class="text-muted mb-0">Sales, expenses and profit movement over time</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-activity me-2"></i><?= t('Trends Analysis') ?></h2>
+            <p class="text-muted mb-0"><?= t('Sales, expenses and profit movement over time') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print</button>
+            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
 
@@ -46,14 +46,14 @@ $currency = get_setting('currency', 'TZS');
             <form id="filterForm" class="row g-3 align-items-end">
                 <div class="col-md-2"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Window') ?></label>
                     <select name="months" id="f-months" class="form-select" style="width:100%">
-                        <option value="6">Last 6 months</option>
-                        <option value="12" selected>Last 12 months</option>
-                        <option value="24">Last 24 months</option>
+                        <option value="6"><?= t('Last 6 months') ?></option>
+                        <option value="12" selected><?= t('Last 12 months') ?></option>
+                        <option value="24"><?= t('Last 24 months') ?></option>
                     </select></div>
                 <?php if (projectsModuleActive()): ?>
                 <div class="col-md-3"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Project') ?></label>
                     <select name="project_id" id="f-project" class="form-select" style="width:100%">
-                        <option value="">All My Projects</option>
+                        <option value=""><?= t('All My Projects') ?></option>
                         <?php foreach ($projects as $p): ?><option value="<?= (int)$p['project_id'] ?>"><?= caseFormat($p['project_name']) ?></option><?php endforeach; ?>
                     </select></div>
                 <?php endif; ?>
@@ -62,7 +62,7 @@ $currency = get_setting('currency', 'TZS');
                         <option value=""><?= wLabel('All My Warehouses', 'All My Shops') ?></option>
                         <?php foreach ($warehouses as $w): ?><option value="<?= (int)$w['warehouse_id'] ?>"><?= caseFormat($w['warehouse_name']) ?></option><?php endforeach; ?>
                     </select></div>
-                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> Apply</button></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> <?= t('Apply') ?></button></div>
             </form>
         </div>
     </div>
@@ -70,22 +70,22 @@ $currency = get_setting('currency', 'TZS');
     <div class="row g-3 mb-4" id="summaryCards">
         <?php foreach ([['Total Sales','stat-sales'],['Total Expenses','stat-expenses'],['Net Profit','stat-profit'],['Avg Monthly Sales','stat-avg']] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h4></div></div></div>
         <?php endforeach; ?>
     </div>
 
     <div class="row g-3 mb-4" id="chartRow">
         <div class="col-12 col-md-7"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-up text-primary me-2"></i>Sales vs Expenses vs Profit</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-up text-primary me-2"></i><?= t('Sales vs Expenses vs Profit') ?></div>
             <div class="card-body"><div style="height:260px;"><canvas id="chartTrend"></canvas></div></div></div></div>
         <div class="col-12 col-md-5"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart text-primary me-2"></i>Monthly Profit</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart text-primary me-2"></i><?= t('Monthly Profit') ?></div>
             <div class="card-body"><div style="height:260px;"><canvas id="chartProfit"></canvas></div></div></div></div>
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
-        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i>Monthly Trend</h6></div>
+        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i><?= t('Monthly Trend') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="trendTable">
                 <thead class="table-light"><tr>
@@ -132,7 +132,7 @@ $(function () {
     const table = $('#trendTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[0, 'asc']],
         dom: 'rtip', columnDefs: [{ targets: [2, 3, 4], className: 'text-end' }],
-        language: { emptyTable: 'No trend data found.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('No trend data found.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
 
     let cTrend, cProfit;
@@ -143,14 +143,14 @@ $(function () {
         cTrend = new Chart(document.getElementById('chartTrend'), {
             type: 'line',
             data: { labels: charts.trend.map(r=>r.label), datasets: [
-                { label:'Sales',    data: charts.trend.map(r=>+r.sales),    borderColor: BLUE,      backgroundColor:'rgba(13,110,253,.10)', fill:true,  tension:.3, pointRadius:2 },
-                { label:'Expenses', data: charts.trend.map(r=>+r.expenses), borderColor: '#dc3545', backgroundColor:'rgba(220,53,69,.06)',  fill:false, tension:.3, pointRadius:2 },
-                { label:'Profit',   data: charts.trend.map(r=>+r.profit),   borderColor: '#052c65', backgroundColor:'rgba(5,44,101,.06)',   fill:false, tension:.3, pointRadius:2 }
+                { label:<?= tj('Sales') ?>,    data: charts.trend.map(r=>+r.sales),    borderColor: BLUE,      backgroundColor:'rgba(13,110,253,.10)', fill:true,  tension:.3, pointRadius:2 },
+                { label:<?= tj('Expenses') ?>, data: charts.trend.map(r=>+r.expenses), borderColor: '#dc3545', backgroundColor:'rgba(220,53,69,.06)',  fill:false, tension:.3, pointRadius:2 },
+                { label:<?= tj('Profit') ?>,   data: charts.trend.map(r=>+r.profit),   borderColor: '#052c65', backgroundColor:'rgba(5,44,101,.06)',   fill:false, tension:.3, pointRadius:2 }
             ] },
             options: { ...baseOpts, scales:{y:{ticks:{font:{size:9}}},x:{ticks:{font:{size:9}}}} } });
         cProfit = new Chart(document.getElementById('chartProfit'), {
             type: 'bar',
-            data: { labels: charts.trend.map(r=>r.label), datasets: [{ label:'Profit', data: charts.trend.map(r=>+r.profit),
+            data: { labels: charts.trend.map(r=>r.label), datasets: [{ label:<?= tj('Profit') ?>, data: charts.trend.map(r=>+r.profit),
                     backgroundColor: charts.trend.map(r => (+r.profit) >= 0 ? BLUE : '#dc3545') }] },
             options: { ...baseOpts, plugins:{legend:{display:false}}, scales:{y:{ticks:{font:{size:9}}},x:{ticks:{font:{size:9}}}} } });
     }
@@ -158,7 +158,7 @@ $(function () {
     function loadReport() {
         const params = { months: $('#f-months').val() || '12', project_id: $('#f-project').val() || '', warehouse_id: $('#f-warehouse').val() || '' };
         $.getJSON(DATA_URL, params).done(function (res) {
-            if (!res || !res.success) { Swal.fire({ icon:'error', title:'Error', text:(res&&res.message)||'Could not load the report.' }); return; }
+            if (!res || !res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:(res&&res.message)||<?= tj('Could not load the report.') ?> }); return; }
             $('#stat-sales').text(fmt(res.summary.total_sales));
             $('#stat-expenses').text(fmt(res.summary.total_expenses));
             $('#stat-profit').text(fmt(res.summary.total_profit));
@@ -169,7 +169,7 @@ $(function () {
                 i + 1, r.month || '', fmt(r.sales), fmt(r.expenses), fmt(r.profit)
             ]));
             table.draw();
-        }).fail(() => Swal.fire({ icon:'error', title:'Error', text:'Server error loading the report.' }));
+        }).fail(() => Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error loading the report.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

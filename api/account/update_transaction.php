@@ -6,13 +6,13 @@ header('Content-Type: application/json');
 
 if (!isAuthenticated()) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit;
 }
 
 if (!canEdit('transactions')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit transactions']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit transactions')]);
     exit;
 }
 
@@ -27,7 +27,7 @@ try {
     $status = $_POST['status'] ?? 'draft';
 
     if ($entry_id <= 0 || empty($entry_date) || $amount <= 0 || empty($debit_account_id) || empty($credit_account_id) || empty($description)) {
-        throw new Exception('Invalid input data');
+        throw new Exception(t('Invalid input data'));
     }
 
     $pdo->beginTransaction();
@@ -62,7 +62,7 @@ try {
 
     $pdo->commit();
 
-    echo json_encode(['success' => true, 'message' => 'Transaction updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Transaction updated successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

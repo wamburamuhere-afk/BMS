@@ -14,21 +14,21 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 // canDelete('invoices') admin-bypasses internally; future roles can be granted via user_roles.php
 if (!canDelete('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete invoices']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete invoices')]);
     exit;
 }
 
 $invoice_id = $_POST['invoice_id'] ?? 0;
 
 if (!$invoice_id) {
-    echo json_encode(['success' => false, 'message' => 'Invoice ID required']);
+    echo json_encode(['success' => false, 'message' => t('Invoice ID required')]);
     exit;
 }
 
@@ -66,8 +66,7 @@ try {
     if ($needsReversal || $hasPayments) {
         http_response_code(409);
         echo json_encode(['success' => false, 'message' =>
-            t('This invoice is approved/posted') . ($hasPayments ? ' and has payments' : '')
-            . ' and is locked. Cancel it first (which reverses the ledger entries), then it can be deleted.']);
+            strtr(t('This invoice is approved/posted{0} and is locked. Cancel it first (which reverses the ledger entries), then it can be deleted.'), ['{0}' => (($hasPayments?' and has payments':''))])]);
         exit;
     }
 
@@ -93,7 +92,7 @@ try {
     // Phase 3a — financial-write audit trail.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Delete invoice", "deleted invoice with id $invoice_id");
 
-    echo json_encode(['success' => true, 'message' => 'Invoice deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Invoice deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

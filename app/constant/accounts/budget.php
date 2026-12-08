@@ -359,12 +359,12 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
     <div class="d-none d-print-block text-center mb-4" id="printHeader">
         <?php if(!empty($c_logo)): ?>
             <div class="mb-3">
-                <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                <img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= htmlspecialchars($c_name) ?></h1>
-        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Budget Performance Report</h2>
-        <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated on: <?= date('F j, Y, g:i a') ?></p>
+        <h2 style="color: #000; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('Budget Performance Report') ?></h2>
+        <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= t('Generated on:') ?> <?= date('F j, Y, g:i a') ?></p>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
 
@@ -372,13 +372,13 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-pie-chart-fill"></i> Budget Management</h2>
-                    <p class="text-muted mb-0">Plan, track, and optimize your financial resources</p>
+                    <h2><i class="bi bi-pie-chart-fill"></i> <?= t('Budget Management') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Plan, track, and optimize your financial resources') ?></p>
                 </div>
                 <div>
                     <?php if ($can_create_budget): ?>
                     <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addBudgetModal">
-                        <i class="bi bi-plus-circle"></i> Add Budget
+                        <i class="bi bi-plus-circle"></i> <?= t('Add Budget') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -416,7 +416,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             <i class="bi bi-currency-dollar"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;">Total Allocated</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;"><?= t('Total Allocated') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap" style="font-size: 1.1rem;"><?= number_format($summary['total_allocated'] ?? 0, 2) ?></h4>
                         </div>
                     </div>
@@ -431,7 +431,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             <i class="bi bi-cash-stack"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;">Total Actual</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;"><?= t('Total Actual') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap" style="font-size: 1.1rem;"><?= number_format($summary['total_actual'] ?? 0, 2) ?></h4>
                         </div>
                     </div>
@@ -446,7 +446,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             <i class="bi bi-graph-up-arrow"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;">Variance</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;"><?= t('Variance') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap" style="font-size: 1.1rem;"><?= number_format(($summary['total_allocated'] ?? 0) - ($summary['total_actual'] ?? 0), 2) ?></h4>
                         </div>
                     </div>
@@ -461,7 +461,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             <i class="bi bi-check-circle"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;">Categories</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis; font-size: 0.65rem;"><?= t('Categories') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap" style="font-size: 1.1rem;"><?= $summary['approved_count'] ?? 0 ?> / <?= count($categories) ?></h4>
                         </div>
                     </div>
@@ -473,14 +473,14 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
     <!-- Period Selector -->
     <div class="card mb-4">
         <div class="card-header bg-light">
-            <h6 class="mb-0"><i class="bi bi-calendar"></i> Select Period</h6>
+            <h6 class="mb-0"><i class="bi bi-calendar"></i> <?= t('Select Period') ?></h6>
         </div>
         <div class="card-body">
             <form method="GET" action="" class="row g-3">
                 <div class="col-6 col-md-5">
-                    <label class="form-label small fw-bold">Year</label>
+                    <label class="form-label small fw-bold"><?= t('Year') ?></label>
                     <select class="form-select form-select-sm" name="year" onchange="this.form.submit()">
-                        <option value="all" <?= $selected_year === 'all' ? 'selected' : '' ?>>— All —</option>
+                        <option value="all" <?= $selected_year === 'all' ? 'selected' : '' ?>>— <?= t('All') ?> —</option>
                         <?php foreach ($years as $year => $year_label): ?>
                         <option value="<?= $year ?>" <?= $year == $selected_year ? 'selected' : '' ?>>
                             <?= $year_label ?>
@@ -489,9 +489,9 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                     </select>
                 </div>
                 <div class="col-6 col-md-5">
-                    <label class="form-label small fw-bold">Month</label>
+                    <label class="form-label small fw-bold"><?= t('Month') ?></label>
                     <select class="form-select form-select-sm" name="month" onchange="this.form.submit()">
-                        <option value="all" <?= $selected_month === 'all' ? 'selected' : '' ?>>— All —</option>
+                        <option value="all" <?= $selected_month === 'all' ? 'selected' : '' ?>>— <?= t('All') ?> —</option>
                         <?php foreach ($months as $month_num => $month_name): ?>
                         <option value="<?= $month_num ?>" <?= $month_num == $selected_month ? 'selected' : '' ?>>
                             <?= $month_name ?>
@@ -501,10 +501,10 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                 </div>
                 <div class="col-12 col-md-2 d-flex align-items-end gap-2">
                     <button type="submit" class="btn btn-primary btn-sm flex-fill">
-                        <i class="bi bi-filter"></i> Apply
+                        <i class="bi bi-filter"></i> <?= t('Apply') ?>
                     </button>
                     <a href="<?= getUrl('budget') ?>" class="btn btn-outline-secondary btn-sm flex-fill text-center" style="line-height:1.8;">
-                        <i class="bi bi-x-circle"></i> Clear
+                        <i class="bi bi-x-circle"></i> <?= t('Clear') ?>
                     </a>
                 </div>
             </form>
@@ -516,20 +516,20 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
         <div class="d-flex flex-wrap align-items-center gap-2">
             <!-- Compact Export Buttons -->
             <div class="btn-group btn-group-sm shadow-sm border rounded bg-white">
-                <button type="button" class="btn btn-light border-0 px-2" onclick="copyTable()" title="Copy to clipboard">
-                    <i class="bi bi-clipboard text-info"></i> Copy
+                <button type="button" class="btn btn-light border-0 px-2" onclick="copyTable()" title="<?= htmlspecialchars(t('Copy to clipboard')) ?>">
+                    <i class="bi bi-clipboard text-info"></i> <?= t('Copy') ?>
                 </button>
-                <button type="button" class="btn btn-light border-0 px-2 border-start" onclick="exportBudget()" title="Export to Excel">
-                    <i class="bi bi-file-earmark-excel text-success"></i> Excel
+                <button type="button" class="btn btn-light border-0 px-2 border-start" onclick="exportBudget()" title="<?= htmlspecialchars(t('Export to Excel')) ?>">
+                    <i class="bi bi-file-earmark-excel text-success"></i> <?= t('Excel') ?>
                 </button>
-                <button type="button" class="btn btn-light border-0 px-2 border-start" onclick="printBudget()" title="Print Report">
-                    <i class="bi bi-printer text-primary"></i> Print
+                <button type="button" class="btn btn-light border-0 px-2 border-start" onclick="printBudget()" title="<?= htmlspecialchars(t('Print Report')) ?>">
+                    <i class="bi bi-printer text-primary"></i> <?= t('Print') ?>
                 </button>
             </div>
             
             <!-- Compact Page Length -->
             <div class="d-flex align-items-center bg-white shadow-sm border rounded px-2 py-1" style="height: 31px;">
-                <span class="small text-muted me-1" style="font-size: 0.75rem;">Show:</span>
+                <span class="small text-muted me-1" style="font-size: 0.75rem;"><?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 45px; box-shadow: none; background: transparent; font-size: 0.75rem;" onchange="$('#budgetTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
@@ -541,13 +541,13 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
             <!-- Search -->
             <div class="input-group input-group-sm shadow-sm border rounded bg-white overflow-hidden" style="width: 200px;">
                 <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted small"></i></span>
-                <input type="text" class="form-control border-0 p-1 small" id="budgetSearch" placeholder="Search..." onkeyup="$('#budgetTable').DataTable().search(this.value).draw();">
+                <input type="text" class="form-control border-0 p-1 small" id="budgetSearch" placeholder="<?= htmlspecialchars(t('Search...')) ?>" onkeyup="$('#budgetTable').DataTable().search(this.value).draw();">
             </div>
         </div>
 
         <div>
             <span class="badge bg-success-soft text-success border border-success px-2 py-1 rounded-pill" style="font-size: 0.75rem;">
-                <i class="bi bi-check-circle-fill me-1"></i> <?= count($performance_data) ?> Categories
+                <i class="bi bi-check-circle-fill me-1"></i> <?= count($performance_data) ?> <?= t('Categories') ?>
             </span>
         </div>
     </div>
@@ -556,7 +556,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
     <div class="card mb-4">
         <div class="card-header custom-table-header bg-light">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Budget Performance — <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?></h5>
+                <h5 class="mb-0"><?= t('Budget Performance') ?> — <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?></h5>
                 <div class="d-flex">
                     <span class="badge bg-light text-dark me-2">
                         <?= count($performance_data) ?> categories
@@ -572,18 +572,18 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                     <table id="budgetTable" class="table table-striped table-hover">
                         <thead>
                             <tr>
-                                <th style="width:50px;">S/NO</th>
-                                <th>Budget Name</th>
-                                <th style="width:110px;">Type</th>
+                                <th style="width:50px;"><?= t('S/NO') ?></th>
+                                <th><?= t('Budget Name') ?></th>
+                                <th style="width:110px;"><?= t('Type') ?></th>
                                 <?php if ($enable_projects == '1'): ?>
-                                <th>Project</th>
+                                <th><?= t('Project') ?></th>
                                 <?php endif; ?>
-                                <th>Allocated Amount</th>
-                                <th>Actual Amount</th>
-                                <th>Variance</th>
-                                <th>Variance %</th>
-                                <th>Status</th>
-                                <th class="text-end">Actions</th>
+                                <th><?= t('Allocated Amount') ?></th>
+                                <th><?= t('Actual Amount') ?></th>
+                                <th><?= t('Variance') ?></th>
+                                <th><?= t('Variance %') ?></th>
+                                <th><?= t('Status') ?></th>
+                                <th class="text-end"><?= t('Actions') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -629,19 +629,19 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                 $pct_badge = $usage_percentage > 100 ? 'danger' : ($usage_percentage >= 80 ? 'warning' : ($usage_percentage >= 50 ? 'primary' : 'success'));
                             ?>
                             <tr>
-                                <td class="text-center text-muted small fw-bold" data-label="S/NO"><?= $sn++ ?></td>
-                                <td data-label="Budget Name">
+                                <td class="text-center text-muted small fw-bold" data-label="<?= htmlspecialchars(t('S/NO')) ?>"><?= $sn++ ?></td>
+                                <td data-label="<?= htmlspecialchars(t('Budget Name')) ?>">
                                     <strong><?= htmlspecialchars($item['category_name']) ?></strong>
                                 </td>
-                                <td data-label="Type">
+                                <td data-label="<?= htmlspecialchars(t('Type')) ?>">
                                     <?php if ($budget_is_service): ?>
-                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25" style="font-size:0.7rem;">Non-Inventory</span>
+                                    <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25" style="font-size:0.7rem;"><?= t('Non-Inventory') ?></span>
                                     <?php else: ?>
-                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size:0.7rem;">Inventory</span>
+                                    <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-25" style="font-size:0.7rem;"><?= t('Inventory') ?></span>
                                     <?php endif; ?>
                                 </td>
                                 <?php if ($enable_projects == '1'): ?>
-                                <td data-label="Project">
+                                <td data-label="<?= htmlspecialchars(t('Project')) ?>">
                                     <?php if (!empty($item['project_name'])): ?>
                                         <span class="badge bg-primary-soft text-primary border border-primary"><?= htmlspecialchars($item['project_name']) ?></span>
                                     <?php else: ?>
@@ -649,23 +649,23 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                     <?php endif; ?>
                                 </td>
                                 <?php endif; ?>
-                                <td data-label="Allocated Amount">
+                                <td data-label="<?= htmlspecialchars(t('Allocated Amount')) ?>">
                                     <strong><?= number_format($item['allocated_amount'], 2) ?></strong>
                                 </td>
-                                <td data-label="Actual Amount">
+                                <td data-label="<?= htmlspecialchars(t('Actual Amount')) ?>">
                                     <strong class="<?= $amt_col ?>"><?= number_format($item['actual_amount'], 2) ?></strong>
                                 </td>
-                                <td data-label="Variance">
+                                <td data-label="<?= htmlspecialchars(t('Variance')) ?>">
                                     <span class="badge bg-<?= get_variance_color($variance) ?>">
                                         <?= number_format($variance, 2) ?>
                                     </span>
                                 </td>
-                                <td data-label="Variance %">
+                                <td data-label="<?= htmlspecialchars(t('Variance %')) ?>">
                                     <span class="badge bg-<?= $pct_badge ?><?= $pct_badge === 'warning' ? ' text-dark' : '' ?>">
                                         <?= number_format($usage_percentage, 1) ?>%
                                     </span>
                                 </td>
-                                <td data-label="Status">
+                                <td data-label="<?= htmlspecialchars(t('Status')) ?>">
                                     <span class="badge <?= $sp_cls ?>" style="font-size:0.7rem;">
                                         <i class="bi bi-<?= $sp_icon ?>"></i> <?= $sp_label ?>
                                     </span>
@@ -674,12 +674,12 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                         <div style="width:<?= min($usage_percentage, 100) ?>%; height:100%; background:<?= $bar_col ?>; border-radius:3px;"></div>
                                     </div>
                                     <div class="d-flex justify-content-between mt-1" style="font-size:0.6rem; color:#6c757d;">
-                                        <span><?= number_format(min($usage_percentage, 100), 1) ?>% used</span>
-                                        <span><?= number_format(max(100 - $usage_percentage, 0), 1) ?>% left</span>
+                                        <span><?= number_format(min($usage_percentage, 100), 1) ?><?= t('% used') ?></span>
+                                        <span><?= number_format(max(100 - $usage_percentage, 0), 1) ?><?= t('% left') ?></span>
                                     </div>
                                     <?php endif; ?>
                                 </td>
-                                <td class="text-end" data-label="Actions">
+                                <td class="text-end" data-label="<?= htmlspecialchars(t('Actions')) ?>">
                                     <!-- Desktop: Gear Dropdown -->
                                     <div class="dropdown action-dropdown d-none d-md-block">
                                         <button class="btn btn-light btn-sm dropdown-toggle shadow-sm border" type="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -688,13 +688,13 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="viewBudgetDetails(<?= $item['category_id'] ?>, <?= $item['budget_year'] ?>, <?= $item['budget_month'] ?>)">
-                                                    <i class="bi bi-eye"></i> View Details
+                                                    <i class="bi bi-eye"></i> <?= t('View Details') ?>
                                                 </a>
                                             </li>
                                             <?php if ($can_edit_budget): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="editBudget(<?= $item['budget_id'] ?>)">
-                                                    <i class="bi bi-pencil"></i> Edit Budget
+                                                    <i class="bi bi-pencil"></i> <?= t('Edit Budget') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -702,7 +702,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                             <?php if ($item['status'] === 'approved'): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="viewBudgetDetails(<?= $item['category_id'] ?>, <?= $item['budget_year'] ?>, <?= $item['budget_month'] ?>)">
-                                                    <i class="bi bi-cash-coin text-success"></i> Pay
+                                                    <i class="bi bi-cash-coin text-success"></i> <?= t('Pay') ?>
                                                 </a>
                                             </li>
                                             <li><hr class="dropdown-divider"></li>
@@ -710,12 +710,12 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                             <?php if ($can_approve_budget && $item['status'] == 'pending'): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="updateBudgetStatus(<?= $item['budget_id'] ?>, 'approved')">
-                                                    <i class="bi bi-check-circle text-success"></i> Approve
+                                                    <i class="bi bi-check-circle text-success"></i> <?= t('Approve') ?>
                                                 </a>
                                             </li>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="updateBudgetStatus(<?= $item['budget_id'] ?>, 'rejected')">
-                                                    <i class="bi bi-x-circle text-danger"></i> Reject
+                                                    <i class="bi bi-x-circle text-danger"></i> <?= t('Reject') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -724,7 +724,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item text-danger" href="#" onclick="confirmDeleteBudget(<?= $item['budget_id'] ?>)">
-                                                    <i class="bi bi-trash"></i> Delete
+                                                    <i class="bi bi-trash"></i> <?= t('Delete') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
@@ -733,31 +733,31 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
 
                                     <!-- Mobile: Direct Buttons (No Dropdown) -->
                                     <div class="d-flex d-md-none justify-content-center flex-wrap gap-2">
-                                        <button class="btn btn-sm btn-outline-primary shadow-sm" onclick="viewBudgetDetails(<?= $item['category_id'] ?>, <?= $item['budget_year'] ?>, <?= $item['budget_month'] ?>)" title="View Details">
+                                        <button class="btn btn-sm btn-outline-primary shadow-sm" onclick="viewBudgetDetails(<?= $item['category_id'] ?>, <?= $item['budget_year'] ?>, <?= $item['budget_month'] ?>)" title="<?= htmlspecialchars(t('View Details')) ?>">
                                             <i class="bi bi-eye"></i>
                                         </button>
                                         <?php if ($can_edit_budget): ?>
-                                        <button class="btn btn-sm btn-outline-info shadow-sm" onclick="editBudget(<?= $item['budget_id'] ?>)" title="Edit Budget">
+                                        <button class="btn btn-sm btn-outline-info shadow-sm" onclick="editBudget(<?= $item['budget_id'] ?>)" title="<?= htmlspecialchars(t('Edit Budget')) ?>">
                                             <i class="bi bi-pencil"></i>
                                         </button>
                                         <?php endif; ?>
                                         
                                         <?php if ($item['status'] === 'approved'): ?>
-                                        <button class="btn btn-sm btn-success shadow-sm" onclick="viewBudgetDetails(<?= $item['category_id'] ?>, <?= $item['budget_year'] ?>, <?= $item['budget_month'] ?>)" title="Pay">
+                                        <button class="btn btn-sm btn-success shadow-sm" onclick="viewBudgetDetails(<?= $item['category_id'] ?>, <?= $item['budget_year'] ?>, <?= $item['budget_month'] ?>)" title="<?= htmlspecialchars(t('Pay')) ?>">
                                             <i class="bi bi-cash-coin"></i>
                                         </button>
                                         <?php endif; ?>
                                         <?php if ($can_approve_budget && $item['status'] == 'pending'): ?>
-                                        <button class="btn btn-sm btn-outline-success shadow-sm" onclick="updateBudgetStatus(<?= $item['budget_id'] ?>, 'approved')" title="Approve">
+                                        <button class="btn btn-sm btn-outline-success shadow-sm" onclick="updateBudgetStatus(<?= $item['budget_id'] ?>, 'approved')" title="<?= htmlspecialchars(t('Approve')) ?>">
                                             <i class="bi bi-check-circle"></i>
                                         </button>
-                                        <button class="btn btn-sm btn-outline-danger shadow-sm" onclick="updateBudgetStatus(<?= $item['budget_id'] ?>, 'rejected')" title="Reject">
+                                        <button class="btn btn-sm btn-outline-danger shadow-sm" onclick="updateBudgetStatus(<?= $item['budget_id'] ?>, 'rejected')" title="<?= htmlspecialchars(t('Reject')) ?>">
                                             <i class="bi bi-x-circle"></i>
                                         </button>
                                         <?php endif; ?>
                                         
                                         <?php if ($can_edit_budget): ?>
-                                        <button class="btn btn-sm btn-outline-danger shadow-sm" onclick="confirmDeleteBudget(<?= $item['budget_id'] ?>)" title="Delete">
+                                        <button class="btn btn-sm btn-outline-danger shadow-sm" onclick="confirmDeleteBudget(<?= $item['budget_id'] ?>)" title="<?= htmlspecialchars(t('Delete')) ?>">
                                             <i class="bi bi-trash"></i>
                                         </button>
                                         <?php endif; ?>
@@ -771,11 +771,11 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
             <?php else: ?>
                 <div class="text-center py-5">
                     <i class="bi bi-pie-chart" style="font-size: 4rem; color: #6c757d;"></i>
-                    <h4 class="mt-3 text-muted">No Budget Data Found</h4>
-                    <p class="text-muted">No budget has been created for <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?>.</p>
+                    <h4 class="mt-3 text-muted"><?= t('No Budget Data Found') ?></h4>
+                    <p class="text-muted"><?= t('No budget has been created for') ?> <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?>.</p>
                     <?php if ($can_create_budget): ?>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addBudgetModal">
-                        <i class="bi bi-plus-circle"></i> Create Budget
+                        <i class="bi bi-plus-circle"></i> <?= t('Create Budget') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -787,7 +787,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
         <div class="col-md-6 mb-4">
             <div class="card">
                 <div class="card-header custom-table-header bg-light">
-                    <h5 class="mb-0">Budget Allocation by Category</h5>
+                    <h5 class="mb-0"><?= t('Budget Allocation by Category') ?></h5>
                 </div>
                 <div class="card-body">
                     <canvas id="budgetChart" style="height: 300px; width: 100%;"></canvas>
@@ -797,7 +797,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
         <div class="col-md-6 mb-4">
             <div class="card">
                 <div class="card-header custom-table-header bg-light">
-                    <h5 class="mb-0">Budget vs Actual Comparison</h5>
+                    <h5 class="mb-0"><?= t('Budget vs Actual Comparison') ?></h5>
                 </div>
                 <div class="card-body">
                     <canvas id="comparisonChart" style="height: 300px; width: 100%;"></canvas>
@@ -815,10 +815,10 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
         if (count($unbudgeted) > 0): ?>
     <div class="card">
         <div class="card-header custom-table-header bg-light">
-            <h5 class="mb-0">Unbudgeted Categories</h5>
+            <h5 class="mb-0"><?= t('Unbudgeted Categories') ?></h5>
         </div>
         <div class="card-body">
-            <p class="text-muted">The following categories have no budget allocated for <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?>:</p>
+            <p class="text-muted"><?= t('The following categories have no budget allocated for') ?> <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?>:</p>
             <div class="d-flex flex-wrap gap-2">
                 <?php foreach ($unbudgeted as $category): ?>
                 <span class="badge bg-secondary">
@@ -839,15 +839,15 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="addBudgetModalLabel">
-                    <i class="bi bi-plus-circle"></i> Add New Budget
+                    <i class="bi bi-plus-circle"></i> <?= t('Add New Budget') ?>
                 </h5>
                 <div class="form-check form-switch ms-3 mb-0">
                     <input class="form-check-input" type="checkbox" id="budget_is_service" onchange="toggleBudgetServiceMode()">
                     <label class="form-check-label fw-bold text-white small" for="budget_is_service">
-                        <i class="bi bi-box-seam me-1"></i> Non-Inventory
+                        <i class="bi bi-box-seam me-1"></i> <?= t('Non-Inventory') ?>
                     </label>
                 </div>
-                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addBudgetForm">
                 <div class="modal-body">
@@ -855,7 +855,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="budget_year" class="form-label">Year <span class="text-danger">*</span></label>
+                            <label for="budget_year" class="form-label"><?= t('Year') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="budget_year" name="budget_year" required>
                                 <?php foreach ($years as $year => $year_label): ?>
                                 <option value="<?= $year ?>" <?= $year == $selected_year ? 'selected' : '' ?>>
@@ -865,7 +865,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="budget_month" class="form-label">Month <span class="text-danger">*</span></label>
+                            <label for="budget_month" class="form-label"><?= t('Month') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="budget_month" name="budget_month" required>
                                 <?php foreach ($months as $month_num => $month_name): ?>
                                 <option value="<?= $month_num ?>" <?= $month_num == $selected_month ? 'selected' : '' ?>>
@@ -875,14 +875,14 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="budget_name" class="form-label">Budget Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="budget_name" name="budget_name" required placeholder="e.g. Office Rent, Marketing, etc.">
+                            <label for="budget_name" class="form-label"><?= t('Budget Name') ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="budget_name" name="budget_name" required placeholder="<?= htmlspecialchars(t('e.g. Office Rent, Marketing, etc.')) ?>">
                         </div>
                         <?php if ($enable_projects == '1'): ?>
                         <div class="col-md-6 mb-3">
-                            <label for="project_id" class="form-label">Project</label>
+                            <label for="project_id" class="form-label"><?= t('Project') ?></label>
                             <select class="form-select" id="project_id" name="project_id">
-                                <option value="">Select Project</option>
+                                <option value=""><?= t('Select Project') ?></option>
                                 <?php foreach ($projects as $proj): ?>
                                 <option value="<?= $proj['project_id'] ?>">
                                     <?= htmlspecialchars($proj['project_name']) ?>
@@ -893,18 +893,18 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                         <?php endif; ?>
                         <div class="col-12 mb-4">
                             <hr>
-                            <h6 class="fw-bold mb-3"><i class="bi bi-list-check"></i> Budget Breakdown (Items)</h6>
+                            <h6 class="fw-bold mb-3"><i class="bi bi-list-check"></i> <?= t('Budget Breakdown (Items)') ?></h6>
                             <div class="border rounded overflow-hidden">
                                 <table class="table table-sm table-bordered mb-0" id="budgetItemsTable" style="table-layout: fixed; width: 100%;">
                                     <thead class="bg-light">
                                         <tr>
-                                            <th style="width: 45px; white-space: nowrap;" class="text-center">S/No</th>
-                                            <th style="white-space: nowrap;">Description <span class="text-danger">*</span></th>
-                                            <th style="width: 70px; white-space: nowrap;" class="budget-svc-col">Units</th>
-                                            <th style="width: 55px; white-space: nowrap;" class="text-center budget-svc-col">Qty</th>
-                                            <th style="width: 90px; white-space: nowrap;" class="text-end">Price</th>
-                                            <th style="width: 65px; white-space: nowrap;" class="text-end">Tax %</th>
-                                            <th style="width: 100px; white-space: nowrap;" class="text-end budget-svc-col">Total</th>
+                                            <th style="width: 45px; white-space: nowrap;" class="text-center"><?= t('S/No') ?></th>
+                                            <th style="white-space: nowrap;"><?= t('Description') ?> <span class="text-danger">*</span></th>
+                                            <th style="width: 70px; white-space: nowrap;" class="budget-svc-col"><?= t('Units') ?></th>
+                                            <th style="width: 55px; white-space: nowrap;" class="text-center budget-svc-col"><?= t('Qty') ?></th>
+                                            <th style="width: 90px; white-space: nowrap;" class="text-end"><?= t('Price') ?></th>
+                                            <th style="width: 65px; white-space: nowrap;" class="text-end"><?= t('Tax %') ?></th>
+                                            <th style="width: 100px; white-space: nowrap;" class="text-end budget-svc-col"><?= t('Total') ?></th>
                                             <th style="width: 40px; white-space: nowrap;" class="text-center"></th>
                                         </tr>
                                     </thead>
@@ -913,7 +913,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                                     </tbody>
                                     <tfoot class="bg-light fw-bold">
                                         <tr>
-                                            <td colspan="6" class="text-end" id="budgetGrandTotalLabel">Grand Total Allocated (<?= htmlspecialchars(bmsCompanyCurrency()) ?>):</td>
+                                            <td colspan="6" class="text-end" id="budgetGrandTotalLabel"><?= t('Grand Total Allocated (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>):</td>
                                             <td class="text-end text-primary" id="budgetGrandTotal">0.00</td>
                                             <td></td>
                                         </tr>
@@ -923,36 +923,36 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             <!-- Product Search -->
                             <div class="d-flex align-items-center gap-2 mt-2 mb-1">
                                 <div class="position-relative flex-grow-1">
-                                    <input type="text" id="budgetProductSearch" class="form-control form-control-sm" placeholder="Search product to add..." autocomplete="off" oninput="searchBudgetProducts(this.value)">
+                                    <input type="text" id="budgetProductSearch" class="form-control form-control-sm" placeholder="<?= htmlspecialchars(t('Search product to add...')) ?>" autocomplete="off" oninput="searchBudgetProducts(this.value)">
                                     <div id="budgetProductResults" class="position-absolute bg-white border rounded shadow-lg w-100" style="z-index:9999; display:none; max-height:220px; overflow-y:auto; top:100%;"></div>
                                 </div>
                             </div>
                             <button type="button" class="btn btn-outline-primary btn-sm mt-1" onclick="addBudgetRow()">
-                                <i class="bi bi-plus-circle"></i> Add Item Manually
+                                <i class="bi bi-plus-circle"></i> <?= t('Add Item Manually') ?>
                             </button>
                             <input type="hidden" id="allocated_amount" name="allocated_amount" value="0">
                             <input type="hidden" id="budget_is_service_value" name="budget_is_service_value" value="0">
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="notes" class="form-label">Notes</label>
-                            <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Additional notes about this budget allocation"></textarea>
+                            <label for="notes" class="form-label"><?= t('Notes') ?></label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="<?= htmlspecialchars(t('Additional notes about this budget allocation')) ?>"></textarea>
                         </div>
                         <div class="col-md-6 mb-3" style="display: none;">
-                            <label for="status" class="form-label">Status</label>
+                            <label for="status" class="form-label"><?= t('Status') ?></label>
                             <select class="form-select" id="status" name="status">
                                 <?php if ($can_approve_budget): ?>
-                                <option value="approved">Approved</option>
+                                <option value="approved"><?= t('Approved') ?></option>
                                 <?php endif; ?>
-                                <option value="pending">Pending</option>
-                                <option value="draft" selected>Draft</option>
+                                <option value="pending"><?= t('Pending') ?></option>
+                                <option value="draft" selected><?= t('Draft') ?></option>
                             </select>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Save Budget
+                        <i class="bi bi-check-circle"></i> <?= t('Save Budget') ?>
                     </button>
                 </div>
             </form>
@@ -967,20 +967,20 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
 <script>
 $(document).ready(function() {
     // Log page view
-    logReportAction('Viewed Budget List', 'User viewed budget management for <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?>');
+    logReportAction('Viewed Budget List', 'User viewed budget management for <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?>');
 
     // Initialize DataTable
     if ($('#budgetTable').length) {
         $('#budgetTable').DataTable({
             language: {
-                search: "Search budget:",
-                lengthMenu: "Show _MENU_ records per page",
-                info: "Showing _START_ to _END_ of _TOTAL_ budgets",
+                search: <?= tj('Search budget:') ?>,
+                lengthMenu: <?= tj('Show _MENU_ records per page') ?>,
+                info: <?= tj('Showing _START_ to _END_ of _TOTAL_ budgets') ?>,
                 paginate: {
-                    first: "First",
-                    last: "Last",
-                    next: "Next",
-                    previous: "Previous"
+                    first: <?= tj('First') ?>,
+                    last: <?= tj('Last') ?>,
+                    next: <?= tj('Next') ?>,
+                    previous: <?= tj('Previous') ?>
                 }
             },
             responsive: false, // Disable built-in responsive to use our custom card view
@@ -1017,7 +1017,7 @@ $(document).ready(function() {
                                 <?php endif; ?>
                                 <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= htmlspecialchars($c_name) ?></h1>
                                 <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Budget Performance Report</h2>
-                                <h3 style="color: #6c757d; margin: 0; font-size: 12pt;">Period: <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?></h3>
+                                <h3 style="color: #6c757d; margin: 0; font-size: 12pt;">Period: <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?></h3>
                                 <p style="color: #858796; margin: 5px 0 0 0; font-size: 10pt;">Generated on: ${new Date().toLocaleString()}</p>
                             </div>
                         `);
@@ -1067,7 +1067,7 @@ $(document).ready(function() {
                             </style>
                             <div class="bms-print-footer">
                                 <span class="bpf-text">
-                                    This document was <strong>Printed</strong> by <strong><?= htmlspecialchars(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= htmlspecialchars($_SESSION['user_role'] ?? 'User') ?></strong> on ${printDate}
+                                    This document was <strong>Printed</strong> by <strong><?= htmlspecialchars(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= htmlspecialchars($_SESSION['user_role'] ?? t('User')) ?></strong> on ${printDate}
                                 </span>
                                 <span class="bpf-text bpf-blue">
                                     Powered by BJP Technologies &copy; ${now.getFullYear()}, All Rights Reserved.
@@ -1097,7 +1097,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: '/api/add_budget.php',
@@ -1112,12 +1112,12 @@ $(document).ready(function() {
                     }, 1500);
                 } else {
                     $('#add-budget-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Budget');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Budget') ?>+'');
                 }
             },
             error: function() {
-                $('#add-budget-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Budget');
+                $('#add-budget-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred. Please try again.') ?>+'</div>');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Budget') ?>+'');
             }
         });
     });
@@ -1131,9 +1131,9 @@ $(document).ready(function() {
         const $form = $('#addBudgetForm');
         if ($form[0]) $form[0].reset();
         $('#add-budget-message').html('');
-        $form.find('[type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Budget');
+        $form.find('[type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Budget') ?>+'');
         $form.off('submit');
-        $('#addBudgetModalLabel').html('<i class="bi bi-plus-circle"></i> Add New Budget');
+        $('#addBudgetModalLabel').html('<i class="bi bi-plus-circle"></i> '+<?= tj('Add New Budget') ?>+'');
         $('#budgetItemsTable tbody').empty();
         $('#budget_is_service').prop('checked', false).closest('.form-check').show();
         applyBudgetServiceMode(false);
@@ -1201,14 +1201,14 @@ function initializeCharts() {
                 labels: labels,
                 datasets: [
                     {
-                        label: 'Allocated',
+                        label: <?= tj('Allocated') ?>,
                         data: allocatedData,
                         backgroundColor: 'rgba(78, 115, 223, 0.8)',
                         borderColor: 'rgba(78, 115, 223, 1)',
                         borderWidth: 1
                     },
                     {
-                        label: 'Actual',
+                        label: <?= tj('Actual') ?>,
                         data: actualData,
                         backgroundColor: 'rgba(28, 200, 138, 0.8)',
                         borderColor: 'rgba(28, 200, 138, 1)',
@@ -1260,12 +1260,12 @@ function updateBudgetStatus(budgetId, status) {
     const action = status === 'approved' ? 'approve' : 'reject';
     
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You want to " + action + " this budget record?",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You want to ') ?> + action + " this budget record?",
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: status === 'approved' ? '#1cc88a' : '#e74a3b',
-        confirmButtonText: 'Yes, ' + action + ' it!'
+        confirmButtonText: <?= tj('Yes, ') ?> + action + ' it!'
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1281,7 +1281,7 @@ function updateBudgetStatus(budgetId, status) {
                         logReportAction('Updated Budget Status', 'User updated budget status for record #' + budgetId + ' to ' + status);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Status Updated',
+                            title: <?= tj('Status Updated') ?>,
                             text: response.message,
                             timer: 1500,
                             showConfirmButton: false
@@ -1289,11 +1289,11 @@ function updateBudgetStatus(budgetId, status) {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function() {
-                    Swal.fire('Error', 'Error updating status. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating status. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1302,12 +1302,12 @@ function updateBudgetStatus(budgetId, status) {
 
 function confirmDeleteBudget(budgetId) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "This action cannot be undone!",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('This action cannot be undone!') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1320,15 +1320,15 @@ function confirmDeleteBudget(budgetId) {
                 success: function(response) {
                     if (response.success) {
                         logReportAction('Deleted Budget Record', 'User deleted budget record #' + budgetId);
-                        Swal.fire('Deleted!', response.message, 'success').then(() => {
+                        Swal.fire(<?= tj('Deleted!') ?>, response.message, 'success').then(() => {
                             location.reload();
                         });
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function() {
-                    Swal.fire('Error', 'Error deleting budget. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Error deleting budget. Please try again.') ?>, 'error');
                 }
             });
         }
@@ -1367,8 +1367,8 @@ function copyTable() {
         
         Swal.fire({ 
             icon: 'success', 
-            title: 'Copied!', 
-            text: 'Table copied to clipboard', 
+            title: <?= tj('Copied!') ?>, 
+            text: <?= tj('Table copied to clipboard') ?>, 
             timer: 1500, 
             showConfirmButton: false 
         });
@@ -1394,7 +1394,7 @@ function addBudgetRow(desc = '', units = '', qty = 1, price = 0, tax = 0) {
         <tr>
             <td class="text-center align-middle sno">${rowCount}</td>
             <td>
-                <textarea name="item_desc[]" class="form-control form-control-sm auto-expand" rows="1" required placeholder="Description" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">${desc}</textarea>
+                <textarea name="item_desc[]" class="form-control form-control-sm auto-expand" rows="1" required placeholder="${<?= tj('Description') ?>.replace(/"/g,'&quot;')}" oninput="this.style.height = ''; this.style.height = this.scrollHeight + 'px'">${desc}</textarea>
             </td>
             <td class="align-middle px-1 budget-svc-col"><input type="text" name="item_units[]" class="form-control form-control-sm" value="${units}" placeholder="unit"></td>
             <td class="align-middle px-1 budget-svc-col"><input type="number" name="item_qty[]" class="form-control form-control-sm text-center line-qty px-0" value="${qty}" step="0.01" min="0.01" oninput="calcRowTotal(this)" required></td>
@@ -1500,11 +1500,11 @@ function searchBudgetProducts(term) {
                 });
                 $results.html(html).show();
             } else {
-                $results.html('<div class="p-2 text-center text-muted small">No products found</div>').show();
+                $results.html('<div class="p-2 text-center text-muted small">'+<?= tj('No products found') ?>+'</div>').show();
             }
         },
         error: function() {
-            $results.html('<div class="p-2 text-center text-danger small">Error fetching products</div>').show();
+            $results.html('<div class="p-2 text-center text-danger small">'+<?= tj('Error fetching products') ?>+'</div>').show();
         }
     });
 }
@@ -1516,12 +1516,12 @@ function selectBudgetProduct(productId) {
     // If it's a service, offer to explode it
     if (p.is_service == 1) {
         Swal.fire({
-            title: 'Service Assembly Detected',
-            html: `Do you want to add <strong>"${p.product_name}"</strong> as a single item, or explode it into its material components for a detailed budget?`,
+            title: <?= tj('Service Assembly Detected') ?>,
+            html: `${<?= tj('Do you want to add') ?>} <strong>"${p.product_name}"</strong> ${<?= tj('as a single item, or explode it into its material components for a detailed budget?') ?>}`,
             icon: 'question',
             showCancelButton: true,
-            confirmButtonText: '<i class="bi bi-layers me-1"></i> Explode Components',
-            cancelButtonText: '<i class="bi bi-list me-1"></i> Add Single Line',
+            confirmButtonText: '<i class="bi bi-layers me-1"></i> '+<?= tj('Explode Components') ?>+'',
+            cancelButtonText: '<i class="bi bi-list me-1"></i> '+<?= tj('Add Single Line') ?>+'',
             confirmButtonColor: '#0d6efd',
             cancelButtonColor: '#6c757d'
         }).then((result) => {
@@ -1542,7 +1542,7 @@ function selectBudgetProduct(productId) {
 
 function fetchComponentsAndAddToBudget(productId, serviceName) {
     Swal.fire({
-        title: 'Exploding Assembly...',
+        title: <?= tj('Exploding Assembly...') ?>,
         allowOutsideClick: false,
         didOpen: () => { Swal.showLoading(); }
     });
@@ -1565,14 +1565,14 @@ function fetchComponentsAndAddToBudget(productId, serviceName) {
                     addBudgetRow(c.product_name, c.unit || '', c.qty_per_unit, 0);
                 });
                 
-                showToast('success', `Added ${res.data.length} components for ${serviceName}`);
+                showToast('success', `${<?= tj('Added {0} components for') ?>.replace('{0}', () => (res.data.length))} ${serviceName}`);
             } else {
-                Swal.fire('Notice', 'This service has no material components defined. Adding as single line instead.', 'info');
+                Swal.fire(<?= tj('Notice') ?>, <?= tj('This service has no material components defined. Adding as single line instead.') ?>, 'info');
                 addBudgetRow(serviceName, '', 1, 0);
             }
         },
         error: function() {
-            Swal.fire('Error', 'Failed to fetch components. Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Failed to fetch components. Please try again.') ?>, 'error');
         }
     });
 }
@@ -1653,7 +1653,7 @@ function editBudget(budgetId) {
                 }
                 
                 // Change modal to edit mode — hide the Non-Inventory toggle (mode is fixed from saved data)
-                $('#addBudgetModalLabel').html('<i class="bi bi-pencil"></i> Edit Budget');
+                $('#addBudgetModalLabel').html('<i class="bi bi-pencil"></i> '+<?= tj('Edit Budget') ?>+'');
                 $('#budget_is_service').closest('.form-check').hide();
                 $('#addBudgetForm').attr('id', 'editBudgetForm');
                 
@@ -1664,7 +1664,7 @@ function editBudget(budgetId) {
                     $('#edit_budget_id_hidden').val(response.data.budget_id);
                 }
                 
-                $('#editBudgetForm [type="submit"]').html('<i class="bi bi-check-circle"></i> Update Budget');
+                $('#editBudgetForm [type="submit"]').html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Budget') ?>+'');
                 
                 // Update form submission handler
                 $('#editBudgetForm').off('submit').on('submit', function(e) {
@@ -1674,11 +1674,11 @@ function editBudget(budgetId) {
                 
                 $('#addBudgetModal').modal('show');
             } else {
-                Swal.fire('Error', 'Error loading budget data: ' + response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Error loading budget data: ') ?> + response.message, 'error');
             }
         },
         error: function() {
-            Swal.fire('Error', 'Error loading budget data. Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Error loading budget data. Please try again.') ?>, 'error');
         }
     });
 }
@@ -1686,7 +1686,7 @@ function editBudget(budgetId) {
 function updateBudget(budgetId, formData) {
     const submitBtn = $('#editBudgetForm [type="submit"]');
     
-    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...');
+    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Updating...') ?>+'');
 
     $.ajax({
         url: '/api/update_budget.php',
@@ -1697,7 +1697,7 @@ function updateBudget(budgetId, formData) {
             if (response.success) {
                 Swal.fire({
                     icon: 'success',
-                    title: 'Updated!',
+                    title: <?= tj('Updated!') ?>,
                     text: response.message,
                     timer: 1500,
                     showConfirmButton: false
@@ -1705,13 +1705,13 @@ function updateBudget(budgetId, formData) {
                     location.reload();
                 });
             } else {
-                Swal.fire('Error', response.message, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Budget');
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Budget') ?>+'');
             }
         },
         error: function() {
-            Swal.fire('Error', 'An error occurred. Please try again.', 'error');
-            submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Budget');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try again.') ?>, 'error');
+            submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Budget') ?>+'');
         }
     });
 }

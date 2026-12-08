@@ -19,12 +19,12 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 csrf_check();
@@ -37,14 +37,14 @@ if ((string)($_POST['action'] ?? '') === 'resolve_alert') {
         $st->execute([(string)(currentSuperadmin()['email'] ?? 'superadmin'), $alertId]);
         if ($st->rowCount() === 0) {
             http_response_code(404);
-            echo json_encode(['success' => false, 'message' => 'Alert not found or already resolved.']);
+            echo json_encode(['success' => false, 'message' => t('Alert not found or already resolved.')]);
             exit;
         }
-        echo json_encode(['success' => true, 'message' => 'Marked as done.']);
+        echo json_encode(['success' => true, 'message' => t('Marked as done.')]);
     } catch (Throwable $e) {
         error_log('superadmin resolve alert: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Server error. Please try again.']);
+        echo json_encode(['success' => false, 'message' => t('Server error. Please try again.')]);
     }
     exit;
 }
@@ -52,7 +52,7 @@ if ((string)($_POST['action'] ?? '') === 'resolve_alert') {
 $tenantId = (int)($_POST['tenant_id'] ?? 0);
 if ($tenantId <= 0 || (string)($_POST['action'] ?? '') !== 'unlink') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Nothing to do.']);
+    echo json_encode(['success' => false, 'message' => t('Nothing to do.')]);
     exit;
 }
 
@@ -62,4 +62,4 @@ if (!$r['ok']) {
     echo json_encode(['success' => false, 'message' => $r['error']]);
     exit;
 }
-echo json_encode(['success' => true, 'message' => 'Link removed. Paid BJP invoices will no longer extend this tenant until it is linked again.']);
+echo json_encode(['success' => true, 'message' => t('Link removed. Paid BJP invoices will no longer extend this tenant until it is linked again.')]);

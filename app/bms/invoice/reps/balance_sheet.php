@@ -22,7 +22,7 @@ $bs_raw = ob_get_clean();
 $_GET = $saved_get;
 $bs = json_decode($bs_raw, true);
 $ok = $bs && !empty($bs['success']);
-$err = $ok ? '' : ($bs['message'] ?? 'Failed to load report');
+$err = $ok ? '' : ($bs['message'] ?? t('Failed to load report'));
 $d = $ok ? $bs['data'] : null;
 
 // Projects dropdown
@@ -76,7 +76,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
             <div class="col-md-4">
                 <label class="form-label small fw-bold"><?= t('Project') ?></label>
                 <select class="form-select form-select-sm" name="project_id">
-                    <option value=""><?= ($ok && empty($d['meta']['is_admin'])) ? t('All My Projects') : 'All Projects (Consolidated)' ?></option>
+                    <option value=""><?= ($ok && empty($d['meta']['is_admin'])) ? t('All My Projects') : t('All Projects (Consolidated)') ?></option>
                     <?php foreach ($projects_list as $p): ?>
                         <option value="<?= (int)$p['project_id'] ?>" <?= $project_id === (int)$p['project_id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($p['project_name']) ?>
@@ -103,7 +103,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
     <?php if (isset($d['meta']['is_admin']) && $d['meta']['is_admin'] === false): ?>
         <div class="alert alert-secondary border-0 mx-3 mt-3 py-2 d-print-none" style="font-size: 0.85rem;">
             <i class="bi bi-shield-lock me-2"></i>
-            <?= htmlspecialchars(t('Showing your scoped view:')) ?> <?= count($d['meta']['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide rows.
+            <?= htmlspecialchars(t('Showing your scoped view:')) ?> <?= count($d['meta']['scoped_project_ids'] ?? []) ?> <?= t('assigned project(s) + untagged company-wide rows.') ?>
         </div>
     <?php endif; ?>
 
@@ -138,7 +138,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                         }
                     };
                     if (empty($d['sections']['current_assets']['lines'])) {
-                        echo '<tr><td class="ps-5 text-muted small">No current asset balances</td><td colspan="2"></td></tr>';
+                        echo '<tr><td class="ps-5 text-muted small">' . t('No current asset balances') . '</td><td colspan="2"></td></tr>';
                     } else {
                         $bs_render($d['sections']['current_assets']['lines']);
                     }
@@ -153,7 +153,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                     <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3"><?= htmlspecialchars(t('Non-Current Assets')) ?></td></tr>
                     <?php
                     if (empty($d['sections']['non_current_assets']['lines'])) {
-                        echo '<tr><td class="ps-5 text-muted small">No non-current assets</td><td colspan="2"></td></tr>';
+                        echo '<tr><td class="ps-5 text-muted small">' . t('No non-current assets') . '</td><td colspan="2"></td></tr>';
                     } else {
                         $bs_render($d['sections']['non_current_assets']['lines']);
                     }
@@ -177,7 +177,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                     <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold"><?= htmlspecialchars(t('Equity')) ?></td></tr>
                     <?php
                     if (empty($d['sections']['equity']['lines'])) {
-                        echo '<tr><td class="ps-5 text-muted small">No equity balances</td><td colspan="2"></td></tr>';
+                        echo '<tr><td class="ps-5 text-muted small">' . t('No equity balances') . '</td><td colspan="2"></td></tr>';
                     } else {
                         $bs_render($d['sections']['equity']['lines']);
                     }
@@ -203,7 +203,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
                     <tr class="bs-sub-head"><td colspan="3" class="ps-4 fw-semibold pt-3"><?= htmlspecialchars(t('Current Liabilities')) ?></td></tr>
                     <?php
                     if (empty($d['sections']['current_liabilities']['lines'])) {
-                        echo '<tr><td class="ps-5 text-muted small">No current liability balances</td><td colspan="2"></td></tr>';
+                        echo '<tr><td class="ps-5 text-muted small">' . t('No current liability balances') . '</td><td colspan="2"></td></tr>';
                     } else {
                         $bs_render($d['sections']['current_liabilities']['lines']);
                     }
@@ -254,7 +254,7 @@ $cmp_label = $ok ? date('d M Y', strtotime($d['meta']['comparative_date'])) : ''
         <?php else: ?>
             <div class="alert alert-danger d-flex align-items-center mb-2 border-0">
                 <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                <div><?= htmlspecialchars(t('Balance Sheet is out of balance by')) ?> <?= number_format(abs($d['totals']['balance_difference']), 2) ?>. Check your data.</div>
+                <div><?= htmlspecialchars(t('Balance Sheet is out of balance by')) ?> <?= number_format(abs($d['totals']['balance_difference']), 2) ?><?= t('. Check your data.') ?></div>
             </div>
         <?php endif; ?>
         <div class="small text-muted">

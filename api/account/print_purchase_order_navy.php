@@ -193,7 +193,7 @@ $accent = getSetting('print_template_color_po_navy', '#0f1f3d');
     <div class="navy-header">
         <div class="company-side">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <div>
                 <h1><?= htmlspecialchars($comp['name']) ?></h1>

@@ -64,7 +64,7 @@ try {
     $reportTime = date('h:i A');
     
 } catch (Exception $e) {
-    die("Error loading compliance records: " . $e->getMessage());
+    die(strtr(t('Error loading compliance records: {0}'), ['{0}' => $e->getMessage()]));
 }
 ?>
 <!DOCTYPE html>
@@ -72,7 +72,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Compliance Records Report - <?= $reportDate ?></title>
+    <title><?= t('Compliance Records Report') ?> - <?= $reportDate ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         @media print {
@@ -93,10 +93,10 @@ try {
         <!-- Print Button -->
         <div class="no-print text-end mb-3">
             <button onclick="window.print()" class="btn btn-primary">
-                <i class="bi bi-printer"></i> Print Report
+                <i class="bi bi-printer"></i> <?= t('Print Report') ?>
             </button>
             <button onclick="window.close()" class="btn btn-secondary">
-                Close
+                <?= t('Close') ?>
             </button>
         </div>
 
@@ -105,16 +105,16 @@ try {
             <div class="row align-items-center">
                 <div class="col-8">
                     <h2 class="mb-1 fw-bold"><?= $companyName ?></h2>
-                    <h4 class="text-primary mb-0">Compliance Records Report</h4>
+                    <h4 class="text-primary mb-0"><?= t('Compliance Records Report') ?></h4>
                 </div>
                 <div class="col-4 text-end">
-                    <p class="mb-0"><strong>Report Date:</strong> <?= $reportDate ?></p>
-                    <p class="mb-0"><strong>Generated:</strong> <?= $reportTime ?></p>
+                    <p class="mb-0"><strong><?= t('Report Date:') ?></strong> <?= $reportDate ?></p>
+                    <p class="mb-0"><strong><?= t('Generated:') ?></strong> <?= $reportTime ?></p>
                     <?php if ($category): ?>
-                        <p class="mb-0"><strong>Category:</strong> <?= htmlspecialchars($category) ?></p>
+                        <p class="mb-0"><strong><?= t('Category:') ?></strong> <?= htmlspecialchars($category) ?></p>
                     <?php endif; ?>
                     <?php if ($status): ?>
-                        <p class="mb-0"><strong>Status Filter:</strong> <?= htmlspecialchars($status) ?></p>
+                        <p class="mb-0"><strong><?= t('Status Filter:') ?></strong> <?= htmlspecialchars($status) ?></p>
                     <?php endif; ?>
                 </div>
             </div>
@@ -125,47 +125,47 @@ try {
             <div class="col-md-3">
                 <div class="stats-box bg-light">
                     <h5 class="text-primary mb-1"><?= $totalCount ?></h5>
-                    <small class="text-muted">Total Records</small>
+                    <small class="text-muted"><?= t('Total Records') ?></small>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="stats-box" style="background-color: #fff3cd;">
                     <h5 class="text-warning mb-1"><?= $expiringCount ?></h5>
-                    <small class="text-muted">Expiring Soon</small>
+                    <small class="text-muted"><?= t('Expiring Soon') ?></small>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="stats-box" style="background-color: #f8d7da;">
                     <h5 class="text-danger mb-1"><?= $expiredCount ?></h5>
-                    <small class="text-muted">Expired</small>
+                    <small class="text-muted"><?= t('Expired') ?></small>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="stats-box" style="background-color: #d1e7dd;">
                     <h5 class="text-success mb-1"><?= $validCount ?></h5>
-                    <small class="text-muted">Valid & Active</small>
+                    <small class="text-muted"><?= t('Valid & Active') ?></small>
                 </div>
             </div>
         </div>
 
         <!-- Records Table -->
-        <h5 class="mb-3 fw-bold">Compliance Documents</h5>
+        <h5 class="mb-3 fw-bold"><?= t('Compliance Documents') ?></h5>
         
         <?php if (empty($records)): ?>
             <div class="alert alert-info">
-                <i class="bi bi-info-circle"></i> No compliance records found matching the selected filters.
+                <i class="bi bi-info-circle"></i> <?= t('No compliance records found matching the selected filters.') ?>
             </div>
         <?php else: ?>
             <table class="table table-bordered table-sm">
                 <thead class="table-light">
                     <tr>
                         <th style="width: 5%;">#</th>
-                        <th style="width: 25%;">Document Title</th>
-                        <th style="width: 12%;">Category</th>
-                        <th style="width: 15%;">Reference No.</th>
-                        <th style="width: 12%;">Expiry Date</th>
-                        <th style="width: 10%;">Status</th>
-                        <th style="width: 21%;">Notes</th>
+                        <th style="width: 25%;"><?= t('Document Title') ?></th>
+                        <th style="width: 12%;"><?= t('Category') ?></th>
+                        <th style="width: 15%;"><?= t('Reference No.') ?></th>
+                        <th style="width: 12%;"><?= t('Expiry Date') ?></th>
+                        <th style="width: 10%;"><?= t('Status') ?></th>
+                        <th style="width: 21%;"><?= t('Notes') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -174,11 +174,11 @@ try {
                             <td><?= $index + 1 ?></td>
                             <td>
                                 <strong><?= htmlspecialchars($record['title']) ?></strong>
-                                <br><small class="text-muted">Updated: <?= date('M d, Y', strtotime($record['updated_at'])) ?></small>
+                                <br><small class="text-muted"><?= t('Updated:') ?> <?= date('M d, Y', strtotime($record['updated_at'])) ?></small>
                             </td>
                             <td><?= htmlspecialchars($record['category']) ?></td>
                             <td><?= htmlspecialchars($record['ref_no'] ?? 'N/A') ?></td>
-                            <td><?= $record['expiry_date'] ? date('M d, Y', strtotime($record['expiry_date'])) : 'No Expiry' ?></td>
+                            <td><?= $record['expiry_date'] ? date('M d, Y', strtotime($record['expiry_date'])) : t('No Expiry') ?></td>
                             <td>
                                 <?php
                                 $badgeClass = 'bg-success';
@@ -198,11 +198,11 @@ try {
         <div class="footer-section">
             <div class="row">
                 <div class="col-6">
-                    <p class="mb-0"><strong>Total Records:</strong> <?= $totalCount ?></p>
-                    <p class="mb-0"><strong>Report Generated By:</strong> <?= $_SESSION['username'] ?? 'System' ?></p>
+                    <p class="mb-0"><strong><?= t('Total Records:') ?></strong> <?= $totalCount ?></p>
+                    <p class="mb-0"><strong><?= t('Report Generated By:') ?></strong> <?= $_SESSION['username'] ?? t('System') ?></p>
                 </div>
                 <div class="col-6 text-end">
-                    <p class="mb-0"><em>This is a computer-generated report</em></p>
+                    <p class="mb-0"><em><?= t('This is a computer-generated report') ?></em></p>
                     <p class="mb-0">&copy; <?= date('Y') ?> <?= $companyName ?></p>
                 </div>
             </div>

@@ -382,7 +382,7 @@ if ($employees) {
     <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
         <div>
             <h5 class="fw-bold mb-0"><i class="bi bi-clock-history me-2"></i><?= htmlspecialchars(t('Attendance History')) ?></h5>
-            <p class="text-muted small mb-0">Viewing history for this staff member, from project "<?= caseFormat($back_to_project_name) ?>"</p>
+            <p class="text-muted small mb-0"><?= t('Viewing history for this staff member, from project "') ?><?= caseFormat($back_to_project_name) ?>"</p>
         </div>
         <a href="<?= getUrl('project_view') ?>?id=<?= $back_to_project_id ?>" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-kanban"></i> <?= htmlspecialchars(t('Back to Project')) ?>
@@ -399,7 +399,7 @@ if ($employees) {
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;" class="text-center"><?= caseFormat($c_name) ?></h1>
         
         <div class="mt-3 text-center">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= ($view_mode == 'day') ? 'DAILY ATTENDANCE REPORT' : strtoupper($view_mode) . ' ATTENDANCE SUMMARY' ?></h2>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= ($view_mode == 'day') ? t('DAILY ATTENDANCE REPORT') : strtoupper(t($view_mode)) . ' ' . t('ATTENDANCE SUMMARY') ?></h2>
             <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Consolidated log of employee presence, punctuality, and working hours for administrative review.')) ?></p>
             <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Period:')) ?> <?= date('d M Y', strtotime($start_date)) ?> <?= ($view_mode != 'day') ? ' to ' . date('d M Y', strtotime($end_date)) : '' ?></p>
             <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= htmlspecialchars(t('Generated At:')) ?> <?= date('d M Y, h:i A') ?></p>
@@ -629,7 +629,7 @@ if ($employees) {
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0 py-2" onclick="exportAttendance()" style="background: #fff; color: #444;">
-                        <i class="bi bi-file-earmark-excel text-success me-1"></i> <span class="d-none d-sm-inline">Excel</span>
+                        <i class="bi bi-file-earmark-excel text-success me-1"></i> <span class="d-none d-sm-inline"><?= t('Excel') ?></span>
                     </button>
                 </div>
                 
@@ -664,11 +664,11 @@ if ($employees) {
         <div class="card-header bg-white py-3 border-bottom d-print-none">
             <h5 class="mb-0 fw-bold">
                 <?php if ($view_mode == 'day'): ?>
-                    Daily Attendance - <?= date('D, M j, Y', strtotime($selected_date)) ?>
+                    <?= t('Daily Attendance') ?> - <?= date('D, M j, Y', strtotime($selected_date)) ?>
                 <?php elseif ($view_mode == 'week'): ?>
-                    Weekly Attendance (<?= date('M j', strtotime($start_date)) ?> - <?= date('M j, Y', strtotime($end_date)) ?>)
+                    <?= t('Weekly Attendance (') ?><?= date('M j', strtotime($start_date)) ?> - <?= date('M j, Y', strtotime($end_date)) ?>)
                 <?php else: ?>
-                    Monthly Attendance - <?= date('F Y', strtotime($start_date)) ?>
+                    <?= t('Monthly Attendance') ?> - <?= date('F Y', strtotime($start_date)) ?>
                 <?php endif; ?>
             </h5>
         </div>
@@ -891,7 +891,7 @@ if ($employees) {
                         <div class="card-header bg-secondary text-white">
                             <h6 class="mb-0">
                                 <i class="bi bi-pie-chart"></i> 
-                                <?= ucfirst($view_mode) ?> Attendance Summary
+                                <?= ucfirst($view_mode) ?> <?= t('Attendance Summary') ?>
                             </h6>
                         </div>
                         <div class="card-body">
@@ -917,7 +917,7 @@ if ($employees) {
                                             <span class="badge bg-danger"><?= round(($attendance_summary['absent'] / $denom) * 100, 1) ?>%</span>
                                         </li>
                                         <li class="list-group-item d-flex justify-content-between align-items-center">
-                                            Late Arrivals
+                                            <?= t('Late Arrivals') ?>
                                             <!-- Late is just count, usually we don't do % for late unless requested, strict late rate vs present -->
                                             <span class="badge bg-warning"><?= $attendance_summary['late'] ?></span>
                                         </li>
@@ -964,10 +964,10 @@ if ($employees) {
     <!-- Professional Branded Print Footer -->
     <div class="print-footer d-none d-print-block mt-5 pt-3 border-top text-center">
         <p class="mb-1 text-muted" style="font-size: 9pt;">
-             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
         </p>
         <p class="mb-0 fw-bold text-primary" style="font-size: 11pt; letter-spacing: 0.5px;">
-            Powered By BJP Technologies  © 2026, All Rights Reserved
+            <?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
         </p>
     </div>
 </div>
@@ -1170,7 +1170,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: APP_URL + '/api/mark_attendance',
@@ -1190,13 +1190,13 @@ $(document).ready(function() {
                     });
                 } else {
                     Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Saving failed.') ?>, 'error');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Attendance');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Attendance') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
                 Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try again.') ?>, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Attendance');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Attendance') ?>+'');
             }
         });
     });
@@ -1208,7 +1208,7 @@ $(document).ready(function() {
         const formData = new FormData(this);
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Processing...') ?>+'');
 
         $.ajax({
             url: APP_URL + '/api/import_attendance',
@@ -1233,13 +1233,13 @@ $(document).ready(function() {
                     });
                 } else {
                     Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Import failed.') ?>, 'error');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Upload & Process') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
                 Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred during import.') ?>, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Upload & Process') ?>+'');
             }
         });
     });
@@ -1258,13 +1258,13 @@ $(document).ready(function() {
     $('#markAttendanceModal').on('hidden.bs.modal', function() {
         $('#markAttendanceForm')[0].reset();
         $('#mark-attendance-message').html('');
-        $('#markAttendanceForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Attendance');
+        $('#markAttendanceForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Attendance') ?>+'');
     });
     
     $('#bulkAttendanceModal').on('hidden.bs.modal', function() {
         $('#bulkAttendanceForm')[0].reset();
         $('#bulk-attendance-message').html('');
-        $('#bulkAttendanceForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
+        $('#bulkAttendanceForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Upload & Process') ?>+'');
     });
 });
 
@@ -1467,7 +1467,7 @@ function updateAttendanceTime(employeeId, field, value) {
                     confirmButtonColor: '#0d6efd'
                 });
             } else {
-                Swal.fire(<?= tj('Error') ?>, 'Error updating time: ' + response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating time: ') ?> + response.message, 'error');
             }
         },
         error: function(xhr, status, error) {
@@ -1496,7 +1496,7 @@ function updateAttendanceStatus(employeeId, status) {
                     confirmButtonColor: '#0d6efd'
                 });
             } else {
-                Swal.fire(<?= tj('Error') ?>, 'Error updating status: ' + response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating status: ') ?> + response.message, 'error');
             }
         },
         error: function(xhr, status, error) {
@@ -1525,7 +1525,7 @@ function updateAttendanceNotes(employeeId, notes) {
                     confirmButtonColor: '#0d6efd'
                 });
             } else {
-                Swal.fire(<?= tj('Error') ?>, 'Error updating notes: ' + response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, <?= tj('Error updating notes: ') ?> + response.message, 'error');
             }
         },
         error: function(xhr, status, error) {

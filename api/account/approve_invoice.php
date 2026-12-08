@@ -16,7 +16,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canApprove('invoices')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to approve invoices']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to approve invoices')]);
     exit;
 }
 
@@ -81,7 +81,7 @@ try {
     require_once __DIR__ . '/../../core/customer_documents.php';
     cdNotifyIfLinked($pdo, 'invoice', (int)$invoice_id);
 
-    $response = ['success' => true, 'message' => 'Invoice approved.'];
+    $response = ['success' => true, 'message' => t('Invoice approved.')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

@@ -16,19 +16,19 @@ $supplier_id = intval($_GET['supplier_id'] ?? 0);
 $project_id = intval($_GET['project_id'] ?? 0);
 
 if (!$warehouse_id || !$supplier_id) {
-    echo json_encode(['success' => false, 'message' => 'Missing parameters']);
+    echo json_encode(['success' => false, 'message' => t('Missing parameters')]);
     exit();
 }
 if ($project_id > 0 && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope')]);
     exit();
 }
 // Found 2026-07-18: same gap as get_warehouse_supplier_grns.php — normal UI
 // flow pre-scopes warehouse_id, but nothing checked it server-side.
 if (!userCan('warehouse', $warehouse_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop is not in your scope' : 'Access denied: this warehouse is not in your scope']);
+    echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your scope') : t('Access denied: this warehouse is not in your scope')]);
     exit();
 }
 
@@ -56,5 +56,5 @@ try {
 
     echo json_encode(['success' => true, 'data' => $grns]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

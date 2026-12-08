@@ -5,7 +5,7 @@ global $pdo, $pdo_accounts;
 header('Content-Type: application/json');
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -17,7 +17,7 @@ if (!isAuthenticated()) {
 
 if (!canDelete('document_templates')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete document templates']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete document templates')]);
     exit;
 }
 
@@ -25,7 +25,7 @@ try {
     $id = $_POST['id'] ?? 0;
 
     if (!$id) {
-        throw new Exception('Template ID is required');
+        throw new Exception(t('Template ID is required'));
     }
 
     // Optional: Delete physical file if needed
@@ -56,7 +56,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Delete document template',
         "deleted document template \"{$tpl_name}\" with id {$id}");
 
-    echo json_encode(['success' => true, 'message' => 'Template deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Template deleted successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

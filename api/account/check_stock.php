@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -22,12 +22,12 @@ $items_json = $_POST['items'] ?? '[]';
 $items = json_decode($items_json, true);
 
 if ($warehouse_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'warehouse_id is required']);
+    echo json_encode(['success' => false, 'message' => t('warehouse_id is required')]);
     exit;
 }
 
 if (!is_array($items)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid items payload']);
+    echo json_encode(['success' => false, 'message' => t('Invalid items payload')]);
     exit;
 }
 
@@ -98,6 +98,6 @@ try {
     ]);
 } catch (Exception $e) {
     error_log("Error checking stock: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }
 

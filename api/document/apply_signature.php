@@ -6,18 +6,18 @@ header('Content-Type: application/json');
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     csrf_check();
 
     if (!canEdit('e_signatures') && !canEdit('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to apply signatures to documents');
+        throw new Exception(t('Access Denied: you do not have permission to apply signatures to documents'));
     }
 
     $document_id  = intval($_POST['document_id']  ?? 0);
@@ -25,26 +25,26 @@ try {
     $position     = $_POST['signature_position']  ?? 'bottom_right';
 
     if (!$document_id || !$signature_id) {
-        throw new Exception('Document and signature are required');
+        throw new Exception(t('Document and signature are required'));
     }
 
     $allowed_positions = ['bottom_right', 'bottom_left', 'bottom_center', 'custom'];
     if (!in_array($position, $allowed_positions, true)) {
-        throw new Exception('Invalid signature position');
+        throw new Exception(t('Invalid signature position'));
     }
 
     // Verify the signature belongs to the current user and is active
     $stmt = $pdo->prepare("SELECT id FROM user_signatures WHERE id = ? AND user_id = ? AND status = 'active'");
     $stmt->execute([$signature_id, $_SESSION['user_id']]);
     if (!$stmt->fetch()) {
-        throw new Exception('Signature not found or not active');
+        throw new Exception(t('Signature not found or not active'));
     }
 
     // Verify document exists
     $stmt = $pdo->prepare("SELECT id FROM documents WHERE id = ?");
     $stmt->execute([$document_id]);
     if (!$stmt->fetch()) {
-        throw new Exception('Document not found');
+        throw new Exception(t('Document not found'));
     }
 
     $ip = $_SERVER['REMOTE_ADDR'] ?? '0.0.0.0';
@@ -77,7 +77,7 @@ try {
 
     logActivity($pdo, $userId, "Applied e-signature to document ID: $document_id");
 
-    echo json_encode(['success' => true, 'message' => 'Signature applied successfully']);
+    echo json_encode(['success' => true, 'message' => t('Signature applied successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

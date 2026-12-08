@@ -19,6 +19,6 @@ try {
         }
     }
 } catch (Exception $e) {
-    echo "Error: " . $e->getMessage() . "\n";
+    echo t('Error: ') . $e->getMessage() . "\n";
 }
 ?>

@@ -11,23 +11,23 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if (!canView('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied');
+        throw new Exception(t('Access Denied'));
     }
 
     $document_id = isset($_GET['document_id']) ? (int)$_GET['document_id'] : 0;
     if ($document_id <= 0) {
-        throw new Exception('Invalid document ID');
+        throw new Exception(t('Invalid document ID'));
     }
 
     $stmt = $pdo->prepare("SELECT id, document_name, access_level, uploaded_by FROM documents WHERE id = ?");
     $stmt->execute([$document_id]);
     $document = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$document) {
-        throw new Exception('Document not found');
+        throw new Exception(t('Document not found'));
     }
 
     $currentUserId = (int)$_SESSION['user_id'];
@@ -39,7 +39,7 @@ try {
     // download/view gate (core/document_access.php) so the rule can't drift.
     if (!userCanAccessDocument($pdo, $document_id, $document)) {
         http_response_code(403);
-        throw new Exception('Access Denied: this document is not shared with you');
+        throw new Exception(t('Access Denied: this document is not shared with you'));
     }
 
     $stmtC = $pdo->prepare("

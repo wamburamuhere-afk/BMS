@@ -5,13 +5,13 @@ require_once __DIR__ . '/../core/payment_source.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to mark payroll as paid']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to mark payroll as paid')]);
     exit();
 }
 
@@ -19,11 +19,11 @@ $payroll_id           = intval($_POST['payroll_id'] ?? 0);
 $paid_from_account_id = intval($_POST['paid_from_account_id'] ?? 0);
 
 if (!$payroll_id) {
-    echo json_encode(['success' => false, 'message' => 'Payroll ID required']);
+    echo json_encode(['success' => false, 'message' => t('Payroll ID required')]);
     exit();
 }
 if (!$paid_from_account_id) {
-    echo json_encode(['success' => false, 'message' => 'Paid From account is required']);
+    echo json_encode(['success' => false, 'message' => t('Paid From account is required')]);
     exit();
 }
 
@@ -38,7 +38,7 @@ try {
     $payroll = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$payroll) {
-        echo json_encode(['success' => false, 'message' => 'Payroll record not found or not in Approved/Processing state.']);
+        echo json_encode(['success' => false, 'message' => t('Payroll record not found or not in Approved/Processing state.')]);
         exit();
     }
 
@@ -52,7 +52,7 @@ try {
     if (!$txn) {
         $pdo->rollBack();
         echo json_encode(['success' => false,
-            'message' => 'GL payment entry could not be posted — check Salaries Payable and Bank account configuration in System Settings.']);
+            'message' => t('GL payment entry could not be posted — check Salaries Payable and Bank account configuration in System Settings.')]);
         exit();
     }
 
@@ -69,7 +69,7 @@ try {
     $pdo->commit();
 
     logActivity($pdo, $_SESSION['user_id'], "Marked Payroll Paid", "Payroll ID: $payroll_id, GL txn: $txn");
-    echo json_encode(['success' => true, 'message' => 'Payroll marked as paid and GL updated.']);
+    echo json_encode(['success' => true, 'message' => t('Payroll marked as paid and GL updated.')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

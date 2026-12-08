@@ -25,12 +25,12 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
     <!-- Page header -->
     <div class="row mb-3 align-items-center" style="position:sticky;top:0;z-index:1020;background:#fff;padding:8px 0;">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-cash-stack me-2"></i>Receive Payment</h2>
-            <p class="text-muted mb-0">Record one receipt and apply it across a customer's outstanding invoices</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-cash-stack me-2"></i><?= t('Receive Payment') ?></h2>
+            <p class="text-muted mb-0"><?= t('Record one receipt and apply it across a customer\'s outstanding invoices') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <a href="<?= getUrl('customer_deposits') ?>" class="btn btn-outline-primary"><i class="bi bi-piggy-bank me-1"></i> Customer Deposits</a>
-            <a href="<?= getUrl('invoices') ?>" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i> Back to Invoices</a>
+            <a href="<?= getUrl('customer_deposits') ?>" class="btn btn-outline-primary"><i class="bi bi-piggy-bank me-1"></i> <?= t('Customer Deposits') ?></a>
+            <a href="<?= getUrl('invoices') ?>" class="btn btn-outline-primary"><i class="bi bi-arrow-left me-1"></i> <?= t('Back to Invoices') ?></a>
         </div>
     </div>
 
@@ -43,19 +43,19 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
                 <!-- Customer + Date + Action buttons -->
                 <div class="row g-3 align-items-end">
                     <div class="col-12 col-md-5">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Customer <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Customer') ?> <span class="text-danger">*</span></label>
                         <select id="f-customer" name="customer_id" class="form-select" style="width:100%" required></select>
                     </div>
                     <div class="col-6 col-md-2">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Payment Date <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                         <input type="date" name="payment_date" id="f-date" class="form-control" value="<?= date('Y-m-d') ?>" required>
                     </div>
                     <div class="col-6 col-md-3 d-flex gap-2">
                         <button type="button" class="btn btn-primary flex-fill" id="btnFilter" onclick="loadOutstanding()">
-                            <i class="bi bi-funnel-fill me-1"></i> Filter
+                            <i class="bi bi-funnel-fill me-1"></i> <?= t('Filter') ?>
                         </button>
                         <button type="button" class="btn btn-secondary flex-fill" id="btnCancel" onclick="clearReceipt()">
-                            <i class="bi bi-x-lg me-1"></i> Clear
+                            <i class="bi bi-x-lg me-1"></i> <?= t('Clear') ?>
                         </button>
                     </div>
                 </div>
@@ -64,19 +64,19 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
                 <div id="customerSummary" class="row g-2 mt-3 d-none">
                     <div class="col-4 col-md-3">
                         <div class="rounded p-2 text-center" style="background:#f0f4ff;">
-                            <div class="small text-muted text-uppercase" style="font-size:.67rem;letter-spacing:.3px;">Total Outstanding</div>
+                            <div class="small text-muted text-uppercase" style="font-size:.67rem;letter-spacing:.3px;"><?= t('Total Outstanding') ?></div>
                             <div class="fw-bold text-primary" id="sum-total-outstanding">—</div>
                         </div>
                     </div>
                     <div class="col-4 col-md-3">
                         <div class="rounded p-2 text-center" style="background:#fff3f3;">
-                            <div class="small text-muted text-uppercase" style="font-size:.67rem;letter-spacing:.3px;">Overdue</div>
+                            <div class="small text-muted text-uppercase" style="font-size:.67rem;letter-spacing:.3px;"><?= t('Overdue') ?></div>
                             <div class="fw-bold text-danger" id="sum-overdue">—</div>
                         </div>
                     </div>
                     <div class="col-4 col-md-3">
                         <div class="rounded p-2 text-center" style="background:#f5f5f5;">
-                            <div class="small text-muted text-uppercase" style="font-size:.67rem;letter-spacing:.3px;">Last Payment</div>
+                            <div class="small text-muted text-uppercase" style="font-size:.67rem;letter-spacing:.3px;"><?= t('Last Payment') ?></div>
                             <div class="fw-bold text-secondary" id="sum-last-payment">—</div>
                         </div>
                     </div>
@@ -84,45 +84,45 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
 
                 <!-- Section 2: Payment Details -->
                 <div class="row g-3 mt-1">
-                    <div class="col-12"><hr class="mb-2 mt-1"><small class="text-muted text-uppercase fw-bold" style="font-size:.7rem;letter-spacing:.4px;"><i class="bi bi-credit-card me-1"></i>Payment Details</small></div>
+                    <div class="col-12"><hr class="mb-2 mt-1"><small class="text-muted text-uppercase fw-bold" style="font-size:.7rem;letter-spacing:.4px;"><i class="bi bi-credit-card me-1"></i><?= t('Payment Details') ?></small></div>
                     <div class="col-6 col-md-2">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Method</label>
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Method') ?></label>
                         <select name="payment_method" id="f-method" class="form-select select2-static">
-                            <option value="cash">Cash</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="check">Cheque</option>
-                            <option value="mobile_money">Mobile Money</option>
-                            <option value="credit_card">Credit Card</option>
+                            <option value="cash"><?= t('Cash') ?></option>
+                            <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                            <option value="check"><?= t('Cheque') ?></option>
+                            <option value="mobile_money"><?= t('Mobile Money') ?></option>
+                            <option value="credit_card"><?= t('Credit Card') ?></option>
                         </select>
                     </div>
                     <div class="col-12 col-md-4">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Received Into <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Received Into') ?> <span class="text-danger">*</span></label>
                         <select name="received_into_account_id" id="f-bank" class="form-select select2-static" required>
-                            <option value="">— Select cash/bank account —</option>
+                            <option value="">— <?= t('Select cash/bank account') ?> —</option>
                             <?php foreach ($cash_accounts as $a): ?>
                                 <option value="<?= (int)$a['account_id'] ?>"><?= htmlspecialchars((!empty($a['account_code']) ? $a['account_code'] . ' — ' : '') . $a['account_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <div class="form-text text-muted">Writes a deposit to the Bank Statement.</div>
+                        <div class="form-text text-muted"><?= t('Writes a deposit to the Bank Statement.') ?></div>
                     </div>
                     <div class="col-6 col-md-3">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Amount Received <span class="text-danger">*</span></label>
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Amount Received') ?> <span class="text-danger">*</span></label>
                         <input type="number" name="amount" id="f-amount" class="form-control fw-bold" step="0.01" min="0" required placeholder="0.00">
                     </div>
                     <div class="col-6 col-md-2">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Reference</label>
-                        <input type="text" name="reference_number" class="form-control" placeholder="Cheque / txn ref">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Reference') ?></label>
+                        <input type="text" name="reference_number" class="form-control" placeholder="<?= htmlspecialchars(t('Cheque / txn ref')) ?>">
                     </div>
                     <div class="col-6 col-md-2">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Receipt No.</label>
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Receipt No.') ?></label>
                         <div class="form-control bg-light text-muted d-flex align-items-center gap-1" id="preview-receipt-no" style="cursor:default;font-size:.8rem;letter-spacing:.4px;font-family:monospace;">
                             <?= htmlspecialchars($preview_receipt) ?>
                         </div>
-                        <div class="form-text">Preview — assigned on save</div>
+                        <div class="form-text"><?= t('Preview — assigned on save') ?></div>
                     </div>
                     <div class="col-12">
-                        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Notes</label>
-                        <input type="text" name="notes" class="form-control" placeholder="Optional">
+                        <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Notes') ?></label>
+                        <input type="text" name="notes" class="form-control" placeholder="<?= htmlspecialchars(t('Optional')) ?>">
                     </div>
                 </div>
             </form>
@@ -132,16 +132,16 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
     <!-- Overpayment warning -->
     <div id="overpaymentWarn" class="alert alert-warning d-none py-2 mb-2" role="alert">
         <i class="bi bi-exclamation-triangle-fill me-1"></i>
-        <strong>Overpayment:</strong> the amount entered exceeds this customer's total outstanding balance.
+        <strong><?= t('Overpayment:') ?></strong> <?= t('the amount entered exceeds this customer\'s total outstanding balance.') ?>
     </div>
 
     <!-- Section 3: Allocation grid -->
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
-            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-receipt me-2"></i>Outstanding Invoices</h6>
+            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-receipt me-2"></i><?= t('Outstanding Invoices') ?></h6>
             <div class="d-flex gap-3 small">
-                <span>Allocated: <strong id="lbl-allocated"><?= htmlspecialchars($currency) ?> 0.00</strong></span>
-                <span>Unapplied: <strong id="lbl-unapplied" class="text-danger"><?= htmlspecialchars($currency) ?> 0.00</strong></span>
+                <span><?= t('Allocated:') ?> <strong id="lbl-allocated"><?= htmlspecialchars($currency) ?> 0.00</strong></span>
+                <span><?= t('Unapplied:') ?> <strong id="lbl-unapplied" class="text-danger"><?= htmlspecialchars($currency) ?> 0.00</strong></span>
             </div>
         </div>
         <div class="card-body p-0">
@@ -150,24 +150,24 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
                     <thead class="table-light">
                         <tr>
                             <th class="ps-3">#</th>
-                            <th>Invoice #</th>
-                            <th>Date</th>
-                            <th>Due</th>
-                            <th class="text-end">Total</th>
-                            <th class="text-end">Paid</th>
-                            <th class="text-end">Balance</th>
-                            <th class="text-end pe-3" style="width:160px;">Allocate</th>
+                            <th><?= t('Invoice #') ?></th>
+                            <th><?= t('Date') ?></th>
+                            <th><?= t('Due') ?></th>
+                            <th class="text-end"><?= t('Total') ?></th>
+                            <th class="text-end"><?= t('Paid') ?></th>
+                            <th class="text-end"><?= t('Balance') ?></th>
+                            <th class="text-end pe-3" style="width:160px;"><?= t('Allocate') ?></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td colspan="8" class="text-center text-muted py-5">Select a customer to load their outstanding invoices.</td></tr>
+                        <tr><td colspan="8" class="text-center text-muted py-5"><?= t('Select a customer to load their outstanding invoices.') ?></td></tr>
                     </tbody>
                 </table>
             </div>
         </div>
         <div class="card-footer bg-white d-flex justify-content-between align-items-center">
-            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnAutoApply"><i class="bi bi-magic me-1"></i> Auto-apply (oldest first)</button>
-            <button type="button" class="btn btn-primary px-4" id="btnSaveReceipt"><i class="bi bi-check-circle me-1"></i> Save Receipt</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm" id="btnAutoApply"><i class="bi bi-magic me-1"></i> <?= t('Auto-apply (oldest first)') ?></button>
+            <button type="button" class="btn btn-primary px-4" id="btnSaveReceipt"><i class="bi bi-check-circle me-1"></i> <?= t('Save Receipt') ?></button>
         </div>
     </div>
 </div>
@@ -193,7 +193,7 @@ $(function () {
     let totalOutstanding = 0;
 
     $('#f-customer').select2({
-        theme: 'bootstrap-5', placeholder: 'Search a customer…', allowClear: true, width: '100%',
+        theme: 'bootstrap-5', placeholder: <?= tj('Search a customer…') ?>, allowClear: true, width: '100%',
         ajax: { url: CUST_URL, dataType: 'json', delay: 300, data: p => ({ q: p.term }), processResults: d => d, cache: true }
     });
     $('.select2-static').each(function () { $(this).select2({ theme: 'bootstrap-5', width: '100%' }); });
@@ -209,14 +209,14 @@ $(function () {
         recompute();
         $('#customerSummary').addClass('d-none');
         $('#overpaymentWarn').addClass('d-none');
-        $('#allocTable tbody').html('<tr><td colspan="8" class="text-center text-muted py-5">Select a customer to load their outstanding invoices.</td></tr>');
+        $('#allocTable tbody').html('<tr><td colspan="8" class="text-center text-muted py-5">'+<?= tj('Select a customer to load their outstanding invoices.') ?>+'</td></tr>');
     };
 
     window.loadOutstanding = function () {
         const cid = $('#f-customer').val();
         const $tb = $('#allocTable tbody');
         if (!cid) {
-            $tb.html('<tr><td colspan="8" class="text-center text-muted py-5">Select a customer.</td></tr>');
+            $tb.html('<tr><td colspan="8" class="text-center text-muted py-5">'+<?= tj('Select a customer.') ?>+'</td></tr>');
             invoices = []; totalOutstanding = 0;
             recompute();
             $('#customerSummary').addClass('d-none');
@@ -226,7 +226,7 @@ $(function () {
         $.getJSON(OUT_URL, { customer_id: cid })
             .done(function (res) {
                 if (!res || !res.success) {
-                    $tb.html('<tr><td colspan="8" class="text-center text-danger py-4">Could not load invoices.</td></tr>');
+                    $tb.html('<tr><td colspan="8" class="text-center text-danger py-4">'+<?= tj('Could not load invoices.') ?>+'</td></tr>');
                     return;
                 }
                 invoices = res.invoices || [];
@@ -240,7 +240,7 @@ $(function () {
                 $('#customerSummary').removeClass('d-none');
 
                 if (!invoices.length) {
-                    $tb.html('<tr><td colspan="8" class="text-center text-muted py-5">This customer has no outstanding invoices.</td></tr>');
+                    $tb.html('<tr><td colspan="8" class="text-center text-muted py-5">'+<?= tj('This customer has no outstanding invoices.') ?>+'</td></tr>');
                     recompute(); return;
                 }
 
@@ -266,7 +266,7 @@ $(function () {
                 $('.alloc-input').on('input', onAllocInput);
                 recompute();
             })
-            .fail(() => $tb.html('<tr><td colspan="8" class="text-center text-danger py-4">Server error.</td></tr>'));
+            .fail(() => $tb.html('<tr><td colspan="8" class="text-center text-danger py-4">'+<?= tj('Server error.') ?>+'</td></tr>'));
     };
 
     function onAllocInput() {
@@ -296,7 +296,7 @@ $(function () {
     // Auto-apply oldest-first
     $('#btnAutoApply').on('click', function () {
         let remaining = parseFloat($('#f-amount').val()) || 0;
-        if (remaining <= 0) { Swal.fire({ icon: 'info', title: 'Enter an amount', text: 'Type the amount received first.' }); return; }
+        if (remaining <= 0) { Swal.fire({ icon: 'info', title: <?= tj('Enter an amount') ?>, text: <?= tj('Type the amount received first.') ?> }); return; }
         $('#allocTable tbody tr').each(function () {
             const bal = parseFloat($(this).data('balance')) || 0;
             const give = Math.min(bal, remaining);
@@ -309,9 +309,9 @@ $(function () {
     $('#btnSaveReceipt').on('click', function () {
         const cid = $('#f-customer').val();
         const amount = parseFloat($('#f-amount').val()) || 0;
-        if (!cid) { Swal.fire({ icon: 'error', title: 'Error', text: 'Select a customer.' }); return; }
-        if (amount <= 0) { Swal.fire({ icon: 'error', title: 'Error', text: 'Enter the amount received.' }); return; }
-        if (!$('#f-bank').val()) { Swal.fire({ icon: 'error', title: 'Select an account', text: 'Choose the cash/bank account the money was received into — a receipt must land in an account so it is recorded in the books.' }); return; }
+        if (!cid) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Select a customer.') ?> }); return; }
+        if (amount <= 0) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Enter the amount received.') ?> }); return; }
+        if (!$('#f-bank').val()) { Swal.fire({ icon: 'error', title: <?= tj('Select an account') ?>, text: <?= tj('Choose the cash/bank account the money was received into — a receipt must land in an account so it is recorded in the books.') ?> }); return; }
 
         const allocations = [];
         let allocated = 0;
@@ -320,9 +320,9 @@ $(function () {
             const v = parseFloat($(this).find('.alloc-input').val()) || 0;
             if (id && v > 0) { allocations.push({ invoice_id: id, amount: v }); allocated += v; }
         });
-        if (!allocations.length) { Swal.fire({ icon: 'error', title: 'Error', text: 'Allocate the receipt to at least one invoice.' }); return; }
+        if (!allocations.length) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Allocate the receipt to at least one invoice.') ?> }); return; }
         if (Math.abs(allocated - amount) > 0.01) {
-            Swal.fire({ icon: 'error', title: 'Amounts do not match', text: 'The allocated total (' + fmt(allocated) + ') must equal the amount received (' + fmt(amount) + ').' });
+            Swal.fire({ icon: 'error', title: <?= tj('Amounts do not match') ?>, text: <?= tj('The allocated total (') ?> + fmt(allocated) + ') must equal the amount received (' + fmt(amount) + ').' });
             return;
         }
 
@@ -335,21 +335,21 @@ $(function () {
         });
 
         const btn = $(this); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: SAVE_URL, type: 'POST', data: fd, contentType: false, processData: false, dataType: 'json',
             success: function (res) {
                 if (res.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Receipt Saved!',
-                        html: `Receipt number: <strong>${esc(res.payment_number)}</strong><br><small class="text-muted">${esc(res.message)}</small>`,
-                        confirmButtonText: '<i class="bi bi-check-lg"></i> Done',
+                        title: <?= tj('Receipt Saved!') ?>,
+                        html: `${<?= tj('Receipt number:') ?>} <strong>${esc(res.payment_number)}</strong><br><small class="text-muted">${esc(res.message)}</small>`,
+                        confirmButtonText: '<i class="bi bi-check-lg"></i> '+<?= tj('Done') ?>+'',
                         showDenyButton: true,
-                        denyButtonText: '<i class="bi bi-printer"></i> Print',
+                        denyButtonText: '<i class="bi bi-printer"></i> '+<?= tj('Print') ?>+'',
                         denyButtonColor: '#0d6efd',
                         showCancelButton: true,
-                        cancelButtonText: '<i class="bi bi-arrow-repeat"></i> New Receipt',
+                        cancelButtonText: '<i class="bi bi-arrow-repeat"></i> '+<?= tj('New Receipt') ?>+'',
                         reverseButtons: true
                     }).then(r => {
                         if (r.isDenied) {
@@ -362,10 +362,10 @@ $(function () {
                         }
                     });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not save the receipt.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not save the receipt.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });

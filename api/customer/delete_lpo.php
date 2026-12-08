@@ -9,13 +9,13 @@ if (!isAuthenticated()) {
 }
 
 if (!canDelete('lpo')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -23,7 +23,7 @@ csrf_check();
 
 $lpo_id = intval($_POST['lpo_id'] ?? 0);
 if (!$lpo_id) {
-    echo json_encode(['success' => false, 'message' => 'LPO ID is required']);
+    echo json_encode(['success' => false, 'message' => t('LPO ID is required')]);
     exit;
 }
 
@@ -32,7 +32,7 @@ try {
     $check->execute([$lpo_id]);
     $lpo = $check->fetch(PDO::FETCH_ASSOC);
     if (!$lpo) {
-        echo json_encode(['success' => false, 'message' => 'LPO not found']);
+        echo json_encode(['success' => false, 'message' => t('LPO not found')]);
         exit;
     }
 
@@ -41,9 +41,9 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Delete lpo", "deleted LPO #{$lpo['lpo_number']} with id {$lpo_id}");
 
-    echo json_encode(['success' => true, 'message' => 'LPO deleted successfully.']);
+    echo json_encode(['success' => true, 'message' => t('LPO deleted successfully.')]);
 } catch (PDOException $e) {
     error_log("delete_lpo error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

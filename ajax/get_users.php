@@ -15,7 +15,7 @@ $order_sql = dtOrderSql($_GET, [
     'is_active'  => 'u.is_active',
     'last_login' => 'u.last_login',
 ], 'u.user_id DESC', 'u.user_id ASC', 'u.user_id');
-if (!isAdmin()) { http_response_code(403); header('Content-Type: application/json'); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!isAdmin()) { http_response_code(403); header('Content-Type: application/json'); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../helpers.php';
 

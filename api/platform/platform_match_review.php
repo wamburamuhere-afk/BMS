@@ -14,8 +14,8 @@ header('Content-Type: application/json');
 $out = function (array $b, int $code = 200) { http_response_code($code); echo json_encode($b); exit; };
 
 if (!isAuthenticated()) $out(['success' => false, 'message' => 'Unauthorized'], 401);
-if (!isPlatformVendorContext()) $out(['success' => false, 'message' => 'Not available here.'], 404);
-if (!canView('customers')) $out(['success' => false, 'message' => 'Permission denied'], 403);
+if (!isPlatformVendorContext()) $out(['success' => false, 'message' => t('Not available here.')], 404);
+if (!canView('customers')) $out(['success' => false, 'message' => t('Permission denied')], 403);
 if (!vlLinkReady() || !vbAlertsReady()) $out(['success' => true, 'items' => []]);
 
 $openAlert = function (int $alertId): ?array {
@@ -45,39 +45,39 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     $out(['success' => true, 'items' => $items, 'can_edit' => canEdit('customers'), 'can_create' => canCreate('customers')]);
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => 'Method not allowed'], 405);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => t('Method not allowed')], 405);
 csrf_check();
 
 $me  = (int)$_SESSION['user_id'];
 $who = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?: ('user #' . $me);
 $action = (string)($_POST['action'] ?? '');
 $a = $openAlert((int)($_POST['alert_id'] ?? 0));
-if (!$a) $out(['success' => false, 'message' => 'Already dealt with. Refresh the page.'], 404);
+if (!$a) $out(['success' => false, 'message' => t('Already dealt with. Refresh the page.')], 404);
 $t = vlFindTenant(null, (int)$a['tenant_id']);
-if (!$t) $out(['success' => false, 'message' => 'That company is no longer on the platform.'], 404);
+if (!$t) $out(['success' => false, 'message' => t('That company is no longer on the platform.')], 404);
 
 if ($action === 'link') {
-    if (!canEdit('customers')) $out(['success' => false, 'message' => 'Permission denied'], 403);
+    if (!canEdit('customers')) $out(['success' => false, 'message' => t('Permission denied')], 403);
     $cid = (int)($_POST['customer_id'] ?? 0);
     $st = $pdo->prepare("SELECT customer_id, customer_code, customer_name FROM customers WHERE customer_id = ? AND status <> 'deleted'");
     $st->execute([$cid]);
     $c = $st->fetch(PDO::FETCH_ASSOC);
-    if (!$c) $out(['success' => false, 'message' => 'Customer not found'], 404);
+    if (!$c) $out(['success' => false, 'message' => t('Customer not found')], 404);
     $r = vlSetTenantCustomer((int)$t['id'], $cid, $who, $c['customer_code'] . ' — ' . $c['customer_name']);
     if (!$r['ok']) $out(['success' => false, 'message' => $r['error']], 409);
     vendorRequeueCustomer($pdo, $cid);   // paid invoices that were waiting for this link apply now
     logActivity($pdo, $me, 'Link platform company', "{$c['customer_code']} now pays for {$t['subdomain']}");
     logAudit($pdo, $me, 'vendor_customer_linked', ['entity_type' => 'customer', 'entity_id' => $cid,
         'new_values' => ['tenant_id' => (int)$t['id'], 'subdomain' => $t['subdomain'], 'from' => 'possible_match']]);
-    $out(['success' => true, 'message' => "{$t['subdomain']} is now linked to {$c['customer_code']}."]);
+    $out(['success' => true, 'message' => strtr(t('{0} is now linked to {1}.'), ['{0}' => $t['subdomain'], '{1}' => $c['customer_code']])]);
 }
 
 if ($action === 'create') {
-    if (!canCreate('customers')) $out(['success' => false, 'message' => 'Permission denied'], 403);
+    if (!canCreate('customers')) $out(['success' => false, 'message' => t('Permission denied')], 403);
     $r = vlEnsureCustomerForTenant($pdo, (int)$t['id'], 'possible match reviewed', ['force' => true, 'user_id' => $me, 'who' => $who]);
     if (!in_array($r['state'], ['created', 'linked'], true)) {
         error_log("platform_match_review create: tenant {$t['id']}: {$r['state']} — {$r['message']}");
-        $out(['success' => false, 'message' => 'Server error. Please try again.'], 500);
+        $out(['success' => false, 'message' => t('Server error. Please try again.')], 500);
     }
     if ($r['state'] === 'created') {
         logActivity($pdo, $me, 'Create customer', "Customer {$r['customer_code']} created for platform company {$t['subdomain']}");
@@ -89,4 +89,4 @@ if ($action === 'create') {
                                                  : "Already a customer — {$r['customer_code']}."]);
 }
 
-$out(['success' => false, 'message' => 'Unknown action'], 422);
+$out(['success' => false, 'message' => t('Unknown action')], 422);

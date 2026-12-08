@@ -5,14 +5,14 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
     
     $project_id = $_GET['project_id'] ?? null;
     $sc_id      = isset($_GET['sc_id']) && $_GET['sc_id'] !== '' ? intval($_GET['sc_id']) : null;
     $type = $_GET['type'] ?? 'daily'; // daily, weekly, monthly, quarterly, annual
     $date = $_GET['date'] ?? null;
 
-    if (!$project_id) throw new Exception('Project ID is required');
+    if (!$project_id) throw new Exception(t('Project ID is required'));
     assertScopeForRecord('projects', 'project_id', intval($project_id));
 
     if ($type === 'daily') {

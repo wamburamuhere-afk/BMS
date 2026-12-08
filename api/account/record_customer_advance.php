@@ -25,12 +25,12 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 if (!canEdit('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you cannot record receipts']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you cannot record receipts')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -105,7 +105,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => "Advance $payment_number recorded.",
+        'message' => strtr(t('Advance {0} recorded.'), ['{0}' => $payment_number]),
         'payment_id' => $payment_id,
         'payment_number' => $payment_number,
         'available_balance' => customerAdvanceAvailable($pdo, $customer_id),

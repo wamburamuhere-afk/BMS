@@ -91,7 +91,7 @@ $is_admin_user = isAdmin();
                 <div class="col-md-2">
                     <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= htmlspecialchars(t('Project')) ?></label>
                     <select class="form-select rounded-3 border-light shadow-sm" id="project_id" name="project_id">
-                        <option value=""><?= $is_admin_user ? 'All Projects (Consolidated)' : t('All My Projects') ?></option>
+                        <option value=""><?= $is_admin_user ? t('All Projects (Consolidated)') : t('All My Projects') ?></option>
                     </select>
                 </div>
                 <?php endif; ?>
@@ -552,7 +552,7 @@ function renderReport(data) {
     // ── Classification / project-filter banners ──────────────────────────
     const unc = (meta.unclassified_count|0);
     if (unc > 0) {
-        $('#classificationWarningText').text(`${unc} account type(s) are not yet classified. Their activity may be missing from the P&L — classify them via Settings → Account Types.`);
+        $('#classificationWarningText').text(`${unc} ${<?= tj('account type(s) are not yet classified. Their activity may be missing from the P&L — classify them via Settings → Account Types.') ?>}`);
         $('#classificationWarning').removeClass('d-none');
     } else {
         $('#classificationWarning').addClass('d-none');
@@ -568,7 +568,7 @@ function renderReport(data) {
     if (meta.is_admin === false) {
         const ids = Array.isArray(meta.scoped_project_ids) ? meta.scoped_project_ids : [];
         const label = ids.length === 0
-            ? 'You have no projects assigned. Only company-wide untagged activity is included.'
+            ? <?= tj('You have no projects assigned. Only company-wide untagged activity is included.') ?>
             : <?= tj('Viewing your scoped data: {0} assigned project(s) + company-wide untagged activity. Manual journal entries are excluded.') ?>.replace('{0}', ids.length);
         $('#scopedAccessText').text(label);
         $('#scopedAccessNotice').removeClass('d-none');

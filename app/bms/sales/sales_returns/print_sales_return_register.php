@@ -75,7 +75,7 @@ try {
     }
 
     $action = "Print Sales Return";
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     $description = "$user_name printed Sales Return #{$return['return_number']} (Register template)";
     require_once __DIR__ . '/../../../../helpers.php';
     logActivity($pdo, $_SESSION['user_id'], $action, $description);
@@ -208,8 +208,8 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
         <?php if (!empty($comp['address'])): ?><span><?= htmlspecialchars($comp['address']) ?></span><?php endif; ?>
         <?php if (!empty($comp['phone'])): ?><span><?= htmlspecialchars(t('Tel:')) ?> <?= htmlspecialchars($comp['phone']) ?></span><?php endif; ?>
         <?php if (!empty($comp['email'])): ?><span><?= htmlspecialchars($comp['email']) ?></span><?php endif; ?>
-        <?php if (!empty($comp['tin'])): ?><span>TIN: <?= htmlspecialchars($comp['tin']) ?></span><?php endif; ?>
-        <?php if (!empty($comp['vrn'])): ?><span>VRN: <?= htmlspecialchars($comp['vrn']) ?></span><?php endif; ?>
+        <?php if (!empty($comp['tin'])): ?><span><?= t('TIN:') ?> <?= htmlspecialchars($comp['tin']) ?></span><?php endif; ?>
+        <?php if (!empty($comp['vrn'])): ?><span><?= t('VRN:') ?> <?= htmlspecialchars($comp['vrn']) ?></span><?php endif; ?>
     </div>
 
     <div class="status-strip"><?= strtoupper($return['status']) ?><?= $refund_status ? ' &bull; REFUND: ' . strtoupper($refund_status) : '' ?></div>
@@ -258,7 +258,7 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= caseFormat($item['product_name'] ?? 'Unknown Product') ?></td>
+                <td><?= caseFormat($item['product_name'] ?? t('Unknown Product')) ?></td>
                 <td class="text-right"><?= floatval($item['quantity']) ?><?= $unit ?></td>
                 <td class="text-right"><?= number_format($item['unit_price'], 2) ?></td>
                 <td class="text-center"><?= (isset($item['tax_rate']) && (float)$item['tax_rate'] == 18) ? '18%' : '—' ?></td>
@@ -270,7 +270,7 @@ $accent = getSetting('print_template_color_sr_register', '#2c3e5c');
 
     <div class="totals">
         <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($return['total_amount'], 2) ?></span></div>
-        <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($return['total_tax'], 2) ?></span></div>
+        <div class="totals-row"><span><?= t('VAT (18%):') ?></span><span><?= $currency ?> <?= number_format($return['total_tax'], 2) ?></span></div>
         <div class="totals-row grand-total"><span><?= htmlspecialchars(t('TOTAL REFUND:')) ?></span><span><?= $currency ?> <?= number_format($return['grand_total'], 2) ?></span></div>
     </div>
 

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * BMS — Leave application rules.
  *
@@ -23,13 +24,13 @@ if (!function_exists('leaveTypeForApply')) {
     {
         $id = (int)$leave_type_id;
         if ($id <= 0) {
-            throw new InvalidArgumentException('Please choose a leave type.');
+            throw new InvalidArgumentException(t('Please choose a leave type.'));
         }
         $st = $pdo->prepare("SELECT * FROM leave_types WHERE type_id = ? AND status = 'active'");
         $st->execute([$id]);
         $type = $st->fetch(PDO::FETCH_ASSOC);
         if (!$type) {
-            throw new InvalidArgumentException('That leave type no longer exists or has been deactivated.');
+            throw new InvalidArgumentException(t('That leave type no longer exists or has been deactivated.'));
         }
         return $type;
     }
@@ -47,7 +48,7 @@ if (!function_exists('normaliseHalfDay')) {
         $half_day = $post['half_day'] ?? 'none';
         if ($half_day === '') $half_day = 'none';
         if (!in_array($half_day, $allowed, true)) {
-            throw new InvalidArgumentException('Invalid half-day selection.');
+            throw new InvalidArgumentException(t('Invalid half-day selection.'));
         }
 
         return ['half_day' => $half_day, 'leave_hours' => null];
@@ -76,12 +77,12 @@ if (!function_exists('leaveDaysFor')) {
         $start = new DateTime($start_date);
         $end   = new DateTime($end_date);
         if ($end < $start) {
-            throw new InvalidArgumentException('The end date cannot be before the start date.');
+            throw new InvalidArgumentException(t('The end date cannot be before the start date.'));
         }
 
         if ($workingDaysOnly) {
             if ($pdo === null) {
-                throw new InvalidArgumentException('Internal error: business-day leave counting requires a database connection.');
+                throw new InvalidArgumentException(t('Internal error: business-day leave counting requires a database connection.'));
             }
             require_once __DIR__ . '/company_calendar.php';
             $days = businessDaysBetween($pdo, $start_date, $end_date);
@@ -110,7 +111,7 @@ if (!function_exists('assertLeaveWithinTypeLimits')) {
         $max_consecutive = (int)$type['max_consecutive_days'];
         if ($max_consecutive > 0 && $days > $max_consecutive) {
             throw new InvalidArgumentException(
-                "{$type['type_name']} allows at most $max_consecutive consecutive day(s); this request is $days."
+                strtr(t('{0} allows at most {1} consecutive day(s); this request is {2}.'), ['{0}' => $type['type_name'], '{1}' => $max_consecutive, '{2}' => $days])
             );
         }
 
@@ -135,8 +136,7 @@ if (!function_exists('assertLeaveWithinTypeLimits')) {
         if ($max_year > 0 && ($already + $days) > $max_year) {
             $left = max(0, $max_year - $already);
             throw new InvalidArgumentException(
-                "{$type['type_name']} is capped at $max_year day(s) per year. "
-                . "This employee has already used/booked $already in $year, so only $left day(s) remain."
+                strtr(t('{0} is capped at {1} day(s) per year. This employee has already used/booked {2} in {3}, so only {4} day(s) remain.'), ['{0}' => $type['type_name'], '{1}' => $max_year, '{2}' => $already, '{3}' => $year, '{4}' => $left])
             );
         }
     }

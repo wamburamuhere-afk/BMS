@@ -8,13 +8,13 @@ header('Content-Type: application/json');
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permissions - Using suppliers permission as blueprint
 if (!isAdmin() && !canEdit('suppliers')) {
-    echo json_encode(['success' => false, 'message' => 'Insufficient permissions']);
+    echo json_encode(['success' => false, 'message' => t('Insufficient permissions')]);
     exit();
 }
 
@@ -95,7 +95,7 @@ if ($project_id === '') $project_id = null;
 
 // Validate required fields
 if (empty($supplier_id) || empty($supplier_name)) {
-    echo json_encode(['success' => false, 'message' => 'Sub-Contractor ID and name are required']);
+    echo json_encode(['success' => false, 'message' => t('Sub-Contractor ID and name are required')]);
     exit();
 }
 
@@ -105,7 +105,7 @@ if (function_exists('assertScopeForRecord')) {
 }
 if (!empty($project_id) && function_exists('userCan') && !userCan('project', (int)$project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: target project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: target project not in your scope.')]);
     exit();
 }
 
@@ -113,7 +113,7 @@ if (!empty($project_id) && function_exists('userCan') && !userCan('project', (in
 $check_stmt = $pdo->prepare("SELECT supplier_id FROM sub_contractors WHERE supplier_id != ? AND supplier_name = ? AND status != 'deleted'");
 $check_stmt->execute([$supplier_id, $supplier_name]);
 if ($check_stmt->fetch()) {
-    echo json_encode(['success' => false, 'message' => 'Sub-Contractor name already exists']);
+    echo json_encode(['success' => false, 'message' => t('Sub-Contractor name already exists')]);
     exit();
 }
 
@@ -228,7 +228,7 @@ try {
     
     echo json_encode([
         'success' => true, 
-        'message' => 'Sub-Contractor updated successfully'
+        'message' => t('Sub-Contractor updated successfully')
     ]);
     
 } catch (PDOException $e) {

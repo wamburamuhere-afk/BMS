@@ -91,10 +91,10 @@ if ($_POST) {
                             }
                             $settings['company_logo'] = bmsUploadsRel('system/logo') . $file_name;
                         } else {
-                            throw new Exception("Failed to move uploaded file to destination.");
+                            throw new Exception(t('Failed to move uploaded file to destination.'));
                         }
                     } else {
-                        throw new Exception(t('Invalid file type. Allowed:') . ' ' . implode(', ', $allowed_extensions));
+                        throw new Exception(strtr(t('Invalid file type. Allowed: {0}'), ['{0}' => (implode(', ',$allowed_extensions))]));
                     }
                 } else {
                     $upload_errors = [
@@ -250,7 +250,7 @@ if ($_POST) {
                                             <div class="position-relative d-inline-block mb-3">
                                                 <?php if ($logo): ?>
                                                     <?php $display_logo = (strpos($logo, 'http') === 0) ? $logo : '/' . ltrim($logo, '/'); ?>
-                                                    <img src="<?= $display_logo ?>" alt="Logo" class="img-thumbnail" style="max-height: 120px; width: auto;">
+                                                    <img src="<?= $display_logo ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" class="img-thumbnail" style="max-height: 120px; width: auto;">
                                                 <?php else: ?>
                                                     <div class="bg-light d-flex align-items-center justify-content-center rounded-4 border" style="width: 120px; height: 120px;">
                                                         <i class="bi bi-image text-muted" style="font-size: 3rem;"></i>
@@ -365,8 +365,8 @@ if ($_POST) {
                                                 <div class="mb-3">
                                                     <label for="date_format" class="form-label"><?= t('Date Format') ?> *</label>
                                                     <select class="form-control" id="date_format" name="date_format" required>
-                                                        <option value="Y-m-d" <?= get_setting('date_format') == 'Y-m-d' ? 'selected' : '' ?>>YYYY-MM-DD</option>
-                                                        <option value="d/m/Y" <?= get_setting('date_format') == 'd/m/Y' ? 'selected' : '' ?>>DD/MM/YYYY</option>
+                                                        <option value="Y-m-d" <?= get_setting('date_format') == 'Y-m-d' ? 'selected' : '' ?>><?= t('YYYY-MM-DD') ?></option>
+                                                        <option value="d/m/Y" <?= get_setting('date_format') == 'd/m/Y' ? 'selected' : '' ?>><?= t('DD/MM/YYYY') ?></option>
                                                     </select>
                                                 </div>
                                             </div>
@@ -410,7 +410,7 @@ if ($_POST) {
                                             </div>
                                             <div class="col-md-7">
                                                 <div class="small text-muted mb-1"><?= t('Preview:') ?></div>
-                                                <div class="p-2 px-3 bg-light rounded border fw-bold" id="text_case_preview_box">John Doe Supplies</div>
+                                                <div class="p-2 px-3 bg-light rounded border fw-bold" id="text_case_preview_box"><?= t('John Doe Supplies') ?></div>
                                             </div>
                                         </div>
                                     </div>
@@ -617,8 +617,8 @@ if ($_POST) {
                                             <label for="sms_gateway_type" class="form-label"><?= t('Gateway Provider') ?> *</label>
                                             <select class="form-select" id="sms_gateway_type" name="sms_gateway_type">
                                                 <option value="placeholder" <?= get_setting('sms_gateway_type') == 'placeholder' ? 'selected' : '' ?>><?= t('Simulator (Demo Mode)') ?></option>
-                                                <option value="twilio" <?= get_setting('sms_gateway_type') == 'twilio' ? 'selected' : '' ?>>Twilio</option>
-                                                <option value="infobip" <?= get_setting('sms_gateway_type') == 'infobip' ? 'selected' : '' ?>>Infobip</option>
+                                                <option value="twilio" <?= get_setting('sms_gateway_type') == 'twilio' ? 'selected' : '' ?>><?= t('Twilio') ?></option>
+                                                <option value="infobip" <?= get_setting('sms_gateway_type') == 'infobip' ? 'selected' : '' ?>><?= t('Infobip') ?></option>
                                             </select>
                                         </div>
                                         <div class="mb-3">
@@ -639,7 +639,7 @@ if ($_POST) {
                                         <h6 class="fw-bold mb-4 text-dark text-uppercase small letter-spacing-1"><?= t('Broadcast Details') ?></h6>
                                         <div class="mb-4">
                                             <label for="sms_sender_id" class="form-label"><?= t('Sender ID / Mask') ?></label>
-                                            <input type="text" class="form-control" id="sms_sender_id" name="sms_sender_id" value="<?= get_setting('sms_sender_id') ?>" placeholder="e.g. BEJUNDAS">
+                                            <input type="text" class="form-control" id="sms_sender_id" name="sms_sender_id" value="<?= get_setting('sms_sender_id') ?>" placeholder="<?= htmlspecialchars(t('e.g. BEJUNDAS')) ?>">
                                         </div>
                                         <div class="mb-0">
                                             <div class="form-check form-switch p-0 ms-0">
@@ -1009,7 +1009,7 @@ $(document).ready(function() {
         var toast = '<div class="toast align-items-center text-white bg-' + type + ' border-0" role="alert" aria-live="assertive" aria-atomic="true">';
         toast += '<div class="d-flex">';
         toast += '<div class="toast-body">' + message + '</div>';
-        toast += '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>';
+        toast += '<button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="'+<?= tj('Close') ?>.replace(/"/g,'&quot;')+'"></button>';
         toast += '</div></div>';
         
         var $toast = $(toast);

@@ -21,14 +21,14 @@ if (isset($_SESSION['user_lang'])) {
 }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('ai_assistant')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'You do not have access to the AI Assistant']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canView('ai_assistant')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('You do not have access to the AI Assistant')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
-if (!aiConfigured()) { echo json_encode(['success' => false, 'message' => 'AI is not configured.']); exit; }
-if (aiRateLimited()) { echo json_encode(['success' => false, 'message' => 'You are asking too fast — please wait a moment.']); exit; }
+if (!aiConfigured()) { echo json_encode(['success' => false, 'message' => t('AI is not configured.')]); exit; }
+if (aiRateLimited()) { echo json_encode(['success' => false, 'message' => t('You are asking too fast — please wait a moment.')]); exit; }
 
 $question = trim($_POST['question'] ?? '');
-if ($question === '') { echo json_encode(['success' => false, 'message' => 'Please type a question.']); exit; }
+if ($question === '') { echo json_encode(['success' => false, 'message' => t('Please type a question.')]); exit; }
 if (mb_strlen($question) > 500) $question = mb_substr($question, 0, 500);
 
 $company  = getSetting('company_name', 'this company');
@@ -37,7 +37,7 @@ $today    = date('Y-m-d');
 $catalog  = json_encode(aiInsightCatalog(), JSON_PRETTY_PRINT);
 $product  = aiProductName();
 // Answer in the language the user chose in BMS, whatever language the question is typed in.
-$replyLang = (function_exists('currentLanguage') && currentLanguage() === 'sw') ? 'Swahili (Kiswahili)' : 'English';
+$replyLang = (function_exists('currentLanguage') && currentLanguage() === 'sw') ? t('Swahili (Kiswahili)') : t('English');
 // Role from the server session only (never from the request). No personal details go to the provider.
 $roleName = 'staff';
 try {
@@ -70,7 +70,7 @@ $maxHops = 4;
 
 for ($hop = 0; $hop < $maxHops; $hop++) {
     $res = aiComplete($messages, ['feature' => 'ask', 'max_tokens' => 700, 'temperature' => 0.2]);
-    if (!$res['ok']) { echo json_encode(['success' => false, 'message' => $res['error'] ?: 'AI request failed.']); exit; }
+    if (!$res['ok']) { echo json_encode(['success' => false, 'message' => $res['error'] ?: t('AI request failed.')]); exit; }
     $reply = trim($res['text']);
 
     // Is this a function call? (a JSON object with "function")
@@ -95,7 +95,7 @@ $res = aiComplete($messages, ['feature' => 'ask', 'max_tokens' => 500, 'temperat
 if ($res['ok']) {
     echo json_encode(['success' => true, 'answer' => trim($res['text']), 'used' => array_values(array_unique($usedFunctions))]);
 } else {
-    echo json_encode(['success' => false, 'message' => 'Could not complete the answer.']);
+    echo json_encode(['success' => false, 'message' => t('Could not complete the answer.')]);
 }
 
 /** Extract a {"function":...,"args":...} object from a model reply, or null. */

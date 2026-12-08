@@ -189,9 +189,9 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
             <h1 class="fw-bold mb-1 text-dark d-print-none">
                 <i class="bi bi-receipt text-success me-2 d-print-none"></i>
                 <?php if ($payment_filter == 'paid'): ?>
-                    Payments
+                    <?= t('Payments') ?>
                 <?php else: ?>
-                    Invoices
+                    <?= t('Invoices') ?>
                 <?php endif; ?>
                 <?php if (!empty($filtered_customer_name)): ?>
                     <span class="text-primary fs-3">| <?= caseFormat($filtered_customer_name) ?></span>
@@ -203,9 +203,9 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
             <p class="text-muted mb-0 d-print-none">
                 <?php if (!empty($filtered_customer_name)): ?>
                     <?php if ($payment_filter == 'paid'): ?>
-                        Viewing payment history for <strong><?= caseFormat($filtered_customer_name) ?></strong>
+                        <?= t('Viewing payment history for') ?> <strong><?= caseFormat($filtered_customer_name) ?></strong>
                     <?php else: ?>
-                        Showing invoices and payment status for <strong><?= caseFormat($filtered_customer_name) ?></strong>
+                        <?= t('Showing invoices and payment status for') ?> <strong><?= caseFormat($filtered_customer_name) ?></strong>
                     <?php endif; ?>
                 <?php else: ?>
                     <?= htmlspecialchars(t('Manage customer invoices and payment history')) ?>
@@ -388,7 +388,7 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportExcel()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <?= t('Excel') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printInvoicesList()" style="background: #fff; color: #444;">
@@ -519,7 +519,7 @@ $(document).ready(function() {
                         const diffDays = Math.round((today - due) / 86400000);
                         const isOverdue = diffDays > 0 && !['paid','cancelled'].includes(row.status);
                         html += `<br><small class="${isOverdue ? 'text-danger fw-semibold' : 'text-muted'}" style="font-size:0.65rem;"><?= htmlspecialchars(t('Due:')) ?> ${row.due_date}`;
-                        if (isOverdue) html += ` <span class="badge bg-danger py-0 px-1" style="font-size:0.55rem;line-height:1.4;">${diffDays}d late</span>`;
+                        if (isOverdue) html += ` <span class="badge bg-danger py-0 px-1" style="font-size:0.55rem;line-height:1.4;">${diffDays}${<?= tj('d late') ?>}</span>`;
                         html += `</small>`;
                     }
                     return html;
@@ -540,7 +540,7 @@ $(document).ready(function() {
                 data: 'invoice_type',
                 render: (data) => {
                     const isService = data === 'Non-Inventory';
-                    return `<span class="badge ${isService ? 'bg-info bg-opacity-10 text-info border border-info border-opacity-25' : 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'}" style="font-size:0.65rem;">${data || 'Inventory'}</span>`;
+                    return `<span class="badge ${isService ? 'bg-info bg-opacity-10 text-info border border-info border-opacity-25' : 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'}" style="font-size:0.65rem;">${data || <?= tj('Inventory') ?>}</span>`;
                 }
             },
             {
@@ -725,13 +725,13 @@ function approveInvoice(id) {
 
 function changeStatus(id, currentStatus) {
     const statuses = {
-        'pending':   'Pending',
-        'reviewed':  'Reviewed',
-        'approved':  'Approved',
-        'paid':      'Paid',
-        'partial':   'Partial',
-        'overdue':   'Overdue',
-        'cancelled': 'Cancelled'
+        'pending':   <?= tj('Pending') ?>,
+        'reviewed':  <?= tj('Reviewed') ?>,
+        'approved':  <?= tj('Approved') ?>,
+        'paid':      <?= tj('Paid') ?>,
+        'partial':   <?= tj('Partial') ?>,
+        'overdue':   <?= tj('Overdue') ?>,
+        'cancelled': <?= tj('Cancelled') ?>
     };
 
     let options = '';

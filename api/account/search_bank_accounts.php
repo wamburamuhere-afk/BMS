@@ -15,9 +15,9 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated())                  throw new Exception('Unauthorized');
+    if (!isAuthenticated())                  throw new Exception(t('Unauthorized'));
     if (!canView('bank_reconciliation') && !canView('bank_accounts') && !canView('chart_of_accounts')) {
-        throw new Exception('Permission denied');
+        throw new Exception(t('Permission denied'));
     }
 
     $q       = trim($_GET['q'] ?? $_GET['search'] ?? '');

@@ -7,8 +7,8 @@ require_once __DIR__ . '/../../../core/price_check.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canCreate('products')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canCreate('products')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 
 $body = $_POST;
@@ -35,18 +35,18 @@ if ($client_uuid !== '') {
         $dupChk = $pdo->prepare("SELECT product_id, product_name, sku, is_service FROM products WHERE client_uuid = ? LIMIT 1");
         $dupChk->execute([$client_uuid]);
         if ($dup = $dupChk->fetch(PDO::FETCH_ASSOC)) {
-            echo json_encode(['success' => true, 'idempotent' => true, 'product_id' => (int)$dup['product_id'], 'product_name' => $dup['product_name'], 'sku' => $dup['sku'], 'is_service' => (bool)$dup['is_service'], 'message' => ($dup['is_service'] ? 'Service' : 'Product') . ' already exists.']);
+            echo json_encode(['success' => true, 'idempotent' => true, 'product_id' => (int)$dup['product_id'], 'product_name' => $dup['product_name'], 'sku' => $dup['sku'], 'is_service' => (bool)$dup['is_service'], 'message' => strtr(t('{0} already exists.'), ['{0}' => (($dup['is_service']?t('Service'):t('Product')))])]);
             exit;
         }
     } catch (PDOException $_idemp) { $client_uuid = ''; }
 }
 
 $product_name  = trim($body['product_name']  ?? '');
-if ($product_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Product name is required']); exit; }
-if (mb_strlen($product_name) > 191) { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Product name too long (max 191 characters)']); exit; }
+if ($product_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Product name is required')]); exit; }
+if (mb_strlen($product_name) > 191) { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Product name too long (max 191 characters)')]); exit; }
 
 $selling_price = (float)($body['selling_price'] ?? 0);
-if ($selling_price < 0) { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Selling price cannot be negative']); exit; }
+if ($selling_price < 0) { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Selling price cannot be negative')]); exit; }
 
 $is_service    = !empty($body['is_service']) ? 1 : 0;
 // Matches the web form: physical goods track stock unless explicitly turned off.
@@ -134,7 +134,7 @@ try {
         if ($warehouse_id <= 0) {
             $scoped = array_values(array_filter(warehousesForSelect($pdo), fn($w) => userCan('warehouse', (int)$w['warehouse_id'])));
             if (count($scoped) === 1) $warehouse_id = (int)$scoped[0]['warehouse_id'];
-            else $fail(422, count($scoped) ? 'warehouse_id is required for opening stock (you have more than one shop)' : 'No shop is assigned to your account');
+            else $fail(422, count($scoped) ? 'warehouse_id is required for opening stock (you have more than one shop)' : t('No shop is assigned to your account'));
         } elseif (!userCan('warehouse', $warehouse_id)) {
             $fail(403, 'Access denied: this shop is not in your scope');
         }
@@ -221,7 +221,7 @@ try {
         'opening_stock_by_shop' => array_map(fn($w, $q) => ['warehouse_id' => $w, 'quantity' => $q],
                                              array_keys($openingByShop), array_values($openingByShop)),
         'image_url'       => $image_url,
-        'message'         => ucfirst($kind) . ' created successfully',
+        'message'         => strtr(t('{0} created successfully'), ['{0}' => ucfirst($kind)]),
         // Saved as typed; the app asks "Is this correct?" like the web (core/price_check.php).
         'warnings'        => priceCheckWarnings($cost_price, $selling_price, $extra['wholesale_price'] ?? null),
     ]);
@@ -231,5 +231,5 @@ try {
     error_log('mobile/products/create.php: ' . $e->getMessage());
 
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error']);
+    echo json_encode(['success'=>false,'message'=>t('Server error')]);
 }

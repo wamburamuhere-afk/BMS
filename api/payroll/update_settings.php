@@ -12,7 +12,7 @@ if (!isAuthenticated()) {
 // role-string check so future non-admin roles can be delegated via user_roles.php.
 if (!canEdit('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied: you do not have permission to update payroll settings']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied: you do not have permission to update payroll settings')]);
     exit;
 }
 
@@ -62,7 +62,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => "$updated_count setting(s) updated successfully"
+        'message' => strtr(t('{0} setting(s) updated successfully'), ['{0}' => $updated_count])
     ]);
     
 } catch (Exception $e) {

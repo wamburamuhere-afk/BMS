@@ -12,12 +12,12 @@ if (!isAuthenticated()) {
 
 if (!canCreate('supplier_payments')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to add sub-contractor payments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to add sub-contractor payments')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -33,26 +33,26 @@ $notes           = trim($_POST['notes'] ?? '');
 $paid_from_account_id = !empty($_POST['paid_from_account_id']) ? (int)$_POST['paid_from_account_id'] : null;
 
 if (!$supplier_id || !$project_id) {
-    echo json_encode(['success' => false, 'message' => 'supplier_id and project_id are required']);
+    echo json_encode(['success' => false, 'message' => t('supplier_id and project_id are required')]);
     exit();
 }
 if (empty($paid_from_account_id)) {
-    echo json_encode(['success' => false, 'message' => 'Please choose the account the payment was made from (Paid From)']);
+    echo json_encode(['success' => false, 'message' => t('Please choose the account the payment was made from (Paid From)')]);
     exit();
 }
 
 // Phase C — block adds against projects not in user scope.
 if (!userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
     exit();
 }
 if ($amount <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Amount must be greater than zero']);
+    echo json_encode(['success' => false, 'message' => t('Amount must be greater than zero')]);
     exit();
 }
 if (empty($payment_method)) {
-    echo json_encode(['success' => false, 'message' => 'Payment method is required']);
+    echo json_encode(['success' => false, 'message' => t('Payment method is required')]);
     exit();
 }
 
@@ -98,7 +98,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Recorded Sub-Contractor Payment", "Payment ID: $paymentId, Supplier ID: $supplier_id, Project ID: $project_id, Amount: $amount $currency");
 
-    $msg = 'Payment recorded successfully';
+    $msg = t('Payment recorded successfully');
     if ($funds_warn) $msg .= ' ' . $funds_warn;
     echo json_encode(['success' => true, 'message' => $msg, 'id' => $paymentId, 'funds_warning' => $funds_warn]);
 } catch (MoneyPostingException $e) {

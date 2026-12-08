@@ -6,13 +6,13 @@ require_once __DIR__ . '/../core/payroll_tax.php';      // refresh schedule + SD
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canDelete('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete payroll records']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete payroll records')]);
     exit();
 }
 
@@ -20,7 +20,7 @@ $payroll_id  = $_POST['payroll_id']  ?? null;
 $void_reason = trim($_POST['void_reason'] ?? 'Voided by user');
 
 if (!$payroll_id) {
-    echo json_encode(['success' => false, 'message' => 'Payroll ID required']);
+    echo json_encode(['success' => false, 'message' => t('Payroll ID required')]);
     exit();
 }
 
@@ -75,7 +75,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Delete payroll',
         "deleted (voided) payroll #{$payroll['payroll_number']} with id {$payroll_id} — {$void_reason}");
 
-    echo json_encode(['success' => true, 'message' => 'Payroll record voided and GL reversed. Record preserved for audit.']);
+    echo json_encode(['success' => true, 'message' => t('Payroll record voided and GL reversed. Record preserved for audit.')]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);
 }

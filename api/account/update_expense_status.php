@@ -11,13 +11,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit;
 }
 
 if (!canEdit('expenses')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change expense status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change expense status')]);
     exit;
 }
 
@@ -26,7 +26,7 @@ try {
     $status = $_POST['status'] ?? '';
 
     if ($expense_id <= 0 || empty($status)) {
-        throw new Exception('Missing required parameters');
+        throw new Exception(t('Missing required parameters'));
     }
 
     // Phase C — block status changes against expenses on projects not in user scope
@@ -34,7 +34,7 @@ try {
 
     $allowed_statuses = ['pending', 'reviewed', 'approved', 'paid', 'rejected'];
     if (!in_array($status, $allowed_statuses)) {
-        throw new Exception('Invalid status');
+        throw new Exception(t('Invalid status'));
     }
 
     $actor       = workflowActorSnapshot();
@@ -60,7 +60,7 @@ try {
                                   FROM expenses WHERE expense_id = ?");
     $snap_stmt->execute([$expense_id]);
     $expense_snap = $snap_stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$expense_snap) throw new Exception('Expense not found');
+    if (!$expense_snap) throw new Exception(t('Expense not found'));
     $old_status  = $expense_snap['old_status'] ?? null;
     // The linked supplier / sub-contractor invoice id (0 = none)
     $linkedInvId = (int)($expense_snap['invoice_id'] ?? 0);
@@ -72,7 +72,7 @@ try {
     $stmt   = $pdo->prepare("UPDATE expenses SET status = ?, updated_at = NOW(), updated_by = ? $extra_update WHERE expense_id = ?");
     $result = $stmt->execute([$status, $_SESSION['user_id'], $expense_id]);
 
-    if (!$result) throw new Exception('Failed to update status');
+    if (!$result) throw new Exception(t('Failed to update status'));
 
     $sigResult = ['has_signature' => true];
     if ($action !== null) {
@@ -114,7 +114,7 @@ try {
                             'existing_entry_id' => (int)$expense_snap['transaction_id']];
         } elseif ($amt > 0) {
             if ($bank <= 0 || $exp_acc <= 0) {
-                throw new Exception('Cannot mark paid: this expense is missing its Paid-From account or expense account.');
+                throw new Exception(t('Cannot mark paid: this expense is missing its Paid-From account or expense account.'));
             }
 
             $linkedPayrollId = !empty($expense_snap['payroll_id']) ? (int)$expense_snap['payroll_id'] : 0;
@@ -130,19 +130,18 @@ try {
                                            FROM payroll WHERE payroll_id = ?");
                 $prStmt->execute([$linkedPayrollId]);
                 $payrollRow = $prStmt->fetch(PDO::FETCH_ASSOC);
-                if (!$payrollRow) throw new Exception('Linked payroll record not found.');
+                if (!$payrollRow) throw new Exception(t('Linked payroll record not found.'));
 
                 $payrollRemaining = round((float)$payrollRow['net_salary'] - (float)$payrollRow['amount_paid'], 2);
                 if ($amt > $payrollRemaining + 0.005) {
                     throw new Exception(
-                        'Payment amount (' . number_format($amt, 2) . ') exceeds remaining payroll balance ('
-                        . number_format($payrollRemaining, 2) . ').'
+                        strtr(t('Payment amount ({0}) exceeds remaining payroll balance ({1}).'), ['{0}' => (number_format($amt,2)), '{1}' => (number_format($payrollRemaining,2))])
                     );
                 }
 
                 $txnId = postPayrollPayment($pdo, $payrollRow, $bank, (int)$_SESSION['user_id'], $amt);
                 if (!$txnId) {
-                    throw new Exception('Payroll ledger posting failed — ensure Salaries Payable and Paid-From accounts are configured.');
+                    throw new Exception(t('Payroll ledger posting failed — ensure Salaries Payable and Paid-From accounts are configured.'));
                 }
                 $pdo->prepare("UPDATE expenses SET transaction_id = ? WHERE expense_id = ?")
                     ->execute([$txnId, $expense_id]);
@@ -180,15 +179,14 @@ try {
                     $invStmt = $pdo->prepare("SELECT amount, amount_paid, wht_rate_id, wht_amount FROM supplier_invoices WHERE id = ?");
                     $invStmt->execute([$linkedInvId]);
                     $invDataForPost = $invStmt->fetch(PDO::FETCH_ASSOC);
-                    if (!$invDataForPost) throw new Exception('Linked invoice not found.');
+                    if (!$invDataForPost) throw new Exception(t('Linked invoice not found.'));
 
                     $invTotal     = round((float)$invDataForPost['amount'], 2);
                     $invPaid      = round((float)$invDataForPost['amount_paid'], 2);
                     $invRemaining = round($invTotal - $invPaid, 2);
                     if ($amt > $invRemaining + 0.005) {
                         throw new Exception(
-                            'Payment amount (' . number_format($amt, 2) . ') exceeds remaining invoice balance ('
-                            . number_format($invRemaining, 2) . ').'
+                            strtr(t('Payment amount ({0}) exceeds remaining invoice balance ({1}).'), ['{0}' => (number_format($amt,2)), '{1}' => (number_format($invRemaining,2))])
                         );
                     }
                     $newInvAmtPaid = round($invPaid + $amt, 2);
@@ -209,7 +207,7 @@ try {
                 $txnId = postOutflow($pdo, 'expense', $bank, $settle_debit, $amt,
                     $expense_snap['expense_date'], $ref, $desc, $proj, $whtAmt, $whtAccId, $whId);
                 if (!$txnId) {
-                    throw new Exception('Ledger posting failed — check the Paid-From and expense accounts.');
+                    throw new Exception(t('Ledger posting failed — check the Paid-From and expense accounts.'));
                 }
                 $pdo->prepare("UPDATE expenses SET transaction_id = ? WHERE expense_id = ?")
                     ->execute([$txnId, $expense_id]);
@@ -320,7 +318,7 @@ try {
     }
     logActivity($pdo, $_SESSION['user_id'], $log_note);
 
-    $response = ['success' => true, 'message' => 'Expense status updated successfully'];
+    $response = ['success' => true, 'message' => t('Expense status updated successfully')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

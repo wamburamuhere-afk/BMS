@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/tenant_view.php — one tenant's detail and lifecycle actions.
  *
@@ -31,7 +32,7 @@ if (in_array($fromCat, $billingCategories, true) || in_array($notifType, $billin
 }
 $hasContext = in_array($fromCtx, ['dashboard', 'notif'], true);
 $backUrl   = $hasContext ? saUrl('dashboard') : saUrl('tenants');
-$backLabel = $hasContext ? 'Back to Dashboard' : 'Back to tenants';
+$backLabel = $hasContext ? t('Back to Dashboard') : t('Back to tenants');
 
 $tenant = null;
 $log    = [];
@@ -76,7 +77,7 @@ try {
     }
 } catch (Throwable $e) {
     error_log('superadmin tenant_view: ' . $e->getMessage());
-    $error = 'The tenant registry could not be read.';
+    $error = t('The tenant registry could not be read.');
 }
 
 // Free-trial control: only for a company with no recorded payment (setTenantTrial()
@@ -163,7 +164,7 @@ function svBadge(string $status): string
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title><?= $tenant ? safe_output($tenant['company_name'], '') : 'Tenant' ?> | Platform Administration</title>
+<title><?= $tenant ? safe_output($tenant['company_name'], '') : t('Tenant') ?> | <?= t('Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
@@ -183,7 +184,7 @@ function svBadge(string $status): string
 <div class="container-fluid p-3">
     <div class="d-flex align-items-center gap-2 mb-3">
         <a href="<?= $backUrl ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left me-1"></i><?= htmlspecialchars($backLabel) ?></a>
-        <h5 class="mb-0 fw-bold text-muted">Tenant details</h5>
+        <h5 class="mb-0 fw-bold text-muted"><?= t('Tenant details') ?></h5>
     </div>
 
 <?php if ($error): ?>
@@ -191,8 +192,8 @@ function svBadge(string $status): string
 <?php elseif (!$tenant): ?>
     <div class="text-center text-muted py-5">
         <i class="bi bi-question-circle fs-1 d-block mb-2"></i>
-        No such tenant.
-        <div class="mt-3"><a href="<?= saUrl('tenants') ?>" class="btn btn-sm btn-primary">Back to tenants</a></div>
+        <?= t('No such tenant.') ?>
+        <div class="mt-3"><a href="<?= saUrl('tenants') ?>" class="btn btn-sm btn-primary"><?= t('Back to tenants') ?></a></div>
     </div>
 <?php else: ?>
 
@@ -201,7 +202,7 @@ function svBadge(string $status): string
 if ($hasContext ?? false):
     $bannerIcon  = 'bi-bell-fill';
     $bannerClass = 'alert-warning';
-    $bannerTitle = 'Action Required';
+    $bannerTitle = t('Action Required');
     $bannerBody  = '';
     $contextKey  = $fromCat ?: $notifType;
     switch ($contextKey) {
@@ -210,13 +211,13 @@ if ($hasContext ?? false):
             $bannerIcon  = 'bi-hourglass-split';
             $bannerClass = 'alert-warning';
             $bannerTitle = 'Trial grace period active';
-            $bannerBody  = 'This tenant\'s free trial has ended. A ' . tenantGraceDaysFor($tenant) . '-day grace period is in progress. Review the Billing tab to record a payment or take action.';
+            $bannerBody  = 'This tenant\'s free trial has ended. A ' . tenantGraceDaysFor($tenant) . t('-day grace period is in progress. Review the Billing tab to record a payment or take action.');
             break;
         case 'subscription_grace_started':
             $bannerIcon  = 'bi-hourglass';
             $bannerClass = 'alert-warning';
             $bannerTitle = 'Subscription grace period active';
-            $bannerBody  = 'This tenant\'s subscription has expired. A ' . tenantGraceDaysFor($tenant) . '-day grace period is in progress. Review the Billing tab to record a payment or contact the tenant.';
+            $bannerBody  = 'This tenant\'s subscription has expired. A ' . tenantGraceDaysFor($tenant) . t('-day grace period is in progress. Review the Billing tab to record a payment or contact the tenant.');
             break;
         case 'trial_expired':
             $bannerIcon  = 'bi-hourglass-bottom';
@@ -235,13 +236,13 @@ if ($hasContext ?? false):
         case 'first_sale':
             $bannerIcon  = 'bi-stars';
             $bannerClass = 'alert-success';
-            $bannerTitle = ['first_login' => 'First sign-in', 'first_product' => 'First product added', 'first_sale' => 'First sale made'][$notifType];
-            $bannerBody  = 'This company is getting started. The Users and Activity tabs show who is using it.';
+            $bannerTitle = ['first_login' => t('First sign-in'), 'first_product' => 'First product added', 'first_sale' => 'First sale made'][$notifType];
+            $bannerBody  = t('This company is getting started. The Users and Activity tabs show who is using it.');
             break;
         case 'inactive':
             $bannerIcon  = 'bi-moon';
             $bannerClass = 'alert-secondary';
-            $bannerTitle = 'No recent activity';
+            $bannerTitle = t('No recent activity');
             $bannerBody  = 'Nobody from this company has used the web or the app for a while. Consider reaching out.';
             break;
         case 'billing_overdue':
@@ -249,13 +250,13 @@ if ($hasContext ?? false):
             $bannerIcon  = 'bi-receipt';
             $bannerClass = 'alert-info';
             $bannerTitle = 'Billing attention needed';
-            $bannerBody  = 'Review the Billing tab below for the outstanding subscription details.';
+            $bannerBody  = t('Review the Billing tab below for the outstanding subscription details.');
             break;
         default:
             $bannerIcon  = 'bi-bell-fill';
             $bannerClass = 'alert-warning';
-            $bannerTitle = 'Attention required';
-            $bannerBody  = 'You were directed here because this tenant requires your attention.';
+            $bannerTitle = t('Attention required');
+            $bannerBody  = t('You were directed here because this tenant requires your attention.');
     }
 ?>
     <div class="alert <?= $bannerClass ?> d-flex align-items-start gap-2 py-2 px-3 mb-3 rounded-3 border-0 shadow-sm" role="alert">
@@ -270,27 +271,27 @@ if ($hasContext ?? false):
     <ul class="nav nav-tabs mb-3" id="tenantTabs" role="tablist">
         <li class="nav-item" role="presentation">
             <button class="nav-link active" id="tab-btn-overview" data-bs-toggle="tab" data-bs-target="#tab-overview" type="button" role="tab">
-                <i class="bi bi-building me-1"></i> Overview
+                <i class="bi bi-building me-1"></i> <?= t('Overview') ?>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-btn-modules" data-bs-toggle="tab" data-bs-target="#tab-modules" type="button" role="tab">
-                <i class="bi bi-grid me-1"></i> Modules &amp; Access
+                <i class="bi bi-grid me-1"></i> <?= t('Modules & Access') ?>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-btn-usage" data-bs-toggle="tab" data-bs-target="#tab-usage" type="button" role="tab">
-                <i class="bi bi-graph-up me-1"></i> Usage &amp; Analytics
+                <i class="bi bi-graph-up me-1"></i> <?= t('Usage & Analytics') ?>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-btn-activity" data-bs-toggle="tab" data-bs-target="#tab-activity" type="button" role="tab">
-                <i class="bi bi-clock-history me-1"></i> Activity Log
+                <i class="bi bi-clock-history me-1"></i> <?= t('Activity Log') ?>
             </button>
         </li>
         <li class="nav-item" role="presentation">
             <button class="nav-link" id="tab-btn-billing" data-bs-toggle="tab" data-bs-target="#tab-billing" type="button" role="tab">
-                <i class="bi bi-receipt me-1"></i> Billing
+                <i class="bi bi-receipt me-1"></i> <?= t('Billing') ?>
             </button>
         </li>
     </ul>
@@ -307,9 +308,9 @@ if ($hasContext ?? false):
                 <div class="card-body">
                     <dl class="row mb-0">
                         <div class="col-sm-6">
-                            <dt>Web address</dt>
+                            <dt><?= t('Web address') ?></dt>
                             <dd><code><?= safe_output($tenant['subdomain'], '') ?></code></dd>
-                            <dt>Owner</dt>
+                            <dt><?= t('Owner') ?></dt>
                             <dd>
                                 <?php
                                 $ownerName = trim(($tenant['owner_first_name'] ?? '') . ' ' . ($tenant['owner_last_name'] ?? ''));
@@ -320,10 +321,10 @@ if ($hasContext ?? false):
                                 <br><small class="text-muted"><i class="bi bi-telephone me-1"></i><?= safe_output($tenant['owner_phone'], '') ?></small>
                                 <?php endif; ?>
                             </dd>
-                            <dt>Plan</dt>
+                            <dt><?= t('Plan') ?></dt>
                             <dd><?= safe_output($tenant['plan'] ?? '', '—') ?></dd>
                             <?php if (!empty($tenant['country']) || !empty($tenant['industry']) || !empty($tenant['company_size'])): ?>
-                            <dt>Classification</dt>
+                            <dt><?= t('Classification') ?></dt>
                             <dd>
                                 <?= safe_output($tenant['country'] ?? '', '') ?>
                                 <?php if (!empty($tenant['industry'])): ?> · <?= safe_output($tenant['industry'], '') ?><?php endif; ?>
@@ -332,34 +333,34 @@ if ($hasContext ?? false):
                             <?php endif; ?>
                         </div>
                         <div class="col-sm-6">
-                            <dt>Database</dt>
+                            <dt><?= t('Database') ?></dt>
                             <dd><code><?= safe_output($tenant['db_name'], '—') ?></code></dd>
-                            <dt>Database user</dt>
+                            <dt><?= t('Database user') ?></dt>
                             <dd><code><?= safe_output($tenant['db_username'], '—') ?></code></dd>
-                            <dt>Host</dt>
+                            <dt><?= t('Host') ?></dt>
                             <dd><?= safe_output($tenant['db_host'], '—') ?></dd>
-                            <dt>Last Active</dt>
+                            <dt><?= t('Last Active') ?></dt>
                             <dd>
                             <?php if (!empty($tenant['last_active_at'])):
                                 $daysAgo = (int)floor((time() - strtotime($tenant['last_active_at'])) / 86400);
                                 $color = $daysAgo <= 7 ? 'success' : ($daysAgo <= 30 ? 'warning' : 'danger');
                             ?>
-                                <span class="badge bg-<?= $color ?>-subtle text-<?= $color ?>"><?= $daysAgo ?>d ago</span>
+                                <span class="badge bg-<?= $color ?>-subtle text-<?= $color ?>"><?= $daysAgo ?><?= t('d ago') ?></span>
                             <?php else: ?>
-                                <span class="text-muted">Never</span>
+                                <span class="text-muted"><?= t('Never') ?></span>
                             <?php endif; ?>
                             </dd>
                         </div>
                         <div class="col-sm-4">
-                            <dt>Registered</dt>
+                            <dt><?= t('Registered') ?></dt>
                             <dd><?= safe_output($tenant['created_at'], '—') ?></dd>
                         </div>
                         <div class="col-sm-4">
-                            <dt>Activated</dt>
+                            <dt><?= t('Activated') ?></dt>
                             <dd><?= safe_output($tenant['activated_at'] ?? '', '—') ?></dd>
                         </div>
                         <div class="col-sm-4">
-                            <dt>Suspended</dt>
+                            <dt><?= t('Suspended') ?></dt>
                             <dd><?= safe_output($tenant['suspended_at'] ?? '', '—') ?></dd>
                         </div>
                         <?php if ($tenant['status'] === 'trial' && !empty($tenant['trial_ends_at'])):
@@ -372,7 +373,7 @@ if ($hasContext ?? false):
                             else                      { $expiryColor = 'success'; $expiryLabel = $daysLeft . ' days remaining'; }
                         ?>
                         <div class="col-sm-12">
-                            <dt>Trial Period</dt>
+                            <dt><?= t('Trial Period') ?></dt>
                             <dd>
                                 <?= date('d M Y', strtotime($tenant['trial_ends_at'])) ?>
                                 <span class="badge bg-<?= $expiryColor ?> ms-1"><?= $expiryLabel ?></span>
@@ -384,15 +385,14 @@ if ($hasContext ?? false):
                             $graceColor = $graceDaysLeft <= 1 ? 'danger' : ($graceDaysLeft <= 3 ? 'warning' : 'warning');
                         ?>
                         <div class="col-sm-12">
-                            <dt><i class="bi bi-hourglass-split text-warning me-1"></i>Grace Period</dt>
+                            <dt><i class="bi bi-hourglass-split text-warning me-1"></i><?= t('Grace Period') ?></dt>
                             <dd>
                                 <span class="badge bg-warning text-dark">
-                                    <?= $graceDaysLeft <= 0 ? 'Expires today' : $graceDaysLeft . ' day' . ($graceDaysLeft == 1 ? '' : 's') . ' remaining' ?>
+                                    <?= $graceDaysLeft <= 0 ? t('Expires today') : $graceDaysLeft . ' day' . ($graceDaysLeft == 1 ? '' : 's') . ' remaining' ?>
                                 </span>
-                                <small class="text-muted ms-1">Until <?= date('d M Y', strtotime($tenant['grace_until'])) ?></small>
+                                <small class="text-muted ms-1"><?= t('Until') ?> <?= date('d M Y', strtotime($tenant['grace_until'])) ?></small>
                                 <br><small class="text-muted">
-                                    <?= $tenant['status'] === 'trial' ? 'Trial' : 'Subscription' ?> expired —
-                                    tenant still has access. Reactivate after receiving payment to avoid auto-suspension.
+                                    <?= $tenant['status'] === 'trial' ? t('Trial') : t('Subscription') ?> <?= t('expired — tenant still has access. Reactivate after receiving payment to avoid auto-suspension.') ?>
                                 </small>
                             </dd>
                         </div>
@@ -405,11 +405,11 @@ if ($hasContext ?? false):
                             else                        { $subColor = 'success'; $subLabel = $subDaysLeft . ' days left'; }
                         ?>
                         <div class="col-sm-12">
-                            <dt>Subscription Expires</dt>
+                            <dt><?= t('Subscription Expires') ?></dt>
                             <dd>
                                 <?= date('d M Y', strtotime($tenant['subscription_ends_at'])) ?>
                                 <span class="badge bg-<?= $subColor ?> ms-1"><?= $subLabel ?></span>
-                                <small class="text-muted ms-1">(from last recorded payment)</small>
+                                <small class="text-muted ms-1"><?= t('(from last recorded payment)') ?></small>
                             </dd>
                         </div>
                         <?php endif; ?>
@@ -420,117 +420,109 @@ if ($hasContext ?? false):
 
         <div class="col-lg-5">
             <div class="card detail-card">
-                <div class="card-header"><i class="bi bi-sliders text-primary me-1"></i> Lifecycle</div>
+                <div class="card-header"><i class="bi bi-sliders text-primary me-1"></i> <?= t('Lifecycle') ?></div>
                 <div class="card-body">
                 <?php if ($tenant['status'] === 'deleted'): ?>
                     <p class="text-muted">
                         <i class="bi bi-slash-circle me-1"></i>
-                        This tenant has been deleted. Its database and database user were removed, so it
-                        cannot be reactivated. The record is kept so the subdomain stays claimed and the
-                        history below remains meaningful.
+                        <?= t('This tenant has been deleted. Its database and database user were removed, so it cannot be reactivated. The record is kept so the subdomain stays claimed and the history below remains meaningful.') ?>
                     </p>
                     <?php if (strpos((string)$tenant['subdomain'], '~released~') === false): ?>
                     <hr>
                     <p class="small text-muted mb-2">
                         <i class="bi bi-link-45deg me-1"></i>
-                        <strong>Release the address.</strong> <code><?= safe_output($tenant['subdomain'], '') ?></code>
-                        stays claimed so old links and emails cannot hand this company's traffic to a
-                        different business. Release it only if you are sure nothing still points here.
-                        The history below is kept.
+                        <strong><?= t('Release the address.') ?></strong> <code><?= safe_output($tenant['subdomain'], '') ?></code>
+                        <?= t('stays claimed so old links and emails cannot hand this company\'s traffic to a different business. Release it only if you are sure nothing still points here. The history below is kept.') ?>
                     </p>
                     <button class="btn btn-outline-secondary w-100 mb-2" onclick="doReleaseSubdomain()">
-                        <i class="bi bi-link-45deg me-1"></i> Release this address
+                        <i class="bi bi-link-45deg me-1"></i> <?= t('Release this address') ?>
                     </button>
                     <?php endif; ?>
                     <hr>
                     <p class="small text-danger mb-2">
                         <i class="bi bi-eraser me-1"></i>
-                        <strong>Remove from the registry.</strong> The database is already gone; this
-                        removes the row itself so the tenant list shows only real business. The audit log
-                        keeps what happened. The address becomes available again.
+                        <strong><?= t('Remove from the registry.') ?></strong> <?= t('The database is already gone; this removes the row itself so the tenant list shows only real business. The audit log keeps what happened. The address becomes available again.') ?>
                     </p>
                     <button class="btn btn-outline-danger w-100" onclick="doPurge()">
-                        <i class="bi bi-eraser me-1"></i> Remove from registry
+                        <i class="bi bi-eraser me-1"></i> <?= t('Remove from registry') ?>
                     </button>
                 <?php elseif ($tenant['status'] === 'archived'): ?>
                     <div class="alert alert-secondary py-2 mb-2 d-flex align-items-center gap-2">
                         <i class="bi bi-archive fs-5"></i>
-                        <div><strong>Archived</strong>
-                            <?= !empty($tenant['suspended_at']) ? '<br><small class="text-muted">On ' . date('d M Y', strtotime($tenant['suspended_at'])) . '</small>' : '' ?>
+                        <div><strong><?= t('Archived') ?></strong>
+                            <?= !empty($tenant['suspended_at']) ? '<br><small class="text-muted">' . t('On') . ' ' . date('d M Y', strtotime($tenant['suspended_at'])) . '</small>' : '' ?>
                         </div>
                     </div>
                     <p class="small text-muted">
-                        Locked out and hidden from the tenant list, but <strong>nothing has been
-                        deleted</strong> — every byte of their data is still here. Reactivate brings
-                        them straight back.
+                        <?= t('Locked out and hidden from the tenant list, but') ?> <strong><?= t('nothing has been deleted') ?></strong> — <?= t('every byte of their data is still here. Reactivate brings them straight back.') ?>
                     </p>
                     <button class="btn btn-primary w-100 mb-2" onclick="doActivate()">
-                        <i class="bi bi-play-circle me-1"></i> Reactivate
+                        <i class="bi bi-play-circle me-1"></i> <?= t('Reactivate') ?>
                     </button>
                     <hr>
                     <p class="small text-danger mb-2">
                         <i class="bi bi-exclamation-triangle me-1"></i>
-                        Deleting destroys this company's entire database permanently. There is no undo.
+                        <?= t('Deleting destroys this company\'s entire database permanently. There is no undo.') ?>
                     </p>
                     <button class="btn btn-outline-danger w-100" onclick="doDelete()">
-                        <i class="bi bi-trash me-1"></i> Delete permanently
+                        <i class="bi bi-trash me-1"></i> <?= t('Delete permanently') ?>
                     </button>
                 <?php else: ?>
                     <?php if ($tenant['status'] === 'suspended' && ($tenant['suspension_reason'] ?? '') === 'awaiting_approval'): ?>
                         <div class="alert alert-primary py-2 mb-2 d-flex align-items-center gap-2">
                             <i class="bi bi-hourglass-split fs-5"></i>
-                            <div><strong>Smart BMS — awaiting your approval</strong>
-                                <?= !empty($tenant['created_at']) ? '<br><small class="text-muted">Registered ' . date('d M Y H:i', strtotime($tenant['created_at'])) . '</small>' : '' ?>
+                            <div><strong><?= t('Smart BMS — awaiting your approval') ?></strong>
+                                <?= !empty($tenant['created_at']) ? '<br><small class="text-muted">' . t('Registered') . ' ' . date('d M Y H:i', strtotime($tenant['created_at'])) . '</small>' : '' ?>
                             </div>
                         </div>
-                        <p class="small text-muted">The company is fully set up but locked. Approve to open it — the free trial starts today. Decline to offer the owner Smart POS instead (they get an email link).</p>
+                        <p class="small text-muted"><?= t('The company is fully set up but locked. Approve to open it — the free trial starts today. Decline to offer the owner Smart POS instead (they get an email link).') ?></p>
                         <button class="btn btn-primary w-100 mb-2" onclick="doApproveBms()">
-                            <i class="bi bi-check-circle me-1"></i> Approve Smart BMS
+                            <i class="bi bi-check-circle me-1"></i> <?= t('Approve Smart BMS') ?>
                         </button>
                         <button class="btn btn-outline-secondary w-100 mb-2" onclick="doDeclineBms()">
-                            <i class="bi bi-x-circle me-1"></i> Decline (offer Smart POS)
+                            <i class="bi bi-x-circle me-1"></i> <?= t('Decline (offer Smart POS)') ?>
                         </button>
                     <?php elseif ($tenant['status'] === 'suspended' && ($tenant['suspension_reason'] ?? '') === 'approval_declined'): ?>
                         <div class="alert alert-secondary py-2 mb-2 d-flex align-items-center gap-2">
                             <i class="bi bi-x-circle fs-5"></i>
-                            <div><strong>Smart BMS declined</strong><br><small class="text-muted">The owner was emailed a link to continue with Smart POS.</small></div>
+                            <div><strong><?= t('Smart BMS declined') ?></strong><br><small class="text-muted"><?= t('The owner was emailed a link to continue with Smart POS.') ?></small></div>
                         </div>
                         <button class="btn btn-outline-primary w-100 mb-2" onclick="doApproveBms()">
-                            <i class="bi bi-check-circle me-1"></i> Approve Smart BMS after all
+                            <i class="bi bi-check-circle me-1"></i> <?= t('Approve Smart BMS after all') ?>
                         </button>
                     <?php elseif ($tenant['status'] === 'suspended'): ?>
-                        <p class="small text-muted">Suspended tenants are locked out of their system, but no data has been deleted.</p>
+                        <p class="small text-muted"><?= t('Suspended tenants are locked out of their system, but no data has been deleted.') ?></p>
                         <?php
                         $suspReason = $tenant['suspension_reason'] ?? null;
                         if ($suspReason === 'trial_expired') {
                             $suspDate = !empty($tenant['trial_ends_at']) ? date('d M Y', strtotime($tenant['trial_ends_at'])) : null;
                             echo '<div class="alert alert-danger py-2 mb-2 d-flex align-items-center gap-2">'
                                . '<i class="bi bi-hourglass-split fs-5"></i>'
-                               . '<div><strong>Trial expired</strong>'
-                               . ($suspDate ? '<br><small class="text-muted">Ended ' . $suspDate . '</small>' : '')
+                               . '<div><strong>' . t('Trial expired') . '</strong>'
+                               . ($suspDate ? '<br><small class="text-muted">' . t('Ended') . ' ' . $suspDate . '</small>' : '')
                                . '</div></div>';
                         } elseif ($suspReason === 'subscription_expired') {
                             $suspDate = !empty($tenant['subscription_ends_at']) ? date('d M Y', strtotime($tenant['subscription_ends_at'])) : null;
                             echo '<div class="alert alert-danger py-2 mb-2 d-flex align-items-center gap-2">'
                                . '<i class="bi bi-credit-card fs-5"></i>'
-                               . '<div><strong>Subscription expired</strong>'
-                               . ($suspDate ? '<br><small class="text-muted">Ended ' . $suspDate . '</small>' : '')
+                               . '<div><strong>' . t('Subscription expired') . '</strong>'
+                               . ($suspDate ? '<br><small class="text-muted">' . t('Ended') . ' ' . $suspDate . '</small>' : '')
                                . '</div></div>';
                         } else {
                             echo '<div class="alert alert-secondary py-2 mb-2 d-flex align-items-center gap-2">'
                                . '<i class="bi bi-hand-index fs-5"></i>'
-                               . '<div><strong>Manually suspended</strong>'
-                               . (!empty($tenant['suspended_at']) ? '<br><small class="text-muted">On ' . date('d M Y', strtotime($tenant['suspended_at'])) . '</small>' : '')
+                               . '<div><strong>' . t('Manually suspended') . '</strong>'
+                               . (!empty($tenant['suspended_at']) ? '<br><small class="text-muted">' . t('On') . ' ' . date('d M Y', strtotime($tenant['suspended_at'])) . '</small>' : '')
                                . '</div></div>';
                         }
                         ?>
                         <button class="btn btn-primary w-100 mb-2" onclick="doActivate()">
-                            <i class="bi bi-play-circle me-1"></i> Reactivate
+                            <i class="bi bi-play-circle me-1"></i> <?= t('Reactivate') ?>
                         </button>
                     <?php else: ?>
-                        <p class="small text-muted">Suspending locks this company out immediately. No data is deleted, and no other tenant is affected.</p>
+                        <p class="small text-muted"><?= t('Suspending locks this company out immediately. No data is deleted, and no other tenant is affected.') ?></p>
                         <button class="btn btn-primary w-100 mb-2" onclick="doSuspend()">
-                            <i class="bi bi-pause-circle me-1"></i> Suspend
+                            <i class="bi bi-pause-circle me-1"></i> <?= t('Suspend') ?>
                         </button>
                     <?php endif; ?>
                     <?php
@@ -547,30 +539,29 @@ if ($hasContext ?? false):
                         <i class="bi bi-<?= $ends === null ? 'infinity' : 'calendar-event' ?> fs-5"></i>
                         <div>
                             <?php if ($ends === null): ?>
-                                <strong>No expiry date set</strong>
-                                <br><small>This company can use the system indefinitely, free. Set one with
-                                Extend access or on the Billing tab.</small>
+                                <strong><?= t('No expiry date set') ?></strong>
+                                <br><small><?= t('This company can use the system indefinitely, free. Set one with Extend access or on the Billing tab.') ?></small>
                             <?php else: ?>
-                                <strong><?= $tenant['status'] === 'trial' ? 'Trial' : 'Subscription' ?>
+                                <strong><?= $tenant['status'] === 'trial' ? t('Trial') : t('Subscription') ?>
                                     <?= ((int)($exp['tone'] === 'danger')) ? 'expired' : 'ends' ?></strong>
                                 <?= safe_output($exp['text'], '') ?>
                                 <br><small class="text-muted"><?= date('d M Y', strtotime($ends)) ?>
                                     · grace <?= (int)tenantGraceDaysFor($tenant) ?> day<?= tenantGraceDaysFor($tenant) === 1 ? '' : 's' ?>
-                                    <?= ($tenant['grace_days'] ?? null) !== null ? '(set for this tenant)' : '(platform default)' ?>
+                                    <?= ($tenant['grace_days'] ?? null) !== null ? t('(set for this tenant)') : '(platform default)' ?>
                                 </small>
                             <?php endif; ?>
                         </div>
                     </div>
                     <button class="btn btn-outline-primary w-100 mb-2" onclick="doExtendAccess()">
-                        <i class="bi bi-calendar-plus me-1"></i> Extend access
+                        <i class="bi bi-calendar-plus me-1"></i> <?= t('Extend access') ?>
                     </button>
                     <?php if (!$__hasPayments && ($tenant['status'] !== 'suspended' || in_array((string)$tenant['suspension_reason'], ['trial_expired', 'subscription_expired'], true))): ?>
                     <button class="btn btn-outline-primary w-100 mb-2" onclick="doSetTrial()" id="btnSetTrial">
-                        <i class="bi bi-gift me-1"></i> <?= $tenant['status'] === 'trial' ? 'Change free trial dates' : 'Set free trial' ?>
+                        <i class="bi bi-gift me-1"></i> <?= $tenant['status'] === 'trial' ? t('Change free trial dates') : t('Set free trial') ?>
                     </button>
                     <?php endif; ?>
                     <button class="btn btn-outline-secondary btn-sm w-100 mb-2" onclick="doSetGraceDays()">
-                        <i class="bi bi-hourglass me-1"></i> Grace period for this tenant
+                        <i class="bi bi-hourglass me-1"></i> <?= t('Grace period for this tenant') ?>
                     </button>
                     <?php endif; ?>
                     <hr>
@@ -580,19 +571,18 @@ if ($hasContext ?? false):
                          left needs neither. -->
                     <p class="small text-muted mb-2">
                         <i class="bi bi-archive me-1"></i>
-                        <strong>Archiving</strong> closes the account and hides it from the tenant list,
-                        but keeps every byte of their data. Reversible at any time.
+                        <strong><?= t('Archiving') ?></strong> <?= t('closes the account and hides it from the tenant list, but keeps every byte of their data. Reversible at any time.') ?>
                     </p>
                     <button class="btn btn-outline-secondary w-100 mb-2" onclick="doArchive()">
-                        <i class="bi bi-archive me-1"></i> Archive
+                        <i class="bi bi-archive me-1"></i> <?= t('Archive') ?>
                     </button>
                     <hr>
                     <p class="small text-danger mb-2">
                         <i class="bi bi-exclamation-triangle me-1"></i>
-                        Deleting destroys this company's entire database permanently. There is no undo.
+                        <?= t('Deleting destroys this company\'s entire database permanently. There is no undo.') ?>
                     </p>
                     <button class="btn btn-outline-danger w-100" onclick="doDelete()">
-                        <i class="bi bi-trash me-1"></i> Delete permanently
+                        <i class="bi bi-trash me-1"></i> <?= t('Delete permanently') ?>
                     </button>
                 <?php endif; ?>
                 </div>
@@ -602,32 +592,32 @@ if ($hasContext ?? false):
         <div class="col-12">
             <div class="card detail-card">
                 <div class="card-header d-flex justify-content-between align-items-center">
-                    <span><i class="bi bi-person-lines-fill text-primary me-1"></i> Company Profile</span>
+                    <span><i class="bi bi-person-lines-fill text-primary me-1"></i> <?= t('Company Profile') ?></span>
                     <div class="d-flex align-items-center gap-2" id="pf-relay-wrapper" style="display:none!important">
-                        <small class="text-muted">Platform Email Relay</small>
+                        <small class="text-muted"><?= t('Platform Email Relay') ?></small>
                         <div class="form-check form-switch mb-0">
                             <input class="form-check-input" type="checkbox" id="pf-relay-toggle"
                                    style="width:2.5rem;height:1.4rem;cursor:pointer"
-                                   title="When ON, this tenant's emails go through the platform relay (no SMTP setup needed). Turn OFF to let them configure their own SMTP.">
+                                   title="<?= htmlspecialchars(t('When ON, this tenant\'s emails go through the platform relay (no SMTP setup needed). Turn OFF to let them configure their own SMTP.')) ?>">
                         </div>
                         <span id="pf-relay-badge" class="badge bg-secondary" style="font-size:.75rem">—</span>
                     </div>
                 </div>
                 <div class="card-body">
                     <div id="profileLoading" class="text-muted small">
-                        <span class="spinner-border spinner-border-sm me-1"></span> Loading&hellip;
+                        <span class="spinner-border spinner-border-sm me-1"></span> <?= t('Loading') ?>&hellip;
                     </div>
                     <dl class="row mb-0 d-none" id="profileData">
                         <div class="col-sm-6 col-md-4">
-                            <dt>Phone Number</dt>
+                            <dt><?= t('Phone Number') ?></dt>
                             <dd id="pf-phone">—</dd>
-                            <dt>Email Address</dt>
+                            <dt><?= t('Email Address') ?></dt>
                             <dd id="pf-email">—</dd>
                         </div>
                         <div class="col-sm-6 col-md-4">
-                            <dt>Address</dt>
+                            <dt><?= t('Address') ?></dt>
                             <dd id="pf-address" style="white-space:pre-line">—</dd>
-                            <dt>Website</dt>
+                            <dt><?= t('Website') ?></dt>
                             <dd id="pf-website">—</dd>
                         </div>
                         <div class="col-sm-6 col-md-4">
@@ -644,33 +634,33 @@ if ($hasContext ?? false):
         <?php if ($tenant['status'] !== 'deleted' && $plansSetup): ?>
         <div class="col-12">
             <div class="card detail-card">
-                <div class="card-header"><i class="bi bi-box-seam text-primary me-1"></i> Plan</div>
+                <div class="card-header"><i class="bi bi-box-seam text-primary me-1"></i> <?= t('Plan') ?></div>
                 <div class="card-body">
-                    <p class="mb-2">Plan management is not set up on this server yet.</p>
-                    <p class="text-muted small mb-0">Run this once on this host, then reload:</p>
-                    <pre class="mt-2 mb-0 p-2 rounded" style="background:#e7f0ff;border:1px solid #b6ccfe"><code>php scripts/setup_control_db.php</code></pre>
+                    <p class="mb-2"><?= t('Plan management is not set up on this server yet.') ?></p>
+                    <p class="text-muted small mb-0"><?= t('Run this once on this host, then reload:') ?></p>
+                    <pre class="mt-2 mb-0 p-2 rounded" style="background:#e7f0ff;border:1px solid #b6ccfe"><code><?= t('php scripts/setup_control_db.php') ?></code></pre>
                 </div>
             </div>
         </div>
         <?php elseif ($tenant['status'] !== 'deleted'): ?>
         <div class="col-12">
             <div class="card detail-card">
-                <div class="card-header"><i class="bi bi-box-seam text-primary me-1"></i> Plan</div>
+                <div class="card-header"><i class="bi bi-box-seam text-primary me-1"></i> <?= t('Plan') ?></div>
                 <div class="card-body">
                     <p class="small mb-3">
-                        Current: <strong><?= $currentPlan ? safe_output($currentPlan['name'], '') : safe_output($tenant['plan'] ?? '', 'No plan assigned') ?></strong>
+                        <?= t('Current:') ?> <strong><?= $currentPlan ? safe_output($currentPlan['name'], '') : safe_output($tenant['plan'] ?? '', t('No plan assigned')) ?></strong>
                         <?php if (!empty($tenant['plan']) && !$currentPlan): ?>
-                            <span class="text-muted">(<?= safe_output($tenant['plan'], '') ?> — no longer exists or was set outside a plan)</span>
+                            <span class="text-muted">(<?= safe_output($tenant['plan'], '') ?> — <?= t('no longer exists or was set outside a plan)') ?></span>
                         <?php endif; ?>
                     </p>
                     <?php if (!empty($scheduledPlan)): ?>
                     <p class="small mb-2"><i class="bi bi-calendar-event text-primary me-1"></i>
-                        Paid change to <strong><?= safe_output($scheduledPlan['name'], '') ?></strong> on
+                        <?= t('Paid change to') ?> <strong><?= safe_output($scheduledPlan['name'], '') ?></strong> on
                         <strong><?= safe_output(date('d M Y', strtotime((string)$scheduledPlan['at'])), '') ?></strong>
-                        <span class="text-muted">(end of the period already paid). Applying a plan below cancels it.</span></p>
+                        <span class="text-muted"><?= t('(end of the period already paid). Applying a plan below cancels it.') ?></span></p>
                     <?php endif; ?>
                     <?php if (!empty($addonGrants)): ?>
-                    <p class="small mb-1 fw-semibold">Extras bought</p>
+                    <p class="small mb-1 fw-semibold"><?= t('Extras bought') ?></p>
                     <ul class="small mb-3 ps-3">
                         <?php foreach ($addonGrants as $g): ?>
                         <li>+<?= (int)$g['units'] ?> <?= $g['quota'] === 'max_shops' ? 'shop(s)' : 'user(s)' ?>,
@@ -680,7 +670,7 @@ if ($hasContext ?? false):
                     </ul>
                     <?php endif; ?>
                     <?php if (!$plans): ?>
-                        <p class="text-muted small mb-0">No plans created yet — <a href="<?= saUrl('plans') ?>">create one</a> to apply it here.</p>
+                        <p class="text-muted small mb-0"><?= t('No plans created yet') ?> — <a href="<?= saUrl('plans') ?>"><?= t('create one') ?></a> <?= t('to apply it here.') ?></p>
                     <?php else: ?>
                     <div class="d-flex gap-2 flex-wrap align-items-end">
                         <select class="form-select form-select-sm w-auto" id="f-apply-plan">
@@ -691,21 +681,21 @@ if ($hasContext ?? false):
                             <?php endforeach; ?>
                         </select>
                         <button class="btn btn-sm btn-primary" onclick="applyPlan()" id="btnApplyPlan">
-                            <i class="bi bi-check2-circle me-1"></i> Apply now
+                            <i class="bi bi-check2-circle me-1"></i> <?= t('Apply now') ?>
                         </button>
                         <button class="btn btn-sm btn-outline-primary" onclick="schedulePlan()" id="btnSchedulePlan">
-                            <i class="bi bi-calendar-event me-1"></i> Schedule for end of period
+                            <i class="bi bi-calendar-event me-1"></i> <?= t('Schedule for end of period') ?>
                         </button>
                     </div>
                     <div class="form-text">
-                        <b>Apply now</b> sets modules and quotas immediately.
-                        <b>Schedule</b> queues the plan to apply automatically at the end of the current period.
+                        <b><?= t('Apply now') ?></b> <?= t('sets modules and quotas immediately.') ?>
+                        <b><?= t('Schedule') ?></b> <?= t('queues the plan to apply automatically at the end of the current period.') ?>
                     </div>
                     <?php if (!empty($scheduledPlan)): ?>
                     <div class="mt-2 d-flex align-items-center gap-2">
-                        <span class="badge bg-info text-dark"><i class="bi bi-calendar-event me-1"></i>Scheduled: <?= safe_output($scheduledPlan['name'], '') ?> on <?= safe_output(date('d M Y', strtotime((string)$scheduledPlan['at'])), '') ?></span>
+                        <span class="badge bg-info text-dark"><i class="bi bi-calendar-event me-1"></i><?= t('Scheduled:') ?> <?= safe_output($scheduledPlan['name'], '') ?> on <?= safe_output(date('d M Y', strtotime((string)$scheduledPlan['at'])), '') ?></span>
                         <button class="btn btn-sm btn-outline-danger" onclick="clearScheduledPlan()" id="btnClearSchedule">
-                            <i class="bi bi-x-circle me-1"></i> Cancel scheduled change
+                            <i class="bi bi-x-circle me-1"></i> <?= t('Cancel scheduled change') ?>
                         </button>
                     </div>
                     <?php endif; ?>
@@ -718,7 +708,7 @@ if ($hasContext ?? false):
         <!-- P5 — Operator Notes ------------------------------------------------ -->
         <div class="col-12">
             <div class="card detail-card">
-                <div class="card-header"><i class="bi bi-journal-text text-primary me-1"></i> Operator Notes</div>
+                <div class="card-header"><i class="bi bi-journal-text text-primary me-1"></i> <?= t('Operator Notes') ?></div>
                 <div class="card-body">
                     <form id="notesForm">
                         <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
@@ -726,11 +716,11 @@ if ($hasContext ?? false):
                         <div class="mb-2">
                             <textarea class="form-control form-control-sm font-monospace"
                                       name="notes" id="f-notes" rows="4" maxlength="1000"
-                                      placeholder="Internal notes visible to all operators…"><?= htmlspecialchars($tenant['notes'] ?? '', ENT_QUOTES) ?></textarea>
+                                      placeholder="<?= htmlspecialchars(t('Internal notes visible to all operators…')) ?>"><?= htmlspecialchars($tenant['notes'] ?? '', ENT_QUOTES) ?></textarea>
                             <div class="form-text d-flex justify-content-between">
                                 <span>
                                 <?php if (!empty($tenant['notes_updated_at'])): ?>
-                                    Last updated
+                                    <?= t('Last updated') ?>
                                     <?php
                                     // Resolve updater email from the control DB (best-effort)
                                     $notesUpdaterEmail = '';
@@ -746,14 +736,14 @@ if ($hasContext ?? false):
                                     <?= htmlspecialchars($notesUpdaterEmail ? 'by ' . $notesUpdaterEmail . ' on ' : 'on ', ENT_QUOTES) ?>
                                     <?= date('d M Y H:i', strtotime($tenant['notes_updated_at'])) ?>
                                 <?php else: ?>
-                                    No notes yet.
+                                    <?= t('No notes yet.') ?>
                                 <?php endif; ?>
                                 </span>
                                 <span id="notes-char-count" class="text-muted"></span>
                             </div>
                         </div>
                         <button type="submit" class="btn btn-sm btn-primary" id="btnSaveNotes">
-                            <i class="bi bi-check2-circle me-1"></i> Save Notes
+                            <i class="bi bi-check2-circle me-1"></i> <?= t('Save Notes') ?>
                         </button>
                     </form>
                 </div>
@@ -768,18 +758,15 @@ if ($hasContext ?? false):
         <?php if ($featuresSetup): ?>
         <div class="col-12">
             <div class="card detail-card">
-                <div class="card-header"><i class="bi bi-grid text-primary me-1"></i> Modules</div>
+                <div class="card-header"><i class="bi bi-grid text-primary me-1"></i> <?= t('Modules') ?></div>
                 <div class="card-body">
-                    <p class="mb-2">Module control is not set up on this server yet.</p>
+                    <p class="mb-2"><?= t('Module control is not set up on this server yet.') ?></p>
                     <p class="text-muted small mb-0">
-                        The control database is created by an operator step, never by a deploy
-                        migration, so its new tables do not appear on their own. Run this once on
-                        this host and reload:
+                        <?= t('The control database is created by an operator step, never by a deploy migration, so its new tables do not appear on their own. Run this once on this host and reload:') ?>
                     </p>
-                    <pre class="mt-2 mb-0 p-2 rounded" style="background:#e7f0ff;border:1px solid #b6ccfe"><code>php scripts/setup_control_db.php</code></pre>
+                    <pre class="mt-2 mb-0 p-2 rounded" style="background:#e7f0ff;border:1px solid #b6ccfe"><code><?= t('php scripts/setup_control_db.php') ?></code></pre>
                     <p class="text-muted small mt-2 mb-0">
-                        Nothing is broken in the meantime — until it is run, every tenant simply has
-                        access to every module, exactly as before.
+                        <?= t('Nothing is broken in the meantime — until it is run, every tenant simply has access to every module, exactly as before.') ?>
                     </p>
                 </div>
             </div>
@@ -790,18 +777,15 @@ if ($hasContext ?? false):
         <div class="col-12">
             <div class="card detail-card">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span><i class="bi bi-grid text-primary me-1"></i> Modules</span>
+                    <span><i class="bi bi-grid text-primary me-1"></i> <?= t('Modules') ?></span>
                     <button class="btn btn-sm btn-primary" onclick="saveFeatures()" id="btnSaveFeatures">
-                        <i class="bi bi-save me-1"></i> Save modules
+                        <i class="bi bi-save me-1"></i> <?= t('Save modules') ?>
                     </button>
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-3">
-                        What this company's subscription includes. Switching a module off hides it
-                        completely — from the menu, from direct links and from its API — for
-                        <strong>every user in this company, including their own administrator</strong>.
-                        Their data is never deleted; switching it back on restores access unchanged.
-                        No other tenant is affected.
+                        <?= t('What this company\'s subscription includes. Switching a module off hides it completely — from the menu, from direct links and from its API — for') ?>
+                        <strong><?= t('every user in this company, including their own administrator') ?></strong><?= t('. Their data is never deleted; switching it back on restores access unchanged. No other tenant is affected.') ?>
                     </p>
 
                     <?php
@@ -840,7 +824,7 @@ if ($hasContext ?? false):
                                         </label>
                                         <?php if ($f['key'] === 'pos'): ?>
                                         <button type="button" class="btn btn-sm btn-outline-secondary py-0 px-2" style="font-size:.72rem" onclick="openPosMoreModal()">
-                                            More
+                                            <?= t('More') ?>
                                         </button>
                                         <?php endif; ?>
                                     </div>
@@ -864,9 +848,7 @@ if ($hasContext ?? false):
 
                     <div class="small text-muted mt-3">
                         <i class="bi bi-info-circle me-1"></i>
-                        A module marked <em>Removed platform-wide</em> cannot be switched on here —
-                        change that on the <a href="<?= saUrl('features') ?>">Modules (platform)</a> page, which
-                        affects every tenant at once.
+                        <?= t('A module marked') ?> <em><?= t('Removed platform-wide') ?></em> <?= t('cannot be switched on here — change that on the') ?> <a href="<?= saUrl('features') ?>"><?= t('Modules (platform)') ?></a> <?= t('page, which affects every tenant at once.') ?>
                     </div>
                 </div>
             </div>
@@ -881,38 +863,35 @@ if ($hasContext ?? false):
         <div class="col-12">
             <div class="card detail-card">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span><i class="bi bi-speedometer text-primary me-1"></i> Usage &amp; Limits</span>
+                    <span><i class="bi bi-speedometer text-primary me-1"></i> <?= t('Usage & Limits') ?></span>
                     <button class="btn btn-sm btn-outline-primary" onclick="checkUsage()" id="btnCheckUsage">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Check current usage
+                        <i class="bi bi-arrow-clockwise me-1"></i> <?= t('Check current usage') ?>
                     </button>
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-3">
-                        Caps how many active staff accounts and how much uploaded storage this company
-                        may use. Leave a field blank for unlimited. "Current usage" is read on demand —
-                        it is not kept on this page automatically, and is refreshed the moment this tab
-                        is first opened.
+                        <?= t('Caps how many active staff accounts and how much uploaded storage this company may use. Leave a field blank for unlimited. "Current usage" is read on demand — it is not kept on this page automatically, and is refreshed the moment this tab is first opened.') ?>
                     </p>
 
                     <div class="row g-3">
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Max active users</label>
+                            <label class="form-label small fw-semibold"><?= t('Max active users') ?></label>
                             <input type="text" inputmode="numeric" class="form-control" id="f-max-users"
-                                   placeholder="Unlimited"
+                                   placeholder="<?= htmlspecialchars(t('Unlimited')) ?>"
                                    value="<?= $tenant['max_users'] !== null ? (int)$tenant['max_users'] : '' ?>">
-                            <div class="form-text" id="usage-users">Current usage not checked yet.</div>
+                            <div class="form-text" id="usage-users"><?= t('Current usage not checked yet.') ?></div>
                         </div>
                         <div class="col-sm-6">
-                            <label class="form-label small fw-semibold">Max storage (MB)</label>
+                            <label class="form-label small fw-semibold"><?= t('Max storage (MB)') ?></label>
                             <input type="text" inputmode="numeric" class="form-control" id="f-max-storage"
-                                   placeholder="Unlimited"
+                                   placeholder="<?= htmlspecialchars(t('Unlimited')) ?>"
                                    value="<?= $tenant['max_storage_mb'] !== null ? (int)$tenant['max_storage_mb'] : '' ?>">
-                            <div class="form-text" id="usage-storage">Current usage not checked yet.</div>
+                            <div class="form-text" id="usage-storage"><?= t('Current usage not checked yet.') ?></div>
                         </div>
                     </div>
 
                     <button class="btn btn-primary mt-3" onclick="saveQuotas()" id="btnSaveQuotas">
-                        <i class="bi bi-save me-1"></i> Save limits
+                        <i class="bi bi-save me-1"></i> <?= t('Save limits') ?>
                     </button>
                 </div>
             </div>
@@ -920,30 +899,30 @@ if ($hasContext ?? false):
 
         <div class="col-12">
             <div class="card detail-card">
-                <div class="card-header"><i class="bi bi-heart-pulse text-primary me-1"></i> Deploy / Migration Health</div>
+                <div class="card-header"><i class="bi bi-heart-pulse text-primary me-1"></i> <?= t('Deploy / Migration Health') ?></div>
                 <div class="card-body">
                     <?php if ($migrationHealth['total'] === 0): ?>
-                        <p class="text-muted small mb-0">No tenant-specific migrations recorded yet for this company.</p>
+                        <p class="text-muted small mb-0"><?= t('No tenant-specific migrations recorded yet for this company.') ?></p>
                     <?php else: ?>
                         <p class="mb-2">
-                            <?= (int)$migrationHealth['total'] ?> migration<?= $migrationHealth['total'] === 1 ? '' : 's' ?> run for this tenant —
+                            <?= (int)$migrationHealth['total'] ?> migration<?= $migrationHealth['total'] === 1 ? '' : 's' ?> <?= t('run for this tenant') ?> —
                             <?php if ($migrationHealth['failed'] > 0): ?>
                                 <span class="badge" style="background:#dc3545;color:#fff"><?= (int)$migrationHealth['failed'] ?> failed</span>
                             <?php else: ?>
-                                <span class="badge" style="background:#198754;color:#fff">all succeeded</span>
+                                <span class="badge" style="background:#198754;color:#fff"><?= t('all succeeded') ?></span>
                             <?php endif; ?>
                         </p>
                         <?php if ($migrationHealth['last_failure']): ?>
                         <div class="alert alert-danger small mb-0">
-                            <strong>Last failure:</strong> <code><?= safe_output($migrationHealth['last_failure']['migration_name'], '') ?></code>
+                            <strong><?= t('Last failure:') ?></strong> <code><?= safe_output($migrationHealth['last_failure']['migration_name'], '') ?></code>
                             on <?= safe_output($migrationHealth['last_failure']['created_at'], '') ?><br>
-                            <?= safe_output($migrationHealth['last_failure']['message'] ?? '', 'No detail recorded.') ?>
+                            <?= safe_output($migrationHealth['last_failure']['message'] ?? '', t('No detail recorded.')) ?>
                         </div>
                         <?php elseif (!empty($migrationHealth['last_resolved'])): ?>
                         <p class="text-muted small mb-0">
                             <i class="bi bi-info-circle me-1"></i>
                             <code><?= safe_output($migrationHealth['last_resolved']['migration_name'], '') ?></code>
-                            failed on <?= safe_output($migrationHealth['last_resolved']['created_at'], '') ?> and succeeded on a later run — nothing to fix.
+                            <?= t('failed on') ?> <?= safe_output($migrationHealth['last_resolved']['created_at'], '') ?> <?= t('and succeeded on a later run — nothing to fix.') ?>
                         </p>
                         <?php endif; ?>
                     <?php endif; ?>
@@ -954,35 +933,33 @@ if ($hasContext ?? false):
         <div class="col-12">
             <div class="card detail-card">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span><i class="bi bi-shop text-primary me-1"></i> Shops &amp; Records</span>
+                    <span><i class="bi bi-shop text-primary me-1"></i> <?= t('Shops & Records') ?></span>
                     <button class="btn btn-sm btn-outline-primary" onclick="loadOperationalSnapshot()" id="btnLoadOpSnapshot">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Load
+                        <i class="bi bi-arrow-clockwise me-1"></i> <?= t('Load') ?>
                     </button>
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-3">
-                        A rough size/activity signal for this company — active shops, and total row
-                        counts in their core modules. Loaded on demand, refreshed the moment this tab is
-                        first opened; not a report, and nothing here is kept automatically.
+                        <?= t('A rough size/activity signal for this company — active shops, and total row counts in their core modules. Loaded on demand, refreshed the moment this tab is first opened; not a report, and nothing here is kept automatically.') ?>
                     </p>
-                    <div id="opSnapshotEmpty" class="text-muted small">Not loaded yet.</div>
+                    <div id="opSnapshotEmpty" class="text-muted small"><?= t('Not loaded yet.') ?></div>
                     <div id="opSnapshotWrap" class="d-none">
                         <div class="row g-3 text-center">
                             <div class="col-6 col-md-3">
                                 <div class="fs-4 fw-bold text-primary" id="opShops">0</div>
-                                <div class="small text-muted">Active shops</div>
+                                <div class="small text-muted"><?= t('Active shops') ?></div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="fs-4 fw-bold" id="opProducts">0</div>
-                                <div class="small text-muted">Products</div>
+                                <div class="small text-muted"><?= t('Products') ?></div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="fs-4 fw-bold" id="opCustomers">0</div>
-                                <div class="small text-muted">Customers</div>
+                                <div class="small text-muted"><?= t('Customers') ?></div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="fs-4 fw-bold" id="opInvoices">0</div>
-                                <div class="small text-muted">Receipts &amp; Invoices</div>
+                                <div class="small text-muted"><?= t('Receipts & Invoices') ?></div>
                             </div>
                         </div>
                     </div>
@@ -993,17 +970,14 @@ if ($hasContext ?? false):
         <div class="col-12">
             <div class="card detail-card">
                 <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
-                    <span><i class="bi bi-people text-primary me-1"></i> Users</span>
+                    <span><i class="bi bi-people text-primary me-1"></i> <?= t('Users') ?></span>
                     <button class="btn btn-sm btn-outline-primary" onclick="loadUsers()" id="btnLoadUsers">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Load users
+                        <i class="bi bi-arrow-clockwise me-1"></i> <?= t('Load users') ?>
                     </button>
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-3">
-                        Read-only — who has an account in this company, their sign-in name and contact,
-                        whether they're active, and when they last signed in. Loaded on demand, same as
-                        Current usage above; nothing here is kept automatically. For support triage only
-                        — not a way to manage this tenant's staff.
+                        <?= t('Read-only — who has an account in this company, their sign-in name and contact, whether they\'re active, and when they last signed in. Loaded on demand, same as Current usage above; nothing here is kept automatically. For support triage only — not a way to manage this tenant\'s staff.') ?>
                     </p>
                     <div id="usersSummary" class="d-none mb-3">
                         <div class="d-flex flex-wrap gap-2 mb-2" id="usersRoleBadges"></div>
@@ -1012,10 +986,10 @@ if ($hasContext ?? false):
                     <!-- Raised BEFORE a lockout, not during one: an active admin with no
                          address on file cannot use "Forgot password?" at all. -->
                     <div id="usersNoRecovery" class="alert alert-warning py-2 px-3 small d-none mb-3"></div>
-                    <div id="usersEmpty" class="text-muted small">Not loaded yet.</div>
+                    <div id="usersEmpty" class="text-muted small"><?= t('Not loaded yet.') ?></div>
                     <div id="usersTableWrap" class="table-responsive d-none">
                         <table class="table table-sm align-middle mb-0">
-                            <thead><tr><th>Name</th><th>Username</th><th>Email</th><th>Phone</th><th>Role</th><th>Status</th><th>Last login</th><th class="text-end">Actions</th></tr></thead>
+                            <thead><tr><th><?= t('Name') ?></th><th><?= t('Username') ?></th><th><?= t('Email') ?></th><th><?= t('Phone') ?></th><th><?= t('Role') ?></th><th><?= t('Status') ?></th><th><?= t('Last login') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                             <tbody id="usersTableBody"></tbody>
                         </table>
                     </div>
@@ -1030,14 +1004,14 @@ if ($hasContext ?? false):
     <div class="row g-3">
         <div class="col-12">
             <div class="card detail-card">
-                <div class="card-header"><i class="bi bi-clock-history text-primary me-1"></i> History</div>
+                <div class="card-header"><i class="bi bi-clock-history text-primary me-1"></i> <?= t('History') ?></div>
                 <div class="card-body p-0">
                     <?php if (!$log): ?>
-                        <div class="p-3 text-muted small">No lifecycle actions recorded.</div>
+                        <div class="p-3 text-muted small"><?= t('No lifecycle actions recorded.') ?></div>
                     <?php else: ?>
                     <div class="table-responsive">
                         <table class="table table-sm mb-0 align-middle">
-                            <thead><tr><th>When</th><th>Action</th><th>By</th><th>Detail</th></tr></thead>
+                            <thead><tr><th><?= t('When') ?></th><th><?= t('Action') ?></th><th><?= t('By') ?></th><th><?= t('Detail') ?></th></tr></thead>
                             <tbody>
                             <?php foreach ($log as $l): ?>
                                 <tr>
@@ -1077,30 +1051,30 @@ if ($hasContext ?? false):
         <!-- Subscription status card -->
         <div class="col-12">
         <div class="card detail-card">
-            <div class="card-header"><i class="bi bi-shield-check text-primary me-1"></i> Subscription Status</div>
+            <div class="card-header"><i class="bi bi-shield-check text-primary me-1"></i> <?= t('Subscription Status') ?></div>
             <div class="card-body">
                 <div class="row g-3 align-items-center">
                     <div class="col-sm-4">
-                        <div class="small text-muted mb-1">Subscription Ends</div>
+                        <div class="small text-muted mb-1"><?= t('Subscription Ends') ?></div>
                         <?php if ($subEndsAt === null): ?>
-                            <span class="badge bg-secondary">Not set</span>
+                            <span class="badge bg-secondary"><?= t('Not set') ?></span>
                         <?php elseif ($subDaysLeft < 0): ?>
-                            <span class="badge bg-danger">EXPIRED <?= date('d M Y', strtotime($subEndsAt)) ?></span>
+                            <span class="badge bg-danger"><?= t('EXPIRED') ?> <?= date('d M Y', strtotime($subEndsAt)) ?></span>
                         <?php elseif ($subDaysLeft <= 7): ?>
-                            <span class="badge bg-warning text-dark"><?= date('d M Y', strtotime($subEndsAt)) ?> (<?= $subDaysLeft ?>d left)</span>
+                            <span class="badge bg-warning text-dark"><?= date('d M Y', strtotime($subEndsAt)) ?> (<?= $subDaysLeft ?><?= t('d left)') ?></span>
                         <?php else: ?>
-                            <span class="badge bg-success"><?= date('d M Y', strtotime($subEndsAt)) ?> (<?= $subDaysLeft ?>d left)</span>
+                            <span class="badge bg-success"><?= date('d M Y', strtotime($subEndsAt)) ?> (<?= $subDaysLeft ?><?= t('d left)') ?></span>
                         <?php endif; ?>
                     </div>
                     <div class="col-sm-4">
-                        <div class="small text-muted mb-1">Payment Status</div>
+                        <div class="small text-muted mb-1"><?= t('Payment Status') ?></div>
                         <?php
                         $psMap = ['current' => 'bg-success', 'pending' => 'bg-warning text-dark', 'overdue' => 'bg-danger', 'none' => 'bg-secondary'];
                         echo '<span class="badge ' . ($psMap[$payStatus] ?? 'bg-secondary') . '">' . ucfirst($payStatus) . '</span>';
                         ?>
                     </div>
                     <div class="col-sm-4">
-                        <div class="small text-muted mb-1">Billing Cycle</div>
+                        <div class="small text-muted mb-1"><?= t('Billing Cycle') ?></div>
                         <span class="fw-semibold"><?= htmlspecialchars($cycleLabel, ENT_QUOTES) ?></span>
                         <?php if ($tenant['billing_amount_tzs'] ?? 0): ?>
                         <br><small class="text-muted"><?= number_format((int)$tenant['billing_amount_tzs']) ?> TZS</small>
@@ -1109,10 +1083,10 @@ if ($hasContext ?? false):
                 </div>
                 <div class="mt-3">
                     <button class="btn btn-success" data-bs-toggle="modal" data-bs-target="#paymentModal">
-                        <i class="bi bi-plus-circle me-1"></i> Record Payment
+                        <i class="bi bi-plus-circle me-1"></i> <?= t('Record Payment') ?>
                     </button>
                     <?php if (($payStatus === 'overdue' || $payStatus === 'pending') && $subEndsAt !== null): ?>
-                    <span class="ms-3 text-warning small"><i class="bi bi-exclamation-triangle me-1"></i>Subscription overdue or pending — record a payment to mark as current.</span>
+                    <span class="ms-3 text-warning small"><i class="bi bi-exclamation-triangle me-1"></i><?= t('Subscription overdue or pending — record a payment to mark as current.') ?></span>
                     <?php endif; ?>
                 </div>
             </div>
@@ -1122,24 +1096,24 @@ if ($hasContext ?? false):
         <!-- Paid by (the BJP customer linked to this tenant) -->
         <div class="col-12">
         <div class="card detail-card">
-            <div class="card-header"><i class="bi bi-person-badge text-primary me-1"></i> Paid by (BJP customer)</div>
+            <div class="card-header"><i class="bi bi-person-badge text-primary me-1"></i> <?= t('Paid by (BJP customer)') ?></div>
             <div class="card-body small">
             <?php if (!array_key_exists('vendor_customer_id', $tenant)): ?>
-                <span class="text-muted">The control database has not been upgraded for this yet — run <code>php scripts/setup_control_db.php</code>.</span>
+                <span class="text-muted"><?= t('The control database has not been upgraded for this yet — run') ?> <code><?= t('php scripts/setup_control_db.php') ?></code>.</span>
             <?php elseif (empty($tenant['vendor_customer_id'])): ?>
-                <span class="text-muted">Not linked. Link it from BJP's system: <strong>Customer Visits</strong> (mark the visit joined with this company's web address, then <em>Make real customer</em>) or the customer's page (<em>Platform company → Link</em>). Until then, paid BJP invoices cannot extend this tenant automatically.</span>
+                <span class="text-muted"><?= t('Not linked. Link it from BJP\'s system:') ?> <strong><?= t('Customer Visits') ?></strong> <?= t('(mark the visit joined with this company\'s web address, then') ?> <em><?= t('Make real customer') ?></em><?= t(') or the customer\'s page (') ?><em><?= t('Platform company → Link') ?></em><?= t('). Until then, paid BJP invoices cannot extend this tenant automatically.') ?></span>
             <?php else: ?>
                 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                     <div><span class="fw-semibold"><?= safe_output($tenant['vendor_customer_label'] ?? '', 'Customer #' . (int)$tenant['vendor_customer_id']) ?></span>
-                        <div class="text-muted">A fully paid BJP invoice for this customer's subscription service extends this tenant automatically.</div></div>
-                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnVendorUnlink"><i class="bi bi-x-lg me-1"></i>Remove link</button>
+                        <div class="text-muted"><?= t('A fully paid BJP invoice for this customer\'s subscription service extends this tenant automatically.') ?></div></div>
+                    <button type="button" class="btn btn-sm btn-outline-danger" id="btnVendorUnlink"><i class="bi bi-x-lg me-1"></i><?= t('Remove link') ?></button>
                 </div>
             <?php endif; ?>
             <?php foreach (($bridgeAlerts ?? []) as $ba): ?>
                 <div class="alert alert-warning py-2 px-2 mt-2 mb-0 d-flex justify-content-between align-items-start gap-2">
-                    <div><strong>Invoice <?= safe_output($ba['invoice_ref'], '') ?>:</strong> <?= safe_output($ba['message'], '') ?>
+                    <div><strong><?= t('Invoice') ?> <?= safe_output($ba['invoice_ref'], '') ?>:</strong> <?= safe_output($ba['message'], '') ?>
                         <div class="text-muted" style="font-size:.75rem"><?= safe_output($ba['created_at'], '') ?></div></div>
-                    <button type="button" class="btn btn-sm btn-outline-primary" data-resolve-alert="<?= (int)$ba['id'] ?>">Done</button>
+                    <button type="button" class="btn btn-sm btn-outline-primary" data-resolve-alert="<?= (int)$ba['id'] ?>"><?= t('Done') ?></button>
                 </div>
             <?php endforeach; ?>
             </div>
@@ -1149,21 +1123,21 @@ if ($hasContext ?? false):
         <!-- Payment history card -->
         <div class="col-12">
         <div class="card detail-card">
-            <div class="card-header"><i class="bi bi-clock-history text-secondary me-1"></i> Payment History</div>
+            <div class="card-header"><i class="bi bi-clock-history text-secondary me-1"></i> <?= t('Payment History') ?></div>
             <?php if (empty($paymentHistory)): ?>
-            <div class="card-body text-muted small">No payments recorded yet.</div>
+            <div class="card-body text-muted small"><?= t('No payments recorded yet.') ?></div>
             <?php else: ?>
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Recorded</th>
-                            <th>Amount</th>
-                            <th>Duration</th>
-                            <th>Starts</th>
-                            <th>Ends</th>
-                            <th>By</th>
-                            <th>Notes</th>
+                            <th><?= t('Recorded') ?></th>
+                            <th><?= t('Amount') ?></th>
+                            <th><?= t('Duration') ?></th>
+                            <th><?= t('Starts') ?></th>
+                            <th><?= t('Ends') ?></th>
+                            <th><?= t('By') ?></th>
+                            <th><?= t('Notes') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -1175,7 +1149,7 @@ if ($hasContext ?? false):
                             <td class="small"><?= date('d M Y', strtotime((string)$p['starts_at'])) ?></td>
                             <td class="small"><?= date('d M Y', strtotime((string)$p['ends_at'])) ?></td>
                             <td class="small text-muted"><?= ($p['source'] ?? 'manual') === 'vendor_invoice'
-                                ? '<span class="badge" style="background:#cfe2ff;color:#084298">BJP invoice ' . htmlspecialchars((string)$p['source_ref'], ENT_QUOTES) . '</span>'
+                                ? '<span class="badge" style="background:#cfe2ff;color:#084298">' . t('BJP invoice') . ' ' . htmlspecialchars((string)$p['source_ref'], ENT_QUOTES) . '</span>'
                                 : htmlspecialchars($p['recorded_by_email'] ?? 'system', ENT_QUOTES) ?></td>
                             <td class="small text-muted"><?= htmlspecialchars($p['notes'] ?? '', ENT_QUOTES) ?></td>
                         </tr>
@@ -1192,50 +1166,50 @@ if ($hasContext ?? false):
         <div class="card detail-card border-secondary-subtle">
             <div class="card-header bg-light" style="cursor:pointer" data-bs-toggle="collapse" data-bs-target="#billingOverride">
                 <i class="bi bi-sliders text-secondary me-1"></i>
-                <span class="text-secondary small">Manual Billing Override</span>
+                <span class="text-secondary small"><?= t('Manual Billing Override') ?></span>
                 <i class="bi bi-chevron-down float-end text-secondary small mt-1"></i>
             </div>
             <div class="collapse" id="billingOverride">
             <div class="card-body">
-                <p class="small text-muted">Use this only to manually adjust billing fields without recording a payment.</p>
+                <p class="small text-muted"><?= t('Use this only to manually adjust billing fields without recording a payment.') ?></p>
                 <form id="billingForm">
                     <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                     <input type="hidden" name="tenant_id" value="<?= $id ?>">
                     <div class="row g-3">
                         <div class="col-sm-6 col-md-3">
-                            <label class="form-label fw-semibold small">Billing Cycle</label>
+                            <label class="form-label fw-semibold small"><?= t('Billing Cycle') ?></label>
                             <select name="billing_cycle" class="form-select form-select-sm">
-                                <option value="">— not set —</option>
-                                <option value="monthly"   <?= ($tenant['billing_cycle'] ?? '') === 'monthly'   ? 'selected' : '' ?>>Monthly</option>
-                                <option value="quarterly" <?= ($tenant['billing_cycle'] ?? '') === 'quarterly' ? 'selected' : '' ?>>Quarterly (3m)</option>
-                                <option value="biannual"  <?= ($tenant['billing_cycle'] ?? '') === 'biannual'  ? 'selected' : '' ?>>Bi-annual (6m)</option>
-                                <option value="annual"    <?= ($tenant['billing_cycle'] ?? '') === 'annual'    ? 'selected' : '' ?>>Annual (12m)</option>
+                                <option value="">— <?= t('not set') ?> —</option>
+                                <option value="monthly"   <?= ($tenant['billing_cycle'] ?? '') === 'monthly'   ? 'selected' : '' ?>><?= t('Monthly') ?></option>
+                                <option value="quarterly" <?= ($tenant['billing_cycle'] ?? '') === 'quarterly' ? 'selected' : '' ?>><?= t('Quarterly (3m)') ?></option>
+                                <option value="biannual"  <?= ($tenant['billing_cycle'] ?? '') === 'biannual'  ? 'selected' : '' ?>><?= t('Bi-annual (6m)') ?></option>
+                                <option value="annual"    <?= ($tenant['billing_cycle'] ?? '') === 'annual'    ? 'selected' : '' ?>><?= t('Annual (12m)') ?></option>
                             </select>
                         </div>
                         <div class="col-sm-6 col-md-3">
-                            <label class="form-label fw-semibold small">Amount (TZS)</label>
+                            <label class="form-label fw-semibold small"><?= t('Amount (TZS)') ?></label>
                             <input type="number" name="billing_amount_tzs" class="form-control form-control-sm"
                                    min="0" step="1"
                                    value="<?= (int)($tenant['billing_amount_tzs'] ?? 0) ?: '' ?>">
                         </div>
                         <div class="col-sm-6 col-md-3">
-                            <label class="form-label fw-semibold small">Next Billing Date</label>
+                            <label class="form-label fw-semibold small"><?= t('Next Billing Date') ?></label>
                             <input type="date" name="next_billing_date" class="form-control form-control-sm"
                                    value="<?= htmlspecialchars($tenant['next_billing_date'] ?? '', ENT_QUOTES) ?>">
                         </div>
                         <div class="col-sm-6 col-md-3">
-                            <label class="form-label fw-semibold small">Payment Status</label>
+                            <label class="form-label fw-semibold small"><?= t('Payment Status') ?></label>
                             <select name="payment_status" class="form-select form-select-sm">
-                                <option value="none"    <?= $payStatus === 'none'    ? 'selected' : '' ?>>Not set</option>
-                                <option value="current" <?= $payStatus === 'current' ? 'selected' : '' ?>>Current</option>
-                                <option value="pending" <?= $payStatus === 'pending' ? 'selected' : '' ?>>Pending</option>
-                                <option value="overdue" <?= $payStatus === 'overdue' ? 'selected' : '' ?>>Overdue</option>
+                                <option value="none"    <?= $payStatus === 'none'    ? 'selected' : '' ?>><?= t('Not set') ?></option>
+                                <option value="current" <?= $payStatus === 'current' ? 'selected' : '' ?>><?= t('Current') ?></option>
+                                <option value="pending" <?= $payStatus === 'pending' ? 'selected' : '' ?>><?= t('Pending') ?></option>
+                                <option value="overdue" <?= $payStatus === 'overdue' ? 'selected' : '' ?>><?= t('Overdue') ?></option>
                             </select>
                         </div>
                     </div>
                     <div class="mt-3">
                         <button type="submit" class="btn btn-sm btn-outline-secondary" id="btnSaveBilling">
-                            <i class="bi bi-check2-circle me-1"></i> Save Override
+                            <i class="bi bi-check2-circle me-1"></i> <?= t('Save Override') ?>
                         </button>
                     </div>
                 </form>
@@ -1253,7 +1227,7 @@ if ($hasContext ?? false):
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header bg-success text-white">
-                    <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> Record Payment</h5>
+                    <h5 class="modal-title"><i class="bi bi-plus-circle me-1"></i> <?= t('Record Payment') ?></h5>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
                 </div>
                 <form id="paymentForm" autocomplete="off">
@@ -1263,54 +1237,54 @@ if ($hasContext ?? false):
                         <div id="paymentMsg" class="mb-2"></div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Amount Paid (TZS) <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Amount Paid (TZS)') ?> <span class="text-danger">*</span></label>
                             <input type="number" name="amount_tzs" class="form-control" min="1" step="1" required
                                    placeholder="e.g. 50000">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Subscription Duration <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Subscription Duration') ?> <span class="text-danger">*</span></label>
                             <div class="row g-2" id="durationBtns">
-                                <div class="col-6"><button type="button" class="btn btn-outline-secondary w-100 duration-btn" data-months="1">1 Month</button></div>
-                                <div class="col-6"><button type="button" class="btn btn-outline-secondary w-100 duration-btn" data-months="3">3 Months</button></div>
-                                <div class="col-6"><button type="button" class="btn btn-outline-secondary w-100 duration-btn" data-months="6">6 Months</button></div>
-                                <div class="col-6"><button type="button" class="btn btn-outline-success w-100 duration-btn" data-months="12">12 Months (Annual)</button></div>
+                                <div class="col-6"><button type="button" class="btn btn-outline-secondary w-100 duration-btn" data-months="1"><?= t('1 Month') ?></button></div>
+                                <div class="col-6"><button type="button" class="btn btn-outline-secondary w-100 duration-btn" data-months="3"><?= t('3 Months') ?></button></div>
+                                <div class="col-6"><button type="button" class="btn btn-outline-secondary w-100 duration-btn" data-months="6"><?= t('6 Months') ?></button></div>
+                                <div class="col-6"><button type="button" class="btn btn-outline-success w-100 duration-btn" data-months="12"><?= t('12 Months (Annual)') ?></button></div>
                             </div>
                             <input type="hidden" name="duration_months" id="selectedDuration" required>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Starts From</label>
+                            <label class="form-label fw-semibold"><?= t('Starts From') ?></label>
                             <input type="date" name="starts_at" id="paymentStartsAt" class="form-control"
                                    value="<?= date('Y-m-d') ?>">
                         </div>
 
-                        <div class="form-text mb-2">If the tenant is already paid up (or still on trial) past this date, the new period starts when the current one ends — no days are lost.</div>
+                        <div class="form-text mb-2"><?= t('If the tenant is already paid up (or still on trial) past this date, the new period starts when the current one ends — no days are lost.') ?></div>
 
                         <div class="alert alert-info py-2 small" id="subPreview" style="display:none">
                             <i class="bi bi-info-circle me-1"></i>
-                            Subscription will run until <strong id="previewEndsAt">—</strong>
+                            <?= t('Subscription will run until') ?> <strong id="previewEndsAt">—</strong>
                         </div>
 
                         <?php if (($tenant['status'] ?? '') === 'suspended'): ?>
                         <div class="mb-3 form-check">
                             <input type="checkbox" class="form-check-input" name="activate" value="1" id="chkActivate" checked>
                             <label class="form-check-label" for="chkActivate">
-                                Also <strong>re-activate</strong> this tenant (currently suspended)
+                                <?= t('Also') ?> <strong>re-activate</strong> <?= t('this tenant (currently suspended)') ?>
                             </label>
                         </div>
                         <?php endif; ?>
 
                         <div class="mb-1">
-                            <label class="form-label fw-semibold small">Notes (optional)</label>
+                            <label class="form-label fw-semibold small"><?= t('Notes (optional)') ?></label>
                             <input type="text" name="notes" class="form-control form-control-sm"
-                                   maxlength="500" placeholder="e.g. Cash payment received by Wambura">
+                                   maxlength="500" placeholder="<?= htmlspecialchars(t('e.g. Cash payment received by Wambura')) ?>">
                         </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                         <button type="submit" class="btn btn-success" id="btnRecordPayment">
-                            <i class="bi bi-check2-circle me-1"></i> Record Payment
+                            <i class="bi bi-check2-circle me-1"></i> <?= t('Record Payment') ?>
                         </button>
                     </div>
                 </form>
@@ -1340,11 +1314,11 @@ $__ends   = tenantAccessEndsAt($tenant);
 $__left   = tenantDaysRemaining($tenant);
 $__clock  = ($tenant['status'] ?? '') === 'trial' ? 'trial' : 'subscription';
 $__hint   = $__ends === null
-    ? 'This tenant has no expiry date set, so extending starts the clock from today.'
-    : 'Their ' . $__clock . ' runs to ' . date('d M Y', strtotime($__ends))
+    ? t('This tenant has no expiry date set, so extending starts the clock from today.')
+    : t('Their ') . $__clock . ' runs to ' . date('d M Y', strtotime($__ends))
       . ($__left !== null && $__left < 0
             ? ' (' . abs($__left) . ' day' . (abs($__left) === 1 ? '' : 's') . ' ago). Days are added from today.'
-            : '. Days are added to that date.');
+            : t('. Days are added to that date.'));
 ?>
 const EXPIRY_HINT        = <?= json_encode($__hint, JSON_UNESCAPED_UNICODE) ?>;
 const PLATFORM_GRACE_DAYS = <?= (int)tenantDefaultGraceDays() ?>;
@@ -1357,7 +1331,7 @@ $.ajaxSetup({ headers: { 'X-CSRF-Token': SA_CSRF_TOKEN } });
 // on page load without waiting for an explicit click.
 (function loadTenantProfile() {
     if (TENANT_DELETED) {
-        $('#profileLoading').text('This tenant has been deleted — no profile to read.');
+        $('#profileLoading').text(<?= tj('This tenant has been deleted — no profile to read.') ?>);
         return;
     }
     $.ajax({
@@ -1399,10 +1373,10 @@ $.ajaxSetup({ headers: { 'X-CSRF-Token': SA_CSRF_TOKEN } });
             });
         } else {
             $('#profileLoading').html('<i class="bi bi-exclamation-triangle me-1"></i>'
-                + ((res && res.message) || 'Could not read company profile.'));
+                + ((res && res.message) || <?= tj('Could not read company profile.') ?>));
         }
     }).fail(function () {
-        $('#profileLoading').html('<i class="bi bi-exclamation-triangle me-1"></i>Could not read company profile.');
+        $('#profileLoading').html('<i class="bi bi-exclamation-triangle me-1"></i>'+<?= tj('Could not read company profile.') ?>+'');
     });
 })();
 
@@ -1422,7 +1396,7 @@ $('#pf-relay-toggle').on('change', function () {
              .addClass(on ? 'bg-success' : 'bg-warning');
         if (!r.success) {
             $('#pf-relay-toggle').prop('checked', !on); // revert
-            alert(r.message || 'Could not update setting.');
+            alert(r.message || <?= tj('Could not update setting.') ?>);
         }
     }).fail(function () {
         badge.text('ERR').removeClass('bg-secondary bg-success bg-warning').addClass('bg-danger');
@@ -1466,12 +1440,12 @@ function postAction(data, title, redirect) {
             Swal.fire({ icon: 'success', title: title, text: res.message, timer: 1800, showConfirmButton: false });
             setTimeout(function () { window.location.href = redirect || window.location.href; }, 1800);
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Action failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Action failed.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Action failed.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     });
 }
 
@@ -1484,18 +1458,18 @@ function postAction(data, title, redirect) {
         const btn  = document.getElementById('btnSaveBilling');
         const orig = btn.innerHTML;
         btn.disabled  = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving…';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving…') ?>+'';
         const fd = new FormData(form);
         fetch('/actions/superadmin_tenant_billing.php', { method: 'POST', body: fd })
             .then(r => r.json())
             .then(r => {
                 if (r.success) {
-                    Swal.fire({ icon: 'success', title: 'Saved', text: r.message, timer: 1800, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: r.message, timer: 1800, showConfirmButton: false });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: r.message || 'Could not save billing.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: r.message || <?= tj('Could not save billing.') ?> });
                 }
             })
-            .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }))
+            .catch(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }))
             .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
     });
 })();
@@ -1568,29 +1542,29 @@ function postAction(data, title, redirect) {
         e.preventDefault();
         if (!selectedMonths) {
             document.getElementById('paymentMsg').innerHTML =
-                '<div class="alert alert-warning py-1 small">Please select a duration.</div>';
+                '<div class="alert alert-warning py-1 small">'+<?= tj('Please select a duration.') ?>+'</div>';
             return;
         }
         const btn  = document.getElementById('btnRecordPayment');
         const orig = btn.innerHTML;
         btn.disabled  = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving…';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving…') ?>+'';
         document.getElementById('paymentMsg').innerHTML = '';
         fetch('/actions/superadmin_record_payment.php', { method: 'POST', body: new FormData(form) })
             .then(r => r.json())
             .then(r => {
                 if (r.success) {
-                    Swal.fire({ icon: 'success', title: 'Payment Recorded!', text: r.message,
+                    Swal.fire({ icon: 'success', title: <?= tj('Payment Recorded!') ?>, text: r.message,
                         timer: 2500, showConfirmButton: false })
                         .then(function () { window.location.reload(); });
                 } else {
                     document.getElementById('paymentMsg').innerHTML =
-                        '<div class="alert alert-danger py-1 small">' + (r.message || 'Error saving payment.') + '</div>';
+                        '<div class="alert alert-danger py-1 small">' + (r.message || <?= tj('Error saving payment.') ?>) + '</div>';
                 }
             })
             .catch(function () {
                 document.getElementById('paymentMsg').innerHTML =
-                    '<div class="alert alert-danger py-1 small">Server error. Please try again.</div>';
+                    '<div class="alert alert-danger py-1 small">'+<?= tj('Server error. Please try again.') ?>+'</div>';
             })
             .finally(function () { btn.disabled = false; btn.innerHTML = orig; });
     });
@@ -1617,18 +1591,18 @@ function postAction(data, title, redirect) {
             const btn  = document.getElementById('btnSaveNotes');
             const orig = btn.innerHTML;
             btn.disabled  = true;
-            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Saving…';
+            btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving…') ?>+'';
             const fd = new FormData(form);
             fetch('/actions/superadmin_tenant_notes.php', { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(r => {
                     if (r.success) {
-                        Swal.fire({ icon: 'success', title: 'Saved', text: r.message, timer: 1800, showConfirmButton: false });
+                        Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: r.message, timer: 1800, showConfirmButton: false });
                     } else {
-                        Swal.fire({ icon: 'error', title: 'Error', text: r.message || 'Could not save notes.' });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: r.message || <?= tj('Could not save notes.') ?> });
                     }
                 })
-                .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }))
+                .catch(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }))
                 .finally(() => { btn.disabled = false; btn.innerHTML = orig; });
         });
     }
@@ -1640,20 +1614,20 @@ function postAction(data, title, redirect) {
 // governs — see extendTenantAccess().
 function doExtendAccess() {
     Swal.fire({
-        title: 'Extend access',
+        title: <?= tj('Extend access') ?>,
         html: '<p class="small text-muted mb-2">' + EXPIRY_HINT + '</p>'
             + '<select id="swalExtendDays" class="form-select">'
-            + '<option value="7">+ 7 days</option>'
-            + '<option value="14" selected>+ 14 days</option>'
-            + '<option value="30">+ 30 days</option>'
-            + '<option value="60">+ 60 days</option>'
-            + '<option value="90">+ 90 days</option>'
-            + '<option value="custom">Custom…</option>'
+            + '<option value="7">+ '+<?= tj('7 days') ?>+'</option>'
+            + '<option value="14" selected>+ '+<?= tj('14 days') ?>+'</option>'
+            + '<option value="30">+ '+<?= tj('30 days') ?>+'</option>'
+            + '<option value="60">+ '+<?= tj('60 days') ?>+'</option>'
+            + '<option value="90">+ '+<?= tj('90 days') ?>+'</option>'
+            + '<option value="custom">'+<?= tj('Custom…') ?>+'</option>'
             + '</select>'
-            + '<input id="swalExtendCustom" type="number" min="1" max="365" class="form-control mt-2 d-none" placeholder="Number of days (1–365)">',
+            + '<input id="swalExtendCustom" type="number" min="1" max="365" class="form-control mt-2 d-none" placeholder="'+<?= tj('Number of days (1–365)') ?>.replace(/"/g,'&quot;')+'">',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Extend',
+        confirmButtonText: <?= tj('Extend') ?>,
         didOpen: function () {
             const sel = document.getElementById('swalExtendDays');
             const box = document.getElementById('swalExtendCustom');
@@ -1668,7 +1642,7 @@ function doExtendAccess() {
                 ? parseInt(document.getElementById('swalExtendCustom').value, 10)
                 : parseInt(sel, 10);
             if (!days || days < 1 || days > 365) {
-                Swal.showValidationMessage('Enter a number of days between 1 and 365.');
+                Swal.showValidationMessage(<?= tj('Enter a number of days between 1 and 365.') ?>);
                 return false;
             }
             return days;
@@ -1681,13 +1655,13 @@ function doExtendAccess() {
             data: { _csrf: SA_CSRF_TOKEN, action: 'extend', tenant_id: TENANT_ID, days: result.value }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Access extended', text: res.message, timer: 2400, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Access extended') ?>, text: res.message, timer: 2400, showConfirmButton: false });
                 setTimeout(function () { window.location.reload(); }, 2400);
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not extend access.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not extend access.') ?> });
             }
         }).fail(function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Request failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Request failed.') ?> });
         });
     });
 }
@@ -1707,20 +1681,20 @@ function ymdDiff(a, b) { return Math.round((new Date(b + 'T00:00:00') - new Date
 function doSetTrial() {
     const end0 = TRIAL_END || ymdAdd(TRIAL_START, TRIAL_DEFAULT_DAYS);
     Swal.fire({
-        title: TRIAL_IS_RUNNING ? 'Change free trial dates' : 'Set free trial',
-        html: '<p class="small text-muted text-start mb-3">The company sees <strong>Free trial · days left</strong> on its Subscription page, '
-            + 'counted from the start date. Its status becomes Trial; a paid-until date or expiry suspension is cleared.</p>'
+        title: TRIAL_IS_RUNNING ? <?= tj('Change free trial dates') ?> : <?= tj('Set free trial') ?>,
+        html: '<p class="small text-muted text-start mb-3">'+<?= tj('The company sees') ?>+' <strong>'+<?= tj('Free trial · days left') ?>+'</strong> '+<?= tj('on its Subscription page,') ?>+' '
+            + ''+<?= tj('counted from the start date. Its status becomes Trial; a paid-until date or expiry suspension is cleared.') ?>+'</p>'
             + '<div class="text-start">'
-            + '<label class="form-label small fw-semibold mb-1" for="swalTrialStart">Trial starts</label>'
+            + '<label class="form-label small fw-semibold mb-1" for="swalTrialStart">'+<?= tj('Trial starts') ?>+'</label>'
             + '<input id="swalTrialStart" type="date" class="form-control mb-3" max="' + TODAY_YMD + '" min="' + ymdAdd(TODAY_YMD, -365) + '" value="' + TRIAL_START + '">'
-            + '<label class="form-label small fw-semibold mb-1" for="swalTrialDays">Length (days)</label>'
+            + '<label class="form-label small fw-semibold mb-1" for="swalTrialDays">'+<?= tj('Length (days)') ?>+'</label>'
             + '<input id="swalTrialDays" type="number" class="form-control mb-3" min="1" max="365" value="' + ymdDiff(TRIAL_START, end0) + '">'
-            + '<label class="form-label small fw-semibold mb-1" for="swalTrialEnd">Trial ends</label>'
+            + '<label class="form-label small fw-semibold mb-1" for="swalTrialEnd">'+<?= tj('Trial ends') ?>+'</label>'
             + '<input id="swalTrialEnd" type="date" class="form-control" value="' + end0 + '">'
-            + '<div class="form-text">Default length is ' + TRIAL_DEFAULT_DAYS + ' days. Change the length or pick an end date — they stay in step.</div>'
+            + '<div class="form-text">'+<?= tj('Default length is') ?>+' ' + TRIAL_DEFAULT_DAYS + ' '+<?= tj('days. Change the length or pick an end date — they stay in step.') ?>+'</div>'
             + '</div>',
         showCancelButton: true,
-        confirmButtonText: 'Save trial',
+        confirmButtonText: <?= tj('Save trial') ?>,
         didOpen: function () {
             const s = document.getElementById('swalTrialStart'), n = document.getElementById('swalTrialDays'), e = document.getElementById('swalTrialEnd');
             const fromDays = function () { const d = parseInt(n.value, 10); if (s.value && d >= 1) e.value = ymdAdd(s.value, d); };
@@ -1730,11 +1704,11 @@ function doSetTrial() {
         },
         preConfirm: function () {
             const s = document.getElementById('swalTrialStart').value, e = document.getElementById('swalTrialEnd').value;
-            if (!s) { Swal.showValidationMessage('Choose the date the trial starts.'); return false; }
-            if (s > TODAY_YMD) { Swal.showValidationMessage('The start date cannot be in the future.'); return false; }
-            if (!e || e <= s) { Swal.showValidationMessage('The trial must end after it starts.'); return false; }
-            if (ymdDiff(s, e) > 365) { Swal.showValidationMessage('A trial can be at most 365 days long.'); return false; }
-            if (e < TODAY_YMD) { Swal.showValidationMessage('That trial would already have ended. Choose a later end date.'); return false; }
+            if (!s) { Swal.showValidationMessage(<?= tj('Choose the date the trial starts.') ?>); return false; }
+            if (s > TODAY_YMD) { Swal.showValidationMessage(<?= tj('The start date cannot be in the future.') ?>); return false; }
+            if (!e || e <= s) { Swal.showValidationMessage(<?= tj('The trial must end after it starts.') ?>); return false; }
+            if (ymdDiff(s, e) > 365) { Swal.showValidationMessage(<?= tj('A trial can be at most 365 days long.') ?>); return false; }
+            if (e < TODAY_YMD) { Swal.showValidationMessage(<?= tj('That trial would already have ended. Choose a later end date.') ?>); return false; }
             return { starts: s, ends: e };
         }
     }).then(function (result) {
@@ -1745,34 +1719,34 @@ function doSetTrial() {
             data: { _csrf: SA_CSRF_TOKEN, action: 'set_trial', tenant_id: TENANT_ID, starts: result.value.starts, ends: result.value.ends }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Free trial saved', text: res.message, timer: 2600, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Free trial saved') ?>, text: res.message, timer: 2600, showConfirmButton: false });
                 setTimeout(function () { window.location.reload(); }, 2600);
             } else {
-                Swal.fire({ icon: 'error', title: 'Not saved', text: (res && res.message) || 'Could not set the free trial.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Not saved') ?>, text: (res && res.message) || <?= tj('Could not set the free trial.') ?> });
             }
         }).fail(function (xhr) {
             let msg = 'Request failed.';
             try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (x) {}
-            Swal.fire({ icon: 'error', title: 'Not saved', text: msg });
+            Swal.fire({ icon: 'error', title: <?= tj('Not saved') ?>, text: msg });
         });
     });
 }
 
 function doSetGraceDays() {
     Swal.fire({
-        title: 'Grace period for this tenant',
-        html: 'Days they keep working after their date passes, before they are cut off.'
-            + '<br><br><span class="small text-muted">Leave blank to follow the platform default ('
-            + PLATFORM_GRACE_DAYS + ' days). <strong>0</strong> means cut off the moment it expires.</span>',
+        title: <?= tj('Grace period for this tenant') ?>,
+        html: <?= tj('Days they keep working after their date passes, before they are cut off.') ?>
+            + '<br><br><span class="small text-muted">'+<?= tj('Leave blank to follow the platform default (') ?>+''
+            + PLATFORM_GRACE_DAYS + ' '+<?= tj('days).') ?>+' <strong>0</strong> '+<?= tj('means cut off the moment it expires.') ?>+'</span>',
         input: 'number',
         inputValue: TENANT_GRACE_DAYS === null ? '' : TENANT_GRACE_DAYS,
-        inputAttributes: { min: 0, max: 90, placeholder: 'Blank = default' },
+        inputAttributes: { min: 0, max: 90, placeholder: <?= tj('Blank = default') ?> },
         showCancelButton: true,
-        confirmButtonText: 'Save',
+        confirmButtonText: <?= tj('Save') ?>,
         inputValidator: function (v) {
             if (v === '' || v === null) return undefined;          // blank is valid
             const n = parseInt(v, 10);
-            if (isNaN(n) || n < 0 || n > 90) return 'Enter 0–90, or leave blank for the default.';
+            if (isNaN(n) || n < 0 || n > 90) return <?= tj('Enter 0–90, or leave blank for the default.') ?>;
             return undefined;
         }
     }).then(function (r) {
@@ -1784,13 +1758,13 @@ function doSetGraceDays() {
                     grace_days: (r.value === null ? '' : String(r.value)) }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Saved', text: res.message, timer: 2200, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: res.message, timer: 2200, showConfirmButton: false });
                 setTimeout(function () { window.location.reload(); }, 2200);
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not save.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not save.') ?> });
             }
         }).fail(function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Request failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Request failed.') ?> });
         });
     });
 }
@@ -1810,23 +1784,23 @@ function saveFeatures() {
         .map(function (el) { return el.closest('.feature-row').querySelector('label').textContent.trim(); });
 
     Swal.fire({
-        title: 'Save module access?',
+        title: <?= tj('Save module access?') ?>,
         html: off.length
-            ? 'These will be hidden from <strong>every user</strong> in this company, its own '
-              + 'administrator included:<br><br><strong>' + off.map(function (t) {
+            ? ''+<?= tj('These will be hidden from') ?>+' <strong>'+<?= tj('every user') ?>+'</strong> '+<?= tj('in this company, its own') ?>+' '
+              + ''+<?= tj('administrator included:') ?>+'<br><br><strong>' + off.map(function (t) {
                   return $('<div>').text(t).html();
-                }).join('<br>') + '</strong><br><br>No data is deleted.'
-            : 'This company will have access to every module.',
+                }).join('<br>') + '</strong><br><br>'+<?= tj('No data is deleted.') ?>+''
+            : <?= tj('This company will have access to every module.') ?>,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
-        confirmButtonText: 'Save'
+        confirmButtonText: <?= tj('Save') ?>
     }).then(function (r) {
         if (!r.isConfirmed) return;
 
         const btn  = $('#btnSaveFeatures');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: '/actions/superadmin_tenant_features.php',
@@ -1834,15 +1808,15 @@ function saveFeatures() {
             data: { _csrf: SA_CSRF_TOKEN, tenant_id: TENANT_ID, features: features }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Saved', text: res.message, timer: 2400, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: res.message, timer: 2400, showConfirmButton: false });
                 setTimeout(function () { window.location.reload(); }, 2400);
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not save.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not save.') ?> });
             }
         }).fail(function (xhr) {
             let msg = 'Could not save.';
             try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-            Swal.fire({ icon: 'error', title: 'Error', text: msg });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
         }).always(function () {
             btn.prop('disabled', false).html(orig);
         });
@@ -1855,7 +1829,7 @@ function saveQuotas() {
 
     const btn  = $('#btnSaveQuotas');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
     $.ajax({
         url: '/actions/superadmin_tenant_quotas.php',
@@ -1863,14 +1837,14 @@ function saveQuotas() {
         data: { _csrf: SA_CSRF_TOKEN, tenant_id: TENANT_ID, max_users: maxUsers, max_storage_mb: maxStorage }
     }).done(function (res) {
         if (res && res.success) {
-            Swal.fire({ icon: 'success', title: 'Saved', text: res.message, timer: 2200, showConfirmButton: false });
+            Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: res.message, timer: 2200, showConfirmButton: false });
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not save.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not save.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Could not save.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     }).always(function () {
         btn.prop('disabled', false).html(orig);
     });
@@ -1882,7 +1856,7 @@ function checkUsage() {
     // database, and why it only ever happens on this explicit click.
     const btn  = $('#btnCheckUsage');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Checking...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Checking...') ?>+'');
 
     $.ajax({
         url: '/actions/superadmin_tenant_usage.php',
@@ -1893,12 +1867,12 @@ function checkUsage() {
             $('#usage-users').text(res.active_users + ' active user' + (res.active_users === 1 ? '' : 's') + ' right now.');
             $('#usage-storage').text(res.storage_used_mb + ' MB used right now.');
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not read current usage.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not read current usage.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Could not read current usage.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     }).always(function () {
         btn.prop('disabled', false).html(orig);
     });
@@ -1908,29 +1882,29 @@ function applyPlan() {
     const planId = $('#f-apply-plan').val();
     const planName = $('#f-apply-plan option:selected').text().trim();
     Swal.fire({
-        title: 'Apply "' + planName + '" to ' + TENANT_NAME + '?',
-        text: 'This sets their modules and quotas to match the plan right now. They stay independently editable afterward.',
-        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: 'Apply'
+        title: <?= tj('Apply "') ?> + planName + '" to ' + TENANT_NAME + '?',
+        text: <?= tj('This sets their modules and quotas to match the plan right now. They stay independently editable afterward.') ?>,
+        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Apply') ?>
     }).then(function (r) {
         if (!r.isConfirmed) return;
         const btn = $('#btnApplyPlan');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Applying...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Applying...') ?>+'');
 
         $.ajax({
             url: '/actions/superadmin_apply_plan.php', method: 'POST', dataType: 'json',
             data: { _csrf: SA_CSRF_TOKEN, tenant_id: TENANT_ID, plan_id: planId }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Applied', text: res.message, timer: 2200, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Applied') ?>, text: res.message, timer: 2200, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not apply the plan.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not apply the plan.') ?> });
             }
         }).fail(function (xhr) {
             let msg = 'Could not apply the plan.';
             try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-            Swal.fire({ icon: 'error', title: 'Error', text: msg });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
         }).always(function () { btn.prop('disabled', false).html(orig); });
     });
 }
@@ -1940,42 +1914,42 @@ function schedulePlan() {
     const planName = $('#f-apply-plan option:selected').text().trim();
     const defaultDate = <?= json_encode($subEndsAt ? substr((string)$subEndsAt, 0, 10) : date('Y-m-d')) ?>;
     Swal.fire({
-        title: 'Schedule plan change',
-        html: `<p class="text-muted small mb-3">The plan <strong>${safeOutput(planName)}</strong> will be applied to <strong>${safeOutput(TENANT_NAME)}</strong> automatically on the chosen date.</p>
+        title: <?= tj('Schedule plan change') ?>,
+        html: `<p class="text-muted small mb-3">${<?= tj('The plan') ?>} <strong>${safeOutput(planName)}</strong> ${<?= tj('will be applied to') ?>} <strong>${safeOutput(TENANT_NAME)}</strong> ${<?= tj('automatically on the chosen date.') ?>}</p>
                <input type="date" id="sched-date" class="form-control form-control-sm" value="${safeOutput(defaultDate)}">`,
-        icon: 'info', showCancelButton: true, confirmButtonText: 'Schedule', cancelButtonText: 'Cancel', confirmButtonColor: '#0d6efd',
+        icon: 'info', showCancelButton: true, confirmButtonText: <?= tj('Schedule') ?>, cancelButtonText: <?= tj('Cancel') ?>, confirmButtonColor: '#0d6efd',
         preConfirm: () => {
             const d = document.getElementById('sched-date').value;
-            if (!d) { Swal.showValidationMessage('Please choose a date.'); return false; }
+            if (!d) { Swal.showValidationMessage(<?= tj('Please choose a date.') ?>); return false; }
             return d;
         }
     }).then(function (r) {
         if (!r.isConfirmed) return;
         const btn  = $('#btnSchedulePlan'), orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Scheduling...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Scheduling...') ?>+'');
         $.ajax({
             url: '/actions/superadmin_schedule_plan.php', method: 'POST', dataType: 'json',
             data: { _csrf: SA_CSRF_TOKEN, tenant_id: TENANT_ID, plan_id: planId, date: r.value, action: 'schedule' }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Scheduled', text: res.message, timer: 2200, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Scheduled') ?>, text: res.message, timer: 2200, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not schedule the plan.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not schedule the plan.') ?> });
             }
         }).fail(function (xhr) {
             let msg = 'Could not schedule the plan.';
             try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-            Swal.fire({ icon: 'error', title: 'Error', text: msg });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
         }).always(function () { btn.prop('disabled', false).html(orig); });
     });
 }
 
 function clearScheduledPlan() {
     Swal.fire({
-        title: 'Cancel scheduled plan change?',
-        text: 'The scheduled change will be removed and the tenant keeps their current plan.',
-        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, cancel it', cancelButtonText: 'Keep it'
+        title: <?= tj('Cancel scheduled plan change?') ?>,
+        text: <?= tj('The scheduled change will be removed and the tenant keeps their current plan.') ?>,
+        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, cancel it') ?>, cancelButtonText: <?= tj('Keep it') ?>
     }).then(function (r) {
         if (!r.isConfirmed) return;
         const btn  = $('#btnClearSchedule'), orig = btn.html();
@@ -1985,15 +1959,15 @@ function clearScheduledPlan() {
             data: { _csrf: SA_CSRF_TOKEN, tenant_id: TENANT_ID, action: 'clear' }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Cleared', text: res.message, timer: 2000, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Cleared') ?>, text: res.message, timer: 2000, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not clear the schedule.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not clear the schedule.') ?> });
             }
         }).fail(function (xhr) {
             let msg = 'Could not clear the schedule.';
             try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-            Swal.fire({ icon: 'error', title: 'Error', text: msg });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
         }).always(function () { btn.prop('disabled', false).html(orig); });
     });
 }
@@ -2003,11 +1977,11 @@ function lastLoginCell(u) {
     let html = u.last_login ? safeOutput(u.last_login) : '<span class="text-muted">never</span>';
     if (u.last_login_via) {
         html += u.last_login_via === 'app'
-            ? ' <span class="badge" style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7">App</span>'
-            : ' <span class="badge" style="background:#eef2f7;color:#334155;border:1px solid #cbd5e1">Web</span>';
+            ? ' <span class="badge" style="background:#e8f5e9;color:#1b5e20;border:1px solid #a5d6a7">'+<?= tj('App') ?>+'</span>'
+            : ' <span class="badge" style="background:#eef2f7;color:#334155;border:1px solid #cbd5e1">'+<?= tj('Web') ?>+'</span>';
     }
     if (u.app_last_used) {
-        html += '<div class="text-muted" style="font-size:.75rem"><i class="bi bi-phone me-1"></i>App used '
+        html += '<div class="text-muted" style="font-size:.75rem"><i class="bi bi-phone me-1"></i>'+<?= tj('App used') ?>+' '
             + safeOutput(u.app_last_used) + (u.app_device ? ' · ' + safeOutput(u.app_device) : '') + '</div>';
     }
     return html;
@@ -2020,7 +1994,7 @@ function loadUsers() {
     // tenantUserDirectory()'s docblock.
     const btn  = $('#btnLoadUsers');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Loading...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Loading...') ?>+'');
 
     $.ajax({
         url: '/actions/superadmin_tenant_users.php',
@@ -2029,7 +2003,7 @@ function loadUsers() {
     }).done(function (res) {
         if (res && res.success) {
             if (!res.users.length) {
-                $('#usersEmpty').removeClass('d-none').text('No user accounts found.');
+                $('#usersEmpty').removeClass('d-none').text(<?= tj('No user accounts found.') ?>);
                 $('#usersTableWrap').addClass('d-none');
                 $('#usersSummary').addClass('d-none');
                 return;
@@ -2040,7 +2014,7 @@ function loadUsers() {
             const roleCounts = {};
             let lastActivity = null;
             res.users.forEach(function (u) {
-                const role = (u.role && u.role.trim()) ? u.role.trim() : 'No role set';
+                const role = (u.role && u.role.trim()) ? u.role.trim() : <?= tj('No role set') ?>;
                 roleCounts[role] = (roleCounts[role] || 0) + 1;
                 if (u.last_login && (!lastActivity || u.last_login > lastActivity)) lastActivity = u.last_login;
                 if (u.app_last_used && (!lastActivity || u.app_last_used > lastActivity)) lastActivity = u.app_last_used;
@@ -2050,8 +2024,8 @@ function loadUsers() {
                     + safeOutput(role) + ': ' + roleCounts[role] + '</span>';
             }).join('');
             $('#usersRoleBadges').html(roleBadges);
-            $('#usersLastActivity').html('<i class="bi bi-clock me-1"></i>Most recent activity across the company (web sign-in or app use): '
-                + (lastActivity ? '<strong>' + safeOutput(lastActivity) + '</strong>' : '<span class="text-muted">no one has signed in yet</span>'));
+            $('#usersLastActivity').html('<i class="bi bi-clock me-1"></i>'+<?= tj('Most recent activity across the company (web sign-in or app use):') ?>+' '
+                + (lastActivity ? '<strong>' + safeOutput(lastActivity) + '</strong>' : '<span class="text-muted">'+<?= tj('no one has signed in yet') ?>+'</span>'));
             $('#usersSummary').removeClass('d-none');
 
             // Admins who cannot be sent a reset link, because there is no
@@ -2064,8 +2038,8 @@ function loadUsers() {
                 $('#usersNoRecovery').html(
                     '<i class="bi bi-exclamation-triangle-fill me-1"></i>'
                     + '<strong>' + stranded.length + ' admin account'
-                    + (stranded.length === 1 ? ' has' : 's have') + ' no email address.</strong> '
-                    + (stranded.length === 1 ? 'It' : 'They') + ' cannot use "Forgot password?" — if '
+                    + (stranded.length === 1 ? ' has' : 's have') + ' '+<?= tj('no email address.') ?>+'</strong> '
+                    + (stranded.length === 1 ? 'It' : <?= tj('They') ?>) + ' cannot use "Forgot password?" — if '
                     + (stranded.length === 1 ? 'that password is' : 'those passwords are')
                     + ' forgotten there is no self-service way back in. Set an address now: '
                     + stranded.map(function (u) {
@@ -2079,9 +2053,9 @@ function loadUsers() {
             let rows = '';
             res.users.forEach(function (u) {
                 const statusBadge = u.is_active
-                    ? '<span class="badge" style="background:#0d6efd;color:#fff">Active</span>'
-                    : '<span class="badge" style="background:#6c757d;color:#fff">Inactive</span>';
-                const adminTag = u.is_admin ? ' <span class="text-muted" style="font-size:.72rem;">(admin)</span>' : '';
+                    ? '<span class="badge" style="background:#0d6efd;color:#fff">'+<?= tj('Active') ?>+'</span>'
+                    : '<span class="badge" style="background:#6c757d;color:#fff">'+<?= tj('Inactive') ?>+'</span>';
+                const adminTag = u.is_admin ? ' <span class="text-muted" style="font-size:.72rem;">'+<?= tj('(admin)') ?>+'</span>' : '';
                 // The one field the support call actually turns on.
                 const uname = u.username
                     ? '<code style="font-size:.8rem;">' + safeOutput(u.username) + '</code>'
@@ -2089,7 +2063,7 @@ function loadUsers() {
                 const mail = u.email
                     ? safeOutput(u.email)
                     : (u.is_admin && u.is_active
-                        ? '<span class="text-danger" title="Cannot receive a password reset">'
+                        ? '<span class="text-danger" title="'+<?= tj('Cannot receive a password reset') ?>.replace(/"/g,'&quot;')+'">'
                           + '<i class="bi bi-exclamation-triangle-fill me-1"></i>none</span>'
                         : '<span class="text-muted">—</span>');
                 rows += '<tr>'
@@ -2107,12 +2081,12 @@ function loadUsers() {
             $('#usersTableWrap').removeClass('d-none');
             $('#usersEmpty').addClass('d-none');
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not read the user directory.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not read the user directory.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Could not read the user directory.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     }).always(function () {
         btn.prop('disabled', false).html(orig);
     });
@@ -2128,14 +2102,14 @@ function userActions(u) {
 
     if (u.is_admin && u.is_active) {
         items += u.has_recovery_email
-            ? `<li><button class="dropdown-item py-2 rounded" onclick="userIssueOtp(${u.user_id}, '${jsAttr(u.username)}', '${jsAttr(u.email)}')"><i class="bi bi-key text-primary me-2"></i> Send one-time code</button></li>`
-            : `<li><button class="dropdown-item py-2 rounded text-muted" disabled title="No email on file to send it to"><i class="bi bi-key me-2"></i> Send one-time code</button></li>`;
+            ? `<li><button class="dropdown-item py-2 rounded" onclick="userIssueOtp(${u.user_id}, '${jsAttr(u.username)}', '${jsAttr(u.email)}')"><i class="bi bi-key text-primary me-2"></i> ${<?= tj('Send one-time code') ?>}</button></li>`
+            : `<li><button class="dropdown-item py-2 rounded text-muted" disabled title="${<?= tj('No email on file to send it to') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-key me-2"></i> ${<?= tj('Send one-time code') ?>}</button></li>`;
     }
-    items += `<li><button class="dropdown-item py-2 rounded" onclick="userSetEmail(${u.user_id}, '${jsAttr(u.username)}', '${jsAttr(u.email)}')"><i class="bi bi-envelope text-primary me-2"></i> ${u.email ? 'Change' : 'Set'} recovery email</button></li>`;
-    items += `<li><button class="dropdown-item py-2 rounded" onclick="userSetUsername(${u.user_id}, '${jsAttr(u.username)}')"><i class="bi bi-person-badge text-primary me-2"></i> Change username</button></li>`;
+    items += `<li><button class="dropdown-item py-2 rounded" onclick="userSetEmail(${u.user_id}, '${jsAttr(u.username)}', '${jsAttr(u.email)}')"><i class="bi bi-envelope text-primary me-2"></i> ${u.email ? <?= tj('Change') ?> : 'Set'} ${<?= tj('recovery email') ?>}</button></li>`;
+    items += `<li><button class="dropdown-item py-2 rounded" onclick="userSetUsername(${u.user_id}, '${jsAttr(u.username)}')"><i class="bi bi-person-badge text-primary me-2"></i> ${<?= tj('Change username') ?>}</button></li>`;
     if (!u.is_active) {
         items += `<li><hr class="dropdown-divider"></li>`;
-        items += `<li><button class="dropdown-item py-2 rounded" onclick="userReactivate(${u.user_id}, '${jsAttr(u.username)}')"><i class="bi bi-check-circle text-primary me-2"></i> Re-enable account</button></li>`;
+        items += `<li><button class="dropdown-item py-2 rounded" onclick="userReactivate(${u.user_id}, '${jsAttr(u.username)}')"><i class="bi bi-check-circle text-primary me-2"></i> ${<?= tj('Re-enable account') ?>}</button></li>`;
     }
 
     return `<div class="dropdown d-flex justify-content-end">
@@ -2155,7 +2129,7 @@ function jsAttr(v) {
 }
 
 function userAction(payload, successTitle, successText) {
-    Swal.fire({ title: 'Working...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Working...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.ajax({
         url: '/actions/superadmin_tenant_user_action.php',
         method: 'POST', dataType: 'json',
@@ -2165,25 +2139,25 @@ function userAction(payload, successTitle, successText) {
             loadUsers();   // reflect the change before the dialog, per §UI-4
             Swal.fire({ icon: 'success', title: successTitle, text: successText || res.message });
         } else {
-            Swal.fire({ icon: 'error', title: 'Not done', text: (res && res.message) || 'Something went wrong.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Not done') ?>, text: (res && res.message) || <?= tj('Something went wrong.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Something went wrong.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Not done', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Not done') ?>, text: msg });
     });
 }
 
 function userIssueOtp(userId, username, email) {
     Swal.fire({
-        title: 'Send a one-time code?',
-        html: 'A code will be emailed to <strong>' + safeOutput(email) + '</strong> for <strong>'
+        title: <?= tj('Send a one-time code?') ?>,
+        html: ''+<?= tj('A code will be emailed to') ?>+' <strong>' + safeOutput(email) + '</strong> for <strong>'
             + safeOutput(username) + '</strong>.<br><br>'
-            + '<span style="font-size:.85rem;color:#6c757d;">They choose their own new password — '
-            + 'you will never see the code or the password. Verify who you are speaking to before sending.</span>',
+            + '<span style="font-size:.85rem;color:#6c757d;">'+<?= tj('They choose their own new password') ?>+' — '
+            + ''+<?= tj('you will never see the code or the password. Verify who you are speaking to before sending.') ?>+'</span>',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Send code'
+        confirmButtonText: <?= tj('Send code') ?>
     }).then(r => {
         if (r.isConfirmed) userAction({ action: 'issue_otp', user_id: userId }, 'Code sent');
     });
@@ -2191,16 +2165,16 @@ function userIssueOtp(userId, username, email) {
 
 function userSetEmail(userId, username, current) {
     Swal.fire({
-        title: 'Recovery email',
-        html: 'Password resets for <strong>' + safeOutput(username) + '</strong> will go to this address.'
-            + '<br><br><span style="font-size:.85rem;color:#b02a37;">Whoever controls it can take over the '
-            + 'account. Verify the caller\'s identity first — the old address is told that it changed.</span>',
+        title: <?= tj('Recovery email') ?>,
+        html: ''+<?= tj('Password resets for') ?>+' <strong>' + safeOutput(username) + '</strong> '+<?= tj('will go to this address.') ?>+''
+            + '<br><br><span style="font-size:.85rem;color:#b02a37;">'+<?= tj('Whoever controls it can take over the') ?>+' '
+            + <?= tj('account. Verify the caller\'s identity first — the old address is told that it changed.') ?>+'</span>',
         input: 'email',
         inputValue: current || '',
         inputPlaceholder: 'name@example.com',
         showCancelButton: true,
-        confirmButtonText: 'Save address',
-        inputValidator: v => (!v || !/^\S+@\S+\.\S+$/.test(v)) ? 'Enter a valid email address' : undefined
+        confirmButtonText: <?= tj('Save address') ?>,
+        inputValidator: v => (!v || !/^\S+@\S+\.\S+$/.test(v)) ? <?= tj('Enter a valid email address') ?> : undefined
     }).then(r => {
         if (r.isConfirmed) userAction({ action: 'set_email', user_id: userId, email: r.value }, 'Address updated');
     });
@@ -2208,13 +2182,13 @@ function userSetEmail(userId, username, current) {
 
 function userSetUsername(userId, current) {
     Swal.fire({
-        title: 'Change username',
-        html: 'This is the name they type to sign in.',
+        title: <?= tj('Change username') ?>,
+        html: <?= tj('This is the name they type to sign in.') ?>,
         input: 'text',
         inputValue: current || '',
         showCancelButton: true,
-        confirmButtonText: 'Save username',
-        inputValidator: v => (!v || v.trim().length < 3) ? 'At least 3 characters' : undefined
+        confirmButtonText: <?= tj('Save username') ?>,
+        inputValidator: v => (!v || v.trim().length < 3) ? <?= tj('At least 3 characters') ?> : undefined
     }).then(r => {
         if (r.isConfirmed) userAction({ action: 'set_username', user_id: userId, username: r.value.trim() }, 'Username updated');
     });
@@ -2222,11 +2196,11 @@ function userSetUsername(userId, current) {
 
 function userReactivate(userId, username) {
     Swal.fire({
-        title: 'Re-enable this account?',
-        html: '<strong>' + safeOutput(username) + '</strong> will be able to sign in again.',
+        title: <?= tj('Re-enable this account?') ?>,
+        html: '<strong>' + safeOutput(username) + '</strong> '+<?= tj('will be able to sign in again.') ?>+'',
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Re-enable'
+        confirmButtonText: <?= tj('Re-enable') ?>
     }).then(r => {
         if (r.isConfirmed) userAction({ action: 'reactivate', user_id: userId }, 'Account re-enabled');
     });
@@ -2240,7 +2214,7 @@ function loadOperationalSnapshot() {
     // tenantOperationalSnapshot()'s docblock.
     const btn  = $('#btnLoadOpSnapshot');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Loading...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Loading...') ?>+'');
 
     $.ajax({
         url: '/actions/superadmin_tenant_operational_snapshot.php',
@@ -2255,12 +2229,12 @@ function loadOperationalSnapshot() {
             $('#opSnapshotWrap').removeClass('d-none');
             $('#opSnapshotEmpty').addClass('d-none');
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not read shop/record counts.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not read shop/record counts.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Could not read shop/record counts.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     }).always(function () {
         btn.prop('disabled', false).html(orig);
     });
@@ -2298,7 +2272,7 @@ function openPosMoreModal() {
     // briefly open the tenant's own database, and only ever on this
     // explicit click. See tenantPosSimpleModeStatus()'s and
     // tenantShopModeStatus()'s docblocks.
-    Swal.fire({ title: 'Point of Sale — More', html: 'Loading current status…', showConfirmButton: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Point of Sale — More') ?>, html: <?= tj('Loading current status…') ?>, showConfirmButton: false, didOpen: () => Swal.showLoading() });
 
     $.when(
         $.ajax({
@@ -2334,27 +2308,27 @@ function openPosMoreModal() {
     ).done(function (r1, r2, r3, r4, r5, r6) {
         const res = r1[0], shopRes = r2[0], advProdRes = r3[0], advCustRes = r4[0], advSuppRes = r5[0], supAccessRes = r6[0];
         if (!res || !res.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not read Simple Mode status for this tenant.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not read Simple Mode status for this tenant.') ?> });
             return;
         }
         if (!shopRes || !shopRes.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: (shopRes && shopRes.message) || 'Could not read Shop Mode status for this tenant.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (shopRes && shopRes.message) || <?= tj('Could not read Shop Mode status for this tenant.') ?> });
             return;
         }
         if (!advProdRes || !advProdRes.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: (advProdRes && advProdRes.message) || 'Could not read Advanced Product status for this tenant.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (advProdRes && advProdRes.message) || <?= tj('Could not read Advanced Product status for this tenant.') ?> });
             return;
         }
         if (!advCustRes || !advCustRes.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: (advCustRes && advCustRes.message) || 'Could not read Advanced Customer status for this tenant.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (advCustRes && advCustRes.message) || <?= tj('Could not read Advanced Customer status for this tenant.') ?> });
             return;
         }
         if (!advSuppRes || !advSuppRes.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: (advSuppRes && advSuppRes.message) || 'Could not read Advanced Supplier status for this tenant.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (advSuppRes && advSuppRes.message) || <?= tj('Could not read Advanced Supplier status for this tenant.') ?> });
             return;
         }
         if (!supAccessRes || !supAccessRes.success) {
-            Swal.fire({ icon: 'error', title: 'Error', text: (supAccessRes && supAccessRes.message) || 'Could not read Supplier Access status for this tenant.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (supAccessRes && supAccessRes.message) || <?= tj('Could not read Supplier Access status for this tenant.') ?> });
             return;
         }
         function subFeatureBlock(id, label, description, state) {
@@ -2368,7 +2342,7 @@ function openPosMoreModal() {
                 + '</div>';
         }
         Swal.fire({
-            title: 'Point of Sale — More',
+            title: <?= tj('Point of Sale — More') ?>,
             html: '<div class="text-start">'
                 + subFeatureBlock('saPosAdvancedEnabled', 'POS Advanced',
                     'Multi-register/till management, selling price tiers, and the customer loyalty points program.', POS_ADVANCED)
@@ -2376,37 +2350,37 @@ function openPosMoreModal() {
                     'Floors/Tables, Kitchen Display, Modifier Groups and table Reservations for a restaurant/hybrid warehouse.', RESTAURANT_POS)
                 + '<div class="form-check mb-3 pb-3 border-bottom">'
                 + '<input class="form-check-input" type="checkbox" id="saPosSimpleEnabled"' + (res.enabled ? ' checked' : '') + '>'
-                + '<label class="form-check-label fw-semibold" for="saPosSimpleEnabled">Simple Mode</label>'
-                + '<div class="text-muted small">Display-only preference for a small shop with no accountant — hides the accounting-style menus/reports and swaps the dashboard chart to a plain Bought vs Sold view. The ledger keeps posting normally either way. Superadmin-only — the tenant\'s own admin cannot change this themselves.</div>'
+                + '<label class="form-check-label fw-semibold" for="saPosSimpleEnabled">'+<?= tj('Simple Mode') ?>+'</label>'
+                + '<div class="text-muted small">'+<?= tj('Display-only preference for a small shop with no accountant — hides the accounting-style menus/reports and swaps the dashboard chart to a plain Bought vs Sold view. The ledger keeps posting normally either way. Superadmin-only — the tenant\'s own admin cannot change this themselves.') ?>+'</div>'
                 + '</div>'
                 + '<div class="form-check mb-3 pb-3 border-bottom">'
                 + '<input class="form-check-input" type="checkbox" id="saShopModeEnabled"' + (shopRes.enabled ? ' checked' : '') + '>'
-                + '<label class="form-check-label fw-semibold" for="saShopModeEnabled">Shop Mode</label>'
-                + '<div class="text-muted small">Forces every screen to say "Shop"/"Duka" instead of "Warehouse"/"Ghala", even if this tenant also has Projects on (which would otherwise keep Warehouse wording outside the POS terminal itself). Leave unchecked to use the automatic default: Shop wording everywhere once Projects is off for this tenant, Warehouse wording otherwise. Superadmin-only — the tenant\'s own admin cannot change this themselves.</div>'
+                + '<label class="form-check-label fw-semibold" for="saShopModeEnabled">'+<?= tj('Shop Mode') ?>+'</label>'
+                + '<div class="text-muted small">'+<?= tj('Forces every screen to say "Shop"/"Duka" instead of "Warehouse"/"Ghala", even if this tenant also has Projects on (which would otherwise keep Warehouse wording outside the POS terminal itself). Leave unchecked to use the automatic default: Shop wording everywhere once Projects is off for this tenant, Warehouse wording otherwise. Superadmin-only — the tenant\'s own admin cannot change this themselves.') ?>+'</div>'
                 + '</div>'
                 + '<div class="form-check mb-3 pb-3 border-bottom">'
                 + '<input class="form-check-input" type="checkbox" id="saAdvancedProductEnabled"' + (advProdRes.enabled ? ' checked' : '') + '>'
-                + '<label class="form-check-label fw-semibold" for="saAdvancedProductEnabled">Advanced Product</label>'
-                + '<div class="text-muted small">Shows the full Add/Edit Product form (SKU, Barcode, Tax, Wholesale Price, Brand/Manufacturer/Warranty, per-warehouse stock grid, etc.) even while this tenant is on Simple Mode, which normally trims the form down to the essentials for a small shop. Has no effect unless Simple Mode is also on. Superadmin-only — the tenant\'s own admin cannot change this themselves.</div>'
+                + '<label class="form-check-label fw-semibold" for="saAdvancedProductEnabled">'+<?= tj('Advanced Product') ?>+'</label>'
+                + '<div class="text-muted small">'+<?= tj('Shows the full Add/Edit Product form (SKU, Barcode, Tax, Wholesale Price, Brand/Manufacturer/Warranty, per-warehouse stock grid, etc.) even while this tenant is on Simple Mode, which normally trims the form down to the essentials for a small shop. Has no effect unless Simple Mode is also on. Superadmin-only — the tenant\'s own admin cannot change this themselves.') ?>+'</div>'
                 + '</div>'
                 + '<div class="form-check mb-3 pb-3 border-bottom">'
                 + '<input class="form-check-input" type="checkbox" id="saAdvancedCustomerEnabled"' + (advCustRes.enabled ? ' checked' : '') + '>'
-                + '<label class="form-check-label fw-semibold" for="saAdvancedCustomerEnabled">Advanced Customer</label>'
-                + '<div class="text-muted small">Shows the full Add/Edit Customer form (Company details, Category, full structured Address, Tax ID/VAT/WHT, Bank details, etc.) even while this tenant is on Simple Mode, which normally trims customer registration down to Name/Phone/Credit Limit/Notes. Has no effect unless Simple Mode is also on. Superadmin-only.</div>'
+                + '<label class="form-check-label fw-semibold" for="saAdvancedCustomerEnabled">'+<?= tj('Advanced Customer') ?>+'</label>'
+                + '<div class="text-muted small">'+<?= tj('Shows the full Add/Edit Customer form (Company details, Category, full structured Address, Tax ID/VAT/WHT, Bank details, etc.) even while this tenant is on Simple Mode, which normally trims customer registration down to Name/Phone/Credit Limit/Notes. Has no effect unless Simple Mode is also on. Superadmin-only.') ?>+'</div>'
                 + '</div>'
                 + '<div class="form-check mb-3 pb-3 border-bottom">'
                 + '<input class="form-check-input" type="checkbox" id="saAdvancedSupplierEnabled"' + (advSuppRes.enabled ? ' checked' : '') + '>'
-                + '<label class="form-check-label fw-semibold" for="saAdvancedSupplierEnabled">Advanced Supplier</label>'
-                + '<div class="text-muted small">Shows the full Add/Edit Supplier form (Company details, Category, full structured Address, Tax ID/VAT/WHT) even while this tenant is on Simple Mode. Bank Name/Account stay visible either way — a shop still needs to pay its suppliers. Has no effect unless Simple Mode is also on. Superadmin-only.</div>'
+                + '<label class="form-check-label fw-semibold" for="saAdvancedSupplierEnabled">'+<?= tj('Advanced Supplier') ?>+'</label>'
+                + '<div class="text-muted small">'+<?= tj('Shows the full Add/Edit Supplier form (Company details, Category, full structured Address, Tax ID/VAT/WHT) even while this tenant is on Simple Mode. Bank Name/Account stay visible either way — a shop still needs to pay its suppliers. Has no effect unless Simple Mode is also on. Superadmin-only.') ?>+'</div>'
                 + '</div>'
                 + '<div class="form-check">'
                 + '<input class="form-check-input" type="checkbox" id="saSupplierAccessEnabled"' + (supAccessRes.enabled ? ' checked' : '') + '>'
-                + '<label class="form-check-label fw-semibold" for="saSupplierAccessEnabled">Supplier Access</label>'
-                + '<div class="text-muted small">Makes Suppliers visible (dashboard button, nav, the simplified supplier list/profile — same simplified shape as Customer) AND lets the tenant record Supplier Payments against them, even without the full Procurement module. Other Procurement-only screens (Bills, Purchase Orders, RFQ, GRN, etc.) stay off until Procurement itself is enabled. Has no effect if Procurement is already on. Superadmin-only.</div>'
+                + '<label class="form-check-label fw-semibold" for="saSupplierAccessEnabled">'+<?= tj('Supplier Access') ?>+'</label>'
+                + '<div class="text-muted small">'+<?= tj('Makes Suppliers visible (dashboard button, nav, the simplified supplier list/profile — same simplified shape as Customer) AND lets the tenant record Supplier Payments against them, even without the full Procurement module. Other Procurement-only screens (Bills, Purchase Orders, RFQ, GRN, etc.) stay off until Procurement itself is enabled. Has no effect if Procurement is already on. Superadmin-only.') ?>+'</div>'
                 + '</div>'
                 + '</div>',
             showCancelButton: true,
-            confirmButtonText: 'Save',
+            confirmButtonText: <?= tj('Save') ?>,
             preConfirm: function () {
                 return {
                     posAdvanced: document.getElementById('saPosAdvancedEnabled').checked,
@@ -2494,7 +2468,7 @@ function openPosMoreModal() {
             ).done(function (r1, r2, r3, r4, r5, r6, r7) {
                 var res1 = r1[0], res2 = r2[0], res3 = r3[0], res4 = r4[0], res5 = r5[0], res6 = r6[0], res7 = r7[0];
                 if (res1 && res1.success && res2 && res2.success && res3 && res3.success && res4 && res4.success && res5 && res5.success && res6 && res6.success && res7 && res7.success) {
-                    Swal.fire({ icon: 'success', title: 'Saved', text: 'Point of Sale settings updated.', timer: 1800, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: <?= tj('Point of Sale settings updated.') ?>, timer: 1800, showConfirmButton: false })
                         .then(function () { window.location.reload(); });
                 } else {
                     var msg = [
@@ -2505,18 +2479,18 @@ function openPosMoreModal() {
                         !res5 || !res5.success ? (res5 && res5.message) : null,
                         !res6 || !res6.success ? (res6 && res6.message) : null,
                         !res7 || !res7.success ? (res7 && res7.message) : null
-                    ].filter(Boolean).join(' ') || 'Could not save.';
-                    Swal.fire({ icon: 'error', title: 'Error', text: msg });
+                    ].filter(Boolean).join(' ') || <?= tj('Could not save.') ?>;
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
                 }
             }).fail(function () {
-                Swal.fire({ icon: 'error', title: 'Error', text: 'Could not save.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Could not save.') ?> });
             });
             });
         });
     }).fail(function (xhr) {
         let msg = 'Could not read Simple Mode status for this tenant.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     });
 }
 
@@ -2534,16 +2508,16 @@ function confirmRestaurantShops(turningOn, proceed) {
         const shops = (res && res.success && res.shops) ? res.shops : [];
         if (!shops.length) { proceed(); return; }
         const list = shops.map(function (s) {
-            return $('<div>').text(s.warehouse_name).html() + ' — <strong>' + (s.pos_mode === 'hybrid' ? 'Hybrid' : 'Restaurant') + '</strong>';
+            return $('<div>').text(s.warehouse_name).html() + ' — <strong>' + (s.pos_mode === 'hybrid' ? <?= tj('Hybrid') ?> : <?= tj('Restaurant') ?>) + '</strong>';
         }).join('<br>');
         Swal.fire({
             icon: 'warning',
-            title: 'These shops are already set to Restaurant/Hybrid',
-            html: '<div class="text-start">Once Restaurant POS is on, they will show restaurant features straight away:<br><br>'
-                + list + '<br><br>Other shops stay Retail. You can change a shop\'s POS Mode later on its Shops page.</div>',
+            title: <?= tj('These shops are already set to Restaurant/Hybrid') ?>,
+            html: '<div class="text-start">'+<?= tj('Once Restaurant POS is on, they will show restaurant features straight away:') ?>+'<br><br>'
+                + list + '<br><br>'+<?= tj('Other shops stay Retail. You can change a shop\'s POS Mode later on its Shops page.') ?>+'</div>',
             showCancelButton: true,
             confirmButtonColor: '#0d6efd',
-            confirmButtonText: 'Continue and save'
+            confirmButtonText: <?= tj('Continue and save') ?>
         }).then(function (r) { if (r.isConfirmed) proceed(); });
     }).fail(function () {
         // Lookup failed — never block the save over a warning.
@@ -2554,47 +2528,47 @@ function confirmRestaurantShops(turningOn, proceed) {
 
 function doSuspend() {
     Swal.fire({
-        title: 'Suspend this tenant?',
-        text: 'They will be locked out immediately. No data is deleted, and no other tenant is affected.',
-        icon: 'warning', input: 'text', inputPlaceholder: 'Reason (optional)',
-        showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: 'Suspend'
+        title: <?= tj('Suspend this tenant?') ?>,
+        text: <?= tj('They will be locked out immediately. No data is deleted, and no other tenant is affected.') ?>,
+        icon: 'warning', input: 'text', inputPlaceholder: <?= tj('Reason (optional)') ?>,
+        showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Suspend') ?>
     }).then(r => { if (r.isConfirmed) postAction({ action: 'suspend', reason: r.value || '' }, 'Suspended'); });
 }
 
 function doApproveBms() {
     Swal.fire({
-        title: 'Approve Smart BMS?', text: 'The company opens now, its free trial starts today, and the owner is emailed.',
-        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: 'Approve'
+        title: <?= tj('Approve Smart BMS?') ?>, text: <?= tj('The company opens now, its free trial starts today, and the owner is emailed.') ?>,
+        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Approve') ?>
     }).then(r => { if (r.isConfirmed) postAction({ action: 'approve_bms' }, 'Approved'); });
 }
 
 function doDeclineBms() {
     Swal.fire({
-        title: 'Decline Smart BMS?',
-        text: 'The company stays locked. The owner is emailed a link to continue with Smart POS instead.',
-        icon: 'warning', input: 'text', inputPlaceholder: 'Reason shown to the owner (optional)',
-        showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: 'Decline'
+        title: <?= tj('Decline Smart BMS?') ?>,
+        text: <?= tj('The company stays locked. The owner is emailed a link to continue with Smart POS instead.') ?>,
+        icon: 'warning', input: 'text', inputPlaceholder: <?= tj('Reason shown to the owner (optional)') ?>,
+        showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Decline') ?>
     }).then(r => { if (r.isConfirmed) postAction({ action: 'decline_bms', reason: r.value || '' }, 'Declined'); });
 }
 
 function doActivate() {
     Swal.fire({
-        title: 'Reactivate this tenant?', text: 'Their system becomes available again immediately.',
-        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: 'Activate'
+        title: <?= tj('Reactivate this tenant?') ?>, text: <?= tj('Their system becomes available again immediately.') ?>,
+        icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd', confirmButtonText: <?= tj('Activate') ?>
     }).then(r => { if (r.isConfirmed) postAction({ action: 'activate' }, 'Reactivated'); });
 }
 
 function doDelete() {
     Swal.fire({
-        title: 'Delete this tenant permanently?',
-        html: 'This <strong>destroys their entire database</strong> — every invoice, ledger entry, '
-            + 'employee record and document. <strong>It cannot be undone.</strong><br><br>'
-            + 'Type <code>' + $('<div>').text(TENANT_NAME).html() + '</code> to confirm:',
-        icon: 'warning', input: 'text', inputPlaceholder: 'Company name',
-        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, delete permanently',
+        title: <?= tj('Delete this tenant permanently?') ?>,
+        html: ''+<?= tj('This') ?>+' <strong>'+<?= tj('destroys their entire database') ?>+'</strong> — '+<?= tj('every invoice, ledger entry,') ?>+' '
+            + ''+<?= tj('employee record and document.') ?>+' <strong>'+<?= tj('It cannot be undone.') ?>+'</strong><br><br>'
+            + ''+<?= tj('Type') ?>+' <code>' + $('<div>').text(TENANT_NAME).html() + '</code> '+<?= tj('to confirm:') ?>+'',
+        icon: 'warning', input: 'text', inputPlaceholder: <?= tj('Company name') ?>,
+        showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, delete permanently') ?>,
         preConfirm: function (v) {
             if ((v || '').trim() !== TENANT_NAME.trim()) {
-                Swal.showValidationMessage('The name does not match.');
+                Swal.showValidationMessage(<?= tj('The name does not match.') ?>);
                 return false;
             }
             return v;
@@ -2607,10 +2581,10 @@ function doDelete() {
 // address are both one-way.
 function confirmByName(opts, payload, okTitle, go) {
     Swal.fire(Object.assign({
-        input: 'text', inputPlaceholder: 'Company name', showCancelButton: true,
+        input: 'text', inputPlaceholder: <?= tj('Company name') ?>, showCancelButton: true,
         preConfirm: function (v) {
             if ((v || '').trim() !== TENANT_NAME.trim()) {
-                Swal.showValidationMessage('The name does not match.');
+                Swal.showValidationMessage(<?= tj('The name does not match.') ?>);
                 return false;
             }
             return v;
@@ -2622,46 +2596,46 @@ function confirmByName(opts, payload, okTitle, go) {
 
 function doArchive() {
     confirmByName({
-        title: 'Archive this tenant?',
-        html: 'They are locked out immediately and disappear from the tenant list.<br><br>'
-            + '<strong>No data is deleted</strong> — their database stays exactly as it is, and '
-            + 'Reactivate brings them back at any time.<br><br>'
-            + 'Type <code>' + $('<div>').text(TENANT_NAME).html() + '</code> to confirm:',
-        icon: 'question', confirmButtonText: 'Archive'
+        title: <?= tj('Archive this tenant?') ?>,
+        html: ''+<?= tj('They are locked out immediately and disappear from the tenant list.') ?>+'<br><br>'
+            + '<strong>'+<?= tj('No data is deleted') ?>+'</strong> — '+<?= tj('their database stays exactly as it is, and') ?>+' '
+            + ''+<?= tj('Reactivate brings them back at any time.') ?>+'<br><br>'
+            + ''+<?= tj('Type') ?>+' <code>' + $('<div>').text(TENANT_NAME).html() + '</code> '+<?= tj('to confirm:') ?>+'',
+        icon: 'question', confirmButtonText: <?= tj('Archive') ?>
     }, { action: 'archive' }, 'Archived', 'tenants.php');
 }
 
 function doReleaseSubdomain() {
     confirmByName({
-        title: 'Release this address?',
-        html: '<code>' + $('<div>').text(TENANT_SUBDOMAIN).html() + '</code> becomes available for a '
-            + 'new company to claim.<br><br>'
-            + '<span style="color:#b02a37;">Old emails, bookmarks and printed documents that still '
-            + 'point at this address would then reach <strong>a different business</strong>.</span><br><br>'
-            + 'This company\'s record and history are kept.<br><br>'
-            + 'Type <code>' + $('<div>').text(TENANT_NAME).html() + '</code> to confirm:',
-        icon: 'warning', confirmButtonColor: '#dc3545', confirmButtonText: 'Release the address'
+        title: <?= tj('Release this address?') ?>,
+        html: '<code>' + $('<div>').text(TENANT_SUBDOMAIN).html() + '</code> '+<?= tj('becomes available for a') ?>+' '
+            + ''+<?= tj('new company to claim.') ?>+'<br><br>'
+            + '<span style="color:#b02a37;">'+<?= tj('Old emails, bookmarks and printed documents that still') ?>+' '
+            + ''+<?= tj('point at this address would then reach') ?>+' <strong>'+<?= tj('a different business') ?>+'</strong>.</span><br><br>'
+            + <?= tj('This company\'s record and history are kept.') ?>+'<br><br>'
+            + ''+<?= tj('Type') ?>+' <code>' + $('<div>').text(TENANT_NAME).html() + '</code> '+<?= tj('to confirm:') ?>+'',
+        icon: 'warning', confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Release the address') ?>
     }, { action: 'release_subdomain' }, 'Address released');
 }
 
 function doPurge() {
     confirmByName({
-        title: 'Remove from the registry?',
-        html: 'The database is already gone. This removes the row itself, so this company no longer '
-            + 'appears anywhere in the panel.<br><br>'
-            + 'The <strong>audit log keeps the record</strong> of what was done.<br>'
-            + 'The address <code>' + $('<div>').text(TENANT_SUBDOMAIN).html() + '</code> becomes '
-            + 'available again.<br><br>'
-            + '<strong>This cannot be undone.</strong><br><br>'
-            + 'Type <code>' + $('<div>').text(TENANT_NAME).html() + '</code> to confirm:',
-        icon: 'warning', confirmButtonColor: '#dc3545', confirmButtonText: 'Remove permanently'
+        title: <?= tj('Remove from the registry?') ?>,
+        html: <?= tj('The database is already gone. This removes the row itself, so this company no longer ') ?>
+            + ''+<?= tj('appears anywhere in the panel.') ?>+'<br><br>'
+            + ''+<?= tj('The') ?>+' <strong>'+<?= tj('audit log keeps the record') ?>+'</strong> '+<?= tj('of what was done.') ?>+'<br>'
+            + ''+<?= tj('The address') ?>+' <code>' + $('<div>').text(TENANT_SUBDOMAIN).html() + '</code> becomes '
+            + ''+<?= tj('available again.') ?>+'<br><br>'
+            + '<strong>'+<?= tj('This cannot be undone.') ?>+'</strong><br><br>'
+            + ''+<?= tj('Type') ?>+' <code>' + $('<div>').text(TENANT_NAME).html() + '</code> '+<?= tj('to confirm:') ?>+'',
+        icon: 'warning', confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Remove permanently') ?>
     }, { action: 'purge' }, 'Removed', 'tenants.php');
 }
 
 // Remove the tenant ↔ BJP customer link (customer_subscription_plan.md Phase 3).
 document.getElementById('btnVendorUnlink')?.addEventListener('click', function () {
-    Swal.fire({ title: 'Remove this link?', text: 'Paid BJP invoices will no longer extend this tenant until it is linked again.',
-        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Remove link' })
+    Swal.fire({ title: <?= tj('Remove this link?') ?>, text: <?= tj('Paid BJP invoices will no longer extend this tenant until it is linked again.') ?>,
+        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Remove link') ?> })
     .then(r => {
         if (!r.isConfirmed) return;
         const fd = new FormData();
@@ -2669,8 +2643,8 @@ document.getElementById('btnVendorUnlink')?.addEventListener('click', function (
         fetch('/actions/superadmin_tenant_vendor_customer.php', { method: 'POST', body: fd })
             .then(x => x.json())
             .then(j => j.success ? Swal.fire({ icon: 'success', title: j.message, timer: 1800, showConfirmButton: false }).then(() => location.reload())
-                                 : Swal.fire({ icon: 'error', title: 'Error', text: j.message }))
-            .catch(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }));
+                                 : Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: j.message }))
+            .catch(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }));
     });
 });
 
@@ -2681,7 +2655,7 @@ document.addEventListener('click', function (e) {
     const fd = new FormData();
     fd.append('_csrf', <?= json_encode(csrf_token()) ?>); fd.append('action', 'resolve_alert'); fd.append('alert_id', b.dataset.resolveAlert);
     fetch('/actions/superadmin_tenant_vendor_customer.php', { method: 'POST', body: fd })
-        .then(r => r.json()).then(j => { if (j.success) location.reload(); else { b.disabled = false; Swal.fire({ icon: 'error', title: 'Error', text: j.message }); } })
+        .then(r => r.json()).then(j => { if (j.success) location.reload(); else { b.disabled = false; Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: j.message }); } })
         .catch(() => { b.disabled = false; });
 });
 

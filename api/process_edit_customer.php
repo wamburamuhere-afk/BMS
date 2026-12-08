@@ -9,18 +9,18 @@ header('Content-Type: application/json');
 // Detect if POST was silently wiped by PHP (e.g. upload exceeds post_max_size)
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && empty($_POST) && empty($_FILES)) {
     $maxPost = ini_get('post_max_size');
-    echo json_encode(['success' => false, 'message' => "Upload failed: POST data is empty. Ensure total file size is under PHP's post_max_size ($maxPost)."]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Upload failed: POST data is empty. Ensure total file size is under PHP\'s post_max_size ({0}).'), ['{0}' => $maxPost])]);
     exit;
 }
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+    echo json_encode(['success' => false, 'message' => t('Not authenticated')]);
     exit;
 }
 
 // Check permission
 if (!canEdit('customers')) {
-     echo json_encode(['success' => false, 'message' => 'Permission denied']);
+     echo json_encode(['success' => false, 'message' => t('Permission denied')]);
      exit;
 }
 
@@ -37,7 +37,7 @@ try {
     // Also gate the target project if being reassigned
     if (!empty($_POST['project_id']) && function_exists('userCan') && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: target project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: target project not in your scope.')]);
         exit();
     }
 
@@ -261,7 +261,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Customer updated successfully'
+        'message' => t('Customer updated successfully')
     ]);
 
 } catch (Exception $e) {

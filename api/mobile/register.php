@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * api/mobile/register.php — Public self-registration for the Flutter app.
  *
@@ -42,7 +43,7 @@ require_once __DIR__ . '/../../core/control_db.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -50,14 +51,14 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 $r = resolveTenantFromRequest();
 if (in_array($r['status'] ?? '', ['found', 'unknown'], true)) {
     http_response_code(404);
-    echo json_encode(['success' => false, 'message' => 'Not found']);
+    echo json_encode(['success' => false, 'message' => t('Not found')]);
     exit;
 }
 
 // ── Self-registration gate ────────────────────────────────────────────────────
 if (!selfRegistrationOpen()) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => selfRegistrationClosedReason() ?? 'Registration is currently closed.']);
+    echo json_encode(['success' => false, 'message' => selfRegistrationClosedReason() ?? t('Registration is currently closed.')]);
     exit;
 }
 
@@ -88,40 +89,40 @@ $ip         = (string)($_SERVER['REMOTE_ADDR'] ?? '0.0.0.0');
 // ── Input validation (fast — no DB) ──────────────────────────────────────────
 if ($company === '') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Company name is required.']);
+    echo json_encode(['success' => false, 'message' => t('Company name is required.')]);
     exit;
 }
 if ($phone === '') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Phone number is required.']);
+    echo json_encode(['success' => false, 'message' => t('Phone number is required.')]);
     exit;
 }
 if (!preg_match('/^\+?[0-9]{7,15}$/', $phone)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Please enter a valid phone number (digits only, 7–15 characters).']);
+    echo json_encode(['success' => false, 'message' => t('Please enter a valid phone number (digits only, 7–15 characters).')]);
     exit;
 }
 if ($username !== '' && !preg_match('/^[A-Za-z][A-Za-z0-9._-]{2,49}$/', $username)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Username must start with a letter and use only letters, numbers, dots, hyphens or underscores (3–50 characters).']);
+    echo json_encode(['success' => false, 'message' => t('Username must start with a letter and use only letters, numbers, dots, hyphens or underscores (3–50 characters).')]);
     exit;
 }
 $loginName = $username !== '' ? $username : $phone;
 if (mb_strlen($pw) < 8 || !preg_match('/[a-zA-Z]/', $pw) || !preg_match('/[0-9]/', $pw)) {
     logRegistrationAttempt($ip, $phone, null, 'rejected', 'weak password');
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Password must be at least 8 characters and contain at least one letter and one digit.']);
+    echo json_encode(['success' => false, 'message' => t('Password must be at least 8 characters and contain at least one letter and one digit.')]);
     exit;
 }
 if ($pw !== $pwConf) {
     logRegistrationAttempt($ip, $phone, null, 'rejected', 'password mismatch');
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Passwords do not match.']);
+    echo json_encode(['success' => false, 'message' => t('Passwords do not match.')]);
     exit;
 }
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Please enter a valid email address.']);
+    echo json_encode(['success' => false, 'message' => t('Please enter a valid email address.')]);
     exit;
 }
 
@@ -156,7 +157,7 @@ if ($subdomain === '') {
     if (!tenantSubdomainAvailable($subdomain)) {
         logRegistrationAttempt($ip, $phone, $subdomain, 'rejected', 'subdomain taken');
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'That subdomain is already taken. Please choose another.']);
+        echo json_encode(['success' => false, 'message' => t('That subdomain is already taken. Please choose another.')]);
         exit;
     }
 }
@@ -170,14 +171,14 @@ $dup->execute([$phone]);
 if ($dup->fetchColumn()) {
     logRegistrationAttempt($ip, $phone, $subdomain, 'rejected', 'duplicate phone');
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'An account with this phone number is already registered. Please log in instead.']);
+    echo json_encode(['success' => false, 'message' => t('An account with this phone number is already registered. Please log in instead.')]);
     exit;
 }
 // …and one per owner email, when one is given
 if ($email !== '' && registrationEmailTaken($email)) {
     logRegistrationAttempt($ip, $phone, $subdomain, 'rejected', 'duplicate email');
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'An account with this email address is already registered. Please log in instead.']);
+    echo json_encode(['success' => false, 'message' => t('An account with this email address is already registered. Please log in instead.')]);
     exit;
 }
 
@@ -197,7 +198,7 @@ if ($row = $existingJob->fetch(PDO::FETCH_ASSOC)) {
         'success'      => true,
         'status'       => 'provisioning',
         'job_id'       => $row['job_id'],
-        'message'      => 'Your account is already being set up. Please wait about 1 minute then log in.',
+        'message'      => t('Your account is already being set up. Please wait about 1 minute then log in.'),
         'username'     => $loginName,
         'subdomain'    => $row['subdomain'],
         'tenant_url'   => $tenantUrl,
@@ -214,7 +215,7 @@ $dupSub = $cpdo->prepare("
 $dupSub->execute([$subdomain]);
 if ($dupSub->fetchColumn()) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'That subdomain is already taken. Please choose another.']);
+    echo json_encode(['success' => false, 'message' => t('That subdomain is already taken. Please choose another.')]);
     exit;
 }
 
@@ -222,7 +223,7 @@ if ($dupSub->fetchColumn()) {
 $passEnc = encryptTenantSecret($pw);
 if ($passEnc === null) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server configuration error. Please try again later.']);
+    echo json_encode(['success' => false, 'message' => t('Server configuration error. Please try again later.')]);
     exit;
 }
 
@@ -271,11 +272,11 @@ echo json_encode([
     'success'      => true,
     'status'       => 'provisioning',
     'job_id'       => $jobId,
-    'message'      => 'Account created! Your BMS system is being set up — this usually takes about 1 minute.',
+    'message'      => t('Account created! Your BMS system is being set up — this usually takes about 1 minute.'),
     'username'     => $loginName,
     'subdomain'    => $subdomain,
     'tenant_url'   => $tenantUrl,
-    'note'         => $username !== '' ? 'Use your username to log in.' : 'Use your phone number as your username when you log in.',
+    'note'         => $username !== '' ? t('Use your username to log in.') : t('Use your phone number as your username when you log in.'),
     'pending_approval' => $pendingApproval,
     'poll_url'     => 'GET api/mobile/register_status.php?job_id=' . $jobId,
     'poll_seconds' => 5,

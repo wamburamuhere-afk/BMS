@@ -6,20 +6,20 @@ header('Content-Type: application/json');
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!canCreate('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to upload documents');
+        throw new Exception(t('Access Denied: you do not have permission to upload documents'));
     }
 
     if (!isset($_FILES['document_file'])) {
-        throw new Exception('No file selected');
+        throw new Exception(t('No file selected'));
     }
 
     // Absolute, __DIR__-based path so the physical save ALWAYS lands in the
@@ -31,7 +31,7 @@ try {
     $upload_dir = __DIR__ . '/../../uploads/documents/';
     if (!file_exists($upload_dir)) {
         if (!mkdir($upload_dir, 0755, true)) {
-            throw new Exception("Failed to create upload directory");
+            throw new Exception(t('Failed to create upload directory'));
         }
     }
 
@@ -41,11 +41,11 @@ try {
     $max_size = 50 * 1024 * 1024; // 50MB
 
     if (!in_array($file_ext, $allowed_types)) {
-        throw new Exception("Invalid file type. Allowed formats: PDF, Word documents (DOC, DOCX), and images (JPG, PNG, GIF, BMP).");
+        throw new Exception(t('Invalid file type. Allowed formats: PDF, Word documents (DOC, DOCX), and images (JPG, PNG, GIF, BMP).'));
     }
 
     if ($file['size'] > $max_size) {
-        throw new Exception("File size exceeds 50MB limit");
+        throw new Exception(t('File size exceeds 50MB limit'));
     }
 
     $filename = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9\.]/', '_', $file['name']);
@@ -56,7 +56,7 @@ try {
 
     assertUploadWithinQuota($pdo, (int)$file['size']);
     if (!move_uploaded_file($file['tmp_name'], $target_path)) {
-        throw new Exception("Failed to upload file to storage");
+        throw new Exception(t('Failed to upload file to storage'));
     }
 
     $stmt = $pdo->prepare("

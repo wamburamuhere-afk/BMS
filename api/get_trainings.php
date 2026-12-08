@@ -6,7 +6,7 @@ require_once __DIR__ . '/../core/project_scope.php';   // scope the participant 
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('trainings')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('trainings')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 try {
     $training_id = intval($_GET['training_id'] ?? 0);
@@ -22,7 +22,7 @@ try {
         ");
         $stmt->execute([$training_id]);
         $t = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$t) { echo json_encode(['success' => false, 'message' => 'Training not found']); exit; }
+        if (!$t) { echo json_encode(['success' => false, 'message' => t('Training not found')]); exit; }
 
         // Trainings are company-wide, but the participant list exposes employee
         // rows — so a non-admin sees only participants in their project scope
@@ -83,5 +83,5 @@ try {
 } catch (Exception $e) {
     error_log("get_trainings error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

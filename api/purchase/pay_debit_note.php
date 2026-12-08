@@ -14,8 +14,8 @@ require_once __DIR__ . '/../../core/money_guard.php';   // postInflowOrFail
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canApprove('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canApprove('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 global $pdo;
@@ -23,8 +23,8 @@ $id           = intval($_POST['debit_note_id'] ?? 0);
 $receivedInto = intval($_POST['received_into_account_id'] ?? 0);
 $reference    = trim($_POST['payment_reference'] ?? '');
 
-if ($id <= 0)           { echo json_encode(['success' => false, 'message' => 'Invalid debit note ID']); exit; }
-if ($receivedInto <= 0) { echo json_encode(['success' => false, 'message' => 'Select the Received Into account']); exit; }
+if ($id <= 0)           { echo json_encode(['success' => false, 'message' => t('Invalid debit note ID')]); exit; }
+if ($receivedInto <= 0) { echo json_encode(['success' => false, 'message' => t('Select the Received Into account')]); exit; }
 
 try {
     $stmt = $pdo->prepare("
@@ -35,12 +35,12 @@ try {
     ");
     $stmt->execute([$id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn || $dn['status'] === 'deleted') { echo json_encode(['success' => false, 'message' => 'Debit note not found']); exit; }
-    if ($dn['status'] === 'paid') { echo json_encode(['success' => false, 'message' => 'This debit note is already settled.']); exit; }
-    if ($dn['status'] !== 'approved') { echo json_encode(['success' => false, 'message' => 'Only an approved debit note can be settled.']); exit; }
+    if (!$dn || $dn['status'] === 'deleted') { echo json_encode(['success' => false, 'message' => t('Debit note not found')]); exit; }
+    if ($dn['status'] === 'paid') { echo json_encode(['success' => false, 'message' => t('This debit note is already settled.')]); exit; }
+    if ($dn['status'] !== 'approved') { echo json_encode(['success' => false, 'message' => t('Only an approved debit note can be settled.')]); exit; }
 
     $amount = (float)$dn['grand_total'];
-    if ($amount <= 0) { echo json_encode(['success' => false, 'message' => 'Debit note amount must be greater than zero.']); exit; }
+    if ($amount <= 0) { echo json_encode(['success' => false, 'message' => t('Debit note amount must be greater than zero.')]); exit; }
 
     // A supplier cash refund settling a debit note is a PURCHASE-side event, not income.
     // Credit Accounts Payable: this nets the AP debit that the linked purchase return
@@ -49,7 +49,7 @@ try {
     require_once __DIR__ . '/../../core/gl_accounts.php';
     $creditAccountId = (int)(apAccountId($pdo) ?? 0);
     if ($creditAccountId <= 0) {
-        echo json_encode(['success' => false, 'message' => 'Accounts Payable account is not configured.']);
+        echo json_encode(['success' => false, 'message' => t('Accounts Payable account is not configured.')]);
         exit;
     }
 
@@ -94,7 +94,7 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => 'Refund recorded. Debit note marked as paid.']);
+    echo json_encode(['success' => true, 'message' => t('Refund recorded. Debit note marked as paid.')]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log('pay_debit_note error: ' . $e->getMessage());

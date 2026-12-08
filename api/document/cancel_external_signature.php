@@ -14,16 +14,16 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     csrf_check();
 
     $signature_id = (int)($_POST['signature_id'] ?? 0);
     if ($signature_id <= 0) {
-        throw new Exception('Invalid signature request');
+        throw new Exception(t('Invalid signature request'));
     }
 
     $stmt = $pdo->prepare("
@@ -36,17 +36,17 @@ try {
     $stmt->execute([$signature_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row) {
-        throw new Exception('Signature request not found');
+        throw new Exception(t('Signature request not found'));
     }
     if ($row['signer_type'] !== 'external') {
-        throw new Exception('Only external signature requests can be cancelled here');
+        throw new Exception(t('Only external signature requests can be cancelled here'));
     }
     if ((int)$row['requested_by'] !== (int)$_SESSION['user_id'] && !isAdmin()) {
         http_response_code(403);
-        throw new Exception('Access denied: only the person who sent this request can cancel it');
+        throw new Exception(t('Access denied: only the person who sent this request can cancel it'));
     }
     if ($row['status'] !== 'pending') {
-        throw new Exception('This request is no longer pending — it has already been ' . $row['status']);
+        throw new Exception(t('This request is no longer pending — it has already been ') . $row['status']);
     }
 
     $pdo->beginTransaction();
@@ -72,7 +72,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Signature request cancelled — the link sent to ' . $row['signer_email'] . ' no longer works.',
+        'message' => strtr(t('Signature request cancelled — the link sent to {0} no longer works.'), ['{0}' => $row['signer_email']]),
     ]);
 
 } catch (Exception $e) {

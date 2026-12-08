@@ -11,7 +11,7 @@ if (!isAuthenticated()) {
 
 if (!canView('received_invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -20,7 +20,7 @@ $supplier_id = intval($_GET['supplier_id'] ?? 0);
 $project_id  = intval($_GET['project_id']  ?? 0);
 
 if (!$supplier_id || !$project_id) {
-    echo json_encode(['success' => false, 'message' => 'supplier_id and project_id are required']);
+    echo json_encode(['success' => false, 'message' => t('supplier_id and project_id are required')]);
     exit;
 }
 
@@ -40,7 +40,7 @@ if ($action === 'get_pos') {
     } catch (PDOException $e) {
         error_log('get_project_payments get_pos: ' . $e->getMessage());
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Database error.']);
+        echo json_encode(['success' => false, 'message' => t('Database error.')]);
     }
     exit;
 }
@@ -84,5 +84,5 @@ try {
 } catch (PDOException $e) {
     error_log('suppliers/get_project_payments: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

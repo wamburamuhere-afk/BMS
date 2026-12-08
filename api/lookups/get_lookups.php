@@ -46,5 +46,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_lookups error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['results' => [], 'message' => 'Server error']);
+    echo json_encode(['results' => [], 'message' => t('Server error')]);
 }

@@ -11,13 +11,13 @@ if (!isAuthenticated()) {
 
 if (!canDelete('payment_vouchers')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete payment vouchers']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete payment vouchers')]);
     exit();
 }
 
 try {
     $id = (int)($_POST['id'] ?? 0);
-    if (!$id) throw new Exception("Invalid ID");
+    if (!$id) throw new Exception(t('Invalid ID'));
 
     // Phase C — block deletes against vouchers on projects not in user scope
     assertScopeForRecord('payment_vouchers', 'id', $id);
@@ -26,7 +26,7 @@ try {
     $row = $pdo->prepare("SELECT status FROM payment_vouchers WHERE id = ?");
     $row->execute([$id]);
     $status = $row->fetchColumn();
-    if ($status === false) throw new Exception("Voucher not found.");
+    if ($status === false) throw new Exception(t('Voucher not found.'));
 
     // A voucher with ANY recorded payment is LOCKED: deleting it would orphan the
     // posted payment entries (Dr Accrued/Expense / Cr Bank), the bank-register rows,
@@ -37,7 +37,7 @@ try {
     $paidCount = (int)$pc->fetchColumn();
     if (in_array($status, ['paid', 'partially_paid'], true) || $paidCount > 0) {
         http_response_code(409);
-        echo json_encode(['success' => false, 'message' => 'This voucher has recorded payment(s) and is locked. Reverse the payment(s) first before deleting.']);
+        echo json_encode(['success' => false, 'message' => t('This voucher has recorded payment(s) and is locked. Reverse the payment(s) first before deleting.')]);
         exit();
     }
 
@@ -58,7 +58,7 @@ try {
     // Phase 3a — log every payment-voucher delete (financial audit trail)
     logActivity($pdo, $_SESSION['user_id'], "Delete payment voucher", "deleted payment voucher with id $id (status was '$status')");
 
-    echo json_encode(['success' => true, 'message' => 'Voucher deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Voucher deleted successfully')]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

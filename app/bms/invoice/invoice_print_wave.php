@@ -109,7 +109,7 @@ $reviewer_name = trim($invoice['reviewer_name'] ?? '');
 $reviewer_role = trim($invoice['reviewer_role'] ?? '');
 $approver_name = trim($invoice['approver_name'] ?? '');
 $approver_role = trim($invoice['approver_role'] ?? '');
-$creator_label = $creator_name ? $creator_name . ($creator_role ? ' (' . ucfirst($creator_role) . ')' : '') : 'Unknown';
+$creator_label = $creator_name ? $creator_name . ($creator_role ? ' (' . ucfirst($creator_role) . ')' : '') : t('Unknown');
 
 $wf_status = $invoice['status'] ?? 'pending';
 $inv_id_for_sig = $invoice['invoice_id'] ?? 0;
@@ -342,7 +342,7 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
                 <?php else: ?>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
                 <td>
-                    <?= htmlspecialchars($item['product_name'] ?? 'Unknown Product') ?>
+                    <?= htmlspecialchars($item['product_name'] ?? t('Unknown Product')) ?>
                     <?php if (!empty($item['description'])): ?>
                     <br><small style="color:#6c757d; font-size:10px;"><?= htmlspecialchars($item['description']) ?></small>
                     <?php endif; ?>
@@ -376,7 +376,7 @@ $accent = getSetting('print_template_color_inv_wave', '#164a91');
             <div class="totals-row"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>- <?= $currency ?> <?= number_format($discount_amount, 2) ?></span></div>
             <?php endif;
             if ($tax_amount > 0): ?>
-            <div class="totals-row"><span>VAT:</span><span><?= $currency ?> <?= number_format($tax_amount, 2) ?></span></div>
+            <div class="totals-row"><span><?= t('VAT:') ?></span><span><?= $currency ?> <?= number_format($tax_amount, 2) ?></span></div>
             <?php endif; ?>
             <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL')) ?></span><span><?= $currency ?> <?= number_format($invoice['grand_total'], 2) ?></span></div>
             <?php

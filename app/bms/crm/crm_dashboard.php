@@ -13,22 +13,22 @@ $can_pipeline = canView('crm_pipeline');
 
     <!-- Header -->
     <div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
-        <h4 class="mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i>CRM Dashboard</h4>
+        <h4 class="mb-0"><i class="bi bi-speedometer2 me-2 text-primary"></i><?= t('CRM Dashboard') ?></h4>
         <div class="d-flex gap-2 align-items-center flex-wrap">
             <select id="periodSelect" class="form-select form-select-sm" style="width:auto">
-                <option value="this_month" selected>This Month</option>
-                <option value="last_month">Last Month</option>
-                <option value="this_year">This Year</option>
-                <option value="all">All Time</option>
+                <option value="this_month" selected><?= t('This Month') ?></option>
+                <option value="last_month"><?= t('Last Month') ?></option>
+                <option value="this_year"><?= t('This Year') ?></option>
+                <option value="all"><?= t('All Time') ?></option>
             </select>
             <?php if ($can_leads): ?>
             <a href="<?= getUrl('crm/leads') ?>" class="btn btn-sm btn-primary">
-                <i class="bi bi-person-plus me-1"></i>New Lead
+                <i class="bi bi-person-plus me-1"></i><?= t('New Lead') ?>
             </a>
             <?php endif; ?>
             <?php if ($can_pipeline): ?>
             <a href="<?= getUrl('crm/pipeline') ?>" class="btn btn-sm btn-outline-primary">
-                <i class="bi bi-kanban me-1"></i>Pipeline
+                <i class="bi bi-kanban me-1"></i><?= t('Pipeline') ?>
             </a>
             <?php endif; ?>
         </div>
@@ -39,37 +39,37 @@ $can_pipeline = canView('crm_pipeline');
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-4 fw-bold text-primary" id="kpi-total">—</div>
-                <div class="small text-muted">Total Leads</div>
+                <div class="small text-muted"><?= t('Total Leads') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-4 fw-bold text-info" id="kpi-new">—</div>
-                <div class="small text-muted">New This Period</div>
+                <div class="small text-muted"><?= t('New This Period') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-5 fw-bold text-success" id="kpi-pipeline">—</div>
-                <div class="small text-muted">Pipeline Value</div>
+                <div class="small text-muted"><?= t('Pipeline Value') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-4 fw-bold text-warning" id="kpi-rate">—</div>
-                <div class="small text-muted">Win Rate</div>
+                <div class="small text-muted"><?= t('Win Rate') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-4 fw-bold text-secondary" id="kpi-today">—</div>
-                <div class="small text-muted">Due Today</div>
+                <div class="small text-muted"><?= t('Due Today') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg-2">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-4 fw-bold text-danger" id="kpi-overdue">—</div>
-                <div class="small text-muted">Overdue</div>
+                <div class="small text-muted"><?= t('Overdue') ?></div>
             </div>
         </div>
     </div>
@@ -78,7 +78,7 @@ $can_pipeline = canView('crm_pipeline');
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-5">
             <div class="card border-0 shadow-sm p-3 h-100">
-                <div class="fw-semibold mb-2 small text-uppercase text-muted">Leads by Stage</div>
+                <div class="fw-semibold mb-2 small text-uppercase text-muted"><?= t('Leads by Stage') ?></div>
                 <div style="position:relative;height:220px">
                     <canvas id="chartStage"></canvas>
                 </div>
@@ -86,7 +86,7 @@ $can_pipeline = canView('crm_pipeline');
         </div>
         <div class="col-12 col-md-7">
             <div class="card border-0 shadow-sm p-3 h-100">
-                <div class="fw-semibold mb-2 small text-uppercase text-muted">Leads by Source</div>
+                <div class="fw-semibold mb-2 small text-uppercase text-muted"><?= t('Leads by Source') ?></div>
                 <div style="position:relative;height:220px">
                     <canvas id="chartSource"></canvas>
                 </div>
@@ -98,7 +98,7 @@ $can_pipeline = canView('crm_pipeline');
     <div class="row g-3 mb-4">
         <div class="col-12 col-md-7">
             <div class="card border-0 shadow-sm p-3 h-100">
-                <div class="fw-semibold mb-2 small text-uppercase text-muted">Monthly Pipeline (last 6 months)</div>
+                <div class="fw-semibold mb-2 small text-uppercase text-muted"><?= t('Monthly Pipeline (last 6 months)') ?></div>
                 <div style="position:relative;height:220px">
                     <canvas id="chartMonthly"></canvas>
                 </div>
@@ -106,7 +106,7 @@ $can_pipeline = canView('crm_pipeline');
         </div>
         <div class="col-12 col-md-5">
             <div class="card border-0 shadow-sm p-3 h-100">
-                <div class="fw-semibold mb-2 small text-uppercase text-muted">Win / Loss Trend</div>
+                <div class="fw-semibold mb-2 small text-uppercase text-muted"><?= t('Win / Loss Trend') ?></div>
                 <div style="position:relative;height:220px">
                     <canvas id="chartWinLoss"></canvas>
                 </div>
@@ -120,19 +120,19 @@ $can_pipeline = canView('crm_pipeline');
         <div class="col-12 col-lg-7">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header bg-white fw-semibold small text-uppercase text-muted border-bottom py-2">
-                    <i class="bi bi-person-lines-fill me-1"></i>Recent Leads
+                    <i class="bi bi-person-lines-fill me-1"></i><?= t('Recent Leads') ?>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0 align-middle w-100" id="tblRecent">
                             <thead class="table-primary">
                                 <tr>
-                                    <th style="width:40px">S/No</th>
-                                    <th>Lead</th>
-                                    <th>Company</th>
-                                    <th>Stage</th>
-                                    <th class="text-end">Value</th>
-                                    <th class="text-end">Date</th>
+                                    <th style="width:40px"><?= t('S/No') ?></th>
+                                    <th><?= t('Lead') ?></th>
+                                    <th><?= t('Company') ?></th>
+                                    <th><?= t('Stage') ?></th>
+                                    <th class="text-end"><?= t('Value') ?></th>
+                                    <th class="text-end"><?= t('Date') ?></th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -146,17 +146,17 @@ $can_pipeline = canView('crm_pipeline');
         <div class="col-12 col-lg-5">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header bg-white fw-semibold small text-uppercase text-muted border-bottom py-2">
-                    <i class="bi bi-clock-history me-1"></i>Due / Overdue Activities
+                    <i class="bi bi-clock-history me-1"></i><?= t('Due / Overdue Activities') ?>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0 align-middle w-100" id="tblDue">
                             <thead class="table-primary">
                                 <tr>
-                                    <th style="width:40px">S/No</th>
-                                    <th>Lead</th>
-                                    <th>Activity</th>
-                                    <th>Due</th>
+                                    <th style="width:40px"><?= t('S/No') ?></th>
+                                    <th><?= t('Lead') ?></th>
+                                    <th><?= t('Activity') ?></th>
+                                    <th><?= t('Due') ?></th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -170,17 +170,17 @@ $can_pipeline = canView('crm_pipeline');
         <div class="col-12">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white fw-semibold small text-uppercase text-muted border-bottom py-2">
-                    <i class="bi bi-trophy me-1"></i>Top Performers (Won Leads)
+                    <i class="bi bi-trophy me-1"></i><?= t('Top Performers (Won Leads)') ?>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
                         <table class="table table-sm table-hover mb-0 align-middle w-100" id="tblTop">
                             <thead class="table-primary">
                                 <tr>
-                                    <th style="width:40px">S/No</th>
-                                    <th>User</th>
-                                    <th class="text-center">Won</th>
-                                    <th class="text-end">Won Value</th>
+                                    <th style="width:40px"><?= t('S/No') ?></th>
+                                    <th><?= t('User') ?></th>
+                                    <th class="text-center"><?= t('Won') ?></th>
+                                    <th class="text-end"><?= t('Won Value') ?></th>
                                 </tr>
                             </thead>
                             <tbody></tbody>
@@ -204,18 +204,18 @@ function safeOutput(s) {
 }
 
 const SOURCE_LABELS = {
-    website:'Website', referral:'Referral', walk_in:'Walk-in',
-    phone_call:'Phone Call', social_media:'Social Media', exhibition:'Exhibition',
-    cold_call:'Cold Call', email_campaign:'Email Campaign', other:'Other'
+    website:<?= tj('Website') ?>, referral:<?= tj('Referral') ?>, walk_in:<?= tj('Walk-in') ?>,
+    phone_call:<?= tj('Phone Call') ?>, social_media:<?= tj('Social Media') ?>, exhibition:<?= tj('Exhibition') ?>,
+    cold_call:<?= tj('Cold Call') ?>, email_campaign:<?= tj('Email Campaign') ?>, other:<?= tj('Other') ?>
 };
 
 const TYPE_META = {
-    call:       {icon:'bi-telephone-fill',   color:'#0d6efd', label:'Call'},
-    email:      {icon:'bi-envelope-fill',    color:'#6f42c1', label:'Email'},
-    meeting:    {icon:'bi-people-fill',      color:'#198754', label:'Meeting'},
-    note:       {icon:'bi-sticky-fill',      color:'#ffc107', label:'Note'},
-    task:       {icon:'bi-check2-square',    color:'#0dcaf0', label:'Task'},
-    site_visit: {icon:'bi-geo-alt-fill',     color:'#fd7e14', label:'Site Visit'},
+    call:       {icon:'bi-telephone-fill',   color:'#0d6efd', label:<?= tj('Call') ?>},
+    email:      {icon:'bi-envelope-fill',    color:'#6f42c1', label:<?= tj('Email') ?>},
+    meeting:    {icon:'bi-people-fill',      color:'#198754', label:<?= tj('Meeting') ?>},
+    note:       {icon:'bi-sticky-fill',      color:'#ffc107', label:<?= tj('Note') ?>},
+    task:       {icon:'bi-check2-square',    color:'#0dcaf0', label:<?= tj('Task') ?>},
+    site_visit: {icon:'bi-geo-alt-fill',     color:'#fd7e14', label:<?= tj('Site Visit') ?>},
 };
 
 let cStage, cSource, cMonthly, cWinLoss;
@@ -225,7 +225,7 @@ function initTables() {
     dtRecent = $('#tblRecent').DataTable({
         responsive: false, scrollX: false, pageLength: 10,
         order: [], dom: 'tip',
-        language: { emptyTable: 'No leads yet' },
+        language: { emptyTable: <?= tj('No leads yet') ?> },
         columns: [
             BMSSerial.column({ width: '40px', className: 'text-muted' }),
             { orderable: true },
@@ -238,7 +238,7 @@ function initTables() {
     dtDue = $('#tblDue').DataTable({
         responsive: false, scrollX: false, pageLength: 10,
         order: [], dom: 'tip',
-        language: { emptyTable: 'No pending activities' },
+        language: { emptyTable: <?= tj('No pending activities') ?> },
         columns: [
             BMSSerial.column({ width: '40px', className: 'text-muted' }),
             { orderable: true },
@@ -249,7 +249,7 @@ function initTables() {
     dtTop = $('#tblTop').DataTable({
         responsive: false, scrollX: false, pageLength: 10,
         order: [], dom: 'tip',
-        language: { emptyTable: 'No won leads yet' },
+        language: { emptyTable: <?= tj('No won leads yet') ?> },
         columns: [
             BMSSerial.column({ width: '40px', className: 'text-muted' }),
             { orderable: true },
@@ -313,7 +313,7 @@ function renderSource(rows) {
     if (cSource) cSource.destroy();
     cSource = new Chart(document.getElementById('chartSource'), {
         type: 'bar',
-        data: { labels, datasets: [{ label:'Leads', data, backgroundColor:'rgba(13,110,253,.7)', borderRadius:4 }] },
+        data: { labels, datasets: [{ label:<?= tj('Leads') ?>, data, backgroundColor:'rgba(13,110,253,.7)', borderRadius:4 }] },
         options: { responsive:true, maintainAspectRatio:false,
             plugins: { legend:{display:false} },
             scales: { y:{ beginAtZero:true, ticks:{stepSize:1} } }
@@ -328,7 +328,7 @@ function renderMonthly(rows) {
     cMonthly = new Chart(document.getElementById('chartMonthly'), {
         type: 'line',
         data: { labels, datasets: [{
-            label:'Leads Created', data, fill:true,
+            label:<?= tj('Leads Created') ?>, data, fill:true,
             borderColor:'#0d6efd', backgroundColor:'rgba(13,110,253,.1)',
             tension:.3, pointRadius:4
         }]},
@@ -347,8 +347,8 @@ function renderWinLoss(rows) {
     cWinLoss = new Chart(document.getElementById('chartWinLoss'), {
         type: 'bar',
         data: { labels, datasets: [
-            { label:'Won',  data: won,  backgroundColor:'rgba(25,135,84,.75)',  borderRadius:3 },
-            { label:'Lost', data: lost, backgroundColor:'rgba(220,53,69,.75)',  borderRadius:3 },
+            { label:<?= tj('Won') ?>,  data: won,  backgroundColor:'rgba(25,135,84,.75)',  borderRadius:3 },
+            { label:<?= tj('Lost') ?>, data: lost, backgroundColor:'rgba(220,53,69,.75)',  borderRadius:3 },
         ]},
         options: { responsive:true, maintainAspectRatio:false,
             plugins: { legend:{labels:{boxWidth:12,font:{size:11}}} },

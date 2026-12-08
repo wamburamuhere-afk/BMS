@@ -43,14 +43,14 @@ if ($product_id > 0) {
         ?>
         <?php if(!empty($c_logo)): ?>
             <div class="mb-3 text-center">
-                <img src="<?= getUrl($c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                <img src="<?= getUrl($c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;" class="text-center"><?= caseFormat($c_name) ?></h1>
         
         <div class="mt-3 text-center">
-            <h2 style="color: #000; font-weight: 700; text-transform: uppercase; margin: 5px 0; font-size: 18pt; letter-spacing: 1px;">STOCK MOVEMENT REPORT</h2>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <h2 style="color: #000; font-weight: 700; text-transform: uppercase; margin: 5px 0; font-size: 18pt; letter-spacing: 1px;"><?= t('STOCK MOVEMENT REPORT') ?></h2>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('Generated At:') ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -59,22 +59,22 @@ if ($product_id > 0) {
         <div class="col">
             <h2 class="fw-bold text-dark mb-0">
                 <i class="bi bi-arrow-left-right text-primary me-2"></i> 
-                Stock Movements
+                <?= t('Stock Movements') ?>
                 <?php if ($product_info): ?>
                     <small class="text-muted fw-normal"> - <?= caseFormat($product_info['product_name']) ?> (<?= caseFormat($product_info['sku']) ?>)</small>
                 <?php endif; ?>
             </h2>
             <nav aria-label="breadcrumb">
                 <ol class="breadcrumb mb-0">
-                    <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-                    <li class="breadcrumb-item"><a href="<?= getUrl('products') ?>">Inventory</a></li>
-                    <li class="breadcrumb-item active">Movements</li>
+                    <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+                    <li class="breadcrumb-item"><a href="<?= getUrl('products') ?>"><?= t('Inventory') ?></a></li>
+                    <li class="breadcrumb-item active"><?= t('Movements') ?></li>
                 </ol>
             </nav>
         </div>
         <div class="col-auto">
             <button class="btn btn-outline-primary" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i> Print Report
+                <i class="bi bi-printer me-1"></i> <?= t('Print Report') ?>
             </button>
         </div>
     </div>
@@ -105,12 +105,12 @@ if ($product_id > 0) {
                 <div class="col-md-2">
                     <label class="form-label small fw-bold"><?= t('Type') ?></label>
                     <select class="form-select form-select-sm" name="movement_type">
-                        <option value="">All Types</option>
-                        <option value="purchase_in" <?= $movement_type == 'purchase_in' ? 'selected' : '' ?>>Purchase In</option>
-                        <option value="sale_out" <?= $movement_type == 'sale_out' ? 'selected' : '' ?>>Sale Out</option>
-                        <option value="adjustment_in" <?= $movement_type == 'adjustment_in' ? 'selected' : '' ?>>Adjustment In</option>
-                        <option value="adjustment_out" <?= $movement_type == 'adjustment_out' ? 'selected' : '' ?>>Adjustment Out</option>
-                        <option value="stock_transfer" <?= $movement_type == 'stock_transfer' ? 'selected' : '' ?>>Transfer</option>
+                        <option value=""><?= t('All Types') ?></option>
+                        <option value="purchase_in" <?= $movement_type == 'purchase_in' ? 'selected' : '' ?>><?= t('Purchase In') ?></option>
+                        <option value="sale_out" <?= $movement_type == 'sale_out' ? 'selected' : '' ?>><?= t('Sale Out') ?></option>
+                        <option value="adjustment_in" <?= $movement_type == 'adjustment_in' ? 'selected' : '' ?>><?= t('Adjustment In') ?></option>
+                        <option value="adjustment_out" <?= $movement_type == 'adjustment_out' ? 'selected' : '' ?>><?= t('Adjustment Out') ?></option>
+                        <option value="stock_transfer" <?= $movement_type == 'stock_transfer' ? 'selected' : '' ?>><?= t('Transfer') ?></option>
                     </select>
                 </div>
                 
@@ -126,10 +126,10 @@ if ($product_id > 0) {
                 
                 <div class="col-md-3 d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-sm flex-grow-1">
-                        <i class="bi bi-funnel"></i> Filter
+                        <i class="bi bi-funnel"></i> <?= t('Filter') ?>
                     </button>
                     <a href="<?= getUrl('stock_movements') ?><?= $product_id > 0 ? '?product_id='.$product_id : '' ?>" class="btn btn-light btn-sm flex-grow-1">
-                        <i class="bi bi-arrow-clockwise"></i> Reset
+                        <i class="bi bi-arrow-clockwise"></i> <?= t('Reset') ?>
                     </a>
                 </div>
             </form>
@@ -195,7 +195,7 @@ $(function () {
         },
         columnDefs: [{ targets: <?= $product_id ? '[4, 5, 6]' : '[5, 6, 7]' ?>, className: 'text-end' }, { targets: 0, className: 'ps-3' }],
         language: {
-            emptyTable: '<div class="text-muted py-4"><i class="bi bi-info-circle fs-2 d-block mb-2"></i>No stock movements found.</div>'
+            emptyTable: '<div class="text-muted py-4"><i class="bi bi-info-circle fs-2 d-block mb-2"></i>'+<?= tj('No stock movements found.') ?>+'</div>'
         }
     });
 

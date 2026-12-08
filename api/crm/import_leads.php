@@ -4,8 +4,8 @@ require_once __DIR__ . '/recalculate_lead_score.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canCreate('crm_import')) { echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canCreate('crm_import')) { echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $valid_sources = ['website','referral','walk_in','phone_call','social_media','exhibition','cold_call','email_campaign','other'];
@@ -38,12 +38,12 @@ function getDefaultStage(PDO $pdo): int {
 
 // File upload
 if (empty($_FILES['csv_file']['tmp_name'])) {
-    echo json_encode(['success' => false, 'message' => 'No file uploaded']); exit;
+    echo json_encode(['success' => false, 'message' => t('No file uploaded')]); exit;
 }
 
 $ext = strtolower(pathinfo($_FILES['csv_file']['name'], PATHINFO_EXTENSION));
-if ($ext !== 'csv') { echo json_encode(['success' => false, 'message' => 'Only CSV files accepted']); exit; }
-if ($_FILES['csv_file']['size'] > 5 * 1024 * 1024) { echo json_encode(['success' => false, 'message' => 'File too large (max 5 MB)']); exit; }
+if ($ext !== 'csv') { echo json_encode(['success' => false, 'message' => t('Only CSV files accepted')]); exit; }
+if ($_FILES['csv_file']['size'] > 5 * 1024 * 1024) { echo json_encode(['success' => false, 'message' => t('File too large (max 5 MB)')]); exit; }
 
 $mode = trim($_POST['mode'] ?? 'preview'); // preview | import
 $campaign_id = intval($_POST['campaign_id'] ?? 0) ?: null;
@@ -65,7 +65,7 @@ $col_map = [
 
 $handle = fopen($_FILES['csv_file']['tmp_name'], 'r');
 $headers = fgetcsv($handle);
-if (!$headers) { fclose($handle); echo json_encode(['success' => false, 'message' => 'Could not read CSV headers']); exit; }
+if (!$headers) { fclose($handle); echo json_encode(['success' => false, 'message' => t('Could not read CSV headers')]); exit; }
 
 // If no mapping provided yet, return headers for mapping step
 if ($mode === 'headers') {

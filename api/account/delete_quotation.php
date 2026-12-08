@@ -14,13 +14,13 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 if (!canDelete('quotations')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to delete quotations']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to delete quotations')]);
     exit;
 }
 
@@ -52,7 +52,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], "Delete quotation",
         "deleted quotation #" . ($quotation['order_number'] ?? 'Unknown') . " with id $quotation_id");
 
-    echo json_encode(['success' => true, 'message' => 'Quotation deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Quotation deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

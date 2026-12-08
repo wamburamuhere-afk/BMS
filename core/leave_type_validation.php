@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * BMS — Leave Type input validation.
  *
@@ -16,10 +17,10 @@ if (!function_exists('validateLeaveTypeInput')) {
     {
         $type_name = trim($post['type_name'] ?? '');
         if ($type_name === '') {
-            throw new InvalidArgumentException('Leave type name is required.');
+            throw new InvalidArgumentException(t('Leave type name is required.'));
         }
         if (mb_strlen($type_name) > 50) {
-            throw new InvalidArgumentException('Leave type name must be 50 characters or fewer.');
+            throw new InvalidArgumentException(t('Leave type name must be 50 characters or fewer.'));
         }
 
         // Names must be unique — the leave form shows them and reports group by them.
@@ -32,15 +33,15 @@ if (!function_exists('validateLeaveTypeInput')) {
         $st = $pdo->prepare($sql);
         $st->execute($params);
         if ((int)$st->fetchColumn() > 0) {
-            throw new InvalidArgumentException("A leave type named '$type_name' already exists.");
+            throw new InvalidArgumentException(strtr(t('A leave type named \'{0}\' already exists.'), ['{0}' => $type_name]));
         }
 
         $max_days = filter_var($post['max_days_per_year'] ?? null, FILTER_VALIDATE_INT);
         if ($max_days === false || $max_days < 1) {
-            throw new InvalidArgumentException('Maximum days per year must be a whole number of at least 1.');
+            throw new InvalidArgumentException(t('Maximum days per year must be a whole number of at least 1.'));
         }
         if ($max_days > 366) {
-            throw new InvalidArgumentException('Maximum days per year cannot exceed 366.');
+            throw new InvalidArgumentException(t('Maximum days per year cannot exceed 366.'));
         }
 
         $max_consecutive = filter_var($post['max_consecutive_days'] ?? null, FILTER_VALIDATE_INT);
@@ -48,7 +49,7 @@ if (!function_exists('validateLeaveTypeInput')) {
             $max_consecutive = $max_days;   // sensible default: a single unbroken block
         }
         if ($max_consecutive > $max_days) {
-            throw new InvalidArgumentException('Maximum consecutive days cannot exceed maximum days per year.');
+            throw new InvalidArgumentException(t('Maximum consecutive days cannot exceed maximum days per year.'));
         }
 
         $min_before = filter_var($post['min_days_before_apply'] ?? 0, FILTER_VALIDATE_INT);
@@ -57,12 +58,12 @@ if (!function_exists('validateLeaveTypeInput')) {
         $carry_over = filter_var($post['carry_over_days'] ?? 0, FILTER_VALIDATE_INT);
         if ($carry_over === false || $carry_over < 0) $carry_over = 0;
         if ($carry_over > $max_days) {
-            throw new InvalidArgumentException('Carry-over days cannot exceed maximum days per year.');
+            throw new InvalidArgumentException(t('Carry-over days cannot exceed maximum days per year.'));
         }
 
         // Checkboxes: absent means unchecked. is_paid is a radio and must be explicit.
         if (!isset($post['is_paid']) || !in_array((string)$post['is_paid'], ['0', '1'], true)) {
-            throw new InvalidArgumentException('Please state whether this leave type is paid or unpaid.');
+            throw new InvalidArgumentException(t('Please state whether this leave type is paid or unpaid.'));
         }
         $is_paid = (int)$post['is_paid'];
         $requires_document = !empty($post['requires_document']) ? 1 : 0;

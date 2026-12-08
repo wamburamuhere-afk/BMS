@@ -31,23 +31,23 @@ function get_tender_action($status, $id) {
     $status = strtoupper($status);
     switch ($status) {
         case 'PENDING':
-            return ['label' => 'Approve', 'icon' => 'bi-check2-circle', 'status' => 'APPROVED', 'type' => 'status'];
+            return ['label' => t('Approve'), 'icon' => 'bi-check2-circle', 'status' => 'APPROVED', 'type' => 'status'];
         case 'APPROVED':
-            return ['label' => 'Fees', 'icon' => 'bi-cash-stack', 'type' => 'modal', 'modal' => '#feeModal'];
+            return ['label' => t('Fees'), 'icon' => 'bi-cash-stack', 'type' => 'modal', 'modal' => '#feeModal'];
         case 'INVITATION':
-            return ['label' => 'Submit', 'icon' => 'bi-send', 'status' => 'SUBMISSION', 'type' => 'status'];
+            return ['label' => t('Submit'), 'icon' => 'bi-send', 'status' => 'SUBMISSION', 'type' => 'status'];
         case 'SUBMISSION':
-            return ['label' => 'Opening', 'icon' => 'bi-unlock', 'type' => 'modal', 'modal' => '#openingModal'];
+            return ['label' => t('Opening'), 'icon' => 'bi-unlock', 'type' => 'modal', 'modal' => '#openingModal'];
         case 'OPENING':
-            return ['label' => 'Evaluation', 'icon' => 'bi-journal-check', 'type' => 'modal', 'modal' => '#evaluationModal'];
+            return ['label' => t('Evaluation'), 'icon' => 'bi-journal-check', 'type' => 'modal', 'modal' => '#evaluationModal'];
         case 'EVALUATION':
-            return ['label' => 'Post-Qualify', 'icon' => 'bi-award', 'status' => 'POST-QUALIFICATION', 'type' => 'status'];
+            return ['label' => t('Post-Qualify'), 'icon' => 'bi-award', 'status' => 'POST-QUALIFICATION', 'type' => 'status'];
         case 'POST-QUALIFICATION':
-            return ['label' => 'Negotiation', 'icon' => 'bi-chat-dots', 'status' => 'NEGOTIATION', 'type' => 'status'];
+            return ['label' => t('Negotiation'), 'icon' => 'bi-chat-dots', 'status' => 'NEGOTIATION', 'type' => 'status'];
         case 'NEGOTIATION':
-            return ['label' => 'Decision', 'icon' => 'bi-check2-circle', 'type' => 'modal', 'modal' => '#decisionModal'];
+            return ['label' => t('Decision'), 'icon' => 'bi-check2-circle', 'type' => 'modal', 'modal' => '#decisionModal'];
         case 'AWARDED':
-            return ['label' => 'Add Award Letter', 'icon' => 'bi-file-earmark-text', 'type' => 'modal', 'modal' => '#awardModal'];
+            return ['label' => t('Add Award Letter'), 'icon' => 'bi-file-earmark-text', 'type' => 'modal', 'modal' => '#awardModal'];
         case 'LOSS':
             return null;
         case 'END TENDER':
@@ -94,9 +94,9 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
         </p>
 
         <div class="mt-3 text-center">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">TENDERS REGISTRY REPORT</h2>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('TENDERS REGISTRY REPORT') ?></h2>
            
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('Generated At:') ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -106,25 +106,25 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
         <div class="row g-2">
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Total Tenders</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Total Tenders') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $total_tenders ?></h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Pending</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Pending') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $pending_tenders ?></h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Awarded</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Awarded') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $awarded_tenders ?></h4>
                 </div>
             </div>
             <div class="col" style="flex: 1 0 0%;">
                 <div style="border: 1px solid #dee2e6; padding: 10px; border-radius: 0; text-align: center;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;">Other Stages</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 2px; font-weight: 600;"><?= t('Other Stages') ?></p>
                     <h4 style="color: #333; font-weight: 800; margin: 0; font-size: 14pt;"><?= $other_tenders ?></h4>
                 </div>
             </div>
@@ -132,13 +132,13 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     </div>
     <div class="d-flex align-items-center justify-content-between mb-3 gap-2 d-print-none" style="flex-wrap: nowrap;">
         <div style="min-width: 0; overflow: hidden;">
-            <h2 class="fw-bold mb-0 text-truncate" style="font-size: clamp(0.95rem, 3.5vw, 1.4rem);"><i class="bi bi-clipboard-check text-primary"></i> Tenders Registered List</h2>
-            <p class="text-muted mb-0 small d-none d-md-block">Track and manage your tender submissions</p>
+            <h2 class="fw-bold mb-0 text-truncate" style="font-size: clamp(0.95rem, 3.5vw, 1.4rem);"><i class="bi bi-clipboard-check text-primary"></i> <?= t('Tenders Registered List') ?></h2>
+            <p class="text-muted mb-0 small d-none d-md-block"><?= t('Track and manage your tender submissions') ?></p>
         </div>
         <a href="<?= getUrl('tender_create') ?>" class="btn btn-primary btn-sm px-3 shadow flex-shrink-0">
             <i class="bi bi-plus-circle me-1"></i>
-            <span class="d-none d-md-inline">Add New Tender</span>
-            <span class="d-inline d-md-none">New Tender</span>
+            <span class="d-none d-md-inline"><?= t('Add New Tender') ?></span>
+            <span class="d-inline d-md-none"><?= t('New Tender') ?></span>
         </a>
     </div>
 
@@ -146,10 +146,10 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="alert border-0 shadow-sm d-flex flex-wrap align-items-center gap-2 mb-3 d-print-none" style="background:#fff9e6; border-left:5px solid #ffc107 !important; border-radius:10px;">
         <i class="bi bi-funnel-fill fs-5 text-warning"></i>
         <div class="flex-grow-1">
-            <strong>Showing only tenders that need attention</strong>
-            <span class="text-muted small d-block">Submission deadline within 7 days &mdash; still open (pending / open / draft).</span>
+            <strong><?= t('Showing only tenders that need attention') ?></strong>
+            <span class="text-muted small d-block"><?= t('Submission deadline within 7 days — still open (pending / open / draft).') ?></span>
         </div>
-        <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> Show all tenders</a>
+        <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-secondary"><i class="bi bi-x-circle me-1"></i> <?= t('Show all tenders') ?></a>
     </div>
     <?php endif; ?>
 
@@ -161,7 +161,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div class="stats-icon text-success bg-opacity-10 bg-success p-2 rounded me-2"><i class="bi bi-clipboard-check"></i></div>
                     <div>
                         <h5 class="fw-bold mb-0 text-dark"><?= $total_tenders ?></h5>
-                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;">Total</small>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;"><?= t('Total') ?></small>
                     </div>
                 </div>
             </div>
@@ -172,7 +172,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div class="stats-icon text-warning bg-opacity-10 bg-warning p-2 rounded me-2"><i class="bi bi-hourglass-split"></i></div>
                     <div>
                         <h5 class="fw-bold mb-0 text-dark"><?= $pending_tenders ?></h5>
-                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;">Pending</small>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;"><?= t('Pending') ?></small>
                     </div>
                 </div>
             </div>
@@ -183,7 +183,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div class="stats-icon text-success bg-opacity-10 bg-success p-2 rounded me-2"><i class="bi bi-award"></i></div>
                     <div>
                         <h5 class="fw-bold mb-0 text-dark"><?= $awarded_tenders ?></h5>
-                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;">Awarded</small>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;"><?= t('Awarded') ?></small>
                     </div>
                 </div>
             </div>
@@ -194,7 +194,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div class="stats-icon text-primary bg-opacity-10 bg-primary p-2 rounded me-2"><i class="bi bi-layers"></i></div>
                     <div>
                         <h5 class="fw-bold mb-0 text-dark"><?= $other_tenders ?></h5>
-                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;">Other</small>
+                        <small class="text-muted text-uppercase fw-bold" style="font-size:0.65rem;"><?= t('Other') ?></small>
                     </div>
                 </div>
             </div>
@@ -213,41 +213,41 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 </div>
                 <div class="col-6 col-md-2">
                     <select id="statusFilter" class="form-select form-select-sm">
-                        <option value="">Status</option>
-                        <option value="PENDING">PENDING</option>
-                        <option value="APPROVED">APPROVED</option>
-                        <option value="INVITATION">INVITATION</option>
-                        <option value="SUBMISSION">SUBMISSION</option>
-                        <option value="OPENING">OPENING</option>
-                        <option value="EVALUATION">EVALUATION</option>
-                        <option value="POST-QUALIFICATION">POST-QUALIFY</option>
-                        <option value="NEGOTIATION">NEGOTIATION</option>
-                        <option value="AWARDED">AWARDED</option>
+                        <option value=""><?= t('Status') ?></option>
+                        <option value="PENDING"><?= t('PENDING') ?></option>
+                        <option value="APPROVED"><?= t('APPROVED') ?></option>
+                        <option value="INVITATION"><?= t('INVITATION') ?></option>
+                        <option value="SUBMISSION"><?= t('SUBMISSION') ?></option>
+                        <option value="OPENING"><?= t('OPENING') ?></option>
+                        <option value="EVALUATION"><?= t('EVALUATION') ?></option>
+                        <option value="POST-QUALIFICATION"><?= t('POST-QUALIFY') ?></option>
+                        <option value="NEGOTIATION"><?= t('NEGOTIATION') ?></option>
+                        <option value="AWARDED"><?= t('AWARDED') ?></option>
                         <option value="LOSS">LOSS</option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
                     <select id="categoryFilter" class="form-select form-select-sm">
-                        <option value="">Category</option>
-                        <option value="Goods">Goods</option>
-                        <option value="Works">Works</option>
-                        <option value="Consultancy">Consultancy</option>
-                        <option value="Non-consultancy">Non-Consult</option>
+                        <option value=""><?= t('Category') ?></option>
+                        <option value="Goods"><?= t('Goods') ?></option>
+                        <option value="Works"><?= t('Works') ?></option>
+                        <option value="Consultancy"><?= t('Consultancy') ?></option>
+                        <option value="Non-consultancy"><?= t('Non-Consult') ?></option>
                     </select>
                 </div>
                 <div class="col-6 col-md-2">
-                    <input type="date" id="dateFrom" class="form-control form-control-sm" title="Deadline From">
+                    <input type="date" id="dateFrom" class="form-control form-control-sm" title="<?= htmlspecialchars(t('Deadline From')) ?>">
                 </div>
                 <div class="col-6 col-md-2">
-                    <input type="date" id="dateTo" class="form-control form-control-sm" title="Deadline To">
+                    <input type="date" id="dateTo" class="form-control form-control-sm" title="<?= htmlspecialchars(t('Deadline To')) ?>">
                 </div>
             </div>
             <div class="d-flex justify-content-end gap-2 mt-2 pt-2 border-top">
                 <button type="button" class="btn btn-secondary btn-sm px-4 rounded-pill shadow-sm" id="clearBtn">
-                    <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+                    <i class="bi bi-arrow-counterclockwise me-1"></i> <?= t('Clear') ?>
                 </button>
                 <button type="button" class="btn btn-primary btn-sm px-4 rounded-pill shadow-sm" id="applyBtn">
-                    <i class="bi bi-filter me-1"></i> Apply
+                    <i class="bi bi-filter me-1"></i> <?= t('Apply') ?>
                 </button>
             </div>
         </div>
@@ -259,7 +259,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
             <div class="d-flex align-items-center gap-2">
                 <div class="d-flex flex-wrap shadow-sm bg-white" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                     <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="copyTendersTable()" style="background: #fff; height: 38px;">
-                        <i class="bi bi-clipboard text-info me-1"></i> <span class="d-none d-sm-inline">Copy</span>
+                        <i class="bi bi-clipboard text-info me-1"></i> <span class="d-none d-sm-inline"><?= t('Copy') ?></span>
                     </button>
                     <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                     <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="exportTendersCSV()" style="background: #fff; height: 38px;">
@@ -267,7 +267,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     </button>
                     <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                     <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="window.print()" style="background: #fff; height: 38px;">
-                        <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline">Print</span>
+                        <i class="bi bi-printer text-primary me-1"></i> <span class="d-none d-sm-inline"><?= t('Print') ?></span>
                     </button>
                     <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                     <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="exportPDF()" style="background: #fff; height: 38px;">
@@ -275,18 +275,18 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     </button>
                 </div>
                 <div class="d-flex align-items-center bg-white shadow-sm px-2 py-1" style="border: 1px solid #dee2e6; border-radius: 8px; height: 38px;">
-                    <span class="small text-muted me-2 text-nowrap">Show:</span>
+                    <span class="small text-muted me-2 text-nowrap"><?= t('Show:') ?></span>
                     <select id="pageLimit" class="form-select form-select-sm border-0 fw-bold p-0" style="width: 50px; background: transparent;">
                         <option value="10">10</option>
                         <option value="25" selected>25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
-                        <option value="-1">All</option>
+                        <option value="-1"><?= t('All') ?></option>
                     </select>
                 </div>
             </div>
             <span class="badge bg-light text-success border border-success border-opacity-25 px-3 py-2 rounded-pill shadow-sm small">
-                <i class="bi bi-clipboard-check me-1"></i> <span class="d-none d-sm-inline">Tenders Registry</span><span class="d-inline d-sm-none">Registry</span>
+                <i class="bi bi-clipboard-check me-1"></i> <span class="d-none d-sm-inline"><?= t('Tenders Registry') ?></span><span class="d-inline d-sm-none"><?= t('Registry') ?></span>
             </span>
         </div>
     </div>
@@ -324,10 +324,10 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <!-- Professional Fixed Print Footer - Logic from projects.php -->
     <div class="print-footer d-none d-print-block">
         <p class="mb-1 text-muted" style="font-size: 8pt;">
-            This document was Printed by <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+            <?= t('This document was Printed by') ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
         </p>
         <p class="mb-0 fw-bold text-primary" style="font-size: 10pt; letter-spacing: 0.5px;">
-            Powered By BJP Technologies  © 2026, All Rights Reserved
+            <?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
         </p>
     </div>
 </div>
@@ -337,7 +337,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-unlock me-2"></i>Mark as Opening - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><i class="bi bi-unlock me-2"></i><?= t('Mark as Opening') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="openingForm">
@@ -347,7 +347,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
                     <div class="alert alert-info border-0 d-flex align-items-center gap-2 mb-4" style="border-radius:10px;">
                         <i class="bi bi-info-circle-fill fs-5"></i>
-                        <span>The submission details recorded for this tender are displayed below. Confirming will move the tender to <strong>Opening</strong> status.</span>
+                        <span><?= t('The submission details recorded for this tender are displayed below. Confirming will move the tender to') ?> <strong><?= t('Opening') ?></strong> status.</span>
                     </div>
 
                     <!-- Currency Type -->
@@ -363,14 +363,14 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div id="open_tzs_block" class="d-none mb-4">
                         <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                             <div class="card-header bg-primary text-white py-2 px-3 fw-bold">
-                                <i class="bi bi-cash me-2"></i>Tshs &mdash; Submission Details
+                                <i class="bi bi-cash me-2"></i><?= t('Tshs — Submission Details') ?>
                             </div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold text-muted small text-uppercase"><?= t('Amount') ?></label>
                                         <div class="p-3 bg-light rounded-3 border">
-                                            <span class="text-muted fw-bold me-1">Tshs</span>
+                                            <span class="text-muted fw-bold me-1"><?= t('Tshs') ?></span>
                                             <span id="open_display_amount_tzs" class="fs-5 fw-bold text-dark">&mdash;</span>
                                         </div>
                                     </div>
@@ -389,7 +389,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div id="open_usd_block" class="d-none mb-2">
                         <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                             <div class="card-header bg-success text-white py-2 px-3 fw-bold">
-                                <i class="bi bi-currency-dollar me-2"></i>USD &mdash; Submission Details
+                                <i class="bi bi-currency-dollar me-2"></i><?= t('USD — Submission Details') ?>
                             </div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
@@ -413,8 +413,8 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-unlock me-1"></i> Confirm Opening</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-unlock me-1"></i> <?= t('Confirm Opening') ?></button>
                 </div>
             </form>
         </div>
@@ -426,7 +426,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Approval Process - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><?= t('Approval Process') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="approveForm">
@@ -437,11 +437,11 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                         <i class="bi bi-check2-circle text-primary display-4"></i>
                     </div>
                     <h5 class="fw-bold mb-3"><?= t('Approve Tender Invitation') ?></h5>
-                    <p class="text-muted mb-0">Note: This action will officially approve the tender to proceed to the next stage.</p>
+                    <p class="text-muted mb-0"><?= t('Note: This action will officially approve the tender to proceed to the next stage.') ?></p>
                 </div>
                 <div class="modal-footer justify-content-center border-0 pb-4">
-                    <button type="button" class="btn btn-light px-4 border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm">APPROVE</button>
+                    <button type="button" class="btn btn-light px-4 border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold shadow-sm"><?= t('APPROVE') ?></button>
                 </div>
             </form>
         </div>
@@ -453,7 +453,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-cash-stack me-2"></i> Participation Budget/Fee - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><i class="bi bi-cash-stack me-2"></i> <?= t('Participation Budget/Fee') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="feeForm">
@@ -461,7 +461,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 <input type="hidden" name="action" value="RECORD_FEE">
                 <div class="modal-body p-4">
                     <div class="alert alert-info border-0 py-2 small">
-                        <i class="bi bi-info-circle me-1"></i> If a participation fee is payable to the procuring entity, record it here — it will be paid immediately from the account you choose below and posted to the books. Leave the amount at 0 if no fee applies.
+                        <i class="bi bi-info-circle me-1"></i> <?= t('If a participation fee is payable to the procuring entity, record it here — it will be paid immediately from the account you choose below and posted to the books. Leave the amount at 0 if no fee applies.') ?>
                     </div>
                     <div class="mb-3">
                         <label class="form-label fw-bold"><?= t('Participation Fee (Tshs)') ?></label>
@@ -469,29 +469,29 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     </div>
                     <div id="fee_payment_fields">
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Expense Account <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Expense Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="expense_account_id" id="fee_expense_account_id">
-                                <option value="">Select account…</option>
+                                <option value=""><?= t('Select account…') ?></option>
                                 <?php foreach ($fee_expense_accounts as $acc): ?>
                                     <option value="<?= $acc['account_id'] ?>"><?= htmlspecialchars((!empty($acc['account_code']) ? $acc['account_code'] . ' — ' : '') . $acc['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="mb-0">
-                            <label class="form-label fw-bold">Paid From <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Paid From') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="bank_account_id" id="fee_bank_account_id">
-                                <option value="">Select account…</option>
+                                <option value=""><?= t('Select account…') ?></option>
                                 <?php foreach ($fee_bank_accounts as $acc): ?>
                                     <option value="<?= $acc['account_id'] ?>"><?= htmlspecialchars((!empty($acc['account_code']) ? $acc['account_code'] . ' — ' : '') . $acc['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text text-muted">The cash/bank account the fee is paid from.</div>
+                            <div class="form-text text-muted"><?= t('The cash/bank account the fee is paid from.') ?></div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-5 fw-bold">Confirm & Continue</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold"><?= t('Confirm & Continue') ?></button>
                 </div>
             </form>
         </div>
@@ -503,7 +503,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-send-check me-2"></i> Financial & Technical Submission - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><i class="bi bi-send-check me-2"></i> <?= t('Financial & Technical Submission') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="submissionForm" enctype="multipart/form-data">
@@ -513,7 +513,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <h5 class="fw-bold text-primary border-bottom pb-2 mb-4"><?= t('FINANCIAL SUBMISSION') ?></h5>
                     
                     <div class="mb-4">
-                        <label class="form-label fw-bold">Select Submission Currency <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold"><?= t('Select Submission Currency') ?> <span class="text-danger">*</span></label>
                         <div class="d-flex gap-4 p-3 bg-light rounded-3 border">
                             <div class="form-check">
                                 <input class="form-check-input cur-selector" type="radio" name="sub_currency_choice" id="sub_cur_tzs" value="Tshs" checked>
@@ -532,15 +532,15 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
                     <div id="sub_form_tzs" class="mb-4">
                         <div class="card border-primary border-opacity-25 shadow-sm">
-                            <div class="card-header bg-primary bg-opacity-10 text-primary fw-bold py-2">TZS Bidding Details</div>
+                            <div class="card-header bg-primary bg-opacity-10 text-primary fw-bold py-2"><?= t('TZS Bidding Details') ?></div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label class="form-label fw-bold">Amount (TZS) <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold"><?= t('Amount (TZS)') ?> <span class="text-danger">*</span></label>
                                         <input type="number" step="0.01" class="form-control" name="sub_amount_tzs" id="sub_amount_tzs_input" required>
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label fw-bold text-muted">Attach Submission Document <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold text-muted"><?= t('Attach Submission Document') ?> <span class="text-danger">*</span></label>
                                         <input type="file" class="form-control" name="sub_doc_tzs" id="sub_doc_tzs_input" required>
                                     </div>
                                 </div>
@@ -550,15 +550,15 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
                     <div id="sub_form_usd" class="d-none mb-4">
                         <div class="card border-success border-opacity-25 shadow-sm">
-                            <div class="card-header bg-success bg-opacity-10 text-success fw-bold py-2">USD Bidding Details</div>
+                            <div class="card-header bg-success bg-opacity-10 text-success fw-bold py-2"><?= t('USD Bidding Details') ?></div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
                                     <div class="col-md-6">
-                                        <label class="form-label fw-bold">Amount (USD) <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold"><?= t('Amount (USD)') ?> <span class="text-danger">*</span></label>
                                         <input type="number" step="0.01" class="form-control" name="sub_amount_usd" id="sub_amount_usd_input">
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label fw-bold text-muted">Attach Submission Document <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold text-muted"><?= t('Attach Submission Document') ?> <span class="text-danger">*</span></label>
                                         <input type="file" class="form-control" name="sub_doc_usd" id="sub_doc_usd_input">
                                     </div>
                                 </div>
@@ -570,10 +570,10 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <h5 class="fw-bold text-primary border-bottom pb-2 my-4"><?= t('TECHNICAL SUBMISSION') ?></h5>
                     <div class="card border-primary border-opacity-25 shadow-sm mb-4">
                         <div class="card-header bg-primary bg-opacity-10 text-primary fw-bold py-2 d-flex justify-content-between align-items-center">
-                            <span>Assign Technical Staff</span>
+                            <span><?= t('Assign Technical Staff') ?></span>
                             <div class="d-flex gap-2">
-                                <button type="button" class="btn btn-sm btn-outline-primary shadow-sm" onclick="showAddEmployeeModal()"><i class="bi bi-person-plus me-1"></i>Add New Employee</button>
-                                <button type="button" class="btn btn-sm btn-primary shadow-sm" onclick="showSelectEmployeeField()"><i class="bi bi-person-check me-1"></i>Select Existing</button>
+                                <button type="button" class="btn btn-sm btn-outline-primary shadow-sm" onclick="showAddEmployeeModal()"><i class="bi bi-person-plus me-1"></i><?= t('Add New Employee') ?></button>
+                                <button type="button" class="btn btn-sm btn-primary shadow-sm" onclick="showSelectEmployeeField()"><i class="bi bi-person-check me-1"></i><?= t('Select Existing') ?></button>
                             </div>
                         </div>
                         <div class="card-body p-3">
@@ -584,10 +584,10 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                                 </div>
                                 <div class="col-md-5">
                                     <label class="form-label fw-bold small text-muted text-uppercase"><?= t('Assign Role') ?></label>
-                                    <input type="text" id="staff_role_input" class="form-control" placeholder="e.g. Project Manager, Lead Engineer">
+                                    <input type="text" id="staff_role_input" class="form-control" placeholder="<?= htmlspecialchars(t('e.g. Project Manager, Lead Engineer')) ?>">
                                 </div>
                                 <div class="col-md-2 d-flex align-items-end">
-                                    <button type="button" class="btn btn-success w-100 fw-bold" onclick="addStaffToList()"><i class="bi bi-plus-lg me-1"></i> Add</button>
+                                    <button type="button" class="btn btn-success w-100 fw-bold" onclick="addStaffToList()"><i class="bi bi-plus-lg me-1"></i> <?= t('Add') ?></button>
                                 </div>
                             </div>
                             
@@ -603,7 +603,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                                         </tr>
                                     </thead>
                                     <tbody id="tender_staff_body">
-                                        <tr><td colspan="5" class="text-center py-4 text-muted small"><i class="bi bi-info-circle me-1"></i> No staff assigned yet. Select or add employees to associate them with this tender submission.</td></tr>
+                                        <tr><td colspan="5" class="text-center py-4 text-muted small"><i class="bi bi-info-circle me-1"></i> <?= t('No staff assigned yet. Select or add employees to associate them with this tender submission.') ?></td></tr>
                                     </tbody>
                                 </table>
                             </div>
@@ -611,8 +611,8 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-check-circle me-1"></i> Finish & Submit Submission</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-check-circle me-1"></i> <?= t('Finish & Submit Submission') ?></button>
                 </div>
             </form>
         </div>
@@ -624,17 +624,17 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus-fill me-2"></i>Full Employee Registration</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus-fill me-2"></i><?= t('Full Employee Registration') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="quickAddEmployeeForm">
                 <input type="hidden" name="action" value="ADD_EMPLOYEE">
                 <div class="modal-body p-4">
                     <div class="row g-4">
-                        <div class="col-12"><h6 class="fw-bold text-primary border-bottom pb-2 mb-0"><i class="bi bi-info-circle-fill me-2"></i>Personal Information</h6></div>
+                        <div class="col-12"><h6 class="fw-bold text-primary border-bottom pb-2 mb-0"><i class="bi bi-info-circle-fill me-2"></i><?= t('Personal Information') ?></h6></div>
                         
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">First Name <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('First Name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="first_name" required>
                         </div>
                         <div class="col-md-4">
@@ -642,37 +642,37 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                             <input type="text" class="form-control" name="middle_name">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Last Name <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Last Name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="last_name" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Gender <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Gender') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="gender" required>
-                                <option value="Male">Male</option>
-                                <option value="Female">Female</option>
+                                <option value="Male"><?= t('Male') ?></option>
+                                <option value="Female"><?= t('Female') ?></option>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Email <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Email') ?> <span class="text-danger">*</span></label>
                             <input type="email" class="form-control" name="email" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Phone <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Phone') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="phone" required>
                         </div>
-                        <div class="col-12 mt-4"><h6 class="fw-bold text-primary border-bottom pb-2 mb-0"><i class="bi bi-briefcase-fill me-2"></i>Official Details</h6></div>
+                        <div class="col-12 mt-4"><h6 class="fw-bold text-primary border-bottom pb-2 mb-0"><i class="bi bi-briefcase-fill me-2"></i><?= t('Official Details') ?></h6></div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Employee ID/No <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Employee ID/No') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="employee_number" required>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Hire Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Hire Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="hire_date" required value="<?= date('Y-m-d') ?>">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Employment Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Employment Type') ?> <span class="text-danger">*</span></label>
                             <select class="form-select tender-emp-s2" name="employment_type_id" required>
-                                <option value="">-- Select --</option>
+                                <option value="">-- <?= t('Select') ?> --</option>
                                 <?php 
                                     $ets = $pdo->query("SELECT type_id, type_name FROM employment_types WHERE status = 'active'")->fetchAll();
                                     foreach($ets as $e) echo "<option value='{$e['type_id']}'>{$e['type_name']}</option>";
@@ -680,7 +680,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Department <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Department') ?> <span class="text-danger">*</span></label>
                             <select class="form-select tender-emp-s2" name="department_id" required>
                                 <?php
                                     $deps = $pdo->query("SELECT department_id, department_name FROM departments WHERE status = 'active' ORDER BY department_name")->fetchAll();
@@ -689,7 +689,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Designation <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Designation') ?> <span class="text-danger">*</span></label>
                             <select class="form-select tender-emp-s2" name="designation_id" required>
                                 <?php
                                     $dess = $pdo->query("SELECT designation_id, designation_name FROM designations WHERE status = 'active' ORDER BY designation_name")->fetchAll();
@@ -699,15 +699,15 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                         </div>
                         <div class="col-12 mt-2">
                              <div class="bg-light p-3 rounded-3 border">
-                                <label class="form-label fw-bold text-success"><i class="bi bi-bookmark-plus me-1"></i> Technical Role for this Tender <span class="text-danger">*</span></label>
-                                <input type="text" class="form-control border-success" name="tender_role_direct" placeholder="e.g. Senior Project Architect">
+                                <label class="form-label fw-bold text-success"><i class="bi bi-bookmark-plus me-1"></i> <?= t('Technical Role for this Tender') ?> <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control border-success" name="tender_role_direct" placeholder="<?= htmlspecialchars(t('e.g. Senior Project Architect')) ?>">
                              </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-save me-1"></i> Register & Assign Staff</button>
+                    <button type="button" class="btn btn-secondary px-4 fw-bold" data-bs-dismiss="modal"><?= t('Close') ?></button>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-save me-1"></i> <?= t('Register & Assign Staff') ?></button>
                 </div>
             </form>
         </div>
@@ -718,7 +718,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-journal-check me-2"></i>Mark as Evaluation - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><i class="bi bi-journal-check me-2"></i><?= t('Mark as Evaluation') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="evaluationForm">
@@ -728,7 +728,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
                     <div class="alert alert-info border-0 d-flex align-items-center gap-2 mb-4" style="border-radius:10px;">
                         <i class="bi bi-info-circle-fill fs-5"></i>
-                        <span>The submission details recorded for this tender are displayed below. Confirming will move the tender to <strong>Evaluation</strong> status.</span>
+                        <span><?= t('The submission details recorded for this tender are displayed below. Confirming will move the tender to') ?> <strong><?= t('Evaluation') ?></strong> status.</span>
                     </div>
 
                     <!-- Currency Type -->
@@ -744,14 +744,14 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div id="eval_tzs_block" class="d-none mb-4">
                         <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                             <div class="card-header bg-primary text-white py-2 px-3 fw-bold">
-                                <i class="bi bi-cash me-2"></i>Tshs &mdash; Submission Details
+                                <i class="bi bi-cash me-2"></i><?= t('Tshs — Submission Details') ?>
                             </div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold text-muted small text-uppercase"><?= t('Amount') ?></label>
                                         <div class="p-3 bg-light rounded-3 border">
-                                            <span class="text-muted fw-bold me-1">Tshs</span>
+                                            <span class="text-muted fw-bold me-1"><?= t('Tshs') ?></span>
                                             <span id="eval_display_amount_tzs" class="fs-5 fw-bold text-dark">&mdash;</span>
                                         </div>
                                     </div>
@@ -770,7 +770,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div id="eval_usd_block" class="d-none mb-2">
                         <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                             <div class="card-header bg-success text-white py-2 px-3 fw-bold">
-                                <i class="bi bi-currency-dollar me-2"></i>USD &mdash; Submission Details
+                                <i class="bi bi-currency-dollar me-2"></i><?= t('USD — Submission Details') ?>
                             </div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
@@ -794,8 +794,8 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-journal-check me-1"></i> Confirm Evaluation</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold"><i class="bi bi-journal-check me-1"></i> <?= t('Confirm Evaluation') ?></button>
                 </div>
             </form>
         </div>
@@ -807,7 +807,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Tender Decision - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><?= t('Tender Decision') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="decisionForm">
@@ -815,30 +815,30 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 <input type="hidden" name="action" value="DECISION">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Decision <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= t('Decision') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" name="status" id="decisionStatus" required>
-                            <option value="">Select Decision</option>
-                            <option value="AWARDED">AWARDED</option>
-                            <option value="LOSS">LOSS (End Tender)</option>
+                            <option value=""><?= t('Select Decision') ?></option>
+                            <option value="AWARDED"><?= t('AWARDED') ?></option>
+                            <option value="LOSS"><?= t('LOSS (End Tender)') ?></option>
                         </select>
                     </div>
                     <div class="mb-3 d-none" id="lossReasonBlock">
-                        <label class="form-label">Reason for Loss <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= t('Reason for Loss') ?> <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="loss_reason" rows="3"></textarea>
                     </div>
                     <div class="mb-3 d-none" id="tenderSumBlock">
-                        <label class="form-label">Final Tender Sum <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= t('Final Tender Sum') ?> <span class="text-danger">*</span></label>
                         <input type="number" step="0.01" class="form-control" name="tender_sum">
                     </div>
                     <div class="mb-3 d-none" id="awardLetterBlock">
                         <label class="form-label"><?= t('Award Letter / Contract Document') ?></label>
                         <input type="file" class="form-control" name="award_letter_document">
-                        <small class="text-muted fst-italic">Optional: Upload the award letter or final contract if available.</small>
+                        <small class="text-muted fst-italic"><?= t('Optional: Upload the award letter or final contract if available.') ?></small>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Submit Decision</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><?= t('Submit Decision') ?></button>
                 </div>
             </form>
         </div>
@@ -850,14 +850,14 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title"><i class="bi bi-chat-dots me-2"></i> Proceed to Negotiation - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><i class="bi bi-chat-dots me-2"></i> <?= t('Proceed to Negotiation') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="negotiationForm">
                 <input type="hidden" name="tender_id" class="tender-id-input">
                 <input type="hidden" name="action" value="NEGOTIATION_CONFIRM">
                 <div class="modal-body p-4">
-                    <p class="text-muted mb-4">Please review the financial details below before proceeding to the negotiation stage.</p>
+                    <p class="text-muted mb-4"><?= t('Please review the financial details below before proceeding to the negotiation stage.') ?></p>
 
                     <!-- Registered Currency Type -->
                     <div class="mb-4">
@@ -872,14 +872,14 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div id="neg_tzs_block" class="d-none mb-4">
                         <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                             <div class="card-header bg-primary text-white py-2 px-3 fw-bold">
-                                <i class="bi bi-cash me-2"></i>Tshs &mdash; Submission Details
+                                <i class="bi bi-cash me-2"></i><?= t('Tshs — Submission Details') ?>
                             </div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
                                     <div class="col-md-6">
                                         <label class="form-label fw-bold text-muted small text-uppercase"><?= t('Amount') ?></label>
                                         <div class="p-3 bg-light rounded-3 border">
-                                            <span class="text-muted fw-bold me-1">Tshs</span>
+                                            <span class="text-muted fw-bold me-1"><?= t('Tshs') ?></span>
                                             <span id="neg_display_amount_tzs" class="fs-5 fw-bold text-dark">&mdash;</span>
                                         </div>
                                     </div>
@@ -898,7 +898,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div id="neg_usd_block" class="d-none mb-4">
                         <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                             <div class="card-header bg-success text-white py-2 px-3 fw-bold">
-                                <i class="bi bi-currency-dollar me-2"></i>USD &mdash; Submission Details
+                                <i class="bi bi-currency-dollar me-2"></i><?= t('USD — Submission Details') ?>
                             </div>
                             <div class="card-body p-3">
                                 <div class="row g-3">
@@ -924,13 +924,13 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
                     <!-- Negotiation Input Area -->
                     <div class="bg-light p-4 rounded-3 border">
-                        <h6 class="fw-bold mb-3 text-info"><i class="bi bi-pencil-square me-1"></i> Negotiation Details</h6>
+                        <h6 class="fw-bold mb-3 text-info"><i class="bi bi-pencil-square me-1"></i> <?= t('Negotiation Details') ?></h6>
                         <div class="row g-3">
                             <div class="col-md-12">
                                 <label class="form-label fw-bold small"><?= t('Confirmed / Negotiated Amount') ?></label>
                                 <div class="input-group">
                                     <select name="confirmed_currency" id="confirmed_currency" class="form-select border-info" style="max-width: 120px;">
-                                        <option value="Tshs">Tshs</option>
+                                        <option value="Tshs"><?= t('Tshs') ?></option>
                                         <option value="USD">USD</option>
                                     </select>
                                     <input type="number" step="0.01" name="confirmed_tender_sum" class="form-control border-info" placeholder="<?= t('Enter final negotiated amount') ?>" required>
@@ -944,8 +944,8 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-info text-white px-5 fw-bold">Confirm & Proceed</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-info text-white px-5 fw-bold"><?= t('Confirm & Proceed') ?></button>
                 </div>
             </form>
         </div>
@@ -956,7 +956,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title">Post-Qualification - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><?= t('Post-Qualification') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="postQualForm" enctype="multipart/form-data">
@@ -970,12 +970,12 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                     <div class="mb-3">
                         <label class="form-label fw-bold"><?= t('Attach Post-Qualification Document (Optional)') ?></label>
                         <input type="file" class="form-control" name="post_qual_document">
-                        <small class="text-muted">You can skip this if you don't have a document to attach.</small>
+                        <small class="text-muted"><?= t('You can skip this if you don\'t have a document to attach.') ?></small>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-5 fw-bold">PROCEED</button>
+                    <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-5 fw-bold"><?= t('PROCEED') ?></button>
                 </div>
             </form>
         </div>
@@ -986,7 +986,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title">Add Award Letter - <span class="tender-no-display"></span></h5>
+                <h5 class="modal-title"><?= t('Add Award Letter') ?> - <span class="tender-no-display"></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="awardForm" enctype="multipart/form-data">
@@ -994,20 +994,20 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 <input type="hidden" name="action" value="AWARDED_RECORDS">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Award Letter / Notification <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= t('Award Letter / Notification') ?> <span class="text-danger">*</span></label>
                         <input type="file" class="form-control" name="award_letter_document" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Award Date <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= t('Award Date') ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" name="award_date" value="<?= date('Y-m-d') ?>" required>
                     </div>
                     <div class="alert alert-info py-2">
-                        <small><i class="bi bi-info-circle"></i> After submitting, this tender will be moved to Projects.</small>
+                        <small><i class="bi bi-info-circle"></i> <?= t('After submitting, this tender will be moved to Projects.') ?></small>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-success">Save & Move to Projects</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-success"><?= t('Save & Move to Projects') ?></button>
                 </div>
             </form>
         </div>
@@ -1095,7 +1095,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
             { extend: 'copyHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } },
             { extend: 'csvHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } }
         ],
-        language: { emptyTable: 'No matching tenders found.', zeroRecords: 'No matching tenders found.' },
+        language: { emptyTable: <?= tj('No matching tenders found.') ?>, zeroRecords: <?= tj('No matching tenders found.') ?> },
         drawCallback: function() {
             if (window.bmsMobileCards) window.bmsMobileCards.renderForTable('tenderTable');
         }
@@ -1109,7 +1109,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
  function copyTendersTable() {
     logActivityAction('EXPORT', 'Tender Registry Copy', 'Copied tender records to clipboard');
     tendersTable.button('.buttons-copy').trigger();
-    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Table data copied to clipboard', timer: 1500, showConfirmButton: false, position: 'center' });
+    Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, timer: 1500, showConfirmButton: false, position: 'center' });
  }
 
  function exportTendersCSV() {
@@ -1133,14 +1133,14 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     
     // JS implementation of get_tender_action (without trailing dividers)
     let actionHtml = '';
-    if (status === 'PENDING') actionHtml = `<li><a class="dropdown-item fw-bold text-success" href="#" onclick="openWorkflowModal('#approveModal', ${id}, '${no}')"><i class="bi bi-check2-circle"></i> Approve</a></li>`;
-    else if (status === 'APPROVED') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openWorkflowModal('#feeModal', ${id}, '${no}')"><i class="bi bi-cash-stack"></i> Fees</a></li>`;
-    else if (status === 'INVITATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openSubmissionModal(${id}, '${no}', ${t.boq_grand_total || 0})"><i class="bi bi-send"></i> Mark as Submission</a></li>`;
-    else if (status === 'SUBMISSION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="updateTenderStatus(${id}, 'OPENING', 'Opening')"><i class="bi bi-unlock"></i> Mark as Opening</a></li>`;
-    else if (status === 'OPENING') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openEvaluationModal(${id}, '${no}', '${t.currency || 'Tshs'}', '${t.tender_amount_tzs || ''}', '${t.tender_amount_usd || ''}', '${t.submission_document_tzs || ''}', '${t.submission_document_usd || ''}')"><i class="bi bi-journal-check"></i> Mark as Evaluation</a></li>`;
-    else if (status === 'EVALUATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openWorkflowModal('#postQualModal', ${id}, '${no}')"><i class="bi bi-award"></i> Post-Qualification</a></li>`;
-    else if (status === 'POST-QUALIFICATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openNegotiationModal(${id}, '${no}', '${t.currency || 'Tshs'}', '${t.tender_amount_tzs || ''}', '${t.tender_amount_usd || ''}', '${t.submission_document_tzs || ''}', '${t.submission_document_usd || ''}', '${t.tender_sum || 0}')"><i class="bi bi-chat-dots"></i> Negotiation</a></li>`;
-    else if (status === 'NEGOTIATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openWorkflowModal('#decisionModal', ${id}, '${no}')"><i class="bi bi-check2-circle"></i> Decision</a></li>`;
+    if (status === 'PENDING') actionHtml = `<li><a class="dropdown-item fw-bold text-success" href="#" onclick="openWorkflowModal('#approveModal', ${id}, '${no}')"><i class="bi bi-check2-circle"></i> ${<?= tj('Approve') ?>}</a></li>`;
+    else if (status === 'APPROVED') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openWorkflowModal('#feeModal', ${id}, '${no}')"><i class="bi bi-cash-stack"></i> ${<?= tj('Fees') ?>}</a></li>`;
+    else if (status === 'INVITATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openSubmissionModal(${id}, '${no}', ${t.boq_grand_total || 0})"><i class="bi bi-send"></i> ${<?= tj('Mark as Submission') ?>}</a></li>`;
+    else if (status === 'SUBMISSION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="updateTenderStatus(${id}, 'OPENING', 'Opening')"><i class="bi bi-unlock"></i> ${<?= tj('Mark as Opening') ?>}</a></li>`;
+    else if (status === 'OPENING') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openEvaluationModal(${id}, '${no}', '${t.currency || <?= tj('Tshs') ?>}', '${t.tender_amount_tzs || ''}', '${t.tender_amount_usd || ''}', '${t.submission_document_tzs || ''}', '${t.submission_document_usd || ''}')"><i class="bi bi-journal-check"></i> ${<?= tj('Mark as Evaluation') ?>}</a></li>`;
+    else if (status === 'EVALUATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openWorkflowModal('#postQualModal', ${id}, '${no}')"><i class="bi bi-award"></i> ${<?= tj('Post-Qualification') ?>}</a></li>`;
+    else if (status === 'POST-QUALIFICATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openNegotiationModal(${id}, '${no}', '${t.currency || <?= tj('Tshs') ?>}', '${t.tender_amount_tzs || ''}', '${t.tender_amount_usd || ''}', '${t.submission_document_tzs || ''}', '${t.submission_document_usd || ''}', '${t.tender_sum || 0}')"><i class="bi bi-chat-dots"></i> ${<?= tj('Negotiation') ?>}</a></li>`;
+    else if (status === 'NEGOTIATION') actionHtml = `<li><a class="dropdown-item fw-bold text-primary" href="#" onclick="openWorkflowModal('#decisionModal', ${id}, '${no}')"><i class="bi bi-check2-circle"></i> ${<?= tj('Decision') ?>}</a></li>`;
     // AWARDED status no longer needs manual project migration
 
     return actionHtml ? `<li><hr class="dropdown-divider"></li>${actionHtml}` : '';
@@ -1157,8 +1157,8 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     logActivityAction('PRINT', 'Tender Registry Print', 'Exported tenders registry list as professional PDF');
 
     Swal.fire({
-      title: 'Generating Professional PDF',
-      text: 'Please wait while we prepare your document...',
+      title: <?= tj('Generating Professional PDF') ?>,
+      text: <?= tj('Please wait while we prepare your document...') ?>,
       icon: 'info',
       allowOutsideClick: false,
       didOpen: () => { Swal.showLoading(); }
@@ -1168,7 +1168,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     const companyName = "<?= getSetting('company_name', 'BMS') ?>";
     const companyLogo = "<?= !empty($c_logo) ? '../../../' . $c_logo : '' ?>";
     const exportTime = "<?= date('d M, Y \a\t H:i:s') ?>";
-    const exportUser = "<?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?>";
+    const exportUser = "<?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?>";
 
     let logoImgData = null;
     if (companyLogo) {
@@ -1288,8 +1288,8 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     Swal.close();
     
     Swal.fire({
-      title: 'Success!',
-      text: 'Tenders Registry Report has been successfully exported to PDF.',
+      title: <?= tj('Success!') ?>,
+      text: <?= tj('Tenders Registry Report has been successfully exported to PDF.') ?>,
       icon: 'success',
       confirmButtonColor: '#28a745',
       confirmButtonText: 'OK'
@@ -1331,7 +1331,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
         if (status) filterDesc.push(`status: "${status}"`);
         if (category) filterDesc.push(`category: "${category}"`);
         if (dateFrom || dateTo) filterDesc.push(`date range: ${dateFrom || 'any'} to ${dateTo || 'any'}`);
-        logActivityAction('FILTER', 'Tender Registry Filter', filterDesc.length ? 'Filtered registry by ' + filterDesc.join(', ') : 'Loaded registry');
+        logActivityAction('FILTER', 'Tender Registry Filter', filterDesc.length ? <?= tj('Filtered registry by ') ?> + filterDesc.join(', ') : <?= tj('Loaded registry') ?>);
         reloadTenders();
     });
 
@@ -1373,12 +1373,12 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
  function deleteTender(id) {
     Swal.fire({
-        title: 'Delete Tender?',
-        text: 'Are you sure you want to delete this tender? This action cannot be undone.',
+        title: <?= tj('Delete Tender?') ?>,
+        text: <?= tj('Are you sure you want to delete this tender? This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, Delete it'
+        confirmButtonText: <?= tj('Yes, Delete it') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1388,9 +1388,9 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 success: function(res) {
                     if (res.success) {
                         logActivityAction('DELETE', 'Tender Deletion', 'Confirmed deletion of tender ID: ' + id, 'tender', id);
-                        Swal.fire('Deleted!', res.message, 'success').then(() => reloadTenders());
+                        Swal.fire(<?= tj('Deleted!') ?>, res.message, 'success').then(() => reloadTenders());
                     } else {
-                        Swal.fire('Error', res.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                     }
                 }
             });
@@ -1442,14 +1442,14 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
         const tenderId = $('#submissionForm .tender-id-input').val();
         // Clear and initialize Select2 if not done
         if ($('#staff_select_input').children().length <= 1) {
-            $('#staff_select_input').html('<option value="">Searching employees...</option>');
+            $('#staff_select_input').html('<option value="">'+<?= tj('Searching employees...') ?>+'</option>');
             $.ajax({
                 url: '<?= buildUrl("api/tender_workflow") ?>',
                 method: 'GET',
                 data: { action: 'GET_STAFF_LIST', tender_id: tenderId },
                 dataType: 'json',
                 success: function(staff) {
-                    let html = '<option value="">-- Choose Employee --</option>';
+                    let html = '<option value="">-- '+<?= tj('Choose Employee') ?>+' --</option>';
                     staff.forEach(s => {
                         html += `<option value="${s.employee_id}" data-name="${s.first_name} ${s.last_name}" data-des="${s.designation_name}">${s.first_name} ${s.last_name} (${s.employee_number}) - ${s.designation_name}</option>`;
                     });
@@ -1461,7 +1461,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 },
                 error: function(xhr) {
                     console.error('Staff fetch error:', xhr.responseText);
-                    Swal.fire('Error', 'Failed to load employee list. ' + (xhr.responseJSON ? xhr.responseJSON.message : ''), 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Failed to load employee list. ') ?> + (xhr.responseJSON ? xhr.responseJSON.message : ''), 'error');
                 }
             });
         }
@@ -1479,8 +1479,8 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     } else {
         empId = $('#staff_select_input').val();
         role = $('#staff_role_input').val();
-        if (!empId) { Swal.fire('Error', 'Please select an employee', 'error'); return; }
-        if (!role) { Swal.fire('Error', 'Please assign a role/position', 'error'); return; }
+        if (!empId) { Swal.fire(<?= tj('Error') ?>, <?= tj('Please select an employee') ?>, 'error'); return; }
+        if (!role) { Swal.fire(<?= tj('Error') ?>, <?= tj('Please assign a role/position') ?>, 'error'); return; }
         
         const option = $('#staff_select_input option:selected');
         name = option.data('name');
@@ -1488,7 +1488,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     }
 
     if (assignedStaff.some(s => s.employee_id == empId)) { 
-        Swal.fire('Notice', 'This employee is already in the assignment list.', 'info'); 
+        Swal.fire(<?= tj('Notice') ?>, <?= tj('This employee is already in the assignment list.') ?>, 'info'); 
         return; 
     }
 
@@ -1504,7 +1504,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
   function renderStaffTable() {
     const body = $('#tender_staff_body');
     if (assignedStaff.length === 0) {
-        body.html('<tr><td colspan="5" class="text-center py-4 text-muted small"><i class="bi bi-info-circle me-1"></i> No staff assigned yet. Select or add employees to associate them with this tender submission.</td></tr>');
+        body.html('<tr><td colspan="5" class="text-center py-4 text-muted small"><i class="bi bi-info-circle me-1"></i> '+<?= tj('No staff assigned yet. Select or add employees to associate them with this tender submission.') ?>+'</td></tr>');
         return;
     }
 
@@ -1517,7 +1517,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 <td><span class="text-muted">${s.designation}</span></td>
                 <td><span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 px-2">${s.role}</span> <input type="hidden" name="staff_roles[]" value="${s.role}"></td>
                 <td class="text-center">
-                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeStaff(${idx})" title="Remove Staff"><i class="bi bi-trash fs-6"></i></button>
+                    <button type="button" class="btn btn-sm btn-link text-danger p-0" onclick="removeStaff(${idx})" title="${<?= tj('Remove Staff') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-trash fs-6"></i></button>
                 </td>
             </tr>
         `;
@@ -1536,7 +1536,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     const formData = $(this).serialize();
     const directRole = $('input[name="tender_role_direct"]').val();
 
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Registering...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Registering...') ?>+'');
     
     $.ajax({
         url: '<?= buildUrl("api/tender_workflow") ?>',
@@ -1546,7 +1546,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
         success: function(res) {
             if (res.success) {
                 $('#quickAddEmployeeModal').modal('hide');
-                Swal.fire('Success', 'Employee registered successfully!', 'success');
+                Swal.fire(<?= tj('Success') ?>, <?= tj('Employee registered successfully!') ?>, 'success');
                 
                 // If a role was provided, add to the assignment list immediately
                 if (directRole) {
@@ -1559,16 +1559,16 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 }
                 
                 // Force reload of staff list next time select is opened
-                $('#staff_select_input').html('<option value="">-- Choose Employee --</option>');
+                $('#staff_select_input').html('<option value="">-- '+<?= tj('Choose Employee') ?>+' --</option>');
                 $('#quickAddEmployeeForm')[0].reset();
             } else {
-                Swal.fire('Error', res.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
-            $btn.prop('disabled', false).html('<i class="bi bi-save me-1"></i> Register & Assign');
+            $btn.prop('disabled', false).html('<i class="bi bi-save me-1"></i> '+<?= tj('Register & Assign') ?>+'');
         },
         error: function() {
-            Swal.fire('Error', 'Failed to communicate with the server.', 'error');
-            $btn.prop('disabled', false).html('<i class="bi bi-save me-1"></i> Register & Assign');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Failed to communicate with the server.') ?>, 'error');
+            $btn.prop('disabled', false).html('<i class="bi bi-save me-1"></i> '+<?= tj('Register & Assign') ?>+'');
         }
     });
   });
@@ -1577,13 +1577,13 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     $('#openingForm .tender-id-input').val(id);
     $('#openingModal .tender-no-display').text(no);
 
-    $('#open_display_currency').text(currency || 'Tshs');
+    $('#open_display_currency').text(currency || <?= tj('Tshs') ?>);
     $('#open_tzs_block, #open_usd_block').addClass('d-none');
 
     const fmt = (v) => v ? parseFloat(v).toLocaleString('en-US', {minimumFractionDigits: 2}) : '—';
     const docLink = (path, label) => path
         ? `<a href="${APP_URL}/${path}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-arrow-down me-1"></i>${label}</a>`
-        : '<span class="text-muted fst-italic">No document uploaded</span>';
+        : '<span class="text-muted fst-italic">'+<?= tj('No document uploaded') ?>+'</span>';
 
     if (currency === 'Tshs') {
         $('#open_tzs_block').removeClass('d-none');
@@ -1608,13 +1608,13 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     $('#evaluationForm .tender-id-input').val(id);
     $('#evaluationModal .tender-no-display').text(no);
 
-    $('#eval_display_currency').text(currency || 'Tshs');
+    $('#eval_display_currency').text(currency || <?= tj('Tshs') ?>);
     $('#eval_tzs_block, #eval_usd_block').addClass('d-none');
 
     const fmt = (v) => v ? parseFloat(v).toLocaleString('en-US', {minimumFractionDigits: 2}) : '—';
     const docLink = (path, label) => path
         ? `<a href="${APP_URL}/${path}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-arrow-down me-1"></i>${label}</a>`
-        : '<span class="text-muted fst-italic">No document uploaded</span>';
+        : '<span class="text-muted fst-italic">'+<?= tj('No document uploaded') ?>+'</span>';
 
     if (currency === 'Tshs') {
         $('#eval_tzs_block').removeClass('d-none');
@@ -1639,13 +1639,13 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     $('#negotiationModal .tender-id-input').val(id);
     $('#negotiationModal .tender-no-display').text(no);
 
-    $('#neg_display_currency').text(currency || 'Tshs');
+    $('#neg_display_currency').text(currency || <?= tj('Tshs') ?>);
     $('#neg_tzs_block, #neg_usd_block').addClass('d-none');
 
     const fmt = (v) => v ? parseFloat(v).toLocaleString('en-US', {minimumFractionDigits: 2}) : '—';
     const docLink = (path, label) => path
         ? `<a href="${APP_URL}/${path}" target="_blank" class="btn btn-sm btn-outline-info"><i class="bi bi-file-earmark-arrow-down me-1"></i>${label}</a>`
-        : '<span class="text-muted fst-italic">No document uploaded</span>';
+        : '<span class="text-muted fst-italic">'+<?= tj('No document uploaded') ?>+'</span>';
 
     if (currency === 'Tshs') {
         $('#neg_tzs_block').removeClass('d-none');
@@ -1665,18 +1665,18 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
 
     // Set defaults in negotiation inputs
     $('input[name="confirmed_tender_sum"]').val(currentSum);
-    $('select[name="confirmed_currency"]').val(currency === 'Tshs & USD' ? 'Tshs' : currency);
+    $('select[name="confirmed_currency"]').val(currency === 'Tshs & USD' ? <?= tj('Tshs') ?> : currency);
 
     $('#negotiationModal').modal('show');
  }
 
  function updateTenderStatus(id, status, label) {
     Swal.fire({
-        title: 'Change Status?',
-        text: `Are you sure you want to mark this tender as ${label}?`,
+        title: <?= tj('Change Status?') ?>,
+        text: `${<?= tj('Are you sure you want to mark this tender as {0}?') ?>.replace('{0}', () => (label))}`,
         icon: 'question',
         showCancelButton: true,
-        confirmButtonText: 'Yes, Mark it'
+        confirmButtonText: <?= tj('Yes, Mark it') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1685,9 +1685,9 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 data: { tender_id: id, status: status, action: 'UPDATE_STATUS' },
                 success: function(res) {
                     if (res.success) {
-                        Swal.fire('Success', res.message, 'success').then(() => reloadTenders());
+                        Swal.fire(<?= tj('Success') ?>, res.message, 'success').then(() => reloadTenders());
                     } else {
-                        Swal.fire('Error', res.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                     }
                 }
             });
@@ -1702,7 +1702,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     const modalId = '#' + $(this).closest('.modal').attr('id');
     const $btn = $(this).find('button[type="submit"]');
     
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Processing...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Processing...') ?>+'');
 
     $.ajax({
         url: '<?= buildUrl("api/tender_workflow") ?>',
@@ -1718,20 +1718,20 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 if (res.project_id) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Tender Awarded!',
+                        title: <?= tj('Tender Awarded!') ?>,
                         html: `${safeOutput(res.message)}<br><a href="<?= getUrl('project_view') ?>?id=${res.project_id}" class="btn btn-sm btn-primary mt-2"><i class="bi bi-arrow-right-circle"></i> View Project</a>`,
                     }).then(() => reloadTenders());
                 } else {
-                    Swal.fire('Success', res.message, 'success').then(() => reloadTenders());
+                    Swal.fire(<?= tj('Success') ?>, res.message, 'success').then(() => reloadTenders());
                 }
             } else {
-                Swal.fire('Error', res.message, 'error');
-                $btn.prop('disabled', false).text('Try Again');
+                Swal.fire(<?= tj('Error') ?>, res.message, 'error');
+                $btn.prop('disabled', false).text(<?= tj('Try Again') ?>);
             }
         },
         error: function() {
-            Swal.fire('Error', 'Server communication error', 'error');
-            $btn.prop('disabled', false).text('Try Again');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Server communication error') ?>, 'error');
+            $btn.prop('disabled', false).text(<?= tj('Try Again') ?>);
         }
     });
  });

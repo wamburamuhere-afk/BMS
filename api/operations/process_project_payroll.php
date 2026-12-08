@@ -14,12 +14,12 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canCreate('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to process project payroll']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to process project payroll')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -41,7 +41,7 @@ try {
     // Phase D — project-scope gate
     if (function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
         exit();
     }
 
@@ -159,7 +159,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => "Payroll processed: $processed staff. Skipped (already exists): $skipped.",
+        'message'   => strtr(t('Payroll processed: {0} staff. Skipped (already exists): {1}.'), ['{0}' => $processed, '{1}' => $skipped]),
         'processed' => $processed,
         'skipped'   => $skipped
     ]);

@@ -23,12 +23,12 @@ if (!isAuthenticated()) {
 }
 if (!canCreate('received_invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -36,7 +36,7 @@ csrf_check();
 
 $po_id = intval($_POST['po_id'] ?? 0);
 if ($po_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid PO ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid PO ID')]);
     exit;
 }
 
@@ -55,11 +55,11 @@ try {
     $po = $poStmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$po) {
-        echo json_encode(['success' => false, 'message' => 'Purchase Order not found']);
+        echo json_encode(['success' => false, 'message' => t('Purchase Order not found')]);
         exit;
     }
     if ($po['status'] !== 'approved') {
-        echo json_encode(['success' => false, 'message' => 'Only approved Purchase Orders can be converted to invoices (current status: ' . $po['status'] . ')']);
+        echo json_encode(['success' => false, 'message' => strtr(t('Only approved Purchase Orders can be converted to invoices (current status: {0})'), ['{0}' => $po['status']])]);
         exit;
     }
 
@@ -76,7 +76,7 @@ try {
     $po_items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (empty($po_items)) {
-        echo json_encode(['success' => false, 'message' => 'Purchase Order has no line items to convert']);
+        echo json_encode(['success' => false, 'message' => t('Purchase Order has no line items to convert')]);
         exit;
     }
 
@@ -90,8 +90,7 @@ try {
     $billing = ri_po_billing($pdo, $po_id);
     if ($billing['remaining'] <= 0.001) {
         echo json_encode(['success' => false, 'message' =>
-            "PO {$po['order_number']} is already fully invoiced (billed " . number_format($billing['billed'], 0)
-            . " of " . number_format($billing['po_total'], 0) . "). Nothing left to convert."]);
+            strtr(t('PO {0} is already fully invoiced (billed {1} of {2}). Nothing left to convert.'), ['{0}' => $po['order_number'], '{1}' => (number_format($billing['billed'],0)), '{2}' => (number_format($billing['po_total'],0))])]);
         exit;
     }
     $po_grand = (float)$po['grand_total'];
@@ -192,8 +191,8 @@ try {
     echo json_encode([
         'success'     => true,
         'message'     => $is_partial
-            ? 'Invoice created for the remaining balance (' . number_format($amount, 0) . ').'
-            : 'Invoice created successfully',
+            ? t('Invoice created for the remaining balance (') . number_format($amount, 0) . ').'
+            : t('Invoice created successfully'),
         'invoice_id'  => $invoice_id,
         'invoice_ref' => $invoice_ref,
         'is_partial'  => $is_partial,
@@ -204,5 +203,5 @@ try {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log('po_to_supplier_invoice error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

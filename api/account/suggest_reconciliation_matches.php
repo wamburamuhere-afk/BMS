@@ -25,13 +25,13 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canView('bank_reconciliation')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $recId = (int)($_REQUEST['reconciliation_id'] ?? 0);
 if ($recId <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid reconciliation ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid reconciliation ID')]);
     exit;
 }
 
@@ -39,11 +39,11 @@ $rec = $pdo->prepare("SELECT reconciliation_id, bank_account_id, status FROM ban
 $rec->execute([$recId]);
 $rec = $rec->fetch(PDO::FETCH_ASSOC);
 if (!$rec) {
-    echo json_encode(['success' => false, 'message' => 'Reconciliation not found']);
+    echo json_encode(['success' => false, 'message' => t('Reconciliation not found')]);
     exit;
 }
 if (in_array($rec['status'], ['reconciled', 'cancelled'], true)) {
-    echo json_encode(['success' => true, 'suggested' => [], 'message' => 'Reconciliation is closed; nothing to suggest.']);
+    echo json_encode(['success' => true, 'suggested' => [], 'message' => t('Reconciliation is closed; nothing to suggest.')]);
     exit;
 }
 
@@ -52,5 +52,5 @@ $suggested = suggestBankRecMatches($pdo, (int)$rec['bank_account_id']);
 echo json_encode([
     'success'   => true,
     'suggested' => $suggested,
-    'message'   => count($suggested) . ' new suggested match(es) found.',
+    'message'   => strtr(t('{0} new suggested match(es) found.'), ['{0}' => count($suggested)]),
 ]);

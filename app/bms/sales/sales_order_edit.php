@@ -136,7 +136,7 @@ if ($enable_projects) {
 
 // Get payment terms
 $payment_terms = [
-    'cod' => 'Cash on Delivery',
+    'cod' => t('Cash on Delivery'),
     '7_days' => '7 Days',
     '15_days' => '15 Days',
     '30_days' => '30 Days',
@@ -272,7 +272,7 @@ $is_quote = ($sales_order['is_quote'] == 1);
                         $sp = $spStmt->fetch(PDO::FETCH_ASSOC);
                         $sp_label = $sp
                             ? trim($sp['username'] . (trim($sp['full_name']) !== '' ? ' (' . trim($sp['full_name']) . ')' : ''))
-                            : 'Unknown';
+                            : t('Unknown');
                     ?>
                     <div class="<?= $enable_projects ? 'col-md-4' : 'col-md-6' ?> mb-3">
                         <label for="salesperson_display" class="form-label"><?= htmlspecialchars(t('Salesperson')) ?></label>
@@ -486,7 +486,7 @@ $is_quote = ($sales_order['is_quote'] == 1);
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>VAT (18%):</span>
+                                    <span><?= t('VAT (18%):') ?></span>
                                     <span id="tax-total">0.00</span>
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
@@ -1071,7 +1071,7 @@ function searchProducts(term = '') {
     }
 
     if (results.length === 0) {
-        tbody.append(`<tr><td colspan="5" class="text-center text-danger p-3">${poSelected ? 'No products available for the selected PO' : 'No products found'}</td></tr>`);
+        tbody.append(`<tr><td colspan="5" class="text-center text-danger p-3">${poSelected ? <?= tj('No products available for the selected PO') ?> : <?= tj('No products found') ?>}</td></tr>`);
         return;
     }
 
@@ -1411,7 +1411,7 @@ function createSalesOrder(status = 'pending') {
         const clickedBtn = $('button[type="submit"]');
         const originalText = clickedBtn.html();
         submitBtn.prop('disabled', true);
-        clickedBtn.html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        clickedBtn.html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: '<?= getUrl('/api/account/save_sales_order.php') ?>',
@@ -1489,7 +1489,7 @@ function createSalesOrder(status = 'pending') {
                 }
 
                 const list = (res.shortages || []).map(s =>
-                    `<li><b>${escapeHtml(s.product_name)}</b> (available: ${s.available}, requested: ${s.requested})</li>`
+                    `<li><b>${escapeHtml(s.product_name)}</b> ${<?= tj('(available: {0}, requested: {1})') ?>.replace('{0}', () => (s.available)).replace('{1}', () => (s.requested))}</li>`
                 ).join('');
 
                 Swal.fire({

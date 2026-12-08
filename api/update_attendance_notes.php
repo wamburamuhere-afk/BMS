@@ -6,19 +6,19 @@ header('Content-Type: application/json');
 
 // Check authentication
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('attendance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit attendance notes']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit attendance notes')]);
     exit();
 }
 
 // Check request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -62,7 +62,7 @@ try {
             'new_values' => ['notes' => $notes]
         ]);
 
-        echo json_encode(['success' => true, 'message' => 'Notes updated successfully']);
+        echo json_encode(['success' => true, 'message' => t('Notes updated successfully')]);
     } else {
         // Create new record
         $insert_stmt = $pdo->prepare("
@@ -81,7 +81,7 @@ try {
             'new_values' => ['notes' => $notes, 'status' => 'absent']
         ]);
 
-        echo json_encode(['success' => true, 'message' => 'Attendance created successfully']);
+        echo json_encode(['success' => true, 'message' => t('Attendance created successfully')]);
     }
     
 } catch (Exception $e) {

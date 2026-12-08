@@ -9,13 +9,13 @@ require_once __DIR__ . '/../core/employee_extra_documents.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('employees')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit employees']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit employees')]);
     exit();
 }
 
@@ -32,13 +32,13 @@ try {
     // Gate the target project if being reassigned
     if (!empty($_POST['project_id']) && function_exists('userCan') && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: target project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: target project not in your scope.')]);
         exit();
     }
     // Same gate for the optional warehouse assignment.
     if (!empty($_POST['warehouse_id']) && function_exists('userCan') && !userCan('warehouse', (int)$_POST['warehouse_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: target shop not in your scope.') : 'Access denied: target warehouse not in your scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: target shop not in your scope.') : t('Access denied: target warehouse not in your scope.')]);
         exit();
     }
 
@@ -113,7 +113,7 @@ try {
         $photo_mime = $finfo->file($_FILES['photo_file']['tmp_name']);
         $allowed_photo_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         if (!in_array($photo_mime, $allowed_photo_mime, true)) {
-            throw new Exception(t("That file is not a valid image (detected type: ") . htmlspecialchars($photo_mime ?: 'unknown') . ").");
+            throw new Exception(strtr(t('That file is not a valid image (detected type: {0}).'), ['{0}' => (htmlspecialchars($photo_mime?:'unknown'))]));
         }
         if ($_FILES['photo_file']['size'] > 2 * 1024 * 1024) {
             throw new Exception(t("Profile photo must be under 2MB."));
@@ -158,7 +158,7 @@ try {
 
                     // Also add to the general document library (documents table)
                     $cat_id = ($key === 'id') ? 6 : 3; // 6: Identification Docs, 3: HR & Employment
-                    $doc_label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? 'ID Copy' : ($key == 'certificates' ? 'Certificates' : ($key == 'intro_letter' ? 'Intro Letter' : ($key == 'app_letter' ? 'App Letter' : 'Other Document')))));
+                    $doc_label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? t('ID Copy') : ($key == 'certificates' ? t('Certificates') : ($key == 'intro_letter' ? t('Intro Letter') : ($key == 'app_letter' ? t('App Letter') : t('Other Document'))))));
                     $full_name = trim(($_POST['first_name'] ?? $old_values['first_name']) . ' ' . ($_POST['middle_name'] ?? $old_values['middle_name'] ?? '') . ' ' . ($_POST['last_name'] ?? $old_values['last_name']));
                     
                     $lib_stmt = $pdo->prepare("
@@ -185,7 +185,7 @@ try {
                 }
             } else if ($is_mandatory && !isset($existing_docs[$key])) {
                 // It's mandatory but not in DB and not uploaded now
-                $label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? 'ID Copy' : 'Certificates'));
+                $label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? t('ID Copy') : t('Certificates')));
                 throw new Exception(t("Document is compulsory: Please upload ") . $label);
             }
         }
@@ -323,7 +323,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Employee updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Employee updated successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

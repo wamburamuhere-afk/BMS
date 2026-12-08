@@ -20,12 +20,12 @@ if (!isAuthenticated()) {
 }
 if (!canDelete('leave_types')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -33,7 +33,7 @@ csrf_check();
 try {
     $type_id = intval($_POST['type_id'] ?? $_POST['id'] ?? 0);
     if ($type_id <= 0) {
-        echo json_encode(['success' => false, 'message' => 'Invalid leave type']);
+        echo json_encode(['success' => false, 'message' => t('Invalid leave type')]);
         exit;
     }
 
@@ -41,7 +41,7 @@ try {
     $st->execute([$type_id]);
     $type = $st->fetch(PDO::FETCH_ASSOC);
     if (!$type) {
-        echo json_encode(['success' => false, 'message' => 'Leave type not found']);
+        echo json_encode(['success' => false, 'message' => t('Leave type not found')]);
         exit;
     }
 
@@ -51,7 +51,7 @@ try {
         if ($type['status'] === 'inactive') {
             echo json_encode([
                 'success' => false,
-                'message' => "'{$type['type_name']}' is already deactivated and is used by $used leave record(s), so it cannot be removed.",
+                'message' => strtr(t('\'{0}\' is already deactivated and is used by {1} leave record(s), so it cannot be removed.'), ['{0}' => $type['type_name'], '{1}' => $used]),
             ]);
             exit;
         }
@@ -71,7 +71,7 @@ try {
         echo json_encode([
             'success' => true,
             'deactivated' => true,
-            'message' => "'{$type['type_name']}' is used by $used leave record(s), so it was deactivated instead of deleted. It no longer appears when applying for leave, and existing records are unchanged.",
+            'message' => strtr(t('\'{0}\' is used by {1} leave record(s), so it was deactivated instead of deleted. It no longer appears when applying for leave, and existing records are unchanged.'), ['{0}' => $type['type_name'], '{1}' => $used]),
         ]);
         exit;
     }
@@ -92,5 +92,5 @@ try {
 } catch (PDOException $e) {
     error_log('delete_leave_type: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

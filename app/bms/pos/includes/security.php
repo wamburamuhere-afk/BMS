@@ -363,7 +363,7 @@ class POSSecurity {
         // Check required fields
         foreach ($requiredFields as $field) {
             if (!isset($data[$field]) || empty($data[$field])) {
-                $errors[] = ucfirst($field) . ' is required';
+                $errors[] = strtr(t('{0} is required'), ['{0}' => ucfirst($field)]);
             }
         }
         

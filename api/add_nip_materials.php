@@ -6,21 +6,21 @@ global $pdo;
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
     $user_id = intval($_SESSION['user_id']);
 
     if (!canCreate('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to add NIP materials');
+        throw new Exception(t('Access Denied: you do not have permission to add NIP materials'));
     }
 
     $product_id  = intval($_POST['product_id'] ?? 0);
     $warehouse_id = intval($_POST['warehouse_id'] ?? 0);
     $project_id  = !empty($_POST['project_id']) ? intval($_POST['project_id']) : null;
 
-    if (!$product_id)   throw new Exception('Non-Inventory product is required.');
-    if (!$warehouse_id) throw new Exception(isShopLabel() ? 'Shop is required.' : 'Warehouse is required.');
+    if (!$product_id)   throw new Exception(t('Non-Inventory product is required.'));
+    if (!$warehouse_id) throw new Exception(isShopLabel() ? t('Shop is required.') : t('Warehouse is required.'));
 
     // Phase E — project-scope gate on the NIP product being defined
     if (function_exists('assertScopeForRecord')) {
@@ -31,19 +31,19 @@ try {
     $stmt = $pdo->prepare("SELECT product_id, product_name, assembly_quantity FROM products WHERE product_id = ? AND is_service = 1");
     $stmt->execute([$product_id]);
     $nip = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$nip) throw new Exception('Non-Inventory product not found.');
+    if (!$nip) throw new Exception(t('Non-Inventory product not found.'));
 
     // Verify warehouse exists
     $stmt = $pdo->prepare("SELECT warehouse_id FROM warehouses WHERE warehouse_id = ? AND status = 'active'");
     $stmt->execute([$warehouse_id]);
-    if (!$stmt->fetch()) throw new Exception('Selected warehouse not found or inactive.');
+    if (!$stmt->fetch()) throw new Exception(t('Selected warehouse not found or inactive.'));
     if (!userCan('warehouse', $warehouse_id)) {
-        throw new Exception(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     $components = $_POST['components'] ?? [];
     if (empty($components) || !is_array($components)) {
-        throw new Exception('At least one material component is required.');
+        throw new Exception(t('At least one material component is required.'));
     }
 
     $assembly_qty = floatval($nip['assembly_quantity'] ?? 1);
@@ -86,7 +86,7 @@ try {
     }
 
     if ($inserted === 0) {
-        throw new Exception('No valid material components were provided.');
+        throw new Exception(t('No valid material components were provided.'));
     }
 
     // Recalculate cost_price from ALL components (existing + newly added)
@@ -108,7 +108,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => "{$inserted} material(s) added successfully to \"{$nip['product_name']}\".",
+        'message'   => strtr(t('{0} material(s) added successfully to "{1}".'), ['{0}' => $inserted, '{1}' => $nip['product_name']]),
         'new_cost'  => $new_cost,
         'inserted'  => $inserted
     ]);

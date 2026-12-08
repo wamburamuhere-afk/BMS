@@ -544,7 +544,7 @@ if (!function_exists('assertLedgerBalanced')) {
             if (!class_exists('LedgerException')) {
                 require_once __DIR__ . '/ledger_post.php';
             }
-            $msg = "assertLedgerBalanced FAILED as of $asOf: ";
+            $msg = 'assertLedgerBalanced FAILED as of ' . $asOf . ': ';
             if (!$ledgerBalanced) $msg .= sprintf("Σdebits %.2f ≠ Σcredits %.2f (diff %.2f). ", $sumDr, $sumCr, $drCrDiff);
             if (!$bsBalanced)     $msg .= sprintf("Assets %.2f ≠ Liab %.2f + Equity %.2f (diff %.2f).",
                                                   $bs['total_assets'], $bs['total_liabilities'], $bs['total_equity'], $bs['difference']);

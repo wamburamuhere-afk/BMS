@@ -53,8 +53,8 @@ if ($err === null) {
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0"><i class="bi bi-heart-pulse me-2"></i>Books Health Check</h4>
-            <p class="text-muted small mb-0">Read-only ledger integrity diagnostic — changes nothing.</p>
+            <h4 class="mb-0"><i class="bi bi-heart-pulse me-2"></i><?= t('Books Health Check') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Read-only ledger integrity diagnostic — changes nothing.') ?></p>
         </div>
         <form method="get" class="d-flex align-items-end gap-2">
             <input type="hidden" name="page" value="books_health">
@@ -62,13 +62,13 @@ if ($err === null) {
                 <label class="form-label small mb-1"><?= t('As of date') ?></label>
                 <input type="date" name="as_of_date" value="<?= safe_output($as_of_date) ?>" class="form-control form-control-sm">
             </div>
-            <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat me-1"></i>Re-run</button>
+            <button class="btn btn-sm btn-primary"><i class="bi bi-arrow-repeat me-1"></i><?= t('Re-run') ?></button>
         </form>
     </div>
 
 <?php if ($err !== null): ?>
     <div class="alert alert-danger"><i class="bi bi-exclamation-octagon me-1"></i>
-        Diagnostic could not run: <?= safe_output($err) ?>
+        <?= t('Diagnostic could not run:') ?> <?= safe_output($err) ?>
     </div>
 <?php else: ?>
 
@@ -78,10 +78,10 @@ if ($err === null) {
         <div>
             <div class="fw-bold fs-5">
                 <?= $all_ok
-                    ? 'Healthy — the books balance and the statements reconcile.'
-                    : ($issue_count . ' issue' . ($issue_count === 1 ? '' : 's') . ' found — review the details below before trusting the reports.') ?>
+                    ? t('Healthy — the books balance and the statements reconcile.')
+                    : strtr(t('{0} issue{1} found — review the details below before trusting the reports.'), ['{0}' => $issue_count, '{1}' => ($issue_count === 1 ? '' : 's')]) ?>
             </div>
-            <div class="small text-muted">As of <?= safe_output($as_of_date) ?>. This page only reads data; remediate any issues per-record through the normal screens.</div>
+            <div class="small text-muted"><?= t('As of') ?> <?= safe_output($as_of_date) ?><?= t('. This page only reads data; remediate any issues per-record through the normal screens.') ?></div>
         </div>
     </div>
 
@@ -90,15 +90,15 @@ if ($err === null) {
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-3"><i class="bi <?= $guard['ledger_balanced'] ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger' ?>"></i></div>
-                <div class="small text-muted mt-1">Double-entry (Σ Dr = Σ Cr)</div>
-                <div class="small">Dr <?= $money($guard['sum_debit']) ?><br>Cr <?= $money($guard['sum_credit']) ?></div>
+                <div class="small text-muted mt-1"><?= t('Double-entry (Σ Dr = Σ Cr)') ?></div>
+                <div class="small"><?= t('Dr') ?> <?= $money($guard['sum_debit']) ?><br><?= t('Cr') ?> <?= $money($guard['sum_credit']) ?></div>
                 <?php if (!$guard['ledger_balanced']): ?><div class="small text-danger">diff <?= $money($guard['dr_cr_difference']) ?></div><?php endif; ?>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-3"><i class="bi <?= $guard['bs_balanced'] ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger' ?>"></i></div>
-                <div class="small text-muted mt-1">Balance Sheet (A = L + E)</div>
+                <div class="small text-muted mt-1"><?= t('Balance Sheet (A = L + E)') ?></div>
                 <div class="small">A <?= $money($bs['total_assets']) ?></div>
                 <?php if (!$guard['bs_balanced']): ?><div class="small text-danger">diff <?= $money($bs['difference']) ?></div><?php endif; ?>
             </div>
@@ -106,15 +106,15 @@ if ($err === null) {
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-3"><i class="bi <?= $tie_ok ? 'bi-check-circle-fill text-success' : 'bi-x-circle-fill text-danger' ?>"></i></div>
-                <div class="small text-muted mt-1">P&amp;L ↔ Balance Sheet tie</div>
-                <div class="small">Net profit <?= $money($plAll['net_profit']) ?></div>
-                <?php if (!$tie_ok): ?><div class="small text-danger">≠ retained <?= $money($bs['retained_earnings']) ?></div><?php endif; ?>
+                <div class="small text-muted mt-1"><?= t('P&L ↔ Balance Sheet tie') ?></div>
+                <div class="small"><?= t('Net profit') ?> <?= $money($plAll['net_profit']) ?></div>
+                <?php if (!$tie_ok): ?><div class="small text-danger"><?= t('≠ retained') ?> <?= $money($bs['retained_earnings']) ?></div><?php endif; ?>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3 h-100">
                 <div class="fs-3 fw-bold <?= $issue_count ? 'text-warning' : 'text-success' ?>"><?= $issue_count ?></div>
-                <div class="small text-muted mt-1">Issues to remediate</div>
+                <div class="small text-muted mt-1"><?= t('Issues to remediate') ?></div>
             </div>
         </div>
     </div>
@@ -122,14 +122,14 @@ if ($err === null) {
     <!-- Stranded inactive accounts -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white fw-semibold">
-            <i class="bi bi-archive me-1"></i>Inactive accounts still holding posted history
+            <i class="bi bi-archive me-1"></i><?= t('Inactive accounts still holding posted history') ?>
             <?php if (count($stranded)): ?><span class="badge bg-warning text-dark ms-2"><?= count($stranded) ?></span><?php else: ?><span class="badge bg-success ms-2">none</span><?php endif; ?>
         </div>
         <div class="card-body">
             <?php if (!count($stranded)): ?>
-                <p class="text-success mb-0"><i class="bi bi-check2 me-1"></i>No deactivated account carries posted activity.</p>
+                <p class="text-success mb-0"><i class="bi bi-check2 me-1"></i><?= t('No deactivated account carries posted activity.') ?></p>
             <?php else: ?>
-                <p class="small text-muted">These accounts were deactivated but still hold real postings. The reports include them (so the books still balance), but they should be reactivated or merged into the live chart.</p>
+                <p class="small text-muted"><?= t('These accounts were deactivated but still hold real postings. The reports include them (so the books still balance), but they should be reactivated or merged into the live chart.') ?></p>
                 <div class="table-responsive">
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light"><tr><th><?= t('Code') ?></th><th><?= t('Account') ?></th><th><?= t('Category') ?></th><th class="text-end"><?= t('Debit') ?></th><th class="text-end"><?= t('Credit') ?></th><th class="text-end"><?= t('Balance') ?></th></tr></thead>
@@ -150,14 +150,14 @@ if ($err === null) {
     <!-- Opening-balance field health -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white fw-semibold">
-            <i class="bi bi-sliders me-1"></i>Opening-balance field self-balanced?
-            <?php if ($obi['balanced']): ?><span class="badge bg-success ms-2">balanced</span><?php else: ?><span class="badge bg-warning text-dark ms-2">off by <?= $money($obi['difference']) ?></span><?php endif; ?>
+            <i class="bi bi-sliders me-1"></i><?= t('Opening-balance field self-balanced?') ?>
+            <?php if ($obi['balanced']): ?><span class="badge bg-success ms-2">balanced</span><?php else: ?><span class="badge bg-warning text-dark ms-2"><?= t('off by') ?> <?= $money($obi['difference']) ?></span><?php endif; ?>
         </div>
         <div class="card-body">
             <?php if ($obi['balanced']): ?>
-                <p class="text-success mb-0"><i class="bi bi-check2 me-1"></i>The accounts.opening_balance field is self-balanced (debit-side = credit-side).</p>
+                <p class="text-success mb-0"><i class="bi bi-check2 me-1"></i><?= t('The accounts.opening_balance field is self-balanced (debit-side = credit-side).') ?></p>
             <?php else: ?>
-                <p class="small text-muted">The opening-balance field does not balance (debit-side <?= $money($obi['debit_side']) ?> vs credit-side <?= $money($obi['credit_side']) ?>). The statements ignore this field, but it should be corrected — post a real opening journal entry, then zero the field.</p>
+                <p class="small text-muted"><?= t('The opening-balance field does not balance (debit-side') ?> <?= $money($obi['debit_side']) ?> <?= t('vs credit-side') ?> <?= $money($obi['credit_side']) ?><?= t('). The statements ignore this field, but it should be corrected — post a real opening journal entry, then zero the field.') ?></p>
                 <div class="table-responsive">
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light"><tr><th><?= t('Code') ?></th><th><?= t('Account') ?></th><th><?= t('Status') ?></th><th><?= t('Side') ?></th><th class="text-end"><?= t('Opening balance') ?></th></tr></thead>
@@ -177,14 +177,14 @@ if ($err === null) {
     <!-- Unclassified accounts carrying a balance -->
     <div class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white fw-semibold">
-            <i class="bi bi-question-octagon me-1"></i>Accounts with a balance but no classification
+            <i class="bi bi-question-octagon me-1"></i><?= t('Accounts with a balance but no classification') ?>
             <?php if (count($unclassed)): ?><span class="badge bg-warning text-dark ms-2"><?= count($unclassed) ?></span><?php else: ?><span class="badge bg-success ms-2">none</span><?php endif; ?>
         </div>
         <div class="card-body">
             <?php if (!count($unclassed)): ?>
-                <p class="text-success mb-0"><i class="bi bi-check2 me-1"></i>Every account carrying a balance is classified (asset/liability/equity/revenue/expense).</p>
+                <p class="text-success mb-0"><i class="bi bi-check2 me-1"></i><?= t('Every account carrying a balance is classified (asset/liability/equity/revenue/expense).') ?></p>
             <?php else: ?>
-                <p class="small text-muted">These accounts hold a balance but have no account-type category, so they can't be placed on the Balance Sheet — classify them in Settings → Account Types.</p>
+                <p class="small text-muted"><?= t('These accounts hold a balance but have no account-type category, so they can\'t be placed on the Balance Sheet — classify them in Settings → Account Types.') ?></p>
                 <div class="table-responsive">
                     <table class="table table-sm table-hover align-middle mb-0">
                         <thead class="table-light"><tr><th><?= t('Code') ?></th><th><?= t('Account') ?></th><th class="text-end"><?= t('Balance') ?></th></tr></thead>

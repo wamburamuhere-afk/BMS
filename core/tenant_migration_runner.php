@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_migration_runner.php
  * ---------------------------------
@@ -149,7 +150,7 @@ if (!function_exists('runTenantMigrations')) {
 
             $password = decryptTenantSecret((string)$t['db_password_encrypted']);
             if ($password === null) {
-                $result['error'] = 'could not decrypt stored credentials (check TENANT_CRED_KEY)';
+                $result['error'] = t('could not decrypt stored credentials (check TENANT_CRED_KEY)');
                 logTenantMigrationEvent((int)$t['id'], (string)$t['subdomain'], '(all)', 'failed', $result['error']);
                 $out['tenants'][] = $result;
                 continue;   // this tenant is skipped; every OTHER tenant still proceeds
@@ -164,7 +165,7 @@ if (!function_exists('runTenantMigrations')) {
                     [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC]
                 );
             } catch (PDOException $e) {
-                $result['error'] = 'could not connect: ' . $e->getMessage();
+                $result['error'] = t('could not connect: ') . $e->getMessage();
                 logTenantMigrationEvent((int)$t['id'], (string)$t['subdomain'], '(all)', 'failed', $result['error']);
                 $out['tenants'][] = $result;
                 continue;
@@ -275,7 +276,7 @@ if (!function_exists('notifySuperadminsOfTenantMigrationFailures')) {
                 ? "Tenant migration failed: {$failedTenants[0]['subdomain']}"
                 : "{$count} tenant migrations failed on this deploy";
 
-            $body = "<p>The following tenant(s) did <strong>not</strong> receive this deploy's schema migration(s) "
+            $body = "<p>" . t('The following tenant(s) did') . " <strong>not</strong> " . t('receive this deploy\'s schema migration(s)') . " "
                   . "and are now running with incomplete/stale schema — their users may hit runtime errors on any "
                   . "page or feature that depends on the missing schema, until this is fixed.</p>"
                   . "<table style=\"border-collapse:collapse;width:100%;font-size:13px;\">"
@@ -284,7 +285,7 @@ if (!function_exists('notifySuperadminsOfTenantMigrationFailures')) {
                   . "<th style=\"padding:6px 10px;border:1px solid #dee2e6;text-align:left;background:#f8f9fa;\">Error</th></tr>"
                   . $rows . "</table>"
                   . "<p style=\"margin-top:16px;\">Full detail: <code>migrations/tenant_deploy.log</code> and the "
-                  . "<code>tenant_migration_log</code> control table. Retry one tenant after fixing the cause: "
+                  . "<code>tenant_migration_log</code> " . t('control table. Retry one tenant after fixing the cause:') . " "
                   . "<code>php core/tenant_migration_runner.php --tenant=&lt;id&gt;</code></p>";
 
             $emails = getControlPdo()->query("SELECT email FROM superadmins")->fetchAll(PDO::FETCH_COLUMN);
@@ -363,8 +364,8 @@ if (PHP_SAPI === 'cli' && isset($argv[0]) && realpath($argv[0]) === __FILE__) {
 
     $log('=========================================');
     $log($anyFailed
-        ? 'Result: COMPLETED WITH FAILURES — see above. Every unaffected tenant still received its migrations.'
-        : 'Result: SUCCESS — every tenant is up to date.');
+        ? t('Result: COMPLETED WITH FAILURES — see above. Every unaffected tenant still received its migrations.')
+        : t('Result: SUCCESS — every tenant is up to date.'));
     $log('=========================================');
 
     if ($anyFailed) {

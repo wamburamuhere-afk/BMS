@@ -7,7 +7,7 @@ require_once __DIR__ . '/../core/warehouse_scope.php';
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -16,10 +16,10 @@ try {
     $warehouse_id = $_GET['warehouse_id'] ?? 0;
 
     if (!$product_id) {
-        throw new Exception('Product ID is required');
+        throw new Exception(t('Product ID is required'));
     }
     if ($warehouse_id && !userCan('warehouse', (int)$warehouse_id)) {
-        throw new Exception(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
     
     // Get product details
@@ -49,7 +49,7 @@ try {
     $product = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$product) {
-        throw new Exception('Product not found');
+        throw new Exception(t('Product not found'));
     }
     
     echo json_encode([
@@ -60,7 +60,7 @@ try {
 } catch (Exception $e) {
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }
 ?>

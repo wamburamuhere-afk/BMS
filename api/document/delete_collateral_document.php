@@ -12,14 +12,14 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canDelete('documents')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete collateral documents']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete collateral documents')]);
     exit();
 }
 
 $id = (int)($_POST['id'] ?? 0);
 
 if (!$id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid ID')]);
     exit();
 }
 
@@ -39,11 +39,11 @@ try {
 
         logActivity($pdo, $_SESSION['user_id'], "Delete document", "deleted collateral document with id $id");
 
-        echo json_encode(['success' => true, 'message' => 'Document deleted successfully']);
+        echo json_encode(['success' => true, 'message' => t('Document deleted successfully')]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Document not found']);
+        echo json_encode(['success' => false, 'message' => t('Document not found')]);
     }
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

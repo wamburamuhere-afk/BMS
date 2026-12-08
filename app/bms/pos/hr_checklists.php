@@ -122,7 +122,7 @@ function openChecklist(id){
 }
 window.openChecklist=openChecklist;
 window.finishChecklist=function(id,status){
-    Swal.fire({ title: status==='completed'?'Complete checklist?':'Cancel checklist?', icon: status==='completed'?'question':'warning', showCancelButton:true, confirmButtonColor: status==='cancelled'?'#dc3545':'#0d6efd', confirmButtonText:<?= tj('Yes') ?> }).then(res=>{
+    Swal.fire({ title: status==='completed'?<?= tj('Complete checklist?') ?>:<?= tj('Cancel checklist?') ?>, icon: status==='completed'?'question':'warning', showCancelButton:true, confirmButtonColor: status==='cancelled'?'#dc3545':'#0d6efd', confirmButtonText:<?= tj('Yes') ?> }).then(res=>{
         if (!res.isConfirmed) return;
         $.post('<?= buildUrl('api/change_checklist_status.php') ?>', { checklist_id:id, status, _csrf:CL_CSRF }, function(r){
             if (r.success){ bootstrap.Modal.getInstance(document.getElementById('checklistModal')).hide(); loadActive(); Swal.fire({icon:'success',title:<?= tj('Done!') ?>,text:r.message,timer:1600,showConfirmButton:false}); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:r.message});

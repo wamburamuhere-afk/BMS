@@ -32,7 +32,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('financial_reports')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -41,13 +41,13 @@ $date_from   = $_GET['date_from'] ?? date('Y-01-01');
 $date_to     = $_GET['date_to']   ?? date('Y-m-d');
 
 if ($employee_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Select an employee']);
+    echo json_encode(['success' => false, 'message' => t('Select an employee')]);
     exit;
 }
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_from) ||
     !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_to)   ||
     $date_from > $date_to) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date range']);
+    echo json_encode(['success' => false, 'message' => t('Invalid date range')]);
     exit;
 }
 
@@ -73,7 +73,7 @@ try {
     $empStmt->execute([$employee_id]);
     $employee = $empStmt->fetch(PDO::FETCH_ASSOC);
     if (!$employee) {
-        echo json_encode(['success' => false, 'message' => 'Employee not found']);
+        echo json_encode(['success' => false, 'message' => t('Employee not found')]);
         exit;
     }
 
@@ -172,5 +172,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_employee_statement error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

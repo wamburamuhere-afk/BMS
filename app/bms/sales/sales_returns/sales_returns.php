@@ -535,7 +535,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportToExcel()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <?= t('Excel') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="window.print()" style="background: #fff; color: #444;">
@@ -631,7 +631,7 @@ $(document).ready(function() {
             { data: 'return_number', className: 'ps-4 fw-bold text-primary', render: d => safeOutput(d) },
             { data: 'formatted_date' },
             { data: 'original_order_number', render: (d, t, r) => `<a href="sales_order_view?id=${parseInt(r.sales_order_id) || 0}" class="text-decoration-none fw-bold">${safeOutput(d || 'N/A')}</a>` },
-            { data: 'customer_name', render: (d, t, r) => `<div class="fw-bold">${safeOutput(d || 'Walk-in Customer')}</div>`
+            { data: 'customer_name', render: (d, t, r) => `<div class="fw-bold">${safeOutput(d || <?= tj('Walk-in Customer') ?>)}</div>`
                 + (r.company_name ? `<small class="text-muted text-truncate d-block" style="max-width: 200px;">${safeOutput(r.company_name)}</small>` : '') },
             { data: 'total_items', className: 'text-center', render: d => `<span class="badge bg-light text-dark border rounded-pill">${parseInt(d) || 0}</span>` },
             { data: 'formatted_total', className: 'text-end fw-bold', render: d => '<?= htmlspecialchars(bmsCompanyCurrency()) ?> ' + safeOutput(d) },

@@ -6,17 +6,17 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
 
     $rfq_id = intval($_GET['rfq_id'] ?? 0);
-    if (!$rfq_id) throw new Exception('RFQ ID is required');
+    if (!$rfq_id) throw new Exception(t('RFQ ID is required'));
 
     // Verify RFQ exists and is approved
     $stmt = $pdo->prepare("SELECT rfq_id, rfq_number, status FROM rfq WHERE rfq_id = ?");
     $stmt->execute([$rfq_id]);
     $rfq = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$rfq) throw new Exception('RFQ not found');
+    if (!$rfq) throw new Exception(t('RFQ not found'));
 
     // Get items with remaining quantity calculation
     $stmt2 = $pdo->prepare("

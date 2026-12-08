@@ -19,7 +19,7 @@ if (!isAuthenticated()) {
 if (!canCreate('petty_cash') && !canEdit('petty_cash')) {
     ob_end_clean();
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to save petty cash transactions']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to save petty cash transactions')]);
     exit();
 }
 
@@ -50,13 +50,13 @@ try {
 
     // Validations
     if ($amount <= 0) {
-        throw new Exception("Amount must be greater than zero");
+        throw new Exception(t('Amount must be greater than zero'));
     }
     if ($type === 'expense' && !$expense_account_id) {
-        throw new Exception("Select the expense account (category) the money was spent on.");
+        throw new Exception(t('Select the expense account (category) the money was spent on.'));
     }
     if ($type === 'deposit' && !$source_account_id) {
-        throw new Exception("Select a funding account (bank/cash) for the top-up so it posts to the ledger.");
+        throw new Exception(t('Select a funding account (bank/cash) for the top-up so it posts to the ledger.'));
     }
 
     // ── File Upload Handling ─────────────────────────────────────────
@@ -73,10 +73,10 @@ try {
         $ext       = strtolower(pathinfo($_FILES['receipt_file']['name'], PATHINFO_EXTENSION));
 
         if (!in_array($file_mime, $allowed_mime)) {
-            throw new Exception("Invalid file type. Only JPG, PNG, and PDF are allowed.");
+            throw new Exception(t('Invalid file type. Only JPG, PNG, and PDF are allowed.'));
         }
         if ($file_size > $max_size) {
-            throw new Exception("File size exceeds the 5MB limit.");
+            throw new Exception(t('File size exceeds the 5MB limit.'));
         }
 
         // Create the upload directory if it doesn't exist yet (with a hardening
@@ -91,7 +91,7 @@ try {
             }
         }
         if (!is_dir($upload_dir) || !is_writable($upload_dir)) {
-            throw new Exception("Upload directory is not writable. Please contact the administrator.");
+            throw new Exception(t('Upload directory is not writable. Please contact the administrator.'));
         }
 
         // Save with temp name — will be renamed once we have the transaction ID
@@ -100,7 +100,7 @@ try {
 
         assertUploadWithinQuota($pdo, (int)$_FILES['receipt_file']['size']);
         if (!move_uploaded_file($_FILES['receipt_file']['tmp_name'], $temp_path)) {
-            throw new Exception("File upload failed. Please try again.");
+            throw new Exception(t('File upload failed. Please try again.'));
         }
 
         $receipt_file = $temp_filename;
@@ -111,7 +111,7 @@ try {
     // an expense, the funding bank for a top-up).
     $resolvedFund = $fund_account_id ?: pettyCashAccountId($pdo);
     if (!$resolvedFund) {
-        throw new Exception('No petty cash fund is configured. Set a default Petty Cash account (or pick a fund) before recording petty cash, so it posts to the books.');
+        throw new Exception(t('No petty cash fund is configured. Set a default Petty Cash account (or pick a fund) before recording petty cash, so it posts to the books.'));
     }
     $out_account = ($type === 'expense') ? (int)$resolvedFund : (int)$source_account_id;
     $funds_warn  = accountFundsWarning($pdo, $out_account, (float)$amount);
@@ -183,11 +183,11 @@ try {
         // FAIL LOUDLY: a null post means nothing reached the books — roll back, don't save.
         $petty_txn = postPettyCashLedger($pdo, $type, (float)$amount, $date, ($reference ?: $receipt_number), $description, $source_account_id, $expense_account_id, $fund_account_id);
         if (!$petty_txn) {
-            throw new Exception('The petty cash entry could not be posted to the ledger — check the fund and the chosen ' . ($type === 'expense' ? 'expense' : 'funding') . ' account. Nothing was saved.');
+            throw new Exception(strtr(t('The petty cash entry could not be posted to the ledger — check the fund and the chosen {0} account. Nothing was saved.'), ['{0}' => (($type==='expense'?'expense':'funding'))]));
         }
         $pdo->prepare("UPDATE petty_cash_transactions SET transaction_id = ? WHERE id = ?")
             ->execute([$petty_txn, $transaction_id]);
-        $message = 'Transaction updated successfully';
+        $message = t('Transaction updated successfully');
 
     // ── INSERT new transaction ───────────────────────────────────────
     } else {
@@ -227,12 +227,12 @@ try {
         $petty_txn = postPettyCashLedger($pdo, $type, (float)$amount, $date, ($reference ?: $receipt_number), $description, $source_account_id, $expense_account_id, $fund_account_id);
         // FAIL LOUDLY: a null post means nothing reached the books — roll back, don't save.
         if (!$petty_txn) {
-            throw new Exception('The petty cash entry could not be posted to the ledger — check the fund and the chosen ' . ($type === 'expense' ? 'expense' : 'funding') . ' account. Nothing was saved.');
+            throw new Exception(strtr(t('The petty cash entry could not be posted to the ledger — check the fund and the chosen {0} account. Nothing was saved.'), ['{0}' => (($type==='expense'?'expense':'funding'))]));
         }
         $pdo->prepare("UPDATE petty_cash_transactions SET transaction_id = ? WHERE id = ?")
             ->execute([$petty_txn, $new_id]);
 
-        $message = 'Transaction saved successfully';
+        $message = t('Transaction saved successfully');
     }
 
     $pdo->commit();

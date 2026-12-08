@@ -12,14 +12,14 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 // Check permissions
 if (!canDelete('purchase_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to delete purchase returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to delete purchase returns')]);
     exit;
 }
 
@@ -29,7 +29,7 @@ try {
     $return_id = $_POST['return_id'] ?? 0;
 
     if (!$return_id) {
-        throw new Exception("Missing return ID");
+        throw new Exception(t('Missing return ID'));
     }
 
     // Phase C — block deletes against returns on projects not in user scope
@@ -41,11 +41,11 @@ try {
     $status = $stmt->fetchColumn();
 
     if (!$status) {
-        throw new Exception("Return not found");
+        throw new Exception(t('Return not found'));
     }
 
     if ($status !== 'pending' && $status !== 'draft') {
-        throw new Exception("Only pending or draft returns can be deleted");
+        throw new Exception(t('Only pending or draft returns can be deleted'));
     }
 
     $pdo->beginTransaction();
@@ -61,7 +61,7 @@ try {
     // Phase 3a — financial-write audit trail.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Delete purchase return", "deleted purchase return with id $return_id");
 
-    echo json_encode(['success' => true, 'message' => 'Purchase return deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Purchase return deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

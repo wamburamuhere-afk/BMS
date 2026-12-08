@@ -21,16 +21,16 @@ header('Content-Type: application/json');
 try {
     // 1. Auth + permission
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if (!canView('chart_of_accounts')) {
-        throw new Exception('Permission denied');
+        throw new Exception(t('Permission denied'));
     }
 
     // 2. Input
     $account_id = intval($_GET['account_id'] ?? 0);
     if ($account_id <= 0) {
-        throw new Exception('Invalid account id');
+        throw new Exception(t('Invalid account id'));
     }
 
     // 3. Account core (type + category + normal side + parent code/name)
@@ -68,7 +68,7 @@ try {
     $account = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$account) {
-        throw new Exception('Account not found');
+        throw new Exception(t('Account not found'));
     }
 
     // 4. Direct children (sub-accounts). Exclude self defensively.

@@ -11,7 +11,7 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canCreate('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to duplicate payroll records']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to duplicate payroll records')]);
     exit();
 }
 

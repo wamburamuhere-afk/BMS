@@ -17,19 +17,19 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('sales_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to revert sales orders']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to revert sales orders')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $so_id = (int)($_POST['sales_order_id'] ?? 0);
 if ($so_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Sales Order ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Sales Order ID')]);
     exit;
 }
 
@@ -47,7 +47,7 @@ try {
 
     $current = $so['status'];
     if (!in_array($current, ['reviewed', 'approved', 'cancelled'], true)) {
-        throw new Exception("Only Reviewed, Approved or Cancelled orders can be sent back to Pending (current: $current).");
+        throw new Exception(strtr(t('Only Reviewed, Approved or Cancelled orders can be sent back to Pending (current: {0}).'), ['{0}' => $current]));
     }
 
     $uid = (int)$_SESSION['user_id'];
@@ -87,7 +87,7 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => "Sales Order $num sent back to Pending."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Sales Order {0} sent back to Pending.'), ['{0}' => $num])]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

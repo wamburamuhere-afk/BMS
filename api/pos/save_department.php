@@ -7,9 +7,9 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
-if (!canEdit('departments')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied: you cannot manage departments']); exit; }
+if (!canEdit('departments')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied: you cannot manage departments')]); exit; }
 
 /** Walk the parent chain from $startId; true if $targetId appears anywhere in it (cycle). */
 function departmentWouldCycle(PDO $pdo, int $childId, int $proposedParentId): bool {

@@ -72,7 +72,7 @@ if (!empty($order['warehouse_id']) && !userCan('warehouse', (int)$order['warehou
 // Log Activity
 $type_label = 'Sales Order';
 $action = "View $type_label";
-$user_name = $_SESSION['username'] ?? 'User';
+$user_name = $_SESSION['username'] ?? t('User');
 $description = "$user_name viewed $type_label #{$order['order_number']}";
 
 logActivity($pdo, $_SESSION['user_id'], $action, $description);
@@ -136,7 +136,7 @@ require_once 'header.php';
     <!-- Header -->
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
-            <h1 class="h3 mb-0 text-gray-800"><?= $doc_label ?> Details</h1>
+            <h1 class="h3 mb-0 text-gray-800"><?= $doc_label ?> <?= t('Details') ?></h1>
             <p class="text-muted mb-0"><?= htmlspecialchars(t('View details for')) ?> <?= $doc_label ?> #<?= caseFormat($order['order_number']) ?></p>
         </div>
         <div class="d-flex gap-2">
@@ -174,8 +174,8 @@ require_once 'header.php';
                     <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
                     <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('confirmation'); return false;"><?= htmlspecialchars(t('Confirmation')) ?></a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('ledger'); return false;">Ledger</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('studio'); return false;">Studio</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('ledger'); return false;"><?= t('Ledger') ?></a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printSalesOrderDoc('studio'); return false;"><?= t('Studio') ?></a></li>
                 </ul>
             </div>
             <?php if ($so_can_edit_now && in_array($order['status'], ['pending','reviewed','approved','processing'])): ?>
@@ -314,7 +314,7 @@ require_once 'header.php';
                                     <td class="ps-4">
                                         <div class="fw-bold"><?= caseFormat($item['product_name']) ?></div><?php if (!empty($item['description'])): ?><div class="small text-muted"><?= htmlspecialchars($item['description']) ?></div><?php endif; ?>
                                         <?php if($item['sku']): ?>
-                                            <small class="text-muted">SKU: <?= caseFormat($item['sku']) ?></small>
+                                            <small class="text-muted"><?= t('SKU:') ?> <?= caseFormat($item['sku']) ?></small>
                                         <?php endif; ?>
                                     </td>
                                     <td class="text-center">
@@ -358,7 +358,7 @@ require_once 'header.php';
                                 </tr>
                                 <?php endif; ?>
                                 <tr>
-                                    <td colspan="5" class="text-end text-muted">VAT (18%):</td>
+                                    <td colspan="5" class="text-end text-muted"><?= t('VAT (18%):') ?></td>
                                     <td class="text-end pe-4 font-monospace"><?= number_format($total_tax, 2) ?></td>
                                 </tr>
                                 <tr>
@@ -375,7 +375,7 @@ require_once 'header.php';
                                             <div class="progress flex-grow-1" style="height:6px;border-radius:3px;">
                                                 <div class="progress-bar <?= $del_bar ?>" style="width:<?= $del_pct ?>%"></div>
                                             </div>
-                                            <small class="text-muted text-nowrap"><?= number_format($tot_del_qty, 0) ?>/<?= number_format($tot_ord_qty, 0) ?> units (<?= $del_pct ?>%)</small>
+                                            <small class="text-muted text-nowrap"><?= number_format($tot_del_qty, 0) ?>/<?= number_format($tot_ord_qty, 0) ?> <?= t('units (') ?><?= $del_pct ?>%)</small>
                                         </div>
                                     </td>
                                 </tr>

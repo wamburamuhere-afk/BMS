@@ -7,21 +7,21 @@ global $pdo;
 // Check if user is logged in
 if (!isAuthenticated()) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permission dynamically
 if (!canCreate('customers')) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to import customers']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to import customers')]);
     exit();
 }
 
 // Check if file was uploaded
 if (!isset($_FILES['import_file']) || $_FILES['import_file']['error'] !== UPLOAD_ERR_OK) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Please select a file to upload']);
+    echo json_encode(['success' => false, 'message' => t('Please select a file to upload')]);
     exit();
 }
 
@@ -33,7 +33,7 @@ if (!in_array($file_type, $allowed_types)) {
     $ext = pathinfo($_FILES['import_file']['name'], PATHINFO_EXTENSION);
     if (strtolower($ext) !== 'csv') {
         header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'message' => 'Only CSV files are allowed']);
+        echo json_encode(['success' => false, 'message' => t('Only CSV files are allowed')]);
         exit();
     }
 }
@@ -42,7 +42,7 @@ if (!in_array($file_type, $allowed_types)) {
 $max_size = 5 * 1024 * 1024; // 5MB in bytes
 if ($_FILES['import_file']['size'] > $max_size) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'File size exceeds 5MB limit']);
+    echo json_encode(['success' => false, 'message' => t('File size exceeds 5MB limit')]);
     exit();
 }
 
@@ -56,7 +56,7 @@ $handle = fopen($file_path, 'r');
 
 if (!$handle) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unable to open file']);
+    echo json_encode(['success' => false, 'message' => t('Unable to open file')]);
     exit();
 }
 
@@ -64,7 +64,7 @@ if (!$handle) {
 $headers = fgetcsv($handle);
 if (!$headers) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Empty CSV file']);
+    echo json_encode(['success' => false, 'message' => t('Empty CSV file')]);
     fclose($handle);
     exit();
 }
@@ -176,7 +176,7 @@ while (($row = fgetcsv($handle)) !== false) {
     
     // Validate required field
     if (empty($customer_name)) {
-        $error = "Row $row_number: Customer name is required";
+        $error = strtr(t('Row {0}: Customer name is required'), ['{0}' => $row_number]);
         $results['errors'][] = $error;
         
         if ($skip_errors) {
@@ -189,7 +189,7 @@ while (($row = fgetcsv($handle)) !== false) {
     
     // Validate email if provided
     if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-        $error = "Row $row_number: Invalid email address: $email";
+        $error = strtr(t('Row {0}: Invalid email address: {1}'), ['{0}' => $row_number, '{1}' => $email]);
         $results['errors'][] = $error;
         
         if ($skip_errors) {
@@ -242,7 +242,7 @@ while (($row = fgetcsv($handle)) !== false) {
         }
         
     } catch (PDOException $e) {
-        $error = "Row $row_number: Database error - " . $e->getMessage();
+        $error = strtr(t('Row {0}: Database error - {1}'), ['{0}' => $row_number, '{1}' => $e->getMessage()]);
         $results['errors'][] = $error;
         $results['failed']++;
         

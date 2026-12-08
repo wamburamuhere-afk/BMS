@@ -12,7 +12,7 @@ if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Un
 $action = trim($_POST['action'] ?? $_GET['action'] ?? 'list');
 
 if ($action === 'list') {
-    if (!canView('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+    if (!canView('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
     $rows = $pdo->query("
         SELECT c.*,
                (SELECT COUNT(*) FROM employee_appraisals a WHERE a.cycle_id = c.cycle_id AND a.status != 'deleted') AS appraisal_count
@@ -24,8 +24,8 @@ if ($action === 'list') {
     exit;
 }
 
-if (!canEdit('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to manage cycles']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to manage cycles')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 try {
@@ -65,7 +65,7 @@ try {
             $pdo->prepare("UPDATE appraisal_cycles SET cycle_name=?, period_from=?, period_to=? WHERE cycle_id=? AND status!='deleted'")
                 ->execute([$name, $from, $to, $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Update appraisal cycle', "updated cycle #$id");
-            echo json_encode(['success' => true, 'message' => 'Cycle updated']);
+            echo json_encode(['success' => true, 'message' => t('Cycle updated')]);
             break;
         }
         case 'close':
@@ -82,10 +82,10 @@ try {
             $id = intval($_POST['cycle_id'] ?? 0);
             if (!$id) throw new Exception(t('Cycle id is required'));
             $cnt = (int)$pdo->query("SELECT COUNT(*) FROM employee_appraisals WHERE cycle_id=$id AND status!='deleted'")->fetchColumn();
-            if ($cnt > 0) throw new Exception("Cannot delete a cycle with $cnt appraisal(s)");
+            if ($cnt > 0) throw new Exception(strtr(t('Cannot delete a cycle with {0} appraisal(s)'), ['{0}' => $cnt]));
             $pdo->prepare("UPDATE appraisal_cycles SET status='deleted' WHERE cycle_id=?")->execute([$id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete appraisal cycle', "deleted cycle #$id");
-            echo json_encode(['success' => true, 'message' => 'Cycle deleted']);
+            echo json_encode(['success' => true, 'message' => t('Cycle deleted')]);
             break;
         }
         default:

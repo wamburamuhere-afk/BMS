@@ -15,14 +15,14 @@ if (!isAuthenticated()) {
 }
 
 if (!canApprove('dn')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to approve delivery notes']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to approve delivery notes')]);
     exit;
 }
 
 try {
     global $pdo;
     $delivery_id = isset($_POST['delivery_id']) ? intval($_POST['delivery_id']) : 0;
-    if (!$delivery_id) throw new Exception("Invalid Delivery Note ID");
+    if (!$delivery_id) throw new Exception(t('Invalid Delivery Note ID'));
 
     // Phase C — block approvals against DNs on projects not in user scope
     assertScopeForRecord('deliveries', 'delivery_id', $delivery_id);
@@ -32,7 +32,7 @@ try {
     $stmt = $pdo->prepare("SELECT delivery_number, status, warehouse_id, dn_type, supplier_id, subcontractor_id, party_type, purchase_order_id, project_id, customer_lpo_id, order_id FROM deliveries WHERE delivery_id = ? FOR UPDATE");
     $stmt->execute([$delivery_id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) throw new Exception("Delivery Note not found");
+    if (!$dn) throw new Exception(t('Delivery Note not found'));
 
     assertApprovable($dn['status']);
 
@@ -295,9 +295,9 @@ try {
         }
     }
 
-    $response = ['success' => true, 'message' => 'Delivery Note approved.'];
+    $response = ['success' => true, 'message' => t('Delivery Note approved.')];
     if ($auto_grn_ref) {
-        $response['message']      = "Delivery Note approved. GRN #{$auto_grn_ref} created automatically (pending approval).";
+        $response['message']      = strtr(t('Delivery Note approved. GRN #{0} created automatically (pending approval).'), ['{0}' => $auto_grn_ref]);
         $response['auto_grn_ref'] = $auto_grn_ref;
         $response['auto_grn_id']  = $auto_grn_id;
     }

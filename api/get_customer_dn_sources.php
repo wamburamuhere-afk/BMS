@@ -18,7 +18,7 @@ if (!isAuthenticated()) {
 
 $customer_id = isset($_GET['customer_id']) ? intval($_GET['customer_id']) : 0;
 if ($customer_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid customer']);
+    echo json_encode(['success' => false, 'message' => t('Invalid customer')]);
     exit;
 }
 
@@ -49,5 +49,5 @@ try {
 
     echo json_encode(['success' => true, 'data' => ['sales_orders' => $sales_orders, 'lpos' => $lpos]]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

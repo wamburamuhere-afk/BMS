@@ -6,11 +6,11 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     if (!canCreate('transactions')) {
-        throw new Exception('Access Denied: you do not have permission to create transactions');
+        throw new Exception(t('Access Denied: you do not have permission to create transactions'));
     }
 
     // Get input data
@@ -25,11 +25,11 @@ try {
 
     // Validate required fields
     if (empty($entry_date) || $amount <= 0 || empty($debit_account_id) || empty($credit_account_id) || empty($description)) {
-        throw new Exception('All required fields must be filled and amount must be greater than 0');
+        throw new Exception(t('All required fields must be filled and amount must be greater than 0'));
     }
 
     if ($debit_account_id == $credit_account_id) {
-        throw new Exception('Debit and Credit accounts cannot be the same');
+        throw new Exception(t('Debit and Credit accounts cannot be the same'));
     }
 
     // Start transaction
@@ -92,7 +92,7 @@ try {
 
     echo json_encode([
         'success' => true, 
-        'message' => 'Transaction added successfully',
+        'message' => t('Transaction added successfully'),
         'entry_id' => $entry_id
     ]);
 

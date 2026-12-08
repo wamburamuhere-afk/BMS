@@ -7,13 +7,13 @@ require_once __DIR__ . '/../core/bank_register.php'; // recordBankTransaction
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to bulk update payroll status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to bulk update payroll status')]);
     exit();
 }
 
@@ -34,17 +34,17 @@ $paid_amount_input = isset($_POST['paid_amount']) && (float)$_POST['paid_amount'
     ? round((float)$_POST['paid_amount'], 2) : 0.0;
 
 if (empty($payroll_ids)) {
-    echo json_encode(['success' => false, 'message' => 'No valid payroll records selected. Process the payroll first, then approve.']);
+    echo json_encode(['success' => false, 'message' => t('No valid payroll records selected. Process the payroll first, then approve.')]);
     exit();
 }
 
 if (empty($status)) {
-    echo json_encode(['success' => false, 'message' => 'Status required']);
+    echo json_encode(['success' => false, 'message' => t('Status required')]);
     exit();
 }
 // Paying requires a source account (no one-click pay without the payment form).
 if ($status === 'paid' && empty($paid_from_account_id)) {
-    echo json_encode(['success' => false, 'message' => 'Please choose the account the salaries are paid from (Paid From)']);
+    echo json_encode(['success' => false, 'message' => t('Please choose the account the salaries are paid from (Paid From)')]);
     exit();
 }
 
@@ -212,7 +212,7 @@ try {
         'description' => "Updated status to '$status' for $rowCount payroll records."
     ]);
     
-    $msg = "Bulk status update completed. $rowCount records updated successfully.";
+    $msg = strtr(t('Bulk status update completed. {0} records updated successfully.'), ['{0}' => $rowCount]);
     if (!empty($payment_failures)) {
         $msg .= ' ' . count($payment_failures) . ' record(s) FAILED and were rolled back: '
               . implode('; ', $payment_failures);

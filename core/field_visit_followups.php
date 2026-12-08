@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/field_visit_followups.php — repeated follow-ups on a customer visit
  * (customer_visit_followups_plan.md).
@@ -254,9 +255,7 @@ if (!function_exists('frFollowUpMethods')) {
                 0  => ['Follow-up today: ',     "is due today ($dueOn)"],
                 -1 => ['Follow-up missed: ',    "was due yesterday ($dueOn) and is not marked done"],
             ][$d];
-            $message = "The follow-up with {$who} at {$f['location']} {$when}."
-                     . ((string)$f['purpose'] !== '' ? " Reason: {$f['purpose']}." : '')
-                     . " Visit recorded by {$staff} on " . date('d M Y', strtotime($f['visit_date'])) . '.';
+            $message = strtr(t('The follow-up with {0} at {1} {2}.{3} Visit recorded by {4} on {5}.'), ['{0}' => $who, '{1}' => $f['location'], '{2}' => $when, '{3}' => (((string)$f['purpose']!==''?" Reason: {$f['purpose']}.":'')), '{4}' => $staff, '{5}' => (date('d M Y',strtotime($f['visit_date'])))]);
 
             $res = dispatchEvent($pdo, 'field_visit.follow_up_due', [
                 'entity_type'       => 'field_visit_follow_up',

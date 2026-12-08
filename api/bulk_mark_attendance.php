@@ -7,19 +7,19 @@ header('Content-Type: application/json');
 
 // Check authentication
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canCreate('attendance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to bulk mark attendance']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to bulk mark attendance')]);
     exit();
 }
 
 // Check request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -148,14 +148,14 @@ try {
             
         } catch (Exception $e) {
             $error_count++;
-            $error_msg = "Employee ID $employee_id Error: " . $e->getMessage();
+            $error_msg = strtr(t('Employee ID {0} Error: {1}'), ['{0}' => $employee_id, '{1}' => $e->getMessage()]);
             $errors[] = $error_msg;
             error_log("Bulk Attendance Error: " . $error_msg); // Log to PHP error log
         }
     }
     
     if ($success_count > 0) {
-        $message = "Successfully marked $success_count employee(s) as " . str_replace('_', ' ', $status);
+        $message = strtr(t('Successfully marked {0} employee(s) as {1}'), ['{0}' => $success_count, '{1}' => (str_replace('_',' ',$status))]);
         
         // Log bulk action
         logAudit($pdo, $_SESSION['user_id'], 'bulk_mark_attendance', [
@@ -179,7 +179,7 @@ try {
         ]);
     } else {
         // Log the first error to help debugging
-        $first_error = !empty($errors) ? $errors[0] : 'Unknown error';
+        $first_error = !empty($errors) ? $errors[0] : t('Unknown error');
         error_log("All Bulk Attendance Attempts Failed. First error: " . $first_error);
         
         throw new Exception(t('Failed to mark attendance for all selected employees. Error: ') . $first_error);

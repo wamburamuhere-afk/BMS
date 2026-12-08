@@ -10,13 +10,13 @@ if (!isAuthenticated()) {
 }
 
 if (!canView('lpo')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $lpo_id = intval($_GET['lpo_id'] ?? 0);
 if (!$lpo_id) {
-    echo json_encode(['success' => false, 'message' => 'LPO ID is required']);
+    echo json_encode(['success' => false, 'message' => t('LPO ID is required')]);
     exit;
 }
 
@@ -44,7 +44,7 @@ try {
     $lpo = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$lpo) {
-        echo json_encode(['success' => false, 'message' => 'LPO not found']);
+        echo json_encode(['success' => false, 'message' => t('LPO not found')]);
         exit;
     }
 
@@ -53,7 +53,7 @@ try {
     // shouldn't be able to open an LPO drawn from a different one.
     if (!empty($lpo['warehouse_id']) && !userCan('warehouse', (int)$lpo['warehouse_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : 'Access denied: this warehouse is not in your assigned scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.')]);
         exit;
     }
 
@@ -81,5 +81,5 @@ try {
 } catch (PDOException $e) {
     error_log("get_lpo error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

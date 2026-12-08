@@ -19,12 +19,12 @@ if (!isAuthenticated()) {
 }
 if (!canCreate('revenue')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create revenue']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create revenue')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -40,20 +40,20 @@ try {
     $description  = trim($_POST['description'] ?? '');
     $project_id   = (isset($_POST['project_id']) && $_POST['project_id'] !== '') ? (int)$_POST['project_id'] : null;
 
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $revenue_date)) throw new Exception('A valid revenue date is required.');
-    if ($income_acc <= 0) throw new Exception('Select the income account to credit.');
-    if ($bank_acc <= 0)   throw new Exception('Select the account the money was received into.');
-    if ($amount <= 0)     throw new Exception('Amount must be greater than zero.');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $revenue_date)) throw new Exception(t('A valid revenue date is required.'));
+    if ($income_acc <= 0) throw new Exception(t('Select the income account to credit.'));
+    if ($bank_acc <= 0)   throw new Exception(t('Select the account the money was received into.'));
+    if ($amount <= 0)     throw new Exception(t('Amount must be greater than zero.'));
 
     // Received-into must be a valid cash/bank account.
     $cash = [];
     foreach (cashBankAccounts($pdo) as $a) $cash[(int)$a['account_id']] = $a;
-    if (!isset($cash[$bank_acc])) throw new Exception('The received-into account is not a valid cash/bank account.');
+    if (!isset($cash[$bank_acc])) throw new Exception(t('The received-into account is not a valid cash/bank account.'));
 
     // Income account must be an active income GL account.
     $okInc = $pdo->prepare("SELECT 1 FROM accounts WHERE account_id = ? AND status = 'active' AND account_type = 'income'");
     $okInc->execute([$income_acc]);
-    if (!$okInc->fetchColumn()) throw new Exception('The selected income account is not a valid income account.');
+    if (!$okInc->fetchColumn()) throw new Exception(t('The selected income account is not a valid income account.'));
 
     if ($category_id !== null) {
         $okCat = $pdo->prepare("SELECT 1 FROM revenue_categories WHERE id = ? AND status = 'active'");
@@ -62,7 +62,7 @@ try {
     }
 
     if ($project_id !== null && !userCan('project', $project_id)) {
-        throw new Exception('The selected project is not in your assigned scope.');
+        throw new Exception(t('The selected project is not in your assigned scope.'));
     }
 
     // REV-YYYY-NNNN.
@@ -85,7 +85,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Create revenue', "User created a new revenue record: $revenue_number (ID $id)");
 
-    echo json_encode(['success' => true, 'message' => "Revenue $revenue_number created.", 'id' => $id, 'revenue_number' => $revenue_number]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Revenue {0} created.'), ['{0}' => $revenue_number]), 'id' => $id, 'revenue_number' => $revenue_number]);
 
 } catch (Exception $e) {
     error_log('add_revenue error: ' . $e->getMessage());

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // Start the buffer to capture content
 ob_start(); 
 
@@ -136,7 +137,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-md-6 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0"><i class="bi bi-person-badge"></i> <?= $isCompany ? t('Company') : t('Customer') ?> Photo</h5>
+                            <h5 class="mb-0"><i class="bi bi-person-badge"></i> <?= $isCompany ? t('Company') : t('Customer') ?> <?= t('Photo') ?></h5>
                         </div>
                         <div class="card-body">
                             <div class="d-flex flex-column align-items-center">
@@ -168,7 +169,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-md-6 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> <?= $isCompany ? t('Representative ID') : 'ID' ?> Attachment</h5>
+                            <h5 class="mb-0"><i class="bi bi-file-earmark-text"></i> <?= $isCompany ? t('Representative ID') : 'ID' ?> <?= t('Attachment') ?></h5>
                         </div>
                         <div class="card-body">
                             <div class="d-flex flex-column align-items-center">
@@ -214,7 +215,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="modal-dialog modal-lg">
                         <div class="modal-content">
                             <div class="modal-header bg-primary text-white">
-                                <h5 class="modal-title"><?= htmlspecialchars(t('Take')) ?> <?= $isCompany ? t('Company') : t('Customer') ?> Photo</h5>
+                                <h5 class="modal-title"><?= htmlspecialchars(t('Take')) ?> <?= $isCompany ? t('Company') : t('Customer') ?> <?= t('Photo') ?></h5>
                                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                             </div>
                             <div class="modal-body text-center">
@@ -293,7 +294,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="col-12 mb-4">
                     <div class="card shadow-sm">
                         <div class="card-header bg-primary text-white">
-                            <h5 class="mb-0"><i class="bi bi-<?= $isCompany ? 'person-badge' : 'person-lines-fill' ?>"></i> <?= $isCompany ? 'Company Representative' : 'Personal' ?> Information</h5>
+                            <h5 class="mb-0"><i class="bi bi-<?= $isCompany ? 'person-badge' : 'person-lines-fill' ?>"></i> <?= $isCompany ? t('Company Representative') : t('Personal') ?> <?= t('Information') ?></h5>
                         </div>
                         <div class="card-body">
                             <div class="row">
@@ -353,7 +354,7 @@ $dynamicAttachments = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <!-- Country -->
                                         <div class="col-6 col-md-4 mb-3">
                                             <label for="country" class="form-label"><?= htmlspecialchars(t('Country')) ?></label>
-                                            <input type="text" name="country" id="country" class="form-control" value="<?= htmlspecialchars($customer['country'] ?? 'Tanzania') ?>">
+                                            <input type="text" name="country" id="country" class="form-control" value="<?= htmlspecialchars($customer['country'] ?? t('Tanzania')) ?>">
                                         </div>
 
                                         <!-- State -->
@@ -2102,7 +2103,7 @@ $(document).ready(function() {
         // Show loading state
         const submitBtn = $(this).find('[type="submit"]');
         const originalText = submitBtn.html();
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Updating...') ?>+'');
 
         // Get form data
         const formData = new FormData(this);

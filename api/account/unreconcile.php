@@ -25,26 +25,26 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 csrf_check();
 if (!canApprove('bank_reconciliation')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied — unreconcile requires approval rights']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied — unreconcile requires approval rights')]); exit;
 }
 
 try {
     $recId  = (int)($_POST['reconciliation_id'] ?? 0);
     $reason = trim($_POST['reason'] ?? '');
 
-    if ($recId <= 0)       throw new Exception('Invalid reconciliation');
-    if ($reason === '')    throw new Exception('A reason is required to unreconcile');
-    if (strlen($reason) < 10) throw new Exception('Please provide a more detailed reason (at least 10 characters)');
+    if ($recId <= 0)       throw new Exception(t('Invalid reconciliation'));
+    if ($reason === '')    throw new Exception(t('A reason is required to unreconcile'));
+    if (strlen($reason) < 10) throw new Exception(t('Please provide a more detailed reason (at least 10 characters)'));
 
     $rec = $pdo->prepare("SELECT * FROM bank_reconciliations WHERE reconciliation_id = ? AND status = 'reconciled'");
     $rec->execute([$recId]);
     $rec = $rec->fetch(PDO::FETCH_ASSOC);
-    if (!$rec) throw new Exception('Reconciliation not found or not in reconciled status');
+    if (!$rec) throw new Exception(t('Reconciliation not found or not in reconciled status'));
 
     $userId = (int)$_SESSION['user_id'];
 
@@ -82,7 +82,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Reconciliation unlocked and returned to pending.',
+        'message' => t('Reconciliation unlocked and returned to pending.'),
     ]);
 
 } catch (Throwable $e) {

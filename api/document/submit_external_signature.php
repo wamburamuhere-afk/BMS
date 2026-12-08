@@ -20,7 +20,7 @@ header('Content-Type: application/json');
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
-        throw new Exception('Method not allowed');
+        throw new Exception(t('Method not allowed'));
     }
 
     $token        = trim((string)($_POST['token'] ?? ''));
@@ -28,13 +28,13 @@ try {
     $file         = $_FILES['signed_pdf_file'] ?? null;
 
     if ($token === '' || !$file) {
-        throw new Exception('Missing required fields');
+        throw new Exception(t('Missing required fields'));
     }
     if ($consent_text === '') {
-        throw new Exception('Consent is required before a document can be signed');
+        throw new Exception(t('Consent is required before a document can be signed'));
     }
     if ($file['error'] !== UPLOAD_ERR_OK) {
-        throw new Exception('File upload error: ' . $file['error']);
+        throw new Exception(t('File upload error: ') . $file['error']);
     }
 
     $token_hash = hash('sha256', $token);
@@ -52,17 +52,17 @@ try {
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$row || $row['used_at'] !== null || strtotime($row['expires_at']) <= time() || $row['status'] !== 'pending') {
-        throw new Exception('This signing link is invalid, expired, or already used');
+        throw new Exception(t('This signing link is invalid, expired, or already used'));
     }
 
     // Real MIME check via magic bytes — never trust the browser.
     $finfo    = new finfo(FILEINFO_MIME_TYPE);
     $realMime = $finfo->file($file['tmp_name']);
     if ($realMime !== 'application/pdf') {
-        throw new Exception('Uploaded file is not a valid PDF');
+        throw new Exception(t('Uploaded file is not a valid PDF'));
     }
     if ($file['size'] > 40 * 1024 * 1024) {
-        throw new Exception('Signed PDF exceeds 40MB limit');
+        throw new Exception(t('Signed PDF exceeds 40MB limit'));
     }
 
     $upload_dir = __DIR__ . '/../../uploads/documents/';
@@ -74,7 +74,7 @@ try {
     $target    = $upload_dir . $safe_name;
     assertUploadWithinQuota($pdo, (int)$file['size']);
     if (!move_uploaded_file($file['tmp_name'], $target)) {
-        throw new Exception('Failed to save the signed PDF');
+        throw new Exception(t('Failed to save the signed PDF'));
     }
 
     // Server-side integrity hashes (authoritative — never trust the client's).
@@ -157,8 +157,8 @@ try {
     // used to reach the external signer.
     if (function_exists('createNotification')) {
         createNotification($pdo, (int)$row['requested_by'], [
-            'title'      => 'Document signed: ' . $row['document_name'],
-            'message'    => "{$row['signer_name']} ({$row['signer_email']}) has signed \"{$row['document_name']}\".",
+            'title'      => t('Document signed:') . ' ' . $row['document_name'],
+            'message'    => strtr(t('{0} ({1}) has signed "{2}".'), ['{0}' => $row['signer_name'], '{1}' => $row['signer_email'], '{2}' => $row['document_name']]),
             'type'       => 'system',
             'event_key'  => 'external_signature_completed',
             'category'   => 'Documents',
@@ -175,17 +175,17 @@ try {
             sendEmail(
                 $requester['email'],
                 'Document signed: ' . $row['document_name'],
-                '<p>Hello ' . htmlspecialchars($requester['first_name'] ?? '') . ',</p>'
-                . '<p><strong>' . htmlspecialchars($row['signer_name']) . '</strong> (' . htmlspecialchars($row['signer_email']) . ') has signed '
+                '<p>' . t('Hello') . ' ' . htmlspecialchars($requester['first_name'] ?? '') . ',</p>'
+                . '<p><strong>' . htmlspecialchars($row['signer_name']) . '</strong> (' . htmlspecialchars($row['signer_email']) . ') ' . t('has signed') . ' '
                 . '<strong>' . htmlspecialchars($row['document_name']) . '</strong>.</p>'
-                . '<p>Signing reference: ' . htmlspecialchars($signing_reference) . '</p>'
+                . '<p>' . t('Signing reference:') . ' ' . htmlspecialchars($signing_reference) . '</p>'
             );
         }
     }
 
     echo json_encode([
         'success'           => true,
-        'message'           => 'Document signed successfully',
+        'message'           => t('Document signed successfully'),
         'new_document_id'   => $new_document_id,
         'signing_reference' => $signing_reference,
     ]);

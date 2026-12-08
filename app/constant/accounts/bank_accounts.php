@@ -94,22 +94,22 @@ try {
     <!-- Print Header (Branded) -->
     <div class="d-none d-print-block text-center mb-4">
        
-        <h4 class="fw-bold text-dark text-uppercase">BANK & CASH ACCOUNTS REPORT</h4>
+        <h4 class="fw-bold text-dark text-uppercase"><?= t('BANK & CASH ACCOUNTS REPORT') ?></h4>
         <div style="border-bottom: 2px solid #000; width: 100px; margin: 15px auto;"></div>
-        <p class="text-dark small">Printed on <?= date('d M, Y h:i A') ?></p>
+        <p class="text-dark small"><?= t('Printed on') ?> <?= date('d M, Y h:i A') ?></p>
     </div>
 
     <div class="row mb-4 d-print-none">
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2 class="fw-bold"><i class="bi bi-bank me-2 text-primary"></i> Bank & Cash Accounts</h2>
-                    <p class="text-muted">Manage your business bank accounts and cash balances</p>
+                    <h2 class="fw-bold"><i class="bi bi-bank me-2 text-primary"></i> <?= t('Bank & Cash Accounts') ?></h2>
+                    <p class="text-muted"><?= t('Manage your business bank accounts and cash balances') ?></p>
                 </div>
                 <div>
                     <?php if (canCreate('bank_accounts')): ?>
                     <button class="btn btn-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#addAccountModal">
-                        <i class="bi bi-plus-circle me-1"></i> Add Bank Account
+                        <i class="bi bi-plus-circle me-1"></i> <?= t('Add Bank Account') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -153,7 +153,7 @@ try {
                             <i class="bi bi-wallet2"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;">Total Balance</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;"><?= t('Total Balance') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap"><?= format_currency($total_balance) ?></h4>
                         </div>
                     </div>
@@ -168,7 +168,7 @@ try {
                             <i class="bi bi-check-circle-fill"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;">Active Accounts</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;"><?= t('Active Accounts') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap"><?= number_format($active_count) ?></h4>
                         </div>
                     </div>
@@ -183,7 +183,7 @@ try {
                             <i class="bi bi-building"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;">Total Accounts</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;"><?= t('Total Accounts') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap"><?= count($bank_accounts) ?></h4>
                         </div>
                     </div>
@@ -200,7 +200,7 @@ try {
                     <!-- Action Buttons -->
                     <div class="d-flex flex-wrap shadow-sm bg-white" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                         <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="copyBankTable()" style="background: #fff; color: #444; height: 38px;">
-                            <i class="bi bi-clipboard text-info me-1"></i> Copy
+                            <i class="bi bi-clipboard text-info me-1"></i> <?= t('Copy') ?>
                         </button>
                         <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                         <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="exportBankTable()" style="background: #fff; color: #444; height: 38px;">
@@ -208,25 +208,25 @@ try {
                         </button>
                         <div class="bg-light d-none d-sm-block" style="width: 1px; height: 38px;"></div>
                         <button type="button" class="btn btn-white btn-sm fw-medium px-3 border-0" onclick="printBankTable()" style="background: #fff; color: #444; height: 38px;">
-                            <i class="bi bi-printer text-primary me-1"></i> Print
+                            <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                         </button>
                     </div>
 
                     <!-- Toolbar -->
                     <div class="d-flex align-items-center gap-2 flex-grow-1">
                         <div class="d-flex align-items-center bg-white shadow-sm px-2 py-1" style="border: 1px solid #dee2e6; border-radius: 8px; height: 38px;">
-                            <span class="small text-muted me-2 text-nowrap">Show:</span>
+                            <span class="small text-muted me-2 text-nowrap"><?= t('Show:') ?></span>
                             <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 45px; background: transparent;" onchange="$('#bankAccountsTable').DataTable().page.len(this.value).draw();">
                                 <option value="10" selected>10</option>
                                 <option value="25">25</option>
                                 <option value="50">50</option>
                                 <option value="100">100</option>
-                                <option value="-1">All</option>
+                                <option value="-1"><?= t('All') ?></option>
                             </select>
                         </div>
                         <div class="input-group input-group-sm shadow-sm flex-grow-1" style="border-radius: 8px; overflow: hidden; border: 1px solid #dee2e6; height: 38px; min-width: 150px; max-width: 350px;">
                             <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-                            <input type="text" class="form-control border-0" id="searchBankAccounts" placeholder="Search accounts..." onkeyup="$('#bankAccountsTable').DataTable().search(this.value).draw();">
+                            <input type="text" class="form-control border-0" id="searchBankAccounts" placeholder="<?= htmlspecialchars(t('Search accounts...')) ?>" onkeyup="$('#bankAccountsTable').DataTable().search(this.value).draw();">
                         </div>
                     </div>
                 </div>
@@ -241,20 +241,20 @@ try {
 
     <div class="card border-0 shadow-sm print-flow-card">
         <div class="card-header bg-white border-bottom py-3">
-            <h5 class="mb-0 fw-bold"><i class="bi bi-list-ul me-2"></i>All Bank & Cash Accounts</h5>
+            <h5 class="mb-0 fw-bold"><i class="bi bi-list-ul me-2"></i><?= t('All Bank & Cash Accounts') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0" id="bankAccountsTable">
                     <thead class="bg-light">
                         <tr>
-                            <th style="width:75px;" class="ps-4 fw-bold">S/NO</th>
-                            <th class="ps-4 fw-bold">Account Name</th>
-                            <th class="fw-bold">Account Code</th>
-                            <th class="fw-bold">Type</th>
-                            <th class="text-end fw-bold">Balance</th>
-                            <th class="text-center fw-bold">Status</th>
-                            <th class="text-end pe-4 fw-bold d-print-none">Actions</th>
+                            <th style="width:75px;" class="ps-4 fw-bold"><?= t('S/NO') ?></th>
+                            <th class="ps-4 fw-bold"><?= t('Account Name') ?></th>
+                            <th class="fw-bold"><?= t('Account Code') ?></th>
+                            <th class="fw-bold"><?= t('Type') ?></th>
+                            <th class="text-end fw-bold"><?= t('Balance') ?></th>
+                            <th class="text-center fw-bold"><?= t('Status') ?></th>
+                            <th class="text-end pe-4 fw-bold d-print-none"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -263,11 +263,11 @@ try {
                             <td colspan="7" class="text-center py-5">
                                 <div class="text-muted">
                                     <i class="bi bi-inbox fs-1 d-block mb-3 opacity-50"></i>
-                                    <h5>No accounts found</h5>
-                                    <p class="mb-3">Get started by creating your first bank or cash account</p>
+                                    <h5><?= t('No accounts found') ?></h5>
+                                    <p class="mb-3"><?= t('Get started by creating your first bank or cash account') ?></p>
                                     <?php if (canCreate('bank_accounts')): ?>
                                     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAccountModal">
-                                        <i class="bi bi-plus-circle me-1"></i> Add Bank Account
+                                        <i class="bi bi-plus-circle me-1"></i> <?= t('Add Bank Account') ?>
                                     </button>
                                     <?php endif; ?>
                                 </div>
@@ -285,8 +285,8 @@ try {
                                             <i class="bi <?= $isGroup ? 'bi-folder2 text-warning' : 'bi-bank text-primary' ?>"></i>
                                         </div>
                                         <div>
-                                            <div class="<?= $isGroup ? 'fw-semibold' : 'fw-bold' ?> text-dark"><?= htmlspecialchars($account['account_name']) ?><?= !empty($account['is_system']) ? ' <i class="bi bi-lock-fill text-warning" title="System account — protected"></i>' : '' ?><?= $isGroup ? ' <span class="badge bg-light text-muted border ms-1" style="font-size:.6rem;">group</span>' : '' ?></div>
-                                            <small class="text-muted"><?= $isGroup ? 'Subtotal incl. sub-accounts' : 'ID: ' . $account['account_id'] ?></small>
+                                            <div class="<?= $isGroup ? 'fw-semibold' : 'fw-bold' ?> text-dark"><?= htmlspecialchars($account['account_name']) ?><?= !empty($account['is_system']) ? ' <i class="bi bi-lock-fill text-warning" title="' . htmlspecialchars(t('System account — protected')) . '"></i>' : '' ?><?= $isGroup ? ' <span class="badge bg-light text-muted border ms-1" style="font-size:.6rem;">group</span>' : '' ?></div>
+                                            <small class="text-muted"><?= $isGroup ? t('Subtotal incl. sub-accounts') : 'ID: ' . $account['account_id'] ?></small>
                                         </div>
                                     </div>
                                 </td>
@@ -314,20 +314,20 @@ try {
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('transactions') ?>?account=<?= $account['account_id'] ?>">
-                                                    <i class="bi bi-list-ul me-2 text-info"></i> View Transactions
+                                                    <i class="bi bi-list-ul me-2 text-info"></i> <?= t('View Transactions') ?>
                                                 </a>
                                             </li>
                                             <?php if (canEdit('bank_accounts')): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="editAccount(<?= $account['account_id'] ?>); return false;">
-                                                    <i class="bi bi-pencil me-2" style="color: #0d6efd;"></i> Edit Account
+                                                    <i class="bi bi-pencil me-2" style="color: #0d6efd;"></i> <?= t('Edit Account') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('accounts/account_details') ?>?account_id=<?= $account['account_id'] ?>">
-                                                    <i class="bi bi-eye me-2 text-success"></i> View Details
+                                                    <i class="bi bi-eye me-2 text-success"></i> <?= t('View Details') ?>
                                                 </a>
                                             </li>
                                         </ul>
@@ -356,7 +356,7 @@ try {
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white border-0">
                 <h5 class="modal-title fw-bold">
-                    <i class="bi bi-plus-circle me-2"></i>Add New Bank Account
+                    <i class="bi bi-plus-circle me-2"></i><?= t('Add New Bank Account') ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -366,27 +366,27 @@ try {
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Account Code <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Account Code') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
-                                <input type="text" class="form-control bg-light" id="add_account_code" name="account_code" readonly required placeholder="Auto-generating…">
-                                <button type="button" class="btn btn-outline-secondary" onclick="generateBankCode()" title="Regenerate code"><i class="bi bi-arrow-clockwise"></i></button>
+                                <input type="text" class="form-control bg-light" id="add_account_code" name="account_code" readonly required placeholder="<?= htmlspecialchars(t('Auto-generating…')) ?>">
+                                <button type="button" class="btn btn-outline-secondary" onclick="generateBankCode()" title="<?= htmlspecialchars(t('Regenerate code')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
                             </div>
-                            <small class="text-muted"><i class="bi bi-lock-fill"></i> Auto-generated from the parent — keeps the chart numbering consistent.</small>
+                            <small class="text-muted"><i class="bi bi-lock-fill"></i> <?= t('Auto-generated from the parent — keeps the chart numbering consistent.') ?></small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Account Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="account_name" required placeholder="e.g., CRDB Bank - Main Account">
+                            <label class="form-label fw-bold"><?= t('Account Name') ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="account_name" required placeholder="<?= htmlspecialchars(t('e.g., CRDB Bank - Main Account')) ?>">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Parent Account (group)</label>
+                            <label class="form-label fw-bold"><?= t('Parent Account (group)') ?></label>
                             <div id="add_parentCascade"></div>
                             <input type="hidden" id="add_parent_account_id" name="parent_account_id" value="">
-                            <small class="text-muted">Leave as “None” for a top-level account, or pick a group and drill into sub-accounts (▸) — e.g. nest a bank under Cash On Hand.</small>
+                            <small class="text-muted"><?= t('Leave as “None” for a top-level account, or pick a group and drill into sub-accounts (▸) — e.g. nest a bank under Cash On Hand.') ?></small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Account Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Account Type') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="account_type" required>
-                                <option value="">Select Type</option>
+                                <option value=""><?= t('Select Type') ?></option>
                                 <?php foreach ($account_types as $type): ?>
                                 <option value="<?= htmlspecialchars($type['type_name']) ?>" <?= $type['type_name'] == 'asset' ? 'selected' : '' ?>>
                                     <?= htmlspecialchars($type['display_name']) ?>
@@ -395,7 +395,7 @@ try {
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Sub Type</label>
+                            <label class="form-label fw-bold"><?= t('Sub Type') ?></label>
                             <?php if (!empty($bank_sub_types)): ?>
                             <select class="form-select" name="sub_type_id">
                                 <?php foreach ($bank_sub_types as $st): ?>
@@ -404,36 +404,36 @@ try {
                                 </option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">Bank or Cash — this is what marks it as a bank/cash account everywhere (chart, payments).</small>
+                            <small class="text-muted"><?= t('Bank or Cash — this is what marks it as a bank/cash account everywhere (chart, payments).') ?></small>
                             <?php else: ?>
                             <input type="text" class="form-control bg-light" value="Bank / Cash" readonly>
-                            <small class="text-muted">Tagged as a cash account automatically.</small>
+                            <small class="text-muted"><?= t('Tagged as a cash account automatically.') ?></small>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Opening Balance</label>
+                            <label class="form-label fw-bold"><?= t('Opening Balance') ?></label>
                             <div class="input-group">
                                 <span class="input-group-text"><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?></span>
                                 <input type="number" class="form-control" name="opening_balance" step="0.01" value="0.00">
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Status</label>
+                            <label class="form-label fw-bold"><?= t('Status') ?></label>
                             <select class="form-select" name="status">
-                                <option value="active" selected>Active</option>
-                                <option value="inactive">Inactive</option>
+                                <option value="active" selected><?= t('Active') ?></option>
+                                <option value="inactive"><?= t('Inactive') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-bold">Description</label>
-                            <textarea class="form-control" name="description" rows="3" placeholder="Optional notes about this account"></textarea>
+                            <label class="form-label fw-bold"><?= t('Description') ?></label>
+                            <textarea class="form-control" name="description" rows="3" placeholder="<?= htmlspecialchars(t('Optional notes about this account')) ?>"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-light">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-save me-1"></i> Create Account
+                        <i class="bi bi-save me-1"></i> <?= t('Create Account') ?>
                     </button>
                 </div>
             </form>
@@ -447,7 +447,7 @@ try {
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white border-0">
                 <h5 class="modal-title fw-bold">
-                    <i class="bi bi-pencil me-2"></i>Edit Account
+                    <i class="bi bi-pencil me-2"></i><?= t('Edit Account') ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -455,28 +455,28 @@ try {
                 <input type="hidden" id="edit_account_id" name="account_id">
                 <div class="modal-body p-4">
                     <div id="bankSystemLockBanner" class="alert alert-warning py-2 px-3 d-none" role="alert">
-                        <i class="bi bi-lock-fill me-1"></i> System account — its code, name and type are protected. You can still edit its description, status and opening balance.
+                        <i class="bi bi-lock-fill me-1"></i> <?= t('System account — its code, name and type are protected. You can still edit its description, status and opening balance.') ?>
                     </div>
                     <div id="bankAdminBanner" class="alert alert-info py-2 px-3 d-none" role="alert">
-                        <i class="bi bi-shield-lock me-1"></i> System account — you are editing as <strong>admin</strong>. Code, name and type can be changed.
+                        <i class="bi bi-shield-lock me-1"></i> <?= t('System account — you are editing as') ?> <strong>admin</strong><?= t('. Code, name and type can be changed.') ?>
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Account Code <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Account Code') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="text" class="form-control" id="edit_account_code" name="account_code" required>
-                                <button type="button" class="btn btn-outline-secondary d-none" id="editBankRegenBtn" onclick="regenerateBankEditCode()" title="Regenerate code from parent"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button type="button" class="btn btn-outline-secondary d-none" id="editBankRegenBtn" onclick="regenerateBankEditCode()" title="<?= htmlspecialchars(t('Regenerate code from parent')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
                             </div>
-                            <small class="text-muted">Unique identifier for this account</small>
+                            <small class="text-muted"><?= t('Unique identifier for this account') ?></small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Account Name <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Account Name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="edit_account_name" name="account_name" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Account Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Account Type') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="edit_account_type" name="account_type" required>
-                                <option value="">Select Type</option>
+                                <option value=""><?= t('Select Type') ?></option>
                                 <?php foreach ($account_types as $type): ?>
                                 <option value="<?= htmlspecialchars($type['type_name']) ?>">
                                     <?= htmlspecialchars($type['display_name']) ?>
@@ -485,48 +485,48 @@ try {
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Parent Account (group)</label>
+                            <label class="form-label fw-bold"><?= t('Parent Account (group)') ?></label>
                             <div id="edit_parentCascade"></div>
                             <input type="hidden" id="edit_parent_account_id" name="parent_account_id" value="">
-                            <small class="text-muted">Pick a group, then drill into sub-accounts (▸) to nest this account.</small>
+                            <small class="text-muted"><?= t('Pick a group, then drill into sub-accounts (▸) to nest this account.') ?></small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Sub Type</label>
+                            <label class="form-label fw-bold"><?= t('Sub Type') ?></label>
                             <?php if (!empty($bank_sub_types)): ?>
                             <select class="form-select" id="edit_sub_type_id" name="sub_type_id">
                                 <?php foreach ($bank_sub_types as $st): ?>
                                 <option value="<?= $st['sub_type_id'] ?>"><?= htmlspecialchars($st['name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">Bank or Cash — marks it as a bank/cash account everywhere.</small>
+                            <small class="text-muted"><?= t('Bank or Cash — marks it as a bank/cash account everywhere.') ?></small>
                             <?php else: ?>
                             <input type="text" class="form-control bg-light" value="Bank / Cash" readonly>
                             <?php endif; ?>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Opening Balance</label>
+                            <label class="form-label fw-bold"><?= t('Opening Balance') ?></label>
                             <div class="input-group">
                                 <span class="input-group-text"><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?></span>
                                 <input type="number" class="form-control" id="edit_opening_balance" name="opening_balance" step="0.01">
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Status</label>
+                            <label class="form-label fw-bold"><?= t('Status') ?></label>
                             <select class="form-select" id="edit_status" name="status">
-                                <option value="active">Active</option>
-                                <option value="inactive">Inactive</option>
+                                <option value="active"><?= t('Active') ?></option>
+                                <option value="inactive"><?= t('Inactive') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-bold">Description</label>
+                            <label class="form-label fw-bold"><?= t('Description') ?></label>
                             <textarea class="form-control" id="edit_description" name="description" rows="3"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 bg-light">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-save me-1"></i> Update Account
+                        <i class="bi bi-save me-1"></i> <?= t('Update Account') ?>
                     </button>
                 </div>
             </form>
@@ -551,7 +551,7 @@ document.getElementById('addBankAccountForm').addEventListener('submit', functio
     const originalText = submitBtn.innerHTML;
 
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Creating...';
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Creating...') ?>+'';
     
     fetch('<?= getUrl("api/accounts/save_account") ?>', {
         method: 'POST',
@@ -562,8 +562,8 @@ document.getElementById('addBankAccountForm').addEventListener('submit', functio
         if (data.success) {
             Swal.fire({
                 icon: 'success',
-                title: 'Success!',
-                text: 'Bank account created successfully',
+                title: <?= tj('Success!') ?>,
+                text: <?= tj('Bank account created successfully') ?>,
                 timer: 1500,
                 showConfirmButton: false
             }).then(() => {
@@ -573,8 +573,8 @@ document.getElementById('addBankAccountForm').addEventListener('submit', functio
         } else {
             Swal.fire({
                 icon: 'error',
-                title: 'Error',
-                text: data.message || 'Failed to create account'
+                title: <?= tj('Error') ?>,
+                text: data.message || <?= tj('Failed to create account') ?>
             });
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
@@ -584,8 +584,8 @@ document.getElementById('addBankAccountForm').addEventListener('submit', functio
         console.error('Error:', error);
         Swal.fire({
             icon: 'error',
-            title: 'Error',
-            text: 'An error occurred. Please try again.'
+            title: <?= tj('Error') ?>,
+            text: <?= tj('An error occurred. Please try again.') ?>
         });
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
@@ -603,7 +603,7 @@ document.getElementById('editBankAccountForm').addEventListener('submit', functi
     const originalText = submitBtn.innerHTML;
     
     submitBtn.disabled = true;
-    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Updating...';
+    submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Updating...') ?>+'';
     
     fetch('<?= getUrl("api/accounts/save_account") ?>', {
         method: 'POST',
@@ -614,8 +614,8 @@ document.getElementById('editBankAccountForm').addEventListener('submit', functi
         if (data.success) {
             Swal.fire({
                 icon: 'success',
-                title: 'Success!',
-                text: 'Account updated successfully',
+                title: <?= tj('Success!') ?>,
+                text: <?= tj('Account updated successfully') ?>,
                 timer: 1500,
                 showConfirmButton: false
             }).then(() => {
@@ -625,8 +625,8 @@ document.getElementById('editBankAccountForm').addEventListener('submit', functi
         } else {
             Swal.fire({
                 icon: 'error',
-                title: 'Error',
-                text: data.message || 'Failed to update account'
+                title: <?= tj('Error') ?>,
+                text: data.message || <?= tj('Failed to update account') ?>
             });
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
@@ -636,8 +636,8 @@ document.getElementById('editBankAccountForm').addEventListener('submit', functi
         console.error('Error:', error);
         Swal.fire({
             icon: 'error',
-            title: 'Error',
-            text: 'An error occurred. Please try again.'
+            title: <?= tj('Error') ?>,
+            text: <?= tj('An error occurred. Please try again.') ?>
         });
         submitBtn.disabled = false;
         submitBtn.innerHTML = originalText;
@@ -667,9 +667,9 @@ function bankEditParentChanged() {
     if (document.getElementById('edit_account_code').disabled) return;   // system account — code locked
     Swal.fire({
         icon: 'question',
-        title: 'Renumber to match new parent?',
-        text: 'Regenerate this account’s code so the number matches its new place in the tree? (Transactions are unaffected — they reference the account, not the code.)',
-        showCancelButton: true, confirmButtonText: 'Yes, renumber', cancelButtonText: 'Keep current code'
+        title: <?= tj('Renumber to match new parent?') ?>,
+        text: <?= tj('Regenerate this account’s code so the number matches its new place in the tree? (Transactions are unaffected — they reference the account, not the code.)') ?>,
+        showCancelButton: true, confirmButtonText: <?= tj('Yes, renumber') ?>, cancelButtonText: <?= tj('Keep current code') ?>
     }).then(r => { if (r.isConfirmed) regenerateBankEditCode(); });
 }
 
@@ -724,7 +724,7 @@ function copyBankTable() {
     document.execCommand('copy');
     window.getSelection().removeAllRanges();
     logReportAction('Copied Bank Accounts List', 'User copied bank & cash accounts list to clipboard');
-    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Table data copied to clipboard', timer: 1500, showConfirmButton: false });
+    Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, timer: 1500, showConfirmButton: false });
 }
 
 function exportBankTable() {
@@ -793,8 +793,8 @@ function editAccount(id) {
             } else {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Error',
-                    text: 'Failed to load account data'
+                    title: <?= tj('Error') ?>,
+                    text: <?= tj('Failed to load account data') ?>
                 });
             }
         })
@@ -802,8 +802,8 @@ function editAccount(id) {
             console.error('Error:', error);
             Swal.fire({
                 icon: 'error',
-                title: 'Error',
-                text: 'An error occurred while loading account data'
+                title: <?= tj('Error') ?>,
+                text: <?= tj('An error occurred while loading account data') ?>
             });
         });
 }
@@ -815,11 +815,11 @@ function viewTransactions(accountId) {
 function viewAccountDetails(accountId) {
     // Show account details in a modal or redirect to details page
     Swal.fire({
-        title: 'Account Details',
-        html: '<p class="text-muted">Loading account information...</p>',
+        title: <?= tj('Account Details') ?>,
+        html: '<p class="text-muted">'+<?= tj('Loading account information...') ?>+'</p>',
         icon: 'info',
         showConfirmButton: true,
-        confirmButtonText: 'Close'
+        confirmButtonText: <?= tj('Close') ?>
     });
     
     // You can fetch and display detailed account info here
@@ -832,16 +832,16 @@ function viewAccountDetails(accountId) {
                     title: acc.account_name,
                     html: `
                         <div class="text-start">
-                            <p><strong>Account Code:</strong> ${acc.account_code}</p>
-                            <p><strong>Type:</strong> ${acc.account_type}</p>
-                            <p><strong>Current Balance:</strong> <span class="fw-bold ${acc.current_balance >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(acc.current_balance)}</span></p>
-                            <p><strong>Opening Balance:</strong> ${formatCurrency(acc.opening_balance)}</p>
-                            <p><strong>Status:</strong> <span class="badge bg-${acc.status === 'active' ? 'success' : 'secondary'}">${acc.status}</span></p>
+                            <p><strong>${<?= tj('Account Code:') ?>}</strong> ${acc.account_code}</p>
+                            <p><strong>${<?= tj('Type:') ?>}</strong> ${acc.account_type}</p>
+                            <p><strong>${<?= tj('Current Balance:') ?>}</strong> <span class="fw-bold ${acc.current_balance >= 0 ? 'text-success' : 'text-danger'}">${formatCurrency(acc.current_balance)}</span></p>
+                            <p><strong>${<?= tj('Opening Balance:') ?>}</strong> ${formatCurrency(acc.opening_balance)}</p>
+                            <p><strong>${<?= tj('Status:') ?>}</strong> <span class="badge bg-${acc.status === 'active' ? 'success' : 'secondary'}">${acc.status}</span></p>
                             ${acc.description ? `<p><strong>Description:</strong> ${acc.description}</p>` : ''}
                         </div>
                     `,
                     icon: 'info',
-                    confirmButtonText: 'Close',
+                    confirmButtonText: <?= tj('Close') ?>,
                     width: '600px'
                 });
             }

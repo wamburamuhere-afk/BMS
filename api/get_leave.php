@@ -5,18 +5,18 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 if (!canView('leaves')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied')]);
     exit();
 }
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Leave ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Leave ID')]);
     exit();
 }
 
@@ -49,7 +49,7 @@ try {
     if ($leave) {
         echo json_encode(['success' => true, 'data' => $leave]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Leave application not found']);
+        echo json_encode(['success' => false, 'message' => t('Leave application not found')]);
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

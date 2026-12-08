@@ -11,13 +11,13 @@ error_reporting(E_ERROR | E_PARSE);
 // Use canDelete (broadest verb) since backup_actions covers create/restore/delete/upload paths.
 if (!canDelete('backup_restore')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to manage system backups']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to manage system backups')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -88,12 +88,12 @@ function restoreFromFile($filepath) {
     // the database this request owns, never the DB_* constants.
     $mysqli = new mysqli($db['host'], $db['user'], $db['pass'], $db['name']);
     if ($mysqli->connect_error) {
-        throw new Exception("DB connection failed: " . $mysqli->connect_error);
+        throw new Exception(t('DB connection failed: ') . $mysqli->connect_error);
     }
     $mysqli->set_charset('utf8mb4');
 
     $sql = file_get_contents($filepath);
-    if ($sql === false) throw new Exception("Cannot read backup file.");
+    if ($sql === false) throw new Exception(t('Cannot read backup file.'));
 
     // ─────────────────────────────────────────────────────────────────────────
     // Upgrade legacy dumps in memory before restoring them.
@@ -198,7 +198,7 @@ switch ($action) {
 
             echo json_encode([
                 'success'     => true,
-                'message'     => "Full backup created successfully (database + {$stats['files_count']} uploaded file(s)).",
+                'message'     => strtr(t('Full backup created successfully (database + {0} uploaded file(s)).'), ['{0}' => $stats['files_count']]),
                 'filename'    => $filename,
                 'size'        => $sizeLabel,
                 'files_count' => $stats['files_count'],
@@ -215,13 +215,13 @@ switch ($action) {
         $filepath = $backupsDir . $filename;
 
         if (!$filename || !file_exists($filepath)) {
-            echo json_encode(['success' => false, 'message' => 'Backup file not found.']);
+            echo json_encode(['success' => false, 'message' => t('Backup file not found.')]);
             break;
         }
 
         $ext = strtolower(pathinfo($filename, PATHINFO_EXTENSION));
         if (!in_array($ext, ['sql', 'zip'], true)) {
-            echo json_encode(['success' => false, 'message' => 'Unsupported backup format. Only .zip and .sql files are accepted.']);
+            echo json_encode(['success' => false, 'message' => t('Unsupported backup format. Only .zip and .sql files are accepted.')]);
             break;
         }
 
@@ -234,7 +234,7 @@ switch ($action) {
             bms_write_dump($pdo, $preRestorePath);
         } catch (Exception $e) {
             if (is_file($preRestorePath)) @unlink($preRestorePath);
-            echo json_encode(['success' => false, 'message' => 'Aborted — could not create a pre-restore safety backup: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Aborted — could not create a pre-restore safety backup: {0}'), ['{0}' => $e->getMessage()])]);
             break;
         }
 
@@ -258,8 +258,8 @@ switch ($action) {
 
             if (empty($errors)) {
                 $msg = ($ext === 'zip')
-                    ? "Database and {$filesCopied} uploaded file(s) restored successfully from $filename."
-                    : "Database restored successfully from $filename. Note: this was a database-only backup — uploaded files were not included.";
+                    ? strtr(t('Database and {0} uploaded file(s) restored successfully from {1}.'), ['{0}' => $filesCopied, '{1}' => $filename])
+                    : strtr(t('Database restored successfully from {0}. Note: this was a database-only backup — uploaded files were not included.'), ['{0}' => $filename]);
                 logActivity($pdo, $_SESSION['user_id'], "Restored Backup", "File: $filename, Files copied: $filesCopied");
                 echo json_encode(['success' => true, 'message' => $msg,
                     'files_copied' => $filesCopied, 'format' => $ext]);
@@ -269,11 +269,11 @@ switch ($action) {
                 $preview = implode('; ', array_slice($errors, 0, 3));
                 echo json_encode([
                     'success' => false,
-                    'message' => "Restore completed with $count error(s): $preview",
+                    'message' => strtr(t('Restore completed with {0} error(s): {1}'), ['{0}' => $count, '{1}' => $preview]),
                 ]);
             }
         } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => 'Restore failed: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Restore failed: {0}'), ['{0}' => $e->getMessage()])]);
         }
         break;
 
@@ -283,14 +283,14 @@ switch ($action) {
         $filepath = $backupsDir . $filename;
 
         if (!$filename || !file_exists($filepath)) {
-            echo json_encode(['success' => false, 'message' => 'File not found.']);
+            echo json_encode(['success' => false, 'message' => t('File not found.')]);
             break;
         }
         if (unlink($filepath)) {
             logActivity($pdo, $_SESSION['user_id'], "Deleted Database Backup", "File: $filename");
             echo json_encode(['success' => true, 'message' => "$filename deleted."]);
         } else {
-            echo json_encode(['success' => false, 'message' => 'Failed to delete file.']);
+            echo json_encode(['success' => false, 'message' => t('Failed to delete file.')]);
         }
         break;
 
@@ -300,12 +300,12 @@ switch ($action) {
         if (empty($_FILES)) {
             $maxPost = ini_get('post_max_size');
             echo json_encode(['success' => false,
-                'message' => "Upload failed: the file is too large for the server. Current post_max_size is $maxPost. Increase it in php.ini (post_max_size and upload_max_filesize), then restart Apache."]);
+                'message' => strtr(t('Upload failed: the file is too large for the server. Current post_max_size is {0}. Increase it in php.ini (post_max_size and upload_max_filesize), then restart Apache.'), ['{0}' => $maxPost])]);
             break;
         }
 
         if (!isset($_FILES['backup_file'])) {
-            echo json_encode(['success' => false, 'message' => 'No file received by the server.']);
+            echo json_encode(['success' => false, 'message' => t('No file received by the server.')]);
             break;
         }
 
@@ -327,7 +327,7 @@ switch ($action) {
 
         $ext = strtolower(pathinfo($_FILES['backup_file']['name'], PATHINFO_EXTENSION));
         if (!in_array($ext, ['sql', 'zip'], true)) {
-            echo json_encode(['success' => false, 'message' => 'Invalid file type. Only .sql and .zip backup files are allowed.']);
+            echo json_encode(['success' => false, 'message' => t('Invalid file type. Only .sql and .zip backup files are allowed.')]);
             break;
         }
 
@@ -339,7 +339,7 @@ switch ($action) {
             $magic = fread($fh, 4);
             fclose($fh);
             if ($magic !== "PK\x03\x04") {
-                echo json_encode(['success' => false, 'message' => 'File does not appear to be a valid ZIP archive.']);
+                echo json_encode(['success' => false, 'message' => t('File does not appear to be a valid ZIP archive.')]);
                 break;
             }
         } else {
@@ -353,7 +353,7 @@ switch ($action) {
                        || str_starts_with($firstLine, 'SET ') || str_starts_with($firstLine, 'CREATE ')
                        || str_starts_with($firstLine, 'INSERT ');
             if (!$validStart) {
-                echo json_encode(['success' => false, 'message' => 'File does not appear to be a valid SQL dump.']);
+                echo json_encode(['success' => false, 'message' => t('File does not appear to be a valid SQL dump.')]);
                 break;
             }
         }
@@ -363,7 +363,7 @@ switch ($action) {
         $destination = $backupsDir . $filename;
 
         if (!move_uploaded_file($_FILES['backup_file']['tmp_name'], $destination)) {
-            echo json_encode(['success' => false, 'message' => 'Failed to save uploaded file.']);
+            echo json_encode(['success' => false, 'message' => t('Failed to save uploaded file.')]);
             break;
         }
 
@@ -380,7 +380,7 @@ switch ($action) {
             // real as pre_restore_2026-09-03_09-49-54.sql, which survived a
             // failed snapshot and sat in the backup list looking valid.
             if (is_file($preRestorePath)) @unlink($preRestorePath);
-            echo json_encode(['success' => false, 'message' => 'Aborted — could not create a pre-restore safety backup: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Aborted — could not create a pre-restore safety backup: {0}'), ['{0}' => $e->getMessage()])]);
             break;
         }
 
@@ -414,14 +414,14 @@ switch ($action) {
                 $preview = implode('; ', array_slice($errors, 0, 3));
                 echo json_encode([
                     'success' => false,
-                    'message' => "Restore completed with $count error(s): $preview",
+                    'message' => strtr(t('Restore completed with {0} error(s): {1}'), ['{0}' => $count, '{1}' => $preview]),
                 ]);
             }
         } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => 'Restore failed: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Restore failed: {0}'), ['{0}' => $e->getMessage()])]);
         }
         break;
 
     default:
-        echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+        echo json_encode(['success' => false, 'message' => t('Unknown action.')]);
 }

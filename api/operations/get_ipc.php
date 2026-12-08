@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit(); }
 
 $id = $_GET['id'] ?? null;
-if (!$id) { echo json_encode(['success'=>false,'message'=>'ID required']); exit(); }
+if (!$id) { echo json_encode(['success'=>false,'message'=>t('ID required')]); exit(); }
 
 try {
     $stmt = $pdo->prepare("
@@ -22,7 +22,7 @@ try {
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if ($row) echo json_encode(['success'=>true,'data'=>$row]);
-    else echo json_encode(['success'=>false,'message'=>'IPC not found']);
+    else echo json_encode(['success'=>false,'message'=>t('IPC not found')]);
 } catch (PDOException $e) {
-    echo json_encode(['success'=>false,'message'=>'DB error: '.$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>strtr(t('DB error: {0}'), ['{0}' => $e->getMessage()])]);
 }

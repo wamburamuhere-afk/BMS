@@ -11,13 +11,13 @@ require_once __DIR__ . '/../core/code_generator.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+    echo json_encode(['success' => false, 'message' => t('Not authenticated')]);
     exit;
 }
 
 // Check permission
 if (!canCreate('customers')) {
-     echo json_encode(['success' => false, 'message' => 'Permission denied']);
+     echo json_encode(['success' => false, 'message' => t('Permission denied')]);
      exit;
 }
 
@@ -30,7 +30,7 @@ try {
     // Phase E — project-scope gate: can only add customer to a project in scope
     if (!empty($_POST['project_id']) && function_exists('userCan') && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
         exit();
     }
 

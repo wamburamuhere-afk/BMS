@@ -5,14 +5,14 @@ require_once __DIR__ . '/../../core/permissions.php';
 // Check if user is logged in
 if (!isAuthenticated()) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permission dynamically
 if (!canCreate('budget')) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to create budgets']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to create budgets')]);
     exit();
 }
 
@@ -31,7 +31,7 @@ $payment_reference = $_POST['payment_reference'] ?? '';
 if ($project_id && !userCan('project', $project_id)) {
     http_response_code(403);
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
     exit;
 }
 
@@ -72,7 +72,7 @@ $line_items_json = json_encode(['is_service' => $is_service, 'items' => $line_it
 // Validate required fields
 if (empty($category_id) || empty($allocated_amount)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Budget Name and Amount are required']);
+    echo json_encode(['success' => false, 'message' => t('Budget Name and Amount are required')]);
     exit();
 }
 
@@ -87,7 +87,7 @@ if (!is_null($project_id)) {
 if ($dup_check->fetchColumn()) {
     $project_note = !is_null($project_id) ? ' under the selected project' : ' (no project)';
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'A budget for "' . $budget_name . '" already exists for the selected month and year' . $project_note . '. Please edit the existing one instead.']);
+    echo json_encode(['success' => false, 'message' => strtr(t('A budget for "{0}" already exists for the selected month and year{1}. Please edit the existing one instead.'), ['{0}' => $budget_name, '{1}' => $project_note])]);
     exit();
 }
 
@@ -135,9 +135,9 @@ try {
     logActivity($pdo, $_SESSION['user_id'], "Created budget: '$budget_name' — " . bmsCompanyCurrency() . " " . number_format($allocated_amount, 2) . " for $log_period$log_project");
     
     header('Content-Type: application/json');
-    echo json_encode(['success' => true, 'message' => 'Budget added successfully', 'budget_id' => $budget_id]);
+    echo json_encode(['success' => true, 'message' => t('Budget added successfully'), 'budget_id' => $budget_id]);
 } catch (PDOException $e) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

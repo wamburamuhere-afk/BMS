@@ -12,14 +12,14 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     if (!canCreate('document_templates')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to create document templates');
+        throw new Exception(t('Access Denied: you do not have permission to create document templates'));
     }
     csrf_check();
 
@@ -37,10 +37,10 @@ try {
         ? $_POST['signature_align'] : null;
 
     if ($template_name === '') {
-        throw new Exception('Template name is required');
+        throw new Exception(t('Template name is required'));
     }
     if (trim(strip_tags($content)) === '') {
-        throw new Exception('The letter body cannot be empty');
+        throw new Exception(t('The letter body cannot be empty'));
     }
 
     $stmt = $pdo->prepare("
@@ -61,7 +61,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Saved letter template: '$template_name'");
 
-    echo json_encode(['success' => true, 'message' => 'Template saved.', 'template_id' => $template_id]);
+    echo json_encode(['success' => true, 'message' => t('Template saved.'), 'template_id' => $template_id]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

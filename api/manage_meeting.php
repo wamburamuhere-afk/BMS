@@ -11,13 +11,13 @@ require_once __DIR__ . '/../core/zoom_service.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
 $need = ($action === 'add') ? 'create' : (($action === 'delete') ? 'delete' : 'edit');
 $ok = $need === 'create' ? canCreate('meetings') : ($need === 'delete' ? canDelete('meetings') : canEdit('meetings'));
-if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
 
 // Notify an attendee-set's linked users of a meeting event. $joinUrl (Zoom
 // meetings only) is included in the message on schedule/reschedule, per plan
@@ -39,7 +39,7 @@ function notifyMeetingAttendees(PDO $pdo, int $meeting_id, string $title, string
             JOIN users u ON u.user_id = ma.user_id WHERE ma.meeting_id = ? AND ma.user_id IS NOT NULL AND u.is_active = 1
     ");
     $rows->execute([$meeting_id, $meeting_id]);
-    $message = $joinUrl ? ('You are listed as an attendee. Join: ' . $joinUrl) : 'You are listed as an attendee.';
+    $message = $joinUrl ? ('You are listed as an attendee. Join: ' . $joinUrl) : t('You are listed as an attendee.');
     $meetingsUrl = function_exists('getUrl') ? getUrl('meetings') : '/meetings';
     // Deep-links straight to this meeting (meetings.php reads ?meeting_id= on load
     // and opens it), not just the general Meetings list.
@@ -89,7 +89,7 @@ function zoomSyncMeetingRow(PDO $pdo, int $meetingId, array $row, array $formDat
     $hostEmail = zoomResolveHostEmail();
     if ($hostEmail === null) {
         $pdo->prepare("UPDATE meetings SET zoom_sync_status='failed' WHERE meeting_id=?")->execute([$meetingId]);
-        return ['ok' => false, 'message' => 'No Zoom host email is configured. Ask an administrator to set it in Settings -> Zoom Integration.'];
+        return ['ok' => false, 'message' => t('No Zoom host email is configured. Ask an administrator to set it in Settings -> Zoom Integration.')];
     }
 
     $sched = zoomComputeSchedule($formData['meeting_date'], $formData['start_time'] ?: null, $formData['end_time'] ?: null);
@@ -115,7 +115,7 @@ function zoomSyncMeetingRow(PDO $pdo, int $meetingId, array $row, array $formDat
         $pdo->prepare("UPDATE meetings SET zoom_meeting_id=?, zoom_join_url=?, zoom_start_url=?, zoom_password=?, zoom_sync_status='synced' WHERE meeting_id=?")
             ->execute([$res['data']['zoom_meeting_id'], $res['data']['join_url'], $res['data']['start_url'], $res['data']['password'], $meetingId]);
     }
-    return ['ok' => true, 'message' => 'Zoom meeting synced.'];
+    return ['ok' => true, 'message' => t('Zoom meeting synced.')];
 }
 
 // Delete the Zoom-side meeting (cancel, or switching a meeting from zoom -> in_person).
@@ -126,7 +126,7 @@ function zoomSyncDeleteRow(PDO $pdo, int $meetingId, string $zoomMeetingId): arr
         return ['ok' => false, 'message' => $res['message']];
     }
     $pdo->prepare("UPDATE meetings SET zoom_sync_status='synced' WHERE meeting_id=?")->execute([$meetingId]);
-    return ['ok' => true, 'message' => 'Zoom meeting removed.'];
+    return ['ok' => true, 'message' => t('Zoom meeting removed.')];
 }
 
 try {
@@ -251,7 +251,7 @@ try {
             $upd = $pdo->prepare("UPDATE meeting_attendees SET attended = 1 WHERE meeting_id = ? AND employee_id = ?");
             foreach ($present as $eid => $v) if ((int)$v) $upd->execute([$id, (int)$eid]);
             logActivity($pdo, $_SESSION['user_id'], 'Mark meeting attendance', "meeting #$id");
-            echo json_encode(['success' => true, 'message' => 'Attendance saved']);
+            echo json_encode(['success' => true, 'message' => t('Attendance saved')]);
             break;
         }
         case 'complete': {
@@ -262,7 +262,7 @@ try {
             if ($cur !== 'scheduled') throw new Exception(t('Only a scheduled meeting can be completed'));
             $pdo->prepare("UPDATE meetings SET status='completed', minutes=?, updated_by=? WHERE meeting_id=?")->execute([($minutes!==''?$minutes:null), $_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Complete meeting', "meeting #$id completed");
-            echo json_encode(['success' => true, 'message' => 'Meeting completed']);
+            echo json_encode(['success' => true, 'message' => t('Meeting completed')]);
             break;
         }
         case 'cancel': {
@@ -303,7 +303,7 @@ try {
             if ($m['status'] === 'cancelled') {
                 if (empty($m['zoom_meeting_id'])) {
                     $pdo->prepare("UPDATE meetings SET zoom_sync_status='synced' WHERE meeting_id=?")->execute([$id]);
-                    echo json_encode(['success' => true, 'message' => 'Nothing to delete on Zoom — marked synced.']);
+                    echo json_encode(['success' => true, 'message' => t('Nothing to delete on Zoom — marked synced.')]);
                     break;
                 }
                 $res = zoomSyncDeleteRow($pdo, $id, $m['zoom_meeting_id']);
@@ -324,7 +324,7 @@ try {
             if (!$id) throw new Exception(t('Meeting id is required'));
             $pdo->prepare("UPDATE meetings SET status='deleted', updated_by=? WHERE meeting_id=?")->execute([$_SESSION['user_id'], $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete meeting', "meeting #$id deleted");
-            echo json_encode(['success' => true, 'message' => 'Meeting deleted']);
+            echo json_encode(['success' => true, 'message' => t('Meeting deleted')]);
             break;
         }
         default:

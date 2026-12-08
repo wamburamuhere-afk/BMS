@@ -11,7 +11,7 @@ if (!isAuthenticated()) {
 
 $parent_id = intval($_GET['parent_id'] ?? 0);
 if (!$parent_id) {
-    echo json_encode(['success' => false, 'message' => 'parent_id required']);
+    echo json_encode(['success' => false, 'message' => t('parent_id required')]);
     exit();
 }
 
@@ -21,5 +21,5 @@ try {
     $milestones = $stmt->fetchAll(PDO::FETCH_ASSOC);
     echo json_encode(['success' => true, 'milestones' => $milestones]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'DB error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('DB error: {0}'), ['{0}' => $e->getMessage()])]);
 }

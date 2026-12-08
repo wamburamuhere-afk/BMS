@@ -366,7 +366,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
     </div>
     <div class="tb-actions">
       <?php if ($waNumber !== ''): ?>
-      <a class="tb-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+      <a class="tb-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= htmlspecialchars(t('WhatsApp')) ?>" title="<?= htmlspecialchars(t('WhatsApp')) ?>"><i class="bi bi-whatsapp"></i></a>
       <?php endif; ?>
       <?php if ($ctx && $shop['phone'] !== ''): ?>
       <a class="tb-btn" href="tel:<?= $e($telHref) ?>" aria-label="<?= $e(t('Call the shop')) ?>" title="<?= $e(t('Call the shop')) ?>"><i class="bi bi-telephone"></i></a>
@@ -380,8 +380,8 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
       <div class="lang-dd">
         <button class="lang-btn-x" id="osLangBtn" type="button" aria-label="<?= $e(t('Language')) ?>" aria-haspopup="true" aria-expanded="false"><i class="bi bi-globe2"></i><?= $e(strtoupper($lang)) ?></button>
         <div class="lang-menu-x" id="osLangMenu" role="menu">
-          <a href="<?= $e($selfPath . '?lang=en') ?>" class="<?= $lang === 'en' ? 'active' : '' ?>" rel="nofollow" role="menuitem">English</a>
-          <a href="<?= $e($selfPath . '?lang=sw') ?>" class="<?= $lang === 'sw' ? 'active' : '' ?>" rel="nofollow" role="menuitem">Kiswahili</a>
+          <a href="<?= $e($selfPath . '?lang=en') ?>" class="<?= $lang === 'en' ? 'active' : '' ?>" rel="nofollow" role="menuitem"><?= t('English') ?></a>
+          <a href="<?= $e($selfPath . '?lang=sw') ?>" class="<?= $lang === 'sw' ? 'active' : '' ?>" rel="nofollow" role="menuitem"><?= t('Kiswahili') ?></a>
         </div>
       </div>
     </div>
@@ -524,7 +524,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
         <h4><?= $e(t('Talk to us')) ?></h4>
         <p><?= $e(sprintf(t('Phone: %s'), $shop['phone'])) ?></p>
         <div class="sf-btns">
-          <?php if ($waNumber !== ''): ?><a class="sf-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i>WhatsApp</a><?php endif; ?>
+          <?php if ($waNumber !== ''): ?><a class="sf-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i><?= t('WhatsApp') ?></a><?php endif; ?>
           <a class="sf-btn" href="tel:<?= $e($telHref) ?>"><i class="bi bi-telephone"></i><?= $e(t('Call')) ?></a>
         </div>
       </div>
@@ -547,7 +547,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
     </div>
     <div class="sf-base">
       <span><?= $e(t('Online shop by')) ?> <b><?= $e($companyName) ?></b></span>
-      <span>Powered by BJP Technologies © <?= date('Y') ?>, All Rights Reserved.</span>
+      <span><?= t('Powered by BJP Technologies ©') ?> <?= date('Y') ?><?= t(', All Rights Reserved.') ?></span>
     </div>
   </div>
 </footer>
@@ -595,7 +595,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
     </div>
     <label class="lb" for="csNote"><?= $e(t('Note for the shop (optional)')) ?></label>
     <input class="fld" id="csNote" maxlength="<?= RO_MAX_NOTE ?>">
-    <div class="hp" aria-hidden="true"><label>Website <input id="csWebsite" tabindex="-1" autocomplete="off"></label></div>
+    <div class="hp" aria-hidden="true"><label><?= t('Website') ?> <input id="csWebsite" tabindex="-1" autocomplete="off"></label></div>
     <p class="hint mt-3 mb-0" id="csHow"></p>
     <div class="err d-none" id="csErr"></div>
   </div>

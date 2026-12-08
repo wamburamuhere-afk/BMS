@@ -6,7 +6,7 @@ require_once __DIR__ . '/../../roots.php';
 global $pdo;
 
 if (!isAuthenticated()) {
-    echo json_encode(["success" => false, "message" => "Unauthorized access"]);
+    echo json_encode(["success" => false, "message" => t('Unauthorized access')]);
     exit;
 }
 
@@ -14,7 +14,7 @@ $project_id = $_POST['project_id'] ?? null;
 
 if (!empty($project_id) ? !canEdit('projects') : !canCreate('projects')) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access Denied: you do not have permission to " . (!empty($project_id) ? 'edit' : 'create') . " projects"]);
+    echo json_encode(["success" => false, "message" => strtr(t('Access Denied: you do not have permission to {0} projects'), ['{0}' => ((!empty($project_id)?'edit':'create'))])]);
     exit;
 }
 
@@ -22,7 +22,7 @@ if (!empty($project_id) ? !canEdit('projects') : !canCreate('projects')) {
 // Creates are allowed; the non-admin creator is auto-assigned in user_projects below.
 if (!empty($project_id) && !userCan('project', (int)$project_id)) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access denied: this project is not in your scope."]);
+    echo json_encode(["success" => false, "message" => t('Access denied: this project is not in your scope.')]);
     exit;
 }
 
@@ -44,7 +44,7 @@ $description = $_POST['description'] ?? '';
 $duration_days = $_POST['duration_days'] ?? 0;
 
 if (!$project_name || !$start_date || (!$customer_id && !$client_name) || !$discipline || !$role_position) {
-    echo json_encode(["success" => false, "message" => "Required fields are missing (Project Name, Client/Customer, Discipline, Position, Start Date)"]);
+    echo json_encode(["success" => false, "message" => t('Required fields are missing (Project Name, Client/Customer, Discipline, Position, Start Date)')]);
     exit;
 }
 
@@ -61,7 +61,7 @@ if (isset($_FILES['contract_file']) && $_FILES['contract_file']['error'] === UPL
 
     // Check file size (5MB limit)
     if ($_FILES['contract_file']['size'] > 5000000) {
-        echo json_encode(["success" => false, "message" => "File is too large. Max 5MB allowed."]);
+        echo json_encode(["success" => false, "message" => t('File is too large. Max 5MB allowed.')]);
         exit;
     }
 
@@ -69,12 +69,12 @@ if (isset($_FILES['contract_file']) && $_FILES['contract_file']['error'] === UPL
     if (move_uploaded_file($_FILES['contract_file']['tmp_name'], $target_file)) {
         $contract_attachment = 'uploads/projects/contracts/' . $file_name;
     } else {
-        echo json_encode(["success" => false, "message" => "Failed to move uploaded file."]);
+        echo json_encode(["success" => false, "message" => t('Failed to move uploaded file.')]);
         exit;
     }
 } elseif (!$project_id) {
     // Mandatory for new projects
-    echo json_encode(["success" => false, "message" => "Contract attachment is mandatory for new projects."]);
+    echo json_encode(["success" => false, "message" => t('Contract attachment is mandatory for new projects.')]);
     exit;
 }
 
@@ -108,7 +108,7 @@ try {
         
         $stmt = $pdo->prepare($update_sql);
         $stmt->execute($params);
-        $msg = "Project updated successfully";
+        $msg = t('Project updated successfully');
     } else {
         $stmt = $pdo->prepare("INSERT INTO projects (
             project_name, contract_number, contract_sum, customer_id, client_name, discipline, discipline_other, 
@@ -142,7 +142,7 @@ try {
             $pdo->prepare("UPDATE projects SET contract_attachment = ? WHERE project_id = ?")->execute([$contract_attachment, $project_id]);
             registerFileInLibrary($pdo, $contract_attachment, basename($contract_attachment), filesize(ROOT_DIR . '/' . $contract_attachment), 'Contract - ' . ($project_name ?? 'Project #' . $project_id), 'project,contract', $_SESSION['user_id'] ?? 0);
         }
-        $msg = "Project created successfully";
+        $msg = t('Project created successfully');
     }
 
     // Phase 3c — projects are the operational root; mutations are high-impact.

@@ -11,13 +11,13 @@ if (!isAuthenticated()) {
 
 if (!canEdit('tenders') && !canCreate('tenders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit tender BOQ data']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit tender BOQ data')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -29,7 +29,7 @@ $action = $_POST['action'] ?? '';
 $tender_id = (int)($_POST['tender_id'] ?? 0);
 
 if (!$tender_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Tender ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Tender ID')]);
     exit;
 }
 
@@ -37,7 +37,7 @@ if (!$tender_id) {
 $tenderCheck = $pdo->prepare("SELECT tender_id FROM tenders WHERE tender_id = ?");
 $tenderCheck->execute([$tender_id]);
 if (!$tenderCheck->fetch()) {
-    echo json_encode(['success' => false, 'message' => 'Tender not found']);
+    echo json_encode(['success' => false, 'message' => t('Tender not found')]);
     exit;
 }
 
@@ -45,7 +45,7 @@ try {
     switch ($action) {
 
         case 'ADD_BILL':
-            $title = trim($_POST['bill_title'] ?? '') ?: 'Untitled Bill';
+            $title = trim($_POST['bill_title'] ?? '') ?: t('Untitled Bill');
             $orderStmt = $pdo->prepare("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM tender_boq_bills WHERE tender_id = ?");
             $orderStmt->execute([$tender_id]);
             $nextOrder = (int)$orderStmt->fetchColumn();
@@ -55,7 +55,7 @@ try {
             $billId = (int)$pdo->lastInsertId();
 
             logActivity($pdo, $user_id, 'CREATE', "[Tender BOQ] Added bill '$title' to tender #$tender_id");
-            echo json_encode(['success' => true, 'message' => 'Bill added.', 'bill_id' => $billId]);
+            echo json_encode(['success' => true, 'message' => t('Bill added.'), 'bill_id' => $billId]);
             break;
 
         case 'DELETE_BILL':
@@ -63,14 +63,14 @@ try {
             $own = $pdo->prepare("SELECT bill_id FROM tender_boq_bills WHERE bill_id = ? AND tender_id = ?");
             $own->execute([$billId, $tender_id]);
             if (!$own->fetch()) {
-                echo json_encode(['success' => false, 'message' => 'Bill not found for this tender']);
+                echo json_encode(['success' => false, 'message' => t('Bill not found for this tender')]);
                 exit;
             }
             $pdo->prepare("DELETE FROM tender_boq_bills WHERE bill_id = ?")->execute([$billId]);
             $grandTotal = recomputeTenderBoqTotal($pdo, $tender_id);
 
             logActivity($pdo, $user_id, 'DELETE', "[Tender BOQ] Removed bill #$billId from tender #$tender_id");
-            echo json_encode(['success' => true, 'message' => 'Bill removed.', 'grand_total' => $grandTotal]);
+            echo json_encode(['success' => true, 'message' => t('Bill removed.'), 'grand_total' => $grandTotal]);
             break;
 
         case 'ADD_ITEM':
@@ -78,7 +78,7 @@ try {
             $own = $pdo->prepare("SELECT bill_id FROM tender_boq_bills WHERE bill_id = ? AND tender_id = ?");
             $own->execute([$billId, $tender_id]);
             if (!$own->fetch()) {
-                echo json_encode(['success' => false, 'message' => 'Bill not found for this tender']);
+                echo json_encode(['success' => false, 'message' => t('Bill not found for this tender')]);
                 exit;
             }
             $orderStmt = $pdo->prepare("SELECT COALESCE(MAX(sort_order), -1) + 1 FROM tender_boq_items WHERE bill_id = ?");
@@ -89,7 +89,7 @@ try {
             $stmt->execute([$billId, $nextOrder]);
             $itemId = (int)$pdo->lastInsertId();
 
-            echo json_encode(['success' => true, 'message' => 'Item added.', 'item_id' => $itemId]);
+            echo json_encode(['success' => true, 'message' => t('Item added.'), 'item_id' => $itemId]);
             break;
 
         case 'DELETE_ITEM':
@@ -101,13 +101,13 @@ try {
             ");
             $own->execute([$itemId, $tender_id]);
             if (!$own->fetch()) {
-                echo json_encode(['success' => false, 'message' => 'Item not found for this tender']);
+                echo json_encode(['success' => false, 'message' => t('Item not found for this tender')]);
                 exit;
             }
             $pdo->prepare("DELETE FROM tender_boq_items WHERE item_id = ?")->execute([$itemId]);
             $grandTotal = recomputeTenderBoqTotal($pdo, $tender_id);
 
-            echo json_encode(['success' => true, 'message' => 'Item removed.', 'grand_total' => $grandTotal]);
+            echo json_encode(['success' => true, 'message' => t('Item removed.'), 'grand_total' => $grandTotal]);
             break;
 
         case 'SAVE_BOQ':
@@ -147,7 +147,7 @@ try {
                 foreach ($billTitles as $billId => $title) {
                     $billId = (int)$billId;
                     if (!in_array($billId, $validBillIds, true)) continue;
-                    $titleStmt->execute([trim((string)$title) ?: 'Untitled Bill', $billId, $tender_id]);
+                    $titleStmt->execute([trim((string)$title) ?: t('Untitled Bill'), $billId, $tender_id]);
                 }
             }
 
@@ -156,15 +156,15 @@ try {
             $pdo->commit();
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender BOQ] Saved BOQ for tender #$tender_id (grand total: $grandTotal)");
-            echo json_encode(['success' => true, 'message' => 'BOQ saved successfully.', 'grand_total' => $grandTotal]);
+            echo json_encode(['success' => true, 'message' => t('BOQ saved successfully.'), 'grand_total' => $grandTotal]);
             break;
 
         default:
-            echo json_encode(['success' => false, 'message' => 'Unknown action']);
+            echo json_encode(['success' => false, 'message' => t('Unknown action')]);
     }
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log("api/tender_boq.php error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

@@ -11,7 +11,7 @@ if (!isset($_SESSION['user_id'])) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method Not Allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method Not Allowed')]);
     exit();
 }
 
@@ -20,12 +20,12 @@ $new_status = $_POST['new_status'] ?? '';
 $csrf_token = $_POST['csrf_token'] ?? '';
 
 if ($csrf_token !== $_SESSION['csrf_token']) {
-    echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+    echo json_encode(['success' => false, 'message' => t('Invalid CSRF token')]);
     exit();
 }
 
 if ($warehouse_id <= 0 || empty($new_status)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid parameters']);
+    echo json_encode(['success' => false, 'message' => t('Invalid parameters')]);
     exit();
 }
 
@@ -39,7 +39,7 @@ try {
     $stmt = $pdo->prepare($query);
     $stmt->execute([$new_status, $_SESSION['user_id'], $warehouse_id]);
 
-    echo json_encode(['success' => true, 'message' => 'Status updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Status updated successfully')]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

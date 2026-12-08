@@ -316,7 +316,7 @@ if (typeof window.safeOutput !== 'function') {
                             '<i class="bi bi-search text-muted" style="font-size:.85rem;"></i>' +
                         '</span>' +
                         '<input type="search" class="form-control border-start-0 ps-1" ' +
-                               'placeholder="Search records..." ' +
+                               'placeholder="' + (window.bmsT ? bmsT('Search records...') : 'Search records...') + '" ' +
                                'id="' + tableId + '-mobile-search" autocomplete="off">' +
                     '</div>' +
                 '</div>' +
@@ -401,12 +401,12 @@ if (typeof window.safeOutput !== 'function') {
             '<div class="btn-group bms-view-toggle shadow-sm d-print-none" role="group" style="margin-left:auto;flex-shrink:0;">' +
                 '<button type="button" class="btn btn-light btn-sm border" id="' + tableId + '-btn-tbl" ' +
                     'style="min-width:36px;min-height:36px;" ' +
-                    'onclick="window.bmsMobileCards.toggleAuto(\'' + tableId + '\',\'table\')" title="Table View">' +
+                    'onclick="window.bmsMobileCards.toggleAuto(\'' + tableId + '\',\'table\')" title="' + (window.bmsT ? bmsT('Table View') : 'Table View') + '">' +
                     '<i class="bi bi-table"></i>' +
                 '</button>' +
                 '<button type="button" class="btn btn-light btn-sm border" id="' + tableId + '-btn-crd" ' +
                     'style="min-width:36px;min-height:36px;" ' +
-                    'onclick="window.bmsMobileCards.toggleAuto(\'' + tableId + '\',\'card\')" title="Card View">' +
+                    'onclick="window.bmsMobileCards.toggleAuto(\'' + tableId + '\',\'card\')" title="' + (window.bmsT ? bmsT('Card View') : 'Card View') + '">' +
                     '<i class="bi bi-grid"></i>' +
                 '</button>' +
             '</div>';

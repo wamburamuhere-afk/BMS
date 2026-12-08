@@ -267,9 +267,9 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                     $pc_pa  = floatval($invoice['paid_amount']);
                     $pc_bd  = floatval($invoice['balance_due']);
                     $pc_pct = $pc_gt > 0 ? min(100, round($pc_pa / $pc_gt * 100)) : 0;
-                    if ($pc_pct >= 100)  { $pc_chip = '<span class="badge bg-success">Fully Paid</span>';        $pc_bar = 'bg-success'; }
-                    elseif ($pc_pct > 0) { $pc_chip = '<span class="badge bg-warning text-dark">Partial</span>'; $pc_bar = 'bg-warning'; }
-                    else                 { $pc_chip = '<span class="badge bg-danger">Unpaid</span>';              $pc_bar = 'bg-danger';  }
+                    if ($pc_pct >= 100)  { $pc_chip = '<span class="badge bg-success">' . t('Fully Paid') . '</span>';        $pc_bar = 'bg-success'; }
+                    elseif ($pc_pct > 0) { $pc_chip = '<span class="badge bg-warning text-dark">' . t('Partial') . '</span>'; $pc_bar = 'bg-warning'; }
+                    else                 { $pc_chip = '<span class="badge bg-danger">' . t('Unpaid') . '</span>';              $pc_bar = 'bg-danger';  }
                     $pc_due_ts    = !empty($invoice['due_date']) ? strtotime($invoice['due_date']) : 0;
                     $pc_today_ts  = strtotime(date('Y-m-d'));
                     $pc_overdue   = $pc_due_ts && $pc_due_ts < $pc_today_ts && $pc_bd > 0 && !in_array($invoice['status'], ['paid','cancelled']);
@@ -447,7 +447,7 @@ $(document).ready(function() {
         e.preventDefault();
 
         const $btn = $(this).find('button[type="submit"]');
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
         // Append method-specific details to notes and reference_number
         const method = $('#pay-method').val();
@@ -495,7 +495,7 @@ $(document).ready(function() {
                 Swal.fire(<?= tj('Error') ?>, <?= tj('Server connection failed') ?>, 'error');
             },
             complete: function() {
-                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Payment');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Payment') ?>+'');
             }
         });
     });

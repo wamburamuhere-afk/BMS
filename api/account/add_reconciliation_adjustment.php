@@ -26,12 +26,12 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 csrf_check();
 if (!canEdit('bank_reconciliation')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 
 $allowedTypes = ['bank_charge', 'interest_earned', 'nsf', 'standing_order', 'other_out', 'other_in'];
@@ -44,11 +44,11 @@ try {
     $memo         = trim($_POST['memo'] ?? '');
     $adjDate      = trim($_POST['adjustment_date'] ?? date('Y-m-d'));
 
-    if ($recId <= 0)                              throw new Exception('Invalid reconciliation');
-    if (!in_array($type, $allowedTypes, true))    throw new Exception('Invalid adjustment type');
-    if ($amount <= 0)                             throw new Exception('Amount must be greater than zero');
-    if ($glAccountId <= 0)                        throw new Exception('GL account is required');
-    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $adjDate)) throw new Exception('Invalid date format');
+    if ($recId <= 0)                              throw new Exception(t('Invalid reconciliation'));
+    if (!in_array($type, $allowedTypes, true))    throw new Exception(t('Invalid adjustment type'));
+    if ($amount <= 0)                             throw new Exception(t('Amount must be greater than zero'));
+    if ($glAccountId <= 0)                        throw new Exception(t('GL account is required'));
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $adjDate)) throw new Exception(t('Invalid date format'));
 
     // Load the reconciliation header
     $rec = $pdo->prepare(
@@ -59,7 +59,7 @@ try {
     );
     $rec->execute([$recId]);
     $rec = $rec->fetch(PDO::FETCH_ASSOC);
-    if (!$rec) throw new Exception('Reconciliation not found or not in pending status');
+    if (!$rec) throw new Exception(t('Reconciliation not found or not in pending status'));
 
     $bankId  = (int)$rec['bank_account_id'];
     $userId  = (int)$_SESSION['user_id'];
@@ -126,7 +126,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => 'Adjustment posted and matched.',
+        'message'   => t('Adjustment posted and matched.'),
         'entry_id'  => $entryId,
         'new_book'  => $newBook,
         'new_diff'  => $newDiff,

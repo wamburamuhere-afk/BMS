@@ -10,14 +10,14 @@ if (!isAuthenticated()) {
 }
 if (!canView('customer_groups')) {
     http_response_code(403);
-    exit('Permission denied');
+    exit(t('Permission denied'));
 }
 
 $id = (int)($_GET['group_id'] ?? 0);
 $g = $id > 0 ? customerGroupFind($pdo, $id) : null;
 if (!$g) {
     http_response_code(404);
-    exit('Group not found');
+    exit(t('Group not found'));
 }
 
 $st = $pdo->prepare("
@@ -42,7 +42,7 @@ header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 $out = fopen('php://output', 'w');
 fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM so Excel reads names correctly
-fputcsv($out, ['Code', 'Customer', 'Company', 'Type', 'Phone', 'Mobile', 'Email', 'Occupation / Business', 'City', 'Country', 'Added On', 'Added By']);
+fputcsv($out, ['Code', 'Customer', 'Company', 'Type', 'Phone', 'Mobile', 'Email', 'Occupation / Business', 'City', 'Country', t('Added On'), t('Added By')]);
 foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
     fputcsv($out, array_map($cell, array_values($r)));
 }

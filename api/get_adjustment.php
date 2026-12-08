@@ -18,7 +18,7 @@ if (!isset($_SESSION['user_id'])) {
 if (!isset($_GET['id'])) {
     ob_clean();
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Adjustment ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Adjustment ID is required')]);
     exit;
 }
 
@@ -49,17 +49,17 @@ try {
     ob_clean();
     if ($adjustment) {
         if (!empty($adjustment['project_id']) && !userCan('project', (int)$adjustment['project_id'])) {
-            echo json_encode(['success' => false, 'message' => 'Access denied: this record belongs to a project not in your scope.']);
+            echo json_encode(['success' => false, 'message' => t('Access denied: this record belongs to a project not in your scope.')]);
         } elseif (!empty($adjustment['warehouse_id']) && !userCan('warehouse', (int)$adjustment['warehouse_id'])) {
-            echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.']);
+            echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.')]);
         } else {
             echo json_encode(['success' => true, 'data' => $adjustment]);
         }
     } else {
-        echo json_encode(['success' => false, 'message' => 'Adjustment not found']);
+        echo json_encode(['success' => false, 'message' => t('Adjustment not found')]);
     }
 
 } catch (PDOException $e) {
     ob_clean();
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

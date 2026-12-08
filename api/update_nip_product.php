@@ -22,17 +22,17 @@ function nipDuplicateName(PDO $pdo, string $name, ?int $warehouseId, int $exclud
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
     $user_id = $_SESSION['user_id'];
 
     if (!canEdit('products')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to edit Services');
+        throw new Exception(t('Access Denied: you do not have permission to edit Services'));
     }
 
     $product_id = intval($_POST['product_id'] ?? 0);
-    if (!$product_id) throw new Exception('Missing Product ID');
+    if (!$product_id) throw new Exception(t('Missing Product ID'));
 
     // Phase D — project-scope gate
     if (function_exists('assertScopeForRecord')) {
@@ -48,7 +48,7 @@ try {
     // Optional price-by-term. null = the form did not send terms (leave them as they are).
     $price_terms = sptParse($_POST['price_terms'] ?? null);
     if ($price_terms && !sptReady($pdo)) {
-        throw new Exception('Price terms are not available yet — the database update has not run. Save without terms or try again shortly.');
+        throw new Exception(t('Price terms are not available yet — the database update has not run. Save without terms or try again shortly.'));
     }
     // Optional plans (each with its own terms). null = not sent (leave them as they are).
     $service_plans = spParse($_POST['service_plans'] ?? null);
@@ -88,13 +88,13 @@ try {
     ];
 
     if (empty($product_data['product_name'])) {
-        throw new Exception('Product name is required');
+        throw new Exception(t('Product name is required'));
     }
     if ($product_data['selling_price'] < 0) {
-        throw new Exception('Selling price cannot be negative');
+        throw new Exception(t('Selling price cannot be negative'));
     }
     if (nipDuplicateName($pdo, $product_data['product_name'], $product_data['warehouse_id'], $product_id)) {
-        throw new Exception('A service named "' . $product_data['product_name'] . '" already exists here. Use a different name or edit the existing one.');
+        throw new Exception(strtr(t('A service named "{0}" already exists here. Use a different name or edit the existing one.'), ['{0}' => $product_data['product_name']]));
     }
 
     $stmt = $pdo->prepare("
@@ -163,13 +163,13 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Product updated successfully!'
+        'message' => t('Product updated successfully!')
     ]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }

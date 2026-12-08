@@ -7,8 +7,8 @@ includeHeader();
 ?>
 <div class="container py-5">
     <div class="alert alert-info">
-        <h4 class="mb-2"><i class="bi bi-info-circle me-2"></i>Repayment Report — Coming Soon</h4>
-        <p class="mb-0">This report is being built and will be available in a future release.</p>
+        <h4 class="mb-2"><i class="bi bi-info-circle me-2"></i><?= t('Repayment Report — Coming Soon') ?></h4>
+        <p class="mb-0"><?= t('This report is being built and will be available in a future release.') ?></p>
     </div>
 </div>
 <?php includeFooter(); ?>

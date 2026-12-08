@@ -17,7 +17,7 @@ if (!projectsModuleActive()) {
 $project_id_param = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if ($project_id_param > 0 && !userCan('project', $project_id_param)) {
     http_response_code(403);
-    die('Access denied: this project is not in your scope.');
+    die(t('Access denied: this project is not in your scope.'));
 }
 
 includeHeader();
@@ -44,7 +44,7 @@ $sc_name = '';
 if ($sc_mode) {
     $sc_stmt = $pdo->prepare("SELECT supplier_name FROM sub_contractors WHERE supplier_id = ?");
     $sc_stmt->execute([$sc_id]);
-    $sc_name = $sc_stmt->fetchColumn() ?: 'Unknown Sub-Contractor';
+    $sc_name = $sc_stmt->fetchColumn() ?: t('Unknown Sub-Contractor');
 }
 
 // Supplier mode: triggered when coming from Supplier > View Project
@@ -54,7 +54,7 @@ $supplier_view_name = '';
 if ($supplier_mode) {
     $sup_stmt = $pdo->prepare("SELECT supplier_name FROM suppliers WHERE supplier_id = ?");
     $sup_stmt->execute([$view_supplier_id]);
-    $supplier_view_name = $sup_stmt->fetchColumn() ?: 'Unknown Supplier';
+    $supplier_view_name = $sup_stmt->fetchColumn() ?: t('Unknown Supplier');
 }
 
 // Restricted mode — same limited tab set for both SC and Supplier views
@@ -193,17 +193,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb mb-0" style="font-size: 0.75rem;">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none text-muted">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('projects') ?>" class="text-decoration-none text-muted">Projects</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none text-muted"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('projects') ?>" class="text-decoration-none text-muted"><?= t('Projects') ?></a></li>
             <li class="breadcrumb-item active text-primary fw-bold"><?= t('Details') ?></li>
         </ol>
     </nav>
 
     <div id="loading" class="text-center py-5">
         <div class="spinner-border text-primary" role="status">
-            <span class="visually-hidden">Loading...</span>
+            <span class="visually-hidden"><?= t('Loading...') ?></span>
         </div>
-        <p class="mt-2 text-muted">Loading project details...</p>
+        <p class="mt-2 text-muted"><?= t('Loading project details...') ?></p>
     </div>
 
     <div id="content" style="display: none;">
@@ -211,7 +211,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="print-header-overview text-center mb-2 d-none">
             <?php if(!empty($company_logo)): ?>
                 <div class="mb-2">
-                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                 </div>
             <?php endif; ?>
             <h1 class="fw-bold text-primary mb-1" style="text-transform: uppercase; font-size: 1.5rem;"><?= htmlspecialchars($company_name) ?></h1>
@@ -839,7 +839,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <h2 class="fw-bold mb-0 text-primary fs-4 fs-md-2"><i class="bi bi-briefcase me-2"></i> <span id="projectNameDisplay"></span></h2>
                 <div class="mt-1 mt-md-2 d-flex flex-wrap justify-content-center justify-content-md-start align-items-center gap-2">
                     <span id="projectStatusBadge" class="badge rounded-pill status-badge" style="font-size: 0.7rem;"></span>
-                    <span class="text-muted d-flex align-items-center" style="font-size: 0.8rem;"><i class="bi bi-person-badge me-1"></i> Manager: <span id="projectManagerDisplay" class="fw-bold text-dark ms-1"></span></span>
+                    <span class="text-muted d-flex align-items-center" style="font-size: 0.8rem;"><i class="bi bi-person-badge me-1"></i> <?= t('Manager:') ?> <span id="projectManagerDisplay" class="fw-bold text-dark ms-1"></span></span>
                 </div>
             </div>
             <div class="d-none d-md-flex gap-2 d-print-none flex-wrap justify-content-end">
@@ -866,7 +866,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
             <div class="d-flex d-md-none d-print-none w-100">
                 <div class="dropdown w-100">
                     <button class="btn btn-primary dropdown-toggle rounded-pill w-100 shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                        <i class="bi bi-gear-fill me-1"></i> Actions
+                        <i class="bi bi-gear-fill me-1"></i> <?= t('Actions') ?>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 w-100 text-center text-md-start">
                         <?php if (!$restricted_mode): ?>
@@ -891,11 +891,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="alert border-start border-4 border-info d-flex flex-wrap align-items-center gap-2 mb-3 d-print-none px-3 py-2" style="background:#e8f4fd; border-radius:8px;">
             <i class="bi bi-person-workspace fs-5 text-info flex-shrink-0"></i>
             <div class="flex-grow-1 small">
-                <span class="badge bg-info text-dark me-1">SC View</span>
-                Showing sections relevant to <strong><?= htmlspecialchars($sc_name) ?></strong>
+                <span class="badge bg-info text-dark me-1"><?= t('SC View') ?></span>
+                <?= t('Showing sections relevant to') ?> <strong><?= htmlspecialchars($sc_name) ?></strong>
             </div>
             <a href="<?= getUrl('sub_contractors/view') ?>?id=<?= $sc_id ?>" class="btn btn-sm btn-outline-info text-nowrap">
-                <i class="bi bi-arrow-left me-1"></i>Back to Sub-Contractor
+                <i class="bi bi-arrow-left me-1"></i><?= t('Back to Sub-Contractor') ?>
             </a>
         </div>
         <?php elseif ($supplier_mode): ?>
@@ -903,11 +903,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="alert border-start border-4 border-warning d-flex flex-wrap align-items-center gap-2 mb-3 d-print-none px-3 py-2" style="background:#fffbea; border-radius:8px;">
             <i class="bi bi-shop fs-5 text-warning flex-shrink-0"></i>
             <div class="flex-grow-1 small">
-                <span class="badge bg-warning text-dark me-1">Supplier View</span>
-                Showing sections relevant to <strong><?= htmlspecialchars($supplier_view_name) ?></strong>
+                <span class="badge bg-warning text-dark me-1"><?= t('Supplier View') ?></span>
+                <?= t('Showing sections relevant to') ?> <strong><?= htmlspecialchars($supplier_view_name) ?></strong>
             </div>
             <a href="<?= getUrl('suppliers/view') ?>?id=<?= $view_supplier_id ?>" class="btn btn-sm btn-outline-warning text-nowrap">
-                <i class="bi bi-arrow-left me-1"></i>Back to Supplier
+                <i class="bi bi-arrow-left me-1"></i><?= t('Back to Supplier') ?>
             </a>
         </div>
         <?php endif; ?>
@@ -1142,7 +1142,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                         <h6 class="text-muted small fw-bold mb-1" style="font-size: 0.75rem;"><?= t('Sales') ?></h6>
                                         <h4 class="fw-bold mb-0 text-primary" id="countSalesOrders" style="font-size: 1.1rem;">0</h4>
-                                        <button class="btn btn-sm btn-link text-primary mt-1 p-0 text-decoration-none small" onclick="$('#sales-tab').tab('show')">View</button>
+                                        <button class="btn btn-sm btn-link text-primary mt-1 p-0 text-decoration-none small" onclick="$('#sales-tab').tab('show')"><?= t('View') ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -1154,7 +1154,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                         <h6 class="text-muted small fw-bold mb-1" style="font-size: 0.75rem;"><?= t('Invoices') ?></h6>
                                         <h4 class="fw-bold mb-0 text-success" id="countInvoices" style="font-size: 1.1rem;">0</h4>
-                                        <button class="btn btn-sm btn-link text-success mt-1 p-0 text-decoration-none small" onclick="$('#invoices-tab').tab('show')">View</button>
+                                        <button class="btn btn-sm btn-link text-success mt-1 p-0 text-decoration-none small" onclick="$('#invoices-tab').tab('show')"><?= t('View') ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -1166,7 +1166,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                         <h6 class="text-muted small fw-bold mb-1" style="font-size: 0.75rem;"><?= t('Purchases') ?></h6>
                                         <h4 class="fw-bold mb-0 text-warning" id="countPurchases" style="font-size: 1.1rem;">0</h4>
-                                        <button class="btn btn-sm btn-link text-warning mt-1 p-0 text-decoration-none small" onclick="$('#purchases-tab').tab('show')">View</button>
+                                        <button class="btn btn-sm btn-link text-warning mt-1 p-0 text-decoration-none small" onclick="$('#purchases-tab').tab('show')"><?= t('View') ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -1178,7 +1178,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                         <h6 class="text-muted small fw-bold mb-1" style="font-size: 0.75rem;"><?= t('Vouchers') ?></h6>
                                         <h4 class="fw-bold mb-0 text-danger" id="countVouchers" style="font-size: 1.1rem;">0</h4>
-                                        <button class="btn btn-sm btn-link text-danger mt-1 p-0 text-decoration-none small" onclick="$('#vouchers-tab').tab('show')">View</button>
+                                        <button class="btn btn-sm btn-link text-danger mt-1 p-0 text-decoration-none small" onclick="$('#vouchers-tab').tab('show')"><?= t('View') ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -1190,7 +1190,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         </div>
                                         <h6 class="text-muted small fw-bold mb-1" style="font-size: 0.75rem;"><?= t('Docs') ?></h6>
                                         <h4 class="fw-bold mb-0 text-info" id="countDocuments" style="font-size: 1.1rem;">0</h4>
-                                        <button class="btn btn-sm btn-link text-info mt-1 p-0 text-decoration-none small" onclick="$('#docs-view-tab').tab('show')">Files</button>
+                                        <button class="btn btn-sm btn-link text-info mt-1 p-0 text-decoration-none small" onclick="$('#docs-view-tab').tab('show')"><?= t('Files') ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -1202,10 +1202,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="card border-0 shadow-sm mb-4" style="border-radius: 12px;">
                             <div class="card-body p-3 p-md-4">
                                 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
-                                    <h5 class="fw-bold mb-0 text-primary text-center text-md-start"><i class="bi bi-card-checklist me-2"></i>New Project Plan</h5>
+                                    <h5 class="fw-bold mb-0 text-primary text-center text-md-start"><i class="bi bi-card-checklist me-2"></i><?= t('New Project Plan') ?></h5>
                                     <div class="text-center text-md-end">
                                         <button class="btn btn-primary px-4 shadow-sm w-100 w-md-auto" id="savePlanBtn" onclick="saveProjectPlan()">
-                                            <i class="bi bi-save me-1"></i> Save Plan
+                                            <i class="bi bi-save me-1"></i> <?= t('Save Plan') ?>
                                         </button>
                                     </div>
                                 </div>
@@ -1218,7 +1218,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <div class="col">
                                         <div class="card planning-summary-card shadow-sm border-0">
                                             <div class="card-body p-2 p-md-3">
-                                                <small class="text-uppercase fw-bold d-block mb-1">Project Start</small>
+                                                <small class="text-uppercase fw-bold d-block mb-1"><?= t('Project Start') ?></small>
                                                 <span class="fw-bold" id="summaryProjectStart">-</span>
                                             </div>
                                         </div>
@@ -1226,7 +1226,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <div class="col">
                                         <div class="card planning-summary-card shadow-sm border-0">
                                             <div class="card-body p-2 p-md-3">
-                                                <small class="text-uppercase fw-bold d-block mb-1">Project Deadline</small>
+                                                <small class="text-uppercase fw-bold d-block mb-1"><?= t('Project Deadline') ?></small>
                                                 <span class="fw-bold" id="summaryProjectDeadline">-</span>
                                             </div>
                                         </div>
@@ -1234,16 +1234,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <div class="col">
                                         <div class="card planning-summary-card shadow-sm border-0">
                                             <div class="card-body p-2 p-md-3">
-                                                <small class="text-uppercase fw-bold d-block mb-1">Total Project Days</small>
-                                                <span class="fw-bold text-truncate d-block" id="summaryProjectDuration">0 Days</span>
+                                                <small class="text-uppercase fw-bold d-block mb-1"><?= t('Total Project Days') ?></small>
+                                                <span class="fw-bold text-truncate d-block" id="summaryProjectDuration"><?= t('0 Days') ?></span>
                                             </div>
                                         </div>
                                     </div>
                                     <div class="col">
                                         <div class="card planning-summary-card shadow-sm border-0">
                                             <div class="card-body p-2 p-md-3">
-                                                <small class="text-uppercase fw-bold d-block mb-1 text-truncate" id="summaryPlanLabel">Remaining Days</small>
-                                                <span class="fw-bold text-truncate d-block" id="summaryPlanAllocated">0 Days</span>
+                                                <small class="text-uppercase fw-bold d-block mb-1 text-truncate" id="summaryPlanLabel"><?= t('Remaining Days') ?></small>
+                                                <span class="fw-bold text-truncate d-block" id="summaryPlanAllocated"><?= t('0 Days') ?></span>
                                                 <small class="d-block mt-0" id="summaryPlanStatus" style="font-size: 0.6rem;"></small>
                                             </div>
                                         </div>
@@ -1277,13 +1277,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <!-- Desktop View: Side by Side -->
                                     <div class="d-none d-md-flex gap-2">
                                         <button class="btn btn-outline-primary px-4 shadow-sm" id="btnAddNewMainPhase" onclick="addPlanningTaskRow()">
-                                            <i class="bi bi-plus-circle me-1"></i> Add New Phase
+                                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add New Phase') ?>
                                         </button>
-                                        <button class="btn btn-outline-secondary px-3 shadow-sm" onclick="expandCollapseAllPlanning(false)" title="Main Phases">
-                                            <i class="bi bi-dash-square me-1"></i> MAIN PHASES
+                                        <button class="btn btn-outline-secondary px-3 shadow-sm" onclick="expandCollapseAllPlanning(false)" title="<?= htmlspecialchars(t('Main Phases')) ?>">
+                                            <i class="bi bi-dash-square me-1"></i> <?= t('MAIN PHASES') ?>
                                         </button>
-                                        <button class="btn btn-outline-secondary px-3 shadow-sm" onclick="expandCollapseAllPlanning(true)" title="Full Details">
-                                            <i class="bi bi-plus-square me-1"></i> FULL DETAILS
+                                        <button class="btn btn-outline-secondary px-3 shadow-sm" onclick="expandCollapseAllPlanning(true)" title="<?= htmlspecialchars(t('Full Details')) ?>">
+                                            <i class="bi bi-plus-square me-1"></i> <?= t('FULL DETAILS') ?>
                                         </button>
 
                                     </div>
@@ -1291,15 +1291,15 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <!-- Mobile View: Consolidated Actions -->
                                     <div class="d-flex d-md-none gap-2">
                                         <button class="btn btn-primary flex-fill shadow-sm" onclick="addPlanningTaskRow()">
-                                            <i class="bi bi-plus-circle me-1"></i> Add Phase
+                                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add Phase') ?>
                                         </button>
                                         <div class="dropdown">
                                             <button class="btn btn-blue-kabambe dropdown-toggle px-4 shadow-sm" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="background-color: #0d6efd; color: white;">
-                                                <i class="bi bi-sliders me-1"></i> Actions
+                                                <i class="bi bi-sliders me-1"></i> <?= t('Actions') ?>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="border-radius: 12px;">
-                                                <li><button class="dropdown-item py-2" onclick="expandCollapseAllPlanning(false)"><i class="bi bi-dash-square me-2 text-secondary"></i>Main Phases</button></li>
-                                                <li><button class="dropdown-item py-2" onclick="expandCollapseAllPlanning(true)"><i class="bi bi-plus-square me-2 text-secondary"></i>Full Details</button></li>
+                                                <li><button class="dropdown-item py-2" onclick="expandCollapseAllPlanning(false)"><i class="bi bi-dash-square me-2 text-secondary"></i><?= t('Main Phases') ?></button></li>
+                                                <li><button class="dropdown-item py-2" onclick="expandCollapseAllPlanning(true)"><i class="bi bi-plus-square me-2 text-secondary"></i><?= t('Full Details') ?></button></li>
                                                 <li><hr class="dropdown-divider"></li>
 
                                             </ul>
@@ -1315,30 +1315,30 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div id="reviewContainer">
                             <div class="card border-0 shadow-sm" style="border-radius: 12px;">
                                 <div class="card-header bg-white p-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
-                                    <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-search me-2"></i>Review Project Plan</h5>
+                                    <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-search me-2"></i><?= t('Review Project Plan') ?></h5>
                                     <div class="d-flex gap-2 align-items-center">
-                                        <button class="btn btn-outline-secondary btn-sm" onclick="expandCollapseAllReview(false)" title="Main Phases">
-                                            <i class="bi bi-dash-square me-1"></i> MAIN PHASES
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="expandCollapseAllReview(false)" title="<?= htmlspecialchars(t('Main Phases')) ?>">
+                                            <i class="bi bi-dash-square me-1"></i> <?= t('MAIN PHASES') ?>
                                         </button>
-                                        <button class="btn btn-outline-secondary btn-sm" onclick="expandCollapseAllReview(true)" title="Full Details">
-                                            <i class="bi bi-plus-square me-1"></i> FULL DETAILS
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="expandCollapseAllReview(true)" title="<?= htmlspecialchars(t('Full Details')) ?>">
+                                            <i class="bi bi-plus-square me-1"></i> <?= t('FULL DETAILS') ?>
                                         </button>
                                         <div class="vr mx-2"></div>
                                         <button class="btn btn-outline-primary btn-sm" onclick="editCurrentPlan()">
-                                            <i class="bi bi-pencil me-1"></i> Edit Plan
+                                            <i class="bi bi-pencil me-1"></i> <?= t('Edit Plan') ?>
                                         </button>
                                         <button class="btn btn-outline-danger btn-sm" onclick="deletePlan()">
-                                            <i class="bi bi-trash me-1"></i> Delete Plan
+                                            <i class="bi bi-trash me-1"></i> <?= t('Delete Plan') ?>
                                         </button>
                                         <button class="btn btn-success btn-sm" onclick="approvePlan()">
-                                            <i class="bi bi-check-circle me-1"></i> Approve & Activate
+                                            <i class="bi bi-check-circle me-1"></i> <?= t('Approve & Activate') ?>
                                         </button>
                                     </div>
                                 </div>
                                 <div class="card-body p-0">
                                     <div id="reviewPlanContent">
                                         <!-- Plan details for review loaded here -->
-                                        <div class="text-center py-5 text-muted">Loading plan for review...</div>
+                                        <div class="text-center py-5 text-muted"><?= t('Loading plan for review...') ?></div>
                                     </div>
                                 </div>
                             </div>
@@ -1350,7 +1350,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div id="activeScheduleContainer">
                             <div class="text-center py-5 text-muted">
                                 <i class="bi bi-calendar-check display-1 opacity-25"></i>
-                                <p class="mt-3">No approved schedule yet. Please approve the plan in the Review tab first.</p>
+                                <p class="mt-3"><?= t('No approved schedule yet. Please approve the plan in the Review tab first.') ?></p>
                             </div>
                         </div>
                     </div>
@@ -1359,10 +1359,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Budget Tab -->
                        <div class="tab-pane fade p-3 p-md-4" id="budget" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-piggy-bank me-2 text-primary"></i>Budget Management</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-piggy-bank me-2 text-primary"></i><?= t('Budget Management') ?></h5>
                             <div class="d-flex justify-content-center justify-content-md-end w-100 w-md-auto">
                                 <button class="btn btn-primary btn-sm flex-md-grow-0 px-4 shadow-sm" onclick="createBudgetItem()">
-                                    <i class="bi bi-plus-circle me-1"></i> Add Budget Item
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Add Budget Item') ?>
                                 </button>
                             </div>
                         </div>
@@ -1371,47 +1371,47 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT BUDGET MANAGEMENT</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT BUDGET MANAGEMENT') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
                         <!-- Budget Filters -->
                         <div class="d-flex flex-wrap align-items-center gap-2 mb-3 d-print-none" id="budgetFilterBar">
                             <select id="budgetFilterYear" class="form-select form-select-sm" style="width:100px;" onchange="loadProjectBudgetsAjax(1)">
-                                <option value="all">All Years</option>
+                                <option value="all"><?= t('All Years') ?></option>
                                 <?php for ($y = date('Y') - 2; $y <= date('Y') + 2; $y++): ?>
                                 <option value="<?= $y ?>" <?= $y == date('Y') ? 'selected' : '' ?>><?= $y ?></option>
                                 <?php endfor; ?>
                             </select>
                             <select id="budgetFilterMonth" class="form-select form-select-sm" style="width:120px;" onchange="loadProjectBudgetsAjax(1)">
-                                <option value="all">All Months</option>
+                                <option value="all"><?= t('All Months') ?></option>
                                 <?php foreach ([1=>'January',2=>'February',3=>'March',4=>'April',5=>'May',6=>'June',7=>'July',8=>'August',9=>'September',10=>'October',11=>'November',12=>'December'] as $mn => $ml): ?>
                                 <option value="<?= $mn ?>"><?= $ml ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <select id="budgetFilterType" class="form-select form-select-sm" style="width:130px;" onchange="loadProjectBudgetsAjax(1)">
-                                <option value="all">All Types</option>
-                                <option value="inventory">Inventory</option>
-                                <option value="non_inventory">Non-Inventory</option>
+                                <option value="all"><?= t('All Types') ?></option>
+                                <option value="inventory"><?= t('Inventory') ?></option>
+                                <option value="non_inventory"><?= t('Non-Inventory') ?></option>
                             </select>
                             <div class="d-flex align-items-center gap-1 ms-auto">
-                                <span class="small text-muted">Show:</span>
+                                <span class="small text-muted"><?= t('Show:') ?></span>
                                 <select id="budgetFilterPerPage" class="form-select form-select-sm" style="width:75px;" onchange="loadProjectBudgetsAjax(1)">
                                     <option value="10">10</option>
                                     <option value="25" selected>25</option>
                                     <option value="50">50</option>
                                     <option value="100">100</option>
-                                    <option value="all">All</option>
+                                    <option value="all"><?= t('All') ?></option>
                                 </select>
                             </div>
                         </div>
                         <div id="budgetContent">
-                            <p class="text-muted">Budget management interface will be loaded here...</p>
+                            <p class="text-muted"><?= t('Budget management interface will be loaded here...') ?></p>
                         </div>
 
 
@@ -1420,13 +1420,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Expenses Tab -->
                     <div class="tab-pane fade p-3 p-md-4" id="expenses" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-credit-card me-2 text-primary"></i>Expenses</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-credit-card me-2 text-primary"></i><?= t('Expenses') ?></h5>
                             <div class="d-flex gap-2 justify-content-center justify-content-md-end w-100 w-md-auto">
                                 <button class="btn btn-outline-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="createExpense()">
-                                    <i class="bi bi-plus-circle me-1"></i> Add Expense
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Add Expense') ?>
                                 </button>
                             </div>
                         </div>
@@ -1435,12 +1435,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT EXPENSES REPORT</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT EXPENSES REPORT') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1452,13 +1452,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Invoices Tab -->
                     <div class="tab-pane fade p-3 p-md-4" id="invoices" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-receipt me-2 text-primary"></i>Linked Invoices</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-receipt me-2 text-primary"></i><?= t('Linked Invoices') ?></h5>
                             <div class="d-flex gap-2 justify-content-center justify-content-md-end w-100 w-md-auto">
                                 <button class="btn btn-outline-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="createInvoice()">
-                                    <i class="bi bi-plus-circle me-1"></i> Create Invoice
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create Invoice') ?>
                                 </button>
                             </div>
                         </div>
@@ -1467,12 +1467,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT LINKED INVOICES</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT LINKED INVOICES') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1486,7 +1486,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-3 p-md-4" id="proj-received-invoices" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-3">
                             <h5 class="fw-bold mb-0 text-center text-md-start">
-                                <i class="bi bi-file-invoice-dollar me-2 text-info"></i>Bills
+                                <i class="bi bi-file-invoice-dollar me-2 text-info"></i><?= t('Bills') ?>
                                 <?php if ($supplier_mode): ?>
                                     <small class="text-muted fw-normal fs-6 ms-1">— <?= htmlspecialchars($supplier_view_name) ?></small>
                                 <?php endif; ?>
@@ -1494,11 +1494,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="d-flex gap-2 justify-content-center justify-content-md-end w-100 w-md-auto">
                                 <?php if ($ri_can_create): ?>
                                 <a class="btn btn-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" href="<?= getUrl('received_invoices') ?>?add=1&lock_project=<?= $project_id ?>">
-                                    <i class="bi bi-plus-circle me-1"></i> Record Bill
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Record Bill') ?>
                                 </a>
                                 <?php endif; ?>
                                 <button class="btn btn-outline-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="loadProjectReceivedInvoices()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                             </div>
                         </div>
@@ -1507,19 +1507,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT BILLS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT BILLS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
 
                         <div id="proj-ri-content">
                             <div class="py-5 text-center text-muted">
-                                <span class="spinner-border spinner-border-sm me-2"></span> Loading...
+                                <span class="spinner-border spinner-border-sm me-2"></span> <?= t('Loading...') ?>
                             </div>
                         </div>
                     </div>
@@ -1527,13 +1527,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Sales Orders Tab -->
                     <div class="tab-pane fade p-3 p-md-4" id="sales" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-cart me-2 text-primary"></i>Linked Sales Orders</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-cart me-2 text-primary"></i><?= t('Linked Sales Orders') ?></h5>
                             <div class="d-flex gap-2 justify-content-center justify-content-md-end w-100 w-md-auto">
                                 <button class="btn btn-outline-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="createSalesOrder()">
-                                    <i class="bi bi-plus-circle me-1"></i> Create Sales Order
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create Sales Order') ?>
                                 </button>
                             </div>
                         </div>
@@ -1542,12 +1542,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT SALES ORDERS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT SALES ORDERS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1560,24 +1560,24 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Purchase Orders Tab -->
                     <div class="tab-pane fade p-3 p-md-4<?= $supplier_mode ? ' show active' : '' ?>" id="purchases" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-bag me-2 text-primary"></i>Linked Purchase Orders</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-bag me-2 text-primary"></i><?= t('Linked Purchase Orders') ?></h5>
                             <div class="d-flex gap-2 justify-content-center justify-content-md-end w-100 w-md-auto">
                                 <button class="btn btn-outline-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="createPurchaseOrder()">
-                                    <i class="bi bi-plus-circle me-1"></i> Create Purchase Order
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create Purchase Order') ?>
                                 </button>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT PURCHASE ORDERS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT PURCHASE ORDERS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1590,29 +1590,29 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="proc-rfq" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-ruled me-2 text-primary"></i>Request for Quotation (RFQ)</h5>
-                                <p class="text-muted small mb-0">Manage RFQs linked to this project.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-ruled me-2 text-primary"></i><?= t('Request for Quotation (RFQ)') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Manage RFQs linked to this project.') ?></p>
                             </div>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <button class="btn btn-outline-primary btn-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <a href="<?= getUrl('rfq_create') ?>?project=<?= $project_id ?>&back=rfq" class="btn btn-primary btn-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> Create RFQ
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create RFQ') ?>
                                 </a>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="dtRFQs-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtRFQs','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="dtRFQs-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtRFQs','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="dtRFQs-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtRFQs','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="dtRFQs-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtRFQs','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT RFQs</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT RFQs') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1625,26 +1625,26 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="proc-orders" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-text me-2 text-primary"></i>Goods Supply Orders</h5>
-                                <p class="text-muted small mb-0">Manage all goods supply orders linked to this project.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-text me-2 text-primary"></i><?= t('Goods Supply Orders') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Manage all goods supply orders linked to this project.') ?></p>
                             </div>
                             <div>
                                 <button class="btn btn-outline-primary btn-sm me-2" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm" onclick="window.location.href='<?= getUrl('purchase_order_create') ?>?project=<?= $project_id ?>&type=supply_order&back=procurement'">
-                                    <i class="bi bi-plus-circle me-1"></i> Create Order
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create Order') ?>
                                 </button>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT DELIVERY ORDERS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT DELIVERY ORDERS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1658,30 +1658,30 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- DN Section -->
                         <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-truck-flatbed me-2 text-primary"></i>Delivery Notes (DN)</h5>
-                                <p class="text-muted small mb-0">Issue materials from warehouse to project suppliers.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-truck-flatbed me-2 text-primary"></i><?= t('Delivery Notes (DN)') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Issue materials from warehouse to project suppliers.') ?></p>
                             </div>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <button class="btn btn-outline-primary btn-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <a href="<?= getUrl('dn_create') ?>?project_id=<?= $project_id ?>" class="btn btn-primary btn-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> New DN
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('New DN') ?>
                                 </a>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="dtDNs-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDNs','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="dtDNs-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDNs','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="dtDNs-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDNs','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="dtDNs-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDNs','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT DELIVERY NOTES (DN)</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT DELIVERY NOTES (DN)') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1694,29 +1694,29 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="proc-do" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-2">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-check me-2 text-primary"></i>Delivery Orders (DO)</h5>
-                                <p class="text-muted small mb-0">Create a Delivery Order first, then issue a Delivery Note against it.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-file-earmark-check me-2 text-primary"></i><?= t('Delivery Orders (DO)') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Create a Delivery Order first, then issue a Delivery Note against it.') ?></p>
                             </div>
                             <div class="d-flex gap-2 justify-content-center justify-content-md-end flex-wrap align-items-center">
                                 <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm shadow-sm" onclick="openCreateDOModal()">
-                                    <i class="bi bi-plus-circle me-1"></i> Create DO
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create DO') ?>
                                 </button>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="dtDOs-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDOs','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="dtDOs-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDOs','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="dtDOs-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDOs','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="dtDOs-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('dtDOs','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT DELIVERY ORDERS (DO)</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT DELIVERY ORDERS (DO)') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-success" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1727,30 +1727,30 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="proc-grn" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-check2-square me-2 text-primary"></i>Goods Received Notes (GRN)</h5>
-                                <p class="text-muted small mb-0">Record and verify goods received at the project site.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-check2-square me-2 text-primary"></i><?= t('Goods Received Notes (GRN)') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Record and verify goods received at the project site.') ?></p>
                             </div>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <button class="btn btn-outline-primary btn-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm" onclick="window.location.href='<?= getUrl('grn_create') ?>?project_id=<?= $project_id ?>'">
-                                    <i class="bi bi-plus-circle me-1"></i> Create GRN
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create GRN') ?>
                                 </button>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procGRNInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procGRNInnerTable','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="procGRNInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procGRNInnerTable','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procGRNInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procGRNInnerTable','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="procGRNInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procGRNInnerTable','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT GOODS RECEIVED NOTES (GRN)</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT GOODS RECEIVED NOTES (GRN)') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1763,30 +1763,30 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="proc-returns" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-arrow-return-left me-2 text-primary"></i>Goods Return Notes (Returns)</h5>
-                                <p class="text-muted small mb-0">Manage goods returned to suppliers from this project.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-arrow-return-left me-2 text-primary"></i><?= t('Goods Return Notes (Returns)') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Manage goods returned to suppliers from this project.') ?></p>
                             </div>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <button class="btn btn-outline-primary btn-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createReturnModal">
-                                    <i class="bi bi-plus-circle me-1"></i> Create Return
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create Return') ?>
                                 </button>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procReturnsInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procReturnsInnerTable','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="procReturnsInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procReturnsInnerTable','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procReturnsInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procReturnsInnerTable','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="procReturnsInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procReturnsInnerTable','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT GOODS RETURN NOTES</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT GOODS RETURN NOTES') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1794,7 +1794,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div id="procReturnsTable">
                                 <div class="text-center py-5 text-muted">
                                     <i class="bi bi-arrow-return-left" style="font-size: 3rem; opacity: 0.3;"></i>
-                                    <p class="mt-3">No returns recorded yet. Click <strong>Create Return</strong> to add one.</p>
+                                    <p class="mt-3"><?= t('No returns recorded yet. Click') ?> <strong><?= t('Create Return') ?></strong> <?= t('to add one.') ?></p>
                                 </div>
                             </div>
                         </div>
@@ -1804,30 +1804,30 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="proc-debit-notes" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-receipt-cutoff me-2 text-primary"></i>Debit Notes</h5>
-                                <p class="text-muted small mb-0">Supplier debit notes raised for this project.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-receipt-cutoff me-2 text-primary"></i><?= t('Debit Notes') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Supplier debit notes raised for this project.') ?></p>
                             </div>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <button class="btn btn-outline-primary btn-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm" onclick="createDebitNote()">
-                                    <i class="bi bi-plus-circle me-1"></i> Create Debit Note
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create Debit Note') ?>
                                 </button>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procDebitNotesInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procDebitNotesInnerTable','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="procDebitNotesInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procDebitNotesInnerTable','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procDebitNotesInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procDebitNotesInnerTable','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="procDebitNotesInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procDebitNotesInnerTable','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT DEBIT NOTES</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT DEBIT NOTES') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -1835,7 +1835,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div id="procDebitNotesTable">
                                 <div class="text-center py-5 text-muted">
                                     <i class="bi bi-receipt-cutoff" style="font-size: 3rem; opacity: 0.3;"></i>
-                                    <p class="mt-3">No debit notes recorded yet. Click <strong>Create Debit Note</strong> to add one.</p>
+                                    <p class="mt-3"><?= t('No debit notes recorded yet. Click') ?> <strong><?= t('Create Debit Note') ?></strong> <?= t('to add one.') ?></p>
                                 </div>
                             </div>
                         </div>
@@ -1846,16 +1846,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Header -->
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-boxes me-2 text-primary"></i>Materials</h5>
-                                <p class="text-muted small mb-0">Manage material components for Non-Inventory Products in this project.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-boxes me-2 text-primary"></i><?= t('Materials') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Manage material components for Non-Inventory Products in this project.') ?></p>
                             </div>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <button class="btn btn-primary btn-sm px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#procAddNipMaterialsModal">
-                                    <i class="bi bi-plus-circle me-1"></i> Add Materials
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Add Materials') ?>
                                 </button>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procMatTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procMatTable','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="procMatTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procMatTable','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="procMatTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procMatTable','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="procMatTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('procMatTable','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -1863,21 +1863,21 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Export / Print -->
                         <div class="d-flex gap-2 mb-3 d-print-none">
                             <button onclick="procExportMatPDF()" style="background:#fff;border:1px solid #dee2e6;border-radius:3px;font-size:.78rem;padding:.22rem .55rem;cursor:pointer;">
-                                <i class="bi bi-file-earmark-pdf text-danger me-1"></i>Export PDF
+                                <i class="bi bi-file-earmark-pdf text-danger me-1"></i><?= t('Export PDF') ?>
                             </button>
                             <button onclick="window.print()" style="background:#fff;border:1px solid #dee2e6;border-radius:3px;font-size:.78rem;padding:.22rem .55rem;cursor:pointer;">
-                                <i class="bi bi-printer me-1"></i>Print
+                                <i class="bi bi-printer me-1"></i><?= t('Print') ?>
                             </button>
                         </div>
 
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color:#0d6efd;font-weight:800;text-transform:uppercase;margin:0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color:#000;text-transform:uppercase;">NIP MATERIALS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color:#000;text-transform:uppercase;"><?= t('NIP MATERIALS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width:60px;height:3px;border-radius:2px;"></div>
                         </div>
@@ -1902,7 +1902,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <div id="procMaterialsEmpty" class="text-center py-5 text-muted">
                             <i class="bi bi-boxes" style="font-size:3rem;opacity:.3;"></i>
-                            <p class="mt-3">No materials found for this project. Click <strong>Add Materials</strong> to get started.</p>
+                            <p class="mt-3"><?= t('No materials found for this project. Click') ?> <strong><?= t('Add Materials') ?></strong> <?= t('to get started.') ?></p>
                         </div>
                     </div>
 
@@ -1911,29 +1911,29 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height:80px;width:auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:80px;width:auto;"></div>
                             <?php endif; ?>
                             <h2 style="color:#0d6efd;font-weight:800;text-transform:uppercase;margin:0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color:#000!important;text-transform:uppercase;">NON-INVENTORY PRODUCTS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color:#666!important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color:#000!important;text-transform:uppercase;"><?= t('NON-INVENTORY PRODUCTS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color:#666!important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width:60px;height:3px;border-radius:2px;"></div>
                         </div>
                         <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-gear me-2 text-primary"></i>Non-inventory Products</h5>
-                                <p class="text-muted small mb-0">Non-inventory products assigned to this project.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-gear me-2 text-primary"></i><?= t('Non-inventory Products') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Non-inventory products assigned to this project.') ?></p>
                             </div>
                             <div class="d-flex gap-2 align-items-center flex-wrap">
                                 <button class="btn btn-outline-primary btn-sm" onclick="projNipLoadTable()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm" onclick="projNipOpenAdd()">
-                                    <i class="bi bi-plus-circle me-1"></i> Add Non-inventory Product
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Add Non-inventory Product') ?>
                                 </button>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="projNipInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projNipInnerTable','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="projNipInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projNipInnerTable','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="projNipInnerTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projNipInnerTable','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="projNipInnerTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projNipInnerTable','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
@@ -1951,9 +1951,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </div>
                                     <div class="col-md-3">
                                         <select class="form-select form-select-sm" id="projNipStatusFilter" onchange="projNipFilter()">
-                                            <option value="">All Status</option>
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
+                                            <option value=""><?= t('All Status') ?></option>
+                                            <option value="active"><?= t('Active') ?></option>
+                                            <option value="inactive"><?= t('Inactive') ?></option>
                                         </select>
                                     </div>
                                     <div class="col-md-4 text-end">
@@ -1966,7 +1966,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div id="projNipContent">
                             <div class="text-center py-5 text-muted">
                                 <i class="bi bi-gear" style="font-size:3rem;opacity:.3;"></i>
-                                <p class="mt-3">Click <strong>Add Non-inventory Product</strong> or <strong>Refresh</strong> to load products.</p>
+                                <p class="mt-3"><?= t('Click') ?> <strong><?= t('Add Non-inventory Product') ?></strong> or <strong><?= t('Refresh') ?></strong> <?= t('to load products.') ?></p>
                             </div>
                         </div>
                     </div>
@@ -1974,13 +1974,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Vouchers Tab -->
                     <div class="tab-pane fade p-4" id="vouchers" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-wallet me-2 text-primary"></i>Linked Payment Vouchers</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-wallet me-2 text-primary"></i><?= t('Linked Payment Vouchers') ?></h5>
                             <div>
                                 <button class="btn btn-outline-primary btn-sm me-2" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm" onclick="createVoucher()">
-                                    <i class="bi bi-plus-circle me-1"></i> Create Voucher
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create Voucher') ?>
                                 </button>
                             </div>
                         </div>
@@ -1989,12 +1989,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT PAYMENT VOUCHERS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT PAYMENT VOUCHERS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -2006,13 +2006,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Inventory Tab -->
                     <div class="tab-pane fade p-4" id="inventory" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-box-seam me-2 text-primary"></i>Project Materials & Stock</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-box-seam me-2 text-primary"></i><?= t('Project Materials & Stock') ?></h5>
                             <div>
                                 <button class="btn btn-outline-primary btn-sm me-2" onclick="loadProjectInventory(true)">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh Data
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh Data') ?>
                                 </button>
                                 <a href="<?= getUrl('stock_adjustments') ?>?project_id=<?= $project_id ?>" class="btn btn-primary btn-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> New Adjustment
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('New Adjustment') ?>
                                 </a>
                             </div>
                         </div>
@@ -2020,11 +2020,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header (Visible only on print) -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT MATERIALS &amp; STOCK</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT MATERIALS & STOCK') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -2036,28 +2036,28 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Suppliers Tab -->
                     <div class="tab-pane fade p-4" id="suppliers-project" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-truck me-2 text-primary"></i>Project Suppliers</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-truck me-2 text-primary"></i><?= t('Project Suppliers') ?></h5>
                             <div class="d-flex gap-2 justify-content-center justify-content-md-end w-100 w-md-auto flex-wrap align-items-center">
                                 <button class="btn btn-outline-primary btn-sm flex-fill flex-md-grow-0 shadow-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <a href="<?= getUrl('suppliers') ?>?action=add&project=<?= $project_id ?>&back=suppliers" class="btn btn-primary btn-sm flex-fill flex-md-grow-0 shadow-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> Register
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Register') ?>
                                 </a>
                                 <div class="btn-group shadow-sm" role="group">
-                                    <button type="button" class="btn btn-primary btn-sm text-white" id="projSuppliersTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projSuppliersTable','table')" title="Table View"><i class="bi bi-table"></i></button>
-                                    <button type="button" class="btn btn-light btn-sm border" id="projSuppliersTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projSuppliersTable','card')" title="Card View"><i class="bi bi-grid-3x3-gap"></i></button>
+                                    <button type="button" class="btn btn-primary btn-sm text-white" id="projSuppliersTable-btn-tbl" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projSuppliersTable','table')" title="<?= htmlspecialchars(t('Table View')) ?>"><i class="bi bi-table"></i></button>
+                                    <button type="button" class="btn btn-light btn-sm border" id="projSuppliersTable-btn-crd" onclick="window.bmsMobileCards&&window.bmsMobileCards.toggleAuto('projSuppliersTable','card')" title="<?= htmlspecialchars(t('Card View')) ?>"><i class="bi bi-grid-3x3-gap"></i></button>
                                 </div>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT SUPPLIERS</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT SUPPLIERS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -2072,23 +2072,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height:80px;width:auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:80px;width:auto;"></div>
                             <?php endif; ?>
                             <h2 style="color:#0d6efd;font-weight:800;text-transform:uppercase;margin:0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="text-transform:uppercase;">PROJECT SUB-CONTRACTORS</h3>
-                            <h6 class="text-muted fw-bold mb-0">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="text-transform:uppercase;"><?= t('PROJECT SUB-CONTRACTORS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
-                            <p class="text-muted small">Generated: <?= date('d M Y, H:i') ?></p>
+                            <p class="text-muted small"><?= t('Generated:') ?> <?= date('d M Y, H:i') ?></p>
                             <div class="mx-auto bg-primary" style="width:60px;height:3px;border-radius:2px;"></div>
                         </div>
 
                         <!-- Header -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-person-workspace text-info me-2"></i>Project Sub-Contractors</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-person-workspace text-info me-2"></i><?= t('Project Sub-Contractors') ?></h5>
                             <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="projScLoadTable()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
-                                <button class="btn btn-outline-warning btn-sm shadow-sm" onclick="openAssignExistingScModal()"><i class="bi bi-link-45deg me-1"></i> Assign Existing</button>
-                                <a href="<?= getUrl('sub_contractors') ?>?action=add&project=<?= $project_id ?>&back=sub-contractors" class="btn btn-primary btn-sm shadow-sm"><i class="bi bi-plus-circle me-1"></i> Add New</a>
+                                <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="projScLoadTable()"><i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?></button>
+                                <button class="btn btn-outline-warning btn-sm shadow-sm" onclick="openAssignExistingScModal()"><i class="bi bi-link-45deg me-1"></i> <?= t('Assign Existing') ?></button>
+                                <a href="<?= getUrl('sub_contractors') ?>?action=add&project=<?= $project_id ?>&back=sub-contractors" class="btn btn-primary btn-sm shadow-sm"><i class="bi bi-plus-circle me-1"></i> <?= t('Add New') ?></a>
                             </div>
                         </div>
 
@@ -2098,7 +2098,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-people"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Total</p><h4 class="mb-0 fw-bold" id="proj-sc-total">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Total') ?></p><h4 class="mb-0 fw-bold" id="proj-sc-total">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2106,7 +2106,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(25,135,84,0.1);border-radius:10px;color:#198754;"><i class="bi bi-check-circle"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Active</p><h4 class="mb-0 fw-bold" id="proj-sc-active">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Active') ?></p><h4 class="mb-0 fw-bold" id="proj-sc-active">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2114,7 +2114,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(255,193,7,0.1);border-radius:10px;color:#ffc107;"><i class="bi bi-exclamation-triangle"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Suspended</p><h4 class="mb-0 fw-bold" id="proj-sc-suspended">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Suspended') ?></p><h4 class="mb-0 fw-bold" id="proj-sc-suspended">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2122,7 +2122,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(220,53,69,0.1);border-radius:10px;color:#dc3545;"><i class="bi bi-x-circle"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Blacklisted</p><h4 class="mb-0 fw-bold" id="proj-sc-blacklisted">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Blacklisted') ?></p><h4 class="mb-0 fw-bold" id="proj-sc-blacklisted">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2130,23 +2130,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Filters -->
                         <div class="card shadow-sm border-0 mb-4 d-print-none">
-                            <div class="card-header bg-light"><h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> Filters</h6></div>
+                            <div class="card-header bg-light"><h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> <?= t('Filters') ?></h6></div>
                             <div class="card-body">
                                 <div class="row g-3">
                                     <div class="col-6 col-md-3">
                                         <label class="form-label small fw-bold"><?= t('Status') ?></label>
                                         <select class="form-select" id="projScStatusFilter">
-                                            <option value="">All Status</option>
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
-                                            <option value="suspended">Suspended</option>
-                                            <option value="blacklisted">Blacklisted</option>
+                                            <option value=""><?= t('All Status') ?></option>
+                                            <option value="active"><?= t('Active') ?></option>
+                                            <option value="inactive"><?= t('Inactive') ?></option>
+                                            <option value="suspended"><?= t('Suspended') ?></option>
+                                            <option value="blacklisted"><?= t('Blacklisted') ?></option>
                                         </select>
                                     </div>
                                     <div class="col-6 col-md-3">
                                         <label class="form-label small fw-bold"><?= t('Category') ?></label>
                                         <select class="form-select" id="projScCategoryFilter">
-                                            <option value="">All Categories</option>
+                                            <option value=""><?= t('All Categories') ?></option>
                                             <?php foreach ($supplier_categories as $cat): ?>
                                             <option value="<?= safe_output($cat['category_name']) ?>"><?= caseFormat($cat['category_name']) ?></option>
                                             <?php endforeach; ?>
@@ -2161,8 +2161,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <input type="text" class="form-control" id="projScCityFilter" placeholder="<?= t('Filter by city') ?>">
                                     </div>
                                     <div class="col-12 d-flex justify-content-end gap-2">
-                                        <button class="btn btn-outline-secondary btn-sm" onclick="projScClearFilters()">Clear</button>
-                                        <button class="btn btn-primary btn-sm" onclick="projScApplyFilters()">Apply</button>
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="projScClearFilters()"><?= t('Clear') ?></button>
+                                        <button class="btn btn-primary btn-sm" onclick="projScApplyFilters()"><?= t('Apply') ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -2195,8 +2195,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Footer -->
                         <div class="d-none d-print-block mt-4 pt-3 border-top">
                             <div class="row">
-                                <div class="col-6"><p class="small text-muted mb-0">Printed by: <?= htmlspecialchars($_SESSION['username'] ?? '') ?></p></div>
-                                <div class="col-6 text-end"><p class="small text-muted mb-0">Date: <?= date('d M Y, H:i') ?></p></div>
+                                <div class="col-6"><p class="small text-muted mb-0"><?= t('Printed by:') ?> <?= htmlspecialchars($_SESSION['username'] ?? '') ?></p></div>
+                                <div class="col-6 text-end"><p class="small text-muted mb-0"><?= t('Date:') ?> <?= date('d M Y, H:i') ?></p></div>
                             </div>
                         </div>
                     </div>
@@ -2207,24 +2207,24 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height:80px;width:auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:80px;width:auto;"></div>
                             <?php endif; ?>
                             <h2 style="color:#0d6efd;font-weight:800;text-transform:uppercase;margin:0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="text-transform:uppercase;">PROJECT INSPECTIONS</h3>
-                            <h6 class="text-muted fw-bold mb-0">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="text-transform:uppercase;"><?= t('PROJECT INSPECTIONS') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
-                            <p class="text-muted small">Generated: <?= date('d M Y, H:i') ?></p>
+                            <p class="text-muted small"><?= t('Generated:') ?> <?= date('d M Y, H:i') ?></p>
                             <div class="mx-auto bg-primary" style="width:60px;height:3px;border-radius:2px;"></div>
                         </div>
 
                         <!-- Header -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-clipboard-check text-primary me-2"></i>Project Inspections</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-clipboard-check text-primary me-2"></i><?= t('Project Inspections') ?></h5>
                             <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-outline-secondary btn-sm shadow-sm" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>
-                                <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="inspLoadTable()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                                <button class="btn btn-outline-secondary btn-sm shadow-sm" onclick="window.print()"><i class="bi bi-printer"></i> <?= t('Print') ?></button>
+                                <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="inspLoadTable()"><i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?></button>
                                 <?php if(canCreate('projects')): ?>
-                                <button class="btn btn-primary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#inspAddModal"><i class="bi bi-plus-circle me-1"></i> Add Inspection</button>
+                                <button class="btn btn-primary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#inspAddModal"><i class="bi bi-plus-circle me-1"></i> <?= t('Add Inspection') ?></button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -2235,7 +2235,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-clipboard-check"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Total</p><h4 class="mb-0 fw-bold" id="insp-total">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Total') ?></p><h4 class="mb-0 fw-bold" id="insp-total">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2243,7 +2243,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-check-circle"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Passed</p><h4 class="mb-0 fw-bold" id="insp-passed">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Passed') ?></p><h4 class="mb-0 fw-bold" id="insp-passed">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2251,7 +2251,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-x-circle"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Failed</p><h4 class="mb-0 fw-bold" id="insp-failed">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Failed') ?></p><h4 class="mb-0 fw-bold" id="insp-failed">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2259,7 +2259,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-arrow-repeat"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Re-inspect</p><h4 class="mb-0 fw-bold" id="insp-reinspect">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Re-inspect') ?></p><h4 class="mb-0 fw-bold" id="insp-reinspect">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2267,30 +2267,30 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Filters -->
                         <div class="card shadow-sm border-0 mb-4 d-print-none">
-                            <div class="card-header bg-light"><h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> Filters</h6></div>
+                            <div class="card-header bg-light"><h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> <?= t('Filters') ?></h6></div>
                             <div class="card-body">
                                 <div class="row g-3">
                                     <div class="col-6 col-md-3">
                                         <label class="form-label small fw-bold"><?= t('Result') ?></label>
                                         <select class="form-select form-select-sm" id="inspResultFilter">
-                                            <option value="">All Results</option>
-                                            <option value="Pass">Pass</option>
-                                            <option value="Fail">Fail</option>
-                                            <option value="Conditional Pass">Conditional Pass</option>
+                                            <option value=""><?= t('All Results') ?></option>
+                                            <option value="Pass"><?= t('Pass') ?></option>
+                                            <option value="Fail"><?= t('Fail') ?></option>
+                                            <option value="Conditional Pass"><?= t('Conditional Pass') ?></option>
                                         </select>
                                     </div>
                                     <div class="col-6 col-md-3">
                                         <label class="form-label small fw-bold"><?= t('Status') ?></label>
                                         <select class="form-select form-select-sm" id="inspStatusFilter">
-                                            <option value="">All Status</option>
-                                            <option value="Pending">Pending</option>
-                                            <option value="Completed">Completed</option>
-                                            <option value="Cancelled">Cancelled</option>
+                                            <option value=""><?= t('All Status') ?></option>
+                                            <option value="Pending"><?= t('Pending') ?></option>
+                                            <option value="Completed"><?= t('Completed') ?></option>
+                                            <option value="Cancelled"><?= t('Cancelled') ?></option>
                                         </select>
                                     </div>
                                     <div class="col-12 col-md-3 d-flex align-items-end gap-2">
-                                        <button class="btn btn-primary btn-sm" onclick="inspApplyFilters()"><i class="bi bi-search"></i> Filter</button>
-                                        <button class="btn btn-outline-secondary btn-sm" onclick="inspClearFilters()"><i class="bi bi-x"></i> Clear</button>
+                                        <button class="btn btn-primary btn-sm" onclick="inspApplyFilters()"><i class="bi bi-search"></i> <?= t('Filter') ?></button>
+                                        <button class="btn btn-outline-secondary btn-sm" onclick="inspClearFilters()"><i class="bi bi-x"></i> <?= t('Clear') ?></button>
                                     </div>
                                 </div>
                             </div>
@@ -2315,7 +2315,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 <th class="d-print-none"><?= t('Actions') ?></th>
                                             </tr>
                                         </thead>
-                                        <tbody><tr><td colspan="10" class="text-center text-muted py-4">Loading...</td></tr></tbody>
+                                        <tbody><tr><td colspan="10" class="text-center text-muted py-4"><?= t('Loading...') ?></td></tr></tbody>
                                     </table>
                                 </div>
                             </div>
@@ -2329,23 +2329,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height:80px;width:auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:80px;width:auto;"></div>
                             <?php endif; ?>
                             <h2 style="color:#0d6efd;font-weight:800;text-transform:uppercase;margin:0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="text-transform:uppercase;">INTERIM PAYMENT CERTIFICATES</h3>
-                            <h6 class="text-muted fw-bold mb-0">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="text-transform:uppercase;"><?= t('INTERIM PAYMENT CERTIFICATES') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
-                            <p class="text-muted small">Generated: <?= date('d M Y, H:i') ?></p>
+                            <p class="text-muted small"><?= t('Generated:') ?> <?= date('d M Y, H:i') ?></p>
                             <div class="mx-auto bg-primary" style="width:60px;height:3px;border-radius:2px;"></div>
                         </div>
 
                         <!-- Header -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 d-print-none gap-3">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-check text-primary me-2"></i>Interim Payment Certificates</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-file-earmark-check text-primary me-2"></i><?= t('Interim Payment Certificates') ?></h5>
                             <div class="d-flex gap-2 flex-wrap">
-                                <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="ipcLoadTable()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
+                                <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="ipcLoadTable()"><i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?></button>
                                 <?php if(canCreate('projects')): ?>
-                                <button class="btn btn-primary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#ipcAddModal"><i class="bi bi-plus-circle me-1"></i> Add IPC</button>
+                                <button class="btn btn-primary btn-sm shadow-sm" data-bs-toggle="modal" data-bs-target="#ipcAddModal"><i class="bi bi-plus-circle me-1"></i> <?= t('Add IPC') ?></button>
                                 <?php endif; ?>
                             </div>
                         </div>
@@ -2357,7 +2357,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-file-earmark-check"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Total</p><h4 class="mb-0 fw-bold" id="ipc-total">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Total') ?></p><h4 class="mb-0 fw-bold" id="ipc-total">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2365,7 +2365,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-hourglass-split"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Draft</p><h4 class="mb-0 fw-bold" id="ipc-draft">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Draft') ?></p><h4 class="mb-0 fw-bold" id="ipc-draft">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2373,7 +2373,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-check-circle"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Approved</p><h4 class="mb-0 fw-bold" id="ipc-approved">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Approved') ?></p><h4 class="mb-0 fw-bold" id="ipc-approved">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2381,7 +2381,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="card border-0 shadow-sm h-100" style="background-color:#d1e7dd;border-radius:12px;">
                                     <div class="card-body py-2 px-3 d-flex align-items-center">
                                         <div class="me-3 d-none d-sm-flex align-items-center justify-content-center" style="width:40px;height:40px;background:rgba(13,110,253,0.1);border-radius:10px;color:#0d6efd;"><i class="bi bi-receipt"></i></div>
-                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;">Invoiced</p><h4 class="mb-0 fw-bold" id="ipc-paid">0</h4></div>
+                                        <div><p class="small mb-0 opacity-75 text-uppercase" style="font-size:0.65rem;"><?= t('Invoiced') ?></p><h4 class="mb-0 fw-bold" id="ipc-paid">0</h4></div>
                                     </div>
                                 </div>
                             </div>
@@ -2405,7 +2405,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 <th class="d-print-none"><?= t('Actions') ?></th>
                                             </tr>
                                         </thead>
-                                        <tbody><tr><td colspan="9" class="text-center text-muted py-4">Loading...</td></tr></tbody>
+                                        <tbody><tr><td colspan="9" class="text-center text-muted py-4"><?= t('Loading...') ?></td></tr></tbody>
                                     </table>
                                 </div>
                                 <!-- Cards (mobile) -->
@@ -2419,29 +2419,29 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-3 p-md-4" id="staff-project" role="tabpanel">
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-people me-2"></i>Project Staff & HR</h5>
-                                <p class="text-muted small mb-0 mt-1">Manage employees and team members assigned to this project.</p>
+                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-people me-2"></i><?= t('Project Staff & HR') ?></h5>
+                                <p class="text-muted small mb-0 mt-1"><?= t('Manage employees and team members assigned to this project.') ?></p>
                             </div>
                             <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-end w-100 w-lg-auto">
                                 <button class="btn btn-outline-primary btn-sm px-3 shadow-sm" onclick="loadProjectDetails()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm px-3 shadow-sm" onclick="openAssignStaffModal()">
-                                    <i class="bi bi-person-plus me-1"></i> Assign
+                                    <i class="bi bi-person-plus me-1"></i> <?= t('Assign') ?>
                                 </button>
                                 <a href="<?= getUrl('employees') ?>?action=new&project=<?= $project_id ?>&back=staff" class="btn btn-success btn-sm px-3 shadow-sm">
-                                    <i class="bi bi-plus-lg me-1"></i> New Staff
+                                    <i class="bi bi-plus-lg me-1"></i> <?= t('New Staff') ?>
                                 </a>
                             </div>
                         </div>
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT STAFF LIST</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT STAFF LIST') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -2455,11 +2455,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT ATTENDANCE REPORT</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT ATTENDANCE REPORT') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <p class="text-muted small mb-1" id="attPrintPeriod"></p>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
@@ -2467,8 +2467,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Screen Header -->
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-3 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-calendar-check me-2"></i>Project Attendance</h5>
-                                <p class="text-muted small mb-0 mt-1">Mark today's attendance directly below, or pick a date range to review history.</p>
+                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-calendar-check me-2"></i><?= t('Project Attendance') ?></h5>
+                                <p class="text-muted small mb-0 mt-1"><?= t('Mark today\'s attendance directly below, or pick a date range to review history.') ?></p>
                             </div>
                         </div>
                         <!-- Stat Cards -->
@@ -2476,37 +2476,37 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="row g-2 mb-3" id="attStatCards">
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Present</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Present') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="attStatPresent" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Absent</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Absent') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="attStatAbsent" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Late</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Late') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="attStatLate" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Half Day</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Half Day') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="attStatHalfDay" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">On Leave</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('On Leave') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="attStatOnLeave" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Total Hrs</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Total Hrs') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="attStatHours" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
@@ -2524,24 +2524,24 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-6 col-md-3">
                                 <label class="form-label small fw-bold mb-1"><?= t('Status') ?></label>
                                 <select id="attStatusFilter" class="form-select form-select-sm">
-                                    <option value="">All Status</option>
-                                    <option value="present">Present</option>
-                                    <option value="absent">Absent</option>
-                                    <option value="late">Late</option>
-                                    <option value="half_day">Half Day</option>
-                                    <option value="leave">On Leave</option>
-                                    <option value="holiday">Holiday</option>
+                                    <option value=""><?= t('All Status') ?></option>
+                                    <option value="present"><?= t('Present') ?></option>
+                                    <option value="absent"><?= t('Absent') ?></option>
+                                    <option value="late"><?= t('Late') ?></option>
+                                    <option value="half_day"><?= t('Half Day') ?></option>
+                                    <option value="leave"><?= t('On Leave') ?></option>
+                                    <option value="holiday"><?= t('Holiday') ?></option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-3 d-flex align-items-end">
-                                <button class="btn btn-primary btn-sm w-100" onclick="loadProjectAttendance()"><i class="bi bi-search me-1"></i> Filter</button>
+                                <button class="btn btn-primary btn-sm w-100" onclick="loadProjectAttendance()"><i class="bi bi-search me-1"></i> <?= t('Filter') ?></button>
                             </div>
                         </div>
                         <!-- Table -->
                         <div id="hrAttendanceContent">
                             <div class="text-center py-5 text-muted">
                                 <i class="bi bi-calendar-check display-4 opacity-25"></i>
-                                <p class="mt-2 small">Select a date range and click Filter to load attendance records.</p>
+                                <p class="mt-2 small"><?= t('Select a date range and click Filter to load attendance records.') ?></p>
                             </div>
                         </div>
                     </div>
@@ -2551,11 +2551,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT LEAVE REPORT</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT LEAVE REPORT') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <p class="text-muted small mb-1" id="leavePrintPeriod"></p>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
@@ -2563,13 +2563,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Screen Header -->
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-3 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-calendar-x me-2"></i>Project Leaves</h5>
-                                <p class="text-muted small mb-0 mt-1">Manage leave applications for staff assigned to this project.</p>
+                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-calendar-x me-2"></i><?= t('Project Leaves') ?></h5>
+                                <p class="text-muted small mb-0 mt-1"><?= t('Manage leave applications for staff assigned to this project.') ?></p>
                             </div>
                             <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-end w-100 w-lg-auto">
-                                <button class="btn btn-outline-primary btn-sm px-3 shadow-sm" onclick="loadProjectLeaves()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
-                                <button class="btn btn-outline-secondary btn-sm px-3 shadow-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print</button>
-                                <button class="btn btn-primary btn-sm px-3 shadow-sm" onclick="openApplyLeaveModal()"><i class="bi bi-plus-lg me-1"></i> Apply Leave</button>
+                                <button class="btn btn-outline-primary btn-sm px-3 shadow-sm" onclick="loadProjectLeaves()"><i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?></button>
+                                <button class="btn btn-outline-secondary btn-sm px-3 shadow-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> <?= t('Print') ?></button>
+                                <button class="btn btn-primary btn-sm px-3 shadow-sm" onclick="openApplyLeaveModal()"><i class="bi bi-plus-lg me-1"></i> <?= t('Apply Leave') ?></button>
                             </div>
                         </div>
                         <!-- Stat Cards -->
@@ -2577,37 +2577,37 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="row g-2 mb-3" id="leaveStatCards">
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Total</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Total') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="lvStatTotal" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Pending</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Pending') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="lvStatPending" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Approved</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Approved') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="lvStatApproved" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Rejected</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Rejected') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="lvStatRejected" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Cancelled</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Cancelled') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="lvStatCancelled" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-2">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Total Days</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Total Days') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="lvStatDays" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
@@ -2625,36 +2625,36 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-6 col-md-2">
                                 <label class="form-label small fw-bold mb-1"><?= t('Status') ?></label>
                                 <select id="lvStatusFilter" class="form-select form-select-sm">
-                                    <option value="">All Status</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="approved">Approved</option>
-                                    <option value="rejected">Rejected</option>
-                                    <option value="cancelled">Cancelled</option>
-                                    <option value="taken">Taken</option>
+                                    <option value=""><?= t('All Status') ?></option>
+                                    <option value="pending"><?= t('Pending') ?></option>
+                                    <option value="approved"><?= t('Approved') ?></option>
+                                    <option value="rejected"><?= t('Rejected') ?></option>
+                                    <option value="cancelled"><?= t('Cancelled') ?></option>
+                                    <option value="taken"><?= t('Taken') ?></option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-3">
                                 <label class="form-label small fw-bold mb-1"><?= t('Leave Type') ?></label>
                                 <select id="lvTypeFilter" class="form-select form-select-sm">
-                                    <option value="">All Types</option>
-                                    <option value="annual">Annual Leave</option>
-                                    <option value="sick">Sick Leave</option>
-                                    <option value="maternity">Maternity Leave</option>
-                                    <option value="paternity">Paternity Leave</option>
-                                    <option value="study">Study Leave</option>
-                                    <option value="unpaid">Unpaid Leave</option>
-                                    <option value="other">Other</option>
+                                    <option value=""><?= t('All Types') ?></option>
+                                    <option value="annual"><?= t('Annual Leave') ?></option>
+                                    <option value="sick"><?= t('Sick Leave') ?></option>
+                                    <option value="maternity"><?= t('Maternity Leave') ?></option>
+                                    <option value="paternity"><?= t('Paternity Leave') ?></option>
+                                    <option value="study"><?= t('Study Leave') ?></option>
+                                    <option value="unpaid"><?= t('Unpaid Leave') ?></option>
+                                    <option value="other"><?= t('Other') ?></option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-3 d-flex align-items-end">
-                                <button class="btn btn-primary btn-sm w-100" onclick="loadProjectLeaves()"><i class="bi bi-search me-1"></i> Filter</button>
+                                <button class="btn btn-primary btn-sm w-100" onclick="loadProjectLeaves()"><i class="bi bi-search me-1"></i> <?= t('Filter') ?></button>
                             </div>
                         </div>
                         <!-- Table -->
                         <div id="hrLeavesContent">
                             <div class="text-center py-5 text-muted">
                                 <i class="bi bi-calendar-x display-4 opacity-25"></i>
-                                <p class="mt-2 small">Click Refresh or Filter to load leave records.</p>
+                                <p class="mt-2 small"><?= t('Click Refresh or Filter to load leave records.') ?></p>
                             </div>
                         </div>
                     </div>
@@ -2664,11 +2664,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT PAYROLL REGISTRY</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT PAYROLL REGISTRY') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <p class="text-muted small mb-1" id="payrollPrintPeriod"></p>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
@@ -2676,38 +2676,38 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Screen Header -->
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-3 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-cash-coin me-2"></i>Project Payroll</h5>
-                                <p class="text-muted small mb-0 mt-1">Process and manage payroll for all staff assigned to this project.</p>
+                                <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-cash-coin me-2"></i><?= t('Project Payroll') ?></h5>
+                                <p class="text-muted small mb-0 mt-1"><?= t('Process and manage payroll for all staff assigned to this project.') ?></p>
                             </div>
                             <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-end w-100 w-lg-auto">
-                                <button class="btn btn-outline-primary btn-sm px-3 shadow-sm" onclick="loadProjectPayroll()"><i class="bi bi-arrow-clockwise"></i> Refresh</button>
-                                <button class="btn btn-outline-secondary btn-sm px-3 shadow-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print</button>
-                                <button class="btn btn-primary btn-sm px-3 shadow-sm" onclick="openProcessPayrollModal()"><i class="bi bi-gear me-1"></i> Process Payroll</button>
+                                <button class="btn btn-outline-primary btn-sm px-3 shadow-sm" onclick="loadProjectPayroll()"><i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?></button>
+                                <button class="btn btn-outline-secondary btn-sm px-3 shadow-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> <?= t('Print') ?></button>
+                                <button class="btn btn-primary btn-sm px-3 shadow-sm" onclick="openProcessPayrollModal()"><i class="bi bi-gear me-1"></i> <?= t('Process Payroll') ?></button>
                             </div>
                         </div>
                         <!-- Stat Cards -->
                         <div class="row g-2 mb-3" id="payrollStatCards">
                             <div class="col-6 col-md-3">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Active Staff</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Active Staff') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="prStatActive" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Paid</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Paid') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="prStatPaid" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Pending</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Pending') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="prStatPending" style="color:#0f5132;">0</h5>
                                 </div>
                             </div>
                             <div class="col-6 col-md-3">
                                 <div class="card border-0 shadow-sm text-center p-2 h-100" style="border-radius:10px; background:#d1e7dd;">
-                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;">Total Payout</small>
+                                    <small class="text-uppercase fw-bold" style="font-size:0.6rem; color:#0f5132;"><?= t('Total Payout') ?></small>
                                     <h5 class="fw-bold mb-0 mt-1" id="prStatTotal" style="color:#0f5132; font-size:0.85rem !important;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h5>
                                 </div>
                             </div>
@@ -2721,22 +2721,22 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-6 col-md-3">
                                 <label class="form-label small fw-bold mb-1"><?= t('Status') ?></label>
                                 <select id="prStatusFilter" class="form-select form-select-sm">
-                                    <option value="">All Status</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="approved">Approved</option>
-                                    <option value="paid">Paid</option>
-                                    <option value="cancelled">Cancelled</option>
+                                    <option value=""><?= t('All Status') ?></option>
+                                    <option value="pending"><?= t('Pending') ?></option>
+                                    <option value="approved"><?= t('Approved') ?></option>
+                                    <option value="paid"><?= t('Paid') ?></option>
+                                    <option value="cancelled"><?= t('Cancelled') ?></option>
                                 </select>
                             </div>
                             <div class="col-6 col-md-3 d-flex align-items-end">
-                                <button class="btn btn-primary btn-sm w-100" onclick="loadProjectPayroll()"><i class="bi bi-search me-1"></i> Filter</button>
+                                <button class="btn btn-primary btn-sm w-100" onclick="loadProjectPayroll()"><i class="bi bi-search me-1"></i> <?= t('Filter') ?></button>
                             </div>
                         </div>
                         <!-- Table -->
                         <div id="hrPayrollContent">
                             <div class="text-center py-5 text-muted">
                                 <i class="bi bi-cash-coin display-4 opacity-25"></i>
-                                <p class="mt-2 small">Select a period and click Filter to load payroll records.</p>
+                                <p class="mt-2 small"><?= t('Select a period and click Filter to load payroll records.') ?></p>
                             </div>
                         </div>
                     </div>
@@ -2747,19 +2747,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT NOTES</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT NOTES') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3 d-print-none">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-chat-dots me-2 text-primary"></i>Project Notes</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-chat-dots me-2 text-primary"></i><?= t('Project Notes') ?></h5>
                             <button class="btn btn-primary btn-sm w-100 w-md-auto shadow-sm" onclick="addNote()">
-                                <i class="bi bi-plus-circle me-1"></i> Add Note
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Note') ?>
                             </button>
                         </div>
                         <div id="communicationsContent">
@@ -2771,26 +2771,26 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Docs Tab -->
                     <div class="tab-pane fade p-3 p-md-4" id="docs" role="tabpanel">
                         <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 d-print-none gap-2">
-                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-files me-2 text-primary"></i>Project Documents</h5>
-                            <small class="text-muted text-center text-md-end">Project attachments and contracts</small>
+                            <h5 class="fw-bold mb-0 text-center text-md-start"><i class="bi bi-files me-2 text-primary"></i><?= t('Project Documents') ?></h5>
+                            <small class="text-muted text-center text-md-end"><?= t('Project attachments and contracts') ?></small>
                         </div>
                         <!-- Print Header (Visible only on print) -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT DOCUMENTS LIBRARY</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT DOCUMENTS LIBRARY') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
                         <div id="projectDocsList" class="row g-3">
                             <div class="col-12 text-center py-5">
                                 <div class="spinner-border text-primary" role="status"></div>
-                                <p class="mt-2 text-muted">Loading documents...</p>
+                                <p class="mt-2 text-muted"><?= t('Loading documents...') ?></p>
                             </div>
                         </div>
                     </div>
@@ -2798,7 +2798,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Add Document Tab -->
                     <div class="tab-pane fade p-3 p-md-4" id="docs-add" role="tabpanel">
                         <div class="mb-4">
-                            <h5 class="fw-bold mb-0 text-center text-md-start text-primary"><i class="bi bi-cloud-upload me-2"></i>Upload New Project Document</h5>
+                            <h5 class="fw-bold mb-0 text-center text-md-start text-primary"><i class="bi bi-cloud-upload me-2"></i><?= t('Upload New Project Document') ?></h5>
                         </div>
                         <div class="card border-0 shadow-sm bg-light-soft" style="border-radius: 15px;">
                             <div class="card-body p-4">
@@ -2807,19 +2807,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <div class="row g-3">
                                         <div class="col-md-6">
                                             <label for="doc_upload_name" class="form-label fw-bold small"><?= t('Document Title') ?></label>
-                                            <input type="text" class="form-control" name="document_name" id="doc_upload_name" required placeholder="e.g. Project Scope Document">
-                                            <div class="form-text small text-muted">Title will auto-fill from filename if left blank.</div>
+                                            <input type="text" class="form-control" name="document_name" id="doc_upload_name" required placeholder="<?= htmlspecialchars(t('e.g. Project Scope Document')) ?>">
+                                            <div class="form-text small text-muted"><?= t('Title will auto-fill from filename if left blank.') ?></div>
                                         </div>
                                         <div class="col-md-6">
                                             <label for="source_select" class="form-label fw-bold small"><?= t('Source / Category') ?></label>
                                             <select class="form-select" name="source_select" id="source_select" required>
-                                                <option value="" selected disabled>Select Source/Category</option>
-                                                <option value="Project Asset">Project Asset</option>
-                                                <option value="Payment Voucher">Payment Voucher</option>
-                                                <option value="Budget Allocation">Budget Allocation</option>
-                                                <option value="Invoice / Sales">Invoice / Sales</option>
-                                                <option value="Purchase Order">Purchase Order</option>
-                                                <option value="Other">Other (Write Manually)</option>
+                                                <option value="" selected disabled><?= t('Select Source/Category') ?></option>
+                                                <option value="Project Asset"><?= t('Project Asset') ?></option>
+                                                <option value="Payment Voucher"><?= t('Payment Voucher') ?></option>
+                                                <option value="Budget Allocation"><?= t('Budget Allocation') ?></option>
+                                                <option value="Invoice / Sales"><?= t('Invoice / Sales') ?></option>
+                                                <option value="Purchase Order"><?= t('Purchase Order') ?></option>
+                                                <option value="Other"><?= t('Other (Write Manually)') ?></option>
                                             </select>
                                             <input type="text" class="form-control mt-2" name="source_manual" id="source_manual" style="display: none;" placeholder="<?= t('Enter custom source...') ?>">
                                             <input type="hidden" name="source" id="final_source">
@@ -2830,12 +2830,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                                 <input type="file" class="form-control" name="document_file" id="doc_upload_file" required>
                                                 <label class="input-group-text bg-white"><i class="bi bi-file-earmark-arrow-up"></i></label>
                                             </div>
-                                            <div class="form-text small">Automatically records Type & Date Added.</div>
+                                            <div class="form-text small"><?= t('Automatically records Type & Date Added.') ?></div>
                                         </div>
                                         <div class="col-12 text-end mt-4">
-                                            <button type="reset" class="btn btn-light px-4 me-2">Clear Form</button>
+                                            <button type="reset" class="btn btn-light px-4 me-2"><?= t('Clear Form') ?></button>
                                             <button type="submit" class="btn btn-primary px-5 shadow-sm">
-                                                <i class="bi bi-cloud-arrow-up me-1"></i> Upload Document
+                                                <i class="bi bi-cloud-arrow-up me-1"></i> <?= t('Upload Document') ?>
                                             </button>
                                         </div>
                                     </div>
@@ -2847,7 +2847,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Reports Tab (Legacy/Settings Overview) -->
                     <div class="tab-pane fade p-4" id="reports" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-graph-up me-2 text-primary"></i>Project Reporting Center</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-graph-up me-2 text-primary"></i><?= t('Project Reporting Center') ?></h5>
                         </div>
                         <div class="row g-4">
                             <!-- Existing report cards... -->
@@ -2859,20 +2859,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-3 p-md-4" id="milestones" role="tabpanel">
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-flag me-2"></i> Project Milestones</h5>
-                                <p class="text-muted small mb-0">Define the scope and weighted importance of each milestone.</p>
+                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-flag me-2"></i> <?= t('Project Milestones') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Define the scope and weighted importance of each milestone.') ?></p>
                             </div>
                             <div class="d-flex flex-wrap gap-2 justify-content-center justify-content-lg-end w-100 w-lg-auto">
                                 <div class="btn-group shadow-sm flex-fill flex-lg-grow-0">
                                     <button class="btn btn-sm btn-outline-secondary px-3 btn-milestone-filter" data-type="milestones" data-limit="0" onclick="filterMilestoneLevels('milestones', 0, this)">
-                                        <i class="bi bi-list-task"></i> <span class="d-none d-sm-inline ms-1">Main</span>
+                                        <i class="bi bi-list-task"></i> <span class="d-none d-sm-inline ms-1"><?= t('Main') ?></span>
                                     </button>
                                     <button class="btn btn-sm btn-outline-secondary px-3 btn-milestone-filter active" data-type="milestones" data-limit="all" onclick="filterMilestoneLevels('milestones', 'all', this)">
-                                        <i class="bi bi-list-nested"></i> <span class="d-none d-sm-inline ms-1">All</span>
+                                        <i class="bi bi-list-nested"></i> <span class="d-none d-sm-inline ms-1"><?= t('All') ?></span>
                                     </button>
                                 </div>
                                 <button class="btn btn-primary btn-sm px-3 shadow-sm flex-fill flex-lg-grow-0" onclick="addNewMilestoneRow()">
-                                    <i class="bi bi-plus-lg me-1"></i> Add Milestone
+                                    <i class="bi bi-plus-lg me-1"></i> <?= t('Add Milestone') ?>
                                 </button>
                             </div>
                         </div>
@@ -2880,11 +2880,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Print Header -->
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
-                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;"></div>
+                                <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;"></div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">PROJECT MILESTONES REPORT</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT MILESTONES REPORT') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -2905,7 +2905,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tbody>
                                     <tfoot class="bg-light fw-bold">
                                         <tr>
-                                            <td colspan="4" class="text-end ps-4 text-dark py-3">PROJECT TOTAL WEIGHT (MAIN MILESTONES):</td>
+                                            <td colspan="4" class="text-end ps-4 text-dark py-3"><?= t('PROJECT TOTAL WEIGHT (MAIN MILESTONES):') ?></td>
                                             <td id="totalMilestoneWeight" class="text-center text-dark fs-5 py-3" style="font-weight: 800 !important;">0.00%</td>
                                             <td class="d-print-none"></td>
                                         </tr>
@@ -2915,7 +2915,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                         <div class="mt-4 text-end d-print-none">
                             <button class="btn btn-success px-5" id="btnSaveMilestones" onclick="saveMilestones()">
-                                <i class="bi bi-check-circle me-1"></i> Save All Milestones
+                                <i class="bi bi-check-circle me-1"></i> <?= t('Save All Milestones') ?>
                             </button>
                         </div>
                     </div>
@@ -2924,20 +2924,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade <?= ($restricted_mode && !$supplier_mode) ? 'show active' : '' ?> p-3 p-md-4" id="scope-original" role="tabpanel">
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-file-earmark-text me-2"></i> Original Scope</h5>
-                                <p class="text-muted small mb-0">Original items and quantities defined at the start of the project.</p>
+                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Original Scope') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Original items and quantities defined at the start of the project.') ?></p>
                             </div>
                             <div class="d-flex flex-wrap justify-content-center justify-content-lg-end gap-2">
                                 <div id="signedDocContainer-original" class="d-flex align-items-center gap-2 p-1 px-3 bg-light rounded-pill border border-info shadow-sm d-none">
-                                    <small class="text-primary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> Doc:</small>
+                                    <small class="text-primary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> <?= t('Doc:') ?></small>
                                     <a href="#" id="signedDocLink-original" target="_blank" class="text-decoration-none small text-truncate" style="max-width: 100px;">...</a>
                                     <button class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="deleteScopeDoc('original')"><i class="bi bi-x-circle"></i></button>
                                 </div>
                                 <button class="btn btn-outline-info btn-sm px-3" id="attachDocBtn-original" onclick="triggerScopeDocUpload('original')">
-                                    <i class="bi bi-paperclip me-1"></i> Attach Signed
+                                    <i class="bi bi-paperclip me-1"></i> <?= t('Attach Signed') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm px-3" id="btnAddOriginalScopeItem" onclick="addNewScopeRow('original')">
-                                    <i class="bi bi-plus-lg me-1"></i> Add Item
+                                    <i class="bi bi-plus-lg me-1"></i> <?= t('Add Item') ?>
                                 </button>
                             </div>
                         </div>
@@ -2946,12 +2946,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">ORIGINAL PROJECT SCOPE</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('ORIGINAL PROJECT SCOPE') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -2977,7 +2977,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </tbody>
                                     <tfoot class="bg-light fw-bold">
                                         <tr>
-                                            <td colspan="6" class="text-end ps-4">TOTAL PROJECT SUM:</td>
+                                            <td colspan="6" class="text-end ps-4"><?= t('TOTAL PROJECT SUM:') ?></td>
                                             <td id="originalScopeTotal" class="text-primary fs-5 pe-4">0.00</td>
                                             <td class="d-print-none"></td>
                                         </tr>
@@ -2989,7 +2989,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <div class="mt-4 text-end d-print-none">
                             <button class="btn btn-primary px-5" id="btnSaveOriginalScope" onclick="saveScope('original')">
-                                <i class="bi bi-save me-1"></i> Save Original Scope
+                                <i class="bi bi-save me-1"></i> <?= t('Save Original Scope') ?>
                             </button>
                         </div>
                     </div>
@@ -2998,20 +2998,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-3 p-md-4" id="scope-revised" role="tabpanel">
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-pencil-square me-2"></i> Revised Scopes</h5>
-                                <p class="text-muted small mb-0">Project scope after various revisions and updates.</p>
+                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-pencil-square me-2"></i> <?= t('Revised Scopes') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Project scope after various revisions and updates.') ?></p>
                             </div>
                             <div class="d-flex flex-wrap justify-content-center justify-content-lg-end gap-2">
                                 <div id="signedDocContainer-revised" class="d-flex align-items-center gap-2 p-1 px-3 bg-light rounded-pill border border-info shadow-sm d-none">
-                                    <small class="text-primary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> Doc:</small>
+                                    <small class="text-primary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> <?= t('Doc:') ?></small>
                                     <a href="#" id="signedDocLink-revised" target="_blank" class="text-decoration-none small text-truncate" style="max-width: 100px;">...</a>
                                     <button class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="deleteScopeDoc('revised')"><i class="bi bi-x-circle"></i></button>
                                 </div>
                                 <button class="btn btn-outline-info btn-sm px-3" id="attachDocBtn-revised" onclick="triggerScopeDocUpload('revised')">
-                                    <i class="bi bi-paperclip me-1"></i> Attach Signed
+                                    <i class="bi bi-paperclip me-1"></i> <?= t('Attach Signed') ?>
                                 </button>
                                 <button class="btn btn-primary btn-sm px-3" onclick="addNewScopeRow('revised')">
-                                    <i class="bi bi-plus-lg me-1"></i> Add Revised
+                                    <i class="bi bi-plus-lg me-1"></i> <?= t('Add Revised') ?>
                                 </button>
                             </div>
                         </div>
@@ -3020,12 +3020,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">REVISED PROJECT SCOPE</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('REVISED PROJECT SCOPE') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -3048,7 +3048,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tbody></tbody>
                                     <tfoot class="bg-light fw-bold">
                                         <tr>
-                                            <td colspan="6" class="text-end ps-4">TOTAL REVISED SUM:</td>
+                                            <td colspan="6" class="text-end ps-4"><?= t('TOTAL REVISED SUM:') ?></td>
                                             <td id="revisedScopeTotal" class="text-primary fs-5 pe-4">0.00</td>
                                             <td class="d-print-none"></td>
                                         </tr>
@@ -3060,7 +3060,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <div class="mt-4 text-end d-print-none">
                             <button class="btn btn-info px-5 text-white" onclick="saveScope('revised')">
-                                <i class="bi bi-save me-1"></i> Save Revised Scope
+                                <i class="bi bi-save me-1"></i> <?= t('Save Revised Scope') ?>
                             </button>
                         </div>
                     </div>
@@ -3069,19 +3069,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-3 p-md-4" id="scope-variation" role="tabpanel">
                         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center mb-4 d-print-none gap-3">
                             <div class="text-center text-lg-start">
-                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-layers me-2"></i> Variation Scopes</h5>
-                                <p class="text-muted small mb-0">Track variation orders and addendums against the original contract.</p>
+                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-layers me-2"></i> <?= t('Variation Scopes') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Track variation orders and addendums against the original contract.') ?></p>
                             </div>
                             <div class="d-flex flex-wrap justify-content-center justify-content-lg-end gap-2 align-items-center">
                                 <div class="bg-primary text-white px-3 py-1 rounded fw-bold small border-0" id="variationAddendumDisplay">
-                                    <i class="bi bi-hash me-1"></i> NO: 1
+                                    <i class="bi bi-hash me-1"></i> <?= t('NO: 1') ?>
                                 </div>
                                 <button class="btn btn-sm btn-outline-info px-3" onclick="openScopeTab('variation-history')">
-                                    <i class="bi bi-list-ul me-1"></i> Archive
+                                    <i class="bi bi-list-ul me-1"></i> <?= t('Archive') ?>
                                 </button>
                                 <input type="hidden" id="variationAddendumSel" value="1">
                                 <button class="btn btn-sm btn-primary px-3" onclick="addNewScopeRow('variation')">
-                                    <i class="bi bi-plus-lg me-1"></i> Add Variation
+                                    <i class="bi bi-plus-lg me-1"></i> <?= t('Add Variation') ?>
                                 </button>
                             </div>
                         </div>
@@ -3090,12 +3090,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">VARIATION PROJECT SCOPE - ADDENDUM NO: <span id="print-variation-no">1</span></h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('VARIATION PROJECT SCOPE - ADDENDUM NO:') ?> <span id="print-variation-no">1</span></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -3118,7 +3118,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tbody></tbody>
                                     <tfoot class="bg-light fw-bold">
                                         <tr>
-                                            <td colspan="6" class="text-end ps-4">VARIATION TOTAL:</td>
+                                            <td colspan="6" class="text-end ps-4"><?= t('VARIATION TOTAL:') ?></td>
                                             <td id="variationScopeTotal" class="text-primary fs-5 pe-4">0.00</td>
                                             <td class="d-print-none"></td>
                                         </tr>
@@ -3129,16 +3129,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="mt-4 d-flex justify-content-between align-items-center d-print-none">
                             <div class="d-flex align-items-center gap-3">
                                 <div id="signedDocContainer-variation" class="d-flex align-items-center gap-2 p-2 px-3 bg-light rounded shadow-sm border d-none" style="border-left: 4px solid #6c757d !important;">
-                                    <small class="text-secondary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> SIGNED DOCUMENT:</small>
+                                    <small class="text-secondary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> <?= t('SIGNED DOCUMENT:') ?></small>
                                     <a href="#" id="signedDocLink-variation" target="_blank" class="text-decoration-none small fw-bold text-dark text-truncate" style="max-width: 250px;">...</a>
-                                    <button class="btn btn-sm btn-link text-danger p-0 ms-2" onclick="deleteScopeDoc('variation')" title="Remove document"><i class="bi bi-trash"></i></button>
+                                    <button class="btn btn-sm btn-link text-danger p-0 ms-2" onclick="deleteScopeDoc('variation')" title="<?= htmlspecialchars(t('Remove document')) ?>"><i class="bi bi-trash"></i></button>
                                 </div>
                                 <button class="btn btn-outline-secondary btn-sm px-3" id="attachDocBtn-variation" onclick="triggerScopeDocUpload('variation')">
-                                    <i class="bi bi-paperclip me-1"></i> Attach Signed Addendum
+                                    <i class="bi bi-paperclip me-1"></i> <?= t('Attach Signed Addendum') ?>
                                 </button>
                             </div>
                             <button class="btn btn-primary px-5" onclick="saveScope('variation')">
-                                <i class="bi bi-save me-1"></i> Save Variation
+                                <i class="bi bi-save me-1"></i> <?= t('Save Variation') ?>
                             </button>
                         </div>
                     </div>
@@ -3146,11 +3146,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="scope-variation-history" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-3 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1 text-info"><i class="bi bi-clock-history me-2"></i> Variation Archive</h5>
-                                <p class="text-muted small mb-0">Browse and edit previously saved variation orders and addendums.</p>
+                                <h5 class="fw-bold mb-1 text-info"><i class="bi bi-clock-history me-2"></i> <?= t('Variation Archive') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Browse and edit previously saved variation orders and addendums.') ?></p>
                             </div>
                             <button class="btn btn-sm btn-primary" onclick="openScopeTab('variation')">
-                                <i class="bi bi-plus-lg me-1"></i> Create New Addendum
+                                <i class="bi bi-plus-lg me-1"></i> <?= t('Create New Addendum') ?>
                             </button>
                         </div>
 
@@ -3158,12 +3158,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">VARIATION PROJECT SCOPE - ADDENDUM NO: <span id="print-variation-history-no">1</span></h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('VARIATION PROJECT SCOPE - ADDENDUM NO:') ?> <span id="print-variation-history-no">1</span></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -3192,7 +3192,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tbody></tbody>
                                     <tfoot class="bg-light fw-bold">
                                         <tr>
-                                            <td colspan="6" class="text-end ps-4">VARIATION TOTAL:</td>
+                                            <td colspan="6" class="text-end ps-4"><?= t('VARIATION TOTAL:') ?></td>
                                             <td id="variationHistoryTotal" class="text-primary fs-5 pe-4">0.00</td>
                                             <td class="d-print-none"></td>
                                         </tr>
@@ -3206,16 +3206,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="mt-4 d-flex justify-content-between align-items-center d-print-none">
                             <div class="d-flex align-items-center gap-3">
                                 <div id="signedDocContainer-variation-history" class="d-flex align-items-center gap-2 p-2 px-3 bg-light rounded shadow-sm border d-none">
-                                    <small class="text-secondary fw-bold">SIGNED DOCUMENT:</small>
+                                    <small class="text-secondary fw-bold"><?= t('SIGNED DOCUMENT:') ?></small>
                                     <a href="#" id="signedDocLink-variation-history" target="_blank" class="text-decoration-none small fw-bold text-primary">...</a>
                                 </div>
                             </div>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-outline-danger px-4" onclick="deleteAddendum()">
-                                    <i class="bi bi-trash me-1"></i> Delete This Addendum
+                                    <i class="bi bi-trash me-1"></i> <?= t('Delete This Addendum') ?>
                                 </button>
                                 <button class="btn btn-primary text-white px-5" onclick="saveScope('variation-history')">
-                                    <i class="bi bi-save me-1"></i> Update This Addendum
+                                    <i class="bi bi-save me-1"></i> <?= t('Update This Addendum') ?>
                                 </button>
                             </div>
                         </div>
@@ -3225,20 +3225,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="scope-additional" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
                             <div>
-                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-plus-square me-2"></i> Additional Scopes <span id="additionalScopeIncreasePercent"></span></h5>
-                                <p class="text-muted small mb-0">New works or services added that were not in the original scope.</p>
+                                <h5 class="fw-bold mb-1 text-primary"><i class="bi bi-plus-square me-2"></i> <?= t('Additional Scopes') ?> <span id="additionalScopeIncreasePercent"></span></h5>
+                                <p class="text-muted small mb-0"><?= t('New works or services added that were not in the original scope.') ?></p>
                             </div>
                             <div class="d-flex gap-2">
                                 <div id="signedDocContainer-additional" class="d-flex align-items-center gap-2 p-1 px-3 bg-light rounded-pill border border-primary shadow-sm d-none">
-                                    <small class="text-primary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> Signed Doc:</small>
+                                    <small class="text-primary fw-bold"><i class="bi bi-file-earmark-check me-1"></i> <?= t('Signed Doc:') ?></small>
                                     <a href="#" id="signedDocLink-additional" target="_blank" class="text-decoration-none small text-truncate" style="max-width: 150px;">...</a>
                                     <button class="btn btn-sm btn-link text-danger p-0 ms-1" onclick="deleteScopeDoc('additional')"><i class="bi bi-x-circle"></i></button>
                                 </div>
                                 <button class="btn btn-outline-primary btn-sm" id="attachDocBtn-additional" onclick="triggerScopeDocUpload('additional')">
-                                    <i class="bi bi-paperclip me-1"></i> Attach Signed Copy
+                                    <i class="bi bi-paperclip me-1"></i> <?= t('Attach Signed Copy') ?>
                                 </button>
                                 <button class="btn btn-primary" onclick="addNewScopeRow('additional')">
-                                    <i class="bi bi-plus-lg me-1"></i> Add Additional Item
+                                    <i class="bi bi-plus-lg me-1"></i> <?= t('Add Additional Item') ?>
                                 </button>
                             </div>
                         </div>
@@ -3247,12 +3247,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="text-center mb-4 report-header d-none d-print-block">
                             <?php if(!empty($company_logo)): ?>
                                 <div class="mb-2">
-                                    <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                    <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                 </div>
                             <?php endif; ?>
                             <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;">ADDITIONAL PROJECT SCOPE</h3>
-                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                            <h3 class="fw-bold mb-1" style="color: #000 !important; text-transform: uppercase;"><?= t('ADDITIONAL PROJECT SCOPE') ?></h3>
+                            <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                             <h5 class="text-dark fw-bold mb-1"><?= caseFormat($project_name) ?></h5>
                             <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                         </div>
@@ -3275,12 +3275,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tbody></tbody>
                                     <tfoot class="bg-light fw-bold">
                                         <tr class="border-top-0">
-                                            <td colspan="6" class="text-end ps-4 border-0 text-primary">ADDITIONAL SCOPE TOTAL:</td>
+                                            <td colspan="6" class="text-end ps-4 border-0 text-primary"><?= t('ADDITIONAL SCOPE TOTAL:') ?></td>
                                             <td id="additionalScopeTotal" class="text-primary pe-4 py-3 fs-4 border-0">0.00</td>
                                             <td class="border-0 d-print-none"></td>
                                         </tr>
                                         <tr class="bg-white border-top border-2 border-dark">
-                                            <td colspan="6" class="text-end ps-4 text-dark fw-bolder fs-5">PROJECT GRAND TOTAL:</td>
+                                            <td colspan="6" class="text-end ps-4 text-dark fw-bolder fs-5"><?= t('PROJECT GRAND TOTAL:') ?></td>
                                             <td id="additionalScopeGrandTotal" class="text-dark fs-4 pe-4 fw-bolder">0.00</td>
                                             <td></td>
                                         </tr>
@@ -3297,7 +3297,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <div class="mt-4 text-end d-print-none">
                             <button class="btn btn-primary px-5" onclick="saveScope('additional')">
-                                <i class="bi bi-save me-1"></i> Save Additional Scope
+                                <i class="bi bi-save me-1"></i> <?= t('Save Additional Scope') ?>
                             </button>
                         </div>
                     </div>
@@ -3305,7 +3305,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- NEW: Reporting Tab (Daily Update) -->
                     <div class="tab-pane fade p-4" id="reporting" role="tabpanel">
                         <div class="d-flex justify-content-between align-items-center mb-4">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square me-2 text-primary"></i>Project Reporting & Updates</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-pencil-square me-2 text-primary"></i><?= t('Project Reporting & Updates') ?></h5>
                             <div class="d-flex align-items-center">
                                 <label for="reportingReportDate" class="me-2 text-muted small fw-bold"><?= t('Report Date:') ?></label>
                                 <input type="date" id="reportingReportDate" class="form-control form-control-sm border-primary shadow-sm" value="<?= date('Y-m-d') ?>" onchange="loadReportingData()" style="width: 160px;">
@@ -3331,24 +3331,24 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </table>
                             </div>
                             <div id="reportingComments" class="mt-4">
-                                <label for="reportingComment" class="form-label fw-bold text-muted small"><i class="bi bi-chat-left-text me-1"></i> Reporting Comments / Observations:</label>
+                                <label for="reportingComment" class="form-label fw-bold text-muted small"><i class="bi bi-chat-left-text me-1"></i> <?= t('Reporting Comments / Observations:') ?></label>
                                 <textarea id="reportingComment" class="form-control border-info-subtle shadow-sm" rows="3" placeholder="<?= t('Enter any site observations or comments for today\'s report...') ?>"></textarea>
                             </div>
                             <div class="mt-3">
-                                <label class="form-label fw-bold text-muted small mb-2"><i class="bi bi-paperclip me-1"></i> Attachments (PDF / Image):</label>
+                                <label class="form-label fw-bold text-muted small mb-2"><i class="bi bi-paperclip me-1"></i> <?= t('Attachments (PDF / Image):') ?></label>
                                 <!-- Saved attachments (loaded from DB) -->
                                 <div id="savedAttachmentsList" class="mb-1"></div>
                                 <!-- New attachment rows added this session -->
                                 <div id="newAttachmentsList" class="mb-2"></div>
                                 <button type="button" class="btn btn-primary btn-sm px-3 shadow-sm" onclick="addReportingAttachmentRow()">
-                                    <i class="bi bi-plus-circle me-1"></i> Add Attachment
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Add Attachment') ?>
                                 </button>
                             </div>
                         </div>
                         <div class="mt-4 d-flex justify-content-between align-items-center">
-                            <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i> Reporting data updates project completion indicators.</p>
+                            <p class="text-muted small mb-0"><i class="bi bi-info-circle me-1"></i> <?= t('Reporting data updates project completion indicators.') ?></p>
                             <button class="btn btn-info text-white px-5 shadow-sm" id="btnSaveReporting" onclick="saveDailyReporting()">
-                                <i class="bi bi-cloud-upload me-1"></i> Submit Daily Report
+                                <i class="bi bi-cloud-upload me-1"></i> <?= t('Submit Daily Report') ?>
                             </button>
                         </div>
                     </div>
@@ -3357,8 +3357,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="performance" role="tabpanel">
                         <div class="d-flex flex-wrap justify-content-between align-items-start mb-3 d-print-none gap-3">
                             <div>
-                                <h5 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2 text-success"></i> Project Progress Reports</h5>
-                                <p class="text-muted small mb-0">Analyze project performance and milestone progress across different periods.</p>
+                                <h5 class="fw-bold mb-1"><i class="bi bi-speedometer2 me-2 text-success"></i> <?= t('Project Progress Reports') ?></h5>
+                                <p class="text-muted small mb-0"><?= t('Analyze project performance and milestone progress across different periods.') ?></p>
                             </div>
                             <div id="performanceFilterContainer" class="d-flex gap-2 align-items-center flex-wrap">
                             </div>
@@ -3386,35 +3386,35 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <div class="card border-0 shadow-sm" style="border-radius: 12px;" id="performanceReportArea">
                             <div class="card-header bg-white border-bottom py-3 d-flex justify-content-between align-items-center d-print-none">
-                                <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text me-2"></i> Report View</h6>
+                                <h6 class="mb-0 fw-bold"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Report View') ?></h6>
                                 <div class="d-flex gap-2 align-items-center">
                                     <!-- Desktop View: Split Dropdowns -->
                                     <div class="d-none d-md-flex gap-2">
                                         <div class="dropdown">
                                             <button class="btn btn-sm btn-outline-dark dropdown-toggle px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                                <i class="bi bi-eye me-1"></i> View
+                                                <i class="bi bi-eye me-1"></i> <?= t('View') ?>
                                             </button>
                                             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                                                <li><button class="dropdown-item py-2 btn-milestone-filter" data-type="performance" data-limit="0" onclick="filterMilestoneLevels('performance', 0, this)"><i class="bi bi-list-task me-2 text-muted"></i> Main Only</button></li>
-                                                <li><button class="dropdown-item py-2 btn-milestone-filter active" data-type="performance" data-limit="all" onclick="filterMilestoneLevels('performance', 'all', this)"><i class="bi bi-list-nested me-2 text-muted"></i> View All</button></li>
+                                                <li><button class="dropdown-item py-2 btn-milestone-filter" data-type="performance" data-limit="0" onclick="filterMilestoneLevels('performance', 0, this)"><i class="bi bi-list-task me-2 text-muted"></i> <?= t('Main Only') ?></button></li>
+                                                <li><button class="dropdown-item py-2 btn-milestone-filter active" data-type="performance" data-limit="all" onclick="filterMilestoneLevels('performance', 'all', this)"><i class="bi bi-list-nested me-2 text-muted"></i> <?= t('View All') ?></button></li>
                                             </ul>
                                         </div>
                                         <button class="btn btn-sm btn-outline-primary px-3 shadow-sm" onclick="exportPerformancePDF()">
-                                            <i class="bi bi-file-earmark-pdf me-1"></i> Export PDF
+                                            <i class="bi bi-file-earmark-pdf me-1"></i> <?= t('Export PDF') ?>
                                         </button>
                                     </div>
 
                                     <!-- Mobile View: Combined Blue Button -->
                                     <div class="dropdown d-md-none">
                                         <button class="btn btn-primary btn-sm dropdown-toggle shadow-sm px-4" type="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                            <i class="bi bi-gear-fill me-1"></i> Actions
+                                            <i class="bi bi-gear-fill me-1"></i> <?= t('Actions') ?>
                                         </button>
                                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 200px; border-radius: 12px;">
-                                            <li class="dropdown-header text-uppercase small fw-bold">Report Display</li>
-                                            <li><button class="dropdown-item py-2" onclick="filterMilestoneLevels('performance', 0, this)"><i class="bi bi-list-task me-2 text-secondary"></i>Main Only</button></li>
-                                            <li><button class="dropdown-item py-2" onclick="filterMilestoneLevels('performance', 'all', this)"><i class="bi bi-list-nested me-2 text-secondary"></i>Full View</button></li>
-                                            <li class="dropdown-header text-uppercase small fw-bold">Export PDF</li>
-                                            <li><button class="dropdown-item py-2" onclick="exportPerformancePDF()"><i class="bi bi-file-pdf me-2 text-danger"></i>Export PDF</button></li>
+                                            <li class="dropdown-header text-uppercase small fw-bold"><?= t('Report Display') ?></li>
+                                            <li><button class="dropdown-item py-2" onclick="filterMilestoneLevels('performance', 0, this)"><i class="bi bi-list-task me-2 text-secondary"></i><?= t('Main Only') ?></button></li>
+                                            <li><button class="dropdown-item py-2" onclick="filterMilestoneLevels('performance', 'all', this)"><i class="bi bi-list-nested me-2 text-secondary"></i><?= t('Full View') ?></button></li>
+                                            <li class="dropdown-header text-uppercase small fw-bold"><?= t('Export PDF') ?></li>
+                                            <li><button class="dropdown-item py-2" onclick="exportPerformancePDF()"><i class="bi bi-file-pdf me-2 text-danger"></i><?= t('Export PDF') ?></button></li>
                                         </ul>
                                     </div>
                                 </div>
@@ -3423,14 +3423,14 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="text-center mb-4 report-header d-none d-print-block">
                                     <?php if(!empty($company_logo)): ?>
                                         <div class="mb-2">
-                                            <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                                            <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                                         </div>
                                     <?php endif; ?>
                                     <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
-                                    <h3 class="fw-bold mb-1" id="performanceReportTitle" style="color: #000 !important; text-transform: uppercase;">PROJECT PROGRESS REPORT</h3>
-                                    <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
+                                    <h3 class="fw-bold mb-1" id="performanceReportTitle" style="color: #000 !important; text-transform: uppercase;"><?= t('PROJECT PROGRESS REPORT') ?></h3>
+                                    <h6 class="text-muted fw-bold mb-0 mt-1" style="color: #666 !important;"><?= t('Contract No:') ?> <?= htmlspecialchars($contract_no) ?></h6>
                                     <h5 class="text-dark fw-bold mb-1" id="projectNameReport"><?= caseFormat($project_name) ?></h5>
-                                    <p class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-2" id="performanceReportSubtitle">DAILY UPDATE</p>
+                                    <p class="text-muted small text-uppercase fw-bold letter-spacing-1 mb-2" id="performanceReportSubtitle"><?= t('DAILY UPDATE') ?></p>
                                     <div class="mx-auto bg-primary" style="width: 60px; height: 3px; border-radius: 2px;"></div>
                                 </div>
 
@@ -3453,13 +3453,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <tfoot class="bg-light fw-bold text-dark">
                                             <!-- Row 1: Period Specific Totals (Label set via JS: Total Daily Report, etc.) -->
                                             <tr class="border-bottom">
-                                                <td colspan="5" id="periodReportLabel" class="text-end ps-4 py-2 text-muted uppercase small">Total Report:</td>
+                                                <td colspan="5" id="periodReportLabel" class="text-end ps-4 py-2 text-muted uppercase small"><?= t('Total Report:') ?></td>
                                                 <td id="periodWeightTotal" class="text-center py-2" style="font-weight: 700 !important; font-size: 0.9rem;">0.00%</td>
                                                 <td id="periodProgressTotal" class="text-center py-2" style="font-weight: 700 !important; font-size: 0.9rem;">0.00%</td>
                                             </tr>
                                             <!-- Row 2: Global Aggregated Totals (Constant across all views) -->
                                             <tr class="bg-white">
-                                                <td colspan="5" class="text-end ps-4 py-3" style="font-size: 1.1rem; letter-spacing: 0.5px; font-weight: bold;">AGGREGATED PROGRESS:</td>
+                                                <td colspan="5" class="text-end ps-4 py-3" style="font-size: 1.1rem; letter-spacing: 0.5px; font-weight: bold;"><?= t('AGGREGATED PROGRESS:') ?></td>
                                                 <td colspan="2" id="globalAggregatedProgress" class="text-center py-3 text-primary" style="font-weight: 900 !important; font-size: 1.4rem; background: rgba(13, 110, 253, 0.05);">0.00%</td>
                                             </tr>
                                         </tfoot>
@@ -3471,14 +3471,14 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <!-- LEFT: Attachments — always visible -->
                                         <div id="perfAttachmentContainer" class="p-3 bg-white flex-shrink-0" style="width: 35%; border-right: 1px solid #dee2e6;">
                                             <h6 class="fw-bold text-muted mb-3" style="font-size: 0.82rem; letter-spacing: 0.3px;">
-                                                <i class="bi bi-paperclip me-1 text-info"></i> Attachments
+                                                <i class="bi bi-paperclip me-1 text-info"></i> <?= t('Attachments') ?>
                                             </h6>
                                             <div id="perfAttachmentList" class="d-flex flex-column gap-2"></div>
                                         </div>
                                         <!-- RIGHT: Comments — always on the right -->
                                         <div class="p-3 bg-light flex-grow-1">
                                             <h6 class="fw-bold text-muted mb-2" style="font-size: 0.82rem; letter-spacing: 0.3px;">
-                                                <i class="bi bi-chat-left-text me-1"></i> Comments / Observations
+                                                <i class="bi bi-chat-left-text me-1"></i> <?= t('Comments / Observations') ?>
                                             </h6>
                                             <p id="perfReportComments" class="mb-0 text-dark" style="white-space: pre-wrap; font-style: italic;"></p>
                                         </div>
@@ -3492,7 +3492,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                             <div class="border-bottom pb-2 mb-2 mx-auto" style="width: 40%;"></div>
                                             <small class="text-uppercase fw-bold text-muted d-block" style="font-size: 0.6rem; letter-spacing: 1px;"></small>
                                             <div class="text-muted small">
-                                                This report was <strong>Printed</strong> by <span id="perfPrintUser" class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> 
+                                                <?= t('This report was') ?> <strong><?= t('Printed') ?></strong> by <span id="perfPrintUser" class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> 
                                                 on <span id="perfPrintTimestamp" class="text-dark fw-bold"><?= date('d M, Y \a\t H:i:s') ?></span>
                                             </div>
                                         </div>
@@ -3509,37 +3509,37 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- ── Supplier Payments (via purchase_orders) ── -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
                             <h5 class="fw-bold mb-0">
-                                <i class="bi bi-cash-stack me-2 text-success"></i>Payments
+                                <i class="bi bi-cash-stack me-2 text-success"></i><?= t('Payments') ?>
                                 <small class="text-muted fw-normal fs-6 ms-1">— <?= htmlspecialchars($supplier_view_name) ?></small>
                             </h5>
                             <div class="d-flex gap-2">
                                 <button class="btn btn-outline-primary btn-sm shadow-sm" onclick="loadSupplierProjectPayments()">
-                                    <i class="bi bi-arrow-clockwise"></i> Refresh
+                                    <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                                 </button>
                                 <button class="btn btn-success btn-sm shadow-sm" onclick="openSuppPaymentModal()">
-                                    <i class="bi bi-plus-circle me-1"></i> Record Payment
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Record Payment') ?>
                                 </button>
                             </div>
                         </div>
                         <div id="suppPaymentsTotalBar" class="alert alert-success py-2 small mb-3 d-none">
-                            <i class="bi bi-cash-coin me-1"></i>Total Paid: <strong id="suppPaymentsTotalAmt"></strong>
+                            <i class="bi bi-cash-coin me-1"></i><?= t('Total Paid:') ?> <strong id="suppPaymentsTotalAmt"></strong>
                         </div>
                         <div id="suppPaymentsContent">
                             <div class="py-5 text-center text-muted">
-                                <span class="spinner-border spinner-border-sm me-2"></span> Loading...
+                                <span class="spinner-border spinner-border-sm me-2"></span> <?= t('Loading...') ?>
                             </div>
                         </div>
 
                         <?php else: ?>
                         <!-- ── Sub-Contractor Payments ── -->
                         <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
-                            <h5 class="fw-bold mb-0"><i class="bi bi-cash-stack me-2 text-success"></i>Sub-Contractor Payments</h5>
+                            <h5 class="fw-bold mb-0"><i class="bi bi-cash-stack me-2 text-success"></i><?= t('Sub-Contractor Payments') ?></h5>
                             <button class="btn btn-success btn-sm shadow-sm" onclick="openScPaymentModal()">
-                                <i class="bi bi-plus-circle me-1"></i>Record Payment
+                                <i class="bi bi-plus-circle me-1"></i><?= t('Record Payment') ?>
                             </button>
                         </div>
                         <div id="scPaymentsTotalBar" class="alert alert-success py-2 small mb-3" style="display:none;">
-                            <i class="bi bi-cash-coin me-1"></i>Total Paid: <strong id="scPaymentsTotalAmt"></strong>
+                            <i class="bi bi-cash-coin me-1"></i><?= t('Total Paid:') ?> <strong id="scPaymentsTotalAmt"></strong>
                         </div>
                         <div class="table-responsive" style="overflow:visible;">
                             <table class="table table-hover align-middle border mb-0" id="scPaymentsTable">
@@ -3557,7 +3557,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </tr>
                                 </thead>
                                 <tbody id="scPaymentsBody">
-                                    <tr><td colspan="9" class="text-center py-4 text-muted small">Click the Payments tab to load data.</td></tr>
+                                    <tr><td colspan="9" class="text-center py-4 text-muted small"><?= t('Click the Payments tab to load data.') ?></td></tr>
                                 </tbody>
                             </table>
                         </div>
@@ -3582,7 +3582,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-hourglass-split" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">REVENUE (EXPECTED)</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('REVENUE (EXPECTED)') ?></p>
                                     <h6 class="fw-bold mb-0" id="expectedDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
                                 </div>
                             </div>
@@ -3598,7 +3598,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-clipboard2-check" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">REVENUE (EXECUTED)</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('REVENUE (EXECUTED)') ?></p>
                                     <h6 class="fw-bold mb-0" id="executedDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
                                 </div>
                             </div>
@@ -3614,7 +3614,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-cash-stack" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">Revenue (Billed)</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('Revenue (Billed)') ?></p>
                                     <h6 class="fw-bold mb-0" id="revenueDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
                                 </div>
                             </div>
@@ -3630,7 +3630,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-cash" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">Revenue (Un-Billed)</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('Revenue (Un-Billed)') ?></p>
                                     <h6 class="fw-bold mb-0" id="revenueUnbilledDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
                                 </div>
                             </div>
@@ -3649,7 +3649,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-check-circle" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">Paid</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('Paid') ?></p>
                                     <h6 class="fw-bold mb-0" id="paidDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
                                 </div>
                             </div>
@@ -3665,7 +3665,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-piggy-bank" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">Budget</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('Budget') ?></p>
                                     <h6 class="fw-bold mb-0" id="budgetDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
                                 </div>
                             </div>
@@ -3681,7 +3681,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-wallet2" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">Expenses</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('Expenses') ?></p>
                                     <h6 class="fw-bold mb-0" id="expenseDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
                                 </div>
                             </div>
@@ -3697,9 +3697,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <i class="bi bi-graph-up-arrow" id="profitIcon" style="color:#0f5132 !important; font-size:0.9rem;"></i>
                                 </div>
                                 <div class="w-100">
-                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;">Profit</p>
+                                    <p class="mb-0 text-uppercase fw-bold" style="font-size:clamp(0.45rem,1vw,0.55rem); letter-spacing:0.2px; color:#0f5132 !important; white-space:nowrap;"><?= t('Profit') ?></p>
                                     <h6 class="fw-bold mb-0" id="profitDisplay" style="color:#0f5132 !important; font-size:clamp(0.55rem,1.5vw,0.85rem); word-break:break-word; white-space:normal; line-height:1.2;">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h6>
-                                    <small class="d-block" id="profitMarginDisplay" style="font-size:clamp(0.4rem,0.8vw,0.5rem); color:#0f5132 !important; opacity:0.8; word-break:break-word;">0% margin</small>
+                                    <small class="d-block" id="profitMarginDisplay" style="font-size:clamp(0.4rem,0.8vw,0.5rem); color:#0f5132 !important; opacity:0.8; word-break:break-word;"><?= t('0% margin') ?></small>
                                 </div>
                             </div>
                         </div>
@@ -3717,8 +3717,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <!-- Project Overview -->
                 <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px; overflow: hidden;">
                     <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2 text-primary"></i> Project Overview</h6>
-                        <span id="activeProjectBadge" class="badge">Active</span>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2 text-primary"></i> <?= t('Project Overview') ?></h6>
+                        <span id="activeProjectBadge" class="badge"><?= t('Active') ?></span>
                     </div>
                     <div class="card-body p-0">
                         <div class="row g-0">
@@ -3741,9 +3741,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <!-- Populated by JS -->
                                 </div>
                                 
-                                <h6 class="fw-bold text-dark mb-2 border-top pt-3 print-page-break"><i class="bi bi-text-left me-2 text-primary"></i> Description</h6>
+                                <h6 class="fw-bold text-dark mb-2 border-top pt-3 print-page-break"><i class="bi bi-text-left me-2 text-primary"></i> <?= t('Description') ?></h6>
                                 <div id="descriptionDisplay" class="text-muted small lh-base mb-4" style="white-space: pre-wrap; max-height: 150px; overflow-y: auto;">
-                                    No description provided.
+                                    <?= t('No description provided.') ?>
                                 </div>
 
                                 <h6 class="text-muted text-uppercase small fw-bold mb-3 border-top pt-3"><?= t('Metrics Breakdown') ?></h6>
@@ -3756,20 +3756,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <!-- Budget Performance -->
                 <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px;">
                     <div class="card-header bg-white py-3 border-bottom">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up me-2 text-primary"></i> Budget Performance</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up me-2 text-primary"></i> <?= t('Budget Performance') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="row g-3 mb-3">
                             <div class="col-md-4">
-                                <small class="text-muted d-block mb-1">Budget Allocated</small>
+                                <small class="text-muted d-block mb-1"><?= t('Budget Allocated') ?></small>
                                 <h5 class="fw-bold mb-0 text-primary" id="budgetAllocated">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h5>
                             </div>
                             <div class="col-md-4">
-                                <small class="text-muted d-block mb-1">Amount Spent</small>
+                                <small class="text-muted d-block mb-1"><?= t('Amount Spent') ?></small>
                                 <h5 class="fw-bold mb-0 text-danger" id="budgetSpent">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h5>
                             </div>
                             <div class="col-md-4">
-                                <small class="text-muted d-block mb-1">Remaining</small>
+                                <small class="text-muted d-block mb-1"><?= t('Remaining') ?></small>
                                 <h5 class="fw-bold mb-0" id="budgetRemaining">0 <?= htmlspecialchars(bmsCompanyCurrency()) ?></h5>
                             </div>
                         </div>
@@ -3777,7 +3777,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Budget Utilization Progress -->
                         <div class="mb-3">
                             <div class="d-flex justify-content-between align-items-center mb-2">
-                                <small class="text-muted fw-bold">Budget Utilization</small>
+                                <small class="text-muted fw-bold"><?= t('Budget Utilization') ?></small>
                                 <span class="badge" id="utilizationBadge">0%</span>
                             </div>
                             <div class="progress" style="height: 20px; border-radius: 10px;">
@@ -3790,7 +3790,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Status Message -->
                         <div id="budgetStatusMessage" class="alert mb-0" role="alert">
                             <i class="bi bi-info-circle me-2"></i>
-                            <span id="budgetStatusText">Calculating budget status...</span>
+                            <span id="budgetStatusText"><?= t('Calculating budget status...') ?></span>
                         </div>
                     </div>
                 </div>
@@ -3801,19 +3801,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <!-- Timeline -->
                 <div class="card shadow-sm border-0 mb-4" style="border-radius: 12px;">
                     <div class="card-header bg-white py-3 border-bottom">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i> PROJECT DURATION</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2 text-primary"></i> <?= t('PROJECT DURATION') ?></h6>
                     </div>
                     <div class="card-body p-0 p-md-4">
                         <div class="row g-1 mb-4">
                             <div class="col-6">
                                 <div class="p-2 py-4 rounded-3 bg-light border-start border-4 border-success shadow-sm timeline-summary-card d-flex flex-column justify-content-center align-items-center text-center" style="min-height: 85px;">
-                                    <small class="text-secondary text-uppercase fw-bold mb-1 text-nowrap" style="font-size: 12px; letter-spacing: 0.5px;">START DATE</small>
+                                    <small class="text-secondary text-uppercase fw-bold mb-1 text-nowrap" style="font-size: 12px; letter-spacing: 0.5px;"><?= t('START DATE') ?></small>
                                     <div class="fw-bold text-dark date-value text-nowrap" id="startDateDisplay" style="font-size: 11px;">N/A</div>
                                 </div>
                             </div>
                             <div class="col-6">
                                 <div class="p-2 py-4 rounded-3 bg-light border-start border-4 border-danger shadow-sm timeline-summary-card d-flex flex-column justify-content-center align-items-center text-center" style="min-height: 85px;">
-                                    <small class="text-secondary text-uppercase fw-bold mb-1 text-nowrap" style="font-size: 12px; letter-spacing: 0.5px;">END DATE</small>
+                                    <small class="text-secondary text-uppercase fw-bold mb-1 text-nowrap" style="font-size: 12px; letter-spacing: 0.5px;"><?= t('END DATE') ?></small>
                                     <div class="fw-bold text-dark date-value text-nowrap" id="deadlineDisplay" style="font-size: 11px;">N/A</div>
                                 </div>
                             </div>
@@ -3825,11 +3825,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             
                             <div class="d-flex justify-content-between align-items-start mb-3 position-relative">
                                 <div>
-                                    <small class="text-uppercase fw-bold" style="font-size: 0.6rem; letter-spacing: 1.5px; opacity: 0.9;">Time status</small>
+                                    <small class="text-uppercase fw-bold" style="font-size: 0.6rem; letter-spacing: 1.5px; opacity: 0.9;"><?= t('Time status') ?></small>
                                     <h4 class="fw-bold mb-0 mt-1" id="daysRemainingFocus"><?= t('Calculating...') ?></h4>
                                 </div>
                                 <div class="badge bg-white text-primary rounded-pill px-3 py-2 fw-bold shadow-sm ms-auto" style="font-size: 0.75rem;" id="totalDurationBadge">
-                                    -- Days Total
+                                    -- <?= t('Days Total') ?>
                                 </div>
                             </div>
                             
@@ -3838,7 +3838,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                             
                             <div class="d-flex justify-content-between align-items-center mt-2 small fw-semibold position-relative">
-                                <span id="timeDescriptor"><i class="bi bi-activity me-1"></i>Calculating status...</span>
+                                <span id="timeDescriptor"><i class="bi bi-activity me-1"></i><?= t('Calculating status...') ?></span>
                                 
                             </div>
                         </div>
@@ -3848,15 +3848,15 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <!-- Priority & Status -->
                 <div class="card shadow-sm border-0 mb-4 print-page-break" style="border-radius: 12px;">
                     <div class="card-header bg-white py-3 border-bottom">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-flag me-2"></i> Priority & Status</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-flag me-2"></i> <?= t('Priority & Status') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="mb-3">
-                            <small class="text-muted d-block mb-2">Priority Level</small>
-                            <span id="priorityBadge" class="priority-badge">NOT SET</span>
+                            <small class="text-muted d-block mb-2"><?= t('Priority Level') ?></small>
+                            <span id="priorityBadge" class="priority-badge"><?= t('NOT SET') ?></span>
                         </div>
                         <div>
-                            <small class="text-muted d-block mb-2">Current Status</small>
+                            <small class="text-muted d-block mb-2"><?= t('Current Status') ?></small>
                             <h5 class="fw-bold mb-0 text-capitalize" id="statusTextDisplay"><?= t('Planning') ?></h5>
                         </div>
                     </div>
@@ -3865,12 +3865,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <!-- System Meta -->
                 <div class="card shadow-sm border-0 d-print-none" style="border-radius: 12px;">
                     <div class="card-header bg-white py-3 border-bottom">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i> System Info</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-clock-history me-2"></i> <?= t('System Info') ?></h6>
                     </div>
                     <div class="card-body p-4 small text-muted">
-                        <div class="mb-2"><strong>ID:</strong> #<span id="projectIdMeta"></span></div>
-                        <div class="mb-2"><strong>Created:</strong> <span id="createdAtMeta"></span></div>
-                        <div class="mb-0"><strong>Updated:</strong> <span id="updatedAtMeta"></span></div>
+                        <div class="mb-2"><strong><?= t('ID:') ?></strong> #<span id="projectIdMeta"></span></div>
+                        <div class="mb-2"><strong><?= t('Created:') ?></strong> <span id="createdAtMeta"></span></div>
+                        <div class="mb-0"><strong><?= t('Updated:') ?></strong> <span id="updatedAtMeta"></span></div>
                     </div>
                 </div>
             </div>
@@ -3883,18 +3883,18 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-warning py-3 px-4">
-                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-pencil me-2"></i>Edit Milestone</h6>
+                <h6 class="modal-title fw-bold mb-0"><i class="bi bi-pencil me-2"></i><?= t('Edit Milestone') ?></h6>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
                 <input type="hidden" id="msEditRowId">
                 <div class="mb-3">
-                    <label class="form-label fw-bold small">Description <span class="text-danger">*</span></label>
+                    <label class="form-label fw-bold small"><?= t('Description') ?> <span class="text-danger">*</span></label>
                     <textarea class="form-control" id="msEditDesc" rows="3" placeholder="<?= t('Milestone description...') ?>"></textarea>
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small"><?= t('Unit') ?></label>
-                    <input type="text" class="form-control" id="msEditUnit" placeholder="e.g. days, pcs, %">
+                    <input type="text" class="form-control" id="msEditUnit" placeholder="<?= htmlspecialchars(t('e.g. days, pcs, %')) ?>">
                 </div>
                 <div class="mb-3">
                     <label class="form-label fw-bold small"><?= t('Scope (%)') ?></label>
@@ -3906,9 +3906,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
             <div class="modal-footer bg-light px-4 py-3">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-warning text-dark fw-bold px-4" onclick="saveMilestoneEditModal()">
-                    <i class="bi bi-check-lg me-1"></i>Save
+                    <i class="bi bi-check-lg me-1"></i><?= t('Save') ?>
                 </button>
             </div>
         </div>
@@ -3920,7 +3920,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-info text-white p-4">
-                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Edit Document Details</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i><?= t('Edit Document Details') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editDocMetaForm">
@@ -3933,19 +3933,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="mb-3">
                         <label class="form-label fw-bold small"><?= t('Source / Category') ?></label>
                         <select class="form-select" name="source_select" id="edit_source_select" required>
-                            <option value="Project Asset">Project Asset</option>
-                            <option value="Payment Voucher">Payment Voucher</option>
-                            <option value="Budget Allocation">Budget Allocation</option>
-                            <option value="Invoice / Sales">Invoice / Sales</option>
-                            <option value="Purchase Order">Purchase Order</option>
-                            <option value="Other">Other (Write Manually)</option>
+                            <option value="Project Asset"><?= t('Project Asset') ?></option>
+                            <option value="Payment Voucher"><?= t('Payment Voucher') ?></option>
+                            <option value="Budget Allocation"><?= t('Budget Allocation') ?></option>
+                            <option value="Invoice / Sales"><?= t('Invoice / Sales') ?></option>
+                            <option value="Purchase Order"><?= t('Purchase Order') ?></option>
+                            <option value="Other"><?= t('Other (Write Manually)') ?></option>
                         </select>
                         <input type="text" class="form-control mt-2" name="source_manual" id="edit_source_manual" style="display: none;" placeholder="<?= t('Enter custom source...') ?>">
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-4">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-info text-white px-4">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-info text-white px-4"><?= t('Save Changes') ?></button>
                 </div>
             </form>
         </div>
@@ -3957,7 +3957,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white p-4">
-                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Edit Project</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i><?= t('Edit Project') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editProjectForm">
@@ -3965,13 +3965,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-12">
-                            <label class="form-label fw-bold">Project Name <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Project Name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="project_name" id="edit_project_name" required>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-bold">Client/Employer <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Client/Employer') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="customer_id" id="edit_customerSelect" required>
-                                <option value="">Select Customer</option>
+                                <option value=""><?= t('Select Customer') ?></option>
                                 <?php foreach ($customers as $c): ?>
                                     <option value="<?= $c['customer_id'] ?>" data-name="<?= htmlspecialchars($c['customer_name'] . ($c['company_name'] ? ' (' . $c['company_name'] . ')' : '')) ?>">
                                         <?= htmlspecialchars($c['customer_name'] . ($c['company_name'] ? ' (' . $c['company_name'] . ')' : '')) ?>
@@ -3981,17 +3981,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <input type="hidden" name="client_name" id="edit_client_name_hidden">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Discipline <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Discipline') ?> <span class="text-danger">*</span></label>
                             <div class="modern-other-container" id="edit_disciplineContainer">
                                 <select class="form-select" name="discipline" id="edit_discipline" onchange="handleModernOther(this)" required>
-                                    <option value="">Select Discipline</option>
-                                    <option value="Electrical works">Electrical works</option>
-                                    <option value="Civil Works">Civil Works</option>
-                                    <option value="Building Work">Building Work</option>
-                                    <option value="mechanical works">mechanical works</option>
-                                    <option value="Telecommunication">Telecommunication</option>
-                                    <option value="Renewable Energy works">Renewable Energy works</option>
-                                    <option value="Other">Other (Specify...)</option>
+                                    <option value=""><?= t('Select Discipline') ?></option>
+                                    <option value="Electrical works"><?= t('Electrical works') ?></option>
+                                    <option value="Civil Works"><?= t('Civil Works') ?></option>
+                                    <option value="Building Work"><?= t('Building Work') ?></option>
+                                    <option value="mechanical works"><?= t('mechanical works') ?></option>
+                                    <option value="Telecommunication"><?= t('Telecommunication') ?></option>
+                                    <option value="Renewable Energy works"><?= t('Renewable Energy works') ?></option>
+                                    <option value="Other"><?= t('Other (Specify...)') ?></option>
                                 </select>
                                 <div class="modern-input-wrapper mt-2" style="display:none;">
                                     <div class="input-group">
@@ -4002,14 +4002,14 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Position <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Position') ?> <span class="text-danger">*</span></label>
                             <div class="modern-other-container" id="edit_positionContainer">
                                 <select class="form-select" name="role_position" id="edit_role_position" onchange="handleModernOther(this)" required>
-                                    <option value="">Select Position</option>
-                                    <option value="Main Contractor">Main Contractor</option>
-                                    <option value="Sub Contractor">Sub Contractor</option>
-                                    <option value="Supplier">Supplier</option>
-                                    <option value="Other">Other (Specify...)</option>
+                                    <option value=""><?= t('Select Position') ?></option>
+                                    <option value="Main Contractor"><?= t('Main Contractor') ?></option>
+                                    <option value="Sub Contractor"><?= t('Sub Contractor') ?></option>
+                                    <option value="Supplier"><?= t('Supplier') ?></option>
+                                    <option value="Other"><?= t('Other (Specify...)') ?></option>
                                 </select>
                                 <div class="modern-input-wrapper mt-2" style="display:none;">
                                     <div class="input-group">
@@ -4029,7 +4029,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <input type="text" class="form-control" name="project_manager" id="edit_project_manager">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Start Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Start Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="start_date" id="edit_start_date" required>
                         </div>
                         <div class="col-md-4">
@@ -4039,20 +4039,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <label class="form-label fw-bold"><?= t('Priority') ?></label>
                             <select class="form-select" name="priority" id="edit_priority">
-                                <option value="low">Low</option>
-                                <option value="medium">Medium</option>
-                                <option value="high">High</option>
-                                <option value="urgent">Urgent</option>
+                                <option value="low"><?= t('Low') ?></option>
+                                <option value="medium"><?= t('Medium') ?></option>
+                                <option value="high"><?= t('High') ?></option>
+                                <option value="urgent"><?= t('Urgent') ?></option>
                             </select>
                         </div>
                         <div class="col-md-12">
                             <label class="form-label fw-bold"><?= t('Status') ?></label>
                             <select class="form-select" name="status" id="edit_status">
-                                <option value="planning">Planning</option>
-                                <option value="active">Active</option>
-                                <option value="on_hold">On Hold</option>
-                                <option value="completed">Completed</option>
-                                <option value="cancelled">Cancelled</option>
+                                <option value="planning"><?= t('Planning') ?></option>
+                                <option value="active"><?= t('Active') ?></option>
+                                <option value="on_hold"><?= t('On Hold') ?></option>
+                                <option value="completed"><?= t('Completed') ?></option>
+                                <option value="cancelled"><?= t('Cancelled') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
@@ -4062,9 +4062,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-4">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-check-circle me-1"></i> Save Changes
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?>
                     </button>
                 </div>
             </form>
@@ -4079,7 +4079,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Expense Detail</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i><?= t('Edit Expense Detail') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="expenseActionForm">
@@ -4089,29 +4089,29 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Expense Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Expense Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="expense_date" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Expense Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Expense Type') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <select class="form-select expense-type-sel" name="expense_type" id="edit_expense_type" required>
-                                    <option value="">Select Type</option>
+                                    <option value=""><?= t('Select Type') ?></option>
                                 </select>
-                                <button type="button" class="btn btn-outline-primary" onclick="openExpenseConfigModal()" title="Manage Types & Categories">
+                                <button type="button" class="btn btn-outline-primary" onclick="openExpenseConfigModal()" title="<?= htmlspecialchars(t('Manage Types & Categories')) ?>">
                                     <i class="bi bi-plus-lg"></i>
                                 </button>
                             </div>
                         </div>
 
                         <div class="col-12 edit-expense-category-block" style="display: none;">
-                            <label class="form-label fw-bold text-primary"><i class="bi bi-tags-fill me-1"></i>Expense Category</label>
+                            <label class="form-label fw-bold text-primary"><i class="bi bi-tags-fill me-1"></i><?= t('Expense Category') ?></label>
                             <div id="proj_edit_cascade_container"></div>
                             <input type="hidden" name="category_id" id="proj_edit_selected_cat">
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Amount (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light fw-bold text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 <input type="number" class="form-control fw-bold border-primary" name="amount" id="edit_ex_amount" step="0.01" required placeholder="0.00">
@@ -4119,35 +4119,35 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </div>
 
                         <div class="col-md-6">
-                            <label for="edit_ex_bank_account_id" class="form-label fw-bold">Paid From <span class="text-danger">*</span></label>
+                            <label for="edit_ex_bank_account_id" class="form-label fw-bold"><?= t('Paid From') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2" name="bank_account_id" id="edit_ex_bank_account_id" required>
-                                <option value="">Select account…</option>
+                                <option value=""><?= t('Select account…') ?></option>
                                 <?php foreach (cashBankAccounts($pdo) as $acc): ?>
                                     <option value="<?= $acc['account_id'] ?>"><?= htmlspecialchars((!empty($acc['account_code']) ? $acc['account_code'] . ' — ' : '') . $acc['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text text-muted">The cash/bank account the money is paid from.</div>
+                            <div class="form-text text-muted"><?= t('The cash/bank account the money is paid from.') ?></div>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('Paid To Type') ?></label>
                             <select class="form-select" name="paid_to_type" id="edit_ex_paid_to_type">
-                                <option value="">General / Other</option>
-                                <option value="supplier">Supplier</option>
-                                <option value="staff">Staff (Employee)</option>
-                                <option value="sub_contractor">Sub Contractor</option>
+                                <option value=""><?= t('General / Other') ?></option>
+                                <option value="supplier"><?= t('Supplier') ?></option>
+                                <option value="staff"><?= t('Staff (Employee)') ?></option>
+                                <option value="sub_contractor"><?= t('Sub Contractor') ?></option>
                             </select>
                         </div>
 
                         <div class="col-md-6 d-none" id="edit_paid_to_id_block">
                             <label class="form-label fw-bold" id="edit_paid_to_id_label"><?= t('Payee') ?></label>
                             <select class="form-select" name="paid_to_id" id="edit_paid_to_id_select">
-                                <option value="">Select...</option>
+                                <option value=""><?= t('Select...') ?></option>
                             </select>
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Description') ?> <span class="text-danger">*</span></label>
                             <textarea class="form-control" name="description" rows="3" required placeholder="<?= t('Explain why this expense happened...') ?>"></textarea>
                         </div>
                         <div class="col-12">
@@ -4157,8 +4157,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-3">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4 shadow-sm"><i class="bi bi-save me-1"></i> Update Expense</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-4 shadow-sm"><i class="bi bi-save me-1"></i> <?= t('Update Expense') ?></button>
                 </div>
             </form>
         </div>
@@ -4171,7 +4171,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white p-4" style="background: linear-gradient(135deg, #4e73df 0%, #224abe 100%);">
                 <div>
-                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-wallet2 me-2"></i>Record Project Expense</h5>
+                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-wallet2 me-2"></i><?= t('Record Project Expense') ?></h5>
                   
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -4182,29 +4182,29 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label for="ex_expense_date" class="form-label fw-bold">Expense Date <span class="text-danger">*</span></label>
+                            <label for="ex_expense_date" class="form-label fw-bold"><?= t('Expense Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="expense_date" id="ex_expense_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Expense Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Expense Type') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <select class="form-select expense-type-sel" name="expense_type" id="ex_expense_type" required>
-                                    <option value="">Select Type</option>
+                                    <option value=""><?= t('Select Type') ?></option>
                                 </select>
-                                <button type="button" class="btn btn-outline-primary" onclick="openExpenseConfigModal()" title="Manage Types & Categories">
+                                <button type="button" class="btn btn-outline-primary" onclick="openExpenseConfigModal()" title="<?= htmlspecialchars(t('Manage Types & Categories')) ?>">
                                     <i class="bi bi-plus-lg"></i>
                                 </button>
                             </div>
                         </div>
 
                         <div class="col-12 add-expense-category-block" style="display: none;">
-                            <label class="form-label fw-bold text-primary"><i class="bi bi-tags-fill me-1"></i>Expense Category</label>
+                            <label class="form-label fw-bold text-primary"><i class="bi bi-tags-fill me-1"></i><?= t('Expense Category') ?></label>
                             <div id="proj_add_cascade_container"></div>
                             <input type="hidden" name="category_id" id="proj_add_selected_cat">
                         </div>
 
                         <div class="col-md-6">
-                            <label for="ex_amount" class="form-label fw-bold">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
+                            <label for="ex_amount" class="form-label fw-bold"><?= t('Amount (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text bg-light fw-bold text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 <input type="number" class="form-control fw-bold border-primary" name="amount" id="ex_amount" step="0.01" required placeholder="0.00">
@@ -4212,35 +4212,35 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </div>
 
                         <div class="col-md-6">
-                            <label for="ex_bank_account_id" class="form-label fw-bold">Paid From <span class="text-danger">*</span></label>
+                            <label for="ex_bank_account_id" class="form-label fw-bold"><?= t('Paid From') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2" name="bank_account_id" id="ex_bank_account_id" required>
-                                <option value="">Select account…</option>
+                                <option value=""><?= t('Select account…') ?></option>
                                 <?php foreach (cashBankAccounts($pdo) as $acc): ?>
                                     <option value="<?= $acc['account_id'] ?>"><?= htmlspecialchars((!empty($acc['account_code']) ? $acc['account_code'] . ' — ' : '') . $acc['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text text-muted">The cash/bank account the money is paid from.</div>
+                            <div class="form-text text-muted"><?= t('The cash/bank account the money is paid from.') ?></div>
                         </div>
 
                         <div class="col-md-6">
                             <label for="ex_paid_to_type" class="form-label fw-bold"><?= t('Paid To Type') ?></label>
                             <select class="form-select" name="paid_to_type" id="ex_paid_to_type">
-                                <option value="">General / Other</option>
-                                <option value="supplier">Supplier</option>
-                                <option value="staff">Staff (Employee)</option>
-                                <option value="sub_contractor">Sub Contractor</option>
+                                <option value=""><?= t('General / Other') ?></option>
+                                <option value="supplier"><?= t('Supplier') ?></option>
+                                <option value="staff"><?= t('Staff (Employee)') ?></option>
+                                <option value="sub_contractor"><?= t('Sub Contractor') ?></option>
                             </select>
                         </div>
 
                         <div class="col-md-6 d-none" id="proj_paid_to_id_block">
                             <label class="form-label fw-bold" id="proj_paid_to_id_label"><?= t('Payee') ?></label>
                             <select class="form-select" name="paid_to_id" id="proj_paid_to_id_select">
-                                <option value="">Select...</option>
+                                <option value=""><?= t('Select...') ?></option>
                             </select>
                         </div>
 
                         <div class="col-12">
-                            <label for="ex_description" class="form-label fw-bold">Description <span class="text-danger">*</span></label>
+                            <label for="ex_description" class="form-label fw-bold"><?= t('Description') ?> <span class="text-danger">*</span></label>
                             <textarea class="form-control" name="description" id="ex_description" rows="3" required placeholder="<?= t('Explain why this expense happened') ?>"></textarea>
                         </div>
                         <div class="col-12">
@@ -4250,9 +4250,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-3">
-                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 shadow-sm fw-bold" id="btnSaveExpense">
-                        <i class="bi bi-save me-1"></i> Record Expense
+                        <i class="bi bi-save me-1"></i> <?= t('Record Expense') ?>
                     </button>
                 </div>
             </form>
@@ -4266,8 +4266,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white p-4" style="background: linear-gradient(135deg, #0d6efd 0%, #0a58ca 100%);">
                 <div>
-                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-receipt-cutoff me-2"></i>Create Payment Voucher</h5>
-                    <small class="opacity-75">Sequential Financial Workflow: Link Expenses to Payments</small>
+                    <h5 class="modal-title fw-bold mb-0"><i class="bi bi-receipt-cutoff me-2"></i><?= t('Create Payment Voucher') ?></h5>
+                    <small class="opacity-75"><?= t('Sequential Financial Workflow: Link Expenses to Payments') ?></small>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -4278,9 +4278,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Expense/Category Selection -->
                         <div class="col-12">
-                            <label class="form-label fw-bold"><i class="bi bi-link-45deg me-1 text-primary"></i>Link to Specific Project Expense / Category *</label>
+                            <label class="form-label fw-bold"><i class="bi bi-link-45deg me-1 text-primary"></i><?= t('Link to Specific Project Expense / Category') ?> *</label>
                             <select class="form-select select2" name="expense_id" id="vc_expense_id" required onchange="vcOnExpenseChange(this.value)">
-                                <option value="">⏳ Loading project data...</option>
+                                <option value=""><?= t('⏳ Loading project data...') ?></option>
                             </select>
                             <input type="hidden" name="category_id" id="vc_category_id_hidden">
                         </div>
@@ -4290,11 +4290,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="alert alert-info border-0 shadow-sm d-flex justify-content-between align-items-center mb-0 py-2">
                                 <div>
                                     <i class="bi bi-calculator me-2"></i>
-                                    <span class="small fw-bold">Total Expense:</span> <span id="vc_total_exp" class="fw-bold">0.00</span> |
-                                    <span class="small fw-bold">Paid So Far:</span> <span id="vc_already_paid" class="fw-bold">0.00</span>
+                                    <span class="small fw-bold"><?= t('Total Expense:') ?></span> <span id="vc_total_exp" class="fw-bold">0.00</span> |
+                                    <span class="small fw-bold"><?= t('Paid So Far:') ?></span> <span id="vc_already_paid" class="fw-bold">0.00</span>
                                 </div>
                                 <div class="text-end">
-                                    <span class="small fw-bold">REMAINING:</span> 
+                                    <span class="small fw-bold"><?= t('REMAINING:') ?></span> 
                                     <span id="vc_remaining" class="badge bg-primary fs-6">0.00 <?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
                             </div>
@@ -4302,7 +4302,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Payee Name -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Payee Name <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Payee Name') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="bi bi-person"></i></span>
                                 <input type="text" class="form-control" name="payee_name" id="vc_payee_name" placeholder="<?= t('Who are we paying?') ?>" required>
@@ -4311,13 +4311,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Date -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Voucher Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Voucher Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date" id="vc_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
 
                         <!-- Amount -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Payment Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Payment Amount (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text fw-bold text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 <input type="number" class="form-control fw-bold border-primary" name="amount" id="vc_amount" step="0.01" min="0.01" required placeholder="0.00" oninput="vcUpdateAmountWords(this.value)">
@@ -4329,10 +4329,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('Payment Method') ?></label>
                             <select class="form-select" name="payment_method" id="vc_payment_method">
-                                <option value="cash">Cash</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="mobile_money">Mobile Money</option>
+                                <option value="cash"><?= t('Cash') ?></option>
+                                <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                                <option value="cheque"><?= t('Cheque') ?></option>
+                                <option value="mobile_money"><?= t('Mobile Money') ?></option>
                             </select>
                         </div>
 
@@ -4347,15 +4347,15 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Description -->
                         <div class="col-12">
-                            <label class="form-label fw-bold">Description / Purpose <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Description / Purpose') ?> <span class="text-danger">*</span></label>
                             <textarea class="form-control" name="description" id="vc_description" rows="2" placeholder="<?= t('Reference invoice, receipt, or reason for payment...') ?>" required></textarea>
                         </div>
 
                         <!-- Upload Proof -->
                         <div class="col-md-6">
-                            <label class="form-label fw-bold"><i class="bi bi-paperclip me-1"></i>Upload Receipt / Proof</label>
+                            <label class="form-label fw-bold"><i class="bi bi-paperclip me-1"></i><?= t('Upload Receipt / Proof') ?></label>
                             <input type="file" class="form-control" name="attachment" id="vc_attachment">
-                            <small class="text-muted">Will appear in Project Docs.</small>
+                            <small class="text-muted"><?= t('Will appear in Project Docs.') ?></small>
                         </div>
 
                         <!-- Reference Number -->
@@ -4371,20 +4371,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('Expense Account') ?></label>
                             <select class="form-select select2" name="expense_account_id" id="vc_expense_account_id">
-                                <option value="">Select expense account</option>
+                                <option value=""><?= t('Select expense account') ?></option>
                                 <?php foreach ($expense_accounts as $ea): ?>
                                 <option value="<?= (int)$ea['account_id'] ?>"><?= htmlspecialchars($ea['account_code'] . ' — ' . $ea['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">The cost is booked here (P&amp;L) when the voucher is approved.</small>
+                            <small class="text-muted"><?= t('The cost is booked here (P&L) when the voucher is approved.') ?></small>
                         </div>
 
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-3 border-top">
-                    <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary px-3" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 shadow-sm fw-bold" id="btnSaveVoucher">
-                        <i class="bi bi-check-all me-1"></i> Confirm & Generate Voucher
+                        <i class="bi bi-check-all me-1"></i> <?= t('Confirm & Generate Voucher') ?>
                     </button>
                 </div>
             </form>
@@ -4454,7 +4454,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <!-- Payment History -->
                 <div class="mt-3 p-4 bg-light rounded-4" id="pv_detail_payments_section" style="display:none;">
                     <label class="small text-muted text-uppercase fw-bold d-block mb-2">
-                        <i class="bi bi-clock-history me-1"></i>Payment History
+                        <i class="bi bi-clock-history me-1"></i><?= t('Payment History') ?>
                     </label>
                     <div id="pv_detail_payments_list"></div>
                 </div>
@@ -4462,24 +4462,24 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="mt-4 px-2">
                     <div class="row text-center">
                         <div class="col-4">
-                            <div class="py-2 border-bottom mb-2"><small class="text-muted">Prepared By</small></div>
-                            <p class="fw-bold small mb-0" id="pv_detail_user">System</p>
+                            <div class="py-2 border-bottom mb-2"><small class="text-muted"><?= t('Prepared By') ?></small></div>
+                            <p class="fw-bold small mb-0" id="pv_detail_user"><?= t('System') ?></p>
                         </div>
                         <div class="col-4">
-                            <div class="py-2 border-bottom mb-2"><small class="text-muted">Checked By</small></div>
+                            <div class="py-2 border-bottom mb-2"><small class="text-muted"><?= t('Checked By') ?></small></div>
                             <p class="small text-muted mb-0">________________</p>
                         </div>
                         <div class="col-4">
-                            <div class="py-2 border-bottom mb-2"><small class="text-muted">Authorized By</small></div>
+                            <div class="py-2 border-bottom mb-2"><small class="text-muted"><?= t('Authorized By') ?></small></div>
                             <p class="small text-muted mb-0">________________</p>
                         </div>
                     </div>
                 </div>
             </div>
             <div class="modal-footer border-0 bg-light py-3" style="border-bottom-left-radius:20px;border-bottom-right-radius:20px;">
-                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary px-4" data-bs-dismiss="modal"><?= t('Close') ?></button>
                 <button type="button" class="btn btn-primary px-4 fw-bold" id="pv_detail_print_btn">
-                    <i class="bi bi-printer me-2"></i>Print Voucher
+                    <i class="bi bi-printer me-2"></i><?= t('Print Voucher') ?>
                 </button>
             </div>
         </div>
@@ -4491,7 +4491,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-cash-coin me-2"></i>Record Payment</h5>
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-2"></i><?= t('Record Payment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="payVoucherForm" autocomplete="off">
@@ -4501,55 +4501,55 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                     <div class="rounded p-3 mb-3" style="background:#e7f0ff;border:1px solid #b6ccfe;">
                         <div class="d-flex justify-content-between small">
-                            <span class="text-muted">Voucher</span><strong id="pay_voucher_no">—</strong>
+                            <span class="text-muted"><?= t('Voucher') ?></span><strong id="pay_voucher_no">—</strong>
                         </div>
                         <div class="d-flex justify-content-between small">
-                            <span class="text-muted">Payee</span><strong id="pay_payee">—</strong>
+                            <span class="text-muted"><?= t('Payee') ?></span><strong id="pay_payee">—</strong>
                         </div>
                         <div class="d-flex justify-content-between small mt-1">
-                            <span class="text-muted">Total Amount</span><strong id="pay_amount">—</strong>
+                            <span class="text-muted"><?= t('Total Amount') ?></span><strong id="pay_amount">—</strong>
                         </div>
                         <div class="d-flex justify-content-between small">
-                            <span class="text-muted">Already Paid</span><strong class="text-success" id="pay_already_paid">—</strong>
+                            <span class="text-muted"><?= t('Already Paid') ?></span><strong class="text-success" id="pay_already_paid">—</strong>
                         </div>
                         <div class="d-flex justify-content-between mt-1">
-                            <span class="text-muted fw-bold">Outstanding Balance</span>
+                            <span class="text-muted fw-bold"><?= t('Outstanding Balance') ?></span>
                             <strong class="text-danger fs-5" id="pay_balance_due">—</strong>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Amount to Pay Now <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-muted"><?= t('Amount to Pay Now') ?> <span class="text-danger">*</span></label>
                         <div class="input-group">
                             <span class="input-group-text bg-light border-end-0"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                             <input type="number" class="form-control border-start-0 fw-bold" name="payment_amount"
                                    id="pay_payment_amount" step="0.01" min="0.01" required>
                         </div>
-                        <small class="text-muted">Enter less than the balance to record a partial payment.</small>
+                        <small class="text-muted"><?= t('Enter less than the balance to record a partial payment.') ?></small>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label fw-bold small text-muted">Paid From (Bank/Cash) <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small text-muted"><?= t('Paid From (Bank/Cash)') ?> <span class="text-danger">*</span></label>
                         <select class="form-select select2-static" name="paid_from_account_id" id="pay_paid_from" required>
-                            <option value="">Select cash/bank account…</option>
+                            <option value=""><?= t('Select cash/bank account…') ?></option>
                             <?php foreach (cashBankAccounts($pdo) as $cb): ?>
                                 <option value="<?= (int)$cb['account_id'] ?>"><?= htmlspecialchars(($cb['account_code'] ? $cb['account_code'] . ' — ' : '') . $cb['account_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">The cash/bank account the money leaves from (Cr on the GL).</small>
+                        <small class="text-muted"><?= t('The cash/bank account the money leaves from (Cr on the GL).') ?></small>
                     </div>
                     <div class="row g-3">
                         <div class="col-6">
-                            <label class="form-label fw-bold small text-muted">Payment Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small text-muted"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="payment_date" id="pay_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-6">
                             <label class="form-label fw-bold small text-muted"><?= t('Method') ?></label>
                             <select class="form-select" name="payment_method" id="pay_method">
-                                <option value="cash">Cash</option>
-                                <option value="cheque">Cheque</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="mobile_money">Mobile Money</option>
+                                <option value="cash"><?= t('Cash') ?></option>
+                                <option value="cheque"><?= t('Cheque') ?></option>
+                                <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                                <option value="mobile_money"><?= t('Mobile Money') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
@@ -4562,12 +4562,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                     </div>
                     <div class="alert alert-light border mt-3 mb-0 small text-muted">
-                        <i class="bi bi-info-circle me-1"></i> Posts <strong>Dr Accrued Expenses / Cr Bank</strong> to the GL for this payment amount.
+                        <i class="bi bi-info-circle me-1"></i> <?= t('Posts') ?> <strong><?= t('Dr Accrued Expenses / Cr Bank') ?></strong> <?= t('to the GL for this payment amount.') ?>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Record Payment</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Record Payment') ?></button>
                 </div>
             </form>
         </div>
@@ -4581,7 +4581,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white py-3" style="background:#0d6efd;">
-                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i>CREATE MATERIALS</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i><?= t('CREATE MATERIALS') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="procAddNipMaterialsForm" style="display:flex;flex-direction:column;overflow:hidden;flex:1 1 auto;min-height:0;">
@@ -4589,9 +4589,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="modal-body p-4" style="overflow-y:auto;flex:1 1 auto;">
                     <div id="procMlAddMsg" class="mb-3"></div>
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Material List Name <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Material List Name') ?> <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="name" id="procMlAddName" rows="2" required
-                            placeholder="e.g. Foundation Materials for Block A"
+                            placeholder="<?= htmlspecialchars(t('e.g. Foundation Materials for Block A')) ?>"
                             style="resize:vertical;white-space:pre-wrap;word-wrap:break-word;"></textarea>
                     </div>
                     <div class="row g-3 mb-4">
@@ -4599,16 +4599,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <label class="form-label fw-bold small"><?= t('Project') ?></label>
                             <input type="text" class="form-control form-control-sm bg-light" readonly
                                 value="<?= htmlspecialchars($project_name ?? '') ?>">
-                            <div class="form-text">Linked to this project automatically.</div>
+                            <div class="form-text"><?= t('Linked to this project automatically.') ?></div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Warehouse') ?></label>
                             <select name="warehouse_id" id="procMlAddWarehouse" class="form-select form-select-sm" onchange="procMlAddWarehouseChanged()">
-                                <option value="">— Loading… —</option>
+                                <option value="">— <?= t('Loading…') ?> —</option>
                             </select>
                         </div>
                     </div>
-                    <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i>Non-Inventory Products</h6>
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i><?= t('Non-Inventory Products') ?></h6>
                     <div class="table-responsive rounded-3 border" style="overflow-x:auto;overflow-y:visible;">
                         <table class="table table-hover align-middle mb-0" id="procMlAddTable">
                             <thead class="text-white text-center" style="background:#0d6efd;">
@@ -4624,7 +4624,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <tr>
                                     <td colspan="4" class="ps-3 py-3">
                                         <button type="button" class="btn btn-sm btn-outline-primary fw-bold px-3 shadow-sm" onclick="procMlAddRow()">
-                                            <i class="bi bi-plus-circle me-1"></i> Add NIP
+                                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add NIP') ?>
                                         </button>
                                     </td>
                                 </tr>
@@ -4633,9 +4633,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-white border-top d-flex justify-content-between">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" id="procMlAddSaveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Save Materials
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Materials') ?>
                     </button>
                 </div>
             </form>
@@ -4651,7 +4651,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white py-3" style="background:#0d6efd;">
                 <h5 class="modal-title fw-bold" id="procMlViewDetailsTitle">
-                    <i class="bi bi-layout-text-window me-2"></i>Material Details
+                    <i class="bi bi-layout-text-window me-2"></i><?= t('Material Details') ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -4659,9 +4659,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
             </div>
             <div class="modal-footer bg-white border-top d-flex justify-content-between">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Close') ?></button>
                 <button type="button" class="btn btn-primary shadow-sm fw-bold" onclick="procMlPrintDetails()">
-                    <i class="bi bi-printer me-1"></i> Print
+                    <i class="bi bi-printer me-1"></i> <?= t('Print') ?>
                 </button>
             </div>
         </div>
@@ -4675,7 +4675,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil me-2"></i>Edit Non-Inventory Product</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil me-2"></i><?= t('Edit Non-Inventory Product') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editProcNipForm">
@@ -4692,7 +4692,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <i class="bi bi-gear text-primary"></i>
                             </div>
                             <div class="flex-grow-1">
-                                <label class="form-label fw-bold small mb-1">Non-Inventory Product Name <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small mb-1"><?= t('Non-Inventory Product Name') ?> <span class="text-danger">*</span></label>
                                 <textarea class="form-control form-control-lg bg-white border shadow-sm fw-bold" name="product_name" id="editProcNipName" required rows="2"></textarea>
                             </div>
                         </div>
@@ -4708,11 +4708,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-md-4">
                                 <label class="form-label fw-bold small"><?= t('Status') ?></label>
                                 <select class="form-select form-select-sm" name="status" id="editProcNipStatus">
-                                    <option value="active">Active</option>
-                                    <option value="approved">Approved</option>
-                                    <option value="pending">Pending</option>
-                                    <option value="draft">Draft</option>
-                                    <option value="inactive">Inactive</option>
+                                    <option value="active"><?= t('Active') ?></option>
+                                    <option value="approved"><?= t('Approved') ?></option>
+                                    <option value="pending"><?= t('Pending') ?></option>
+                                    <option value="draft"><?= t('Draft') ?></option>
+                                    <option value="inactive"><?= t('Inactive') ?></option>
                                 </select>
                             </div>
                         </div>
@@ -4721,7 +4721,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Row 1: Selling Price | Cost Price | Project (read-only) -->
                     <div class="row g-3 mb-3">
                         <div class="col-md-4">
-                            <label class="form-label fw-bold small">Selling Price <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('Selling Price') ?> <span class="text-danger">*</span></label>
                             <div class="input-group input-group-sm">
                                 <span class="input-group-text"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 <input type="number" class="form-control fw-bold" name="selling_price" id="editProcNipSell" step="0.01" required>
@@ -4746,13 +4746,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Tax Rate') ?></label>
                             <select class="form-select form-select-sm" name="tax_id" id="editProcNipTax" onchange="editProcNipRecalcCost()">
-                                <option value="" data-rate="0">No Tax</option>
+                                <option value="" data-rate="0"><?= t('No Tax') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Warehouse') ?></label>
                             <select class="form-select form-select-sm" name="warehouse_id" id="editProcNipWarehouse">
-                                <option value="">— Select Warehouse —</option>
+                                <option value="">— <?= t('Select Warehouse') ?> —</option>
                             </select>
                         </div>
                     </div>
@@ -4775,14 +4775,14 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                     <div class="d-flex justify-content-start mb-2">
                         <button type="button" class="btn btn-outline-primary btn-sm" onclick="editProcNipAddRow()">
-                            <i class="bi bi-plus-circle me-1"></i> Add Row
+                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add Row') ?>
                         </button>
                     </div>
                 </div>
                 <div class="modal-footer bg-white border-top">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4" id="editProcNipSaveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Save Changes
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?>
                     </button>
                 </div>
             </form>
@@ -4798,7 +4798,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white py-3" style="background:#0d6efd;">
                 <h5 class="modal-title fw-bold" id="procMlEditTitle">
-                    <i class="bi bi-pencil me-2"></i>Edit Materials
+                    <i class="bi bi-pencil me-2"></i><?= t('Edit Materials') ?>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -4807,9 +4807,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
                 </div>
                 <div class="modal-footer bg-white border-top d-flex justify-content-between">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" id="procMlEditSaveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Save Changes
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?>
                     </button>
                 </div>
             </form>
@@ -4824,8 +4824,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i>Add Non-Inventory Product
-                    <span class="badge bg-white bg-opacity-25 text-white ms-2 small">Non-Inventory</span>
+                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i><?= t('Add Non-Inventory Product') ?>
+                    <span class="badge bg-white bg-opacity-25 text-white ms-2 small"><?= t('Non-Inventory') ?></span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -4838,10 +4838,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Step nav -->
                     <div class="d-flex gap-4 mb-4 border-bottom pb-2 px-1">
                         <h6 class="fw-bold mb-0 pb-2" id="projNipTab1" onclick="projNipToggleStep(1)" style="color:#0d6efd;border-bottom:2px solid #0d6efd;cursor:pointer;">
-                            <i class="bi bi-info-circle me-2"></i>Product Identity
+                            <i class="bi bi-info-circle me-2"></i><?= t('Product Identity') ?>
                         </h6>
                         <h6 class="fw-bold mb-0 pb-2" id="projNipTab2" onclick="projNipToggleStep(2)" style="color:#000;cursor:pointer;">
-                            <i class="bi bi-cash-stack me-2"></i>Pricing &amp; Planning
+                            <i class="bi bi-cash-stack me-2"></i><?= t('Pricing & Planning') ?>
                         </h6>
                     </div>
                     <!-- Step 1: Identity -->
@@ -4850,8 +4850,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-md-7 border-end pe-md-4">
                                 <div class="row g-3">
                                     <div class="col-12">
-                                        <label class="form-label fw-bold small">Non-Inventory Product Name <span class="text-danger">*</span></label>
-                                        <textarea class="form-control form-control-lg bg-light border-0 shadow-sm" name="product_name" required rows="2" placeholder="e.g. Consulting, Delivery Charge"></textarea>
+                                        <label class="form-label fw-bold small"><?= t('Non-Inventory Product Name') ?> <span class="text-danger">*</span></label>
+                                        <textarea class="form-control form-control-lg bg-light border-0 shadow-sm" name="product_name" required rows="2" placeholder="<?= htmlspecialchars(t('e.g. Consulting, Delivery Charge')) ?>"></textarea>
                                     </div>
                                     <div class="col-12">
                                         <label class="form-label fw-bold small"><?= t('Description') ?></label>
@@ -4859,19 +4859,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label fw-bold small text-primary"><?= t('Item Code') ?></label>
-                                        <input type="text" class="form-control form-control-sm border-0 bg-light fw-bold" name="contract_item_no" placeholder="e.g. ITEM-001">
+                                        <input type="text" class="form-control form-control-sm border-0 bg-light fw-bold" name="contract_item_no" placeholder="<?= htmlspecialchars(t('e.g. ITEM-001')) ?>">
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label fw-bold small text-primary"><?= t('Unit') ?></label>
                                         <div id="projNipAddUnitContainer">
                                             <select class="form-select form-select-sm fw-bold border border-secondary border-opacity-25" name="unit" id="projNipAddUnitSelect" onchange="projNipCheckOtherUnit(this,'projNipAddUnitContainer')">
-                                                <option value="job">Job</option>
-                                                <option value="pcs">Pieces</option>
-                                                <option value="set">Set</option>
-                                                <option value="box">Box</option>
-                                                <option value="ltr">Litre</option>
-                                                <option value="kg">Kg</option>
-                                                <option value="other">Other (specify)</option>
+                                                <option value="job"><?= t('Job') ?></option>
+                                                <option value="pcs"><?= t('Pieces') ?></option>
+                                                <option value="set"><?= t('Set') ?></option>
+                                                <option value="box"><?= t('Box') ?></option>
+                                                <option value="ltr"><?= t('Litre') ?></option>
+                                                <option value="kg"><?= t('Kg') ?></option>
+                                                <option value="other"><?= t('Other (specify)') ?></option>
                                             </select>
                                         </div>
                                     </div>
@@ -4883,15 +4883,15 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                             <div class="col-md-5 ps-md-4">
                                 <div class="p-4 bg-primary bg-opacity-10 rounded-4 h-100 border border-primary border-opacity-10">
-                                    <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-2"></i>Non-Inventory Product</h5>
-                                    <p class="small text-muted mb-3">This product will be available in:</p>
+                                    <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-2"></i><?= t('Non-Inventory Product') ?></h5>
+                                    <p class="small text-muted mb-3"><?= t('This product will be available in:') ?></p>
                                     <ul class="list-unstyled small">
-                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>Sales Orders</li>
-                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>Invoices</li>
+                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i><?= t('Sales Orders') ?></li>
+                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i><?= t('Invoices') ?></li>
                                         <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>POS</li>
-                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>Budget</li>
-                                        <li class="mb-2 d-flex align-items-center text-muted"><i class="bi bi-x-circle-fill text-danger me-3"></i>Warehouse / GRN</li>
-                                        <li class="mb-2 d-flex align-items-center text-muted"><i class="bi bi-x-circle-fill text-danger me-3"></i>Stock Tracking</li>
+                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i><?= t('Budget') ?></li>
+                                        <li class="mb-2 d-flex align-items-center text-muted"><i class="bi bi-x-circle-fill text-danger me-3"></i><?= t('Warehouse / GRN') ?></li>
+                                        <li class="mb-2 d-flex align-items-center text-muted"><i class="bi bi-x-circle-fill text-danger me-3"></i><?= t('Stock Tracking') ?></li>
                                     </ul>
                                 </div>
                             </div>
@@ -4901,7 +4901,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div id="projNipStep2" style="display:none;">
                         <div class="row g-3 mb-4 p-3 bg-white rounded-3 shadow-sm border border-primary border-opacity-10">
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small text-success">Selling Price <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small text-success"><?= t('Selling Price') ?> <span class="text-danger">*</span></label>
                                 <div class="input-group input-group-sm">
                                     <span class="input-group-text border-0 bg-success text-white"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                     <input type="number" class="form-control border-0 bg-light fw-bold text-success" name="selling_price" id="projNipAddSell" value="0" step="0.01" required>
@@ -4917,23 +4917,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-md-4">
                                 <label class="form-label fw-bold small"><?= t('Tax Rate') ?></label>
                                 <select class="form-select form-select-sm border-0 bg-light" name="tax_id">
-                                    <option value="">No Tax</option>
+                                    <option value=""><?= t('No Tax') ?></option>
                                     <?php foreach ($tax_rates as $tx): ?>
                                     <option value="<?= $tx['rate_id'] ?>"><?= htmlspecialchars($tx['rate_name']) ?> (<?= $tx['rate_percentage'] ?>%)</option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="col-12 mt-2 pt-3 border-top">
-                                <label class="form-label fw-bold small">Select Warehouse <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('Select Warehouse') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm fw-bold text-primary shadow-sm border border-primary border-opacity-25" id="projNipAddWarehouseId" onchange="projNipAddRefreshCosts()">
-                                    <option value="">— Select Warehouse —</option>
+                                    <option value="">— <?= t('Select Warehouse') ?> —</option>
                                 </select>
                                 <input type="hidden" name="project_id" id="projNipAddProjectId" value="<?= $project_id ?>">
-                                <div class="form-text text-muted small">Select a warehouse to filter component products. The NIP product itself is not stored in any warehouse.</div>
+                                <div class="form-text text-muted small"><?= t('Select a warehouse to filter component products. The NIP product itself is not stored in any warehouse.') ?></div>
                             </div>
                         </div>
                         <!-- Components table -->
-                        <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i>Material Components</h6>
+                        <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i><?= t('Material Components') ?></h6>
                         <div class="table-responsive rounded-3 bg-white shadow-sm border" style="overflow-x:auto;overflow-y:visible;">
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="bg-dark text-white text-center">
@@ -4950,7 +4950,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tr>
                                         <td colspan="5" class="ps-3 py-3">
                                             <button type="button" class="btn btn-sm btn-outline-primary fw-bold px-3 shadow-sm" onclick="projNipAddCompRow()">
-                                                <i class="bi bi-plus-circle me-1"></i> Add Row
+                                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Row') ?>
                                             </button>
                                         </td>
                                     </tr>
@@ -4960,9 +4960,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-bold" id="projNipSaveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Create Product
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Create Product') ?>
                     </button>
                 </div>
             </form>
@@ -4977,8 +4977,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Non-Inventory Product
-                    <span class="badge bg-white bg-opacity-25 text-white ms-2 small">Non-Inventory</span>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i><?= t('Edit Non-Inventory Product') ?>
+                    <span class="badge bg-white bg-opacity-25 text-white ms-2 small"><?= t('Non-Inventory') ?></span>
                 </h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
@@ -4991,10 +4991,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Step nav -->
                     <div class="d-flex gap-4 mb-4 border-bottom pb-2 px-1">
                         <h6 class="fw-bold mb-0 pb-2" id="projNipEditTab1" onclick="projNipEditToggleStep(1)" style="color:#0d6efd;border-bottom:2px solid #0d6efd;cursor:pointer;">
-                            <i class="bi bi-info-circle me-2"></i>Product Identity
+                            <i class="bi bi-info-circle me-2"></i><?= t('Product Identity') ?>
                         </h6>
                         <h6 class="fw-bold mb-0 pb-2" id="projNipEditTab2" onclick="projNipEditToggleStep(2)" style="color:#000;cursor:pointer;">
-                            <i class="bi bi-cash-stack me-2"></i>Pricing &amp; Planning
+                            <i class="bi bi-cash-stack me-2"></i><?= t('Pricing & Planning') ?>
                         </h6>
                     </div>
                     <!-- Step 1: Identity -->
@@ -5003,7 +5003,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-md-8">
                                 <div class="row g-3">
                                     <div class="col-12">
-                                        <label class="form-label fw-bold small">Non-Inventory Product Name <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold small"><?= t('Non-Inventory Product Name') ?> <span class="text-danger">*</span></label>
                                         <textarea class="form-control form-control-lg bg-light border-0 shadow-sm" name="product_name" id="projNipEditName" required rows="2"></textarea>
                                     </div>
                                     <div class="col-12">
@@ -5018,23 +5018,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <label class="form-label fw-bold small text-primary"><?= t('Unit') ?></label>
                                         <div id="projNipEditUnitContainer">
                                             <select class="form-select form-select-sm fw-bold border border-secondary border-opacity-25" name="unit" id="projNipEditUnitSelect" onchange="projNipCheckOtherUnit(this,'projNipEditUnitContainer')">
-                                                <option value="job">Job</option>
-                                                <option value="pcs">Pieces</option>
-                                                <option value="set">Set</option>
-                                                <option value="box">Box</option>
-                                                <option value="ltr">Litre</option>
-                                                <option value="kg">Kg</option>
-                                                <option value="other">Other (specify)</option>
+                                                <option value="job"><?= t('Job') ?></option>
+                                                <option value="pcs"><?= t('Pieces') ?></option>
+                                                <option value="set"><?= t('Set') ?></option>
+                                                <option value="box"><?= t('Box') ?></option>
+                                                <option value="ltr"><?= t('Litre') ?></option>
+                                                <option value="kg"><?= t('Kg') ?></option>
+                                                <option value="other"><?= t('Other (specify)') ?></option>
                                             </select>
                                         </div>
                                     </div>
                                     <div class="col-md-4">
                                         <label class="form-label fw-bold small text-primary"><?= t('Status') ?></label>
                                         <select class="form-select form-select-sm" name="status" id="projNipEditStatus">
-                                            <option value="active">Active</option>
-                                            <option value="inactive">Inactive</option>
-                                            <option value="approved">Approved</option>
-                                            <option value="pending">Pending</option>
+                                            <option value="active"><?= t('Active') ?></option>
+                                            <option value="inactive"><?= t('Inactive') ?></option>
+                                            <option value="approved"><?= t('Approved') ?></option>
+                                            <option value="pending"><?= t('Pending') ?></option>
                                         </select>
                                     </div>
                                     <div class="col-md-4">
@@ -5045,13 +5045,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                             <div class="col-md-4">
                                 <div class="p-4 bg-primary bg-opacity-10 rounded-4 h-100 border border-primary border-opacity-10">
-                                    <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-2"></i>Non-Inventory Product</h5>
-                                    <p class="small text-muted mb-3">This product is available in:</p>
+                                    <h5 class="fw-bold text-primary mb-3"><i class="bi bi-info-circle me-2"></i><?= t('Non-Inventory Product') ?></h5>
+                                    <p class="small text-muted mb-3"><?= t('This product is available in:') ?></p>
                                     <ul class="list-unstyled small">
-                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>Sales Orders</li>
-                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>Invoices</li>
+                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i><?= t('Sales Orders') ?></li>
+                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i><?= t('Invoices') ?></li>
                                         <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>POS</li>
-                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i>Budget</li>
+                                        <li class="mb-2 d-flex align-items-center"><i class="bi bi-check-circle-fill text-success me-3"></i><?= t('Budget') ?></li>
                                     </ul>
                                 </div>
                             </div>
@@ -5061,7 +5061,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div id="projNipEditStep2" style="display:none;">
                         <div class="row g-3 mb-4 p-3 bg-white rounded-3 shadow-sm border border-primary border-opacity-10">
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small text-success">Selling Price <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small text-success"><?= t('Selling Price') ?> <span class="text-danger">*</span></label>
                                 <div class="input-group input-group-sm">
                                     <span class="input-group-text border-0 bg-success text-white"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                     <input type="number" class="form-control border-0 bg-light fw-bold text-success" name="selling_price" id="projNipEditSell" step="0.01" required>
@@ -5077,23 +5077,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="col-md-4">
                                 <label class="form-label fw-bold small"><?= t('Tax Rate') ?></label>
                                 <select class="form-select form-select-sm border-0 bg-light" name="tax_id" id="projNipEditTax">
-                                    <option value="">No Tax</option>
+                                    <option value=""><?= t('No Tax') ?></option>
                                     <?php foreach ($tax_rates as $tx): ?>
                                     <option value="<?= $tx['rate_id'] ?>"><?= htmlspecialchars($tx['rate_name']) ?> (<?= $tx['rate_percentage'] ?>%)</option>
                                     <?php endforeach; ?>
                                 </select>
                             </div>
                             <div class="col-12 mt-2 pt-3 border-top">
-                                <label class="form-label fw-bold small">Select Warehouse <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('Select Warehouse') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select form-select-sm fw-bold text-primary shadow-sm border border-primary border-opacity-25" id="projNipEditWarehouseId" onchange="projNipEditRefreshCosts()">
-                                    <option value="">— Select Warehouse —</option>
+                                    <option value="">— <?= t('Select Warehouse') ?> —</option>
                                 </select>
                                 <input type="hidden" name="project_id" id="projNipEditProjectId" value="<?= $project_id ?>">
-                                <div class="form-text text-muted small">Select a warehouse to filter component products. The NIP product itself is not stored in any warehouse.</div>
+                                <div class="form-text text-muted small"><?= t('Select a warehouse to filter component products. The NIP product itself is not stored in any warehouse.') ?></div>
                             </div>
                         </div>
                         <!-- Components table -->
-                        <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i>Material Components</h6>
+                        <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i><?= t('Material Components') ?></h6>
                         <div class="table-responsive rounded-3 bg-white shadow-sm border" style="overflow-x:auto;overflow-y:visible;">
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="bg-dark text-white text-center">
@@ -5110,7 +5110,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tr>
                                         <td colspan="5" class="ps-3 py-3">
                                             <button type="button" class="btn btn-sm btn-outline-primary fw-bold px-3 shadow-sm" onclick="projNipEditAddCompRow()">
-                                                <i class="bi bi-plus-circle me-1"></i> Add Row
+                                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Row') ?>
                                             </button>
                                         </td>
                                     </tr>
@@ -5120,9 +5120,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-bold" id="projNipEditSaveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Save Changes
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?>
                     </button>
                 </div>
             </form>
@@ -5135,7 +5135,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-arrow-return-left me-2"></i>Create Goods Return Note</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-arrow-return-left me-2"></i><?= t('Create Goods Return Note') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="createReturnForm">
@@ -5143,44 +5143,44 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="modal-body p-4">
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Return Note No. <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="return_number" id="returnNumber" placeholder="e.g. GRN-RET-001" required>
+                            <label class="form-label fw-bold small"><?= t('Return Note No.') ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="return_number" id="returnNumber" placeholder="<?= htmlspecialchars(t('e.g. GRN-RET-001')) ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Return Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('Return Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="return_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Warehouse <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('Warehouse') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="warehouse_id" id="returnWarehouseId" onchange="loadReturnSuppliers(this.value)" required>
-                                <option value="">Select Warehouse</option>
+                                <option value=""><?= t('Select Warehouse') ?></option>
                                 <?php foreach ($warehouses as $w): ?>
                                     <option value="<?= $w['warehouse_id'] ?>"><?= htmlspecialchars($w['warehouse_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Supplier <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('Supplier') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="supplier_id" id="returnSupplierId" onchange="loadReturnGRNs(this.value)" required disabled>
-                                <option value="">Select Warehouse First</option>
+                                <option value=""><?= t('Select Warehouse First') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold small">GRN <span class="text-danger">*</span></label>
                             <select class="form-select" name="receipt_id" id="returnReceiptId" onchange="loadGRNItems(this.value)" required disabled>
-                                <option value="">Select Supplier First</option>
+                                <option value=""><?= t('Select Supplier First') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Reason for Return <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('Reason for Return') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="return_reason" id="return_reason_select" onchange="toggleReturnReasonOther(this)" required>
-                                <option value="">Select Reason</option>
-                                <option value="damaged">Damaged Goods</option>
-                                <option value="wrong_item">Wrong Item Delivered</option>
-                                <option value="excess_quantity">Excess Quantity</option>
-                                <option value="poor_quality">Poor Quality</option>
-                                <option value="expired">Expired Goods</option>
-                                <option value="other">Other</option>
+                                <option value=""><?= t('Select Reason') ?></option>
+                                <option value="damaged"><?= t('Damaged Goods') ?></option>
+                                <option value="wrong_item"><?= t('Wrong Item Delivered') ?></option>
+                                <option value="excess_quantity"><?= t('Excess Quantity') ?></option>
+                                <option value="poor_quality"><?= t('Poor Quality') ?></option>
+                                <option value="expired"><?= t('Expired Goods') ?></option>
+                                <option value="other"><?= t('Other') ?></option>
                             </select>
                             <div id="other_return_reason_div" class="mt-2" style="display: none;">
                                 <input type="text" class="form-control" id="other_return_reason" placeholder="<?= t('Specify other reason...') ?>">
@@ -5193,9 +5193,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <thead class="bg-light">
                                         <tr>
                                             <th style="width: 50px;"><?= t('S/NO') ?></th>
-                                            <th>Product/Item <span class="text-danger">*</span></th>
+                                            <th><?= t('Product/Item') ?> <span class="text-danger">*</span></th>
                                             <th style="width:120px;"><?= t('SKU/Barcode') ?></th>
-                                            <th style="width:100px;">Quantity <span class="text-danger">*</span></th>
+                                            <th style="width:100px;"><?= t('Quantity') ?> <span class="text-danger">*</span></th>
                                             <th style="width:80px;"><?= t('Unit') ?></th>
                                             <th style="width:120px;"><?= t('Unit Price') ?></th>
                                             <th style="width:120px;"><?= t('Total') ?></th>
@@ -5204,13 +5204,13 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </thead>
                                     <tbody id="returnItemsBody">
                                         <tr class="empty-row">
-                                            <td colspan="8" class="text-center text-muted py-3">Select a GRN to populate items</td>
+                                            <td colspan="8" class="text-center text-muted py-3"><?= t('Select a GRN to populate items') ?></td>
                                         </tr>
                                     </tbody>
                                 </table>
                             </div>
                             <button type="button" class="btn btn-sm btn-outline-primary mt-1" onclick="addReturnItemRow()">
-                                <i class="bi bi-plus-circle me-1"></i> Add Item
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Item') ?>
                             </button>
                         </div>
                         <div class="col-12">
@@ -5220,9 +5220,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer border-0 pt-0">
-                    <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-check-circle me-1"></i> Save Return Note
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Return Note') ?>
                     </button>
                 </div>
             </form>
@@ -5235,12 +5235,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2"></i>Assign Staff to Project</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-person-plus me-2"></i><?= t('Assign Staff to Project') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="assignStaffForm">
                 <div class="modal-body p-4">
-                    <p class="text-muted small">Select an available employee to assign to this project team.</p>
+                    <p class="text-muted small"><?= t('Select an available employee to assign to this project team.') ?></p>
                     <div class="mb-3">
                         <label class="form-label fw-bold"><?= t('Select Employee') ?></label>
                         <select class="form-select select2" id="assign_employee_id" required>
@@ -5249,8 +5249,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-3">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4" id="btnConfirmAssignStaff">Confirm Assignment</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-4" id="btnConfirmAssignStaff"><?= t('Confirm Assignment') ?></button>
                 </div>
             </form>
         </div>
@@ -5263,7 +5263,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold" id="applyLeaveModalTitle"><i class="bi bi-calendar-x me-2"></i>Apply for Leave</h5>
+                <h5 class="modal-title fw-bold" id="applyLeaveModalTitle"><i class="bi bi-calendar-x me-2"></i><?= t('Apply for Leave') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="applyLeaveForm" enctype="multipart/form-data">
@@ -5272,15 +5272,15 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div id="lv-leave-message" class="mb-2"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Staff Member <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Staff Member') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="lv_employee_id" name="employee_id" required onchange="lvUpdateLeaveBalance()">
-                                <option value="">Select Staff</option>
+                                <option value=""><?= t('Select Staff') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Leave Type <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Leave Type') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" id="lv_type" name="leave_type" required onchange="lvUpdateLeaveTypeInfo()">
-                                <option value="">Select Type</option>
+                                <option value=""><?= t('Select Type') ?></option>
                                 <?php
                                 $lv_enum_map = ['Annual Leave'=>'annual','Sick Leave'=>'sick','Maternity Leave'=>'maternity','Paternity Leave'=>'paternity','Study Leave'=>'study','Unpaid Leave'=>'unpaid','Compassionate Leave'=>'other'];
                                 foreach ($hr_leave_types as $lt):
@@ -5290,17 +5290,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         data-type-name="<?= htmlspecialchars($lt['type_name']) ?>"
                                         data-max-days="<?= intval($lt['max_days_per_year']) ?>"
                                         data-requires-doc="<?= intval($lt['requires_document']) ?>">
-                                    <?= htmlspecialchars($lt['type_name']) ?> (Max: <?= intval($lt['max_days_per_year']) ?> days/year)
+                                    <?= htmlspecialchars($lt['type_name']) ?> <?= t('(Max:') ?> <?= intval($lt['max_days_per_year']) ?> <?= t('days/year)') ?>
                                 </option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">Start Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Start Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="lv_start_date" name="start_date" required onchange="lvCalculateDays()">
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold">End Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('End Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="lv_end_date" name="end_date" required onchange="lvCalculateDays()">
                         </div>
                         <div class="col-md-4">
@@ -5310,20 +5310,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('Half Day') ?></label>
                             <select class="form-select" id="lv_half_day" name="half_day" onchange="lvCalculateDays()">
-                                <option value="">No</option>
-                                <option value="first_half">First Half</option>
-                                <option value="second_half">Second Half</option>
+                                <option value=""><?= t('No') ?></option>
+                                <option value="first_half"><?= t('First Half') ?></option>
+                                <option value="second_half"><?= t('Second Half') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('Leave Pay') ?></label>
                             <select class="form-select" id="lv_is_paid" name="is_paid">
-                                <option value="1">Paid Leave</option>
-                                <option value="0">Unpaid Leave</option>
+                                <option value="1"><?= t('Paid Leave') ?></option>
+                                <option value="0"><?= t('Unpaid Leave') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-bold">Reason for Leave <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Reason for Leave') ?> <span class="text-danger">*</span></label>
                             <textarea class="form-control" id="lv_reason" name="reason" rows="3" required placeholder="<?= t('Please provide a reason for your leave') ?>"></textarea>
                         </div>
                         <div class="col-12">
@@ -5337,38 +5337,38 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('Handover To') ?></label>
                             <select class="form-select" id="lv_handover_to" name="handover_to">
-                                <option value="">Select Colleague</option>
+                                <option value=""><?= t('Select Colleague') ?></option>
                             </select>
                         </div>
                         <div class="col-12" id="lv_documentSection" style="display:none;">
                             <label class="form-label fw-bold"><?= t('Supporting Document') ?></label>
                             <input type="file" class="form-control" id="lv_document" name="document" accept=".pdf,.jpg,.jpeg,.png">
-                            <small class="text-muted">Upload supporting document (e.g., medical certificate)</small>
+                            <small class="text-muted"><?= t('Upload supporting document (e.g., medical certificate)') ?></small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('Status') ?></label>
                             <select class="form-select" id="lv_status" name="status">
-                                <option value="pending">Pending</option>
-                                <option value="approved">Approved</option>
-                                <option value="rejected">Rejected</option>
-                                <option value="cancelled">Cancelled</option>
+                                <option value="pending"><?= t('Pending') ?></option>
+                                <option value="approved"><?= t('Approved') ?></option>
+                                <option value="rejected"><?= t('Rejected') ?></option>
+                                <option value="cancelled"><?= t('Cancelled') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
                             <div class="card border">
                                 <div class="card-header bg-light py-2">
-                                    <h6 class="mb-0 fw-bold small"><i class="bi bi-info-circle me-1"></i>Leave Balance Information</h6>
+                                    <h6 class="mb-0 fw-bold small"><i class="bi bi-info-circle me-1"></i><?= t('Leave Balance Information') ?></h6>
                                 </div>
                                 <div class="card-body py-3" id="lv_balanceInfo">
-                                    <p class="text-muted mb-0 small">Select a staff member and leave type to view balance.</p>
+                                    <p class="text-muted mb-0 small"><?= t('Select a staff member and leave type to view balance.') ?></p>
                                 </div>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-3">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary px-4" id="btnSaveLeave"><i class="bi bi-check-circle me-1"></i> Submit Leave Application</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary px-4" id="btnSaveLeave"><i class="bi bi-check-circle me-1"></i> <?= t('Submit Leave Application') ?></button>
                 </div>
             </form>
         </div>
@@ -5380,14 +5380,14 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-calendar-x me-2"></i>Leave Details</h5>
+                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-calendar-x me-2"></i><?= t('Leave Details') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4" id="viewLeaveBody">
                 <div class="text-center py-3"><div class="spinner-border text-primary"></div></div>
             </div>
             <div class="modal-footer bg-light p-3">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Close') ?></button>
             </div>
         </div>
     </div>
@@ -5398,18 +5398,18 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill me-2"></i>Process Project Payroll</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill me-2"></i><?= t('Process Project Payroll') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="processPayrollForm">
                 <div class="modal-body p-4 bg-light">
                     <div id="process-payroll-message"></div>
                     <div class="alert alert-info border-0 small py-2 mb-3">
-                        <i class="bi bi-info-circle me-1"></i> Payroll will be processed <strong>only for staff assigned to this project</strong>.
+                        <i class="bi bi-info-circle me-1"></i> <?= t('Payroll will be processed') ?> <strong><?= t('only for staff assigned to this project') ?></strong>.
                     </div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold text-uppercase text-muted">Payroll Period <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold text-uppercase text-muted"><?= t('Payroll Period') ?> <span class="text-danger">*</span></label>
                             <input type="month" class="form-control form-control-lg rounded-3 border-0 shadow-sm" id="pr_period" name="payroll_period" required onchange="prPreviewPayroll()">
                         </div>
                         <div class="col-md-6">
@@ -5419,7 +5419,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-uppercase text-muted"><?= t('Filter Department') ?></label>
                             <select class="form-select form-control-lg rounded-3 border-0 shadow-sm" id="pr_department" name="department_id" onchange="prPreviewPayroll()">
-                                <option value="">All Departments</option>
+                                <option value=""><?= t('All Departments') ?></option>
                                 <?php foreach ($hr_departments as $d): ?>
                                 <option value="<?= $d['department_id'] ?>"><?= htmlspecialchars($d['department_name']) ?></option>
                                 <?php endforeach; ?>
@@ -5428,10 +5428,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-uppercase text-muted"><?= t('Employment Status') ?></label>
                             <select class="form-select form-control-lg rounded-3 border-0 shadow-sm" id="pr_emp_status" name="employment_status" onchange="prPreviewPayroll()">
-                                <option value="">All Active</option>
-                                <option value="active">Active</option>
-                                <option value="probation">Probation</option>
-                                <option value="contract">Contract</option>
+                                <option value=""><?= t('All Active') ?></option>
+                                <option value="active"><?= t('Active') ?></option>
+                                <option value="probation"><?= t('Probation') ?></option>
+                                <option value="contract"><?= t('Contract') ?></option>
                             </select>
                         </div>
                     </div>
@@ -5463,8 +5463,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                     <div id="prPayrollPreview" class="mt-4 p-3 rounded-4 bg-white shadow-sm border" style="display:none;">
                         <h6 class="fw-bold mb-3 d-flex justify-content-between text-success">
-                            <span>Calculation Preview</span>
-                            <span class="badge px-3 rounded-pill" id="prPreviewCount" style="background-color:#d1e7dd; color:#0f5132;">0 Employees</span>
+                            <span><?= t('Calculation Preview') ?></span>
+                            <span class="badge px-3 rounded-pill" id="prPreviewCount" style="background-color:#d1e7dd; color:#0f5132;"><?= t('0 Employees') ?></span>
                         </h6>
                         <div class="table-responsive" style="max-height:280px;">
                             <table class="table table-sm align-middle">
@@ -5484,11 +5484,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
                 <div class="modal-footer border-0 p-4 bg-light">
                     <button type="button" class="btn btn-outline-success rounded-pill px-4" onclick="prPreviewPayroll()">
-                        <i class="bi bi-eye me-1"></i> Refresh Preview
+                        <i class="bi bi-eye me-1"></i> <?= t('Refresh Preview') ?>
                     </button>
-                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary rounded-pill px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-success rounded-pill px-4 shadow" id="btnProcessPayroll">
-                        <i class="bi bi-check2-circle me-2"></i>Execute Final Processing
+                        <i class="bi bi-check2-circle me-2"></i><?= t('Execute Final Processing') ?>
                     </button>
                 </div>
             </form>
@@ -5501,7 +5501,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Payroll Record</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i><?= t('Edit Payroll Record') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editPayrollForm">
@@ -5539,19 +5539,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-uppercase text-muted"><?= t('Payment Method') ?></label>
                             <select class="form-select rounded-3 border-0 shadow-sm" id="ep_payment_method" name="payment_method">
-                                <option value="bank">Bank Transfer</option>
-                                <option value="cash">Cash</option>
-                                <option value="check">Check</option>
-                                <option value="mobile">Mobile Money</option>
+                                <option value="bank"><?= t('Bank Transfer') ?></option>
+                                <option value="cash"><?= t('Cash') ?></option>
+                                <option value="check"><?= t('Check') ?></option>
+                                <option value="mobile"><?= t('Mobile Money') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label small fw-bold text-uppercase text-muted"><?= t('Payment Status') ?></label>
                             <select class="form-select rounded-3 border-0 shadow-sm" id="ep_status" name="payment_status">
-                                <option value="pending">Pending</option>
-                                <option value="approved">Approved</option>
-                                <option value="paid">Paid</option>
-                                <option value="cancelled">Cancelled</option>
+                                <option value="pending"><?= t('Pending') ?></option>
+                                <option value="approved"><?= t('Approved') ?></option>
+                                <option value="paid"><?= t('Paid') ?></option>
+                                <option value="cancelled"><?= t('Cancelled') ?></option>
                             </select>
                         </div>
                         <div class="col-12">
@@ -5561,15 +5561,15 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <!-- Live Net Preview -->
                         <div class="col-12">
                             <div class="p-3 rounded-3 bg-white shadow-sm border d-flex justify-content-between align-items-center">
-                                <span class="fw-bold text-muted small text-uppercase">Computed Net Salary</span>
+                                <span class="fw-bold text-muted small text-uppercase"><?= t('Computed Net Salary') ?></span>
                                 <span class="fw-bold fs-5 text-success" id="ep_net_preview">0.00 <?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                             </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer border-0 p-4 bg-light">
-                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-success rounded-pill px-4 shadow"><i class="bi bi-check2-circle me-2"></i>Update Record</button>
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-success rounded-pill px-4 shadow"><i class="bi bi-check2-circle me-2"></i><?= t('Update Record') ?></button>
                 </div>
             </form>
         </div>
@@ -5581,15 +5581,15 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content border-0 shadow-lg" style="border-radius:16px;">
             <div class="modal-header border-0 pb-0">
-                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-receipt me-2"></i>Payslip</h5>
+                <h5 class="modal-title fw-bold text-primary"><i class="bi bi-receipt me-2"></i><?= t('Payslip') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4" id="viewPayrollBody">
                 <div class="text-center py-3"><div class="spinner-border text-primary"></div></div>
             </div>
             <div class="modal-footer bg-light p-3">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
-                <a href="#" target="_blank" id="printPayslipBtn" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i> Print Payslip</a>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Close') ?></button>
+                <a href="#" target="_blank" id="printPayslipBtn" class="btn btn-outline-primary"><i class="bi bi-printer me-1"></i> <?= t('Print Payslip') ?></a>
             </div>
         </div>
     </div>
@@ -5600,11 +5600,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white p-4">
-                <h5 class="modal-title fw-bold" id="addBudgetItemModalTitle"><i class="bi bi-plus-circle me-2"></i>Add Project Budget Item</h5>
+                <h5 class="modal-title fw-bold" id="addBudgetItemModalTitle"><i class="bi bi-plus-circle me-2"></i><?= t('Add Project Budget Item') ?></h5>
                 <div class="form-check form-switch ms-3 mb-0" id="proj_budget_svc_toggle_wrap">
                     <input class="form-check-input" type="checkbox" id="proj_budget_is_service" onchange="toggleProjectBudgetMode()">
                     <label class="form-check-label fw-bold text-white small" for="proj_budget_is_service">
-                        <i class="bi bi-box-seam me-1"></i> Non-Inventory
+                        <i class="bi bi-box-seam me-1"></i> <?= t('Non-Inventory') ?>
                     </label>
                 </div>
                 <button type="button" class="btn-close btn-close-white ms-auto" data-bs-dismiss="modal"></button>
@@ -5616,7 +5616,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div class="modal-body p-4">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Year <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Year') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="budget_year" id="proj_budget_year" required>
                                 <?php foreach ($budget_years as $y => $yLabel): ?>
                                 <option value="<?= $y ?>" <?= $y == $budget_selected_year ? 'selected' : '' ?>><?= $yLabel ?></option>
@@ -5624,7 +5624,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Month <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Month') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" name="budget_month" id="proj_budget_month" required>
                                 <?php foreach ($budget_months as $m => $mLabel): ?>
                                 <option value="<?= $m ?>" <?= $m == $budget_selected_month ? 'selected' : '' ?>><?= $mLabel ?></option>
@@ -5632,7 +5632,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label fw-bold">Budget Name <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Budget Name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" name="category_other" id="budget_category_name" placeholder="<?= t('Enter budget name') ?>" required>
                         </div>
 
@@ -5641,7 +5641,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <label class="form-label fw-bold mb-0"><?= t('Budget Breakdown (Items)') ?></label>
                                 <button type="button" class="btn btn-sm btn-outline-primary" onclick="addBudgetLineItem()">
-                                    <i class="bi bi-plus"></i> Add Item
+                                    <i class="bi bi-plus"></i> <?= t('Add Item') ?>
                                 </button>
                             </div>
                             <div class="table-responsive border rounded">
@@ -5671,17 +5671,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <span class="input-group-text bg-light fw-bold text-success"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 <input type="number" class="form-control fw-bold fs-5 text-success" name="allocated_amount" id="budget_allocated_amount" readonly value="0.00">
                             </div>
-                            <small class="text-muted">Automatically calculated from the items above.</small>
+                            <small class="text-muted"><?= t('Automatically calculated from the items above.') ?></small>
                         </div>
 
                         <div class="col-md-6" id="budget_status_container">
                             <label class="form-label fw-bold"><?= t('Status') ?></label>
                             <select class="form-select" name="status" id="budget_status_field">
-                                <option value="draft" selected>Draft</option>
-                                <option value="pending">Pending</option>
-                                <option value="approved">Approved</option>
-                                <option value="rejected">Rejected</option>
-                                <option value="paid">Paid</option>
+                                <option value="draft" selected><?= t('Draft') ?></option>
+                                <option value="pending"><?= t('Pending') ?></option>
+                                <option value="approved"><?= t('Approved') ?></option>
+                                <option value="rejected"><?= t('Rejected') ?></option>
+                                <option value="paid"><?= t('Paid') ?></option>
                             </select>
                         </div>
 
@@ -5702,9 +5702,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-4">
-                    <button type="button" class="btn btn-secondary border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 shadow-sm" id="btnSaveBudget">
-                        <i class="bi bi-check-circle me-1"></i> Save Budget
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Budget') ?>
                     </button>
                 </div>
             </form>
@@ -5721,19 +5721,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius:12px;">
             <div class="modal-header bg-success text-white">
-                <h5 class="modal-title"><i class="bi bi-link-45deg me-2"></i>Assign Existing Sub-Contractor</h5>
+                <h5 class="modal-title"><i class="bi bi-link-45deg me-2"></i><?= t('Assign Existing Sub-Contractor') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
                 <div class="mb-3">
                     <label class="form-label fw-bold"><?= t('Search Sub-Contractor') ?></label>
                     <select id="assignScSelect2" style="width:100%"></select>
-                    <div class="form-text text-muted mt-1">Type to search by name or code. Already assigned sub-contractors are excluded.</div>
+                    <div class="form-text text-muted mt-1"><?= t('Type to search by name or code. Already assigned sub-contractors are excluded.') ?></div>
                 </div>
             </div>
             <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-success" onclick="confirmAssignExistingSc()"><i class="bi bi-check-circle me-1"></i> Assign</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                <button type="button" class="btn btn-success" onclick="confirmAssignExistingSc()"><i class="bi bi-check-circle me-1"></i> <?= t('Assign') ?></button>
             </div>
         </div>
     </div>
@@ -5744,7 +5744,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i>Add Sub-Contractor</h5>
+                <h5 class="modal-title"><i class="bi bi-plus-circle me-2"></i><?= t('Add Sub-Contractor') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="projScAddForm" enctype="multipart/form-data">
@@ -5752,44 +5752,44 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <input type="hidden" name="status" value="active">
                 <div class="modal-body">
                     <ul class="nav nav-tabs mb-3" role="tablist">
-                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pasc-basic" type="button"><i class="bi bi-info-circle me-1"></i>Basic</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pasc-contact" type="button"><i class="bi bi-person-lines-fill me-1"></i>Contact</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pasc-address" type="button"><i class="bi bi-geo-alt me-1"></i>Address</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pasc-financial" type="button"><i class="bi bi-wallet2 me-1"></i>Financial</button></li>
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pasc-basic" type="button"><i class="bi bi-info-circle me-1"></i><?= t('Basic') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pasc-contact" type="button"><i class="bi bi-person-lines-fill me-1"></i><?= t('Contact') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pasc-address" type="button"><i class="bi bi-geo-alt me-1"></i><?= t('Address') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pasc-financial" type="button"><i class="bi bi-wallet2 me-1"></i><?= t('Financial') ?></button></li>
                     </ul>
                     <div class="tab-content">
                         <!-- Basic -->
                         <div class="tab-pane fade show active" id="pasc-basic">
                             <div class="row">
-                                <div class="col-6 mb-3"><label class="form-label">Name <span class="text-danger">*</span></label><input type="text" class="form-control" name="supplier_name" required></div>
+                                <div class="col-6 mb-3"><label class="form-label"><?= t('Name') ?> <span class="text-danger">*</span></label><input type="text" class="form-control" name="supplier_name" required></div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Company Name') ?></label><input type="text" class="form-control" name="company_name"></div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Acronym') ?></label><input type="text" class="form-control" name="acronym"></div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Logo') ?></label><input type="file" class="form-control" name="logo" accept="image/*"></div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Type') ?></label>
                                     <select class="form-select" name="supplier_type">
-                                        <option value="">Select Type</option>
-                                        <option value="Manufacturer">Manufacturer</option>
-                                        <option value="Distributor">Distributor</option>
-                                        <option value="Wholesaler">Wholesaler</option>
-                                        <option value="Retailer">Retailer</option>
-                                        <option value="Service Provider">Service Provider</option>
-                                        <option value="Contractor">Contractor</option>
-                                        <option value="Consultant">Consultant</option>
-                                        <option value="Other">Other</option>
+                                        <option value=""><?= t('Select Type') ?></option>
+                                        <option value="Manufacturer"><?= t('Manufacturer') ?></option>
+                                        <option value="Distributor"><?= t('Distributor') ?></option>
+                                        <option value="Wholesaler"><?= t('Wholesaler') ?></option>
+                                        <option value="Retailer"><?= t('Retailer') ?></option>
+                                        <option value="Service Provider"><?= t('Service Provider') ?></option>
+                                        <option value="Contractor"><?= t('Contractor') ?></option>
+                                        <option value="Consultant"><?= t('Consultant') ?></option>
+                                        <option value="Other"><?= t('Other') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
-                                    <label class="form-label">Year <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= t('Year') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select" name="year" required>
-                                        <option value="">Select Year</option>
+                                        <option value=""><?= t('Select Year') ?></option>
                                         <?php $cy = date('Y'); for ($y = $cy; $y >= $cy - 10; $y--) echo "<option value='$y'" . ($y == $cy ? ' selected' : '') . ">$y</option>"; ?>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Category') ?></label>
                                     <select class="form-select" name="category_id">
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= t('Select Category') ?></option>
                                         <?php foreach ($supplier_categories as $cat): ?><option value="<?= $cat['category_id'] ?>"><?= caseFormat($cat['category_name']) ?></option><?php endforeach; ?>
                                     </select>
                                 </div>
@@ -5831,12 +5831,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Payment Terms') ?></label>
                                     <select class="form-select" name="payment_terms">
-                                        <option value="">Select...</option>
-                                        <option value="Cash">Cash</option>
-                                        <option value="Net 15">Net 15</option>
-                                        <option value="Net 30">Net 30</option>
-                                        <option value="Net 60">Net 60</option>
-                                        <option value="Due on Receipt">Due on Receipt</option>
+                                        <option value=""><?= t('Select...') ?></option>
+                                        <option value="Cash"><?= t('Cash') ?></option>
+                                        <option value="Net 15"><?= t('Net 15') ?></option>
+                                        <option value="Net 30"><?= t('Net 30') ?></option>
+                                        <option value="Net 60"><?= t('Net 60') ?></option>
+                                        <option value="Due on Receipt"><?= t('Due on Receipt') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
@@ -5861,8 +5861,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Save') ?></button>
                 </div>
             </form>
         </div>
@@ -5874,7 +5874,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i>Edit Sub-Contractor</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil me-2"></i><?= t('Edit Sub-Contractor') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="projScEditForm" enctype="multipart/form-data">
@@ -5882,16 +5882,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <input type="hidden" name="project_id" value="<?= $project_id ?>">
                 <div class="modal-body">
                     <ul class="nav nav-tabs mb-3" role="tablist">
-                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pesc-basic" type="button"><i class="bi bi-info-circle me-1"></i>Basic</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pesc-contact" type="button"><i class="bi bi-person-lines-fill me-1"></i>Contact</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pesc-address" type="button"><i class="bi bi-geo-alt me-1"></i>Address</button></li>
-                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pesc-financial" type="button"><i class="bi bi-wallet2 me-1"></i>Financial</button></li>
+                        <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#pesc-basic" type="button"><i class="bi bi-info-circle me-1"></i><?= t('Basic') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pesc-contact" type="button"><i class="bi bi-person-lines-fill me-1"></i><?= t('Contact') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pesc-address" type="button"><i class="bi bi-geo-alt me-1"></i><?= t('Address') ?></button></li>
+                        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pesc-financial" type="button"><i class="bi bi-wallet2 me-1"></i><?= t('Financial') ?></button></li>
                     </ul>
                     <div class="tab-content">
                         <!-- Basic -->
                         <div class="tab-pane fade show active" id="pesc-basic">
                             <div class="row">
-                                <div class="col-6 mb-3"><label class="form-label">Name <span class="text-danger">*</span></label><input type="text" class="form-control" id="pesc_name" name="supplier_name" required></div>
+                                <div class="col-6 mb-3"><label class="form-label"><?= t('Name') ?> <span class="text-danger">*</span></label><input type="text" class="form-control" id="pesc_name" name="supplier_name" required></div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Company Name') ?></label><input type="text" class="form-control" id="pesc_company_name" name="company_name"></div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Acronym') ?></label><input type="text" class="form-control" id="pesc_acronym" name="acronym"></div>
                                 <div class="col-6 mb-3">
@@ -5902,38 +5902,38 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Type') ?></label>
                                     <select class="form-select" id="pesc_type" name="supplier_type">
-                                        <option value="">Select Type</option>
-                                        <option value="Manufacturer">Manufacturer</option>
-                                        <option value="Distributor">Distributor</option>
-                                        <option value="Wholesaler">Wholesaler</option>
-                                        <option value="Retailer">Retailer</option>
-                                        <option value="Service Provider">Service Provider</option>
-                                        <option value="Contractor">Contractor</option>
-                                        <option value="Consultant">Consultant</option>
-                                        <option value="Other">Other</option>
+                                        <option value=""><?= t('Select Type') ?></option>
+                                        <option value="Manufacturer"><?= t('Manufacturer') ?></option>
+                                        <option value="Distributor"><?= t('Distributor') ?></option>
+                                        <option value="Wholesaler"><?= t('Wholesaler') ?></option>
+                                        <option value="Retailer"><?= t('Retailer') ?></option>
+                                        <option value="Service Provider"><?= t('Service Provider') ?></option>
+                                        <option value="Contractor"><?= t('Contractor') ?></option>
+                                        <option value="Consultant"><?= t('Consultant') ?></option>
+                                        <option value="Other"><?= t('Other') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
-                                    <label class="form-label">Year <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= t('Year') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select" id="pesc_year" name="year" required>
-                                        <option value="">Select Year</option>
+                                        <option value=""><?= t('Select Year') ?></option>
                                         <?php $cy = date('Y'); for ($y = $cy; $y >= $cy - 10; $y--) echo "<option value='$y'>$y</option>"; ?>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Category') ?></label>
                                     <select class="form-select" id="pesc_category" name="category_id">
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= t('Select Category') ?></option>
                                         <?php foreach ($supplier_categories as $cat): ?><option value="<?= $cat['category_id'] ?>"><?= caseFormat($cat['category_name']) ?></option><?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Status') ?></label>
                                     <select class="form-select" id="pesc_status" name="status">
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="suspended">Suspended</option>
-                                        <option value="blacklisted">Blacklisted</option>
+                                        <option value="active"><?= t('Active') ?></option>
+                                        <option value="inactive"><?= t('Inactive') ?></option>
+                                        <option value="suspended"><?= t('Suspended') ?></option>
+                                        <option value="blacklisted"><?= t('Blacklisted') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3"><label class="form-label"><?= t('Credit Limit') ?></label><input type="number" class="form-control" id="pesc_credit_limit" name="credit_limit" step="0.01"></div>
@@ -5974,12 +5974,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-6 mb-3">
                                     <label class="form-label"><?= t('Payment Terms') ?></label>
                                     <select class="form-select" id="pesc_payment_terms" name="payment_terms">
-                                        <option value="">Select...</option>
-                                        <option value="Cash">Cash</option>
-                                        <option value="Net 15">Net 15</option>
-                                        <option value="Net 30">Net 30</option>
-                                        <option value="Net 60">Net 60</option>
-                                        <option value="Due on Receipt">Due on Receipt</option>
+                                        <option value=""><?= t('Select...') ?></option>
+                                        <option value="Cash"><?= t('Cash') ?></option>
+                                        <option value="Net 15"><?= t('Net 15') ?></option>
+                                        <option value="Net 30"><?= t('Net 30') ?></option>
+                                        <option value="Net 60"><?= t('Net 60') ?></option>
+                                        <option value="Due on Receipt"><?= t('Due on Receipt') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-6 mb-3">
@@ -6004,8 +6004,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Update</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Update') ?></button>
                 </div>
             </form>
         </div>
@@ -6017,17 +6017,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-xl">
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
-                <h5 class="modal-title"><i class="bi bi-person-workspace me-2"></i><span id="pvsc_title">Sub-Contractor Details</span></h5>
+                <h5 class="modal-title"><i class="bi bi-person-workspace me-2"></i><span id="pvsc_title"><?= t('Sub-Contractor Details') ?></span></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <!-- Print Header -->
                 <div class="text-center mb-4 d-none d-print-block">
                     <?php if(!empty($company_logo)): ?>
-                        <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height:80px;width:auto;"></div>
+                        <div class="mb-2"><img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:80px;width:auto;"></div>
                     <?php endif; ?>
                     <h2 style="color:#0d6efd;font-weight:800;text-transform:uppercase;"><?= htmlspecialchars($company_name) ?></h2>
-                    <h3 class="fw-bold" style="text-transform:uppercase;">SUB-CONTRACTOR PROFILE</h3>
+                    <h3 class="fw-bold" style="text-transform:uppercase;"><?= t('SUB-CONTRACTOR PROFILE') ?></h3>
                     <h5 class="text-dark fw-bold"><?= caseFormat($project_name) ?></h5>
                     <div class="mx-auto bg-primary" style="width:60px;height:3px;border-radius:2px;"></div>
                 </div>
@@ -6036,28 +6036,28 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Basic & Bank -->
                     <div class="col-md-4">
                         <div class="card border-0 shadow-sm mb-3">
-                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle me-1"></i>Basic Information</h6></div>
+                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle me-1"></i><?= t('Basic Information') ?></h6></div>
                             <div class="card-body p-0">
                                 <table class="table table-sm mb-0">
-                                    <tr><td class="text-muted border-0 ps-3">Status</td><td class="border-0"><span id="pvsc_status_badge"></span></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Code</td><td class="border-0"><code id="pvsc_code"></code></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Type</td><td class="border-0" id="pvsc_type"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Category</td><td class="border-0" id="pvsc_category"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Year</td><td class="border-0" id="pvsc_year"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Status') ?></td><td class="border-0"><span id="pvsc_status_badge"></span></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Code') ?></td><td class="border-0"><code id="pvsc_code"></code></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Type') ?></td><td class="border-0" id="pvsc_type"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Category') ?></td><td class="border-0" id="pvsc_category"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Year') ?></td><td class="border-0" id="pvsc_year"></td></tr>
                                     <tr><td class="text-muted border-0 ps-3">TIN</td><td class="border-0" id="pvsc_tin"></td></tr>
                                     <tr><td class="text-muted border-0 ps-3">VAT</td><td class="border-0" id="pvsc_vat"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Credit Limit</td><td class="border-0" id="pvsc_credit_limit"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Credit Limit') ?></td><td class="border-0" id="pvsc_credit_limit"></td></tr>
                                 </table>
                             </div>
                         </div>
                         <div class="card border-0 shadow-sm mb-3">
-                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-bank me-1"></i>Bank Information</h6></div>
+                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-bank me-1"></i><?= t('Bank Information') ?></h6></div>
                             <div class="card-body p-0">
                                 <table class="table table-sm mb-0">
-                                    <tr><td class="text-muted border-0 ps-3">Bank</td><td class="border-0" id="pvsc_bank_name"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Account</td><td class="border-0"><code id="pvsc_bank_account"></code></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Currency</td><td class="border-0" id="pvsc_currency"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Terms</td><td class="border-0" id="pvsc_payment_terms"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Bank') ?></td><td class="border-0" id="pvsc_bank_name"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Account') ?></td><td class="border-0"><code id="pvsc_bank_account"></code></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Currency') ?></td><td class="border-0" id="pvsc_currency"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Terms') ?></td><td class="border-0" id="pvsc_payment_terms"></td></tr>
                                 </table>
                             </div>
                         </div>
@@ -6065,38 +6065,38 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <!-- Contact & Notes -->
                     <div class="col-md-4">
                         <div class="card border-0 shadow-sm mb-3">
-                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-lines-fill me-1"></i>Contact Details</h6></div>
+                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-lines-fill me-1"></i><?= t('Contact Details') ?></h6></div>
                             <div class="card-body p-0">
                                 <table class="table table-sm mb-0">
-                                    <tr><td class="text-muted border-0 ps-3">Person</td><td class="border-0" id="pvsc_contact_person"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Title</td><td class="border-0" id="pvsc_contact_title"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Email</td><td class="border-0" id="pvsc_email"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Phone</td><td class="border-0" id="pvsc_phone"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Mobile</td><td class="border-0" id="pvsc_mobile"></td></tr>
-                                    <tr><td class="text-muted border-0 ps-3">Website</td><td class="border-0" id="pvsc_website"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Person') ?></td><td class="border-0" id="pvsc_contact_person"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Title') ?></td><td class="border-0" id="pvsc_contact_title"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Email') ?></td><td class="border-0" id="pvsc_email"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Phone') ?></td><td class="border-0" id="pvsc_phone"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Mobile') ?></td><td class="border-0" id="pvsc_mobile"></td></tr>
+                                    <tr><td class="text-muted border-0 ps-3"><?= t('Website') ?></td><td class="border-0" id="pvsc_website"></td></tr>
                                 </table>
                             </div>
                         </div>
                         <div class="card border-0 shadow-sm mb-3">
-                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-justify-left me-1"></i>Notes</h6></div>
+                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-justify-left me-1"></i><?= t('Notes') ?></h6></div>
                             <div class="card-body"><p class="mb-0 text-muted small" id="pvsc_description"></p></div>
                         </div>
                     </div>
                     <!-- Address -->
                     <div class="col-md-4">
                         <div class="card border-0 shadow-sm h-100">
-                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt me-1"></i>Address</h6></div>
+                            <div class="card-header bg-white py-2"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt me-1"></i><?= t('Address') ?></h6></div>
                             <div class="card-body">
-                                <p class="mb-1 text-muted small fw-bold">Physical Address</p>
+                                <p class="mb-1 text-muted small fw-bold"><?= t('Physical Address') ?></p>
                                 <p id="pvsc_address" class="mb-3"></p>
-                                <p class="mb-1 text-muted small fw-bold">Postal Address</p>
+                                <p class="mb-1 text-muted small fw-bold"><?= t('Postal Address') ?></p>
                                 <p id="pvsc_postal_address" class="mb-3"></p>
                                 <hr class="opacity-10">
                                 <div class="row g-2 small">
-                                    <div class="col-6"><strong>District:</strong> <span id="pvsc_city"></span></div>
-                                    <div class="col-6"><strong>Region:</strong> <span id="pvsc_state"></span></div>
-                                    <div class="col-6"><strong>Ward:</strong> <span id="pvsc_ward"></span></div>
-                                    <div class="col-6"><strong>Country:</strong> <span id="pvsc_country"></span></div>
+                                    <div class="col-6"><strong><?= t('District:') ?></strong> <span id="pvsc_city"></span></div>
+                                    <div class="col-6"><strong><?= t('Region:') ?></strong> <span id="pvsc_state"></span></div>
+                                    <div class="col-6"><strong><?= t('Ward:') ?></strong> <span id="pvsc_ward"></span></div>
+                                    <div class="col-6"><strong><?= t('Country:') ?></strong> <span id="pvsc_country"></span></div>
                                 </div>
                             </div>
                         </div>
@@ -6105,9 +6105,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
             </div>
             <div class="modal-footer d-print-none">
-                <button type="button" class="btn btn-outline-info btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> Print</button>
-                <button type="button" class="btn btn-primary btn-sm" id="pvsc_edit_btn"><i class="bi bi-pencil me-1"></i> Edit</button>
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-outline-info btn-sm" onclick="window.print()"><i class="bi bi-printer me-1"></i> <?= t('Print') ?></button>
+                <button type="button" class="btn btn-primary btn-sm" id="pvsc_edit_btn"><i class="bi bi-pencil me-1"></i> <?= t('Edit') ?></button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Close') ?></button>
             </div>
         </div>
     </div>
@@ -6120,7 +6120,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-clipboard-plus me-2"></i>Add Inspection</h5>
+                <h5 class="modal-title"><i class="bi bi-clipboard-plus me-2"></i><?= t('Add Inspection') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -6131,9 +6131,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Milestone (top-level only) -->
                         <div class="col-12">
-                            <label class="form-label fw-bold small">Milestone <span class="text-muted fw-normal">(optional)</span></label>
+                            <label class="form-label fw-bold small"><?= t('Milestone') ?> <span class="text-muted fw-normal"><?= t('(optional)') ?></span></label>
                             <select class="form-select form-select-sm" id="inspMilestoneSelect" name="milestone_id" onchange="inspOnMilestoneChange(this, 0)">
-                                <option value="">-- No Milestone --</option>
+                                <option value="">-- <?= t('No Milestone') ?> --</option>
                                 <?php foreach($proj_milestones as $ms): ?>
                                 <option value="<?= $ms['id'] ?>" data-scope="<?= $ms['scope'] ?>"><?= htmlspecialchars($ms['description']) ?></option>
                                 <?php endforeach; ?>
@@ -6154,7 +6154,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <input type="text" class="form-control form-control-sm bg-white" id="inspScopeDisplay" readonly placeholder="0.00">
                                     </div>
                                     <div class="col-md-6">
-                                        <label class="form-label fw-bold small mb-1">Inspected Scope <span class="text-danger">*</span></label>
+                                        <label class="form-label fw-bold small mb-1"><?= t('Inspected Scope') ?> <span class="text-danger">*</span></label>
                                         <input type="number" class="form-control form-control-sm" name="inspected_scope" id="inspInspectedScope" step="0.01" min="0" placeholder="0.00">
                                     </div>
                                 </div>
@@ -6165,16 +6165,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Inspection Type') ?></label>
                             <select class="form-select form-select-sm" name="inspection_type">
-                                <option value="Site">Site</option>
-                                <option value="Quality">Quality</option>
-                                <option value="Safety">Safety</option>
-                                <option value="Structural">Structural</option>
-                                <option value="Final">Final</option>
-                                <option value="Other">Other</option>
+                                <option value="Site"><?= t('Site') ?></option>
+                                <option value="Quality"><?= t('Quality') ?></option>
+                                <option value="Safety"><?= t('Safety') ?></option>
+                                <option value="Structural"><?= t('Structural') ?></option>
+                                <option value="Final"><?= t('Final') ?></option>
+                                <option value="Other"><?= t('Other') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Inspection Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('Inspection Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control form-control-sm" name="inspection_date" required>
                         </div>
                         <div class="col-md-6">
@@ -6188,7 +6188,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Multiple Inspectors -->
                         <div class="col-12">
-                            <label class="form-label fw-bold small mb-2">Inspectors <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small mb-2"><?= t('Inspectors') ?> <span class="text-danger">*</span></label>
                             <div id="inspectorsList">
                                 <div class="inspector-row row g-2 mb-2" data-idx="0">
                                     <div class="col-md-5">
@@ -6201,7 +6201,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                             </div>
                             <button type="button" class="btn btn-primary btn-sm mt-1" onclick="inspAddInspectorRow()">
-                                <i class="bi bi-plus-circle me-1"></i>Add Inspector
+                                <i class="bi bi-plus-circle me-1"></i><?= t('Add Inspector') ?>
                             </button>
                         </div>
 
@@ -6209,17 +6209,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <label class="form-label fw-bold small"><?= t('Result') ?></label>
                             <select class="form-select form-select-sm" name="result">
-                                <option value="">-- Pending --</option>
-                                <option value="Pass">Pass</option>
-                                <option value="Fail">Fail</option>
-                                <option value="Conditional Pass">Conditional Pass</option>
+                                <option value="">-- <?= t('Pending') ?> --</option>
+                                <option value="Pass"><?= t('Pass') ?></option>
+                                <option value="Fail"><?= t('Fail') ?></option>
+                                <option value="Conditional Pass"><?= t('Conditional Pass') ?></option>
                             </select>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-bold small"><?= t('Re-inspection Required') ?></label>
                             <select class="form-select form-select-sm" name="reinspection_required">
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
+                                <option value="0"><?= t('No') ?></option>
+                                <option value="1"><?= t('Yes') ?></option>
                             </select>
                         </div>
                         <div class="col-md-4">
@@ -6231,9 +6231,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Status') ?></label>
                             <select class="form-select form-select-sm" name="status">
-                                <option value="Pending">Pending</option>
-                                <option value="Completed">Completed</option>
-                                <option value="Cancelled">Cancelled</option>
+                                <option value="Pending"><?= t('Pending') ?></option>
+                                <option value="Completed"><?= t('Completed') ?></option>
+                                <option value="Cancelled"><?= t('Cancelled') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -6257,7 +6257,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Attachments -->
                         <div class="col-12">
-                            <label class="form-label fw-bold small mb-2">Attachments <span class="text-muted fw-normal">(Excel, Word, PDF, images)</span></label>
+                            <label class="form-label fw-bold small mb-2"><?= t('Attachments') ?> <span class="text-muted fw-normal"><?= t('(Excel, Word, PDF, images)') ?></span></label>
                             <div id="inspAttachList">
                                 <div class="attach-row row g-2 mb-2">
                                     <div class="col-md-5">
@@ -6270,17 +6270,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                             </div>
                             <button type="button" class="btn btn-primary btn-sm mt-1" onclick="inspAddAttachRow('inspAttachList')">
-                                <i class="bi bi-plus-circle me-1"></i>Add Attachment
+                                <i class="bi bi-plus-circle me-1"></i><?= t('Add Attachment') ?>
                             </button>
-                            <div class="form-text text-muted mt-1" style="font-size:.75rem;">Allowed: PDF, Word, Excel, images. Max 10 MB per file.</div>
+                            <div class="form-text text-muted mt-1" style="font-size:.75rem;"><?= t('Allowed: PDF, Word, Excel, images. Max 10 MB per file.') ?></div>
                         </div>
 
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="inspSave()"><i class="bi bi-save me-1"></i> Save</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="inspSave()"><i class="bi bi-save me-1"></i> <?= t('Save') ?></button>
             </div>
         </div>
     </div>
@@ -6291,7 +6291,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Edit Inspection</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i><?= t('Edit Inspection') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -6302,7 +6302,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Milestone') ?></label>
                             <select class="form-select form-select-sm" name="milestone_id" id="edit_insp_milestone">
-                                <option value="">-- No Milestone --</option>
+                                <option value="">-- <?= t('No Milestone') ?> --</option>
                                 <?php foreach($proj_milestones as $ms): ?>
                                 <option value="<?= $ms['id'] ?>"><?= htmlspecialchars($ms['description']) ?></option>
                                 <?php endforeach; ?>
@@ -6311,16 +6311,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Inspection Type') ?></label>
                             <select class="form-select form-select-sm" name="inspection_type" id="edit_insp_type">
-                                <option value="Site">Site</option>
-                                <option value="Quality">Quality</option>
-                                <option value="Safety">Safety</option>
-                                <option value="Structural">Structural</option>
-                                <option value="Final">Final</option>
-                                <option value="Other">Other</option>
+                                <option value="Site"><?= t('Site') ?></option>
+                                <option value="Quality"><?= t('Quality') ?></option>
+                                <option value="Safety"><?= t('Safety') ?></option>
+                                <option value="Structural"><?= t('Structural') ?></option>
+                                <option value="Final"><?= t('Final') ?></option>
+                                <option value="Other"><?= t('Other') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Inspection Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('Inspection Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control form-control-sm" name="inspection_date" id="edit_insp_date" required>
                         </div>
                         <div class="col-md-6">
@@ -6334,19 +6334,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-6">
                             <label class="form-label fw-bold small"><?= t('Result') ?></label>
                             <select class="form-select form-select-sm" name="result" id="edit_insp_result">
-                                <option value="">-- Pending --</option>
-                                <option value="Pass">Pass</option>
-                                <option value="Fail">Fail</option>
-                                <option value="Conditional Pass">Conditional Pass</option>
+                                <option value="">-- <?= t('Pending') ?> --</option>
+                                <option value="Pass"><?= t('Pass') ?></option>
+                                <option value="Fail"><?= t('Fail') ?></option>
+                                <option value="Conditional Pass"><?= t('Conditional Pass') ?></option>
                             </select>
                         </div>
 
                         <!-- Multiple Inspectors -->
                         <div class="col-12">
-                            <label class="form-label fw-bold small mb-2">Inspectors <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small mb-2"><?= t('Inspectors') ?> <span class="text-danger">*</span></label>
                             <div id="editInspectorsList"></div>
                             <button type="button" class="btn btn-primary btn-sm mt-1" onclick="editInspAddRow()">
-                                <i class="bi bi-plus-circle me-1"></i>Add Inspector
+                                <i class="bi bi-plus-circle me-1"></i><?= t('Add Inspector') ?>
                             </button>
                         </div>
 
@@ -6361,8 +6361,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <label class="form-label fw-bold small"><?= t('Re-inspection Required') ?></label>
                             <select class="form-select form-select-sm" name="reinspection_required" id="edit_insp_reinsp_req">
-                                <option value="0">No</option>
-                                <option value="1">Yes</option>
+                                <option value="0"><?= t('No') ?></option>
+                                <option value="1"><?= t('Yes') ?></option>
                             </select>
                         </div>
                         <div class="col-md-4">
@@ -6372,9 +6372,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <label class="form-label fw-bold small"><?= t('Status') ?></label>
                             <select class="form-select form-select-sm" name="status" id="edit_insp_status">
-                                <option value="Pending">Pending</option>
-                                <option value="Completed">Completed</option>
-                                <option value="Cancelled">Cancelled</option>
+                                <option value="Pending"><?= t('Pending') ?></option>
+                                <option value="Completed"><?= t('Completed') ?></option>
+                                <option value="Cancelled"><?= t('Cancelled') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -6388,7 +6388,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <!-- Attachments -->
                         <div class="col-12">
-                            <label class="form-label fw-bold small mb-2">New Attachments <span class="text-muted fw-normal">(Excel, Word, PDF, images)</span></label>
+                            <label class="form-label fw-bold small mb-2"><?= t('New Attachments') ?> <span class="text-muted fw-normal"><?= t('(Excel, Word, PDF, images)') ?></span></label>
                             <div id="editInspAttachList">
                                 <div class="attach-row row g-2 mb-2">
                                     <div class="col-md-5">
@@ -6401,17 +6401,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                             </div>
                             <button type="button" class="btn btn-primary btn-sm mt-1" onclick="inspAddAttachRow('editInspAttachList')">
-                                <i class="bi bi-plus-circle me-1"></i>Add Attachment
+                                <i class="bi bi-plus-circle me-1"></i><?= t('Add Attachment') ?>
                             </button>
-                            <div class="form-text text-muted mt-1" style="font-size:.75rem;">Allowed: PDF, Word, Excel, images. Max 10 MB per file.</div>
+                            <div class="form-text text-muted mt-1" style="font-size:.75rem;"><?= t('Allowed: PDF, Word, Excel, images. Max 10 MB per file.') ?></div>
                         </div>
 
                     </div>
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="inspUpdate()"><i class="bi bi-save me-1"></i> Update</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="inspUpdate()"><i class="bi bi-save me-1"></i> <?= t('Update') ?></button>
             </div>
         </div>
     </div>
@@ -6426,7 +6426,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2"></i>Add IPC</h5>
+                <h5 class="modal-title"><i class="bi bi-file-earmark-plus me-2"></i><?= t('Add IPC') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -6439,7 +6439,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <input type="text" class="form-control form-control-sm bg-light" id="ipc_add_no" readonly placeholder="<?= t('Auto-generated') ?>">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-bold small">IPC Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('IPC Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control form-control-sm" name="ipc_date" value="<?= date('Y-m-d') ?>">
                         </div>
                         <div class="col-md-3">
@@ -6456,16 +6456,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <label class="form-label fw-bold small"><?= t('Customer') ?></label>
                             <select class="form-select form-select-sm" id="ipc_add_customer" onchange="ipcFilterSO(this.value,'add')">
-                                <option value="">-- Select Customer --</option>
+                                <option value="">-- <?= t('Select Customer') ?> --</option>
                                 <?php foreach($ipc_customers as $c): ?>
                                 <option value="<?= $c['customer_id'] ?>"><?= htmlspecialchars($c['customer_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold small">Sales Order <span class="text-muted fw-normal">(optional)</span></label>
+                            <label class="form-label fw-bold small"><?= t('Sales Order') ?> <span class="text-muted fw-normal"><?= t('(optional)') ?></span></label>
                             <select class="form-select form-select-sm" name="sales_order_id" id="ipc_add_so" onchange="ipcLoadOrderItems(this.value,'add')">
-                                <option value="">-- Select Sales Order --</option>
+                                <option value="">-- <?= t('Select Sales Order') ?> --</option>
                                 <?php foreach($proj_sales_orders as $so): ?>
                                 <option value="<?= $so['sales_order_id'] ?>" data-customer="<?= $so['customer_id'] ?>"><?= htmlspecialchars($so['order_number']) ?></option>
                                 <?php endforeach; ?>
@@ -6512,7 +6512,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-outline-primary btn-sm mb-4" onclick="ipcAddItem('add')"><i class="bi bi-plus-circle me-1"></i> Add Item</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm mb-4" onclick="ipcAddItem('add')"><i class="bi bi-plus-circle me-1"></i> <?= t('Add Item') ?></button>
                     <!-- Notes, Summary -->
                     <input type="hidden" name="status" value="Draft">
                     <input type="hidden" name="retention_percent" value="0">
@@ -6525,16 +6525,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <div class="card border-0 bg-light p-3">
                                 <div class="d-flex justify-content-between mb-1 small">
-                                    <span class="text-muted">Subtotal</span>
+                                    <span class="text-muted"><?= t('Subtotal') ?></span>
                                     <span id="ipc_add_subtotal">0.00</span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2 small">
-                                    <span class="text-muted">Tax</span>
+                                    <span class="text-muted"><?= t('Tax') ?></span>
                                     <span id="ipc_add_tax">0.00</span>
                                 </div>
                                 <hr class="my-1">
                                 <div class="d-flex justify-content-between fw-bold">
-                                    <span>Net Payable (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</span>
+                                    <span><?= t('Net Payable (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</span>
                                     <span class="text-primary" id="ipc_add_net">0.00</span>
                                 </div>
                             </div>
@@ -6543,8 +6543,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="ipcSave()"><i class="bi bi-save me-1"></i> Save IPC</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="ipcSave()"><i class="bi bi-save me-1"></i> <?= t('Save IPC') ?></button>
             </div>
         </div>
     </div>
@@ -6555,7 +6555,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Edit IPC</h5>
+                <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i><?= t('Edit IPC') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
@@ -6569,7 +6569,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             <input type="text" class="form-control form-control-sm bg-light" id="ipc_edit_no" readonly>
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label fw-bold small">IPC Date <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold small"><?= t('IPC Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control form-control-sm" name="ipc_date" id="edit_ipc_date">
                         </div>
                         <div class="col-md-3">
@@ -6586,16 +6586,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <label class="form-label fw-bold small"><?= t('Customer') ?></label>
                             <select class="form-select form-select-sm" id="ipc_edit_customer" onchange="ipcFilterSO(this.value,'edit')">
-                                <option value="">-- Select Customer --</option>
+                                <option value="">-- <?= t('Select Customer') ?> --</option>
                                 <?php foreach($ipc_customers as $c): ?>
                                 <option value="<?= $c['customer_id'] ?>"><?= htmlspecialchars($c['customer_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-4">
-                            <label class="form-label fw-bold small">Sales Order <span class="text-muted fw-normal">(optional)</span></label>
+                            <label class="form-label fw-bold small"><?= t('Sales Order') ?> <span class="text-muted fw-normal"><?= t('(optional)') ?></span></label>
                             <select class="form-select form-select-sm" name="sales_order_id" id="ipc_edit_so" onchange="ipcLoadOrderItems(this.value,'edit')">
-                                <option value="">-- Select Sales Order --</option>
+                                <option value="">-- <?= t('Select Sales Order') ?> --</option>
                                 <?php foreach($proj_sales_orders as $so): ?>
                                 <option value="<?= $so['sales_order_id'] ?>" data-customer="<?= $so['customer_id'] ?>"><?= htmlspecialchars($so['order_number']) ?></option>
                                 <?php endforeach; ?>
@@ -6631,7 +6631,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </div>
                         </div>
                     </div>
-                    <button type="button" class="btn btn-outline-primary btn-sm mb-4" onclick="ipcAddItem('edit')"><i class="bi bi-plus-circle me-1"></i> Add Item</button>
+                    <button type="button" class="btn btn-outline-primary btn-sm mb-4" onclick="ipcAddItem('edit')"><i class="bi bi-plus-circle me-1"></i> <?= t('Add Item') ?></button>
                     <!-- Notes, Summary -->
                     <input type="hidden" name="status" id="edit_ipc_status">
                     <input type="hidden" name="retention_percent" id="ipc_edit_retention_pct" value="0">
@@ -6644,16 +6644,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="col-md-4">
                             <div class="card border-0 bg-light p-3">
                                 <div class="d-flex justify-content-between mb-1 small">
-                                    <span class="text-muted">Subtotal</span>
+                                    <span class="text-muted"><?= t('Subtotal') ?></span>
                                     <span id="ipc_edit_subtotal">0.00</span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2 small">
-                                    <span class="text-muted">Tax</span>
+                                    <span class="text-muted"><?= t('Tax') ?></span>
                                     <span id="ipc_edit_tax">0.00</span>
                                 </div>
                                 <hr class="my-1">
                                 <div class="d-flex justify-content-between fw-bold">
-                                    <span>Net Payable (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</span>
+                                    <span><?= t('Net Payable (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</span>
                                     <span class="text-primary" id="ipc_edit_net">0.00</span>
                                 </div>
                             </div>
@@ -6662,8 +6662,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 </form>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                <button type="button" class="btn btn-primary btn-sm" onclick="ipcUpdate()"><i class="bi bi-save me-1"></i> Update IPC</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                <button type="button" class="btn btn-primary btn-sm" onclick="ipcUpdate()"><i class="bi bi-save me-1"></i> <?= t('Update IPC') ?></button>
             </div>
         </div>
     </div>
@@ -6674,20 +6674,20 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-file-earmark-check me-2"></i>IPC Details</h5>
+                <h5 class="modal-title"><i class="bi bi-file-earmark-check me-2"></i><?= t('IPC Details') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
-            <div class="modal-body" id="ipcViewBody">Loading...</div>
+            <div class="modal-body" id="ipcViewBody"><?= t('Loading...') ?></div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-warning btn-sm" id="ipcReviewBtn" style="display:none;"><i class="bi bi-eye-fill me-1"></i> Review</button>
-                <button type="button" class="btn btn-success btn-sm" id="ipcApproveBtn" style="display:none;"><i class="bi bi-check-circle me-1"></i> Approve</button>
-                <button type="button" class="btn btn-outline-primary btn-sm" id="ipcCreateInvoiceBtn" style="display:none;"><i class="bi bi-receipt me-1"></i> Create Invoice</button>
-                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.open(APP_URL + '/print_ipc?id=' + ipcCurrentId, '_blank')"><i class="bi bi-printer me-1"></i> Print</button>
-                <button type="button" class="btn btn-primary btn-sm" id="ipcViewEditBtn" style="display:none;"><i class="bi bi-pencil me-1"></i> Edit</button>
+                <button type="button" class="btn btn-warning btn-sm" id="ipcReviewBtn" style="display:none;"><i class="bi bi-eye-fill me-1"></i> <?= t('Review') ?></button>
+                <button type="button" class="btn btn-success btn-sm" id="ipcApproveBtn" style="display:none;"><i class="bi bi-check-circle me-1"></i> <?= t('Approve') ?></button>
+                <button type="button" class="btn btn-outline-primary btn-sm" id="ipcCreateInvoiceBtn" style="display:none;"><i class="bi bi-receipt me-1"></i> <?= t('Create Invoice') ?></button>
+                <button type="button" class="btn btn-outline-secondary btn-sm" onclick="window.open(APP_URL + '/print_ipc?id=' + ipcCurrentId, '_blank')"><i class="bi bi-printer me-1"></i> <?= t('Print') ?></button>
+                <button type="button" class="btn btn-primary btn-sm" id="ipcViewEditBtn" style="display:none;"><i class="bi bi-pencil me-1"></i> <?= t('Edit') ?></button>
                 <?php if (isAdmin()): ?>
-                <button type="button" class="btn btn-danger btn-sm" id="ipcViewDeleteBtn" onclick="ipcDeleteFromModal()"><i class="bi bi-trash me-1"></i> Delete</button>
+                <button type="button" class="btn btn-danger btn-sm" id="ipcViewDeleteBtn" onclick="ipcDeleteFromModal()"><i class="bi bi-trash me-1"></i> <?= t('Delete') ?></button>
                 <?php endif; ?>
-                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-arrow-left me-1"></i> Back</button>
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?></button>
             </div>
         </div>
     </div>
@@ -6699,9 +6699,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="addProjectSupplierModalLabel">
-                    <i class="bi bi-truck"></i> Register Project Supplier
+                    <i class="bi bi-truck"></i> <?= t('Register Project Supplier') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addProjectSupplierForm">
                 <input type="hidden" name="project_id" value="<?= $project_id ?>">
@@ -6709,22 +6709,22 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <ul class="nav nav-tabs mb-3" id="addProjectSupplierTabs" role="tablist">
                         <li class="nav-item">
                             <button class="nav-link active" id="aps-basic-tab" data-bs-toggle="tab" data-bs-target="#aps-basic" type="button" role="tab" aria-controls="aps-basic" aria-selected="true">
-                                <i class="bi bi-info-circle me-1"></i>Basic Info
+                                <i class="bi bi-info-circle me-1"></i><?= t('Basic Info') ?>
                             </button>
                         </li>
                         <li class="nav-item">
                             <button class="nav-link" id="aps-contact-tab" data-bs-toggle="tab" data-bs-target="#aps-contact" type="button" role="tab" aria-controls="aps-contact" aria-selected="false">
-                                <i class="bi bi-person-lines-fill me-1"></i>Contact Details
+                                <i class="bi bi-person-lines-fill me-1"></i><?= t('Contact Details') ?>
                             </button>
                         </li>
                         <li class="nav-item">
                             <button class="nav-link" id="aps-address-tab" data-bs-toggle="tab" data-bs-target="#aps-address" type="button" role="tab" aria-controls="aps-address" aria-selected="false">
-                                <i class="bi bi-geo-alt me-1"></i>Address
+                                <i class="bi bi-geo-alt me-1"></i><?= t('Address') ?>
                             </button>
                         </li>
                         <li class="nav-item">
                             <button class="nav-link" id="aps-financial-tab" data-bs-toggle="tab" data-bs-target="#aps-financial" type="button" role="tab" aria-controls="aps-financial" aria-selected="false">
-                                <i class="bi bi-wallet2 me-1"></i>Financial
+                                <i class="bi bi-wallet2 me-1"></i><?= t('Financial') ?>
                             </button>
                         </li>
                     </ul>
@@ -6734,7 +6734,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="tab-pane fade show active" id="aps-basic" role="tabpanel" aria-labelledby="aps-basic-tab">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Supplier Name <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= t('Supplier Name') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="supplier_name" required placeholder="<?= t('Enter supplier name') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -6743,7 +6743,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Acronym') ?></label>
-                                    <input type="text" class="form-control" name="acronym" placeholder="e.g. TANESCO, TRA">
+                                    <input type="text" class="form-control" name="acronym" placeholder="<?= htmlspecialchars(t('e.g. TANESCO, TRA')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Company Logo') ?></label>
@@ -6752,21 +6752,21 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Supplier Type') ?></label>
                                     <select class="form-select" name="supplier_type">
-                                        <option value="">Select Type</option>
-                                        <option value="Manufacturer">Manufacturer</option>
-                                        <option value="Distributor">Distributor</option>
-                                        <option value="Wholesaler">Wholesaler</option>
-                                        <option value="Retailer">Retailer</option>
-                                        <option value="Service Provider">Service Provider</option>
-                                        <option value="Contractor">Contractor</option>
-                                        <option value="Consultant">Consultant</option>
-                                        <option value="Other">Other</option>
+                                        <option value=""><?= t('Select Type') ?></option>
+                                        <option value="Manufacturer"><?= t('Manufacturer') ?></option>
+                                        <option value="Distributor"><?= t('Distributor') ?></option>
+                                        <option value="Wholesaler"><?= t('Wholesaler') ?></option>
+                                        <option value="Retailer"><?= t('Retailer') ?></option>
+                                        <option value="Service Provider"><?= t('Service Provider') ?></option>
+                                        <option value="Contractor"><?= t('Contractor') ?></option>
+                                        <option value="Consultant"><?= t('Consultant') ?></option>
+                                        <option value="Other"><?= t('Other') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Year <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= t('Year') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select" name="year" required>
-                                        <option value="">Select Year</option>
+                                        <option value=""><?= t('Select Year') ?></option>
                                         <?php 
                                         $current_year = date('Y');
                                         for ($y = $current_year; $y >= $current_year - 10; $y--) {
@@ -6778,7 +6778,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Category') ?></label>
                                     <select class="form-select" name="category_id">
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= t('Select Category') ?></option>
                                         <?php foreach ($supplier_categories as $cat): ?>
                                             <option value="<?= $cat['category_id'] ?>"><?= htmlspecialchars($cat['category_name']) ?></option>
                                         <?php endforeach; ?>
@@ -6787,10 +6787,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Status') ?></label>
                                     <select class="form-select" name="status">
-                                        <option value="active" selected>Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="suspended">Suspended</option>
-                                        <option value="blacklisted">Blacklisted</option>
+                                        <option value="active" selected><?= t('Active') ?></option>
+                                        <option value="inactive"><?= t('Inactive') ?></option>
+                                        <option value="suspended"><?= t('Suspended') ?></option>
+                                        <option value="blacklisted"><?= t('Blacklisted') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -6813,7 +6813,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Contact Title') ?></label>
-                                    <input type="text" class="form-control" name="contact_title" placeholder="e.g., Manager, Director">
+                                    <input type="text" class="form-control" name="contact_title" placeholder="<?= htmlspecialchars(t('e.g., Manager, Director')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Contact Email') ?></label>
@@ -6848,27 +6848,27 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <!-- Location cascade: Country → Region → District → Ward → Street/Village -->
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Country') ?></label>
-                                    <input type="text" class="form-control" id="aps_country" name="country" placeholder="e.g. Tanzania">
+                                    <input type="text" class="form-control" id="aps_country" name="country" placeholder="<?= htmlspecialchars(t('e.g. Tanzania')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Region') ?></label>
-                                    <input type="text" class="form-control" id="aps_state" name="state" placeholder="e.g. Dar es Salaam">
+                                    <input type="text" class="form-control" id="aps_state" name="state" placeholder="<?= htmlspecialchars(t('e.g. Dar es Salaam')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('District (City)') ?></label>
-                                    <input type="text" class="form-control" id="aps_city" name="city" placeholder="e.g. Ilala">
+                                    <input type="text" class="form-control" id="aps_city" name="city" placeholder="<?= htmlspecialchars(t('e.g. Ilala')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Ward') ?></label>
-                                    <input type="text" class="form-control" id="aps_ward" name="ward" placeholder="e.g. Kariakoo">
+                                    <input type="text" class="form-control" id="aps_ward" name="ward" placeholder="<?= htmlspecialchars(t('e.g. Kariakoo')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Street/Village') ?></label>
-                                    <input type="text" class="form-control" id="aps_village" name="village" placeholder="e.g. Mtaa wa Kariakoo">
+                                    <input type="text" class="form-control" id="aps_village" name="village" placeholder="<?= htmlspecialchars(t('e.g. Mtaa wa Kariakoo')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Council') ?></label>
-                                    <input type="text" class="form-control" name="council" placeholder="e.g. Ilala Municipal">
+                                    <input type="text" class="form-control" name="council" placeholder="<?= htmlspecialchars(t('e.g. Ilala Municipal')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Postal Code (Zip)') ?></label>
@@ -6876,11 +6876,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label class="form-label"><?= t('Physical Address') ?></label>
-                                    <textarea class="form-control" name="address" rows="2" placeholder="e.g. Ilala - Dar-es-salaam"></textarea>
+                                    <textarea class="form-control" name="address" rows="2" placeholder="<?= htmlspecialchars(t('e.g. Ilala - Dar-es-salaam')) ?>"></textarea>
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label class="form-label"><?= t('Postal Address') ?></label>
-                                    <input type="text" class="form-control" name="postal_address" placeholder="e.g. p.o. box 120, mbezi">
+                                    <input type="text" class="form-control" name="postal_address" placeholder="<?= htmlspecialchars(t('e.g. p.o. box 120, mbezi')) ?>">
                                 </div>
                             </div>
                         </div>
@@ -6899,26 +6899,26 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Payment Terms') ?></label>
                                     <select class="form-select" name="payment_terms">
-                                        <option value="">Select Terms</option>
-                                        <option value="cod">Cash on Delivery</option>
-                                        <option value="7_days">7 Days</option>
-                                        <option value="15_days">15 Days</option>
-                                        <option value="30_days">30 Days</option>
-                                        <option value="60_days">60 Days</option>
-                                        <option value="90_days">90 Days</option>
-                                        <option value="other">Other...</option>
+                                        <option value=""><?= t('Select Terms') ?></option>
+                                        <option value="cod"><?= t('Cash on Delivery') ?></option>
+                                        <option value="7_days"><?= t('7 Days') ?></option>
+                                        <option value="15_days"><?= t('15 Days') ?></option>
+                                        <option value="30_days"><?= t('30 Days') ?></option>
+                                        <option value="60_days"><?= t('60 Days') ?></option>
+                                        <option value="90_days"><?= t('90 Days') ?></option>
+                                        <option value="other"><?= t('Other...') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Currency') ?></label>
                                     <select class="form-select" name="currency">
                                         <?php if (bmsIsDefaultCurrency()): /* TZS company: the list as before */ ?>
-                                        <option value="TZS" selected>Tanzanian Shilling (TZS)</option>
-                                        <option value="USD">US Dollar (USD)</option>
-                                        <option value="EUR">Euro (EUR)</option>
-                                        <option value="GBP">British Pound (GBP)</option>
-                                        <option value="KES">Kenyan Shilling (KES)</option>
-                                        <option value="other">Other...</option>
+                                        <option value="TZS" selected><?= t('Tanzanian Shilling (TZS)') ?></option>
+                                        <option value="USD"><?= t('US Dollar (USD)') ?></option>
+                                        <option value="EUR"><?= t('Euro (EUR)') ?></option>
+                                        <option value="GBP"><?= t('British Pound (GBP)') ?></option>
+                                        <option value="KES"><?= t('Kenyan Shilling (KES)') ?></option>
+                                        <option value="other"><?= t('Other...') ?></option>
                                         <?php else: /* other currency: only the company's own (core/currency.php) */ ?>
                                         <?= bmsCompanyCurrencyOptionHtml() ?>
                                         <?php endif; ?>
@@ -6941,9 +6941,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary" id="btnSaveProjectSupplier">
-                        <i class="bi bi-check-circle"></i> Register Supplier
+                        <i class="bi bi-check-circle"></i> <?= t('Register Supplier') ?>
                     </button>
                 </div>
             </form>
@@ -6957,25 +6957,25 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="editProjectSupplierModalLabel">
-                    <i class="bi bi-pencil"></i> Edit Supplier
+                    <i class="bi bi-pencil"></i> <?= t('Edit Supplier') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="editProjectSupplierForm">
                 <input type="hidden" id="eps_supplier_id" name="supplier_id">
                 <div class="modal-body">
                     <ul class="nav nav-tabs mb-3" id="editSupplierTabs" role="tablist">
                         <li class="nav-item">
-                            <button class="nav-link active" id="eps-basic-tab" data-bs-toggle="tab" data-bs-target="#eps-basic" type="button" role="tab">Basic Info</button>
+                            <button class="nav-link active" id="eps-basic-tab" data-bs-toggle="tab" data-bs-target="#eps-basic" type="button" role="tab"><?= t('Basic Info') ?></button>
                         </li>
                         <li class="nav-item">
-                            <button class="nav-link" id="eps-contact-tab" data-bs-toggle="tab" data-bs-target="#eps-contact" type="button" role="tab">Contact Details</button>
+                            <button class="nav-link" id="eps-contact-tab" data-bs-toggle="tab" data-bs-target="#eps-contact" type="button" role="tab"><?= t('Contact Details') ?></button>
                         </li>
                         <li class="nav-item">
-                            <button class="nav-link" id="eps-address-tab" data-bs-toggle="tab" data-bs-target="#eps-address" type="button" role="tab">Address</button>
+                            <button class="nav-link" id="eps-address-tab" data-bs-toggle="tab" data-bs-target="#eps-address" type="button" role="tab"><?= t('Address') ?></button>
                         </li>
                         <li class="nav-item">
-                            <button class="nav-link" id="eps-financial-tab" data-bs-toggle="tab" data-bs-target="#eps-financial" type="button" role="tab">Financial</button>
+                            <button class="nav-link" id="eps-financial-tab" data-bs-toggle="tab" data-bs-target="#eps-financial" type="button" role="tab"><?= t('Financial') ?></button>
                         </li>
                     </ul>
                     
@@ -6984,7 +6984,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         <div class="tab-pane fade show active" id="eps-basic" role="tabpanel">
                             <div class="row">
                                 <div class="col-md-6 mb-3">
-                                    <label class="form-label">Supplier Name <span class="text-danger">*</span></label>
+                                    <label class="form-label"><?= t('Supplier Name') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" id="eps_supplier_name" name="supplier_name" required placeholder="<?= t('Enter supplier name') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -6994,7 +6994,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Category') ?></label>
                                     <select class="form-select" id="eps_category_id" name="category_id">
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= t('Select Category') ?></option>
                                         <?php foreach ($supplier_categories as $cat): ?>
                                             <option value="<?= $cat['category_id'] ?>"><?= htmlspecialchars($cat['category_name']) ?></option>
                                         <?php endforeach; ?>
@@ -7003,16 +7003,16 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Status') ?></label>
                                     <select class="form-select" id="eps_status" name="status">
-                                        <option value="active">Active</option>
-                                        <option value="inactive">Inactive</option>
-                                        <option value="suspended">Suspended</option>
-                                        <option value="blacklisted">Blacklisted</option>
+                                        <option value="active"><?= t('Active') ?></option>
+                                        <option value="inactive"><?= t('Inactive') ?></option>
+                                        <option value="suspended"><?= t('Suspended') ?></option>
+                                        <option value="blacklisted"><?= t('Blacklisted') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-12 mb-3">
                                     <label class="form-label"><?= t('Linked Project') ?></label>
                                     <select class="form-select" id="eps_project_id" name="project_id">
-                                        <option value="">-- General Supplier (No Project) --</option>
+                                        <option value="">-- <?= t('General Supplier (No Project)') ?> --</option>
                                         <?php foreach ($projects as $project): ?>
                                             <option value="<?= $project['project_id'] ?>"><?= caseFormat($project['project_name']) ?></option>
                                         <?php endforeach; ?>
@@ -7034,7 +7034,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Contact Title') ?></label>
-                                    <input type="text" class="form-control" id="eps_contact_title" name="contact_title" placeholder="e.g. Sales Manager">
+                                    <input type="text" class="form-control" id="eps_contact_title" name="contact_title" placeholder="<?= htmlspecialchars(t('e.g. Sales Manager')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Email Address') ?></label>
@@ -7046,7 +7046,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Mobile Number') ?></label>
-                                    <input type="text" class="form-control" id="eps_mobile" name="mobile" placeholder="e.g. 07XXXXXXXX">
+                                    <input type="text" class="form-control" id="eps_mobile" name="mobile" placeholder="<?= htmlspecialchars(t('e.g. 07XXXXXXXX')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Fax Number') ?></label>
@@ -7108,22 +7108,22 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Payment Terms') ?></label>
                                     <select class="form-select" id="eps_payment_terms" name="payment_terms">
-                                        <option value="">Select Terms</option>
-                                        <option value="cod">Cash on Delivery</option>
-                                        <option value="7_days">7 Days</option>
-                                        <option value="15_days">15 Days</option>
-                                        <option value="30_days">30 Days</option>
-                                        <option value="60_days">60 Days</option>
-                                        <option value="90_days">90 Days</option>
+                                        <option value=""><?= t('Select Terms') ?></option>
+                                        <option value="cod"><?= t('Cash on Delivery') ?></option>
+                                        <option value="7_days"><?= t('7 Days') ?></option>
+                                        <option value="15_days"><?= t('15 Days') ?></option>
+                                        <option value="30_days"><?= t('30 Days') ?></option>
+                                        <option value="60_days"><?= t('60 Days') ?></option>
+                                        <option value="90_days"><?= t('90 Days') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-md-6 mb-3">
                                     <label class="form-label"><?= t('Currency') ?></label>
                                     <select class="form-select" id="eps_currency" name="currency">
                                         <?php if (bmsIsDefaultCurrency()): /* TZS company: the list as before */ ?>
-                                        <option value="TZS">Tanzanian Shilling (TZS)</option>
-                                        <option value="USD">US Dollar (USD)</option>
-                                        <option value="EUR">Euro (EUR)</option>
+                                        <option value="TZS"><?= t('Tanzanian Shilling (TZS)') ?></option>
+                                        <option value="USD"><?= t('US Dollar (USD)') ?></option>
+                                        <option value="EUR"><?= t('Euro (EUR)') ?></option>
                                         <?php else: /* other currency: only the company's own (core/currency.php) */ ?>
                                         <?= bmsCompanyCurrencyOptionHtml() ?>
                                         <?php endif; ?>
@@ -7146,9 +7146,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary" id="btnUpdateProjectSupplier">
-                        <i class="bi bi-check-circle"></i> Update Supplier
+                        <i class="bi bi-check-circle"></i> <?= t('Update Supplier') ?>
                     </button>
                 </div>
             </form>
@@ -7161,23 +7161,23 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-md modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius: 15px;">
             <div class="modal-header bg-primary text-white py-3" style="border-radius: 15px 15px 0 0;">
-                <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill me-2"></i>Manage Categories</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-gear-fill me-2"></i><?= t('Manage Categories') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4 bg-white">
                 <!-- Step 1: Expense Type Selection -->
                 <div class="mb-4">
-                    <label class="form-label fw-bold text-muted small text-uppercase">1. Select or Create Expense Type</label>
+                    <label class="form-label fw-bold text-muted small text-uppercase"><?= t('1. Select or Create Expense Type') ?></label>
                     <div class="input-group">
                         <select class="form-select border-primary fw-bold" id="cfg_type_id">
-                            <option value="">-- Choose Type --</option>
+                            <option value="">-- <?= t('Choose Type') ?> --</option>
                         </select>
-                        <button class="btn btn-primary" type="button" onclick="toggleNewTypeInput()" title="Add New Type"><i class="bi bi-plus-lg"></i></button>
+                        <button class="btn btn-primary" type="button" onclick="toggleNewTypeInput()" title="<?= htmlspecialchars(t('Add New Type')) ?>"><i class="bi bi-plus-lg"></i></button>
                     </div>
                     <div id="new_type_input_cont" class="mt-2" style="display: none;">
                         <div class="input-group">
                             <input type="text" class="form-control border-success" id="cfg_new_type_name" placeholder="<?= t('Enter New Type Name...') ?>">
-                            <button class="btn btn-success" type="button" onclick="saveNewExpenseType()">Save</button>
+                            <button class="btn btn-success" type="button" onclick="saveNewExpenseType()"><?= t('Save') ?></button>
                         </div>
                     </div>
                 </div>
@@ -7186,12 +7186,12 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <!-- Step 2: Categories Management -->
                 <div id="cfg_categories_section" style="display: none;">
-                    <label class="form-label fw-bold text-muted small text-uppercase">2. Manage Categories</label>
+                    <label class="form-label fw-bold text-muted small text-uppercase"><?= t('2. Manage Categories') ?></label>
                     
                     <!-- Add Category Form -->
                     <div class="input-group mb-3">
                         <input type="text" class="form-control" id="cfg_new_cat_name" placeholder="<?= t('Type new category name...') ?>">
-                        <button class="btn btn-outline-primary fw-bold" type="button" onclick="saveNewCategory()">Add</button>
+                        <button class="btn btn-outline-primary fw-bold" type="button" onclick="saveNewCategory()"><?= t('Add') ?></button>
                     </div>
 
                     <!-- Categories List -->
@@ -7202,11 +7202,11 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                 <div id="cfg_no_type_selected" class="text-center py-4 text-muted small">
                     <i class="bi bi-arrow-up-circle d-block fs-2 mb-2 opacity-25"></i>
-                    Select an Expense Type above to manage its categories.
+                    <?= t('Select an Expense Type above to manage its categories.') ?>
                 </div>
             </div>
             <div class="modal-footer border-0 p-3 bg-light" style="border-radius: 0 0 15px 15px;">
-                <button type="button" class="btn btn-light w-100 fw-bold" data-bs-dismiss="modal">Done & Close</button>
+                <button type="button" class="btn btn-light w-100 fw-bold" data-bs-dismiss="modal"><?= t('Done & Close') ?></button>
             </div>
         </div>
     </div>
@@ -7217,18 +7217,18 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius:12px;">
             <div class="modal-header bg-success text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-cash-stack me-2"></i>Record Payment</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-cash-stack me-2"></i><?= t('Record Payment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
                 <div id="scPaymentMsg" class="mb-2"></div>
                 <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Payment Date <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="scPayDate">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Amount <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="scPayAmount" step="0.01" min="0.01" placeholder="0.00">
                     </div>
                     <div class="col-6">
@@ -7241,32 +7241,32 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-bold small">Payment Method <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Method') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="scPayMethod">
-                            <option value="">Select...</option>
-                            <option value="cash">Cash</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="cheque">Cheque</option>
-                            <option value="mobile_money">Mobile Money</option>
-                            <option value="other">Other</option>
+                            <option value=""><?= t('Select...') ?></option>
+                            <option value="cash"><?= t('Cash') ?></option>
+                            <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                            <option value="cheque"><?= t('Cheque') ?></option>
+                            <option value="mobile_money"><?= t('Mobile Money') ?></option>
+                            <option value="other"><?= t('Other') ?></option>
                         </select>
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Paid From <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Paid From') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="scPayAccount">
-                            <option value="">Select account…</option>
+                            <option value=""><?= t('Select account…') ?></option>
                             <?php foreach (cashBankAccounts($pdo) as $acc): ?>
                             <option value="<?= (int)$acc['account_id'] ?>"><?= caseFormat($acc['account_name'] . ($acc['account_code'] ? ' (' . $acc['account_code'] . ')' : '')) ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small class="text-muted">Cash/bank account the money is paid from.</small>
+                        <small class="text-muted"><?= t('Cash/bank account the money is paid from.') ?></small>
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-bold small"><?= t('Reference Number') ?></label>
-                        <input type="text" class="form-control" id="scPayRef" placeholder="e.g. bank ref, cheque no...">
+                        <input type="text" class="form-control" id="scPayRef" placeholder="<?= htmlspecialchars(t('e.g. bank ref, cheque no...')) ?>">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Receipt Number <span class="text-muted small fw-normal">(from sub-contractor)</span></label>
+                        <label class="form-label fw-bold small"><?= t('Receipt Number') ?> <span class="text-muted small fw-normal"><?= t('(from sub-contractor)') ?></span></label>
                         <input type="text" class="form-control" id="scPayReceipt" placeholder="<?= t('Receipt no. provided by SC after payment') ?>">
                     </div>
                     <div class="col-12">
@@ -7276,9 +7276,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
             <div class="modal-footer bg-light px-4 py-3" style="border-radius:0 0 12px 12px;">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-primary fw-bold px-4" onclick="saveScPayment()">
-                    <i class="bi bi-check-circle me-1"></i>Save Payment
+                    <i class="bi bi-check-circle me-1"></i><?= t('Save Payment') ?>
                 </button>
             </div>
         </div>
@@ -7291,7 +7291,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius:12px;">
             <div class="modal-header bg-success text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-cash-stack me-2"></i>Record Payment</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-cash-stack me-2"></i><?= t('Record Payment') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
@@ -7299,18 +7299,18 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div id="suppPaymentMsg" class="mb-2"></div>
                 <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Purchase Order <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Purchase Order') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="suppPayPO">
-                            <option value="">Loading POs...</option>
+                            <option value=""><?= t('Loading POs...') ?></option>
                         </select>
                         <div class="form-text" id="suppPayPOBalance"></div>
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Payment Date <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="suppPayDate">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Amount <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="suppPayAmount" step="0.01" min="0.01" placeholder="0.00">
                     </div>
                     <div class="col-6">
@@ -7323,19 +7323,19 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-bold small">Payment Method <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Method') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="suppPayMethod">
-                            <option value="">Select...</option>
-                            <option value="cash">Cash</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="cheque">Cheque</option>
-                            <option value="mobile_money">Mobile Money</option>
-                            <option value="other">Other</option>
+                            <option value=""><?= t('Select...') ?></option>
+                            <option value="cash"><?= t('Cash') ?></option>
+                            <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                            <option value="cheque"><?= t('Cheque') ?></option>
+                            <option value="mobile_money"><?= t('Mobile Money') ?></option>
+                            <option value="other"><?= t('Other') ?></option>
                         </select>
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-bold small"><?= t('Reference Number') ?></label>
-                        <input type="text" class="form-control" id="suppPayRef" placeholder="e.g. bank ref, cheque no...">
+                        <input type="text" class="form-control" id="suppPayRef" placeholder="<?= htmlspecialchars(t('e.g. bank ref, cheque no...')) ?>">
                     </div>
                     <div class="col-12">
                         <label class="form-label fw-bold small"><?= t('Notes') ?></label>
@@ -7344,9 +7344,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
             <div class="modal-footer bg-light px-4 py-3" style="border-radius:0 0 12px 12px;">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-success fw-bold px-4" id="suppPaySaveBtn" onclick="saveSuppPayment()">
-                    <i class="bi bi-check-circle me-1"></i>Save Payment
+                    <i class="bi bi-check-circle me-1"></i><?= t('Save Payment') ?>
                 </button>
             </div>
         </div>
@@ -7357,7 +7357,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius:12px;">
             <div class="modal-header bg-warning text-dark py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil me-2"></i>Edit Payment</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil me-2"></i><?= t('Edit Payment') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
@@ -7365,17 +7365,17 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 <div id="editSuppPaymentMsg" class="mb-2"></div>
                 <div class="row g-3">
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Purchase Order <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Purchase Order') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="editSuppPayPO">
-                            <option value="">Select PO...</option>
+                            <option value=""><?= t('Select PO...') ?></option>
                         </select>
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Payment Date <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Date') ?> <span class="text-danger">*</span></label>
                         <input type="date" class="form-control" id="editSuppPayDate">
                     </div>
                     <div class="col-12">
-                        <label class="form-label fw-bold small">Amount <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                         <input type="number" class="form-control" id="editSuppPayAmount" step="0.01" min="0.01">
                     </div>
                     <div class="col-6">
@@ -7388,14 +7388,14 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </select>
                     </div>
                     <div class="col-6">
-                        <label class="form-label fw-bold small">Payment Method <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Payment Method') ?> <span class="text-danger">*</span></label>
                         <select class="form-select" id="editSuppPayMethod">
-                            <option value="">Select...</option>
-                            <option value="cash">Cash</option>
-                            <option value="bank_transfer">Bank Transfer</option>
-                            <option value="cheque">Cheque</option>
-                            <option value="mobile_money">Mobile Money</option>
-                            <option value="other">Other</option>
+                            <option value=""><?= t('Select...') ?></option>
+                            <option value="cash"><?= t('Cash') ?></option>
+                            <option value="bank_transfer"><?= t('Bank Transfer') ?></option>
+                            <option value="cheque"><?= t('Cheque') ?></option>
+                            <option value="mobile_money"><?= t('Mobile Money') ?></option>
+                            <option value="other"><?= t('Other') ?></option>
                         </select>
                     </div>
                     <div class="col-12">
@@ -7409,9 +7409,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             </div>
             <div class="modal-footer bg-light px-4 py-3" style="border-radius:0 0 12px 12px;">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-warning fw-bold px-4" id="editSuppPaySaveBtn" onclick="saveSuppPaymentEdit()">
-                    <i class="bi bi-check-circle me-1"></i>Update Payment
+                    <i class="bi bi-check-circle me-1"></i><?= t('Update Payment') ?>
                 </button>
             </div>
         </div>
@@ -7818,22 +7818,22 @@ function smartPrint() {
             <form id="editProjectWarehouseForm">
                 <input type="hidden" id="edit_proj_warehouse_id" name="warehouse_id">
                 <div class="modal-header bg-primary text-white border-0 py-3" style="border-radius: 15px 15px 0 0;">
-                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Linked Warehouse</h5>
-                    <button type="button" class="btn btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i><?= t('Edit Linked Warehouse') ?></h5>
+                    <button type="button" class="btn btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
                 <div class="modal-body p-4">
                     <div id="editWarehouseFormContent">
                         <!-- Loaded via AJAX -->
                         <div class="text-center py-5">
                             <div class="spinner-border text-primary" role="status"></div>
-                            <p class="mt-2 text-muted">Loading warehouse details...</p>
+                            <p class="mt-2 text-muted"><?= t('Loading warehouse details...') ?></p>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light border-0 py-3" style="border-radius: 0 0 15px 15px;">
-                    <button type="button" class="btn btn-secondary border px-4" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary border px-4" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 shadow-sm" id="btnUpdateWarehouseFromProject">
-                        <i class="bi bi-check-circle me-1"></i> Update Changes
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Update Changes') ?>
                     </button>
                 </div>
             </form>
@@ -7846,7 +7846,7 @@ function smartPrint() {
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-check me-2"></i>Create Delivery Order</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-file-earmark-check me-2"></i><?= t('Create Delivery Order') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
@@ -7854,12 +7854,12 @@ function smartPrint() {
 
                     <!-- Section 1: DO Information -->
                     <div class="p-3 border rounded mb-4" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-info-circle me-1"></i> Delivery Order Information</h6>
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-info-circle me-1"></i> <?= t('Delivery Order Information') ?></h6>
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small">Supplier <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('Supplier') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" id="cdo_supplier_id" required>
-                                    <option value="">-- Select Supplier --</option>
+                                    <option value="">-- <?= t('Select Supplier') ?> --</option>
                                 </select>
                             </div>
                             <div class="col-md-4">
@@ -7867,13 +7867,13 @@ function smartPrint() {
                                 <input type="text" class="form-control bg-light" id="cdo_project_display" readonly>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small">Warehouse <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('Warehouse') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" id="cdo_warehouse_id" required>
-                                    <option value="">-- Select Warehouse --</option>
+                                    <option value="">-- <?= t('Select Warehouse') ?> --</option>
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small">DO Date <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('DO Date') ?> <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" id="cdo_do_date" value="<?= date('Y-m-d') ?>" required>
                             </div>
                             <div class="col-md-4">
@@ -7893,7 +7893,7 @@ function smartPrint() {
 
                     <!-- Section 1.5: Delivered Items -->
                     <div class="p-3 border rounded mb-4" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-list-check me-1"></i> Delivered Items</h6>
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-list-check me-1"></i> <?= t('Delivered Items') ?></h6>
                         <div class="table-responsive">
                             <table class="table table-sm table-bordered align-middle mb-0" id="cdoItemsTable">
                                 <thead class="table-light text-uppercase small fw-bold">
@@ -7910,32 +7910,32 @@ function smartPrint() {
                         </div>
                         <div class="mt-2">
                             <button type="button" class="btn btn-sm btn-primary" onclick="addCDOItemRow()">
-                                <i class="bi bi-plus-circle me-1"></i> Add Item
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Item') ?>
                             </button>
                         </div>
                     </div>
 
                     <!-- Notes -->
                     <div class="p-3 border rounded mb-4" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-chat-text me-1"></i> Notes / Instructions</h6>
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-chat-text me-1"></i> <?= t('Notes / Instructions') ?></h6>
                         <textarea class="form-control" id="cdo_notes" rows="2" placeholder="<?= t('Delivery instructions or special notes...') ?>"></textarea>
                     </div>
 
                     <!-- Section 2: Attachments -->
                     <div class="p-3 border rounded mb-2" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-paperclip me-1"></i> Attachments <span class="text-muted fw-normal">(Optional)</span></h6>
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-paperclip me-1"></i> <?= t('Attachments') ?> <span class="text-muted fw-normal"><?= t('(Optional)') ?></span></h6>
                         <div id="cdoAttachmentRows"></div>
                         <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addCDOAttachmentRow()">
-                            <i class="bi bi-plus-circle me-1"></i> Add Attachment
+                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add Attachment') ?>
                         </button>
                     </div>
 
                 </form>
             </div>
             <div class="modal-footer border-0 bg-light py-3">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-primary px-5 shadow-sm" id="btnSubmitCreateDO" onclick="submitCreateDO()">
-                    <i class="bi bi-send me-1"></i> Create Delivery Order
+                    <i class="bi bi-send me-1"></i> <?= t('Create Delivery Order') ?>
                 </button>
             </div>
         </div>
@@ -7947,7 +7947,7 @@ function smartPrint() {
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
-                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i>Edit Delivery Order</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-pencil-square me-2"></i><?= t('Edit Delivery Order') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
@@ -7956,12 +7956,12 @@ function smartPrint() {
 
                     <!-- Section 1: DO Information -->
                     <div class="p-3 border rounded mb-4" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-info-circle me-1"></i> Delivery Order Information</h6>
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-info-circle me-1"></i> <?= t('Delivery Order Information') ?></h6>
                         <div class="row g-3">
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small">Supplier <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('Supplier') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" id="edit_supplier_id" required>
-                                    <option value="">-- Select Supplier --</option>
+                                    <option value="">-- <?= t('Select Supplier') ?> --</option>
                                 </select>
                             </div>
                             <div class="col-md-4">
@@ -7969,13 +7969,13 @@ function smartPrint() {
                                 <input type="text" class="form-control bg-light" id="edit_project_display" readonly>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small">Warehouse <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('Warehouse') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" id="edit_warehouse_id" required>
-                                    <option value="">-- Select Warehouse --</option>
+                                    <option value="">-- <?= t('Select Warehouse') ?> --</option>
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-bold small">DO Date <span class="text-danger">*</span></label>
+                                <label class="form-label fw-bold small"><?= t('DO Date') ?> <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" id="edit_do_date" required>
                             </div>
                             <div class="col-md-4">
@@ -7995,7 +7995,7 @@ function smartPrint() {
 
                     <!-- Section 1.5: Delivered Items -->
                     <div class="p-3 border rounded mb-4" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-list-check me-1"></i> Delivered Items</h6>
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-list-check me-1"></i> <?= t('Delivered Items') ?></h6>
                         <div class="table-responsive">
                             <table class="table table-sm table-bordered align-middle mb-0" id="editDOItemsTable">
                                 <thead class="table-light text-uppercase small fw-bold">
@@ -8012,37 +8012,37 @@ function smartPrint() {
                         </div>
                         <div class="mt-2">
                             <button type="button" class="btn btn-sm btn-primary" onclick="addEditDOItemRow()">
-                                <i class="bi bi-plus-circle me-1"></i> Add Item
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Item') ?>
                             </button>
                         </div>
                     </div>
 
                     <!-- Notes -->
                     <div class="p-3 border rounded mb-4" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-chat-text me-1"></i> Notes / Instructions</h6>
+                        <h6 class="fw-bold text-muted mb-3 small text-uppercase"><i class="bi bi-chat-text me-1"></i> <?= t('Notes / Instructions') ?></h6>
                         <textarea class="form-control" id="edit_do_notes" rows="2" placeholder="<?= t('Delivery instructions or special notes...') ?>"></textarea>
                     </div>
 
                     <!-- Section 2: Current Attachments (editable) -->
                     <div class="p-3 border rounded mb-3" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-2 small text-uppercase"><i class="bi bi-paperclip me-1"></i> Current Attachments</h6>
-                        <div id="editDOExistingAttachments"><p class="text-muted small mb-0">None</p></div>
+                        <h6 class="fw-bold text-muted mb-2 small text-uppercase"><i class="bi bi-paperclip me-1"></i> <?= t('Current Attachments') ?></h6>
+                        <div id="editDOExistingAttachments"><p class="text-muted small mb-0"><?= t('None') ?></p></div>
                     </div>
 
                     <!-- Section 3: Add New Attachments -->
                     <div class="p-3 border rounded mb-2" style="background:#f8f9fa;">
-                        <h6 class="fw-bold text-muted mb-2 small text-uppercase"><i class="bi bi-plus-circle me-1"></i> Add New Attachments</h6>
+                        <h6 class="fw-bold text-muted mb-2 small text-uppercase"><i class="bi bi-plus-circle me-1"></i> <?= t('Add New Attachments') ?></h6>
                         <div id="editDONewAttachmentRows"></div>
                         <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addEditDOAttachmentRow()">
-                            <i class="bi bi-plus-circle me-1"></i> Add Attachment
+                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add Attachment') ?>
                         </button>
                     </div>
                 </form>
             </div>
             <div class="modal-footer border-0 bg-light py-3">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-primary px-5 shadow-sm" id="btnSubmitEditDO" onclick="submitEditDO()">
-                    <i class="bi bi-check-circle me-1"></i> Save Changes
+                    <i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?>
                 </button>
             </div>
         </div>
@@ -8313,7 +8313,7 @@ $(function () {
             dropdownParent: '#addProjectSupplierModal'
         });
         $('#addProjectSupplierModal').on('shown.bs.modal', function () {
-            if (window.addSupplierCascade) window.addSupplierCascade.setValues({ country: 'Tanzania' });
+            if (window.addSupplierCascade) window.addSupplierCascade.setValues({ country: <?= tj('Tanzania') ?> });
         });
     }
     // Procurements → Edit Supplier (prefilled via setValues() in editProjectSupplier())

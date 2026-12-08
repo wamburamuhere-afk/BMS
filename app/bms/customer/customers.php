@@ -1464,7 +1464,7 @@ $(document).ready(function() {
     $('#addCustomerModal, #editCustomerModal').on('hidden.bs.modal', function() {
         resetOtherFields('#' + this.id);
         if (this.id === 'addCustomerModal') {
-            addLocationCascade.setValues({ country: 'Tanzania' }); // back to defaults
+            addLocationCascade.setValues({ country: <?= tj('Tanzania') ?> }); // back to defaults
         }
     });
 
@@ -1761,7 +1761,7 @@ function editCustomer(customerId) {
                 // onto plain hidden inputs instead).
                 <?php if (!$simpleCustomerForm): ?>
                 editLocationCascade.setValues({
-                    country:  c.country || 'Tanzania',
+                    country:  c.country || <?= tj('Tanzania') ?>,
                     region:   c.state || '',
                     district: c.city || '',
                     ward:     c.ward || '',

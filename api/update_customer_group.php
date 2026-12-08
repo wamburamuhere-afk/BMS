@@ -11,12 +11,12 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canEdit('customer_groups')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -24,20 +24,20 @@ csrf_check();
 $id = (int)($_POST['group_id'] ?? 0);
 [$g, $err] = customerGroupFromPost($_POST);
 if ($id <= 0 || $err) {
-    echo json_encode(['success' => false, 'message' => $err ?: 'Invalid group']);
+    echo json_encode(['success' => false, 'message' => $err ?: t('Invalid group')]);
     exit;
 }
 
 try {
     $old = customerGroupFind($pdo, $id);
     if (!$old) {
-        echo json_encode(['success' => false, 'message' => 'Group not found']);
+        echo json_encode(['success' => false, 'message' => t('Group not found')]);
         exit;
     }
     $st = $pdo->prepare("SELECT COUNT(*) FROM customer_groups WHERE LOWER(group_name) = LOWER(?) AND group_id != ? AND status != 'deleted'");
     $st->execute([$g['group_name'], $id]);
     if ((int)$st->fetchColumn() > 0) {
-        echo json_encode(['success' => false, 'message' => 'A group with this name already exists']);
+        echo json_encode(['success' => false, 'message' => t('A group with this name already exists')]);
         exit;
     }
 
@@ -49,7 +49,7 @@ try {
         ->execute([$g['group_name'], $g['description'] !== '' ? $g['description'] : null, $g['group_type'], $g['color'],
                    $g['status'], $g['rules'] ? json_encode($g['rules']) : null, $uid, $id]);
 
-    $message = 'Customer group updated successfully.';
+    $message = t('Customer group updated successfully.');
     if ($g['group_type'] === 'dynamic') {
         $r = customerGroupRefresh($pdo, $id, $g['rules'], $uid);
         $message .= ' ' . (int)($r['total'] ?? 0) . ' customer(s) match its rule.';
@@ -62,5 +62,5 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('update_customer_group: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

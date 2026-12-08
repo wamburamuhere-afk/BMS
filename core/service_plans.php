@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/service_plans.php — optional plans on a service (service_plans_plan.md Phase 2).
  *
@@ -145,41 +146,41 @@ if (!function_exists('spParse')) {
             if ($raw === '') return [];
             $raw = json_decode($raw, true);
         }
-        if (!is_array($raw)) throw new InvalidArgumentException('Plans could not be read. Please try again.');
-        if (count($raw) > SP_MAX_PLANS) throw new InvalidArgumentException('A service can have at most ' . SP_MAX_PLANS . ' plans.');
+        if (!is_array($raw)) throw new InvalidArgumentException(t('Plans could not be read. Please try again.'));
+        if (count($raw) > SP_MAX_PLANS) throw new InvalidArgumentException(strtr(t('A service can have at most {0} plans.'), ['{0}' => SP_MAX_PLANS]));
 
         $out = []; $seen = []; $popular = 0; $defaults = 0; $termCount = 0; $defaultAt = null;
         foreach (array_values($raw) as $i => $p) {
-            if (!is_array($p)) throw new InvalidArgumentException('Plans could not be read. Please try again.');
+            if (!is_array($p)) throw new InvalidArgumentException(t('Plans could not be read. Please try again.'));
             $n = $i + 1;
             $name = trim((string)($p['plan_name'] ?? ''));
             if ($name === '') throw new InvalidArgumentException("Plan #$n needs a name (e.g. \"Starter\").");
-            if (mb_strlen($name) > 100) throw new InvalidArgumentException("Plan #$n: the name is too long (100 characters max).");
+            if (mb_strlen($name) > 100) throw new InvalidArgumentException(strtr(t('Plan #{0}: the name is too long (100 characters max).'), ['{0}' => $n]));
             $key = mb_strtolower($name);
-            if (isset($seen[$key])) throw new InvalidArgumentException("Two plans are both called \"$name\".");
+            if (isset($seen[$key])) throw new InvalidArgumentException(strtr(t('Two plans are both called "{0}".'), ['{0}' => $name]));
             $seen[$key] = true;
 
             $tagline = trim((string)($p['tagline'] ?? ''));
-            if (mb_strlen($tagline) > 255) throw new InvalidArgumentException("Plan \"$name\": the short description is too long (255 characters max).");
+            if (mb_strlen($tagline) > 255) throw new InvalidArgumentException(strtr(t('Plan "{0}": the short description is too long (255 characters max).'), ['{0}' => $name]));
             $isPopular = !empty($p['is_popular']) ? 1 : 0;
             $popular += $isPopular;
 
             $items = [];
             $rawItems = $p['items'] ?? [];
-            if (!is_array($rawItems)) throw new InvalidArgumentException("Plan \"$name\": what's included could not be read.");
-            if (count($rawItems) > SP_MAX_ITEMS) throw new InvalidArgumentException("Plan \"$name\": at most " . SP_MAX_ITEMS . " lines in what's included.");
+            if (!is_array($rawItems)) throw new InvalidArgumentException(strtr(t('Plan "{0}": what\'s included could not be read.'), ['{0}' => $name]));
+            if (count($rawItems) > SP_MAX_ITEMS) throw new InvalidArgumentException(strtr(t('Plan "{0}": at most {1} lines in what\'s included.'), ['{0}' => $name, '{1}' => SP_MAX_ITEMS]));
             foreach (array_values($rawItems) as $it) {
-                if (!is_array($it)) throw new InvalidArgumentException("Plan \"$name\": what's included could not be read.");
+                if (!is_array($it)) throw new InvalidArgumentException(strtr(t('Plan "{0}": what\'s included could not be read.'), ['{0}' => $name]));
                 $label = trim((string)($it['label'] ?? ''));
                 $value = trim((string)($it['value'] ?? ''));
                 if ($label === '' && $value === '') continue;   // an empty row the user left
-                if ($label === '') throw new InvalidArgumentException("Plan \"$name\": every included line needs a name (e.g. \"Users\").");
-                if (mb_strlen($label) > 100 || mb_strlen($value) > 100) throw new InvalidArgumentException("Plan \"$name\": an included line is too long (100 characters max).");
+                if ($label === '') throw new InvalidArgumentException(strtr(t('Plan "{0}": every included line needs a name (e.g. "Users").'), ['{0}' => $name]));
+                if (mb_strlen($label) > 100 || mb_strlen($value) > 100) throw new InvalidArgumentException(strtr(t('Plan "{0}": an included line is too long (100 characters max).'), ['{0}' => $name]));
                 $items[] = ['label' => $label, 'value' => $value !== '' ? $value : null];
             }
 
             $rawTerms = $p['terms'] ?? null;
-            if (!is_array($rawTerms) || !$rawTerms) throw new InvalidArgumentException("Plan \"$name\" needs at least one price (e.g. 1 Month).");
+            if (!is_array($rawTerms) || !$rawTerms) throw new InvalidArgumentException(strtr(t('Plan "{0}" needs at least one price (e.g. 1 Month).'), ['{0}' => $name]));
             $explicit = 0;
             foreach (array_values($rawTerms) as $j => $rt) {
                 if (is_array($rt) && !empty($rt['is_default'])) { $explicit++; $defaultAt = [$i, $j]; }
@@ -198,9 +199,9 @@ if (!function_exists('spParse')) {
             $out[] = ['plan_id' => $pid, 'plan_name' => $name, 'tagline' => $tagline !== '' ? $tagline : null,
                       'is_popular' => $isPopular, 'items' => $items, 'terms' => $terms];
         }
-        if ($popular > 1) throw new InvalidArgumentException('Only one plan can be marked "Most popular".');
-        if ($defaults > 1) throw new InvalidArgumentException('Only one price across all plans can be the default.');
-        if ($termCount > SP_MAX_PLAN_TERMS) throw new InvalidArgumentException('A service can have at most ' . SP_MAX_PLAN_TERMS . ' prices across all its plans.');
+        if ($popular > 1) throw new InvalidArgumentException(t('Only one plan can be marked "Most popular".'));
+        if ($defaults > 1) throw new InvalidArgumentException(t('Only one price across all plans can be the default.'));
+        if ($termCount > SP_MAX_PLAN_TERMS) throw new InvalidArgumentException(strtr(t('A service can have at most {0} prices across all its plans.'), ['{0}' => SP_MAX_PLAN_TERMS]));
         if ($out) {
             [$pi, $ti] = $defaultAt ?? [0, 0];
             $out[$pi]['terms'][$ti]['is_default'] = 1;
@@ -249,7 +250,7 @@ if (!function_exists('spSave')) {
     {
         if (!sptPlanColumnReady($pdo)) {
             if (!$plans) return ['count' => 0, 'default_price' => null, 'min_price' => null];
-            throw new InvalidArgumentException('Plans are not available yet — the database update has not run. Try again shortly.');
+            throw new InvalidArgumentException(t('Plans are not available yet — the database update has not run. Try again shortly.'));
         }
         if ($plans) sptAssertNotMapped($pdo, $productId);
 
@@ -269,7 +270,7 @@ if (!function_exists('spSave')) {
         foreach ($plans as $i => $p) {
             if ($p['plan_id'] !== null) {
                 if (!isset($existing[$p['plan_id']])) {
-                    throw new InvalidArgumentException('One of the plans no longer exists. Reload the page and try again.');
+                    throw new InvalidArgumentException(t('One of the plans no longer exists. Reload the page and try again.'));
                 }
                 $upd->execute([$p['plan_name'], $p['tagline'], $p['is_popular'], $i, $userId, $p['plan_id'], $productId]);
                 $planId = $p['plan_id'];
@@ -492,20 +493,20 @@ if (!function_exists('spSetPlatformProduct')) {
     {
         if (!spMappingReady($pdo)) {
             if ($key === null) return;
-            throw new InvalidArgumentException('Linking a service to a platform product is not available yet — the database update has not run.');
+            throw new InvalidArgumentException(t('Linking a service to a platform product is not available yet — the database update has not run.'));
         }
         if ($key !== null) {
             $products = spPlatformProducts();
-            if (!isset($products[$key])) throw new InvalidArgumentException('The chosen platform product is not available.');
+            if (!isset($products[$key])) throw new InvalidArgumentException(t('The chosen platform product is not available.'));
             $st = $pdo->prepare("SELECT v.product_id, p.product_name FROM vendor_subscription_services v
                                    LEFT JOIN products p ON p.product_id = v.product_id
                                   WHERE v.platform_product_key = ? AND v.product_id <> ?");
             $st->execute([$key, $productId]);
             if ($other = $st->fetch(PDO::FETCH_ASSOC)) {
-                throw new InvalidArgumentException('"' . $products[$key] . '" is already sold by the service "' . ($other['product_name'] ?? ('#' . $other['product_id'])) . '". Unlink it there first.');
+                throw new InvalidArgumentException(strtr(t('"{0}" is already sold by the service "{1}". Unlink it there first.'), ['{0}' => $products[$key], '{1}' => (($other['product_name']??('#'.$other['product_id'])))]));
             }
             if (!vssIsSubscription($pdo, $productId)) {
-                throw new InvalidArgumentException('Only a system subscription service can sell a platform product.');
+                throw new InvalidArgumentException(t('Only a system subscription service can sell a platform product.'));
             }
         }
         $pdo->prepare("UPDATE vendor_subscription_services SET platform_product_key = ? WHERE product_id = ?")
@@ -560,7 +561,7 @@ if (!function_exists('spSaveFromForm')) {
 
         $mapSent = $vendor && !empty($post['platform_product_sent']);
         if ($mapSent && !isAdmin()) {
-            throw new InvalidArgumentException('Only an admin can choose which platform product a service sells.');
+            throw new InvalidArgumentException(t('Only an admin can choose which platform product a service sells.'));
         }
         $currentKey = $isNew ? null : vssPlatformProduct($pdo, $productId);
         $newKey = $currentKey;
@@ -574,18 +575,18 @@ if (!function_exists('spSaveFromForm')) {
         $subOn = $subSent ? !empty($post['is_subscription']) : (!$isNew && vssIsSubscription($pdo, $productId));
 
         if ($plans && $terms) {
-            throw new InvalidArgumentException('Use either price terms or plans for a service, not both. Put the terms inside a plan.');
+            throw new InvalidArgumentException(t('Use either price terms or plans for a service, not both. Put the terms inside a plan.'));
         }
         if ($newKey !== null) {
             if ($plans || $terms) {
-                throw new InvalidArgumentException("This service's plans and prices are managed in Superadmin → Plans. They cannot be changed here.");
+                throw new InvalidArgumentException(t('This service\'s plans and prices are managed in Superadmin → Plans. They cannot be changed here.'));
             }
             if ($subSent && !$subOn) {
-                throw new InvalidArgumentException('A service that sells a platform product is always a system subscription. Set "This service sells" to none first.');
+                throw new InvalidArgumentException(t('A service that sells a platform product is always a system subscription. Set "This service sells" to none first.'));
             }
         } elseif ($plans === null && $terms !== null && !$isNew && spProductHasPlans($pdo, $productId)) {
             // A form that knows only plain terms would wipe the plans' prices.
-            throw new InvalidArgumentException('This service is priced by plans. Reload the page and edit its plans.');
+            throw new InvalidArgumentException(t('This service is priced by plans. Reload the page and edit its plans.'));
         }
 
         if ($newKey === null) {

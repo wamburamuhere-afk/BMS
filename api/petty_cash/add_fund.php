@@ -10,13 +10,13 @@ require_once __DIR__ . '/../../core/payment_source.php';
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated())                         throw new Exception('Unauthorized');
-    if (!canCreate('petty_cash') && !canEdit('petty_cash')) throw new Exception('Permission denied');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST')      throw new Exception('Invalid request method');
+    if (!isAuthenticated())                         throw new Exception(t('Unauthorized'));
+    if (!canCreate('petty_cash') && !canEdit('petty_cash')) throw new Exception(t('Permission denied'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST')      throw new Exception(t('Invalid request method'));
 
     $account_id = (isset($_POST['account_id']) && $_POST['account_id'] !== '') ? (int)$_POST['account_id'] : 0;
     $label      = trim($_POST['label'] ?? '');
-    if ($account_id <= 0) throw new Exception('Select a cash account to register as a fund.');
+    if ($account_id <= 0) throw new Exception(t('Select a cash account to register as a fund.'));
 
     // The account must be an active, cash-nature asset (same marker the bank/cash
     // surfaces use) — so a fund is always a real cash float.
@@ -29,7 +29,7 @@ try {
     ");
     $chk->execute([$account_id]);
     $name = $chk->fetchColumn();
-    if ($name === false) throw new Exception('That account is not an active cash/bank account, so it cannot be a petty cash fund.');
+    if ($name === false) throw new Exception(t('That account is not an active cash/bank account, so it cannot be a petty cash fund.'));
 
     $ins = $pdo->prepare("INSERT INTO petty_cash_funds (account_id, label, status)
                           VALUES (?, ?, 'active')
@@ -38,7 +38,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Registered petty cash fund: " . ($label !== '' ? $label : $name) . " (account #$account_id)");
 
-    echo json_encode(['success' => true, 'message' => 'Fund registered.']);
+    echo json_encode(['success' => true, 'message' => t('Fund registered.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

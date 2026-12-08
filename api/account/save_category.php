@@ -6,18 +6,18 @@ header('Content-Type: application/json');
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     $category_id = $_POST['category_id'] ?? '';
 
     $needsCreate = empty($category_id);
     if ($needsCreate ? !canCreate('chart_of_accounts') : !canEdit('chart_of_accounts')) {
-        throw new Exception('Access Denied: you do not have permission to ' . ($needsCreate ? 'create' : 'edit') . ' account categories');
+        throw new Exception(strtr(t('Access Denied: you do not have permission to {0} account categories'), ['{0}' => (($needsCreate?'create':'edit'))]));
     }
     $category_name = $_POST['category_name'] ?? '';
     $category_type = $_POST['category_type'] ?? '';
@@ -25,7 +25,7 @@ try {
     $parent_category_id = !empty($_POST['parent_category_id']) ? $_POST['parent_category_id'] : null;
 
     if (empty($category_name) || empty($category_type)) {
-        throw new Exception('Category Name and Type are required');
+        throw new Exception(t('Category Name and Type are required'));
     }
 
     if (!empty($category_id)) {
@@ -40,7 +40,7 @@ try {
             WHERE category_id = ?
         ");
         $stmt->execute([$category_name, $category_type, $description, $parent_category_id, $category_id]);
-        $message = 'Category updated successfully';
+        $message = t('Category updated successfully');
     } else {
         // Insert
         $stmt = $pdo->prepare("
@@ -54,7 +54,7 @@ try {
             ) VALUES (?, ?, ?, ?, NOW(), NOW())
         ");
         $stmt->execute([$category_name, $category_type, $description, $parent_category_id]);
-        $message = 'Category created successfully';
+        $message = t('Category created successfully');
     }
 
     // Phase 3a — chart-of-accounts mutation audit trail.

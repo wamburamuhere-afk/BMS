@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 echo '<footer>';
 // Close the container and add footer
 echo '</div>'; // Close container
@@ -18,7 +19,7 @@ $_print_year     = date('Y');
 echo '
 <div class="bms-print-footer">
     <span class="bpf-line1">
-        This document was <strong>Printed </strong> by <strong>' . $_print_username . ' - ' . $_print_role . '</strong> on ' . $_print_date . '
+        ' . t('This document was') . ' <strong>' . t('Printed') . ' </strong> by <strong>' . $_print_username . ' - ' . $_print_role . '</strong> on ' . $_print_date . '
     </span>
     <span class="bpf-line2">
         ' . sprintf(t('Powered by BJP Technologies © %d, All Rights Reserved.'), $_print_year) . '

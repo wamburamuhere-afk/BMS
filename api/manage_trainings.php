@@ -10,14 +10,14 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
 $needsCreate = ($action === 'add');
 if ($needsCreate ? !canCreate('trainings') : !canEdit('trainings')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to manage trainings']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to manage trainings')]);
     exit;
 }
 
@@ -64,7 +64,7 @@ try {
                     WHERE training_id=? AND status!='deleted'
                 ")->execute([$type_id, $title, ($desc!==''?$desc:null), $trainer_kind, $trainer_emp, $trainer_name, ($venue!==''?$venue:null), $start, ($end!==''?$end:null), ($cost!==''?(float)$cost:null), $_SESSION['user_id'], $training_id]);
                 logActivity($pdo, $_SESSION['user_id'], 'Update training', "updated training #$training_id");
-                echo json_encode(['success' => true, 'message' => 'Training updated']);
+                echo json_encode(['success' => true, 'message' => t('Training updated')]);
             }
             break;
         }
@@ -75,23 +75,23 @@ try {
             $cur = $pdo->query("SELECT status FROM trainings WHERE training_id=$training_id AND status!='deleted'")->fetchColumn();
             if ($cur === false) throw new Exception(t('Training not found'));
             $map = ['planned' => ['in_progress','cancelled'], 'in_progress' => ['completed','cancelled']];
-            if (!in_array($new, $map[$cur] ?? [], true)) throw new Exception("Cannot move a training from $cur to $new");
+            if (!in_array($new, $map[$cur] ?? [], true)) throw new Exception(strtr(t('Cannot move a training from {0} to {1}'), ['{0}' => $cur, '{1}' => $new]));
             if ($new === 'completed') {
                 $open = (int)$pdo->query("SELECT COUNT(*) FROM training_participants WHERE training_id=$training_id AND status IN ('enrolled','attended')")->fetchColumn();
-                if ($open > 0) throw new Exception("$open participant(s) are not in a final state yet (complete/fail/withdraw them first)");
+                if ($open > 0) throw new Exception(strtr(t('{0} participant(s) are not in a final state yet (complete/fail/withdraw them first)'), ['{0}' => $open]));
             }
             $pdo->prepare("UPDATE trainings SET status=?, updated_by=? WHERE training_id=?")->execute([$new, $_SESSION['user_id'], $training_id]);
             logActivity($pdo, $_SESSION['user_id'], 'Change training status', "training #$training_id → $new");
-            echo json_encode(['success' => true, 'message' => "Training marked $new"]);
+            echo json_encode(['success' => true, 'message' => strtr(t('Training marked {0}'), ['{0}' => $new])]);
             break;
         }
         case 'delete': {
-            if (!canDelete('trainings')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+            if (!canDelete('trainings')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
             $training_id = intval($_POST['training_id'] ?? 0);
             if (!$training_id) throw new Exception(t('Training id is required'));
             $pdo->prepare("UPDATE trainings SET status='deleted', updated_by=? WHERE training_id=?")->execute([$_SESSION['user_id'], $training_id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete training', "deleted training #$training_id");
-            echo json_encode(['success' => true, 'message' => 'Training deleted']);
+            echo json_encode(['success' => true, 'message' => t('Training deleted')]);
             break;
         }
         default:

@@ -12,10 +12,10 @@ require_once __DIR__ . '/../core/pos_combo_products.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('products')) { echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('products')) { echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $product_id = (int)($_GET['product_id'] ?? 0);
-if (!$product_id) { echo json_encode(['success' => false, 'message' => 'Invalid product ID']); exit; }
+if (!$product_id) { echo json_encode(['success' => false, 'message' => t('Invalid product ID')]); exit; }
 
 // Project-scope (security.md §23) — products.project_id exists; a non-admin
 // must not see combo components for a product tagged to a project they are

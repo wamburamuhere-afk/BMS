@@ -9,8 +9,8 @@ require_once __DIR__ . '/../../core/crypto.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!isAdmin())         { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Only an administrator can change AI settings']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!isAdmin())         { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Only an administrator can change AI settings')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 // Platform AI (platform_ai_plan.md): when the service provider manages this
@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../core/ai_service.php';
 $__aiMode = aiTenantAiMode();
 if (!$__aiMode['own_allowed']) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'AI for your company is managed by your service provider.']);
+    echo json_encode(['success' => false, 'message' => t('AI for your company is managed by your service provider.')]);
     exit;
 }
 // In a multi-company deployment a base URL must be a public https address (SSRF guard).
@@ -37,7 +37,7 @@ try {
     $temp     = (string)min(1, max(0, (float)($_POST['ai_temperature'] ?? 0.4)));
     $newKey   = trim($_POST['ai_api_key'] ?? '');
 
-    if ($model === '') { echo json_encode(['success' => false, 'message' => 'Model is required.']); exit; }
+    if ($model === '') { echo json_encode(['success' => false, 'message' => t('Model is required.')]); exit; }
 
     $upsert = $pdo->prepare("
         INSERT INTO system_settings (setting_key, setting_value, setting_group, is_public, updated_at)
@@ -66,9 +66,9 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => 'AI settings saved.']);
+    echo json_encode(['success' => true, 'message' => t('AI settings saved.')]);
 } catch (Throwable $e) {
     error_log('save_ai_settings: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Could not save AI settings.']);
+    echo json_encode(['success' => false, 'message' => t('Could not save AI settings.')]);
 }

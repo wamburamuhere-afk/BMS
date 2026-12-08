@@ -5,15 +5,15 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canDelete('products')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canDelete('products')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 
 $body = $_POST;
 if (empty($body)) { $raw = file_get_contents('php://input'); if ($raw) { $body = json_decode($raw, true) ?: []; } }
 
 $product_id = (int)($body['product_id'] ?? 0);
-if ($product_id <= 0) { http_response_code(400); echo json_encode(['success'=>false,'message'=>'Invalid product ID']); exit; }
+if ($product_id <= 0) { http_response_code(400); echo json_encode(['success'=>false,'message'=>t('Invalid product ID')]); exit; }
 
 require_once __DIR__ . '/../../../core/product_delete.php';
 
@@ -26,7 +26,7 @@ try {
     $check = $pdo->prepare("SELECT product_name FROM products WHERE product_id = ? FOR UPDATE");
     $check->execute([$product_id]);
     $name = $check->fetchColumn();
-    if (!$name) { $pdo->rollBack(); http_response_code(404); echo json_encode(['success'=>false,'message'=>'Product not found']); exit; }
+    if (!$name) { $pdo->rollBack(); http_response_code(404); echo json_encode(['success'=>false,'message'=>t('Product not found')]); exit; }
 
     $pdo->prepare("SELECT stock_id FROM product_stocks WHERE product_id = ? FOR UPDATE")->execute([$product_id]);
     $blocker = productStockBlocker($pdo, $product_id, (string)$name);
@@ -41,10 +41,10 @@ try {
     $pdo->commit();
 
     logActivity($pdo, $_SESSION['user_id'], "Mobile: deleted product #$product_id ($name)");
-    echo json_encode(['success'=>true,'message'=>'Product deleted successfully']);
+    echo json_encode(['success'=>true,'message'=>t('Product deleted successfully')]);
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('mobile/products/delete.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error']);
+    echo json_encode(['success'=>false,'message'=>t('Server error')]);
 }

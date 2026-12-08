@@ -14,7 +14,7 @@ if (!isAuthenticated()) {
 // Same gate as the pages that show this list (delivery_notes.php, supplier DN tab).
 if (!canView('dn') && !canView('grn')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -44,7 +44,7 @@ try {
 
     if ($warehouse_filter > 0 && !userCan('warehouse', $warehouse_filter)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.')]);
         exit;
     }
 

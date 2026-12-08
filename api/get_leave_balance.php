@@ -13,14 +13,14 @@ header('Content-Type: application/json');
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 // Shared read endpoint — called from leaves.php, employee_details.php, and
 // project_view.php, so it's gated on any of those pages' own View permission
 // rather than a single page_key that would break the other two callers.
 if (!canView('leaves') && !canView('employees') && !canView('projects')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied')]);
     exit();
 }
 
@@ -40,7 +40,7 @@ if ($leave_type_id > 0) {
 }
 
 if (!$employee_id || !$leave_type) {
-    echo json_encode(['success' => false, 'message' => 'Missing required parameters']);
+    echo json_encode(['success' => false, 'message' => t('Missing required parameters')]);
     exit();
 }
 

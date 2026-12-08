@@ -5,10 +5,10 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
 
     $id = intval($_GET['id'] ?? 0);
-    if (!$id) throw new Exception('Invalid ID');
+    if (!$id) throw new Exception(t('Invalid ID'));
 
     // Blocks a non-admin from loading another project's list into the edit
     // modal — mirrors update_material_list.php's existing gate.
@@ -21,7 +21,7 @@ try {
     $curWarehouseId = $whChk->fetchColumn();
     if (!empty($curWarehouseId) && function_exists('userCan') && !userCan('warehouse', (int)$curWarehouseId)) {
         http_response_code(403);
-        throw new Exception('Access denied: this material list is not in your warehouse scope.');
+        throw new Exception(t('Access denied: this material list is not in your warehouse scope.'));
     }
 
     // Auto-migrate: add warehouse_id and list_no columns if not yet present
@@ -44,7 +44,7 @@ try {
     ");
     $stmt->execute([$id]);
     $list = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$list) throw new Exception('Material list not found');
+    if (!$list) throw new Exception(t('Material list not found'));
 
     $nipStmt = $pdo->prepare("
         SELECT mln.id, mln.nip_product_id, mln.quantity, p.product_name, p.warehouse_id

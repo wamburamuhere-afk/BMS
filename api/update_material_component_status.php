@@ -4,11 +4,11 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
 
     if (!canEdit('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to change material component status');
+        throw new Exception(t('Access Denied: you do not have permission to change material component status'));
     }
 
     $pdo->exec("CREATE TABLE IF NOT EXISTS nip_material_component_status (
@@ -23,8 +23,8 @@ try {
     $component_id = intval($_POST['component_product_id'] ?? 0);
     $status       = $_POST['status'] ?? '';
 
-    if (!$component_id) throw new Exception('Invalid component.');
-    if (!in_array($status, ['pending', 'approved'])) throw new Exception('Invalid status.');
+    if (!$component_id) throw new Exception(t('Invalid component.'));
+    if (!in_array($status, ['pending', 'approved'])) throw new Exception(t('Invalid status.'));
 
     // Phase E — project-scope gate on the component product
     if (function_exists('assertScopeForRecord')) {
@@ -41,7 +41,7 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $_SESSION['user_id'], "Material component #$component_id status set to $status");
 
-    echo json_encode(['success' => true, 'message' => 'Status updated.']);
+    echo json_encode(['success' => true, 'message' => t('Status updated.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

@@ -7,17 +7,17 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception('Invalid method');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception(t('Invalid method'));
     csrf_check();
 
     if (!canEdit('do')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to edit delivery orders');
+        throw new Exception(t('Access Denied: you do not have permission to edit delivery orders'));
     }
 
     $do_id = intval($_POST['do_id'] ?? 0);
-    if (!$do_id) throw new Exception('DO ID is required.');
+    if (!$do_id) throw new Exception(t('DO ID is required.'));
 
     // Phase C — block edits against DOs on projects not in user scope
     assertScopeForRecord('delivery_orders', 'do_id', $do_id);
@@ -25,9 +25,9 @@ try {
     $do = $pdo->prepare("SELECT do_id, do_number, status FROM delivery_orders WHERE do_id = ?");
     $do->execute([$do_id]);
     $do = $do->fetch(PDO::FETCH_ASSOC);
-    if (!$do) throw new Exception('Delivery Order not found.');
+    if (!$do) throw new Exception(t('Delivery Order not found.'));
     if (in_array($do['status'], ['delivered', 'cancelled'], true)) {
-        throw new Exception("This Delivery Order is {$do['status']} and can no longer be edited.");
+        throw new Exception(strtr(t('This Delivery Order is {0} and can no longer be edited.'), ['{0}' => $do['status']]));
     }
 
     $supplier_id    = intval($_POST['supplier_id']     ?? 0);
@@ -40,10 +40,10 @@ try {
     $items          = json_decode($_POST['items'] ?? '[]', true) ?: [];
     $remove_ids     = json_decode($_POST['remove_attachment_ids'] ?? '[]', true) ?: [];
 
-    if ($supplier_id <= 0)  throw new Exception('Supplier is required.');
-    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? 'Shop is required.' : 'Warehouse is required.');
-    if (!$do_date)           throw new Exception('DO date is required.');
-    if (empty($items))       throw new Exception('At least one delivered item is required.');
+    if ($supplier_id <= 0)  throw new Exception(t('Supplier is required.'));
+    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? t('Shop is required.') : t('Warehouse is required.'));
+    if (!$do_date)           throw new Exception(t('DO date is required.'));
+    if (empty($items))       throw new Exception(t('At least one delivered item is required.'));
 
     $pdo->beginTransaction();
 
@@ -179,7 +179,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Edit DO', "User updated Delivery Order #{$do['do_number']} (ID $do_id)");
 
-    echo json_encode(['success' => true, 'message' => "Delivery Order #{$do['do_number']} updated successfully."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Delivery Order #{0} updated successfully.'), ['{0}' => $do['do_number']])]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

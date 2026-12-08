@@ -4,14 +4,14 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
     $project_id = intval($_GET['project_id'] ?? 0);
-    if (!$project_id) throw new Exception('Missing project_id');
+    if (!$project_id) throw new Exception(t('Missing project_id'));
 
     // Phase D — project-scope gate
     if (function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
         exit();
     }
 

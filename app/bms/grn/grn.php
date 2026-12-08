@@ -647,7 +647,7 @@ function generate_grn_number() {
         </div>
         <div class="d-none d-md-flex align-items-center gap-2">
             <span class="small fw-bold text-muted me-1"><i class="bi bi-display"></i> <?= t('View:') ?></span>
-            <div class="btn-group shadow-sm" role="group" aria-label="View Mode Toggle">
+            <div class="btn-group shadow-sm" role="group" aria-label="<?= htmlspecialchars(t('View Mode Toggle')) ?>">
                 <input type="radio" class="btn-check" name="viewMode" id="tableViewBtn" checked onchange="toggleViewMode('table')">
                 <label class="btn btn-outline-primary px-3" for="tableViewBtn" title="<?= t('Table View') ?>">
                     <i class="bi bi-table"></i>
