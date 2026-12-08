@@ -1,8 +1,9 @@
 # BMS Changelog
 
 ## 2026-12-08 — test: Document Expiry header check follows the translation
-- Files: tests/test_document_expiry_cli.php
+- Files: tests/test_document_expiry_cli.php, tests/test_quotation_customer_box.php
 - The Library column header is now t('Expiry'); the test still expected the plain English tag and failed the PHP Lint Check.
+- Same for the quotation print VAT (18%) label.
 
 ## 2026-12-08 — i18n(sw): shared static JS strings
 - Files: header.php (window.BMS_T / bmsT()), assets/js/loading.js, assets/js/tables/bms-table-utils.js, assets/js/budget_actions.js, assets/js/bms-mobile-cards.js, assets/js/bms-sidebar.js, lang/sw.php
