@@ -926,6 +926,24 @@ if (function_exists('logActivity') && !empty($_SESSION['user_id'])) {
         }
     </style>
 
+<script>
+/* Strings used by the shared static JS files (they cannot call PHP t()). */
+window.BMS_T = <?= json_encode([
+    'Failed to load this section.' => t('Failed to load this section.'),
+    'Something went wrong while displaying this section.' => t('Something went wrong while displaying this section.'),
+    'Network error. Please try again.' => t('Network error. Please try again.'),
+    'Yes, continue' => t('Yes, continue'),
+    'Error' => t('Error'),
+    'Request failed.' => t('Request failed.'),
+    'Server error. Please try again.' => t('Server error. Please try again.'),
+    'Table copied to clipboard!' => t('Table copied to clipboard!'),
+    'Search records...' => t('Search records...'),
+    'Table View' => t('Table View'),
+    'Card View' => t('Card View'),
+    'Close menu' => t('Close menu'),
+], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
+window.bmsT = function (k) { return (window.BMS_T && window.BMS_T[k]) || k; };
+</script>
 <script src="<?= getUrl('assets/js/bms-mobile-cards.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-mobile-cards.js') ?>"></script>
 <script>
 window.BMS_PRICE_CHECK_T = <?= json_encode([

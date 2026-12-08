@@ -264,7 +264,7 @@
         body.classList.toggle('bms-drawer-open', open);
         document.querySelectorAll('[data-bms-drawer="open"]').forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
         if (open) {
-            backdrop = el('button', 'bms-sb-backdrop'); backdrop.type = 'button'; backdrop.setAttribute('aria-label', 'Close menu');
+            backdrop = el('button', 'bms-sb-backdrop'); backdrop.type = 'button'; backdrop.setAttribute('aria-label', (window.bmsT ? bmsT('Close menu') : 'Close menu'));
             backdrop.addEventListener('click', function () { setDrawer(false); });
             // Same stacking layer as the sidebar (inside the fixed header), just under it.
             (document.querySelector('.header-wrapper') || document.body).appendChild(backdrop);

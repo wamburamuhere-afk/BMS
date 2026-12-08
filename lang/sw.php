@@ -18295,4 +18295,11 @@ return [
     'Supplier assigned to project successfully' => 'Msambazaji amekabidhiwa mradi kikamilifu',
     'Sub-contractor assigned to project successfully' => 'Mkandarasi mdogo amekabidhiwa mradi kikamilifu',
     'Applied On' => 'Aliomba Tarehe',
+    // --- Shared static JS strings (window.BMS_T in header.php) ---
+    'Failed to load this section.' => 'Imeshindwa kupakia sehemu hii.',
+    'Something went wrong while displaying this section.' => 'Kuna tatizo wakati wa kuonyesha sehemu hii.',
+    'Network error. Please try again.' => 'Hitilafu ya mtandao. Tafadhali jaribu tena.',
+    'Yes, continue' => 'Ndiyo, endelea',
+    'Table copied to clipboard!' => 'Jedwali limenakiliwa kwenye ubao wa kunakili!',
+    'Search records...' => 'Tafuta rekodi...',
 ];

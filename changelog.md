@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): shared static JS strings
+- Files: header.php (window.BMS_T / bmsT()), assets/js/loading.js, assets/js/tables/bms-table-utils.js, assets/js/budget_actions.js, assets/js/bms-mobile-cards.js, assets/js/bms-sidebar.js, lang/sw.php
+- Static JS files cannot call PHP t(), so their user-visible messages now read from a small dictionary the header prints; English remains the fallback.
+
 ## 2026-12-08 — i18n(sw): Area 13 — Remainder (header/nav, login/register/public pages, core validation, ajax, api JSON messages, exports, superadmin labels, reports)
 - Files: header.php, footer.php, landing/privacy/sign_document/public_*, core/*, ajax/*, api/* (about 450 files), app/constant/*, app/superadmin/*, lang/sw.php (+~1,250 keys)
 - Intentionally left in English: audit-log text, persisted defaults (country, status, descriptions, notification and ledger narrations), outbound emails and cron/migration/CLI output, ledger-posting and infrastructure exceptions, AI prompts, tender document templates.

@@ -9,7 +9,7 @@ function copyTable() {
     window.getSelection().addRange(range);
     try {
         document.execCommand('copy');
-        alert('Table copied to clipboard!');
+        alert(window.bmsT ? bmsT('Table copied to clipboard!') : 'Table copied to clipboard!');
     } catch(err) {
         console.error('Unified copy failed', err);
     }

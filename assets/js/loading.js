@@ -122,7 +122,7 @@
             $loading.html(
                 '<div class="text-center py-4 text-muted">' +
                 '<i class="bi bi-exclamation-triangle text-warning" style="font-size:1.5rem;"></i>' +
-                '<p class="mt-2 mb-2">' + (message || 'Failed to load this section.') + '</p>' +
+                '<p class="mt-2 mb-2">' + (message || (window.bmsT ? bmsT('Failed to load this section.') : 'Failed to load this section.')) + '</p>' +
                 '<button type="button" class="btn btn-sm btn-outline-primary bms-retry-btn">' +
                 '<i class="bi bi-arrow-clockwise"></i> Retry</button></div>'
             );
@@ -136,10 +136,10 @@
                 if ($content && $content.length) $content.fadeIn();
             } catch (e) {
                 console.error('BMSSkeleton.load onData error:', e);
-                showError((e && e.message) || 'Something went wrong while displaying this section.');
+                showError((e && e.message) || (window.bmsT ? bmsT('Something went wrong while displaying this section.') : 'Something went wrong while displaying this section.'));
             }
         }).fail(function () {
-            showError('Network error. Please try again.');
+            showError(window.bmsT ? bmsT('Network error. Please try again.') : 'Network error. Please try again.');
         });
     }
 
