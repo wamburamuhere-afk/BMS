@@ -75,6 +75,11 @@ function loadLanguage($code)
  */
 function t($key, $default = null)
 {
+    if (!empty($GLOBALS['__i18n_lazy']) && session_status() === PHP_SESSION_ACTIVE) {
+        // Booted via core/i18n_boot.php before the session existed: resolve the language now.
+        $GLOBALS['__i18n_lazy'] = false;
+        if (!empty($_SESSION['user_lang']) && is_string($_SESSION['user_lang'])) { loadLanguage($_SESSION['user_lang']); }
+    }
     if (array_key_exists($key, $GLOBALS['__translations']) && $GLOBALS['__translations'][$key] !== '') {
         return $GLOBALS['__translations'][$key];
     }

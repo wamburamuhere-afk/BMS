@@ -13,4 +13,11 @@ if (!function_exists('t')) {
         define('ROOT_DIR', dirname(__DIR__));
     }
     require_once ROOT_DIR . '/core/i18n.php';
+    // Standalone scripts (e.g. the superadmin panel) do not run roots.php, so pick the
+    // language up here: session value if a session is already open, else the language cookie;
+    // t() resolves it lazily once a session becomes active (see core/i18n.php).
+    $GLOBALS['__i18n_lazy'] = true;
+    $__bmsLang = $_SESSION['user_lang'] ?? ($_COOKIE['bms_lang'] ?? null);
+    if (is_string($__bmsLang) && $__bmsLang !== '') { loadLanguage($__bmsLang); }
+    unset($__bmsLang);
 }

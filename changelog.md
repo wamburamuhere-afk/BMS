@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 2 — Superadmin (platform administration) fully translated
+- Files: app/superadmin/*, actions/superadmin_*, core/superadmin_*, core/tenant_* (34+ files), core/i18n.php, core/i18n_boot.php, lang/sw.php (+~1,060 keys)
+- Labels, SweetAlert/JS messages, ternary/default texts, validation messages returned by core functions and server JSON messages are translated.
+- i18n_boot.php now also picks the language (session or bms_lang cookie) for standalone scripts such as the superadmin panel, and t() resolves it lazily once a session exists.
+- Intentionally left in English: audit-log descriptions stored in the database, and operator-only deploy/migration e-mails (core/tenant_migration_runner.php, new-registration alert to operators).
+
 ## 2026-12-08 — i18n(sw): Area 1 — Accounts module fully translated
 - Files: app/constant/accounts/*, api/account/* (99 files), lang/sw.php (+949 keys), core/i18n_boot.php (new), roots.php
 - Every visible English string (labels, placeholders, titles, JS alerts, SweetAlert text, JS-built HTML, API messages) now goes through t()/te()/tj(); Swahili added to lang/sw.php.

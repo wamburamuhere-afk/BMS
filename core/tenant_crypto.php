@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_crypto.php
  * ----------------------
@@ -62,7 +63,7 @@ if (!function_exists('tenantCredKeyRaw')) {
 
         if (!is_string($hex) || $hex === '') {
             throw new RuntimeException(
-                'TENANT_CRED_KEY is not configured. Set the environment variable, or place '
+                t('TENANT_CRED_KEY is not configured. Set the environment variable, or place ')
                 . 'includes/tenant_cred_key.php on this server. It is intentionally never '
                 . 'auto-generated: minting a new key would make every stored tenant database '
                 . 'password undecryptable. See docs/MULTI_TENANCY_CONVENTIONS.md §2.'
@@ -72,7 +73,7 @@ if (!function_exists('tenantCredKeyRaw')) {
         $hex = strtolower(trim($hex));
         if (strlen($hex) !== 64 || !ctype_xdigit($hex)) {
             throw new RuntimeException(
-                'TENANT_CRED_KEY (from ' . $src . ') is malformed: expected 64 hex characters '
+                t('TENANT_CRED_KEY (from ') . $src . ') is malformed: expected 64 hex characters '
                 . '(32 bytes), got ' . strlen($hex) . ' characters. Refusing to proceed rather '
                 . 'than encrypt tenant credentials under a weak or truncated key.'
             );
@@ -109,7 +110,7 @@ if (!function_exists('encryptTenantSecret')) {
         if ($ct === false) {
             // Never fall back to storing plaintext — a silent downgrade here would
             // put a live database password in the clear inside the control DB.
-            throw new RuntimeException('Failed to encrypt tenant secret (openssl_encrypt returned false).');
+            throw new RuntimeException(t('Failed to encrypt tenant secret (openssl_encrypt returned false).'));
         }
         return 'tenc:v1:' . base64_encode($iv . $tag . $ct);
     }

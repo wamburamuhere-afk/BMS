@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/broadcast.php — compose and send broadcast emails to tenants.
  *
@@ -40,7 +41,7 @@ try {
     ")->fetchAll();
 } catch (\Throwable $e) {
     error_log('broadcast.php: ' . $e->getMessage());
-    $error = 'Could not load broadcast data.';
+    $error = t('Could not load broadcast data.');
 }
 ?>
 <!DOCTYPE html>
@@ -50,7 +51,7 @@ try {
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Broadcast | Platform Administration</title>
+<title><?= t('Broadcast | Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
@@ -75,47 +76,47 @@ body { background: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white fw-semibold py-3">
-                    <i class="bi bi-megaphone text-primary me-2"></i>Compose Broadcast
+                    <i class="bi bi-megaphone text-primary me-2"></i><?= t('Compose Broadcast') ?>
                 </div>
                 <div class="card-body">
                     <form id="broadcastForm" autocomplete="off">
                         <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Audience <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Audience') ?> <span class="text-danger">*</span></label>
                             <select name="audience" id="f-audience" class="form-select" required>
-                                <option value="">— Choose audience —</option>
-                                <option value="all_active">All active tenants</option>
-                                <option value="all_trial">All trial tenants</option>
-                                <option value="trial_expiring_7d">Trial expiring ≤7 days</option>
+                                <option value="">— <?= t('Choose audience') ?> —</option>
+                                <option value="all_active"><?= t('All active tenants') ?></option>
+                                <option value="all_trial"><?= t('All trial tenants') ?></option>
+                                <option value="trial_expiring_7d"><?= t('Trial expiring ≤7 days') ?></option>
                                 <?php foreach ($plans as $p): ?>
-                                <option value="plan_<?= (int)$p['id'] ?>">Plan: <?= htmlspecialchars($p['name'], ENT_QUOTES) ?></option>
+                                <option value="plan_<?= (int)$p['id'] ?>"><?= t('Plan:') ?> <?= htmlspecialchars($p['name'], ENT_QUOTES) ?></option>
                                 <?php endforeach; ?>
                                 <?php foreach ($industries as $ind): ?>
-                                <option value="industry_<?= htmlspecialchars($ind, ENT_QUOTES) ?>">Industry: <?= htmlspecialchars(ucfirst($ind), ENT_QUOTES) ?></option>
+                                <option value="industry_<?= htmlspecialchars($ind, ENT_QUOTES) ?>"><?= t('Industry:') ?> <?= htmlspecialchars(ucfirst($ind), ENT_QUOTES) ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <div class="form-text">
-                                Estimated recipients: <strong id="recipientCount">—</strong>
-                                <span class="text-muted small" id="recipientNote">(excludes unsubscribed)</span>
+                                <?= t('Estimated recipients:') ?> <strong id="recipientCount">—</strong>
+                                <span class="text-muted small" id="recipientNote"><?= t('(excludes unsubscribed)') ?></span>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Subject <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Subject') ?> <span class="text-danger">*</span></label>
                             <input type="text" name="subject" id="f-subject" class="form-control" maxlength="200" required
-                                   placeholder="e.g. New feature: Expense approvals are here">
+                                   placeholder="<?= htmlspecialchars(t('e.g. New feature: Expense approvals are here')) ?>">
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-semibold">Message body <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Message body') ?> <span class="text-danger">*</span></label>
                             <textarea name="body" id="f-body" class="form-control font-monospace" rows="8" required
-                                      placeholder="Write your message here. Plain text. Use blank lines to separate paragraphs."></textarea>
-                            <div class="form-text">Plain text. Each tenant's name and subdomain will be shown automatically in the email wrapper.</div>
+                                      placeholder="<?= htmlspecialchars(t('Write your message here. Plain text. Use blank lines to separate paragraphs.')) ?>"></textarea>
+                            <div class="form-text"><?= t('Plain text. Each tenant\'s name and subdomain will be shown automatically in the email wrapper.') ?></div>
                         </div>
 
                         <button type="submit" class="btn btn-primary" id="btnSend">
-                            <i class="bi bi-send me-1"></i> Review &amp; Send
+                            <i class="bi bi-send me-1"></i> <?= t('Review & Send') ?>
                         </button>
                     </form>
                 </div>
@@ -126,13 +127,13 @@ body { background: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-
         <div class="col-lg-5">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-white fw-semibold py-3">
-                    <i class="bi bi-eye text-secondary me-2"></i>Live Preview
+                    <i class="bi bi-eye text-secondary me-2"></i><?= t('Live Preview') ?>
                 </div>
                 <div class="card-body">
-                    <p class="text-muted small fw-semibold mb-1">Subject:</p>
+                    <p class="text-muted small fw-semibold mb-1"><?= t('Subject:') ?></p>
                     <p id="prevSubject" class="fw-semibold mb-3 text-dark">—</p>
-                    <p class="text-muted small fw-semibold mb-1">Body:</p>
-                    <div id="prevBody" class="preview-box text-muted small">Start typing to see a preview…</div>
+                    <p class="text-muted small fw-semibold mb-1"><?= t('Body:') ?></p>
+                    <div id="prevBody" class="preview-box text-muted small"><?= t('Start typing to see a preview…') ?></div>
                 </div>
             </div>
         </div>
@@ -143,17 +144,17 @@ body { background: #fff; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-
     <div class="mt-4">
         <div class="card border-0 shadow-sm">
             <div class="card-header bg-white fw-semibold py-3">
-                <i class="bi bi-clock-history text-secondary me-2"></i>Broadcast History
+                <i class="bi bi-clock-history text-secondary me-2"></i><?= t('Broadcast History') ?>
             </div>
             <div class="table-responsive">
                 <table id="historyTable" class="table table-sm align-middle mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th>Date</th>
-                            <th>Subject</th>
-                            <th>Audience</th>
-                            <th>Recipients</th>
-                            <th>Sent by</th>
+                            <th><?= t('Date') ?></th>
+                            <th><?= t('Subject') ?></th>
+                            <th><?= t('Audience') ?></th>
+                            <th><?= t('Recipients') ?></th>
+                            <th><?= t('Sent by') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -185,7 +186,7 @@ const SA_CSRF_TOKEN = '<?= csrf_token() ?>';
 
 // Live preview
 $('#f-subject').on('input', function () { $('#prevSubject').text(this.value || '—'); });
-$('#f-body').on('input', function () { $('#prevBody').text(this.value || 'Start typing…'); });
+$('#f-body').on('input', function () { $('#prevBody').text(this.value || <?= tj('Start typing…') ?>); });
 
 // Recipient count — fetched when audience changes
 $('#f-audience').on('change', function () {
@@ -212,24 +213,24 @@ $('#broadcastForm').on('submit', function (e) {
     const count    = parseInt($('#recipientCount').text(), 10) || 0;
 
     if (!audience || !subject || !body) {
-        Swal.fire({ icon: 'warning', title: 'Incomplete', text: 'Please fill in audience, subject and body.' });
+        Swal.fire({ icon: 'warning', title: <?= tj('Incomplete') ?>, text: <?= tj('Please fill in audience, subject and body.') ?> });
         return;
     }
 
     Swal.fire({
-        title: 'Confirm Broadcast',
-        html: '<p>You are about to email <strong>' + count + ' tenant' + (count !== 1 ? 's' : '') + '</strong>.</p>'
-            + '<p class="text-muted small mb-0">This cannot be undone. Unsubscribed tenants will be skipped automatically.</p>',
+        title: <?= tj('Confirm Broadcast') ?>,
+        html: '<p>'+<?= tj('You are about to email') ?>+' <strong>' + count + ' tenant' + (count !== 1 ? 's' : '') + '</strong>.</p>'
+            + '<p class="text-muted small mb-0">'+<?= tj('This cannot be undone. Unsubscribed tenants will be skipped automatically.') ?>+'</p>',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Send to ' + count + ' tenant' + (count !== 1 ? 's' : '')
+        confirmButtonText: <?= tj('Send to ') ?> + count + ' tenant' + (count !== 1 ? 's' : '')
     }).then(function (r) {
         if (!r.isConfirmed) return;
         const btn  = document.getElementById('btnSend');
         const orig = btn.innerHTML;
         btn.disabled  = true;
-        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Sending…';
+        btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Sending…') ?>+'';
         $.ajax({
             url: '/actions/superadmin_broadcast.php',
             method: 'POST',
@@ -237,15 +238,15 @@ $('#broadcastForm').on('submit', function (e) {
             data: { _csrf: SA_CSRF_TOKEN, action: 'send', audience: audience, subject: subject, body: body }
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Broadcast sent!',
-                    text: 'Sent to ' + res.sent + ' tenant' + (res.sent !== 1 ? 's' : '') + '.'
+                Swal.fire({ icon: 'success', title: <?= tj('Broadcast sent!') ?>,
+                    text: <?= tj('Sent to ') ?> + res.sent + ' tenant' + (res.sent !== 1 ? 's' : '') + '.'
                           + (res.failed > 0 ? ' ' + res.failed + ' failed.' : ''),
                     timer: 3000, showConfirmButton: false })
                     .then(function () { window.location.reload(); });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not send.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not send.') ?> });
             }
-        }).fail(function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); })
+        }).fail(function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); })
           .always(function () { btn.disabled = false; btn.innerHTML = orig; });
     });
 });

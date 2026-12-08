@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/tenants.php — the tenant lifecycle panel.
  *
@@ -52,7 +53,7 @@ function expiresBadge(
     // Grace period: trial/subscription already expired but not yet suspended
     if ($graceUntil !== null && in_array($status, ['trial', 'active'], true)) {
         $graceDays = (int)floor((strtotime($graceUntil) - strtotime('today')) / 86400);
-        $label = $status === 'trial' ? 'Trial' : 'Sub';
+        $label = $status === 'trial' ? t('Trial') : 'Sub';
         if ($graceDays <= 0) return '<span class="badge bg-warning text-dark"><i class="bi bi-hourglass me-1"></i>' . $label . ' grace ends today</span>';
         if ($graceDays <= 3) return '<span class="badge bg-warning text-dark"><i class="bi bi-hourglass me-1"></i>' . $label . ' grace: ' . $graceDays . 'd left</span>';
         return '<span class="badge bg-warning text-dark"><i class="bi bi-hourglass me-1"></i>' . $label . ' grace: ' . $graceDays . 'd</span>';
@@ -62,38 +63,38 @@ function expiresBadge(
         // Was a plain em-dash, which read as "nothing to see". A running
         // tenant with no end date is the opposite: it never expires, and on
         // the live platform that was EVERY active tenant.
-        if ($trialEndsAt === null) return '<span class="badge bg-warning text-dark"><i class="bi bi-infinity me-1"></i>No expiry</span>';
+        if ($trialEndsAt === null) return '<span class="badge bg-warning text-dark"><i class="bi bi-infinity me-1"></i>' . t('No expiry') . '</span>';
         $daysLeft = (int)floor((strtotime($trialEndsAt) - time()) / 86400);
         $date = date('d M Y', strtotime($trialEndsAt));
-        if ($daysLeft < 0)   return '<span class="badge bg-danger">Trial expired</span>';
-        if ($daysLeft === 0) return '<span class="badge bg-danger">Trial ends today</span>';
+        if ($daysLeft < 0)   return '<span class="badge bg-danger">' . t('Trial expired') . '</span>';
+        if ($daysLeft === 0) return '<span class="badge bg-danger">' . t('Trial ends today') . '</span>';
         // Within the standard 14-day window — show friendly "days remaining for testing"
         if ($daysLeft <= 3)  return '<span class="badge bg-danger">' . $daysLeft . 'd remaining for testing</span>';
         if ($daysLeft <= 7)  return '<span class="badge bg-warning text-dark">' . $daysLeft . 'd remaining for testing</span>';
         if ($daysLeft <= 14) return '<span class="badge bg-info text-dark">' . $daysLeft . ' days remaining for testing</span>';
         // Extended beyond 14 days
-        return '<span class="badge bg-info text-dark">Trial · ' . $date . ' (' . $daysLeft . 'd)</span>';
+        return '<span class="badge bg-info text-dark">' . t('Trial') . ' · ' . $date . ' (' . $daysLeft . 'd)</span>';
     }
     if ($status === 'active') {
         // subscription_ends_at is set from the last recorded payment's ends_at
-        if ($subscriptionEndsAt === null) return '<span class="badge bg-warning text-dark"><i class="bi bi-infinity me-1"></i>No expiry</span>';
+        if ($subscriptionEndsAt === null) return '<span class="badge bg-warning text-dark"><i class="bi bi-infinity me-1"></i>' . t('No expiry') . '</span>';
         $daysLeft = (int)floor((strtotime($subscriptionEndsAt) - time()) / 86400);
         $date = date('d M Y', strtotime($subscriptionEndsAt));
-        if ($daysLeft < 0)   return '<span class="badge bg-danger">Expired ' . $date . '</span>';
-        if ($daysLeft <= 7)  return '<span class="badge bg-warning text-dark">Expires ' . $date . ' (' . $daysLeft . 'd)</span>';
-        if ($daysLeft <= 30) return '<span class="badge bg-success">Expires ' . $date . ' (' . $daysLeft . 'd)</span>';
-        return '<span class="badge bg-success">Expires ' . $date . '</span>';
+        if ($daysLeft < 0)   return '<span class="badge bg-danger">' . t('Expired') . ' ' . $date . '</span>';
+        if ($daysLeft <= 7)  return '<span class="badge bg-warning text-dark">' . t('Expires') . ' ' . $date . ' (' . $daysLeft . 'd)</span>';
+        if ($daysLeft <= 30) return '<span class="badge bg-success">' . t('Expires') . ' ' . $date . ' (' . $daysLeft . 'd)</span>';
+        return '<span class="badge bg-success">' . t('Expires') . ' ' . $date . '</span>';
     }
     if ($status === 'suspended') {
         if ($suspensionReason === 'trial_expired') {
             $date = $trialEndsAt ? date('d M Y', strtotime($trialEndsAt)) : '?';
-            return '<span class="badge bg-danger"><i class="bi bi-hourglass-split me-1"></i>Trial ended ' . $date . '</span>';
+            return '<span class="badge bg-danger"><i class="bi bi-hourglass-split me-1"></i>' . t('Trial ended') . ' ' . $date . '</span>';
         }
         if ($suspensionReason === 'subscription_expired') {
             $date = $subscriptionEndsAt ? date('d M Y', strtotime($subscriptionEndsAt)) : '?';
-            return '<span class="badge bg-danger"><i class="bi bi-credit-card me-1"></i>Sub ended ' . $date . '</span>';
+            return '<span class="badge bg-danger"><i class="bi bi-credit-card me-1"></i>' . t('Sub ended') . ' ' . $date . '</span>';
         }
-        return '<span class="badge bg-secondary">Manually suspended</span>';
+        return '<span class="badge bg-secondary">' . t('Manually suspended') . '</span>';
     }
     return '<span class="text-muted">—</span>';
 }
@@ -101,11 +102,11 @@ function expiresBadge(
 /** Last-active badge — colour by dormancy. */
 function lastActiveBadge(?string $lastActiveAt): string
 {
-    if ($lastActiveAt === null) return '<span class="text-muted small">Never</span>';
+    if ($lastActiveAt === null) return '<span class="text-muted small">' . t('Never') . '</span>';
     $days = (int)floor((time() - strtotime($lastActiveAt)) / 86400);
     if ($days <= 7)  return '<span class="badge bg-success-subtle text-success">' . $days . 'd ago</span>';
     if ($days <= 30) return '<span class="badge bg-warning-subtle text-warning">' . $days . 'd ago</span>';
-    return '<span class="badge bg-danger-subtle text-danger">Dormant ' . $days . 'd</span>';
+    return '<span class="badge bg-danger-subtle text-danger">' . t('Dormant') . ' ' . $days . 'd</span>';
 }
 
 /** Status badge — blue scale only, per .claude/ui-constants.md §UI-1. */
@@ -131,7 +132,7 @@ function saBadge(string $status): string
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Tenants | Platform Administration</title>
+<title><?= t('Tenants | Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
@@ -171,24 +172,24 @@ function saBadge(string $status): string
     </div>
 
     <div class="d-flex align-items-center justify-content-between mb-2 flex-wrap gap-2">
-        <h6 class="mb-0"><i class="bi bi-building text-primary me-1"></i> Tenants (<span id="visibleCount"><?= count($tenants) ?></span>)</h6>
+        <h6 class="mb-0"><i class="bi bi-building text-primary me-1"></i> <?= t('Tenants (') ?><span id="visibleCount"><?= count($tenants) ?></span>)</h6>
         <div class="d-flex gap-2 flex-wrap align-items-center">
             <!-- Defaults to "Open accounts". The live panel reached 8 closed
                  rows out of 11, so "All statuses" made the list a graveyard
                  rather than a picture of the business. Closed rows are one
                  click away, never hidden for good. -->
             <select id="filterStatus" class="form-select form-select-sm w-auto">
-                <option value="live" selected>Open accounts</option>
-                <option value="">All statuses</option>
-                <option value="active">Active</option>
-                <option value="trial">Trial</option>
-                <option value="suspended">Suspended</option>
-                <option value="archived">Archived</option>
-                <option value="deleted">Closed</option>
+                <option value="live" selected><?= t('Open accounts') ?></option>
+                <option value=""><?= t('All statuses') ?></option>
+                <option value="active"><?= t('Active') ?></option>
+                <option value="trial"><?= t('Trial') ?></option>
+                <option value="suspended"><?= t('Suspended') ?></option>
+                <option value="archived"><?= t('Archived') ?></option>
+                <option value="deleted"><?= t('Closed') ?></option>
             </select>
             <?php if ($allIndustries): ?>
             <select id="filterIndustry" class="form-select form-select-sm w-auto">
-                <option value="">All industries</option>
+                <option value=""><?= t('All industries') ?></option>
                 <?php foreach (array_keys($allIndustries) as $v): ?>
                 <option value="<?= htmlspecialchars($v, ENT_QUOTES) ?>"><?= htmlspecialchars(ucfirst($v), ENT_QUOTES) ?></option>
                 <?php endforeach; ?>
@@ -196,7 +197,7 @@ function saBadge(string $status): string
             <?php endif; ?>
             <?php if ($allCountries): ?>
             <select id="filterCountry" class="form-select form-select-sm w-auto">
-                <option value="">All countries</option>
+                <option value=""><?= t('All countries') ?></option>
                 <?php foreach (array_keys($allCountries) as $v): ?>
                 <option value="<?= htmlspecialchars($v, ENT_QUOTES) ?>"><?= htmlspecialchars($v, ENT_QUOTES) ?></option>
                 <?php endforeach; ?>
@@ -204,18 +205,18 @@ function saBadge(string $status): string
             <?php endif; ?>
             <?php if ($allSizes): ?>
             <select id="filterSize" class="form-select form-select-sm w-auto">
-                <option value="">All sizes</option>
+                <option value=""><?= t('All sizes') ?></option>
                 <?php foreach (array_keys($allSizes) as $v): ?>
                 <option value="<?= htmlspecialchars($v, ENT_QUOTES) ?>"><?= htmlspecialchars($v, ENT_QUOTES) ?></option>
                 <?php endforeach; ?>
             </select>
             <?php endif; ?>
-            <input type="search" id="tblSearch" class="form-control form-control-sm w-auto" placeholder="Search…">
-            <button class="btn btn-sm btn-outline-secondary" id="btnExportCsv" title="Export filtered view to CSV">
+            <input type="search" id="tblSearch" class="form-control form-control-sm w-auto" placeholder="<?= htmlspecialchars(t('Search…')) ?>">
+            <button class="btn btn-sm btn-outline-secondary" id="btnExportCsv" title="<?= htmlspecialchars(t('Export filtered view to CSV')) ?>">
                 <i class="bi bi-download me-1"></i> CSV
             </button>
             <a href="<?= saUrl('tenants/new') ?>" class="btn btn-sm btn-primary text-nowrap">
-                <i class="bi bi-plus-circle me-1"></i> New company
+                <i class="bi bi-plus-circle me-1"></i> <?= t('New company') ?>
             </a>
         </div>
     </div>
@@ -224,10 +225,10 @@ function saBadge(string $status): string
     <?php if (!$tenants && !$dbError): ?>
         <div class="text-center text-muted py-5">
             <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-            No tenants registered yet.
+            <?= t('No tenants registered yet.') ?>
             <div class="mt-3">
                 <a href="<?= saUrl('tenants/new') ?>" class="btn btn-primary btn-sm">
-                    <i class="bi bi-plus-circle me-1"></i> Register the first company
+                    <i class="bi bi-plus-circle me-1"></i> <?= t('Register the first company') ?>
                 </a>
             </div>
         </div>
@@ -237,10 +238,10 @@ function saBadge(string $status): string
         <table id="tenantTable" class="table table-sm align-middle" style="width:100%">
             <thead>
                 <tr>
-                    <th style="width:2rem"><input type="checkbox" id="chkAll" class="form-check-input" title="Select all visible"></th>
-                    <th>#</th><th>Company</th><th>Subdomain</th><th>Status</th>
-                    <th>Owner</th><th>Expires</th><th>Last Active</th>
-                    <th>Created</th><th class="text-end">Actions</th>
+                    <th style="width:2rem"><input type="checkbox" id="chkAll" class="form-check-input" title="<?= htmlspecialchars(t('Select all visible')) ?>"></th>
+                    <th>#</th><th><?= t('Company') ?></th><th><?= t('Subdomain') ?></th><th><?= t('Status') ?></th>
+                    <th><?= t('Owner') ?></th><th><?= t('Expires') ?></th><th><?= t('Last Active') ?></th>
+                    <th><?= t('Created') ?></th><th class="text-end"><?= t('Actions') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -286,16 +287,16 @@ function saBadge(string $status): string
     <div id="bulkBar" class="d-none position-sticky bottom-0 bg-white border-top py-2 px-2 shadow d-flex align-items-center gap-2 flex-wrap" style="z-index:100">
         <span class="text-muted small me-1"><span id="bulkCount">0</span> selected</span>
         <button class="btn btn-sm btn-outline-primary" id="btnBulkActivate">
-            <i class="bi bi-play-circle me-1"></i> Activate
+            <i class="bi bi-play-circle me-1"></i> <?= t('Activate') ?>
         </button>
         <button class="btn btn-sm btn-outline-warning" id="btnBulkSuspend">
-            <i class="bi bi-pause-circle me-1"></i> Suspend
+            <i class="bi bi-pause-circle me-1"></i> <?= t('Suspend') ?>
         </button>
         <button class="btn btn-sm btn-outline-secondary" id="btnBulkExport">
-            <i class="bi bi-download me-1"></i> Export CSV
+            <i class="bi bi-download me-1"></i> <?= t('Export CSV') ?>
         </button>
         <button class="btn btn-sm btn-link text-muted ms-auto" id="btnBulkClear">
-            <i class="bi bi-x-circle me-1"></i> Clear
+            <i class="bi bi-x-circle me-1"></i> <?= t('Clear') ?>
         </button>
     </div>
     <!-- /P8 -->
@@ -340,26 +341,26 @@ function tenantActionMenu(array $t): string
     $id   = (int)$t['id'];
     $name = htmlspecialchars((string)$t['company_name'], ENT_QUOTES, 'UTF-8');
     $items  = '<li><a class="dropdown-item py-2 rounded" href="' . saUrl('tenants/view') . '?id=' . $id . '">'
-            . '<i class="bi bi-eye text-primary me-2"></i> View</a></li>';
+            . '<i class="bi bi-eye text-primary me-2"></i> ' . t('View') . '</a></li>';
 
     if ($t['status'] === 'deleted') {
         // Nothing can be done to a deleted tenant: its database is gone.
         $items .= '<li><span class="dropdown-item py-2 text-muted disabled">'
-                . '<i class="bi bi-slash-circle me-2"></i> Closed</span></li>';
+                . '<i class="bi bi-slash-circle me-2"></i> ' . t('Closed') . '</span></li>';
     } else {
         // Archived behaves like suspended here: nothing was destroyed, so the
         // one useful action is bringing them back.
         if ($t['status'] === 'suspended' || $t['status'] === 'archived') {
             $items .= '<li><button class="dropdown-item py-2 rounded" onclick="doActivate(' . $id . ')">'
-                    . '<i class="bi bi-play-circle text-primary me-2"></i> Activate</button></li>';
+                    . '<i class="bi bi-play-circle text-primary me-2"></i> ' . t('Activate') . '</button></li>';
         } else {
             $items .= '<li><button class="dropdown-item py-2 rounded" onclick="doSuspend(' . $id . ')">'
-                    . '<i class="bi bi-pause-circle text-primary me-2"></i> Suspend</button></li>';
+                    . '<i class="bi bi-pause-circle text-primary me-2"></i> ' . t('Suspend') . '</button></li>';
         }
         $items .= '<li><hr class="dropdown-divider"></li>'
                 . '<li><button class="dropdown-item py-2 rounded text-danger" '
                 . 'onclick="doDelete(' . $id . ', \'' . str_replace("'", "\\'", $name) . '\')">'
-                . '<i class="bi bi-trash text-danger me-2"></i> Delete</button></li>';
+                . '<i class="bi bi-trash text-danger me-2"></i> ' . t('Delete') . '</button></li>';
     }
 
     return '<div class="dropdown d-flex justify-content-end">'
@@ -391,7 +392,7 @@ if (document.getElementById('tenantTable')) {
         order: [[0, 'desc']],
         dom: 'rtip',
         columnDefs: [{ orderable: false, targets: -1 }],
-        language: { emptyTable: 'No records found.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('No records found.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
     $('#tblSearch').on('keyup', function () { table.search(this.value).draw(); });
 
@@ -426,10 +427,10 @@ if (document.getElementById('tenantTable')) {
 
     function renderChips(fStatus, fIndustry, fCountry, fSize) {
         const chips = [];
-        if (fStatus)   chips.push({ label: 'Status: ' + fStatus,   clear: function () { $('#filterStatus').val('').trigger('change'); } });
-        if (fIndustry) chips.push({ label: 'Industry: ' + fIndustry, clear: function () { $('#filterIndustry').val('').trigger('change'); } });
-        if (fCountry)  chips.push({ label: 'Country: ' + fCountry,  clear: function () { $('#filterCountry').val('').trigger('change'); } });
-        if (fSize)     chips.push({ label: 'Size: ' + fSize,        clear: function () { $('#filterSize').val('').trigger('change'); } });
+        if (fStatus)   chips.push({ label: <?= tj('Status: ') ?> + fStatus,   clear: function () { $('#filterStatus').val('').trigger('change'); } });
+        if (fIndustry) chips.push({ label: <?= tj('Industry: ') ?> + fIndustry, clear: function () { $('#filterIndustry').val('').trigger('change'); } });
+        if (fCountry)  chips.push({ label: <?= tj('Country: ') ?> + fCountry,  clear: function () { $('#filterCountry').val('').trigger('change'); } });
+        if (fSize)     chips.push({ label: <?= tj('Size: ') ?> + fSize,        clear: function () { $('#filterSize').val('').trigger('change'); } });
         const $c = $('#filterChips').empty();
         chips.forEach(function (chip, i) {
             $('<span class="badge bg-primary-subtle text-primary border border-primary-subtle" style="cursor:pointer;font-size:.8rem">'
@@ -522,12 +523,12 @@ if (document.getElementById('tenantTable')) {
         if (!ids.length) return;
         const label = action === 'suspend' ? 'suspend' : 'activate';
         Swal.fire({
-            title: 'Bulk ' + label + '?',
+            title: <?= tj('Bulk ') ?> + label + '?',
             text: ids.length + ' tenant' + (ids.length > 1 ? 's' : '') + ' will be ' + label + 'd.',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#0d6efd',
-            confirmButtonText: 'Yes, ' + label + ' all'
+            confirmButtonText: <?= tj('Yes, ') ?> + label + ' all'
         }).then(function (r) {
             if (!r.isConfirmed) return;
             $.ajax({
@@ -537,14 +538,14 @@ if (document.getElementById('tenantTable')) {
                 data: { _csrf: SA_CSRF_TOKEN, action: action, tenant_ids: ids }
             }).done(function (res) {
                 if (res && res.success) {
-                    Swal.fire({ icon: 'success', title: 'Done',
-                        text: 'OK: ' + res.ok_count + ' · Failed: ' + res.fail_count,
+                    Swal.fire({ icon: 'success', title: <?= tj('Done') ?>,
+                        text: <?= tj('OK: ') ?> + res.ok_count + ' · Failed: ' + res.fail_count,
                         timer: 2500, showConfirmButton: false });
                     setTimeout(function () { window.location.reload(); }, 2500);
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Bulk action failed.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Bulk action failed.') ?> });
                 }
-            }).fail(function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); });
+            }).fail(function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); });
         });
     }
 
@@ -575,25 +576,25 @@ function postAction(data, successTitle) {
                         timer: 1800, showConfirmButton: false });
             setTimeout(function () { window.location.reload(); }, 1800);
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Action failed.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Action failed.') ?> });
         }
     }).fail(function (xhr) {
         let msg = 'Action failed.';
         try { const j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
-        Swal.fire({ icon: 'error', title: 'Error', text: msg });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: msg });
     });
 }
 
 function doSuspend(id) {
     Swal.fire({
-        title: 'Suspend this tenant?',
-        text: 'They will be locked out of their system immediately. No data is deleted, and no other tenant is affected.',
+        title: <?= tj('Suspend this tenant?') ?>,
+        text: <?= tj('They will be locked out of their system immediately. No data is deleted, and no other tenant is affected.') ?>,
         icon: 'warning',
         input: 'text',
-        inputPlaceholder: 'Reason (optional)',
+        inputPlaceholder: <?= tj('Reason (optional)') ?>,
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
-        confirmButtonText: 'Suspend'
+        confirmButtonText: <?= tj('Suspend') ?>
     }).then(r => {
         if (r.isConfirmed) postAction({ action: 'suspend', tenant_id: id, reason: r.value || '' }, 'Suspended');
     });
@@ -601,12 +602,12 @@ function doSuspend(id) {
 
 function doActivate(id) {
     Swal.fire({
-        title: 'Reactivate this tenant?',
-        text: 'Their system becomes available again immediately.',
+        title: <?= tj('Reactivate this tenant?') ?>,
+        text: <?= tj('Their system becomes available again immediately.') ?>,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
-        confirmButtonText: 'Activate'
+        confirmButtonText: <?= tj('Activate') ?>
     }).then(r => {
         if (r.isConfirmed) postAction({ action: 'activate', tenant_id: id }, 'Reactivated');
     });
@@ -616,19 +617,19 @@ function doDelete(id, name) {
     // Typed confirmation. The server re-checks this against the stored company
     // name, so the dialog is a courtesy, not the actual guard.
     Swal.fire({
-        title: 'Delete this tenant permanently?',
-        html: 'This <strong>destroys their entire database</strong> — every invoice, ledger entry, '
-            + 'employee record and document. <strong>It cannot be undone.</strong><br><br>'
-            + 'Type <code>' + $('<div>').text(name).html() + '</code> to confirm:',
+        title: <?= tj('Delete this tenant permanently?') ?>,
+        html: ''+<?= tj('This') ?>+' <strong>'+<?= tj('destroys their entire database') ?>+'</strong> — '+<?= tj('every invoice, ledger entry,') ?>+' '
+            + ''+<?= tj('employee record and document.') ?>+' <strong>'+<?= tj('It cannot be undone.') ?>+'</strong><br><br>'
+            + ''+<?= tj('Type') ?>+' <code>' + $('<div>').text(name).html() + '</code> '+<?= tj('to confirm:') ?>+'',
         icon: 'warning',
         input: 'text',
-        inputPlaceholder: 'Company name',
+        inputPlaceholder: <?= tj('Company name') ?>,
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, delete permanently',
+        confirmButtonText: <?= tj('Yes, delete permanently') ?>,
         preConfirm: function (value) {
             if ((value || '').trim() !== name.trim()) {
-                Swal.showValidationMessage('The name does not match.');
+                Swal.showValidationMessage(<?= tj('The name does not match.') ?>);
                 return false;
             }
             return value;

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_extend_trial.php — DEPRECATED shim.
  *
@@ -58,13 +59,13 @@ if (!$r['ok']) {
     exit;
 }
 
-$what = $r['field'] === 'trial_ends_at' ? 'Trial' : 'Subscription';
+$what = $r['field'] === 'trial_ends_at' ? t('Trial') : t('Subscription');
 
 echo json_encode([
     'success'       => true,
     'message'       => $what . ' extended by ' . $days . ' day' . ($days === 1 ? '' : 's')
                      . '. New expiry: ' . date('d M Y', strtotime((string)$r['ends_at'])) . '.'
-                     . ($r['resumed'] ? ' Service has been restored.' : ''),
+                     . ($r['resumed'] ? t(' Service has been restored.') : ''),
     // The old response key, kept for any caller that reads it. It now carries
     // whichever date was actually moved.
     'trial_ends_at' => $r['ends_at'],

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_provisioner.php
  * ---------------------------
@@ -63,7 +64,7 @@ if (!function_exists('sendTenantWelcomeEmail')) {
         $safeUrl = htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8');
 
         $subject = "Welcome to {$platformName} — {$companyName} is ready";
-        $body = "<p>Hello,</p>"
+        $body = "<p>" . t('Hello,') . "</p>"
               . "<p>Your company <strong>{$safeCompany}</strong> is now set up on {$safePlatform}.</p>"
               . "<p><a href=\"{$safeUrl}\" style=\"display:inline-block;background:#0d6efd;color:#fff;"
               . "padding:10px 20px;border-radius:6px;text-decoration:none;\">Sign in to your account</a></p>"
@@ -96,15 +97,15 @@ if (!function_exists('tenantSubdomainError')) {
     {
         $s = strtolower(trim($subdomain));
 
-        if ($s === '')                 return 'Please choose a subdomain.';
-        if (strlen($s) < 3)            return 'Subdomain must be at least 3 characters.';
-        if (strlen($s) > 32)           return 'Subdomain must be 32 characters or fewer.';
+        if ($s === '')                 return t('Please choose a subdomain.');
+        if (strlen($s) < 3)            return t('Subdomain must be at least 3 characters.');
+        if (strlen($s) > 32)           return t('Subdomain must be 32 characters or fewer.');
         if (!preg_match('/^[a-z0-9][a-z0-9-]*[a-z0-9]$/', $s)) {
-            return 'Use lowercase letters, numbers and hyphens only, starting and ending with a letter or number.';
+            return t('Use lowercase letters, numbers and hyphens only, starting and ending with a letter or number.');
         }
-        if (strpos($s, '--') !== false) return 'Subdomain cannot contain two hyphens in a row.';
+        if (strpos($s, '--') !== false) return t('Subdomain cannot contain two hyphens in a row.');
         if (in_array($s, TENANT_RESERVED_SUBDOMAINS, true)) {
-            return 'That subdomain is reserved. Please choose another.';
+            return t('That subdomain is reserved. Please choose another.');
         }
         return null;
     }
@@ -194,7 +195,7 @@ if (!function_exists('getProvisioningPdo')) {
             );
         } catch (PDOException $e) {
             throw new RuntimeException(
-                'Cannot open an administrative MySQL connection on ' . $s['host']
+                t('Cannot open an administrative MySQL connection on ') . $s['host']
                 . ' as "' . $s['user'] . '" (from ' . $s['source'] . '): ' . $e->getMessage()
             );
         }
@@ -456,8 +457,8 @@ if (!function_exists('provisionTenant')) {
             $dup = ((string)$e->getCode() === '23000');
             logProvisioningStep(null, $subdomain, 'reserve_registry_row', 'failed', $e->getMessage());
             return $fail($dup
-                ? 'That subdomain was just taken by another signup. Please choose another.'
-                : 'Could not reserve the tenant record: ' . $e->getMessage());
+                ? t('That subdomain was just taken by another signup. Please choose another.')
+                : t('Could not reserve the tenant record: ') . $e->getMessage());
         }
 
         $result['tenant_id'] = $tenantId;
@@ -568,7 +569,7 @@ if (!function_exists('provisionTenant')) {
                 $roleId = $tpdo->query("SELECT role_id FROM roles ORDER BY role_id LIMIT 1")->fetchColumn();
             }
             if ($roleId === false) {
-                throw new RuntimeException('No roles were seeded — the owner would have no permissions.');
+                throw new RuntimeException(t('No roles were seeded — the owner would have no permissions.'));
             }
 
             // The owner's REAL contact details, kept apart from their login name.
@@ -617,7 +618,7 @@ if (!function_exists('provisionTenant')) {
                 'Admin', 'Admin',
                 (int)$roleId,
                 trim((string)($opts['owner_first_name'] ?? '')) ?: $companyName,
-                trim((string)($opts['owner_last_name'] ?? '')) ?: 'Owner',
+                trim((string)($opts['owner_last_name'] ?? '')) ?: t('Owner'),
                 $forceChange,
             ]);
             $step('create_owner_user', 'ok', $ownerEmail);
@@ -726,7 +727,7 @@ if (!function_exists('provisionTenant')) {
                             ? 'applied: ' . implode(', ', $t0['applied'])
                             : 'no pending migrations');
                 } else {
-                    $msg = 'runner noop: ' . ($mr['reason'] ?? 'no tenants found');
+                    $msg = t('runner noop: ') . ($mr['reason'] ?? 'no tenants found');
                 }
                 // A migration that failed must not be logged as "ok" — that is what
                 // hid the missing columns on a new company until its first product.
@@ -795,7 +796,7 @@ if (!function_exists('provisionTenant')) {
             );
             $step('rollback', $problems ? 'failed' : 'rolled_back', $problems ? implode(' | ', $problems) : null);
 
-            $result['error'] = 'Provisioning failed: ' . $why;
+            $result['error'] = t('Provisioning failed: ') . $why;
             if ($problems) {
                 // Loud, because this is the one state that needs a human.
                 $result['error'] .= ' — AND CLEANUP WAS INCOMPLETE: ' . implode(' | ', $problems);

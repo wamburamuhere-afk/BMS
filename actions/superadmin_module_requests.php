@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_module_requests.php — approve/decline a pending module
  * request (tenant_module_control_plan.md, Phase C).
@@ -52,5 +53,5 @@ if (!$r['ok']) {
 
 echo json_encode([
     'success' => true,
-    'message' => $action === 'approve' ? 'Request approved.' : 'Request declined.',
+    'message' => $action === 'approve' ? t('Request approved.') : t('Request declined.'),
 ]);

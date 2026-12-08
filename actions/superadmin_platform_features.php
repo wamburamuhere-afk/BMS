@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_platform_features.php — change one feature for the whole
  * platform: remove it from every tenant (`is_available`), or change what a newly
@@ -63,11 +64,11 @@ if (!$r['ok']) {
 $msg = [];
 if ($available !== null) {
     $msg[] = $available
-        ? 'Restored platform-wide.'
-        : 'Removed platform-wide — no tenant can reach it, including any that had it granted.';
+        ? t('Restored platform-wide.')
+        : t('Removed platform-wide — no tenant can reach it, including any that had it granted.');
 }
 if ($default !== null) {
-    $msg[] = 'Newly registered companies now start with it ' . ($default ? 'on' : 'off') . '.';
+    $msg[] = t('Newly registered companies now start with it ') . ($default ? 'on' : 'off') . '.';
 }
 
 echo json_encode(['success' => true, 'message' => implode(' ', $msg)]);

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/superadmin_2fa.php — two-step sign-in for the platform operator.
  *
@@ -303,7 +304,7 @@ if (!function_exists('saTotpNotify')) {
         $body = "<p>Hello {$name},</p>"
               . '<p><strong>' . htmlspecialchars($headline, ENT_QUOTES, 'UTF-8') . '</strong></p>'
               . '<p>' . htmlspecialchars($detail, ENT_QUOTES, 'UTF-8') . '</p>'
-              . '<p style="color:#666;font-size:13px;">Sent at ' . date('d M Y H:i') . '.</p>';
+              . '<p style="color:#666;font-size:13px;">' . t('Sent at') . ' ' . date('d M Y H:i') . '.</p>';
 
         try {
             return sendEmail((string)$sa['email'], 'Your platform operator security settings changed',

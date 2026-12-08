@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_account_recovery.php — the ONE place the superadmin panel is
  * allowed to write to a tenant's own `users` table.
@@ -360,7 +361,7 @@ if (!function_exists('tarSendOtpEmail')) {
         $link    = htmlspecialchars($base . '/forgot-password?token=' . $code, ENT_QUOTES, 'UTF-8');
 
         $body = "<p>Hello {$name},</p>"
-              . "<p>Your provider has issued a one-time code so you can set a new password for your "
+              . "<p>" . t('Your provider has issued a one-time code so you can set a new password for your') . " "
               . "administrator account at <strong>{$co}</strong>.</p>"
               . '<p style="margin:22px 0;text-align:center;">'
               . '<span style="font-family:monospace;font-size:26px;letter-spacing:3px;font-weight:700;'
@@ -371,9 +372,9 @@ if (!function_exists('tarSendOtpEmail')) {
               . 'text-decoration:none;display:inline-block;font-weight:600;">Use it now</a></p>'
               . "<p>The code works <strong>once</strong> and expires in <strong>{$mins} minutes</strong>. "
               . 'You will be asked to choose a new password straight away — '
-              . '<strong>nobody at your provider can see what you choose.</strong></p>'
+              . '<strong>' . t('nobody at your provider can see what you choose.') . '</strong></p>'
               . '<hr style="border:none;border-top:1px solid #eee;margin:20px 0;">'
-              . '<p style="color:#666;font-size:13px;">Did not ask for this? Your password has not changed '
+              . '<p style="color:#666;font-size:13px;">' . t('Did not ask for this? Your password has not changed') . ' '
               . 'and this code can be ignored. If you did not contact your provider about your account, '
               . 'tell them now.</p>';
 
@@ -395,9 +396,9 @@ if (!function_exists('tarNotifyEmailChanged')) {
         $body = "<p>Hello {$name},</p>"
               . "<p>The recovery email address on your administrator account at <strong>{$co}</strong> "
               . "was changed to <strong>{$to}</strong> by your provider.</p>"
-              . '<p>From now on, password reset emails for this account go to that address instead '
+              . '<p>' . t('From now on, password reset emails for this account go to that address instead') . ' '
               . 'of this one.</p>'
-              . '<p style="color:#b02a37;"><strong>If you did not ask for this, act now.</strong> '
+              . '<p style="color:#b02a37;"><strong>' . t('If you did not ask for this, act now.') . '</strong> '
               . 'Whoever controls that address can take over your account. Contact your provider '
               . 'immediately and ask them to change it back.</p>';
 
@@ -421,9 +422,9 @@ if (!function_exists('tarNotifyUsernameChanged')) {
               . 'From your next sign-in, use:</p>'
               . '<p><strong style="font-size:17px;background:#f1f3f5;padding:6px 12px;'
               . 'border-radius:5px;display:inline-block;">' . $un . '</strong></p>'
-              . '<p>Your password has not changed.</p>'
+              . '<p>' . t('Your password has not changed.') . '</p>'
               . '<hr style="border:none;border-top:1px solid #eee;margin:20px 0;">'
-              . '<p style="color:#666;font-size:13px;">If you did not ask for this, contact your provider.</p>';
+              . '<p style="color:#666;font-size:13px;">' . t('If you did not ask for this, contact your provider.') . '</p>';
 
         return sendEmail($to, 'Your username has changed — ' . $company,
             $body, ['wrap_brand' => 'BJP Technologies / BMS']);

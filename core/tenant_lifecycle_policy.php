@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_lifecycle_policy.php — how long a tenant gets, and who decides.
  *
@@ -348,10 +349,10 @@ if (!function_exists('applySubscriptionPayment')) {
             $st = $ctrl->prepare("SELECT * FROM tenants WHERE id = ? FOR UPDATE");
             $st->execute([$tenantId]);
             $t = $st->fetch(PDO::FETCH_ASSOC);
-            if (!$t) throw new RuntimeException('Tenant not found.');
+            if (!$t) throw new RuntimeException(t('Tenant not found.'));
             $status = (string)$t['status'];
             if (in_array($status, ['deleted', 'archived'], true)) {
-                throw new RuntimeException('This tenant is closed. Reactivate it before recording a payment.');
+                throw new RuntimeException(t('This tenant is closed. Reactivate it before recording a payment.'));
             }
 
             if ($source !== 'manual') {
@@ -498,8 +499,8 @@ if (!function_exists('setTenantTrial')) {
             if (in_array($status, ['deleted', 'archived'], true)) return $fail('This tenant is closed. Reactivate it first.');
             if ($status === 'suspended' && !in_array($reason, ['trial_expired', 'subscription_expired'], true)) {
                 return $fail($reason === 'awaiting_approval'
-                    ? 'This company is waiting for approval. Approve it instead — its trial starts that day.'
-                    : 'This company was suspended by hand. Activate it first, then set the trial.');
+                    ? t('This company is waiting for approval. Approve it instead — its trial starts that day.')
+                    : t('This company was suspended by hand. Activate it first, then set the trial.'));
             }
             $paid = $ctrl->prepare("SELECT COUNT(*) FROM tenant_payments WHERE tenant_id = ?");
             $paid->execute([$tenantId]);

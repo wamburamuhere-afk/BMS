@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_plans.php — create/update/retire a plan. Control
  * database only. Guard order mirrors every other superadmin action: host,
@@ -80,7 +81,7 @@ if ($action === 'create' || $action === 'update') {
         echo json_encode(['success' => false, 'message' => $r['error']]);
         exit;
     }
-    echo json_encode(['success' => true, 'message' => $action === 'create' ? 'Plan created.' : 'Plan updated.']);
+    echo json_encode(['success' => true, 'message' => $action === 'create' ? t('Plan created.') : t('Plan updated.')]);
     exit;
 }
 
@@ -115,7 +116,7 @@ if ($action === 'toggle_active') {
         echo json_encode(['success' => false, 'message' => $r['error']]);
         exit;
     }
-    echo json_encode(['success' => true, 'message' => $active ? 'Plan restored.' : 'Plan retired.']);
+    echo json_encode(['success' => true, 'message' => $active ? t('Plan restored.') : t('Plan retired.')]);
     exit;
 }
 

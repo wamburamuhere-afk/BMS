@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_support_articles.php — help articles + categories
  * (support_center_plan.md, Phase 2). Control database only.
@@ -41,7 +42,7 @@ try {
             $publish = (string)($_POST['publish'] ?? '0') === '1';
             $newId = supportArticleSave($r['values'], $id ?: null, $actor, $publish ? 'published' : null);
             logTenantAdminAction(null, null, 'support_article', ($id ? 'Updated' : 'Created') . " help article #{$newId}" . ($publish ? ' (published)' : ''));
-            sa_out(200, ['success' => true, 'id' => $newId, 'message' => $publish ? 'Article published.' : 'Article saved.']);
+            sa_out(200, ['success' => true, 'id' => $newId, 'message' => $publish ? t('Article published.') : t('Article saved.')]);
         }
         case 'set_status': {
             $status = (string)($_POST['status'] ?? '');
@@ -68,7 +69,7 @@ try {
             $active = (string)($_POST['active'] ?? '') === '1';
             if (!$id || !supportCategorySetActive($id, $active)) sa_out(404, ['success' => false, 'message' => 'That category no longer exists.']);
             logTenantAdminAction(null, null, 'support_category', "Help category #{$id} " . ($active ? 'shown' : 'hidden'));
-            sa_out(200, ['success' => true, 'message' => $active ? 'Category shown.' : 'Category hidden.']);
+            sa_out(200, ['success' => true, 'message' => $active ? t('Category shown.') : t('Category hidden.')]);
         }
         case 'preview': {
             $r = supportValidateArticle($_POST, null);

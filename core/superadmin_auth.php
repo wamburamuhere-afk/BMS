@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/superadmin_auth.php
  * ------------------------
@@ -518,10 +519,10 @@ if (!function_exists('superadminPasswordError')) {
     function superadminPasswordError(string $pw, string $confirm): ?string
     {
         if (strlen($pw) < 8 || !preg_match('/[A-Za-z]/', $pw) || !preg_match('/\d/', $pw)) {
-            return 'Password must be at least 8 characters and include a letter and a number.';
+            return t('Password must be at least 8 characters and include a letter and a number.');
         }
         if ($confirm !== $pw) {
-            return 'The two passwords do not match.';
+            return t('The two passwords do not match.');
         }
         return null;
     }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_registration.php
  * ----------------------------
@@ -68,24 +69,24 @@ if (!function_exists('selfRegistrationClosedReason')) {
     function selfRegistrationClosedReason(): ?string
     {
         if (strtolower(trim((string)getenv('TENANT_SELF_REGISTRATION'))) === 'off') {
-            return 'Registration is currently closed.';
+            return t('Registration is currently closed.');
         }
         if (!tenantModeEnabled()) {
             // Without routing, a new tenant's subdomain would resolve nowhere.
-            return 'Registration is not available on this installation.';
+            return t('Registration is not available on this installation.');
         }
         if (tenantBaseDomain() === null) {
-            return 'Registration is not available on this installation.';
+            return t('Registration is not available on this installation.');
         }
         if (!tenantCredKeyAvailable()) {
             // Refuse rather than store a live database password unencrypted.
             error_log('Self-registration blocked: TENANT_CRED_KEY is not configured.');
-            return 'Registration is temporarily unavailable. Please try again later.';
+            return t('Registration is temporarily unavailable. Please try again later.');
         }
         try {
-            if (!controlDbReady()) return 'Registration is temporarily unavailable. Please try again later.';
+            if (!controlDbReady()) return t('Registration is temporarily unavailable. Please try again later.');
         } catch (Throwable $e) {
-            return 'Registration is temporarily unavailable. Please try again later.';
+            return t('Registration is temporarily unavailable. Please try again later.');
         }
         return null;
     }
@@ -138,7 +139,7 @@ if (!function_exists('registrationThrottleCheck')) {
             ");
             $perIpHour->execute([$ip]);
             if ((int)$perIpHour->fetchColumn() >= REGISTRATION_MAX_PER_IP_HOUR) {
-                return 'Too many registration attempts from your network. Please try again in an hour.';
+                return t('Too many registration attempts from your network. Please try again in an hour.');
             }
 
             $perIpDay = $pdo->prepare("
@@ -148,7 +149,7 @@ if (!function_exists('registrationThrottleCheck')) {
             ");
             $perIpDay->execute([$ip]);
             if ((int)$perIpDay->fetchColumn() >= REGISTRATION_MAX_PER_IP_DAY) {
-                return 'Too many registrations from your network today. Please try again tomorrow.';
+                return t('Too many registrations from your network today. Please try again tomorrow.');
             }
 
             // A distributed flood would slip past the per-IP limits; this caps the
@@ -159,7 +160,7 @@ if (!function_exists('registrationThrottleCheck')) {
             ")->fetchColumn();
             if ($global >= REGISTRATION_MAX_GLOBAL_HOUR) {
                 error_log('Self-registration global hourly cap reached (' . $global . ').');
-                return 'We are receiving an unusual number of signups. Please try again shortly.';
+                return t('We are receiving an unusual number of signups. Please try again shortly.');
             }
         } catch (Throwable $e) {
             error_log('registrationThrottleCheck: ' . $e->getMessage());
@@ -360,8 +361,8 @@ if (!function_exists('registerTenant')) {
             logRegistrationAttempt($ip, $phone, $sub, 'failed', $r['error']);
             $public = (stripos((string)$r['error'], 'already taken') !== false
                     || stripos((string)$r['error'], 'just taken') !== false)
-                ? 'That subdomain is already taken. Please choose another.'
-                : 'We could not finish setting up your account. Please try again shortly.';
+                ? t('That subdomain is already taken. Please choose another.')
+                : t('We could not finish setting up your account. Please try again shortly.');
             return ['ok' => false, 'error' => $public, 'tenant_id' => null, 'subdomain' => null, 'login_url' => null];
         }
 
@@ -651,7 +652,7 @@ if (!function_exists('notifySuperadminsOfNewRegistration')) {
                       . "<p>The account is locked until you approve it. <a href=\"" . htmlspecialchars($panel, ENT_QUOTES, 'UTF-8') . "\">Open it in the admin panel</a> to Approve or Decline.</p>";
         } else {
             $subject = "New company registered: {$companyName}";
-            $body    = "<p>A new company has registered on the platform.</p>"
+            $body    = "<p>" . t('A new company has registered on the platform.') . "</p>"
                      . "<ul>"
                      . "<li><strong>Company:</strong> {$safeCompany}</li>"
                      . "<li><strong>Subdomain:</strong> {$safeSub}</li>"
@@ -659,7 +660,7 @@ if (!function_exists('notifySuperadminsOfNewRegistration')) {
                      . "<li><strong>Tenant ID:</strong> {$tenantId}</li>"
                      . "<li><strong>Registered at:</strong> {$ts}</li>"
                      . "</ul>"
-                     . "<p>View details in the platform admin panel under <strong>Companies</strong>.</p>";
+                     . "<p>" . t('View details in the platform admin panel under') . " <strong>" . t('Companies') . "</strong>.</p>";
         }
 
         try {
@@ -806,11 +807,11 @@ if (!function_exists('approveBmsTenant')) {
         $login = htmlspecialchars(tenantLoginUrl($t['subdomain']), ENT_QUOTES, 'UTF-8');
         $user  = htmlspecialchars((string)$t['owner_email'], ENT_QUOTES, 'UTF-8');
         emailTenantOwner($t, 'Your Smart BMS account is approved',
-            '<p>Good news — your Smart BMS account for <strong>' . htmlspecialchars($t['company_name'], ENT_QUOTES, 'UTF-8') . '</strong> has been approved.</p>'
-            . '<p>Your free trial starts today.</p>'
-            . '<ul><li><strong>Sign in at:</strong> <a href="' . $login . '">' . $login . '</a></li>'
-            . '<li><strong>Username:</strong> ' . $user . '</li></ul>'
-            . '<p>Use the password you chose when you registered.</p>');
+            '<p>' . t('Good news — your Smart BMS account for') . ' <strong>' . htmlspecialchars($t['company_name'], ENT_QUOTES, 'UTF-8') . '</strong> has been approved.</p>'
+            . '<p>' . t('Your free trial starts today.') . '</p>'
+            . '<ul><li><strong>' . t('Sign in at:') . '</strong> <a href="' . $login . '">' . $login . '</a></li>'
+            . '<li><strong>' . t('Username:') . '</strong> ' . $user . '</li></ul>'
+            . '<p>' . t('Use the password you chose when you registered.') . '</p>');
         return ['ok' => true, 'error' => null];
     }
 }
@@ -832,10 +833,10 @@ if (!function_exists('declineBmsTenant')) {
               . '&t=' . bmsDeclineToken($tenantId, $t['subdomain']);
         $safeLink = htmlspecialchars($link, ENT_QUOTES, 'UTF-8');
         emailTenantOwner($t, 'About your Smart BMS request',
-            '<p>Thank you for registering <strong>' . htmlspecialchars($t['company_name'], ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
-            . '<p>We are not able to approve Smart BMS for your company at this time.'
-            . ($reason !== '' ? ' Reason: ' . htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') . '.' : '') . '</p>'
-            . '<p>You can start right away with <strong>Smart POS</strong> instead — selling, stock, credit sales, expenses and reports — free for the first days of your trial:</p>'
+            '<p>' . t('Thank you for registering') . ' <strong>' . htmlspecialchars($t['company_name'], ENT_QUOTES, 'UTF-8') . '</strong>.</p>'
+            . '<p>' . t('We are not able to approve Smart BMS for your company at this time.') . ''
+            . ($reason !== '' ? t(' Reason: ') . htmlspecialchars($reason, ENT_QUOTES, 'UTF-8') . '.' : '') . '</p>'
+            . '<p>' . t('You can start right away with') . ' <strong>' . t('Smart POS') . '</strong> ' . t('instead — selling, stock, credit sales, expenses and reports — free for the first days of your trial:') . '</p>'
             . '<p><a href="' . $safeLink . '">Continue with Smart POS</a></p>');
         return ['ok' => true, 'error' => null];
     }

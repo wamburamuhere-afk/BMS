@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_tenant_features.php — grant or revoke feature areas for ONE
  * tenant.
@@ -73,7 +74,7 @@ if (!$r['ok']) {
 echo json_encode([
     'success' => true,
     'message' => $r['changed'] === 0
-        ? 'No changes — this tenant already had exactly those modules.'
+        ? t('No changes — this tenant already had exactly those modules.')
         : $r['changed'] . ' module' . ($r['changed'] === 1 ? '' : 's')
           . ' updated. It takes effect on this tenant\'s next request; no other tenant is affected.',
     'changed' => $r['changed'],

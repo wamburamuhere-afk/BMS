@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_tenant_action.php — suspend / activate / delete one tenant.
  *
@@ -75,7 +76,7 @@ switch ($action) {
     case 'release_subdomain':
         $r = releaseTenantSubdomain($tenantId, (string)($_POST['confirm_name'] ?? ''));
         $okMsg = $r['ok']
-            ? 'The address "' . $r['released'] . '" is available again. This company\'s history is kept.'
+            ? t('The address "') . $r['released'] . '" is available again. This company\'s history is kept.'
             : '';
         break;
 

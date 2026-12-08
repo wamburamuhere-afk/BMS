@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_test_platform_email.php — send a test email using either
  * the values currently on screen (unsaved) or, if the password field was left
@@ -65,7 +66,7 @@ if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
 $subject = 'BMS Platform: SMTP configuration test';
 $message = "This is a test email from the BMS superadmin panel to verify the platform's SMTP settings.\n\n"
          . "If you received this, platform-originated email (welcome messages, announcements) is configured correctly.\n\n"
-         . "Host: $host\nPort: $port\nEncryption: " . ($enc !== '' ? strtoupper($enc) : 'None');
+         . "Host: $host\nPort: $port\nEncryption: " . ($enc !== '' ? strtoupper($enc) : t('None'));
 $bodyHtml = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
 
 $ok = sendEmail($to, $subject, $bodyHtml, [

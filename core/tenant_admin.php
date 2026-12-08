@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_admin.php
  * ---------------------
@@ -520,7 +521,7 @@ if (!function_exists('tenantFeatureMatrix')) {
             if (!$available)             { $reason = 'Removed platform-wide'; }
             elseif ($override === true)  { $reason = 'Granted to this tenant'; }
             elseif ($override === false) { $reason = 'Denied to this tenant'; }
-            else                         { $reason = $default ? 'On by default' : 'Off by default'; }
+            else                         { $reason = $default ? t('On by default') : t('Off by default'); }
 
             $out[] = [
                 'key'             => (string)$r['feature_key'],
@@ -736,7 +737,7 @@ if (!function_exists('setPlatformFeature')) {
 
         $bits = [];
         if ($newAvail !== (int)$row['is_available']) {
-            $bits[] = $newAvail ? 'restored platform-wide' : 'REMOVED platform-wide';
+            $bits[] = $newAvail ? 'restored platform-wide' : t('REMOVED platform-wide');
         }
         if ($newDefault !== (int)$row['default_enabled']) {
             $bits[] = 'new-tenant default ' . ($newDefault ? 'on' : 'off');
@@ -911,7 +912,7 @@ if (!function_exists('createTenantAsOperator')) {
             // provisionTenant() is all-or-nothing: there is no orphaned database,
             // MySQL user or registry row to clean up here.
             logTenantAdminAction(null, $sub, 'create_failed', substr((string)$r['error'], 0, 500));
-            return $fail((string)($r['error'] ?? 'The company could not be created.'));
+            return $fail((string)($r['error'] ?? t('The company could not be created.')));
         }
 
         // Apply the chosen starting plan atomically, right here — not a

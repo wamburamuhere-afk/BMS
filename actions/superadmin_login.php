@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_login.php — POST handler for the platform operator sign-in.
  *
@@ -37,7 +38,7 @@ if (($_POST['step'] ?? '') === '2fa') {
         'success'  => true,
         'redirect' => '/app/superadmin/index.php',
         'notice'   => $r['used_recovery']
-            ? 'You signed in with a recovery code. ' . (int)$r['remaining'] . ' left.'
+            ? t('You signed in with a recovery code. ') . (int)$r['remaining'] . ' left.'
             : null,
     ]);
     exit;

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_tenant_quotas.php — set one tenant's seat/storage limits.
  *
@@ -55,6 +56,6 @@ if (!$r['ok']) {
 echo json_encode([
     'success' => true,
     'message' => $r['changed']
-        ? 'Limits updated. It takes effect on this tenant\'s next request; no other tenant is affected.'
-        : 'No changes — this tenant already had exactly those limits.',
+        ? t('Limits updated. It takes effect on this tenant\'s next request; no other tenant is affected.')
+        : t('No changes — this tenant already had exactly those limits.'),
 ]);

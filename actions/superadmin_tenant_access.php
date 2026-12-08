@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_tenant_access.php — give a tenant more time, or set the
  * grace period that applies to them alone.
@@ -58,9 +59,9 @@ if ($action === 'set_grace_days') {
         exit;
     }
     echo json_encode(['success' => true, 'message' => $days === null
-        ? 'This tenant now follows the platform default grace period ('
+        ? t('This tenant now follows the platform default grace period (')
           . tenantDefaultGraceDays() . ' days).'
-        : 'Grace period for this tenant set to ' . $days . ' day' . ($days === 1 ? '' : 's') . '.']);
+        : t('Grace period for this tenant set to ') . $days . ' day' . ($days === 1 ? '' : 's') . '.']);
     exit;
 }
 
@@ -77,7 +78,7 @@ if ($action === 'set_trial') {
         'success'   => true,
         'message'   => 'Free trial set: ' . date('d M Y', strtotime((string)$r['starts_at'])) . ' to '
                      . date('d M Y', strtotime((string)$r['ends_at'])) . ' (' . $days . ' days).'
-                     . ($r['resumed'] ? ' Service has been restored.' : ''),
+                     . ($r['resumed'] ? t(' Service has been restored.') : ''),
         'starts_at' => $r['starts_at'],
         'ends_at'   => $r['ends_at'],
     ]);
@@ -99,10 +100,10 @@ if (!$r['ok']) {
     exit;
 }
 
-$what = $r['field'] === 'trial_ends_at' ? 'Trial' : 'Subscription';
+$what = $r['field'] === 'trial_ends_at' ? t('Trial') : t('Subscription');
 $msg  = $what . ' extended by ' . $days . ' day' . ($days === 1 ? '' : 's')
       . ' — now runs to ' . date('d M Y', strtotime((string)$r['ends_at'])) . '.'
-      . ($r['resumed'] ? ' Service has been restored.' : '');
+      . ($r['resumed'] ? t(' Service has been restored.') : '');
 
 echo json_encode([
     'success'  => true,

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_support_inbox.php — BJP agent actions on support requests
  * (support_center_plan.md, Phase 5). Control database only.
@@ -25,7 +26,7 @@ if ($me === null) si_out(401, ['success' => false, 'message' => 'Your session ha
 csrf_check();
 
 $id = ctype_digit((string)($_POST['id'] ?? '')) ? (int)$_POST['id'] : 0;
-$agent = ['id' => (int)$me['id'], 'name' => (string)($me['name'] ?? 'BJP Support')];
+$agent = ['id' => (int)$me['id'], 'name' => (string)($me['name'] ?? t('BJP Support'))];
 $res = fn(array $r, string $okMsg) => $r['ok'] ? si_out(200, ['success' => true, 'message' => $okMsg] + array_diff_key($r, ['ok' => 1, 'error' => 1]))
                                                : si_out(422, ['success' => false, 'message' => $r['error']]);
 
@@ -77,7 +78,7 @@ try {
             $active = (string)($_POST['active'] ?? '') === '1';
             if (!$id || !supportCannedSetActive($id, $active)) si_out(404, ['success' => false, 'message' => 'That saved reply no longer exists.']);
             logTenantAdminAction(null, null, 'support_canned', "Saved reply #{$id} " . ($active ? 'in use' : 'retired'));
-            si_out(200, ['success' => true, 'message' => $active ? 'Saved reply in use again.' : 'Saved reply retired.']);
+            si_out(200, ['success' => true, 'message' => $active ? t('Saved reply in use again.') : t('Saved reply retired.')]);
         }
         case 'save_notice': {
             require_once __DIR__ . '/../core/support_notices.php';
