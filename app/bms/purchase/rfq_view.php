@@ -37,7 +37,7 @@ if (!$rfq) { header('Location: ' . getUrl('rfq')); exit; }
 // able to open the detail page of a record drawn from a different one.
 if (!empty($rfq['warehouse_id']) && !userCan('warehouse', (int)$rfq['warehouse_id'])) {
     if (!headers_sent()) http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 // Compute back URL now that we have the rfq's project_id

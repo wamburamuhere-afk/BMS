@@ -6,13 +6,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('budget')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change budget status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change budget status')]);
     exit();
 }
 

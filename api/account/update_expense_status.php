@@ -11,13 +11,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit;
 }
 
 if (!canEdit('expenses')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change expense status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change expense status')]);
     exit;
 }
 
@@ -135,8 +135,7 @@ try {
                 $payrollRemaining = round((float)$payrollRow['net_salary'] - (float)$payrollRow['amount_paid'], 2);
                 if ($amt > $payrollRemaining + 0.005) {
                     throw new Exception(
-                        t('Payment amount (') . number_format($amt, 2) . ') exceeds remaining payroll balance ('
-                        . number_format($payrollRemaining, 2) . ').'
+                        strtr(t('Payment amount ({0}) exceeds remaining payroll balance ({1}).'), ['{0}' => (number_format($amt,2)), '{1}' => (number_format($payrollRemaining,2))])
                     );
                 }
 
@@ -187,8 +186,7 @@ try {
                     $invRemaining = round($invTotal - $invPaid, 2);
                     if ($amt > $invRemaining + 0.005) {
                         throw new Exception(
-                            t('Payment amount (') . number_format($amt, 2) . ') exceeds remaining invoice balance ('
-                            . number_format($invRemaining, 2) . ').'
+                            strtr(t('Payment amount ({0}) exceeds remaining invoice balance ({1}).'), ['{0}' => (number_format($amt,2)), '{1}' => (number_format($invRemaining,2))])
                         );
                     }
                     $newInvAmtPaid = round($invPaid + $amt, 2);
@@ -320,7 +318,7 @@ try {
     }
     logActivity($pdo, $_SESSION['user_id'], $log_note);
 
-    $response = ['success' => true, 'message' => 'Expense status updated successfully'];
+    $response = ['success' => true, 'message' => t('Expense status updated successfully')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

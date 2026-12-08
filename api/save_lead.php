@@ -9,7 +9,7 @@ try {
 
     if (!empty($id) ? !canEdit('lead_generation') : !canCreate('lead_generation')) {
         http_response_code(403);
-        throw new Exception(t('Access Denied: you do not have permission to ') . (!empty($id) ? 'edit' : 'create') . ' leads');
+        throw new Exception(strtr(t('Access Denied: you do not have permission to {0} leads'), ['{0}' => ((!empty($id)?'edit':'create'))]));
     }
 
     $firstName = $_POST['first_name'] ?? '';

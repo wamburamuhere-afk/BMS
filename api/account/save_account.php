@@ -121,8 +121,7 @@ try {
         $newCat = $catStmt->fetchColumn() ?: null;
         if ($newCat !== null && !empty($parent['category']) && $parent['category'] !== $newCat) {
             throw new Exception(
-                t('A sub-account must belong to the same class as its parent. ')
-                . "This is a '{$newCat}' account, but the chosen parent is a '{$parent['category']}' account."
+                strtr(t('A sub-account must belong to the same class as its parent. This is a \'{0}\' account, but the chosen parent is a \'{1}\' account.'), ['{0}' => $newCat, '{1}' => $parent['category']])
             );
         }
         // Walk the parent's ancestry; if we reach this account, it's a cycle.
@@ -189,10 +188,7 @@ try {
             $line_count = (int)$useStmt->fetchColumn();
             if ($line_count > 0) {
                 throw new Exception(
-                    "Cannot change account type — this account already has $line_count "
-                    . "journal entry line(s). Changing its type would silently re-classify "
-                    . "every historical posting. To re-classify, archive this account and "
-                    . "create a new one with the correct type."
+                    strtr(t('Cannot change account type — this account already has {0} journal entry line(s). Changing its type would silently re-classify every historical posting. To re-classify, archive this account and create a new one with the correct type.'), ['{0}' => $line_count])
                 );
             }
         }
@@ -270,7 +266,7 @@ try {
         $check = $pdo->prepare("SELECT COUNT(*) FROM accounts WHERE account_code = ?");
         $check->execute([$account_code]);
         if ($check->fetchColumn() > 0) {
-            throw new Exception("Account code '$account_code' already exists.");
+            throw new Exception(strtr(t('Account code \'{0}\' already exists.'), ['{0}' => $account_code]));
         }
 
         $stmt = $pdo->prepare("

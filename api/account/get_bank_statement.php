@@ -8,7 +8,7 @@ require_once __DIR__ . '/../../core/permissions.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('bank_reconciliation')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('bank_reconciliation')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 global $pdo;
 $account_id = isset($_GET['account_id']) ? intval($_GET['account_id']) : 0;
@@ -54,5 +54,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_bank_statement error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

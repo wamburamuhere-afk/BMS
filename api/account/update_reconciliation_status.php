@@ -12,7 +12,7 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -23,13 +23,13 @@ $reconciliation_id = $_POST['reconciliation_id'] ?? null;
 $status = $_POST['status'] ?? null;
 
 if (!$reconciliation_id || !$status) {
-    echo json_encode(['success' => false, 'message' => 'Missing required fields']);
+    echo json_encode(['success' => false, 'message' => t('Missing required fields')]);
     exit;
 }
 
 $valid_statuses = ['pending', 'reconciled', 'disputed', 'cancelled'];
 if (!in_array($status, $valid_statuses)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid status']);
+    echo json_encode(['success' => false, 'message' => t('Invalid status')]);
     exit;
 }
 
@@ -50,12 +50,12 @@ try {
     if ($result) {
         // Phase 3a — financial-write audit trail.
         logActivity($pdo, $_SESSION['user_id'], "Updated Bank Reconciliation Status", "Reconciliation ID: $reconciliation_id, new status: $status");
-        echo json_encode(['success' => true, 'message' => 'Status updated successfully']);
+        echo json_encode(['success' => true, 'message' => t('Status updated successfully')]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Failed to update status']);
+        echo json_encode(['success' => false, 'message' => t('Failed to update status')]);
     }
 
 } catch (Exception $e) {
     error_log("Error updating reconciliation status: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

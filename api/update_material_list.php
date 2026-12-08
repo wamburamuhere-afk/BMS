@@ -88,7 +88,7 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $user_id, "Updated Material List: $name");
 
-    echo json_encode(['success' => true, 'message' => 'Material list updated successfully!']);
+    echo json_encode(['success' => true, 'message' => t('Material list updated successfully!')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

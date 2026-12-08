@@ -8,7 +8,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('campaign_management')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 
 try {
@@ -64,5 +64,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_campaigns error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

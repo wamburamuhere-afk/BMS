@@ -89,9 +89,9 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $user_id, "Created Project NIP Product: " . $product_data['product_name']);
 
-    echo json_encode(['success' => true, 'message' => 'Non-Inventory product created successfully!', 'product_id' => $product_id]);
+    echo json_encode(['success' => true, 'message' => t('Non-Inventory product created successfully!'), 'product_id' => $product_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -17,7 +17,7 @@ try {
 
     if ($expense_id <= 0) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Invalid expense ID']);
+        echo json_encode(['success' => false, 'message' => t('Invalid expense ID')]);
         exit;
     }
 
@@ -54,7 +54,7 @@ try {
 
     if (!$expense) {
         http_response_code(404);
-        echo json_encode(['success' => false, 'message' => 'Expense not found']);
+        echo json_encode(['success' => false, 'message' => t('Expense not found')]);
         exit;
     }
 
@@ -84,10 +84,10 @@ try {
 } catch (PDOException $e) {
     error_log("Database error in get_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 } catch (Exception $e) {
     error_log("Error in get_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Server error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

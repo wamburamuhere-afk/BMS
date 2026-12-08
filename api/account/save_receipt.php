@@ -32,12 +32,12 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you cannot record payments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you cannot record payments')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -83,17 +83,17 @@ try {
                                 FROM invoices WHERE invoice_id = ? FOR UPDATE");
         $inv->execute([$iid]);
         $row = $inv->fetch(PDO::FETCH_ASSOC);
-        if (!$row) throw new Exception("Invoice #$iid not found.");
-        if ((int)$row['customer_id'] !== $customer_id) throw new Exception("Invoice #$iid does not belong to this customer.");
+        if (!$row) throw new Exception(strtr(t('Invoice #{0} not found.'), ['{0}' => $iid]));
+        if ((int)$row['customer_id'] !== $customer_id) throw new Exception(strtr(t('Invoice #{0} does not belong to this customer.'), ['{0}' => $iid]));
         if ($amt > (float)$row['balance_due'] + 0.01) {
-            throw new Exception("Allocation to invoice {$row['invoice_id']} ($amt) exceeds its balance (" . number_format((float)$row['balance_due'], 2) . ").");
+            throw new Exception(strtr(t('Allocation to invoice {0} ({1}) exceeds its balance ({2}).'), ['{0}' => $row['invoice_id'], '{1}' => $amt, '{2}' => (number_format((float)$row['balance_due'],2))]));
         }
         $allocTotal += $amt;
         if (!$primary_invoice) { $primary_invoice = $iid; $project_id = $row['project_id'] !== null ? (int)$row['project_id'] : null; $currency = $row['currency']; }
     }
 
     if (abs($allocTotal - $amount) > 0.01) {
-        throw new Exception(t('The allocated total (') . number_format($allocTotal, 2) . ') must equal the receipt amount (' . number_format($amount, 2) . ').');
+        throw new Exception(strtr(t('The allocated total ({0}) must equal the receipt amount ({1}).'), ['{0}' => (number_format($allocTotal,2)), '{1}' => (number_format($amount,2))]));
     }
 
     // Receipt number — company-prefixed sequential (BFS-RCP-0001).
@@ -157,7 +157,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Recorded receipt $payment_number (" . number_format($amount, 2) . ") across " . count($clean) . " invoice(s)");
 
-    echo json_encode(['success' => true, 'message' => "Receipt $payment_number recorded.", 'payment_id' => $payment_id, 'payment_number' => $payment_number]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Receipt {0} recorded.'), ['{0}' => $payment_number]), 'payment_id' => $payment_id, 'payment_number' => $payment_number]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

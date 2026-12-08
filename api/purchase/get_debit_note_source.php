@@ -11,11 +11,11 @@ require_once __DIR__ . '/../../core/project_scope.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 global $pdo;
 $return_id = intval($_GET['purchase_return_id'] ?? 0);
-if ($return_id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid return ID']); exit; }
+if ($return_id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid return ID')]); exit; }
 
 try {
     $stmt = $pdo->prepare("
@@ -31,19 +31,19 @@ try {
     $stmt->execute([$return_id]);
     $pr = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$pr) { echo json_encode(['success' => false, 'message' => 'Purchase return not found']); exit; }
+    if (!$pr) { echo json_encode(['success' => false, 'message' => t('Purchase return not found')]); exit; }
     if ($pr['status'] !== 'approved') {
-        echo json_encode(['success' => false, 'message' => 'Only an approved purchase return can raise a debit note.']); exit;
+        echo json_encode(['success' => false, 'message' => t('Only an approved purchase return can raise a debit note.')]); exit;
     }
     if (!empty($pr['project_id']) && !userCan('project', (int)$pr['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'This return belongs to a project not in your scope.']); exit;
+        echo json_encode(['success' => false, 'message' => t('This return belongs to a project not in your scope.')]); exit;
     }
     $dup = $pdo->prepare("SELECT debit_note_number FROM debit_notes
                            WHERE purchase_return_id = ? AND status NOT IN ('deleted','rejected','cancelled') LIMIT 1");
     $dup->execute([$return_id]);
     if ($existing = $dup->fetchColumn()) {
-        echo json_encode(['success' => false, 'message' => "This return already has debit note {$existing}."]); exit;
+        echo json_encode(['success' => false, 'message' => strtr(t('This return already has debit note {0}.'), ['{0}' => $existing])]); exit;
     }
 
     $stmtI = $pdo->prepare("SELECT * FROM purchase_return_items WHERE purchase_return_id = ?");
@@ -74,5 +74,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_debit_note_source error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

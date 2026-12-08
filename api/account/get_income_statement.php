@@ -44,8 +44,7 @@ if (!isAuthenticated()) {
 
 if (!fc_classification_ready($pdo)) {
     echo json_encode(['success' => false, 'message' =>
-        'Income Statement is not available: the account-type classification has not been installed on this server. '
-      . 'An administrator should run the pending migration 2026_05_27_account_types_classification.php (see /migrations/status.php).']);
+        t('Income Statement is not available: the account-type classification has not been installed on this server. An administrator should run the pending migration 2026_05_27_account_types_classification.php (see /migrations/status.php).')]);
     exit;
 }
 
@@ -71,7 +70,7 @@ if (!$is_admin) {
 }
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     exit;
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
@@ -294,5 +293,5 @@ try {
 } catch (Throwable $e) {
     error_log("Income Statement API error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

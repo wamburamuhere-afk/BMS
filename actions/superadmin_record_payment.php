@@ -20,13 +20,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Session expired.']);
+    echo json_encode(['success' => false, 'message' => t('Session expired.')]);
     exit;
 }
 
@@ -42,22 +42,22 @@ $activate       = (($_POST['activate'] ?? '0') === '1');
 // --- Validate inputs -------------------------------------------------------
 if ($tenantId < 1) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Invalid tenant.']);
+    echo json_encode(['success' => false, 'message' => t('Invalid tenant.')]);
     exit;
 }
 if ($amountTzs < 1) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Amount must be at least 1 TZS.']);
+    echo json_encode(['success' => false, 'message' => t('Amount must be at least 1 TZS.')]);
     exit;
 }
 if (!in_array($durationMonths, [1, 3, 6, 12], true)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Duration must be 1, 3, 6 or 12 months.']);
+    echo json_encode(['success' => false, 'message' => t('Duration must be 1, 3, 6 or 12 months.')]);
     exit;
 }
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $startsAt)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Invalid start date.']);
+    echo json_encode(['success' => false, 'message' => t('Invalid start date.')]);
     exit;
 }
 
@@ -65,7 +65,7 @@ try {
     $tenant = getTenant($tenantId);
     if ($tenant === null) {
         http_response_code(404);
-        echo json_encode(['success' => false, 'message' => 'Tenant not found.']);
+        echo json_encode(['success' => false, 'message' => t('Tenant not found.')]);
         exit;
     }
 
@@ -81,8 +81,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => 'Payment recorded. Subscription runs ' . date('d M Y', strtotime($r['starts_at']))
-                     . ' to ' . date('d M Y', strtotime($r['ends_at'])) . '.',
+        'message'   => strtr(t('Payment recorded. Subscription runs {0} to {1}.'), ['{0}' => (date('d M Y',strtotime($r['starts_at']))), '{1}' => (date('d M Y',strtotime($r['ends_at'])))]),
         'ends_at'   => $r['ends_at'],
         'activated' => $r['activated'],
     ]);
@@ -90,5 +89,5 @@ try {
 } catch (Throwable $e) {
     error_log('superadmin_record_payment: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error. Please try again.']);
+    echo json_encode(['success' => false, 'message' => t('Server error. Please try again.')]);
 }

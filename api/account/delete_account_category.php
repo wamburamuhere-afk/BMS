@@ -137,7 +137,7 @@ try {
         "deleted account category \"$categoryName\" with id $categoryId — deleted $deletedAccounts account(s), unlinked $unlinkedAccounts, reassigned $reassignedAccounts, moved $movedSubCategories sub-categor(ies)");
 
     // Build success message
-    $message = "Category '{$categoryName}' deleted.";
+    $message = strtr(t('Category \'{0}\' deleted.'), ['{0}' => $categoryName]);
     if ($deletedAccounts > 0)    $message .= " {$deletedAccounts} empty account(s) removed.";
     if ($unlinkedAccounts > 0)   $message .= " {$unlinkedAccounts} account(s) with transactions were kept and unlinked (to protect your reports).";
     if ($reassignedAccounts > 0) $message .= " {$reassignedAccounts} account(s) reassigned.";

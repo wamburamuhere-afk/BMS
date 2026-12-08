@@ -12,7 +12,7 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -23,13 +23,13 @@ $is_update = ($return_id > 0);
 if ($is_update) {
     if (!canEdit('purchase_returns')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to edit purchase returns']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to edit purchase returns')]);
         exit;
     }
 } else {
     if (!canCreate('purchase_returns')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to create purchase returns']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to create purchase returns')]);
         exit;
     }
 }
@@ -44,7 +44,7 @@ try {
     }
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit;
     }
 
@@ -153,7 +153,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Purchase Return saved successfully',
+        'message' => t('Purchase Return saved successfully'),
         'return_id' => $return_id,
         'return_number' => $return_number ?? ''
     ]);

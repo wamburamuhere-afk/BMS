@@ -7,7 +7,7 @@ require_once __DIR__ . '/../roots.php';
 
 // Check permissions
 if (!isset($_SESSION['user_id'])) {
-    die("Unauthorized access");
+    die(t('Unauthorized access'));
 }
 
 try {
@@ -89,6 +89,6 @@ try {
     exit();
 
 } catch (Exception $e) {
-    die("Export Failed: " . $e->getMessage());
+    die(strtr(t('Export Failed: {0}'), ['{0}' => $e->getMessage()]));
 }
 ?>

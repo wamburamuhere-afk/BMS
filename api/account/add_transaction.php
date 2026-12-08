@@ -92,7 +92,7 @@ try {
 
     echo json_encode([
         'success' => true, 
-        'message' => 'Transaction added successfully',
+        'message' => t('Transaction added successfully'),
         'entry_id' => $entry_id
     ]);
 

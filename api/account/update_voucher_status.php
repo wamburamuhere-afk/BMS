@@ -11,7 +11,7 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('payment_vouchers')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change voucher status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change voucher status')]);
     exit();
 }
 
@@ -44,7 +44,7 @@ try {
         'draft'     => ['reviewed'], // backward-compat
     ];
     if (!in_array($status, $allowed_transitions[$current_status] ?? [])) {
-        throw new Exception("Cannot move a voucher from '{$current_status}' to '{$status}'.");
+        throw new Exception(strtr(t('Cannot move a voucher from \'{0}\' to \'{1}\'.'), ['{0}' => $current_status, '{1}' => $status]));
     }
 
     // Snapshot voucher for GL posting
@@ -86,7 +86,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Updated Payment Voucher Status",
         "Voucher ID: $voucher_id, new status: $status");
 
-    echo json_encode(['success' => true, 'message' => 'Voucher status updated to ' . $status]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Voucher status updated to {0}'), ['{0}' => $status])]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

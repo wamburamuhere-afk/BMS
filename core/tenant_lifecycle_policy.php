@@ -140,12 +140,12 @@ if (!function_exists('tenantExpiryLabel')) {
         if ($d === null) {
             $status = (string)($tenant['status'] ?? '');
             return in_array($status, ['trial', 'active'], true)
-                ? ['text' => 'No expiry', 'tone' => 'none']
+                ? ['text' => t('No expiry'), 'tone' => 'none']
                 : ['text' => '—',         'tone' => 'none'];
         }
-        if ($d < 0)   return ['text' => abs($d) . ' day' . (abs($d) === 1 ? '' : 's') . ' ago', 'tone' => 'danger'];
-        if ($d === 0) return ['text' => 'today', 'tone' => 'danger'];
-        if ($d <= 7)  return ['text' => $d . ' day' . ($d === 1 ? '' : 's'), 'tone' => 'warn'];
+        if ($d < 0)   return ['text' => strtr(t('{0} day{1} ago'), ['{0}' => abs($d), '{1}' => ((abs($d)===1?'':'s'))]), 'tone' => 'danger'];
+        if ($d === 0) return ['text' => t('today'), 'tone' => 'danger'];
+        if ($d <= 7)  return ['text' => strtr(t('{0} day{1}'), ['{0}' => $d, '{1}' => ($d === 1 ? '' : 's')]), 'tone' => 'warn'];
         return ['text' => $d . ' days', 'tone' => 'ok'];
     }
 }
@@ -543,14 +543,14 @@ if (!function_exists('setTenantGraceDays')) {
     function setTenantGraceDays(int $tenantId, ?int $days): array
     {
         if ($days !== null && ($days < 0 || $days > 90)) {
-            return ['ok' => false, 'error' => 'Grace days must be between 0 and 90, or left blank to use the default.'];
+            return ['ok' => false, 'error' => t('Grace days must be between 0 and 90, or left blank to use the default.')];
         }
         try {
             $ctrl = getControlPdo();
             $st = $ctrl->prepare("SELECT subdomain FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $sub = $st->fetchColumn();
-            if ($sub === false) return ['ok' => false, 'error' => 'Tenant not found.'];
+            if ($sub === false) return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $ctrl->prepare("UPDATE tenants SET grace_days = ? WHERE id = ?")->execute([$days, $tenantId]);
 
@@ -561,7 +561,7 @@ if (!function_exists('setTenantGraceDays')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantGraceDays(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not save the grace period.'];
+            return ['ok' => false, 'error' => t('Could not save the grace period.')];
         }
     }
 }

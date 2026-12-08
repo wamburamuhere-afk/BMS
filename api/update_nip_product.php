@@ -94,7 +94,7 @@ try {
         throw new Exception(t('Selling price cannot be negative'));
     }
     if (nipDuplicateName($pdo, $product_data['product_name'], $product_data['warehouse_id'], $product_id)) {
-        throw new Exception(t('A service named "') . $product_data['product_name'] . '" already exists here. Use a different name or edit the existing one.');
+        throw new Exception(strtr(t('A service named "{0}" already exists here. Use a different name or edit the existing one.'), ['{0}' => $product_data['product_name']]));
     }
 
     $stmt = $pdo->prepare("
@@ -163,13 +163,13 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Product updated successfully!'
+        'message' => t('Product updated successfully!')
     ]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }

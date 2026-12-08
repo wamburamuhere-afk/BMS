@@ -5,13 +5,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('budget')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit budgets']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit budgets')]);
     exit();
 }
 
@@ -24,7 +24,7 @@ try {
     }
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit();
     }
 
@@ -149,7 +149,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Updated detailed budget for project ID: $project_id, Category ID: $category_id, Amount: $allocated_amount");
 
-    echo json_encode(['success' => true, 'message' => 'Budget updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Budget updated successfully')]);
 
 } catch (Exception $e) {
     error_log("Error in update_budget.php: " . $e->getMessage());

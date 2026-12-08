@@ -195,8 +195,7 @@ if (!function_exists('getProvisioningPdo')) {
             );
         } catch (PDOException $e) {
             throw new RuntimeException(
-                t('Cannot open an administrative MySQL connection on ') . $s['host']
-                . ' as "' . $s['user'] . '" (from ' . $s['source'] . '): ' . $e->getMessage()
+                strtr(t('Cannot open an administrative MySQL connection on {0} as "{1}" (from {2}): {3}'), ['{0}' => $s['host'], '{1}' => $s['user'], '{2}' => $s['source'], '{3}' => $e->getMessage()])
             );
         }
         return $pdo;
@@ -492,8 +491,7 @@ if (!function_exists('provisionTenant')) {
             )->fetchColumn();
             if ($exists) {
                 throw new RuntimeException(
-                    "Database {$dbName} already exists — refusing to overwrite it. This is orphaned "
-                    . "debris from an earlier failed provision; an administrator must inspect and drop it."
+                    strtr(t('Database {0} already exists — refusing to overwrite it. This is orphaned debris from an earlier failed provision; an administrator must inspect and drop it.'), ['{0}' => $dbName])
                 );
             }
 
@@ -526,11 +524,11 @@ if (!function_exists('provisionTenant')) {
                 'apply_geography' => __DIR__ . '/../schema/tenant_geography_seed.sql',
             ] as $stepName => $file) {
                 if (!is_file($file)) {
-                    throw new RuntimeException(basename($file) . ' is missing from the deployment.');
+                    throw new RuntimeException(strtr(t('{0} is missing from the deployment.'), ['{0}' => basename($file)]));
                 }
                 $sql = file_get_contents($file);
                 if ($sql === false || trim($sql) === '') {
-                    throw new RuntimeException(basename($file) . ' could not be read or is empty.');
+                    throw new RuntimeException(strtr(t('{0} could not be read or is empty.'), ['{0}' => basename($file)]));
                 }
                 // A mid-batch failure throws but leaves earlier statements applied
                 // (DDL auto-commits) — which is exactly why the catch below drops
@@ -544,7 +542,7 @@ if (!function_exists('provisionTenant')) {
                 "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = " . $tpdo->quote($dbName)
             )->fetchColumn();
             if ($tableCount < 100) {
-                throw new RuntimeException("Schema looks incomplete — only {$tableCount} objects created.");
+                throw new RuntimeException(strtr(t('Schema looks incomplete — only {0} objects created.'), ['{0}' => $tableCount]));
             }
 
             // Account-recovery schema. A new tenant is built from
@@ -635,7 +633,7 @@ if (!function_exists('provisionTenant')) {
             );
             $owners = (int)$verify->query("SELECT COUNT(*) FROM users")->fetchColumn();
             if ($owners !== 1) {
-                throw new RuntimeException("Expected exactly 1 owner account, found {$owners}.");
+                throw new RuntimeException(strtr(t('Expected exactly 1 owner account, found {0}.'), ['{0}' => $owners]));
             }
             $verify = null;
             $step('verify_tenant_credentials', 'ok');

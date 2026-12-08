@@ -38,7 +38,7 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $user_id, "Deleted Material List: " . $ml['name']);
 
-    echo json_encode(['success' => true, 'message' => 'Material list deleted.']);
+    echo json_encode(['success' => true, 'message' => t('Material list deleted.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

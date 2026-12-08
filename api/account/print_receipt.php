@@ -31,11 +31,11 @@ require_once __DIR__ . '/../../roots.php';
 
 if (!isAuthenticated() || !canView('invoices')) {
     http_response_code(403);
-    die('Access Denied');
+    die(t('Access Denied'));
 }
 
 $payment_id = (int)($_GET['payment_id'] ?? 0);
-if ($payment_id <= 0) die('Invalid receipt ID');
+if ($payment_id <= 0) die(t('Invalid receipt ID'));
 
 global $pdo;
 require_once __DIR__ . '/../../core/project_scope.php';
@@ -56,7 +56,7 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$payment_id]);
 $p = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$p) die('Receipt not found');
+if (!$p) die(t('Receipt not found'));
 
 // Fetch allocated invoices
 $allocStmt = $pdo->prepare("

@@ -14,7 +14,7 @@ require_once __DIR__ . '/../../core/workflow.php';
 if (!isAuthenticated()) die('Unauthorized');
 
 $rfq_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if (!$rfq_id) die('Invalid RFQ ID');
+if (!$rfq_id) die(t('Invalid RFQ ID'));
 assertScopeForRecordHtml('rfq', 'rfq_id', $rfq_id);
 
 global $pdo;
@@ -35,7 +35,7 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$rfq_id]);
 $rfq = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$rfq) die('RFQ not found');
+if (!$rfq) die(t('RFQ not found'));
 
 $stmt2 = $pdo->prepare("SELECT * FROM rfq_items WHERE rfq_id = ? ORDER BY item_order");
 $stmt2->execute([$rfq_id]);

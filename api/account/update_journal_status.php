@@ -5,13 +5,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit;
 }
 
 if (!canEdit('journals')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change journal status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change journal status')]);
     exit;
 }
 
@@ -33,7 +33,7 @@ try {
 
     if ($result) {
         logActivity($pdo, $_SESSION['user_id'], "Updated journal entry status to '$status' for entry ID: $entry_id");
-        echo json_encode(['success' => true, 'message' => 'Status updated successfully']);
+        echo json_encode(['success' => true, 'message' => t('Status updated successfully')]);
     } else {
         throw new Exception(t('Failed to update status'));
     }

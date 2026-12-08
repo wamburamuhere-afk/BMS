@@ -12,14 +12,14 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 // Check permissions
 if (!canDelete('purchase_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to delete purchase returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to delete purchase returns')]);
     exit;
 }
 
@@ -61,7 +61,7 @@ try {
     // Phase 3a — financial-write audit trail.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Delete purchase return", "deleted purchase return with id $return_id");
 
-    echo json_encode(['success' => true, 'message' => 'Purchase return deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Purchase return deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

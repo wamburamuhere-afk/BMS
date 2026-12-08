@@ -25,7 +25,7 @@ $whChk->execute([$id]);
 $curWarehouseId = $whChk->fetchColumn();
 if (!empty($curWarehouseId) && function_exists('userCan') && !userCan('warehouse', (int)$curWarehouseId)) {
     http_response_code(403);
-    die('Access denied: this material list is not in your warehouse scope.');
+    die(t('Access denied: this material list is not in your warehouse scope.'));
 }
 
 // Load list header

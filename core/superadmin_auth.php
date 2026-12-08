@@ -164,7 +164,7 @@ if (!function_exists('attemptSuperadminLogin')) {
             $pdo = getControlPdo();
         } catch (Throwable $e) {
             error_log('attemptSuperadminLogin: control DB unreachable: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The account directory is unavailable. Please try again shortly.'];
+            return ['ok' => false, 'error' => t('The account directory is unavailable. Please try again shortly.')];
         }
 
         $st = $pdo->prepare("SELECT * FROM superadmins WHERE email = ? LIMIT 1");
@@ -180,7 +180,7 @@ if (!function_exists('attemptSuperadminLogin')) {
 
         if (!empty($sa['locked_until']) && strtotime((string)$sa['locked_until']) > time()) {
             $mins = max(1, (int)ceil((strtotime((string)$sa['locked_until']) - time()) / 60));
-            return ['ok' => false, 'error' => "Too many failed attempts. Try again in {$mins} minute(s)."];
+            return ['ok' => false, 'error' => strtr(t('Too many failed attempts. Try again in {0} minute(s).'), ['{0}' => $mins])];
         }
 
         if (!password_verify($password, (string)$sa['password_hash'])) {
@@ -259,11 +259,11 @@ if (!function_exists('completeSuperadminTwoFactor')) {
 
         $pending = $_SESSION['superadmin_2fa_pending'] ?? null;
         if (!is_array($pending) || empty($pending['id'])) {
-            return ['ok' => false, 'error' => 'Please sign in again.', 'used_recovery' => false, 'remaining' => null];
+            return ['ok' => false, 'error' => t('Please sign in again.'), 'used_recovery' => false, 'remaining' => null];
         }
         if ((int)($pending['expires_at'] ?? 0) < time()) {
             unset($_SESSION['superadmin_2fa_pending']);
-            return ['ok' => false, 'error' => 'That took too long. Please sign in again.',
+            return ['ok' => false, 'error' => t('That took too long. Please sign in again.'),
                     'used_recovery' => false, 'remaining' => null];
         }
 
@@ -331,7 +331,7 @@ if (!function_exists('assertSuperadminHost')) {
         if (($r['status'] ?? '') === 'found' || ($r['status'] ?? '') === 'unknown') {
             http_response_code(404);
             header('Content-Type: text/plain; charset=utf-8');
-            exit('Not found');
+            exit(t('Not found'));
         }
 
         // Must be the configured superadmin host specifically, not merely "not a
@@ -342,7 +342,7 @@ if (!function_exists('assertSuperadminHost')) {
         if ($base !== null && $host !== $want) {
             http_response_code(404);
             header('Content-Type: text/plain; charset=utf-8');
-            exit('Not found');
+            exit(t('Not found'));
         }
     }
 }
@@ -545,28 +545,28 @@ if (!function_exists('updateSuperadminProfile')) {
         $email = strtolower(trim($email));
 
         if ($name === '' || mb_strlen($name) < 2) {
-            return ['ok' => false, 'error' => 'Please enter your name.'];
+            return ['ok' => false, 'error' => t('Please enter your name.')];
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            return ['ok' => false, 'error' => 'Please enter a valid email address.'];
+            return ['ok' => false, 'error' => t('Please enter a valid email address.')];
         }
 
         try {
             $pdo = getControlPdo();
         } catch (Throwable $e) {
             error_log('updateSuperadminProfile: control DB unreachable: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The account directory is unavailable. Please try again shortly.'];
+            return ['ok' => false, 'error' => t('The account directory is unavailable. Please try again shortly.')];
         }
 
         $st = $pdo->prepare("SELECT * FROM superadmins WHERE id = ? LIMIT 1");
         $st->execute([$id]);
         $sa = $st->fetch();
         if (!$sa) {
-            return ['ok' => false, 'error' => 'Your account no longer exists.'];
+            return ['ok' => false, 'error' => t('Your account no longer exists.')];
         }
 
         if (!password_verify($currentPassword, (string)$sa['password_hash'])) {
-            return ['ok' => false, 'error' => 'Your current password is incorrect.'];
+            return ['ok' => false, 'error' => t('Your current password is incorrect.')];
         }
 
         // Uniqueness is enforced here AND by the table's unique index; this
@@ -574,7 +574,7 @@ if (!function_exists('updateSuperadminProfile')) {
         $dup = $pdo->prepare("SELECT 1 FROM superadmins WHERE email = ? AND id <> ? LIMIT 1");
         $dup->execute([$email, $id]);
         if ($dup->fetchColumn()) {
-            return ['ok' => false, 'error' => 'Another operator already uses that email address.'];
+            return ['ok' => false, 'error' => t('Another operator already uses that email address.')];
         }
 
         try {
@@ -582,7 +582,7 @@ if (!function_exists('updateSuperadminProfile')) {
                 ->execute([$name, $email, $id]);
         } catch (Throwable $e) {
             error_log('updateSuperadminProfile: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The change could not be saved.'];
+            return ['ok' => false, 'error' => t('The change could not be saved.')];
         }
 
         // The operator row is memoised per request; without this, anything later
@@ -607,7 +607,7 @@ if (!function_exists('changeSuperadminPassword')) {
     function changeSuperadminPassword(int $id, string $current, string $new, string $confirm): array
     {
         if ($current === '' || $new === '') {
-            return ['ok' => false, 'error' => 'Please fill in every field.'];
+            return ['ok' => false, 'error' => t('Please fill in every field.')];
         }
         if ($err = superadminPasswordError($new, $confirm)) {
             return ['ok' => false, 'error' => $err];
@@ -617,21 +617,21 @@ if (!function_exists('changeSuperadminPassword')) {
             $pdo = getControlPdo();
         } catch (Throwable $e) {
             error_log('changeSuperadminPassword: control DB unreachable: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The account directory is unavailable. Please try again shortly.'];
+            return ['ok' => false, 'error' => t('The account directory is unavailable. Please try again shortly.')];
         }
 
         $st = $pdo->prepare("SELECT * FROM superadmins WHERE id = ? LIMIT 1");
         $st->execute([$id]);
         $sa = $st->fetch();
         if (!$sa) {
-            return ['ok' => false, 'error' => 'Your account no longer exists.'];
+            return ['ok' => false, 'error' => t('Your account no longer exists.')];
         }
 
         if (!password_verify($current, (string)$sa['password_hash'])) {
-            return ['ok' => false, 'error' => 'Your current password is incorrect.'];
+            return ['ok' => false, 'error' => t('Your current password is incorrect.')];
         }
         if (password_verify($new, (string)$sa['password_hash'])) {
-            return ['ok' => false, 'error' => 'The new password must be different from the current one.'];
+            return ['ok' => false, 'error' => t('The new password must be different from the current one.')];
         }
 
         try {
@@ -642,7 +642,7 @@ if (!function_exists('changeSuperadminPassword')) {
                 ->execute([password_hash($new, PASSWORD_DEFAULT), $id]);
         } catch (Throwable $e) {
             error_log('changeSuperadminPassword: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The change could not be saved.'];
+            return ['ok' => false, 'error' => t('The change could not be saved.')];
         }
 
         if (session_status() === PHP_SESSION_ACTIVE && !headers_sent()) {

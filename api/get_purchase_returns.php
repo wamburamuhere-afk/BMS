@@ -14,7 +14,7 @@ header('Content-Type: application/json');
 
 // Check permission
 if (!hasPermission('purchase_returns')) {
-    echo json_encode(['error' => 'Permission denied']);
+    echo json_encode(['error' => t('Permission denied')]);
     exit;
 }
 
@@ -264,6 +264,6 @@ try {
     ]);
 
 } catch (PDOException $e) {
-    echo json_encode(['error' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['error' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

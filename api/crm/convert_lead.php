@@ -4,19 +4,19 @@ require_once __DIR__ . '/../../core/code_generator.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canCreate('crm_convert')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canCreate('crm_convert')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 csrf_check();
 
 $lead_id = intval($_POST['lead_id'] ?? 0);
-if (!$lead_id) { echo json_encode(['success'=>false,'message'=>'lead_id required']); exit; }
+if (!$lead_id) { echo json_encode(['success'=>false,'message'=>t('lead_id required')]); exit; }
 
 try {
     $stmt = $pdo->prepare("SELECT * FROM crm_leads WHERE lead_id = ? AND status != 'deleted'");
     $stmt->execute([$lead_id]);
     $lead = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$lead) { echo json_encode(['success'=>false,'message'=>'Lead not found']); exit; }
-    if ($lead['converted']) { echo json_encode(['success'=>false,'message'=>'Lead is already converted']); exit; }
+    if (!$lead) { echo json_encode(['success'=>false,'message'=>t('Lead not found')]); exit; }
+    if ($lead['converted']) { echo json_encode(['success'=>false,'message'=>t('Lead is already converted')]); exit; }
 
     $pdo->beginTransaction();
 
@@ -79,7 +79,7 @@ try {
 
     echo json_encode([
         'success'      => true,
-        'message'      => "Lead converted. Customer $cust_code and Quotation $quote_code created.",
+        'message'      => strtr(t('Lead converted. Customer {0} and Quotation {1} created.'), ['{0}' => $cust_code, '{1}' => $quote_code]),
         'customer_id'  => $customer_id,
         'customer_code'=> $cust_code,
         'quotation_id' => $quotation_id,
@@ -92,5 +92,5 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('convert_lead error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error.']);
+    echo json_encode(['success'=>false,'message'=>t('Database error.')]);
 }

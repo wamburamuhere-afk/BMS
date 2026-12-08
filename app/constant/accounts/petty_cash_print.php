@@ -2,12 +2,12 @@
 require_once __DIR__ . '/../../../roots.php';
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) die("Invalid Transaction ID");
+if ($id <= 0) die(t('Invalid Transaction ID'));
 
-if (!isAuthenticated()) die("Access Denied: Please log in.");
+if (!isAuthenticated()) die(t('Access Denied: Please log in.'));
 
 // Phase 5b — print pages get a canView gate (admin auto-bypass)
-if (!canView('petty_cash')) die("Access Denied");
+if (!canView('petty_cash')) die(t('Access Denied'));
 
 global $pdo;
 $stmt = $pdo->prepare("
@@ -21,7 +21,7 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$id]);
 $t = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$t) die("Transaction Not Found");
+if (!$t) die(t('Transaction Not Found'));
 
 // Company info
 $company = [

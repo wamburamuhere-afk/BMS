@@ -29,7 +29,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([$do_id]);
 $do = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$do) die("Delivery Order not found");
+if (!$do) die(t('Delivery Order not found'));
 
 $items = [];
 try {

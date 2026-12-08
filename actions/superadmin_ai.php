@@ -17,14 +17,14 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 $me = currentSuperadmin();
 if ($me === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -46,7 +46,7 @@ try {
                 'Updated platform AI settings (enabled=%s, provider=%s, model=%s, tenant cap=%s, global cap=%s, key changed=%s)',
                 $s['enabled'] ? 'yes' : 'no', $s['provider'], $s['model'], $s['tenant_cap'], $s['global_cap'], $r['key_changed'] ? 'yes' : 'no'
             ));
-            echo json_encode(['success' => true, 'message' => 'AI settings saved.', 'has_key' => $s['has_key']]);
+            echo json_encode(['success' => true, 'message' => t('AI settings saved.'), 'has_key' => $s['has_key']]);
             exit;
 
         case 'test':
@@ -59,7 +59,7 @@ try {
             $tid = (string)($_POST['tenant_id'] ?? '');
             if (!ctype_digit($tid) || (int)$tid < 1) {
                 http_response_code(422);
-                echo json_encode(['success' => false, 'message' => 'Company not found.']);
+                echo json_encode(['success' => false, 'message' => t('Company not found.')]);
                 exit;
             }
             $mode = (string)($_POST['mode'] ?? '');
@@ -74,16 +74,16 @@ try {
             $st->execute([(int)$tid]);
             logTenantAdminAction((int)$tid, (string)$st->fetchColumn(), 'ai_policy',
                 'AI key source set to ' . $mode . ', monthly limit ' . (trim($cap) === '' ? 'default' : (string)round((float)$cap, 2)));
-            echo json_encode(['success' => true, 'message' => 'AI settings for this company saved.']);
+            echo json_encode(['success' => true, 'message' => t('AI settings for this company saved.')]);
             exit;
 
         default:
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+            echo json_encode(['success' => false, 'message' => t('Unknown action.')]);
             exit;
     }
 } catch (Throwable $e) {
     error_log('superadmin_ai: ' . aiSanitizeError($e->getMessage()));
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'The change could not be saved.']);
+    echo json_encode(['success' => false, 'message' => t('The change could not be saved.')]);
 }

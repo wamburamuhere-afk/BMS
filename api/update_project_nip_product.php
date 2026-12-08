@@ -103,9 +103,9 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $user_id, "Updated Project NIP Product ID $product_id");
 
-    echo json_encode(['success' => true, 'message' => 'Product updated successfully!']);
+    echo json_encode(['success' => true, 'message' => t('Product updated successfully!')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

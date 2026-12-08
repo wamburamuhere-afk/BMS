@@ -84,16 +84,16 @@ if (!function_exists('dn_save_attachments')) {
             // 1. Extension whitelist
             $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
             if (!in_array($ext, $allowed_ext, true)) {
-                throw new Exception("File type .$ext is not allowed.");
+                throw new Exception(strtr(t('File type .{0} is not allowed.'), ['{0}' => $ext]));
             }
             // 2. Real MIME (magic bytes)
             $mime = $finfo->file($file['tmp_name']);
             if (!in_array($mime, $allowed_mime, true)) {
-                throw new Exception("File '{$file['name']}' content does not match an allowed type.");
+                throw new Exception(strtr(t('File \'{0}\' content does not match an allowed type.'), ['{0}' => $file['name']]));
             }
             // 3. Size limit
             if ($file['size'] > $max_size) {
-                throw new Exception("File '{$file['name']}' exceeds the 10MB limit.");
+                throw new Exception(strtr(t('File \'{0}\' exceeds the 10MB limit.'), ['{0}' => $file['name']]));
             }
             // 4. Non-guessable name
             $safe = bin2hex(random_bytes(16)) . '.' . $ext;
@@ -101,7 +101,7 @@ if (!function_exists('dn_save_attachments')) {
             // 5. Store under uploads/ (folder has .htaccess execution guard)
             assertUploadWithinQuota($pdo, (int)$file['size']);
             if (!move_uploaded_file($file['tmp_name'], $target)) {
-                throw new Exception("Failed to store uploaded file '{$file['name']}'.");
+                throw new Exception(strtr(t('Failed to store uploaded file \'{0}\'.'), ['{0}' => $file['name']]));
             }
 
             $rel = 'uploads/deliveries/' . $safe;

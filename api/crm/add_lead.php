@@ -12,14 +12,14 @@ if (!isAuthenticated()) {
 
 // 2. Permission check
 if (!canCreate('crm_leads')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 // 3. Method check
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -28,13 +28,13 @@ csrf_check();
 
 $first_name = trim($_POST['first_name'] ?? '');
 if ($first_name === '') {
-    echo json_encode(['success' => false, 'message' => 'First name is required']);
+    echo json_encode(['success' => false, 'message' => t('First name is required')]);
     exit;
 }
 
 $email = trim($_POST['email'] ?? '');
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid email address']);
+    echo json_encode(['success' => false, 'message' => t('Invalid email address')]);
     exit;
 }
 
@@ -48,7 +48,7 @@ if ($lead_value < 0) $lead_value = 0;
 
 $expected_close_date = trim($_POST['expected_close_date'] ?? '');
 if ($expected_close_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $expected_close_date)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid expected close date']);
+    echo json_encode(['success' => false, 'message' => t('Invalid expected close date')]);
     exit;
 }
 
@@ -56,7 +56,7 @@ $assigned_to = intval($_POST['assigned_to'] ?? 0) ?: null;
 $project_id  = (isset($_POST['project_id']) && $_POST['project_id'] !== '') ? intval($_POST['project_id']) : null;
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     exit;
 }
 
@@ -67,13 +67,13 @@ try {
         $chk = $pdo->prepare("SELECT stage_id FROM crm_pipeline_stages WHERE stage_id = ? AND status = 'active'");
         $chk->execute([$stage_id]);
         if (!$chk->fetchColumn()) {
-            echo json_encode(['success' => false, 'message' => 'Invalid pipeline stage']);
+            echo json_encode(['success' => false, 'message' => t('Invalid pipeline stage')]);
             exit;
         }
     } else {
         $stage_id = (int) $pdo->query("SELECT stage_id FROM crm_pipeline_stages WHERE status = 'active' ORDER BY stage_order ASC LIMIT 1")->fetchColumn();
         if (!$stage_id) {
-            echo json_encode(['success' => false, 'message' => 'No pipeline stages configured. Ask an administrator to set them up.']);
+            echo json_encode(['success' => false, 'message' => t('No pipeline stages configured. Ask an administrator to set them up.')]);
             exit;
         }
     }
@@ -126,10 +126,10 @@ try {
     $full_name = trim($first_name . ' ' . ($_POST['last_name'] ?? ''));
     logActivity($pdo, $_SESSION['user_id'], 'Create lead', "User created a new lead: $full_name ($lead_code)");
 
-    echo json_encode(['success' => true, 'message' => "Lead $lead_code created successfully.", 'lead_id' => $lead_id, 'lead_code' => $lead_code]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Lead {0} created successfully.'), ['{0}' => $lead_code]), 'lead_id' => $lead_id, 'lead_code' => $lead_code]);
 
 } catch (PDOException $e) {
     error_log("add_lead error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

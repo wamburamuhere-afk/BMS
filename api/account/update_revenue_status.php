@@ -26,7 +26,7 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -48,7 +48,7 @@ try {
             : canEdit('revenue'));   // rejected
     if (!$gateOk) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'You do not have permission to ' . $status . ' a revenue']);
+        echo json_encode(['success' => false, 'message' => strtr(t('You do not have permission to {0} a revenue'), ['{0}' => $status])]);
         exit;
     }
 
@@ -67,7 +67,7 @@ try {
         'posted'   => ['rejected'],          // backward compat — old records
     ];
     if (!isset($transitions[$old]) || !in_array($status, $transitions[$old], true)) {
-        throw new Exception("Cannot move a $old revenue to $status");
+        throw new Exception(strtr(t('Cannot move a {0} revenue to {1}'), ['{0}' => $old, '{1}' => $status]));
     }
 
     $amount  = (float)$r['amount'];
@@ -126,7 +126,7 @@ try {
 
     logActivity($pdo, $uid, "Revenue $ref: $old → $status");
 
-    $response = ['success' => true, 'message' => "Revenue updated to $status."];
+    $response = ['success' => true, 'message' => strtr(t('Revenue updated to {0}.'), ['{0}' => $status])];
     if (!empty($sigResult) && !$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

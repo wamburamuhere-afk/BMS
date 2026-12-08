@@ -32,7 +32,7 @@ try {
         echo json_encode([
             'success'  => true,
             'changed'  => false,
-            'message'  => 'Already reconciled — the stored balance matches the ledger.',
+            'message'  => t('Already reconciled — the stored balance matches the ledger.'),
             'balance'  => round($ledger, 2),
         ]);
         exit;
@@ -48,7 +48,7 @@ try {
     echo json_encode([
         'success'  => true,
         'changed'  => true,
-        'message'  => 'Reconciled. Balance updated to match the posted ledger.',
+        'message'  => t('Reconciled. Balance updated to match the posted ledger.'),
         'was'      => round($stored, 2),
         'balance'  => round($ledger, 2),
     ]);

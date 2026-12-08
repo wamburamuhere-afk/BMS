@@ -20,7 +20,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Delete lead", "deleted lead with id $id");
 
-    echo json_encode(['success' => true, 'message' => "Lead deleted successfully"]);
+    echo json_encode(['success' => true, 'message' => t('Lead deleted successfully')]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }

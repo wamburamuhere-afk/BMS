@@ -15,14 +15,14 @@ require_once __DIR__ . '/../../core/project_scope.php';
 if (!headers_sent()) { header('Content-Type: application/json'); }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('employee_report')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('employee_report')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 $department_id = $_GET['department_id'] ?? '';
 $status        = $_GET['status'] ?? '';
 $project_id    = (isset($_GET['project_id']) && $_GET['project_id'] !== '') ? (int)$_GET['project_id'] : null;
 
 if ($project_id !== null && !userCan('project', $project_id)) {
-    http_response_code(403); echo json_encode(['success'=>false,'message'=>'Access denied: this project is not in your assigned scope.']); exit;
+    http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Access denied: this project is not in your assigned scope.')]); exit;
 }
 
 try {
@@ -92,5 +92,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_employee_report error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error']);
+    echo json_encode(['success'=>false,'message'=>t('Database error')]);
 }

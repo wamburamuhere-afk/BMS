@@ -26,12 +26,12 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 csrf_check();
 if (!canEdit('bank_reconciliation')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 
 $allowedTypes = ['bank_charge', 'interest_earned', 'nsf', 'standing_order', 'other_out', 'other_in'];
@@ -126,7 +126,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => 'Adjustment posted and matched.',
+        'message'   => t('Adjustment posted and matched.'),
         'entry_id'  => $entryId,
         'new_book'  => $newBook,
         'new_diff'  => $newDiff,

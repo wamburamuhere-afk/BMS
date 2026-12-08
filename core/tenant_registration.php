@@ -431,7 +431,7 @@ if (!function_exists('registrationPlanChoice')) {
     {
         $planKey = trim($planKey); $termKey = trim($termKey);
         $none = ['ok' => true, 'error' => null, 'plan' => null, 'term_key' => null];
-        $gone = ['ok' => false, 'error' => 'The plan you chose is no longer available. Please choose again.',
+        $gone = ['ok' => false, 'error' => t('The plan you chose is no longer available. Please choose again.'),
                  'plan' => null, 'term_key' => null];
         try {
             $offers = listPublicOffers(null, true);
@@ -797,9 +797,9 @@ if (!function_exists('approveBmsTenant')) {
     function approveBmsTenant(int $tenantId): array
     {
         $t = getTenant($tenantId);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.'];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.')];
         if (tenantApprovalState($t) === null) {
-            return ['ok' => false, 'error' => 'This company is not waiting for approval.'];
+            return ['ok' => false, 'error' => t('This company is not waiting for approval.')];
         }
         startTenantTrialNow($tenantId);
         logTenantAdminAction($tenantId, $t['subdomain'], 'approve_bms', 'Smart BMS approved; trial starts today');
@@ -821,9 +821,9 @@ if (!function_exists('declineBmsTenant')) {
     function declineBmsTenant(int $tenantId, string $reason = ''): array
     {
         $t = getTenant($tenantId);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.'];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.')];
         if (tenantApprovalState($t) !== 'awaiting') {
-            return ['ok' => false, 'error' => 'This company is not waiting for approval.'];
+            return ['ok' => false, 'error' => t('This company is not waiting for approval.')];
         }
         getControlPdo()->prepare("UPDATE tenants SET suspension_reason='approval_declined' WHERE id=?")->execute([$tenantId]);
         logTenantAdminAction($tenantId, $t['subdomain'], 'decline_bms', $reason !== '' ? $reason : null);

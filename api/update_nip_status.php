@@ -33,7 +33,7 @@ try {
 
     logActivity($pdo, $user_id, "Changed NIP product \"{$prod['product_name']}\" status to {$status}");
 
-    echo json_encode(['success' => true, 'message' => "Status updated to \"" . ucfirst($status) . "\".", 'status' => $status]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Status updated to "{0}".'), ['{0}' => ucfirst($status)]), 'status' => $status]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }

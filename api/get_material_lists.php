@@ -17,7 +17,7 @@ try {
     // can't read another project's material lists.
     if ($project_id !== null && !userCan('project', $project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit;
     }
 

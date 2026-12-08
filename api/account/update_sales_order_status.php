@@ -12,14 +12,14 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 // Check permissions
 if (!canEdit('sales_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to update sales order status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to update sales order status')]);
     exit;
 }
 
@@ -58,7 +58,7 @@ try {
     $description = "$user_name updated $type_label #$order_number status to " . ucfirst($status);
     logActivity($pdo, $_SESSION['user_id'], "Update $type_label Status", $description);
 
-    echo json_encode(['success' => true, 'message' => 'Status updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Status updated successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

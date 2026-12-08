@@ -27,12 +27,12 @@ if (!isAuthenticated()) {
 }
 if (!canCreate('bank_transfers')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create bank transfers']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create bank transfers')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -148,7 +148,7 @@ try {
     logActivity($pdo, $uid, "Created + posted bank transfer $transfer_number ("
         . $cash[$from_id]['account_name'] . " → " . $cash[$to_id]['account_name'] . ", amount " . number_format($amount, 2) . ")");
 
-    $msg = "Bank transfer $transfer_number created and posted — the money has moved.";
+    $msg = strtr(t('Bank transfer {0} created and posted — the money has moved.'), ['{0}' => $transfer_number]);
     if ($funds_warn) $msg .= ' ' . $funds_warn;
     echo json_encode(['success' => true, 'message' => $msg, 'id' => $id, 'transfer_number' => $transfer_number, 'funds_warning' => $funds_warn]);
 

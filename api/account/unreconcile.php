@@ -25,12 +25,12 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 csrf_check();
 if (!canApprove('bank_reconciliation')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied — unreconcile requires approval rights']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied — unreconcile requires approval rights')]); exit;
 }
 
 try {
@@ -82,7 +82,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Reconciliation unlocked and returned to pending.',
+        'message' => t('Reconciliation unlocked and returned to pending.'),
     ]);
 
 } catch (Throwable $e) {

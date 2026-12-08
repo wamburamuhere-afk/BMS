@@ -15,14 +15,14 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 // Check permissions
 if (!canEdit('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to update invoice status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to update invoice status')]);
     exit;
 }
 
@@ -30,7 +30,7 @@ $invoice_id = $_POST['invoice_id'] ?? 0;
 $status = $_POST['status'] ?? '';
 
 if (!$invoice_id || !$status) {
-    echo json_encode(['success' => false, 'message' => 'Invoice ID and status required']);
+    echo json_encode(['success' => false, 'message' => t('Invoice ID and status required')]);
     exit;
 }
 
@@ -39,7 +39,7 @@ assertScopeForRecord('invoices', 'invoice_id', $invoice_id);
 
 $valid_statuses = ['draft', 'pending', 'reviewed', 'approved', 'sent', 'paid', 'partial', 'cancelled', 'overdue'];
 if (!in_array($status, $valid_statuses)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid status']);
+    echo json_encode(['success' => false, 'message' => t('Invalid status')]);
     exit;
 }
 
@@ -52,10 +52,10 @@ try {
         $cur->execute([$invoice_id]);
         $current = $cur->fetchColumn();
         if ($status === 'reviewed' && $current !== 'pending') {
-            echo json_encode(['success' => false, 'message' => 'Only Pending invoices can be marked as Reviewed']); exit;
+            echo json_encode(['success' => false, 'message' => t('Only Pending invoices can be marked as Reviewed')]); exit;
         }
         if ($status === 'approved' && $current !== 'reviewed') {
-            echo json_encode(['success' => false, 'message' => 'Only Reviewed invoices can be Approved']); exit;
+            echo json_encode(['success' => false, 'message' => t('Only Reviewed invoices can be Approved')]); exit;
         }
     }
 
@@ -71,7 +71,7 @@ try {
         $payChk = $pdo->prepare("SELECT COUNT(*) FROM payments WHERE invoice_id = ? AND status = 'completed'");
         $payChk->execute([$invoice_id]);
         if ((int)$payChk->fetchColumn() > 0) {
-            echo json_encode(['success' => false, 'message' => 'This invoice has payment(s) recorded and cannot be cancelled. Remove or void the payment(s) first.']);
+            echo json_encode(['success' => false, 'message' => t('This invoice has payment(s) recorded and cannot be cancelled. Remove or void the payment(s) first.')]);
             exit;
         }
     }
@@ -120,13 +120,13 @@ try {
     if ($result) {
         // Phase 3a — financial-write audit trail.
         logActivity($pdo, $userId, "Updated Invoice Status", "Invoice ID: $invoice_id, new status: $status");
-        echo json_encode(['success' => true, 'message' => 'Invoice status updated']);
+        echo json_encode(['success' => true, 'message' => t('Invoice status updated')]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Failed to update status']);
+        echo json_encode(['success' => false, 'message' => t('Failed to update status')]);
     }
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log("Error updating invoice status: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

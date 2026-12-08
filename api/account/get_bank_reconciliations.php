@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('bank_reconciliation')) {
     http_response_code(403);
-    echo json_encode(['draw' => 0, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => 'Permission denied']);
+    echo json_encode(['draw' => 0, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => t('Permission denied')]);
     exit;
 }
 
@@ -76,5 +76,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_bank_reconciliations: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['draw' => $draw, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => 'Database error.']);
+    echo json_encode(['draw' => $draw, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => t('Database error.')]);
 }

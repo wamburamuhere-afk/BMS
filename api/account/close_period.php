@@ -38,14 +38,14 @@ $allowed = isAdmin()
         || (function_exists('canPost') && canPost('financial_reports'))
         || canEdit('financial_reports');
 if (!$allowed) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied — you cannot close periods.']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied — you cannot close periods.')]);
     exit;
 }
 
 // 3. Method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 csrf_check();
 $period_end = trim($_POST['period_end'] ?? '');
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $period_end)) {
-    echo json_encode(['success' => false, 'message' => 'period_end must be a valid date (YYYY-MM-DD).']);
+    echo json_encode(['success' => false, 'message' => t('period_end must be a valid date (YYYY-MM-DD).')]);
     exit;
 }
 $user_id = (int)($_SESSION['user_id'] ?? 0);
@@ -68,7 +68,7 @@ try {
         echo json_encode([
             'success'        => false,
             'already_closed' => true,
-            'message'        => "Period ending {$period_end} is already closed (closing entry #{$existing}).",
+            'message'        => strtr(t('Period ending {0} is already closed (closing entry #{1}).'), ['{0}' => $period_end, '{1}' => $existing]),
         ]);
         exit;
     }
@@ -80,7 +80,7 @@ try {
          LIMIT 1
     ")->fetchColumn();
     if (!$re_id) {
-        echo json_encode(['success' => false, 'message' => 'Retained Earnings account not found — run the period_closing migration.']);
+        echo json_encode(['success' => false, 'message' => t('Retained Earnings account not found — run the period_closing migration.')]);
         exit;
     }
 
@@ -139,7 +139,7 @@ try {
     }
 
     if (empty($lines)) {
-        echo json_encode(['success' => false, 'message' => "Nothing to close — no revenue or expense balances as of {$period_end}."]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Nothing to close — no revenue or expense balances as of {0}.'), ['{0}' => $period_end])]);
         exit;
     }
 
@@ -205,5 +205,5 @@ try {
     }
     error_log('close_period error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Close failed: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Close failed: {0}'), ['{0}' => $e->getMessage()])]);
 }

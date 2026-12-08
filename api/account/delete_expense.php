@@ -17,19 +17,19 @@ try {
 
     if (!canDelete('expenses')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete expenses']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete expenses')]);
         exit;
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
-        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
         exit;
     }
 
     if (empty($_POST['expense_id'])) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Missing expense ID']);
+        echo json_encode(['success' => false, 'message' => t('Missing expense ID')]);
         exit;
     }
 
@@ -49,7 +49,7 @@ try {
     // deleted. Reverse it via a void (set status to 'rejected' on the view) first.
     if (($exp['status'] ?? null) === 'paid') {
         http_response_code(409);
-        echo json_encode(['success' => false, 'message' => 'This expense is paid and locked. Void it first (set status to Rejected) before deleting.']);
+        echo json_encode(['success' => false, 'message' => t('This expense is paid and locked. Void it first (set status to Rejected) before deleting.')]);
         exit;
     }
 
@@ -104,7 +104,7 @@ try {
     if ($delete_result) {
         logActivity($pdo, $user_id, "Delete expense", "deleted expense with id " . $expense_id);
         $pdo->commit();
-        echo json_encode(['success' => true, 'message' => 'Expense deleted successfully']);
+        echo json_encode(['success' => true, 'message' => t('Expense deleted successfully')]);
     } else {
         $pdo->rollBack();
         throw new Exception(t('Failed to delete expense'));
@@ -116,13 +116,13 @@ try {
     }
     error_log("Database error in delete_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
     error_log("Error in delete_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Server error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

@@ -11,19 +11,19 @@ require_once __DIR__ . '/../../roots.php';
 require_once __DIR__ . '/../../core/account_balance.php';
 
 if (!isAuthenticated())            { http_response_code(401); die('Unauthorized'); }
-if (!canView('chart_of_accounts')) { http_response_code(403); die('Permission denied'); }
+if (!canView('chart_of_accounts')) { http_response_code(403); die(t('Permission denied')); }
 
 $account_id = isset($_GET['account_id']) ? (int)$_GET['account_id'] : 0;
 $date_from  = $_GET['date_from'] ?? date('Y-01-01');
 $date_to    = $_GET['date_to']   ?? date('Y-12-31');
-if ($account_id <= 0) { http_response_code(400); die('Invalid account id'); }
+if ($account_id <= 0) { http_response_code(400); die(t('Invalid account id')); }
 
 $acc = $pdo->prepare("SELECT a.account_code, a.account_name, a.opening_balance, at.type_name
                         FROM accounts a LEFT JOIN account_types at ON a.account_type_id = at.type_id
                        WHERE a.account_id = ?");
 $acc->execute([$account_id]);
 $account = $acc->fetch(PDO::FETCH_ASSOC);
-if (!$account) { http_response_code(404); die('Account not found'); }
+if (!$account) { http_response_code(404); die(t('Account not found')); }
 
 $is_debit_primary = in_array(strtolower($account['type_name'] ?? ''), ['asset', 'expense']);
 

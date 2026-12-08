@@ -25,13 +25,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -40,7 +40,7 @@ csrf_check();
 $tenantId = (int)($_POST['tenant_id'] ?? 0);
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
@@ -50,7 +50,7 @@ if ($action === 'status') {
     $status = tenantAdvancedProductStatus($tenantId);
     if ($status === null) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Could not read Advanced Product status for this tenant right now.']);
+        echo json_encode(['success' => false, 'message' => t('Could not read Advanced Product status for this tenant right now.')]);
         exit;
     }
     echo json_encode(['success' => true] + $status);
@@ -66,9 +66,9 @@ if ($action === 'set') {
         echo json_encode(['success' => false, 'message' => $r['error']]);
         exit;
     }
-    echo json_encode(['success' => true, 'message' => 'Advanced Product updated for this tenant.']);
+    echo json_encode(['success' => true, 'message' => t('Advanced Product updated for this tenant.')]);
     exit;
 }
 
 http_response_code(422);
-echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+echo json_encode(['success' => false, 'message' => t('Unknown action.')]);

@@ -17,7 +17,7 @@ require_once __DIR__ . '/../../core/project_scope.php';
 if (!headers_sent()) header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('inventory_report')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('inventory_report')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $from_wh    = (isset($_GET['from_warehouse_id']) && $_GET['from_warehouse_id'] !== '') ? (int)$_GET['from_warehouse_id'] : null;
 $to_wh      = (isset($_GET['to_warehouse_id'])   && $_GET['to_warehouse_id']   !== '') ? (int)$_GET['to_warehouse_id']   : null;
@@ -32,10 +32,10 @@ $project_id = (isset($_GET['project_id']) && $_GET['project_id'] !== '') ? (int)
 if (!projectsModuleActive()) $project_id = null;
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_to)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date range']); exit;
+    echo json_encode(['success' => false, 'message' => t('Invalid date range')]); exit;
 }
 if ($project_id !== null && !userCan('project', $project_id)) {
-    http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']); exit;
+    http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]); exit;
 }
 if ($from_wh !== null && !userCan('warehouse', $from_wh)) {
     http_response_code(403); echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: the source shop is not in your assigned scope.') : t('Access denied: the source warehouse is not in your assigned scope.')]); exit;
@@ -155,5 +155,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_stock_transfers error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

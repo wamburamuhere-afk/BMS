@@ -8,13 +8,13 @@ header('Content-Type: application/json');
 try {
     if (!isAuthenticated()) {
         http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+        echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
         exit;
     }
 
     if (!canCreate('journals')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create journal entries']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create journal entries')]);
         exit;
     }
 
@@ -30,14 +30,14 @@ try {
     // Validate required fields
     if (empty($entry_date) || empty($description)) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Entry date and description are required']);
+        echo json_encode(['success' => false, 'message' => t('Entry date and description are required')]);
         exit;
     }
 
     // Validate items
     if (empty($debit_items) || empty($credit_items)) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Both debit and credit items are required']);
+        echo json_encode(['success' => false, 'message' => t('Both debit and credit items are required')]);
         exit;
     }
 
@@ -48,7 +48,7 @@ try {
     // Validate balance
     if (abs($total_debits - $total_credits) > 0.01) { // Allow small floating point differences
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Debits and credits must be equal']);
+        echo json_encode(['success' => false, 'message' => t('Debits and credits must be equal')]);
         exit;
     }
 
@@ -135,7 +135,7 @@ try {
         http_response_code(201);
         echo json_encode([
             'success' => true, 
-            'message' => 'Compound journal entry created successfully',
+            'message' => t('Compound journal entry created successfully'),
             'entry_id' => $entry_id,
             'reference_number' => $reference_number
         ]);
@@ -148,7 +148,7 @@ try {
 } catch (PDOException $e) {
     error_log("Database error in add_compound_journal.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 } catch (Exception $e) {
     error_log("Error in add_compound_journal.php: " . $e->getMessage());
     $message = $e->getMessage();

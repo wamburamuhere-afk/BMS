@@ -52,7 +52,7 @@ try {
 
     echo json_encode([
         'success'  => true,
-        'message'  => 'Component removed successfully.',
+        'message'  => t('Component removed successfully.'),
         'new_cost' => $new_cost
     ]);
 

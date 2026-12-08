@@ -187,9 +187,9 @@ if (!function_exists('saTotpDisable')) {
     function saTotpDisable(int $id, string $currentPassword): array
     {
         $sa = saTotpRow($id);
-        if (!$sa) return ['ok' => false, 'error' => 'Your account no longer exists.'];
+        if (!$sa) return ['ok' => false, 'error' => t('Your account no longer exists.')];
         if (!password_verify($currentPassword, (string)$sa['password_hash'])) {
-            return ['ok' => false, 'error' => 'Your current password is incorrect.'];
+            return ['ok' => false, 'error' => t('Your current password is incorrect.')];
         }
 
         try {
@@ -201,7 +201,7 @@ if (!function_exists('saTotpDisable')) {
             ")->execute([$id]);
         } catch (Throwable $e) {
             error_log('saTotpDisable: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not turn it off. Please try again.'];
+            return ['ok' => false, 'error' => t('Could not turn it off. Please try again.')];
         }
 
         if (function_exists('logTenantAdminAction')) {

@@ -301,7 +301,7 @@ try {
         'recordsFiltered' => 0,
         'data' => [],
         'success' => false,
-        'message' => 'Error fetching accounts: ' . $e->getMessage()
+        'message' => strtr(t('Error fetching accounts: {0}'), ['{0}' => $e->getMessage()])
     ];
     
     echo json_encode($response);

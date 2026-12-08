@@ -8,13 +8,13 @@ if (!isAuthenticated()) {
     exit();
 }
 if (!canView('payment_vouchers')) {
-    echo json_encode(['success' => false, 'message' => 'Access denied']);
+    echo json_encode(['success' => false, 'message' => t('Access denied')]);
     exit();
 }
 
 $voucher_id = intval($_GET['voucher_id'] ?? 0);
 if (!$voucher_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid voucher ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid voucher ID')]);
     exit();
 }
 

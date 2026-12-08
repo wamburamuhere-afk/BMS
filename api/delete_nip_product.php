@@ -34,7 +34,7 @@ try {
 
     logActivity($pdo, $user_id, "Deleted NIP product \"{$prod['product_name']}\" (ID {$product_id}) and all its materials");
 
-    echo json_encode(['success' => true, 'message' => "\"{$prod['product_name']}\" and all related materials have been deleted."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('"{0}" and all related materials have been deleted.'), ['{0}' => $prod['product_name']])]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

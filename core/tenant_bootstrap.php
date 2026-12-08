@@ -84,8 +84,7 @@ if (!function_exists('bmsLegacyPdo')) {
     {
         if (!defined('DB_SERVER') || !defined('DB_NAME')) {
             throw new RuntimeException(
-                t('bmsConnectPdo(): the DB_* constants are not defined. includes/config.php must ')
-                . 'define DB_SERVER/DB_USERNAME/DB_PASSWORD/DB_NAME before calling this.'
+                t('bmsConnectPdo(): the DB_* constants are not defined. includes/config.php must define DB_SERVER/DB_USERNAME/DB_PASSWORD/DB_NAME before calling this.')
             );
         }
         try {
@@ -94,7 +93,7 @@ if (!function_exists('bmsLegacyPdo')) {
             $pdo->exec("SET time_zone = '+03:00'");
             return $pdo;
         } catch (PDOException $e) {
-            die("Connection failed: " . $e->getMessage());
+            die(strtr(t('Connection failed: {0}'), ['{0}' => $e->getMessage()]));
         }
     }
 }
@@ -509,8 +508,7 @@ if (!function_exists('bmsCurrentDbConfig')) {
         }
         if ($pass === null) {
             throw new RuntimeException(
-                t('bmsCurrentDbConfig(): cannot decrypt credentials for tenant ') . ($t['id'] ?? '?')
-                . ' — check TENANT_CRED_KEY.'
+                strtr(t('bmsCurrentDbConfig(): cannot decrypt credentials for tenant {0} — check TENANT_CRED_KEY.'), ['{0}' => (($t['id']??'?'))])
             );
         }
 

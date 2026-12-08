@@ -19,12 +19,12 @@ if (!isAuthenticated()) {
 }
 if (!canCreate('revenue')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create revenue']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create revenue')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -85,7 +85,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Create revenue', "User created a new revenue record: $revenue_number (ID $id)");
 
-    echo json_encode(['success' => true, 'message' => "Revenue $revenue_number created.", 'id' => $id, 'revenue_number' => $revenue_number]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Revenue {0} created.'), ['{0}' => $revenue_number]), 'id' => $id, 'revenue_number' => $revenue_number]);
 
 } catch (Exception $e) {
     error_log('add_revenue error: ' . $e->getMessage());

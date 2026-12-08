@@ -9,10 +9,10 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 
 if (!isAuthenticated()) die("Unauthorized");
-if (!canView('debit_notes')) die("Access Denied");
+if (!canView('debit_notes')) die(t('Access Denied'));
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) die("Invalid Debit Note ID");
+if ($id <= 0) die(t('Invalid Debit Note ID'));
 
 global $pdo;
 
@@ -28,7 +28,7 @@ $_p->execute([$id]);
 $_pid = $_p->fetchColumn();
 if ($_pid && !userCan('project', (int)$_pid)) {
     http_response_code(403);
-    die('Access denied: this debit note belongs to a project not in your scope.');
+    die(t('Access denied: this debit note belongs to a project not in your scope.'));
 }
 
 try {
@@ -55,7 +55,7 @@ try {
     ");
     $stmt->execute([$id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) die("Debit note not found");
+    if (!$dn) die(t('Debit note not found'));
 
     require_once __DIR__ . '/../../../../helpers.php';
     logActivity($pdo, $_SESSION['user_id'], 'Print Debit Note',
@@ -71,7 +71,7 @@ try {
     $stmtItems->execute([$id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error");
+    die(t('Database Error'));
 }
 
 $currency = 'TZS';

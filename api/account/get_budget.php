@@ -5,7 +5,7 @@ global $pdo, $pdo_accounts;
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -45,7 +45,7 @@ if ($budget_id) {
     $stmt->execute([$category_id, $year, $month]);
 } else {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Missing parameters']);
+    echo json_encode(['success' => false, 'message' => t('Missing parameters')]);
     exit();
 }
 
@@ -56,7 +56,7 @@ $budget = $stmt->fetch(PDO::FETCH_ASSOC);
 if ($budget && !empty($budget['project_id']) && !userCan('project', (int)$budget['project_id'])) {
     http_response_code(403);
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Access denied: this budget belongs to a project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this budget belongs to a project not in your scope.')]);
     exit();
 }
 
@@ -86,6 +86,6 @@ if ($budget) {
     echo json_encode(['success' => true, 'data' => $budget]);
 } else {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Budget not found']);
+    echo json_encode(['success' => false, 'message' => t('Budget not found')]);
 }
 ?>

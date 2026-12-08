@@ -63,19 +63,14 @@ if (!function_exists('tenantCredKeyRaw')) {
 
         if (!is_string($hex) || $hex === '') {
             throw new RuntimeException(
-                t('TENANT_CRED_KEY is not configured. Set the environment variable, or place ')
-                . 'includes/tenant_cred_key.php on this server. It is intentionally never '
-                . 'auto-generated: minting a new key would make every stored tenant database '
-                . 'password undecryptable. See docs/MULTI_TENANCY_CONVENTIONS.md §2.'
+                t('TENANT_CRED_KEY is not configured. Set the environment variable, or place includes/tenant_cred_key.php on this server. It is intentionally never auto-generated: minting a new key would make every stored tenant database password undecryptable. See docs/MULTI_TENANCY_CONVENTIONS.md §2.')
             );
         }
 
         $hex = strtolower(trim($hex));
         if (strlen($hex) !== 64 || !ctype_xdigit($hex)) {
             throw new RuntimeException(
-                t('TENANT_CRED_KEY (from ') . $src . ') is malformed: expected 64 hex characters '
-                . '(32 bytes), got ' . strlen($hex) . ' characters. Refusing to proceed rather '
-                . 'than encrypt tenant credentials under a weak or truncated key.'
+                strtr(t('TENANT_CRED_KEY (from {0}) is malformed: expected 64 hex characters (32 bytes), got {1} characters. Refusing to proceed rather than encrypt tenant credentials under a weak or truncated key.'), ['{0}' => $src, '{1}' => strlen($hex)])
             );
         }
 

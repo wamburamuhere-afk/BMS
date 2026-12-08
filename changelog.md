@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Server message pass for areas 1-4 (API/PHP messages) + Area 4 CRM
+- Files: ~280 files in app/constant/accounts, api/account, api/crm, app/bms/crm, api/purchase, api/debit_notes, app/superadmin, actions/superadmin_*, core/tenant_*, lang/sw.php (+~560 keys)
+- JSON/validation/permission/error messages built in PHP (out/fail/respond/Exception/die/$msg) are now wrapped in t() with {n} placeholders. Plural-suffix messages are hand-translated (placeholder omitted in Swahili).
+- Area 4 (CRM: leads, pipeline, campaigns, labels, activities, reports) UI/JS/print text translated.
+- Kept English on purpose: audit-log text and values stored in the database.
+
 ## 2026-12-08 — i18n(sw): Area 3 — Purchase (orders, returns, debit notes, RFQ, NIP materials)
 - Files: app/bms/purchase/*, api/purchase/*, api/debit_notes/*, purchase/RFQ/DN/NIP/material-list API endpoints, lang/sw.php (+~200 keys on top of ~200 already translated)
 - UI labels, JS messages, print views and API validation/permission messages translated. Audit-log text (stored in DB) deliberately left in English.

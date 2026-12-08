@@ -30,7 +30,7 @@ if (!isAuthenticated()) {
 // Check permissions
 if (!canView('sales_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied')]);
     exit;
 }
 
@@ -301,5 +301,5 @@ try {
 
 } catch (Exception $e) {
     error_log("Error fetching sales orders: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

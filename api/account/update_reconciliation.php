@@ -66,7 +66,7 @@ try {
     // Phase 3a — financial-write audit trail.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Edit bank reconciliation', "User edited bank reconciliation (ID $reconciliation_id)");
 
-    echo json_encode(['success' => true, 'message' => 'Reconciliation updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Reconciliation updated successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

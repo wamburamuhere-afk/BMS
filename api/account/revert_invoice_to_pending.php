@@ -20,19 +20,19 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to revert invoices']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to revert invoices')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $invoice_id = (int)($_POST['invoice_id'] ?? 0);
 if ($invoice_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid invoice ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid invoice ID')]);
     exit;
 }
 
@@ -50,7 +50,7 @@ try {
 
     $current = $inv['status'];
     if (!in_array($current, ['reviewed', 'approved'], true)) {
-        throw new Exception("Only Reviewed or Approved invoices can be sent back to Pending (current status: $current).");
+        throw new Exception(strtr(t('Only Reviewed or Approved invoices can be sent back to Pending (current status: {0}).'), ['{0}' => $current]));
     }
 
     // Block revert if any completed payment is recorded — a payment proves the
@@ -107,7 +107,7 @@ try {
     }
 
     $glNote = ($current === 'approved') ? t(' GL entries reversed.') : '';
-    echo json_encode(['success' => true, 'message' => "Invoice $num sent back to Pending.$glNote"]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Invoice {0} sent back to Pending.{1}'), ['{0}' => $num, '{1}' => $glNote])]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

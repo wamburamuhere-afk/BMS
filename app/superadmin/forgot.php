@@ -36,13 +36,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // Own check rather than csrf_check(), which answers in JSON and exits —
     // on a form page that would be a wall of machine text.
     if (!hash_equals((string)($_SESSION['csrf_token'] ?? ''), (string)($_POST['_csrf'] ?? ''))) {
-        $notice = ['type' => 'danger', 'text' => 'This form expired. Please try again.'];
+        $notice = ['type' => 'danger', 'text' => t('This form expired. Please try again.')];
     } elseif (($_POST['action'] ?? '') === 'set_password') {
         $r = saRecoveryComplete($token, (string)($_POST['password'] ?? ''), (string)($_POST['password_confirm'] ?? ''));
         if ($r['ok']) {
             $screen = 'done';
             $notice = ['type' => 'success', 'title' => 'Password changed',
-                       'text' => 'Any lockout on the account has been lifted. Sign in with your new password.'];
+                       'text' => t('Any lockout on the account has been lifted. Sign in with your new password.')];
         } else {
             $notice = ['type' => 'danger', 'text' => $r['error']];
         }
@@ -55,11 +55,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // to say whether an operator account exists, and this must not undo it.
         if ($res['throttled']) {
             $notice = ['type' => 'danger',
-                       'text' => 'That is a lot of attempts in a row. Please wait a few minutes and try again.'];
+                       'text' => t('That is a lot of attempts in a row. Please wait a few minutes and try again.')];
         } else {
             $screen = 'sent';
             $notice = ['type' => 'success', 'title' => 'Check your email',
-                       'text' => 'If an operator account exists for that address, instructions are on their way to it.'];
+                       'text' => t('If an operator account exists for that address, instructions are on their way to it.')];
         }
     }
 }
@@ -69,8 +69,7 @@ if ($screen === 'reset' && $_SERVER['REQUEST_METHOD'] !== 'POST' && saRecoveryVe
     $screen = 'request';
     $token  = '';
     $notice = ['type' => 'danger',
-               'text' => 'This link is no longer valid. It may have expired, already been used, '
-                       . 'or been replaced by a newer one. Please request a new one.'];
+               'text' => t('This link is no longer valid. It may have expired, already been used, or been replaced by a newer one. Please request a new one.')];
 }
 ?>
 <!DOCTYPE html>

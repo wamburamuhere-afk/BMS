@@ -8,8 +8,8 @@ require_once __DIR__ . '/../../core/workflow.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
-if (!canReview('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied: you cannot review debit notes']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
+if (!canReview('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied: you cannot review debit notes')]); exit; }
 
 try {
     global $pdo;
@@ -21,7 +21,7 @@ try {
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row) throw new Exception(t('Debit note not found'));
     if ($row['status'] !== 'pending') {
-        throw new Exception(t('Only a pending debit note can be sent for review (current: ') . ucfirst($row['status']) . ').');
+        throw new Exception(strtr(t('Only a pending debit note can be sent for review (current: {0}).'), ['{0}' => ucfirst($row['status'])]));
     }
 
     $actor = workflowActorSnapshot();
@@ -35,7 +35,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Review Debit Note',
         "{$actor['name']} reviewed Debit Note #{$row['debit_note_number']}");
 
-    $resp = ['success' => true, 'message' => 'Debit note marked as reviewed.'];
+    $resp = ['success' => true, 'message' => t('Debit note marked as reviewed.')];
     if (!$sig['has_signature']) $resp['sig_warning'] = 'Your e-signature was not captured (none on file). Set one up in E-Signatures.';
     echo json_encode($resp);
 } catch (Exception $e) {

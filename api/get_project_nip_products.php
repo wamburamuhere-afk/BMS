@@ -11,7 +11,7 @@ try {
     // Phase D — project-scope gate
     if (function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
         exit();
     }
 

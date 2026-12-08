@@ -24,5 +24,5 @@ try {
 
 } catch (Exception $e) {
     error_log("Error fetching tax rates: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

@@ -29,13 +29,13 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canView('bank_reconciliation')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $rec_id = (int)($_GET['reconciliation_id'] ?? 0);
 if ($rec_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid reconciliation ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid reconciliation ID')]);
     exit;
 }
 
@@ -45,7 +45,7 @@ try {
                               FROM bank_reconciliations WHERE reconciliation_id = ?");
     $rstmt->execute([$rec_id]);
     $rec = $rstmt->fetch(PDO::FETCH_ASSOC);
-    if (!$rec) { echo json_encode(['success' => false, 'message' => 'Reconciliation not found']); exit; }
+    if (!$rec) { echo json_encode(['success' => false, 'message' => t('Reconciliation not found')]); exit; }
 
     $bank = (int)$rec['bank_account_id'];
 
@@ -146,5 +146,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_reconciliation_lines error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

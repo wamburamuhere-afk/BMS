@@ -31,7 +31,7 @@ require_once __DIR__ . '/../../core/financial_classification.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('income_statement')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('income_statement')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 $start_date = $_GET['start_date'] ?? date('Y-m-01');
 $end_date   = $_GET['end_date']   ?? date('Y-m-t');
@@ -48,7 +48,7 @@ if (!projectsModuleActive()) $project_id = null;
 
 $is_admin = isAdmin();
 if ($project_id !== null && !userCan('project', $project_id)) {
-    http_response_code(403); echo json_encode(['success'=>false,'message'=>'Access denied: project not in scope']); exit;
+    http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Access denied: project not in scope')]); exit;
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
     http_response_code(403); echo json_encode(['success'=>false,'message'=>isShopLabel() ? t('Access denied: shop not in scope') : t('Access denied: warehouse not in scope')]); exit;
@@ -491,7 +491,7 @@ try {
         break;
 
     default:
-        echo json_encode(['success'=>false,'message'=>'Unknown drill source']); exit;
+        echo json_encode(['success'=>false,'message'=>t('Unknown drill source')]); exit;
     }
 
     $total          = 0.0;
@@ -528,5 +528,5 @@ try {
 } catch (Throwable $e) {
     error_log('income_statement_detail: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

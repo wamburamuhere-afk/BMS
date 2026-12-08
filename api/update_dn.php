@@ -9,7 +9,7 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canEdit('dn')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to edit delivery notes']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to edit delivery notes')]);
     exit;
 }
 
@@ -23,7 +23,7 @@ try {
     }
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success'=>false,'message'=>'Access denied: this project is not in your scope.']);
+        echo json_encode(['success'=>false,'message'=>t('Access denied: this project is not in your scope.')]);
         exit;
     }
 
@@ -50,7 +50,7 @@ try {
     if ($delivery_id <= 0)  throw new Exception(t('DN ID is required.'));
     if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? t('Shop is required.') : t('Warehouse is required.'));
     if ($party_id <= 0) {
-        throw new Exception($party_label . ' is required.');
+        throw new Exception(strtr(t('{0} is required.'), ['{0}' => $party_label]));
     }
     if (empty($items)) throw new Exception(t('At least one item is required.'));
 
@@ -78,7 +78,7 @@ try {
     }
     $chk->execute([$party_id]);
     if (!$chk->fetch()) {
-        throw new Exception(t('Invalid or inactive ') . strtolower($party_label) . '.');
+        throw new Exception(strtr(t('Invalid or inactive {0}.'), ['{0}' => strtolower($party_label)]));
     }
 
     // Validate items
@@ -142,7 +142,7 @@ try {
     logActivity($pdo, $user_id, 'Edit delivery note', "User edited delivery note: " . ($dn['dn_number'] ?: $dn['delivery_number']) . " (ID $delivery_id)");
     $pdo->commit();
 
-    echo json_encode(['success' => true, 'message' => 'Delivery Note updated successfully.', 'delivery_id' => $delivery_id]);
+    echo json_encode(['success' => true, 'message' => t('Delivery Note updated successfully.'), 'delivery_id' => $delivery_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

@@ -18,7 +18,7 @@ if (!isAuthenticated()) {
 
 if (!canEdit('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to record payments for invoices']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to record payments for invoices')]);
     exit;
 }
 

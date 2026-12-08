@@ -17,7 +17,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 if (!canCreate('journals')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit();
 }
 
@@ -128,7 +128,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         logActivity($pdo, $_SESSION['user_id'], 'Create journal entry', "User created a new journal entry: $reference_number (ID $entry_id)");
         
         $pdo->commit();
-        echo json_encode(['success' => true, 'message' => 'Journal entry created successfully']);
+        echo json_encode(['success' => true, 'message' => t('Journal entry created successfully')]);
         
     } catch (Exception $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
@@ -139,5 +139,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         echo json_encode(['success' => false, 'message' => $message]);
     }
 } else {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
 }

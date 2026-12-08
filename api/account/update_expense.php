@@ -18,20 +18,20 @@ try {
 
     if (!canEdit('expenses')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit expenses']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit expenses')]);
         exit;
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
-        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
         exit;
     }
 
     // Validate required fields
     if (empty($_POST['expense_id'])) {
         http_response_code(400);
-        echo json_encode(['success' => false, 'message' => 'Missing expense ID']);
+        echo json_encode(['success' => false, 'message' => t('Missing expense ID')]);
         exit;
     }
 
@@ -39,7 +39,7 @@ try {
     foreach ($required_fields as $field) {
         if (empty($_POST[$field])) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Missing required field: ' . $field]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Missing required field: {0}'), ['{0}' => $field])]);
             exit;
         }
     }
@@ -52,12 +52,12 @@ try {
     assertScopeForRecord('expenses', 'expense_id', $expense_id);
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit;
     }
     if (!empty($_POST['warehouse_id']) && !userCan('warehouse', (int)$_POST['warehouse_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this warehouse is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this warehouse is not in your scope.')]);
         exit;
     }
 
@@ -112,7 +112,7 @@ try {
         $payee_manual_name = trim($_POST['payee_manual_name'] ?? '');
         if ($payee_manual_role === '' || $payee_manual_name === '') {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Please enter who this expense was paid to (both role and name).']);
+            echo json_encode(['success' => false, 'message' => t('Please enter who this expense was paid to (both role and name).')]);
             exit;
         }
     }
@@ -135,7 +135,7 @@ try {
     // through a void (set status to 'rejected' on the view), not an edit.
     if ($old_status === 'paid') {
         http_response_code(409);
-        echo json_encode(['success' => false, 'message' => 'This expense is paid and locked. Void it first (set status to Rejected) to make changes.']);
+        echo json_encode(['success' => false, 'message' => t('This expense is paid and locked. Void it first (set status to Rejected) to make changes.')]);
         exit;
     }
 
@@ -238,7 +238,7 @@ try {
         logActivity($pdo, $updated_by, 'Edit expense', "User edited expense: $description (ID $expense_id)");
 
         $pdo->commit();
-        echo json_encode(['success' => true, 'message' => 'Expense updated successfully']);
+        echo json_encode(['success' => true, 'message' => t('Expense updated successfully')]);
     } else {
         throw new Exception(t('Failed to update expense'));
     }
@@ -247,11 +247,11 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log("Database error in update_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log("Error in update_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Server error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

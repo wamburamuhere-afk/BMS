@@ -6,12 +6,12 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!canCreate('purchase_returns')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -158,12 +158,12 @@ try {
 
     logActivity($pdo, $userId, "Updated Purchase Return", "Return ID: $returnId, Total: $totalAmount");
 
-    echo json_encode(['success' => true, 'message' => 'Purchase return updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Purchase return updated successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

@@ -21,13 +21,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -36,7 +36,7 @@ csrf_check();
 $key = trim((string)($_POST['feature_key'] ?? ''));
 if ($key === '') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No feature specified.']);
+    echo json_encode(['success' => false, 'message' => t('No feature specified.')]);
     exit;
 }
 
@@ -49,7 +49,7 @@ $default   = array_key_exists('default_enabled', $_POST)
 
 if ($available === null && $default === null) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Nothing to change.']);
+    echo json_encode(['success' => false, 'message' => t('Nothing to change.')]);
     exit;
 }
 
@@ -68,7 +68,7 @@ if ($available !== null) {
         : t('Removed platform-wide — no tenant can reach it, including any that had it granted.');
 }
 if ($default !== null) {
-    $msg[] = t('Newly registered companies now start with it ') . ($default ? 'on' : 'off') . '.';
+    $msg[] = strtr(t('Newly registered companies now start with it {0}.'), ['{0}' => (($default?'on':'off'))]);
 }
 
 echo json_encode(['success' => true, 'message' => implode(' ', $msg)]);

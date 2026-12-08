@@ -52,9 +52,7 @@ try {
     }
     if (!empty($wiredInto)) {
         throw new Exception(
-            "Cannot delete \"$account_display\" — it is wired into the system ("
-            . implode('; ', $wiredInto)
-            . "). Re-point or clear those configurations first, then delete it."
+            strtr(t('Cannot delete "{0}" — it is wired into the system ({1}). Re-point or clear those configurations first, then delete it.'), ['{0}' => $account_display, '{1}' => (implode('; ',$wiredInto))])
         );
     }
     
@@ -89,7 +87,7 @@ try {
     
     echo json_encode([
         'success' => true,
-        'message' => 'Account deleted successfully'
+        'message' => t('Account deleted successfully')
     ]);
     
 } catch (Exception $e) {

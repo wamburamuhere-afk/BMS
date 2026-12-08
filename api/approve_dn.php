@@ -15,7 +15,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canApprove('dn')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to approve delivery notes']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to approve delivery notes')]);
     exit;
 }
 
@@ -295,7 +295,7 @@ try {
         }
     }
 
-    $response = ['success' => true, 'message' => 'Delivery Note approved.'];
+    $response = ['success' => true, 'message' => t('Delivery Note approved.')];
     if ($auto_grn_ref) {
         $response['message']      = "Delivery Note approved. GRN #{$auto_grn_ref} created automatically (pending approval).";
         $response['auto_grn_ref'] = $auto_grn_ref;

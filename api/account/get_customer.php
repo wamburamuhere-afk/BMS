@@ -14,14 +14,14 @@ if (!isAuthenticated()) {
 // Access check
 if (!canView('customers')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to view customer details']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to view customer details')]);
     exit;
 }
 
 $customer_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($customer_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Customer ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Customer ID')]);
     exit;
 }
 
@@ -40,11 +40,11 @@ try {
     } else {
         echo json_encode([
             'success' => false,
-            'message' => 'Customer not found'
+            'message' => t('Customer not found')
         ]);
     }
 
 } catch (Exception $e) {
     error_log("Error fetching customer details: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

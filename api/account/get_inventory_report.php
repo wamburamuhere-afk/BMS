@@ -29,7 +29,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('inventory_report')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -45,7 +45,7 @@ if (!projectsModuleActive()) $project_id = null;
 
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
     exit;
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
@@ -194,5 +194,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_inventory_report error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

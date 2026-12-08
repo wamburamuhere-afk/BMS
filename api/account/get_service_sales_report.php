@@ -18,7 +18,7 @@ require_once __DIR__ . '/../../core/project_scope.php';
 if (!headers_sent()) header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('service_sales_report')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('service_sales_report')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $date_from   = $_GET['date_from'] ?? date('Y-01-01');
 $date_to     = $_GET['date_to']   ?? date('Y-12-31');
@@ -28,11 +28,11 @@ $customer_id = (isset($_GET['customer_id']) && $_GET['customer_id'] !== '') ? (i
 $category_id = (isset($_GET['category_id']) && $_GET['category_id'] !== '') ? (int)$_GET['category_id'] : null;
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_to) || $date_from > $date_to) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date range']); exit;
+    echo json_encode(['success' => false, 'message' => t('Invalid date range')]); exit;
 }
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']); exit;
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]); exit;
 }
 
 try {
@@ -217,5 +217,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_service_sales_report: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

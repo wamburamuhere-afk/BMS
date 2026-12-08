@@ -49,7 +49,7 @@ if (!$budget) {
 // Phase C — block viewing budgets on projects not in user scope (HTML-safe)
 if (!empty($budget['project_id']) && !userCan('project', (int)$budget['project_id'])) {
     http_response_code(403);
-    die('Access denied: this budget belongs to a project not in your scope.');
+    die(t('Access denied: this budget belongs to a project not in your scope.'));
 }
 
 // Get expenses for this budget:
@@ -168,11 +168,11 @@ global $company_name, $company_logo;
     <!-- Status Workflow Banner -->
     <?php
         $statusConfig = [
-            'draft'    => ['bg' => 'secondary', 'icon' => 'bi-pencil-square', 'text' => '' . t('This budget is a') . ' <strong>' . t('Draft') . '</strong>' . t('. It needs to be reviewed and approved before it becomes active.') . ''],
-            'pending'  => ['bg' => 'warning',   'icon' => 'bi-hourglass-split', 'text' => '' . t('This budget is') . ' <strong>' . t('Pending Approval') . '</strong>' . t('. Awaiting review by an authorized manager.') . ''],
-            'approved' => ['bg' => 'success',   'icon' => 'bi-check-circle-fill', 'text' => '' . t('This budget has been') . ' <strong>' . t('Approved') . '</strong>' . t('. It is now active and expenses can be allocated against it.') . ''],
-            'rejected' => ['bg' => 'danger',    'icon' => 'bi-x-circle-fill', 'text' => '' . t('This budget has been') . ' <strong>' . t('Rejected') . '</strong>' . t('. Please revise and resubmit for review.') . ''],
-            'paid'     => ['bg' => 'primary',   'icon' => 'bi-cash-stack', 'text' => '' . t('This budget has been') . ' <strong>' . t('Paid/Closed') . '</strong>' . t('. No further changes can be made.') . ''],
+            'draft'    => ['bg' => 'secondary', 'icon' => 'bi-pencil-square', 'text' => t('This budget is a <strong>Draft</strong>. It needs to be reviewed and approved before it becomes active.')],
+            'pending'  => ['bg' => 'warning',   'icon' => 'bi-hourglass-split', 'text' => t('This budget is <strong>Pending Approval</strong>. Awaiting review by an authorized manager.')],
+            'approved' => ['bg' => 'success',   'icon' => 'bi-check-circle-fill', 'text' => t('This budget has been <strong>Approved</strong>. It is now active and expenses can be allocated against it.')],
+            'rejected' => ['bg' => 'danger',    'icon' => 'bi-x-circle-fill', 'text' => t('This budget has been <strong>Rejected</strong>. Please revise and resubmit for review.')],
+            'paid'     => ['bg' => 'primary',   'icon' => 'bi-cash-stack', 'text' => t('This budget has been <strong>Paid/Closed</strong>. No further changes can be made.')],
         ];
         $sc = $statusConfig[$budget['status']] ?? $statusConfig['draft'];
     ?>

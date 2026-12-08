@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canReview('dn')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to review delivery notes']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to review delivery notes')]);
     exit;
 }
 
@@ -58,7 +58,7 @@ try {
     }
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Delivery Note marked as reviewed.']);
+    echo json_encode(['success' => true, 'message' => t('Delivery Note marked as reviewed.')]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

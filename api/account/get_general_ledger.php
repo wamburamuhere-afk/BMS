@@ -73,8 +73,7 @@ try { $fc_ready = $pdo->query("SHOW COLUMNS FROM account_types LIKE 'category'")
 catch (Throwable $e) { $fc_ready = false; }
 if (!$fc_ready) {
     echo json_encode(['success' => false, 'message' =>
-        'Report unavailable: account-type classification not installed on this server. '
-      . 'Run migration 2026_05_27_account_types_classification.php (see /migrations/status.php).']);
+        t('Report unavailable: account-type classification not installed on this server. Run migration 2026_05_27_account_types_classification.php (see /migrations/status.php).')]);
     exit;
 }
 
@@ -88,18 +87,18 @@ $project_id  = isset($_GET['project_id']) && $_GET['project_id'] !== '' && (int)
 
 if ($account_id <= 0) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'account_id is required']);
+    echo json_encode(['success' => false, 'message' => t('account_id is required')]);
     exit;
 }
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_date) ||
     !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date)) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'start_date and end_date must be YYYY-MM-DD']);
+    echo json_encode(['success' => false, 'message' => t('start_date and end_date must be YYYY-MM-DD')]);
     exit;
 }
 if ($start_date > $end_date) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'start_date must be <= end_date']);
+    echo json_encode(['success' => false, 'message' => t('start_date must be <= end_date')]);
     exit;
 }
 
@@ -113,7 +112,7 @@ if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
     echo json_encode([
         'success' => false,
-        'message' => 'Access denied: this project is not in your assigned scope.',
+        'message' => t('Access denied: this project is not in your assigned scope.'),
     ]);
     exit;
 }
@@ -137,7 +136,7 @@ try {
 
     if (!$account) {
         http_response_code(404);
-        echo json_encode(['success' => false, 'message' => "Account $account_id not found."]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Account {0} not found.'), ['{0}' => $account_id])]);
         exit;
     }
 
@@ -286,5 +285,5 @@ try {
 } catch (Throwable $e) {
     error_log('General Ledger API error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

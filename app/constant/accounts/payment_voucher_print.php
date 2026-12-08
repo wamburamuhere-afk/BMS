@@ -4,14 +4,14 @@ require_once __DIR__ . '/../../../roots.php';
 // Phase 5b — print pages get a canView gate (admin auto-bypass)
 if (!isAuthenticated() || !canView('payment_vouchers')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t('Access Denied'));
 }
 
 // Get Voucher ID
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($id <= 0) {
-    die("Invalid Voucher ID");
+    die(t('Invalid Voucher ID'));
 }
 
 // Phase C — block printing vouchers on projects not in user scope (HTML-safe)
@@ -34,7 +34,7 @@ $stmt->execute([$id]);
 $v = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$v) {
-    die("Voucher Not Found");
+    die(t('Voucher Not Found'));
 }
 
 // Canonical Created/Reviewed/Approved By signature row (includes/workflow_signature_row.php)

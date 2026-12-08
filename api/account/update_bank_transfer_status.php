@@ -27,7 +27,7 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -43,7 +43,7 @@ try {
 
     if (!canEdit('bank_transfers')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'You do not have permission to reverse a bank transfer']);
+        echo json_encode(['success' => false, 'message' => t('You do not have permission to reverse a bank transfer')]);
         exit;
     }
 
@@ -55,7 +55,7 @@ try {
     if (!$t) throw new Exception(t('Bank transfer not found'));
 
     if ($t['old_status'] === 'reversed') {
-        echo json_encode(['success' => false, 'message' => 'This transfer has already been reversed.']);
+        echo json_encode(['success' => false, 'message' => t('This transfer has already been reversed.')]);
         exit;
     }
     if ($t['old_status'] !== 'posted') {
@@ -102,7 +102,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Reversed bank transfer $ref (amount " . number_format($amount, 2) . ")");
 
-    echo json_encode(['success' => true, 'message' => "Transfer $ref reversed — the money has been returned and the entry removed from the reports."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Transfer {0} reversed — the money has been returned and the entry removed from the reports.'), ['{0}' => $ref])]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

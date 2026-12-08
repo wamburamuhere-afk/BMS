@@ -11,7 +11,7 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canCreate('dn')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to create delivery notes']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to create delivery notes')]);
     exit;
 }
 
@@ -47,7 +47,7 @@ try {
 
     $party_label = $party_type === 'subcontractor' ? t('Sub-contractor') : ($party_type === 'customer' ? t('Customer') : t('Supplier'));
     if ($party_id <= 0) {
-        throw new Exception($party_label . ' is required.');
+        throw new Exception(strtr(t('{0} is required.'), ['{0}' => $party_label]));
     }
     if (empty($items)) throw new Exception(t('At least one item is required.'));
 
@@ -104,7 +104,7 @@ try {
     }
     $chk->execute([$party_id]);
     if (!$chk->fetch()) {
-        throw new Exception(t('Invalid or inactive ') . strtolower($party_label) . '.');
+        throw new Exception(strtr(t('Invalid or inactive {0}.'), ['{0}' => strtolower($party_label)]));
     }
 
     // Validate warehouse
@@ -127,9 +127,9 @@ try {
         $prod = $pdo->prepare("SELECT is_service, track_inventory, unit, product_name FROM products WHERE product_id = ?");
         $prod->execute([$item['product_id']]);
         $pi = $prod->fetch(PDO::FETCH_ASSOC);
-        if (!$pi) throw new Exception("Product ID {$item['product_id']} not found.");
+        if (!$pi) throw new Exception(strtr(t('Product ID {0} not found.'), ['{0}' => $item['product_id']]));
         if ($pi['is_service'] && !$pi['track_inventory']) {
-            throw new Exception("'{$pi['product_name']}' is a Non-Inventory service — cannot be added to a Delivery Note.");
+            throw new Exception(strtr(t('\'{0}\' is a Non-Inventory service — cannot be added to a Delivery Note.'), ['{0}' => $pi['product_name']]));
         }
         $item['unit'] = $item['unit'] ?? $pi['unit'] ?? 'pcs';
 
@@ -223,7 +223,7 @@ try {
 
     echo json_encode([
         'success'     => true,
-        'message'     => "Delivery Note #$dn_number created successfully.",
+        'message'     => strtr(t('Delivery Note #{0} created successfully.'), ['{0}' => $dn_number]),
         'delivery_id' => $delivery_id,
         'dn_number'   => $dn_number,
     ]);

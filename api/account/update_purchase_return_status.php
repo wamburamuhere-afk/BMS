@@ -12,14 +12,14 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 // Check permissions
 if (!canEdit('purchase_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to update purchase returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to update purchase returns')]);
     exit;
 }
 
@@ -65,7 +65,7 @@ try {
     // Phase 3a — financial-write audit trail.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Updated Purchase Return Status", "Purchase Return ID: $return_id, new status: $status");
 
-    echo json_encode(['success' => true, 'message' => 'Status updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Status updated successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

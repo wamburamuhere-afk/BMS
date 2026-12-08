@@ -27,14 +27,14 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 if (!canEdit('bank_reconciliation')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you cannot edit bank reconciliations']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you cannot edit bank reconciliations')]);
     exit;
 }
 
@@ -43,11 +43,11 @@ $action = $_POST['action'] ?? '';
 $txn_id = (int)($_POST['transaction_id'] ?? 0);
 
 if ($rec_id <= 0 || $action === '') {
-    echo json_encode(['success' => false, 'message' => 'Missing required parameters']);
+    echo json_encode(['success' => false, 'message' => t('Missing required parameters')]);
     exit;
 }
 if (!in_array($action, ['match', 'unmatch', 'ignore', 'unignore', 'finalize'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid action']);
+    echo json_encode(['success' => false, 'message' => t('Invalid action')]);
     exit;
 }
 
@@ -97,7 +97,7 @@ try {
 
     // A finalized/cancelled reconciliation is locked from further matching.
     if (in_array($rec['status'], ['reconciled', 'cancelled'], true) && $action !== 'finalize') {
-        throw new Exception(t('This reconciliation is ') . $rec['status'] . ' and can no longer be edited.');
+        throw new Exception(strtr(t('This reconciliation is {0} and can no longer be edited.'), ['{0}' => $rec['status']]));
     }
 
     if (in_array($action, ['match', 'unmatch', 'ignore', 'unignore'], true)) {
@@ -145,8 +145,7 @@ try {
             throw new Exception(t('You do not have permission to finalize a reconciliation.'));
         }
         if (!$summary['balanced']) {
-            throw new Exception(t('Cannot finalize: the difference is not yet zero (currently ')
-                . number_format($summary['difference'], 2) . ').');
+            throw new Exception(strtr(t('Cannot finalize: the difference is not yet zero (currently {0}).'), ['{0}' => (number_format($summary['difference'],2))]));
         }
         // Lock: reconciliation reconciled, its matched lines stamped reconciled,
         // and the cleared figures persisted onto the header.

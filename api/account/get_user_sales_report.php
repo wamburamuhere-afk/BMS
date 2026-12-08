@@ -27,12 +27,12 @@ if (!isAuthenticated()) {
 }
 if (!canView('pos') || !canView('pos_user_sales_report')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     return;
 }
 if (!posSimpleModeEnabled()) {
     http_response_code(404);
-    echo json_encode(['success' => false, 'message' => 'Not available']);
+    echo json_encode(['success' => false, 'message' => t('Not available')]);
     return;
 }
 
@@ -45,12 +45,12 @@ $mode_raw = $_GET['mode'] ?? '';
 $mode     = in_array($mode_raw, ['items', 'detail'], true) ? $mode_raw : 'summary';
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_to)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date range']);
+    echo json_encode(['success' => false, 'message' => t('Invalid date range')]);
     return;
 }
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     return;
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
@@ -76,7 +76,7 @@ try {
         // Full sales-summary drill-down for one cashier: payment-method breakdown
         // + grand totals + items sold. Displayed in a Z-Report style modal.
         if ($user_filter === null) {
-            echo json_encode(['success' => false, 'message' => 'user_id is required']);
+            echo json_encode(['success' => false, 'message' => t('user_id is required')]);
             return;
         }
         $stmt = $pdo->prepare("
@@ -123,7 +123,7 @@ try {
 
     if ($mode === 'items') {
         if ($user_filter === null) {
-            echo json_encode(['success' => false, 'message' => 'user_id is required']);
+            echo json_encode(['success' => false, 'message' => t('user_id is required')]);
             return;
         }
         $stmt = $pdo->prepare("
@@ -221,5 +221,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_user_sales_report error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

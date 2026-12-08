@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('crm_dashboard')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('crm_dashboard')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 require_once __DIR__ . '/../../core/project_scope.php';
 
@@ -196,5 +196,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_dashboard_data error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error.']);
+    echo json_encode(['success'=>false,'message'=>t('Database error.')]);
 }

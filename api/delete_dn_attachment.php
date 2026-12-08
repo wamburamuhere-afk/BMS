@@ -8,11 +8,11 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canDelete('dn')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to delete DN attachments']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to delete DN attachments')]);
     exit;
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 
 try {
     $attachment_id = intval($_POST['attachment_id'] ?? 0);
@@ -38,7 +38,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'],
         "Removed attachment '{$att['file_name']}' from DN #" . ($att['dn_number'] ?: $att['delivery_number']));
 
-    echo json_encode(['success' => true, 'message' => 'Attachment removed.']);
+    echo json_encode(['success' => true, 'message' => t('Attachment removed.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

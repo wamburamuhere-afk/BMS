@@ -23,13 +23,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -38,7 +38,7 @@ csrf_check();
 $tenantId = (int)($_POST['tenant_id'] ?? 0);
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
@@ -51,14 +51,14 @@ try {
 
     if (!$t || $t['status'] === 'deleted') {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Tenant not found or has been deleted.']);
+        echo json_encode(['success' => false, 'message' => t('Tenant not found or has been deleted.')]);
         exit;
     }
 
     $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
     if ($pw === null) {
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Could not connect to the tenant database.']);
+        echo json_encode(['success' => false, 'message' => t('Could not connect to the tenant database.')]);
         exit;
     }
 
@@ -90,5 +90,5 @@ try {
 } catch (Throwable $e) {
     error_log('superadmin_tenant_profile(' . $tenantId . '): ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Could not read company profile for this tenant.']);
+    echo json_encode(['success' => false, 'message' => t('Could not read company profile for this tenant.')]);
 }

@@ -178,8 +178,7 @@ if (!function_exists('saRecoveryComplete')) {
         $row = saRecoveryVerify($rawToken);
         if (!$row) {
             return ['ok' => false, 'error' =>
-                'This link is no longer valid. It may have expired, already been used, or been '
-              . 'replaced by a newer one. Please request a new one.'];
+                t('This link is no longer valid. It may have expired, already been used, or been replaced by a newer one. Please request a new one.')];
         }
 
         try {
@@ -191,7 +190,7 @@ if (!function_exists('saRecoveryComplete')) {
                                       WHERE reset_id = ? AND used_at IS NULL");
             $claim->execute([recoveryNow(), $row['reset_id']]);
             if ($claim->rowCount() === 0) {
-                return ['ok' => false, 'error' => 'This link has already been used. Please request a new one.'];
+                return ['ok' => false, 'error' => t('This link has already been used. Please request a new one.')];
             }
 
             // locked_until / failed_attempts cleared deliberately — see the
@@ -207,7 +206,7 @@ if (!function_exists('saRecoveryComplete')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('saRecoveryComplete: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The change could not be saved. Please try again.'];
+            return ['ok' => false, 'error' => t('The change could not be saved. Please try again.')];
         }
     }
 }

@@ -19,7 +19,7 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -30,13 +30,13 @@ $is_update = ($invoice_id > 0);
 if ($is_update) {
     if (!canEdit('invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to edit invoices']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to edit invoices')]);
         exit;
     }
 } else {
     if (!canCreate('invoices')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to create invoices']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to create invoices')]);
         exit;
     }
 }
@@ -52,7 +52,7 @@ try {
     }
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit;
     }
 
@@ -62,7 +62,7 @@ try {
         require_once __DIR__ . '/../../core/code_generator.php';
         if (documentGlPosted($pdo, 'invoice', $invoice_id)) {
             http_response_code(409);
-            echo json_encode(['success' => false, 'message' => 'This invoice is posted to the ledger and locked. Void or reverse it to make changes.']);
+            echo json_encode(['success' => false, 'message' => t('This invoice is posted to the ledger and locked. Void or reverse it to make changes.')]);
             exit;
         }
     }

@@ -80,14 +80,14 @@ if (isset($_GET['bulk']) && isAdmin()) {
         $upd->execute([computeLeadScore($pdo, (int)$lid), $lid]);
     }
     logActivity($pdo, $_SESSION['user_id'], 'Bulk-recalculated lead scores for ' . count($ids) . ' leads');
-    echo json_encode(['success' => true, 'message' => count($ids) . ' leads re-scored.']);
+    echo json_encode(['success' => true, 'message' => strtr(t('{0} leads re-scored.'), ['{0}' => count($ids)])]);
     exit;
 }
 
 // Single lead recalculation
-if (!canEdit('crm_leads')) { echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canEdit('crm_leads')) { echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 $lead_id = intval($_GET['lead_id'] ?? $_POST['lead_id'] ?? 0);
-if (!$lead_id) { echo json_encode(['success' => false, 'message' => 'lead_id required']); exit; }
+if (!$lead_id) { echo json_encode(['success' => false, 'message' => t('lead_id required')]); exit; }
 
 $score = computeLeadScore($pdo, $lead_id);
 $pdo->prepare("UPDATE crm_leads SET lead_score = ? WHERE lead_id = ?")->execute([$score, $lead_id]);

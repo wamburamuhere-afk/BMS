@@ -20,13 +20,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -43,7 +43,7 @@ $to        = trim((string)($_POST['send_to'] ?? ''));
 
 if ($host === '' || $user === '') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Enter SMTP Host and Username before testing.']);
+    echo json_encode(['success' => false, 'message' => t('Enter SMTP Host and Username before testing.')]);
     exit;
 }
 
@@ -59,14 +59,18 @@ if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
 }
 if (!filter_var($to, FILTER_VALIDATE_EMAIL)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No valid recipient — provide "Send test to" or a From Email.']);
+    echo json_encode(['success' => false, 'message' => t('No valid recipient — provide "Send test to" or a From Email.')]);
     exit;
 }
 
 $subject = 'BMS Platform: SMTP configuration test';
-$message = "This is a test email from the BMS superadmin panel to verify the platform's SMTP settings.\n\n"
-         . "If you received this, platform-originated email (welcome messages, announcements) is configured correctly.\n\n"
-         . "Host: $host\nPort: $port\nEncryption: " . ($enc !== '' ? strtoupper($enc) : t('None'));
+$message = strtr(t('This is a test email from the BMS superadmin panel to verify the platform\'s SMTP settings.
+
+If you received this, platform-originated email (welcome messages, announcements) is configured correctly.
+
+Host: {0}
+Port: {1}
+Encryption: {2}'), ['{0}' => $host, '{1}' => $port, '{2}' => (($enc!==''?strtoupper($enc):t('None')))]);
 $bodyHtml = nl2br(htmlspecialchars($message, ENT_QUOTES, 'UTF-8'));
 
 $ok = sendEmail($to, $subject, $bodyHtml, [
@@ -81,7 +85,7 @@ $ok = sendEmail($to, $subject, $bodyHtml, [
 ]);
 
 if ($ok) {
-    echo json_encode(['success' => true, 'message' => "Test email sent to $to. Check the inbox (and spam folder)."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Test email sent to {0}. Check the inbox (and spam folder).'), ['{0}' => $to])]);
 } else {
-    echo json_encode(['success' => false, 'message' => 'Send failed: ' . mailer_last_error()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Send failed: {0}'), ['{0}' => mailer_last_error()])]);
 }

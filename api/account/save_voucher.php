@@ -12,7 +12,7 @@ try {
     $voucher_id_check = isset($_POST['id']) ? intval($_POST['id']) : 0;
     if ($voucher_id_check > 0 ? !canEdit('payment_vouchers') : !canCreate('payment_vouchers')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to ' . ($voucher_id_check > 0 ? 'edit' : 'create') . ' payment vouchers']);
+        echo json_encode(['success' => false, 'message' => strtr(t('Access Denied: you do not have permission to {0} payment vouchers'), ['{0}' => (($voucher_id_check>0?'edit':'create'))])]);
         exit();
     }
 
@@ -35,7 +35,7 @@ try {
     }
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit();
     }
 
@@ -81,7 +81,7 @@ try {
         $pvCurStatus = (string)$pvStatusStmt->fetchColumn();
         if (documentGlPosted($pdo, 'payment_voucher', $voucher_id) || in_array($pvCurStatus, ['paid', 'approved', 'cancelled'], true)) {
             http_response_code(409);
-            echo json_encode(['success' => false, 'message' => 'This payment voucher is finalised/posted and locked. Void or reverse it to make changes.']);
+            echo json_encode(['success' => false, 'message' => t('This payment voucher is finalised/posted and locked. Void or reverse it to make changes.')]);
             exit();
         }
 
@@ -146,7 +146,7 @@ try {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
         }
-        $message = "Voucher created successfully ($voucher_number)";
+        $message = strtr(t('Voucher created successfully ({0})'), ['{0}' => $voucher_number]);
     }
 
     // If linked to an expense, check if it's fully paid
@@ -181,7 +181,7 @@ try {
             'entity_id'   => (int)$voucher_id,
             'project_id'  => !empty($project_id) ? (int)$project_id : null,
             'title'       => 'Payment voucher to approve: ' . ($voucher_number ?? ''),
-            'message'     => 'A new payment voucher for ' . safe_output($payee_name) . ' (' . number_format((float)$amount, 2) . ') needs approval.',
+            'message'     => strtr(t('A new payment voucher for {0} ({1}) needs approval.'), ['{0}' => safe_output($payee_name), '{1}' => (number_format((float)$amount,2))]),
             'action_url'  => 'payment_vouchers',
         ]);
     }

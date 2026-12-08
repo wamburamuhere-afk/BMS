@@ -19,13 +19,13 @@ try {
 
     if (!canCreate('expenses')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create expenses']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create expenses')]);
         exit;
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
-        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
         exit;
     }
 
@@ -34,7 +34,7 @@ try {
     foreach ($required_fields as $field) {
         if (empty($_POST[$field])) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Missing required field: ' . $field]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Missing required field: {0}'), ['{0}' => $field])]);
             exit;
         }
     }
@@ -93,7 +93,7 @@ try {
     // Phase C — when project_id is supplied, it must be in user scope.
     if ($project_id && !userCan('project', $project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
         exit;
     }
 
@@ -101,7 +101,7 @@ try {
     // expense against a shop outside the user's scope.
     if ($warehouse_id && !userCan('warehouse', $warehouse_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: this warehouse is not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: this warehouse is not in your scope.')]);
         exit;
     }
 
@@ -140,7 +140,7 @@ try {
         $payee_manual_name = trim($_POST['payee_manual_name'] ?? '');
         if ($payee_manual_role === '' || $payee_manual_name === '') {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Please enter who this expense was paid to (both role and name).']);
+            echo json_encode(['success' => false, 'message' => t('Please enter who this expense was paid to (both role and name).')]);
             exit;
         }
     }
@@ -242,7 +242,7 @@ try {
             'entity_id'   => (int)$expense_id,
             'project_id'  => $project_id !== null ? (int)$project_id : null,
             'title'       => 'Expense awaiting review: ' . substr((string)$description, 0, 80),
-            'message'     => 'A new expense (' . number_format((float)$amount, 2) . ') has been created and needs review.',
+            'message'     => strtr(t('A new expense ({0}) has been created and needs review.'), ['{0}' => (number_format((float)$amount,2))]),
             'action_url'  => 'expenses/view?id=' . (int)$expense_id,
         ]);
 
@@ -268,7 +268,7 @@ try {
 
         echo json_encode([
             'success' => true,
-            'message' => 'Expense saved successfully.',
+            'message' => t('Expense saved successfully.'),
             'id'      => $expense_id,
             'posted'  => ($status === 'paid'),
             'ledger'  => $ledger,
@@ -281,11 +281,11 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log("Database error in add_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log("Error in add_expense.php: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Server error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

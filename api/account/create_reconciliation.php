@@ -112,7 +112,7 @@ try {
     // Phase 3a — bank reconciliation is a high-sensitivity financial event.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Create bank reconciliation', "User created a new bank reconciliation (ID $reconciliation_id)");
 
-    echo json_encode(['success' => true, 'message' => 'Reconciliation created successfully', 'reconciliation_id' => $reconciliation_id]);
+    echo json_encode(['success' => true, 'message' => t('Reconciliation created successfully'), 'reconciliation_id' => $reconciliation_id]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

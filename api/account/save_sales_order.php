@@ -15,7 +15,7 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -26,14 +26,14 @@ $is_update = ($sales_order_id > 0);
 if ($is_update) {
     if (!canEdit('sales_orders')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to edit sales orders']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to edit sales orders')]);
         exit;
     }
     assertScopeForRecord('sales_orders', 'sales_order_id', $sales_order_id);
 } else {
     if (!canCreate('sales_orders')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to create sales orders']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to create sales orders')]);
         exit;
     }
 }

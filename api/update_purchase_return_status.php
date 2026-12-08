@@ -6,12 +6,12 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!canCreate('purchase_returns')) { // Or specific permission like 'approve_purchase_returns'
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -76,13 +76,13 @@ try {
 
     logActivity($pdo, $userId, "Updated Purchase Return Status", "Return ID: $returnId, Status: $status");
 
-    echo json_encode(['success' => true, 'message' => 'Return status updated to ' . ucfirst($status) . ' and stock adjusted.']);
+    echo json_encode(['success' => true, 'message' => strtr(t('Return status updated to {0} and stock adjusted.'), ['{0}' => ucfirst($status)])]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 
 /**

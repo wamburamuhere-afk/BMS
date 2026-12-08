@@ -28,7 +28,7 @@ if (!isAuthenticated()) {
 }
 if (!canView('financial_reports')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -41,7 +41,7 @@ if ($customer_id <= 0) {
     exit;
 }
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_to)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date range']);
+    echo json_encode(['success' => false, 'message' => t('Invalid date range')]);
     exit;
 }
 
@@ -51,7 +51,7 @@ try {
     $cust = $pdo->prepare("SELECT customer_id, customer_name, email, phone, address FROM customers WHERE customer_id = ?");
     $cust->execute([$customer_id]);
     $customer = $cust->fetch(PDO::FETCH_ASSOC);
-    if (!$customer) { echo json_encode(['success' => false, 'message' => 'Customer not found']); exit; }
+    if (!$customer) { echo json_encode(['success' => false, 'message' => t('Customer not found')]); exit; }
 
     // Project-scope clauses (non-admins only see their projects' rows + untagged).
     $invScope = scopeFilterSqlNullable('project', 'i');
@@ -170,5 +170,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_customer_statement error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

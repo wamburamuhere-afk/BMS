@@ -4,24 +4,24 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canDelete('purchase_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete purchase orders']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete purchase orders')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
 $po_id = intval($_POST['order_id'] ?? $_POST['id'] ?? 0);
 if (!$po_id) {
-    echo json_encode(['success' => false, 'message' => 'Purchase order ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Purchase order ID is required')]);
     exit();
 }
 
@@ -34,7 +34,7 @@ try {
     $po = $check->fetch(PDO::FETCH_ASSOC);
 
     if (!$po) {
-        echo json_encode(['success' => false, 'message' => 'Purchase order not found']);
+        echo json_encode(['success' => false, 'message' => t('Purchase order not found')]);
         exit();
     }
 
@@ -42,8 +42,8 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Delete purchase order", "deleted purchase order " . $po['order_number'] . " with id $po_id");
 
-    echo json_encode(['success' => true, 'message' => 'Purchase order ' . $po['order_number'] . ' deleted successfully']);
+    echo json_encode(['success' => true, 'message' => strtr(t('Purchase order {0} deleted successfully'), ['{0}' => $po['order_number']])]);
 
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

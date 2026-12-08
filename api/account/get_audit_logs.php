@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../core/permissions.php';
 if (!headers_sent()) { header('Content-Type: application/json'); }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('audit_logs')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('audit_logs')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 $start_date = $_GET['start_date'] ?? date('Y-m-d', strtotime('-30 days'));
 $end_date   = $_GET['end_date']   ?? date('Y-m-d');
@@ -24,7 +24,7 @@ $log_type   = $_GET['log_type'] ?? '';   // '', 'activity', 'audit'
 $action     = trim($_GET['action'] ?? '');
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_date) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date)) {
-    echo json_encode(['success'=>false,'message'=>'Invalid date range']); exit;
+    echo json_encode(['success'=>false,'message'=>t('Invalid date range')]); exit;
 }
 $from = $start_date . ' 00:00:00';
 $to   = $end_date   . ' 23:59:59';
@@ -94,5 +94,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_audit_logs error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error']);
+    echo json_encode(['success'=>false,'message'=>t('Database error')]);
 }

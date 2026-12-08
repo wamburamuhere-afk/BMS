@@ -32,18 +32,18 @@ if (!isAuthenticated()) {
 }
 if (!canView('pos') || !canView('pos_profit_report')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     return;
 }
 if (!posSimpleModeEnabled()) {
     http_response_code(404);
-    echo json_encode(['success' => false, 'message' => 'Not available']);
+    echo json_encode(['success' => false, 'message' => t('Not available')]);
     return;
 }
 
 if (!fc_classification_ready($pdo)) {
     echo json_encode(['success' => false, 'message' =>
-        'Profit Report is not available: the account-type classification has not been installed on this server.']);
+        t('Profit Report is not available: the account-type classification has not been installed on this server.')]);
     return;
 }
 
@@ -54,12 +54,12 @@ $warehouse_id = (isset($_GET['warehouse_id']) && $_GET['warehouse_id'] !== '') ?
 if (!projectsModuleActive()) $project_id = null;
 
 if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_from) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $date_to)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date range']);
+    echo json_encode(['success' => false, 'message' => t('Invalid date range')]);
     return;
 }
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     return;
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
@@ -125,5 +125,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_profit_report error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

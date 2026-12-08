@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../core/workflow.php';
 if (!isAuthenticated()) die("Unauthorized");
 
 // Phase 5a — print pages get a canView gate (admin auto-bypass)
-if (!canView('purchase_returns')) die("Access Denied");
+if (!canView('purchase_returns')) die(t('Access Denied'));
 
 $return_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
@@ -47,7 +47,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([$return_id]);
 $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$return) die("Purchase Return not found");
+if (!$return) die(t('Purchase Return not found'));
 
 // Fetch Items
 $stmtItems = $pdo->prepare("
@@ -63,9 +63,9 @@ $stmtItems = $pdo->prepare("
     $stmtItems->execute([$return_id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(strtr(t('Database Error: {0}'), ['{0}' => $e->getMessage()]));
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()]));
 }
 
 $currency = $return['currency'] ?? bmsCompanyCurrency();

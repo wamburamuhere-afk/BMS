@@ -16,14 +16,14 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 $me = currentSuperadmin();
 if ($me === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ csrf_check();
 
 if ((string)($_POST['action'] ?? '') !== 'save_support') {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+    echo json_encode(['success' => false, 'message' => t('Unknown action.')]);
     exit;
 }
 
@@ -49,9 +49,9 @@ try {
 } catch (Throwable $e) {
     error_log('superadmin_support_settings: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'The settings could not be saved.']);
+    echo json_encode(['success' => false, 'message' => t('The settings could not be saved.')]);
     exit;
 }
 
 logTenantAdminAction(null, null, 'support_settings', 'Updated support settings');
-echo json_encode(['success' => true, 'message' => 'Support settings saved.']);
+echo json_encode(['success' => true, 'message' => t('Support settings saved.')]);

@@ -18,14 +18,14 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 $me = currentSuperadmin();
 if ($me === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -37,7 +37,7 @@ if ($action === 'save_branding') {
     $platformName = trim((string)($_POST['platform_name'] ?? ''));
     if ($platformName === '' || mb_strlen($platformName) > 191) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Enter a platform name (up to 191 characters).']);
+        echo json_encode(['success' => false, 'message' => t('Enter a platform name (up to 191 characters).')]);
         exit;
     }
     // Public website details (core/public_site.php) — validated before anything is saved.
@@ -51,7 +51,7 @@ if ($action === 'save_branding') {
     setPlatformSetting('platform_name', $platformName, (int)$me['id']);
     foreach ($site['values'] as $k => $v) setPlatformSetting($k, $v, (int)$me['id']);
     logTenantAdminAction(null, null, 'platform_settings', 'Updated branding: platform_name, ' . implode(', ', array_keys($site['values'])));
-    echo json_encode(['success' => true, 'message' => 'Branding updated.']);
+    echo json_encode(['success' => true, 'message' => t('Branding updated.')]);
     exit;
 }
 
@@ -91,17 +91,17 @@ if ($action === 'save_email') {
 
         if ($host === '') {
             http_response_code(422);
-            echo json_encode(['success' => false, 'message' => 'SMTP Host is required for Own Server.']);
+            echo json_encode(['success' => false, 'message' => t('SMTP Host is required for Own Server.')]);
             exit;
         }
         if ($port === '' || !ctype_digit($port) || (int)$port < 1 || (int)$port > 65535) {
             http_response_code(422);
-            echo json_encode(['success' => false, 'message' => 'Enter a valid SMTP port (1-65535).']);
+            echo json_encode(['success' => false, 'message' => t('Enter a valid SMTP port (1-65535).')]);
             exit;
         }
         if (!in_array($enc, ['tls', 'ssl', ''], true)) {
             http_response_code(422);
-            echo json_encode(['success' => false, 'message' => 'Encryption must be TLS, SSL, or None.']);
+            echo json_encode(['success' => false, 'message' => t('Encryption must be TLS, SSL, or None.')]);
             exit;
         }
     }
@@ -118,12 +118,12 @@ if ($action === 'save_email') {
 
     if ($user === '') {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Username / Access Key ID is required.']);
+        echo json_encode(['success' => false, 'message' => t('Username / Access Key ID is required.')]);
         exit;
     }
     if ($fromEmail !== '' && !filter_var($fromEmail, FILTER_VALIDATE_EMAIL)) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Enter a valid From Email address.']);
+        echo json_encode(['success' => false, 'message' => t('Enter a valid From Email address.')]);
         exit;
     }
 
@@ -144,7 +144,7 @@ if ($action === 'save_email') {
     }
 
     logTenantAdminAction(null, null, 'platform_settings', "Updated email/SMTP settings (provider: {$provider})");
-    echo json_encode(['success' => true, 'message' => 'Email settings updated.']);
+    echo json_encode(['success' => true, 'message' => t('Email settings updated.')]);
     exit;
 }
 
@@ -156,12 +156,12 @@ if ($action === 'save_provisioning') {
     $mode = (string)($_POST['provisioning_mode'] ?? '');
     if (!in_array($mode, ['all', 'none'], true)) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => "Choose 'all' or 'none'."]);
+        echo json_encode(['success' => false, 'message' => t('Choose \'all\' or \'none\'.')]);
         exit;
     }
     setPlatformSetting('tenant_default_provisioning', $mode, (int)$me['id']);
     logTenantAdminAction(null, null, 'platform_settings', "Self-registration starting modules set to '$mode'");
-    echo json_encode(['success' => true, 'message' => 'Self-registration setting updated.']);
+    echo json_encode(['success' => true, 'message' => t('Self-registration setting updated.')]);
     exit;
 }
 
@@ -173,7 +173,7 @@ if ($action === 'save_lifecycle') {
     $trial = (int)($_POST['default_trial_days'] ?? 0);
     if ($trial < 1 || $trial > 365) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Trial length must be between 1 and 365 days.']);
+        echo json_encode(['success' => false, 'message' => t('Trial length must be between 1 and 365 days.')]);
         exit;
     }
 
@@ -184,7 +184,7 @@ if ($action === 'save_lifecycle') {
     $grace    = (int)$graceRaw;
     if ($graceRaw === '' || $grace < 0 || $grace > 90) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Grace period must be between 0 and 90 days.']);
+        echo json_encode(['success' => false, 'message' => t('Grace period must be between 0 and 90 days.')]);
         exit;
     }
 
@@ -192,9 +192,9 @@ if ($action === 'save_lifecycle') {
     setPlatformSetting('default_grace_days', (string)$grace, (int)$me['id']);
     logTenantAdminAction(null, null, 'platform_settings',
         "Default trial {$trial} day(s), default grace {$grace} day(s)");
-    echo json_encode(['success' => true, 'message' => 'Trial and grace defaults updated.']);
+    echo json_encode(['success' => true, 'message' => t('Trial and grace defaults updated.')]);
     exit;
 }
 
 http_response_code(422);
-echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+echo json_encode(['success' => false, 'message' => t('Unknown action.')]);

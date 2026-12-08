@@ -108,7 +108,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => "{$inserted} material(s) added successfully to \"{$nip['product_name']}\".",
+        'message'   => strtr(t('{0} material(s) added successfully to "{1}".'), ['{0}' => $inserted, '{1}' => $nip['product_name']]),
         'new_cost'  => $new_cost,
         'inserted'  => $inserted
     ]);

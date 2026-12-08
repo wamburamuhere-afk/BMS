@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 $order_id = isset($_GET['order_id']) ? intval($_GET['order_id']) : 0;
 
 if ($order_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid order ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid order ID')]);
     exit;
 }
 assertScopeForRecord('sales_orders', 'sales_order_id', $order_id);

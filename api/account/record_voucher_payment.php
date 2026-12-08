@@ -14,12 +14,12 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('payment_vouchers')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: cannot record payment']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: cannot record payment')]);
     exit();
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit();
 }
 csrf_check();
@@ -61,7 +61,7 @@ try {
     $balance_due  = round((float)$voucher['amount'] - $already_paid, 2);
 
     if ($payment_amount > $balance_due + 0.005) {
-        throw new Exception("Payment amount ($payment_amount) exceeds outstanding balance ($balance_due).");
+        throw new Exception(strtr(t('Payment amount ({0}) exceeds outstanding balance ({1}).'), ['{0}' => $payment_amount, '{1}' => $balance_due]));
     }
 
     // Handle attachment upload

@@ -24,7 +24,7 @@ try {
     if ($category) {
         echo json_encode(['success' => true, 'category' => $category]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Category not found']);
+        echo json_encode(['success' => false, 'message' => t('Category not found')]);
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

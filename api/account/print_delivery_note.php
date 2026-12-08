@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../core/workflow.php';
 if (!isAuthenticated()) die("Unauthorized");
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) die("Invalid Delivery Note ID");
+if ($id <= 0) die(t('Invalid Delivery Note ID'));
 assertScopeForRecordHtml('deliveries', 'delivery_id', $id);
 
 global $pdo;
@@ -50,7 +50,7 @@ $stmt = $pdo->prepare("
 $stmt->execute([$id]);
 $dn = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$dn) die("Delivery Note not found");
+if (!$dn) die(t('Delivery Note not found'));
 
 // Direction-aware labels — the print layout/style is identical for both.
 // Outbound is Sales-side / Customer-only now (dn_outbound.php); a handful of

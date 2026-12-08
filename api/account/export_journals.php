@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../roots.php';
 global $pdo;
 
 if (!isAuthenticated()) {
-    die('Unauthorized access');
+    die(t('Unauthorized access'));
 }
 
 // Fetch journals with totals

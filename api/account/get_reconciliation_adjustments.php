@@ -13,12 +13,12 @@ if (!isAuthenticated()) {
     echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit;
 }
 if (!canView('bank_reconciliation')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 
 $recId = (int)($_GET['reconciliation_id'] ?? 0);
 if ($recId <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid reconciliation']); exit;
+    echo json_encode(['success' => false, 'message' => t('Invalid reconciliation')]); exit;
 }
 
 $rows = $pdo->prepare(

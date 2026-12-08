@@ -29,7 +29,7 @@ try {
     // Phase 3a — every reconciliation delete is a high-sensitivity financial event.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Delete bank reconciliation", "deleted bank reconciliation with id $reconciliation_id");
 
-    echo json_encode(['success' => true, 'message' => 'Reconciliation deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Reconciliation deleted successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

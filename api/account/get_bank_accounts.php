@@ -74,7 +74,7 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => 'Database error occurred',
+        'message' => t('Database error occurred'),
         'error' => $e->getMessage()
     ]);
 } catch (Exception $e) {
@@ -83,7 +83,7 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => 'An error occurred',
+        'message' => t('An error occurred'),
         'error' => $e->getMessage()
     ]);
 }

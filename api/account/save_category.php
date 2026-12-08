@@ -17,7 +17,7 @@ try {
 
     $needsCreate = empty($category_id);
     if ($needsCreate ? !canCreate('chart_of_accounts') : !canEdit('chart_of_accounts')) {
-        throw new Exception(t('Access Denied: you do not have permission to ') . ($needsCreate ? 'create' : 'edit') . ' account categories');
+        throw new Exception(strtr(t('Access Denied: you do not have permission to {0} account categories'), ['{0}' => (($needsCreate?'create':'edit'))]));
     }
     $category_name = $_POST['category_name'] ?? '';
     $category_type = $_POST['category_type'] ?? '';

@@ -6,19 +6,19 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canDelete('budgets')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to delete budgets']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to delete budgets')]);
     exit();
 }
 
 $budget_id = (int)($_POST['budget_id'] ?? 0);
 
 if (!$budget_id) {
-    echo json_encode(['success' => false, 'message' => 'Budget ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Budget ID is required')]);
     exit();
 }
 
@@ -29,12 +29,12 @@ $budget->execute([$budget_id]);
 $budget = $budget->fetch(PDO::FETCH_ASSOC);
 
 if (!$budget) {
-    echo json_encode(['success' => false, 'message' => 'Budget not found']);
+    echo json_encode(['success' => false, 'message' => t('Budget not found')]);
     exit();
 }
 
 if ($budget['status'] === 'approved' && !isAdmin()) {
-    echo json_encode(['success' => false, 'message' => 'Cannot delete an approved budget. Reject it first or ask an administrator.']);
+    echo json_encode(['success' => false, 'message' => t('Cannot delete an approved budget. Reject it first or ask an administrator.')]);
     exit();
 }
 

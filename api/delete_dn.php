@@ -6,7 +6,7 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canDelete('dn')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to delete delivery notes']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to delete delivery notes')]);
     exit;
 }
 
@@ -32,7 +32,7 @@ try {
     logActivity($pdo, $user_id, "Delete delivery note", "deleted delivery note #" . $dn['delivery_number'] . " with id $delivery_id");
     $pdo->commit();
 
-    echo json_encode(['success'=>true, 'message'=>'Delivery Note deleted successfully.']);
+    echo json_encode(['success'=>true, 'message'=>t('Delivery Note deleted successfully.')]);
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode(['success'=>false, 'message'=>$e->getMessage()]);

@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/workflow.php';
 
 if (!isAuthenticated()) die("Unauthorized");
-if (!canView('purchase_returns')) die("Access Denied");
+if (!canView('purchase_returns')) die(t('Access Denied'));
 
 $return_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 assertScopeForRecordHtml('purchase_returns', 'purchase_return_id', $return_id);
@@ -41,7 +41,7 @@ try {
     $stmt->execute([$return_id]);
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$return) die("Purchase Return not found");
+    if (!$return) die(t('Purchase Return not found'));
 
     $stmtItems = $pdo->prepare("
         SELECT pri.*, p.product_name, p.sku, p.unit
@@ -52,9 +52,9 @@ try {
     $stmtItems->execute([$return_id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(strtr(t('Database Error: {0}'), ['{0}' => $e->getMessage()]));
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()]));
 }
 
 $currency = $return['currency'] ?? bmsCompanyCurrency();

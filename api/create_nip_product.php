@@ -87,7 +87,7 @@ try {
     $service_plans = spParse($_POST['service_plans'] ?? null);
 
     if (nipDuplicateName($pdo, $product_data['product_name'], $product_data['warehouse_id'])) {
-        throw new Exception(t('A service named "') . $product_data['product_name'] . '" already exists here. Use a different name or edit the existing one.');
+        throw new Exception(strtr(t('A service named "{0}" already exists here. Use a different name or edit the existing one.'), ['{0}' => $product_data['product_name']]));
     }
 
     // Check SKU
@@ -145,7 +145,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Non-Inventory product created successfully!',
+        'message' => t('Non-Inventory product created successfully!'),
         'product_id' => $product_id,
         'item_code' => $item_code
     ]);
@@ -154,6 +154,6 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }

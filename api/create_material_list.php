@@ -103,7 +103,7 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $user_id, "Created Material List: $name");
 
-    echo json_encode(['success' => true, 'message' => 'Material list created successfully!', 'id' => $list_id, 'list_no' => $list_no]);
+    echo json_encode(['success' => true, 'message' => t('Material list created successfully!'), 'id' => $list_id, 'list_no' => $list_no]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
