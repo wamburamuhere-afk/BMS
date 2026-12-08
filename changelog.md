@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 9 — Tenders
+- Files: app/bms/tenders/*, api/*tender*, lang/sw.php (+~276 keys)
+- Currency token "Tshs" and "Tshs & USD" intentionally keep identical text because they are compared in code. Workflow audit messages stay English.
+
 ## 2026-12-08 — i18n(sw): Area 8 — Communication (messages, notifications, campaigns, e-mail templates, leads, AI assistant)
 - Files: app/constant/communication/*, api/*message*, api/*notification*, api/*email*, api/*sms*, lang/sw.php (+~175 keys)
 - Hard-coded Swahili SweetAlert titles in e-mail templates/campaigns were converted to English keys so English users are not shown Swahili. Audit-log strings stay English.

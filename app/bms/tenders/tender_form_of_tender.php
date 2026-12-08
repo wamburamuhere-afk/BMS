@@ -15,7 +15,7 @@ $stmt->execute([$id]);
 $tender = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$tender) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Tender not found.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Tender not found.') . "</div></div>";
     includeFooter();
     exit;
 }
@@ -36,12 +36,12 @@ $tenderNavActive = 'fot';
 <div class="container-fluid px-4 mt-4 mb-5">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
         <div class="mb-3 mb-md-0 text-center text-md-start">
-            <h2 class="fw-bold text-primary"><i class="bi bi-envelope-paper me-2"></i>Form of Tender / Covering Letter</h2>
-            <p class="text-muted small mb-0">Tender No: <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
+            <h2 class="fw-bold text-primary"><i class="bi bi-envelope-paper me-2"></i><?= t('Form of Tender / Covering Letter') ?></h2>
+            <p class="text-muted small mb-0"><?= t('Tender No:') ?> <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
         </div>
         <div class="d-flex gap-2">
-            <a href="<?= buildUrl('api/tender_form_of_tender.php') ?>?action=PRINT&tender_id=<?= (int)$id ?>" target="_blank" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-printer"></i> Print / Save PDF</a>
-            <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-arrow-left"></i> Back to List</a>
+            <a href="<?= buildUrl('api/tender_form_of_tender.php') ?>?action=PRINT&tender_id=<?= (int)$id ?>" target="_blank" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-printer"></i> <?= t('Print / Save PDF') ?></a>
+            <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-secondary text-nowrap"><i class="bi bi-arrow-left"></i> <?= t('Back to List') ?></a>
         </div>
     </div>
 
@@ -52,21 +52,20 @@ $tenderNavActive = 'fot';
     <div class="card border-0 shadow-sm">
         <div class="card-body">
             <div class="mb-3" style="max-width:220px;">
-                <label class="form-label fw-bold">Letter Date</label>
+                <label class="form-label fw-bold"><?= t('Letter Date') ?></label>
                 <input type="date" class="form-control" id="letterDate" value="<?= safe_output($letterDate) ?>" <?= $can_edit ? '' : 'disabled' ?>>
             </div>
 
             <p class="text-muted small">
-                Addressed to <strong><?= caseFormat($tender['procuring_entity_name'] ?: '[Procuring Entity — set it in Details]') ?></strong>.
-                The letter below is drafted automatically from the tender details and BOQ grand total. Edit freely — your edits are kept until you press "Re-draft From Details".
+                <?= t('Addressed to') ?> <strong><?= caseFormat($tender['procuring_entity_name'] ?: t('[Procuring Entity — set it in Details]')) ?></strong><?= t('. The letter below is drafted automatically from the tender details and BOQ grand total. Edit freely — your edits are kept until you press "Re-draft From Details".') ?>
             </p>
 
             <textarea id="letterBody" <?= $can_edit ? '' : 'disabled' ?>><?= $bodyHtml ?></textarea>
 
             <?php if ($can_edit): ?>
             <div class="d-flex gap-2 mt-3">
-                <button type="button" class="btn btn-primary" onclick="saveLetter()"><i class="bi bi-check-circle"></i> Save Letter</button>
-                <button type="button" class="btn btn-outline-secondary" onclick="redraftLetter()"><i class="bi bi-arrow-repeat"></i> Re-draft From Details</button>
+                <button type="button" class="btn btn-primary" onclick="saveLetter()"><i class="bi bi-check-circle"></i> <?= t('Save Letter') ?></button>
+                <button type="button" class="btn btn-outline-secondary" onclick="redraftLetter()"><i class="bi bi-arrow-repeat"></i> <?= t('Re-draft From Details') ?></button>
             </div>
             <?php endif; ?>
         </div>
@@ -106,7 +105,7 @@ function saveLetter() {
 }
 
 function redraftLetter() {
-    Swal.fire({ title: 'Re-draft from details?', text: 'This replaces the current letter text with a fresh draft from the Tender Details and BOQ. Your current edits will be lost.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Re-draft' })
+    Swal.fire({ title: <?= tj('Re-draft from details?') ?>, text: <?= tj('This replaces the current letter text with a fresh draft from the Tender Details and BOQ. Your current edits will be lost.') ?>, icon: 'warning', showCancelButton: true, confirmButtonText: <?= tj('Re-draft') ?> })
         .then(r => {
             if (!r.isConfirmed) return;
             $.post(FOT_API, { action: 'REDRAFT', tender_id: TENDER_ID, _csrf: '<?= csrf_token() ?>' }, function (res) {

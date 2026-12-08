@@ -14,7 +14,7 @@ $stmt->execute([$id]);
 $tender = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$tender) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Tender not found.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Tender not found.') . "</div></div>";
     includeFooter();
     exit;
 }
@@ -32,17 +32,17 @@ $tenderNavActive = 'materials';
 <div class="container-fluid px-4 mt-4 mb-5">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
         <div class="mb-3 mb-md-0 text-center text-md-start">
-            <h2 class="fw-bold text-primary"><i class="bi bi-boxes me-2"></i>Materials Schedule</h2>
-            <p class="text-muted small mb-0">Tender No: <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
+            <h2 class="fw-bold text-primary"><i class="bi bi-boxes me-2"></i><?= t('Materials Schedule') ?></h2>
+            <p class="text-muted small mb-0"><?= t('Tender No:') ?> <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
         </div>
-        <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-arrow-left"></i> Back to List</a>
+        <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-arrow-left"></i> <?= t('Back to List') ?></a>
     </div>
 
     <?php require __DIR__ . '/_tender_nav.php'; ?>
 
     <div id="materials-message" class="mb-3"></div>
 
-    <p class="text-muted small">Pricing estimate for materials this bid will need. Pick an existing catalogue item (including Non-Inventory Products) where one matches, or type a new name — either way it's linked to your project's material list automatically if this tender is won.</p>
+    <p class="text-muted small"><?= t('Pricing estimate for materials this bid will need. Pick an existing catalogue item (including Non-Inventory Products) where one matches, or type a new name — either way it\'s linked to your project\'s material list automatically if this tender is won.') ?></p>
 
     <form id="materialsForm">
         <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
@@ -55,18 +55,18 @@ $tenderNavActive = 'materials';
                     <thead class="table-light">
                         <tr>
                             <th style="width:36px;">#</th>
-                            <th>Material</th>
-                            <th>Specification</th>
-                            <th style="width:100px;">Unit</th>
-                            <th style="width:110px;">Qty</th>
-                            <th style="width:130px;">Rate (TZS)</th>
-                            <th style="width:140px;" class="text-end">Amount</th>
+                            <th><?= t('Material') ?></th>
+                            <th><?= t('Specification') ?></th>
+                            <th style="width:100px;"><?= t('Unit') ?></th>
+                            <th style="width:110px;"><?= t('Qty') ?></th>
+                            <th style="width:130px;"><?= t('Rate (TZS)') ?></th>
+                            <th style="width:140px;" class="text-end"><?= t('Amount') ?></th>
                             <?php if ($can_edit): ?><th style="width:40px;"></th><?php endif; ?>
                         </tr>
                     </thead>
                     <tbody id="materialsBody">
                         <?php if (!$items): ?>
-                        <tr class="text-muted"><td colspan="8">No materials yet.</td></tr>
+                        <tr class="text-muted"><td colspan="8"><?= t('No materials yet.') ?></td></tr>
                         <?php endif; ?>
                         <?php foreach ($items as $i => $item): $mid = $item['material_id']; ?>
                         <tr data-material-id="<?= $mid ?>">
@@ -104,8 +104,8 @@ $tenderNavActive = 'materials';
 
         <?php if ($can_edit): ?>
         <div class="d-flex flex-wrap gap-2 mb-4">
-            <button type="button" class="btn btn-outline-primary" onclick="addMaterial()"><i class="bi bi-plus-circle"></i> Add Material</button>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save Schedule</button>
+            <button type="button" class="btn btn-outline-primary" onclick="addMaterial()"><i class="bi bi-plus-circle"></i> <?= t('Add Material') ?></button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> <?= t('Save Schedule') ?></button>
         </div>
         <?php endif; ?>
     </form>
@@ -122,7 +122,7 @@ function materialsMessage(type, text) {
 function initMaterialSelect2($el) {
     $el.select2({
         theme: 'bootstrap-5',
-        placeholder: 'Type or pick a material...',
+        placeholder: <?= tj('Type or pick a material...') ?>,
         allowClear: true,
         width: '100%',
         tags: true,
@@ -218,7 +218,7 @@ $('#materialsForm').on('submit', function (e) {
     syncMaterialHiddenFieldsFromSelect2();
     const $btn = $(this).find('[type="submit"]');
     const orig = $btn.html();
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
 
     $.ajax({
         url: MATERIALS_API,
