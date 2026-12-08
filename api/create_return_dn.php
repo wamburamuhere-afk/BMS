@@ -72,7 +72,7 @@ try {
     $delivery_number = nextCode($pdo, 'DN');
 
     $user_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-    $user_role = $_SESSION['user_role'] ?? 'Staff';
+    $user_role = $_SESSION['user_role'] ?? t('Staff');
     $source_ref = $source['dn_number'] ?: $source['delivery_number'];
 
     $pdo->beginTransaction();

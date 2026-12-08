@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 5 — GRN and Delivery Notes/Orders
+- Files: app/bms/grn/*, api/*grn*, api/*delivery*, api/*dn*, includes/tables/grn_table.php, lang/sw.php (+198 keys incl. warehouse/shop wording)
+- DN/DO create/edit/view pages, GRN screens, SweetAlert/JS text and API messages translated.
+
 ## 2026-12-08 — i18n(sw): Server message pass for areas 1-4 (API/PHP messages) + Area 4 CRM
 - Files: ~280 files in app/constant/accounts, api/account, api/crm, app/bms/crm, api/purchase, api/debit_notes, app/superadmin, actions/superadmin_*, core/tenant_*, lang/sw.php (+~560 keys)
 - JSON/validation/permission/error messages built in PHP (out/fail/respond/Exception/die/$msg) are now wrapped in t() with {n} placeholders. Plural-suffix messages are hand-translated (placeholder omitted in Swahili).

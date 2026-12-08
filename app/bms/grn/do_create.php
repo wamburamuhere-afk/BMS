@@ -11,7 +11,7 @@ $dn_id      = isset($_GET['dn_id'])      ? intval($_GET['dn_id'])      : 0;
 $project_id = isset($_GET['project_id']) ? intval($_GET['project_id']) : 0;
 
 if ($dn_id <= 0 || $project_id <= 0) {
-    echo '<div class="alert alert-danger m-4">DN ID and Project ID are required.</div>';
+    echo '<div class="alert alert-danger m-4">' . t('DN ID and Project ID are required.') . '</div>';
     includeFooter(); exit;
 }
 
@@ -29,7 +29,7 @@ $stmt->execute([$dn_id, $project_id]);
 $dn = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$dn) {
-    echo '<div class="alert alert-warning m-4"><i class="bi bi-exclamation-triangle me-2"></i>Delivery Note not found or not approved yet. Only approved DNs can have a Delivery Order.</div>';
+    echo '<div class="alert alert-warning m-4"><i class="bi bi-exclamation-triangle me-2"></i>' . t('Delivery Note not found or not approved yet. Only approved DNs can have a Delivery Order.') . '</div>';
     includeFooter(); exit;
 }
 
@@ -38,7 +38,7 @@ $check = $pdo->prepare("SELECT do_id, do_number FROM delivery_orders WHERE dn_id
 $check->execute([$dn_id]);
 $existing_do = $check->fetch(PDO::FETCH_ASSOC);
 if ($existing_do) {
-    echo '<div class="alert alert-info m-4"><i class="bi bi-info-circle me-2"></i>A Delivery Order <strong>' . caseFormat($existing_do['do_number']) . '</strong> already exists for this DN. <a href="' . getUrl('do_view') . '?id=' . $existing_do['do_id'] . '" class="alert-link">View it here</a>.</div>';
+    echo '<div class="alert alert-info m-4"><i class="bi bi-info-circle me-2"></i>' . t('A Delivery Order') . ' <strong>' . caseFormat($existing_do['do_number']) . '</strong> ' . t('already exists for this DN.') . ' <a href="' . getUrl('do_view') . '?id=' . $existing_do['do_id'] . '" class="alert-link">' . t('View it here') . '</a>.</div>';
     includeFooter(); exit;
 }
 
@@ -62,24 +62,24 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= $return_url ?>">Procurement</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= $return_url ?>"><?= t('Procurement') ?></a></li>
             <li class="breadcrumb-item"><a href="<?= getUrl('dn_view') ?>?id=<?= $dn_id ?>">DN — <?= caseFormat($dn['delivery_number']) ?></a></li>
-            <li class="breadcrumb-item active">Create Delivery Order</li>
+            <li class="breadcrumb-item active"><?= t('Create Delivery Order') ?></li>
         </ol>
     </nav>
 
     <!-- Page Header -->
     <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-4">
         <div>
-            <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-check text-primary me-2"></i>Create Delivery Order</h4>
+            <h4 class="fw-bold mb-1"><i class="bi bi-file-earmark-check text-primary me-2"></i><?= t('Create Delivery Order') ?></h4>
             <p class="text-muted small mb-0">
-                Based on DN: <strong class="text-primary"><?= caseFormat($dn['delivery_number']) ?></strong>
-                — Project: <strong><?= caseFormat($dn['project_name']) ?></strong>
+                <?= t('Based on DN:') ?> <strong class="text-primary"><?= caseFormat($dn['delivery_number']) ?></strong>
+                — <?= t('Project:') ?> <strong><?= caseFormat($dn['project_name']) ?></strong>
             </p>
         </div>
         <a href="<?= getUrl('dn_view') ?>?id=<?= $dn_id ?>" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i> Back to DN
+            <i class="bi bi-arrow-left me-1"></i> <?= t('Back to DN') ?>
         </a>
     </div>
 
@@ -95,16 +95,16 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
                 <!-- DN Reference Card -->
                 <div class="card shadow-sm border-primary border-2 mb-4">
                     <div class="card-header bg-primary bg-opacity-10 py-2">
-                        <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-link-45deg me-2"></i>Referenced Delivery Note</h6>
+                        <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-link-45deg me-2"></i><?= t('Referenced Delivery Note') ?></h6>
                     </div>
                     <div class="card-body p-3">
                         <div class="row g-2 small">
-                            <div class="col-sm-4"><span class="text-muted">DN Number:</span> <strong><?= caseFormat($dn['delivery_number']) ?></strong></div>
+                            <div class="col-sm-4"><span class="text-muted"><?= t('DN Number:') ?></span> <strong><?= caseFormat($dn['delivery_number']) ?></strong></div>
                             <div class="col-sm-4"><span class="text-muted"><?= wLabel('Warehouse:', 'Shop:') ?></span> <strong><?= caseFormat($dn['warehouse_name']) ?></strong></div>
-                            <div class="col-sm-4"><span class="text-muted">Supplier:</span> <strong><?= caseFormat($dn['supplier_name']) ?></strong></div>
-                            <div class="col-sm-4"><span class="text-muted">DN Date:</span> <strong><?= format_date($dn['delivery_date']) ?></strong></div>
-                            <div class="col-sm-4"><span class="text-muted">Total Items:</span> <strong><?= count($dn_items) ?></strong></div>
-                            <div class="col-sm-4"><span class="text-muted">Total Qty:</span> <strong class="text-primary"><?= number_format($total_qty, 3) ?></strong></div>
+                            <div class="col-sm-4"><span class="text-muted"><?= t('Supplier:') ?></span> <strong><?= caseFormat($dn['supplier_name']) ?></strong></div>
+                            <div class="col-sm-4"><span class="text-muted"><?= t('DN Date:') ?></span> <strong><?= format_date($dn['delivery_date']) ?></strong></div>
+                            <div class="col-sm-4"><span class="text-muted"><?= t('Total Items:') ?></span> <strong><?= count($dn_items) ?></strong></div>
+                            <div class="col-sm-4"><span class="text-muted"><?= t('Total Qty:') ?></span> <strong class="text-primary"><?= number_format($total_qty, 3) ?></strong></div>
                         </div>
                     </div>
                 </div>
@@ -112,42 +112,42 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
                 <!-- DO Details -->
                 <div class="card shadow-sm border-0 mb-4">
                     <div class="card-header bg-light py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-truck me-2 text-primary"></i>Delivery Order Details</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-truck me-2 text-primary"></i><?= t('Delivery Order Details') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">DO Date <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><?= t('DO Date') ?> <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" name="do_date" value="<?= date('Y-m-d') ?>" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Expected Delivery Date</label>
+                                <label class="form-label fw-semibold"><?= t('Expected Delivery Date') ?></label>
                                 <input type="date" class="form-control" name="expected_date">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Driver Name</label>
-                                <input type="text" class="form-control" name="driver_name" placeholder="Driver full name">
+                                <label class="form-label fw-semibold"><?= t('Driver Name') ?></label>
+                                <input type="text" class="form-control" name="driver_name" placeholder="<?= htmlspecialchars(t('Driver full name')) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Vehicle Number</label>
-                                <input type="text" class="form-control" name="vehicle_number" placeholder="e.g., T 123 ABC">
+                                <label class="form-label fw-semibold"><?= t('Vehicle Number') ?></label>
+                                <input type="text" class="form-control" name="vehicle_number" placeholder="<?= htmlspecialchars(t('e.g., T 123 ABC')) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Contact Person</label>
+                                <label class="form-label fw-semibold"><?= t('Contact Person') ?></label>
                                 <input type="text" class="form-control" name="contact_person"
                                     value="<?= safe_output($dn['contact_person'] ?? '') ?>"
-                                    placeholder="Person at delivery site">
+                                    placeholder="<?= htmlspecialchars(t('Person at delivery site')) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Contact Phone</label>
+                                <label class="form-label fw-semibold"><?= t('Contact Phone') ?></label>
                                 <input type="text" class="form-control" name="contact_phone"
                                     value="<?= safe_output($dn['contact_phone'] ?? '') ?>"
                                     placeholder="+255...">
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Notes / Instructions</label>
+                                <label class="form-label fw-semibold"><?= t('Notes / Instructions') ?></label>
                                 <textarea class="form-control" name="notes" rows="2"
-                                    placeholder="Delivery instructions or special notes..."></textarea>
+                                    placeholder="<?= htmlspecialchars(t('Delivery instructions or special notes...')) ?>"></textarea>
                             </div>
                         </div>
                     </div>
@@ -156,18 +156,18 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
                 <!-- Items from DN (read only) -->
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-light py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-list-task text-primary me-2"></i>Materials to be Delivered</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-list-task text-primary me-2"></i><?= t('Materials to be Delivered') ?></h6>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
                                 <thead class="bg-light text-uppercase small fw-bold">
                                     <tr>
-                                        <th class="ps-3" style="width:50px;">S/NO</th>
-                                        <th>Product</th>
+                                        <th class="ps-3" style="width:50px;"><?= t('S/NO') ?></th>
+                                        <th><?= t('Product') ?></th>
                                         <th>SKU</th>
-                                        <th class="text-center">Quantity</th>
-                                        <th>Unit</th>
+                                        <th class="text-center"><?= t('Quantity') ?></th>
+                                        <th><?= t('Unit') ?></th>
                                     </tr>
                                 </thead>
                                 <tbody>
@@ -183,7 +183,7 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
                                 </tbody>
                                 <tfoot class="bg-light fw-bold">
                                     <tr>
-                                        <td colspan="3" class="text-end ps-3">Total</td>
+                                        <td colspan="3" class="text-end ps-3"><?= t('Total') ?></td>
                                         <td class="text-center text-primary"><?= number_format($total_qty, 3) ?></td>
                                         <td></td>
                                     </tr>
@@ -198,13 +198,12 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
             <div class="col-lg-4">
                 <div class="card shadow-sm border-0 border-primary">
                     <div class="card-header bg-primary text-white py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-send-check me-2"></i>Create Delivery Order</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-send-check me-2"></i><?= t('Create Delivery Order') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="alert alert-info small py-2 mb-3">
                             <i class="bi bi-info-circle me-1"></i>
-                            This will create a Delivery Order referencing DN <strong><?= caseFormat($dn['delivery_number']) ?></strong>.
-                            Stock will be deducted when DO status is marked as <strong>Delivered</strong>.
+                            <?= t('This will create a Delivery Order referencing DN') ?> <strong><?= caseFormat($dn['delivery_number']) ?></strong><?= t('. Stock will be deducted when DO status is marked as') ?> <strong><?= t('Delivered') ?></strong>.
                         </div>
                         <div class="mb-3 p-3 bg-light rounded border">
                             <div class="d-flex justify-content-between small mb-1">
@@ -212,19 +211,19 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
                                 <span class="fw-bold"><?= caseFormat($dn['warehouse_name']) ?></span>
                             </div>
                             <div class="d-flex justify-content-between small mb-1">
-                                <span class="text-muted">Supplier:</span>
+                                <span class="text-muted"><?= t('Supplier:') ?></span>
                                 <span class="fw-bold"><?= caseFormat($dn['supplier_name']) ?></span>
                             </div>
                             <div class="d-flex justify-content-between small">
-                                <span class="text-muted">Total Qty:</span>
+                                <span class="text-muted"><?= t('Total Qty:') ?></span>
                                 <span class="fw-bold text-primary"><?= number_format($total_qty, 3) ?></span>
                             </div>
                         </div>
                         <div class="d-grid gap-2">
                             <button type="button" class="btn btn-primary btn-lg shadow-sm" onclick="submitDO()">
-                                <i class="bi bi-send me-2"></i> Create Delivery Order
+                                <i class="bi bi-send me-2"></i> <?= t('Create Delivery Order') ?>
                             </button>
-                            <a href="<?= getUrl('dn_view') ?>?id=<?= $dn_id ?>" class="btn btn-link text-muted text-decoration-none">Cancel</a>
+                            <a href="<?= getUrl('dn_view') ?>?id=<?= $dn_id ?>" class="btn btn-link text-muted text-decoration-none"><?= t('Cancel') ?></a>
                         </div>
                     </div>
                 </div>
@@ -237,10 +236,10 @@ $total_qty    = array_sum(array_column($dn_items, 'quantity_delivered'));
 function submitDO() {
     const doDate = $('[name="do_date"]').val();
     if (!doDate) {
-        Swal.fire({ icon: 'warning', title: 'Missing Date', text: 'Please enter DO date.', confirmButtonColor: '#0d6efd' });
+        Swal.fire({ icon: 'warning', title: <?= tj('Missing Date') ?>, text: <?= tj('Please enter DO date.') ?>, confirmButtonColor: '#0d6efd' });
         return;
     }
-    Swal.fire({ title: 'Creating Delivery Order...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Creating Delivery Order...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.post('<?= getUrl("api/create_do") ?>', {
         dn_id:          <?= $dn_id ?>,
         project_id:     <?= $project_id ?>,
@@ -255,13 +254,13 @@ function submitDO() {
         notes:          $('[name="notes"]').val()
     }, function(res) {
         if (res.success) {
-            Swal.fire({ icon: 'success', title: 'DO Created!', text: res.message, confirmButtonColor: '#198754' })
+            Swal.fire({ icon: 'success', title: <?= tj('DO Created!') ?>, text: res.message, confirmButtonColor: '#198754' })
                 .then(() => { window.location.href = '<?= getUrl("do_view") ?>?id=' + res.do_id; });
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
         }
     }, 'json').fail(function() {
-        Swal.fire({ icon: 'error', title: 'Server Error', text: 'Please try again.' });
+        Swal.fire({ icon: 'error', title: <?= tj('Server Error') ?>, text: <?= tj('Please try again.') ?> });
     });
 }
 </script>

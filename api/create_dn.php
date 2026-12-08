@@ -165,7 +165,7 @@ try {
     $pdo->beginTransaction();
 
     $user_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-    $user_role = $_SESSION['user_role'] ?? 'Staff';
+    $user_role = $_SESSION['user_role'] ?? t('Staff');
 
     $supplier_id      = ($party_type === 'supplier')      ? $party_id : null;
     $subcontractor_id = ($party_type === 'subcontractor') ? $party_id : null;

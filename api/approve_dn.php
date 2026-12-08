@@ -297,7 +297,7 @@ try {
 
     $response = ['success' => true, 'message' => t('Delivery Note approved.')];
     if ($auto_grn_ref) {
-        $response['message']      = "Delivery Note approved. GRN #{$auto_grn_ref} created automatically (pending approval).";
+        $response['message']      = strtr(t('Delivery Note approved. GRN #{0} created automatically (pending approval).'), ['{0}' => $auto_grn_ref]);
         $response['auto_grn_ref'] = $auto_grn_ref;
         $response['auto_grn_id']  = $auto_grn_id;
     }

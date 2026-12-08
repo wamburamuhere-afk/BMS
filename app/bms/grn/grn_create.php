@@ -279,7 +279,7 @@ function generate_grn_number() {
     <div class="print-footer d-none d-print-block">
         <p class="mb-1 text-muted" style="font-size:8pt;">
             <?php
-                $printed_by_html = '<span class="fw-bold text-dark">' . ucwords(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''))) . ' - ' . ucwords($_SESSION['user_role'] ?? 'Staff') . '</span>';
+                $printed_by_html = '<span class="fw-bold text-dark">' . ucwords(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''))) . ' - ' . ucwords($_SESSION['user_role'] ?? t('Staff')) . '</span>';
                 $printed_at_html = '<span class="fw-bold text-dark">' . date('d M, Y \\a\\t h:i A') . '</span>';
                 echo sprintf(t('This document was Printed by %s on %s'), $printed_by_html, $printed_at_html);
             ?>
