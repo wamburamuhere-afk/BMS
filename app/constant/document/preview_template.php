@@ -34,18 +34,18 @@ if ($template_id > 0) {
                     }
                     readfile($absPath);
                 } else {
-                    echo '<div class="alert alert-warning">Template file not found on disk.</div>';
+                    echo '<div class="alert alert-warning">' . t('Template file not found on disk.') . '</div>';
                 }
             } else {
-                echo '<div class="alert alert-warning">Template content not available for preview.</div>';
+                echo '<div class="alert alert-warning">' . t('Template content not available for preview.') . '</div>';
             }
         } else {
-            echo '<div class="alert alert-danger">Template not found.</div>';
+            echo '<div class="alert alert-danger">' . t('Template not found.') . '</div>';
         }
     } catch (Exception $e) {
-        echo '<div class="alert alert-danger">Error loading template: ' . htmlspecialchars($e->getMessage()) . '</div>';
+        echo '<div class="alert alert-danger">' . t('Error loading template:') . ' ' . htmlspecialchars($e->getMessage()) . '</div>';
     }
 } else {
-    echo '<div class="alert alert-danger">Template ID required.</div>';
+    echo '<div class="alert alert-danger">' . t('Template ID required.') . '</div>';
 }
 ?><?php includeFooter(); ?>

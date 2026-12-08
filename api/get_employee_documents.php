@@ -13,13 +13,13 @@ if (!isAuthenticated()) {
 
 if (!canView('employee_documents')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $employee_id = intval($_GET['employee_id'] ?? 0);
 if (!$employee_id) {
-    echo json_encode(['success' => false, 'message' => 'Employee ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Employee ID is required')]);
     exit;
 }
 
@@ -44,5 +44,5 @@ try {
 } catch (Exception $e) {
     error_log("get_employee_documents error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

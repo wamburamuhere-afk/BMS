@@ -43,11 +43,11 @@ $blank_url = getUrl('create_document') . ($project_id ? '?project_id=' . $projec
 <div class="container-fluid mt-4 mb-5" id="newDocumentPage">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-            <h4 class="mb-0"><i class="bi bi-file-earmark-plus me-2 text-primary"></i>Create Document</h4>
-            <p class="text-muted mb-0 small">Start from a template, or write on a completely blank page.</p>
+            <h4 class="mb-0"><i class="bi bi-file-earmark-plus me-2 text-primary"></i><?= t('Create Document') ?></h4>
+            <p class="text-muted mb-0 small"><?= t('Start from a template, or write on a completely blank page.') ?></p>
         </div>
         <a href="<?= $project_id ? getUrl('project_view') . '?id=' . $project_id : getUrl('document_library') ?>" class="btn btn-outline-secondary">
-            <i class="bi bi-arrow-left me-1"></i> Back
+            <i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?>
         </a>
     </div>
 
@@ -58,8 +58,8 @@ $blank_url = getUrl('create_document') . ($project_id ? '?project_id=' . $projec
                 <a href="<?= htmlspecialchars($blank_url) ?>" class="card border-0 shadow-sm text-decoration-none h-100 new-doc-card new-doc-card-blank">
                     <div class="card-body text-center py-4">
                         <i class="bi bi-file-earmark display-6 text-primary"></i>
-                        <div class="fw-bold mt-2">Start Blank</div>
-                        <div class="text-muted small">Zero data — build the whole letter from scratch.</div>
+                        <div class="fw-bold mt-2"><?= t('Start Blank') ?></div>
+                        <div class="text-muted small"><?= t('Zero data — build the whole letter from scratch.') ?></div>
                     </div>
                 </a>
             </div>
@@ -77,13 +77,13 @@ $blank_url = getUrl('create_document') . ($project_id ? '?project_id=' . $projec
             <?php endforeach; ?>
         </div>
         <?php if (empty($categories)): ?>
-        <div class="text-muted small">No template categories with usable templates yet — start blank above, then use "Save as Template" once you've written something worth reusing.</div>
+        <div class="text-muted small"><?= t('No template categories with usable templates yet — start blank above, then use "Save as Template" once you\'ve written something worth reusing.') ?></div>
         <?php endif; ?>
     </div>
 
     <!-- Step 2 (populated by JS) -->
     <div id="step2" class="d-none">
-        <button type="button" class="btn btn-link px-0 mb-2" id="btnBackToCategories"><i class="bi bi-arrow-left me-1"></i> All categories</button>
+        <button type="button" class="btn btn-link px-0 mb-2" id="btnBackToCategories"><i class="bi bi-arrow-left me-1"></i> <?= t('All categories') ?></button>
         <h5 class="fw-bold mb-3" id="step2Title"></h5>
         <div class="row g-3" id="step2List"></div>
     </div>
@@ -121,11 +121,11 @@ $(document).ready(function () {
         $('#step1').addClass('d-none');
         $('#step2').removeClass('d-none');
         $('#step2Title').text(catName);
-        $('#step2List').html('<div class="col-12 text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> Loading templates...</div>');
+        $('#step2List').html('<div class="col-12 text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> '+<?= tj('Loading templates...') ?>+'</div>');
 
         $.getJSON('<?= buildUrl('api/document/get_letter_templates.php') ?>', { category_id: catId }, function (res) {
             if (!res.success) {
-                $('#step2List').html('<div class="col-12 text-center text-danger py-4">' + (res.message || 'Could not load templates.') + '</div>');
+                $('#step2List').html('<div class="col-12 text-center text-danger py-4">' + (res.message || <?= tj('Could not load templates.') ?>) + '</div>');
                 return;
             }
             let html = `
@@ -133,8 +133,8 @@ $(document).ready(function () {
                     <a href="${docUrl({ category_id: catId, project_id: NEW_DOC_PROJECT_ID })}" class="card border-0 shadow-sm text-decoration-none h-100 new-doc-card new-doc-card-blank">
                         <div class="card-body text-center py-4">
                             <i class="bi bi-file-earmark display-6 text-primary"></i>
-                            <div class="fw-bold mt-2">Blank (${safeOutput(catName)})</div>
-                            <div class="text-muted small">Zero data, category pre-set.</div>
+                            <div class="fw-bold mt-2">${<?= tj('Blank ({0})') ?>.replace('{0}', () => (safeOutput(catName)))}</div>
+                            <div class="text-muted small">${<?= tj('Zero data, category pre-set.') ?>}</div>
                         </div>
                     </a>
                 </div>`;
@@ -145,7 +145,7 @@ $(document).ready(function () {
                         <div class="card-body text-center py-4">
                             <i class="bi bi-file-earmark-text display-6 text-secondary"></i>
                             <div class="fw-bold mt-2">${safeOutput(t.template_name)}</div>
-                            <div class="text-muted small">Used ${t.usage_count || 0} time(s)</div>
+                            <div class="text-muted small">${<?= tj('Used {0} time(s)') ?>.replace('{0}', () => (t.usage_count || 0))}</div>
                         </div>
                     </button>
                 </div>`;
@@ -161,7 +161,7 @@ $(document).ready(function () {
                     });
             });
         }).fail(function () {
-            $('#step2List').html('<div class="col-12 text-center text-danger py-4">Server error loading templates.</div>');
+            $('#step2List').html('<div class="col-12 text-center text-danger py-4">'+<?= tj('Server error loading templates.') ?>+'</div>');
         });
     }
 });

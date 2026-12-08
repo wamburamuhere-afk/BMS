@@ -64,16 +64,16 @@ try {
     
     // CSV Headers
     fputcsv($output, [
-        'ID',
-        'Document Name',
-        'Category',
-        'Description',
-        'File Type',
-        'File Size (Bytes)',
-        'Downloads',
-        'Access Level',
-        'Uploaded By',
-        'Uploaded At'
+        t('ID'),
+        t('Document Name'),
+        t('Category'),
+        t('Description'),
+        t('File Type'),
+        t('File Size (Bytes)'),
+        t('Downloads'),
+        t('Access Level'),
+        t('Uploaded By'),
+        t('Uploaded At')
     ]);
     
     // CSV Data
@@ -81,13 +81,13 @@ try {
         fputcsv($output, [
             $record['id'],
             $record['document_name'],
-            $record['category_name'] ?? 'General',
+            $record['category_name'] ?? t('General'),
             $record['description'] ?? '',
             $record['file_type'],
             $record['file_size'],
             $record['download_count'],
             ucfirst($record['access_level']),
-            $record['uploaded_by_name'] ?? 'System',
+            $record['uploaded_by_name'] ?? t('System'),
             $record['uploaded_at']
         ]);
     }
@@ -97,6 +97,6 @@ try {
     
 } catch (Exception $e) {
     http_response_code(500);
-    echo "Error exporting document library: " . $e->getMessage();
+    echo t('Error exporting document library: ') . $e->getMessage();
     exit();
 }

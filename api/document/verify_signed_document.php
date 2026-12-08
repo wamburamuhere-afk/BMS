@@ -18,13 +18,13 @@ try {
         exit;
     }
     if (!canView('documents')) {
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
 
     $document_id = intval($_GET['document_id'] ?? 0);
     if (!$document_id) {
-        echo json_encode(['success' => false, 'message' => 'Invalid document ID']);
+        echo json_encode(['success' => false, 'message' => t('Invalid document ID')]);
         exit;
     }
 
@@ -33,7 +33,7 @@ try {
     $stmt->execute([$document_id]);
     $doc = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$doc) {
-        echo json_encode(['success' => false, 'message' => 'Document not found']);
+        echo json_encode(['success' => false, 'message' => t('Document not found')]);
         exit;
     }
 
@@ -54,7 +54,7 @@ try {
     if (!$sig) {
         echo json_encode([
             'success' => false,
-            'message' => 'No signature record found for this document. It was not signed through the e-signature wizard.',
+            'message' => t('No signature record found for this document. It was not signed through the e-signature wizard.'),
         ]);
         exit;
     }
@@ -63,7 +63,7 @@ try {
         echo json_encode([
             'success'  => true,
             'verified' => null,
-            'message'  => 'This document was signed before integrity hashing was enabled — it cannot be verified.',
+            'message'  => t('This document was signed before integrity hashing was enabled — it cannot be verified.'),
             'details'  => [
                 'signing_reference' => $sig['signing_reference'],
                 'signed_at'         => $sig['signed_at'],
@@ -79,7 +79,7 @@ try {
         echo json_encode([
             'success'  => true,
             'verified' => false,
-            'message'  => 'The signed file is missing from the server — integrity cannot be confirmed.',
+            'message'  => t('The signed file is missing from the server — integrity cannot be confirmed.'),
             'details'  => [
                 'signing_reference' => $sig['signing_reference'],
                 'signed_at'         => $sig['signed_at'],
@@ -97,8 +97,8 @@ try {
         'success'  => true,
         'verified' => $verified,
         'message'  => $verified
-            ? 'Verified — this document is unchanged since it was signed.'
-            : 'Tampered — this document has been altered since it was signed.',
+            ? t('Verified — this document is unchanged since it was signed.')
+            : t('Tampered — this document has been altered since it was signed.'),
         'details'  => [
             'document_name'     => $doc['document_name'],
             'signing_reference' => $sig['signing_reference'],
@@ -113,5 +113,5 @@ try {
 
 } catch (Exception $e) {
     error_log('verify_signed_document.php error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'A server error occurred during verification']);
+    echo json_encode(['success' => false, 'message' => t('A server error occurred during verification')]);
 }

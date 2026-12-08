@@ -12,11 +12,11 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if (!canView('document_templates')) {
         http_response_code(403);
-        throw new Exception('Access denied');
+        throw new Exception(t('Access denied'));
     }
 
     $category_id = !empty($_GET['category_id']) ? (int)$_GET['category_id'] : null;

@@ -27,14 +27,14 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     if (!canCreate('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to create documents');
+        throw new Exception(t('Access Denied: you do not have permission to create documents'));
     }
     csrf_check();
 
@@ -78,14 +78,14 @@ try {
     $suppress_signature_box = ($_POST['suppress_signature_box'] ?? '') === '1';
 
     if ($subject === '') {
-        throw new Exception('Subject is required');
+        throw new Exception(t('Subject is required'));
     }
     if (trim(strip_tags($content)) === '') {
-        throw new Exception('The letter body cannot be empty');
+        throw new Exception(t('The letter body cannot be empty'));
     }
     if ($project_id !== null && !userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your assigned scope.');
+        throw new Exception(t('Access denied: this project is not in your assigned scope.'));
     }
 
     // Authoritative safety pass — the client already resolves merge tokens for
@@ -114,7 +114,7 @@ try {
     // reserve its target path here; nothing is uploaded by the client anymore.
     $upload_dir = __DIR__ . '/../../uploads/documents/';
     if (!file_exists($upload_dir) && !mkdir($upload_dir, 0755, true)) {
-        throw new Exception('Failed to create upload directory');
+        throw new Exception(t('Failed to create upload directory'));
     }
     $safe_name = bin2hex(random_bytes(16)) . '.pdf';
     $target    = $upload_dir . $safe_name;
@@ -128,11 +128,11 @@ try {
         $stmt->execute([$document_id]);
         $existing = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$existing || $existing['source'] !== 'created') {
-            throw new Exception('Document not found');
+            throw new Exception(t('Document not found'));
         }
         if ((int)$existing['uploaded_by'] !== (int)$_SESSION['user_id'] && !isAdmin()) {
             http_response_code(403);
-            throw new Exception('Access denied: you can only edit your own created documents');
+            throw new Exception(t('Access denied: you can only edit your own created documents'));
         }
 
         $old_path = $existing['file_path'];
@@ -190,7 +190,7 @@ try {
 
         echo json_encode([
             'success'       => true,
-            'message'       => 'Document saved.',
+            'message'       => t('Document saved.'),
             'document_id'   => $document_id,
             'document_code' => $existing['document_code'],
         ]);
@@ -270,7 +270,7 @@ try {
 
     echo json_encode([
         'success'       => true,
-        'message'       => 'Document created.',
+        'message'       => t('Document created.'),
         'document_id'   => $document_id,
         'document_code' => $document_code,
     ]);

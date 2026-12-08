@@ -12,20 +12,20 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     if (!canView('document_templates')) {
         http_response_code(403);
-        throw new Exception('Access denied');
+        throw new Exception(t('Access denied'));
     }
     csrf_check();
 
     $template_id = intval($_POST['template_id'] ?? 0);
     if (!$template_id) {
-        throw new Exception('Invalid template');
+        throw new Exception(t('Invalid template'));
     }
 
     $stmt = $pdo->prepare("UPDATE document_templates SET usage_count = usage_count + 1 WHERE id = ? AND is_active = 1");

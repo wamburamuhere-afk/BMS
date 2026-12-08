@@ -52,11 +52,11 @@ if ($preselect_document_id > 0) {
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-file-earmark-check"></i> Document Signing Wizard</h2>
-                    <p class="text-muted mb-0">Select a document and apply your signature with precision</p>
+                    <h2><i class="bi bi-file-earmark-check"></i> <?= t('Document Signing Wizard') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Select a document and apply your signature with precision') ?></p>
                 </div>
                 <a href="e_signatures.php" class="btn btn-outline-secondary">
-                    <i class="bi bi-arrow-left"></i> Back to Signatures
+                    <i class="bi bi-arrow-left"></i> <?= t('Back to Signatures') ?>
                 </a>
             </div>
         </div>
@@ -68,19 +68,19 @@ if ($preselect_document_id > 0) {
             <div class="wizard-steps d-flex justify-content-between mb-4">
                 <div class="wizard-step active" data-step="1">
                     <div class="step-icon">1</div>
-                    <div class="step-text">Choose Document</div>
+                    <div class="step-text"><?= t('Choose Document') ?></div>
                 </div>
                 <div class="wizard-step" data-step="2">
                     <div class="step-icon">2</div>
-                    <div class="step-text">Select Signature</div>
+                    <div class="step-text"><?= t('Select Signature') ?></div>
                 </div>
                 <div class="wizard-step" data-step="3">
                     <div class="step-icon">3</div>
-                    <div class="step-text">Position & Sign</div>
+                    <div class="step-text"><?= t('Position & Sign') ?></div>
                 </div>
                 <div class="wizard-step" data-step="4">
                     <div class="step-icon">4</div>
-                    <div class="step-text">Finish</div>
+                    <div class="step-text"><?= t('Finish') ?></div>
                 </div>
             </div>
 
@@ -89,12 +89,12 @@ if ($preselect_document_id > 0) {
                 <ul class="nav nav-pills mb-3" id="docTypeTabs" role="tablist">
                     <li class="nav-item">
                         <button class="nav-link active" id="library-tab" data-bs-toggle="pill" data-bs-target="#library-pane" type="button">
-                            <i class="bi bi-folder"></i> From Library
+                            <i class="bi bi-folder"></i> <?= t('From Library') ?>
                         </button>
                     </li>
                     <li class="nav-item">
                         <button class="nav-link" id="upload-tab" data-bs-toggle="pill" data-bs-target="#upload-pane" type="button">
-                            <i class="bi bi-cloud-upload"></i> Upload New
+                            <i class="bi bi-cloud-upload"></i> <?= t('Upload New') ?>
                         </button>
                     </li>
                 </ul>
@@ -107,17 +107,17 @@ if ($preselect_document_id > 0) {
                                 <thead class="bg-light">
                                     <tr>
                                         <th width="50"></th>
-                                        <th>Name</th>
-                                        <th>Category</th>
-                                        <th>Size</th>
-                                        <th>Uploaded</th>
+                                        <th><?= t('Name') ?></th>
+                                        <th><?= t('Category') ?></th>
+                                        <th><?= t('Size') ?></th>
+                                        <th><?= t('Uploaded') ?></th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
                             </table>
                         </div>
                         <div class="mt-2 small text-muted">
-                            <i class="bi bi-info-circle"></i> All document types including PDFs, Word documents, and images are supported for signing.
+                            <i class="bi bi-info-circle"></i> <?= t('All document types including PDFs, Word documents, and images are supported for signing.') ?>
                         </div>
                     </div>
 
@@ -126,34 +126,34 @@ if ($preselect_document_id > 0) {
                         <form id="wizardQuickUploadForm">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label">Document Name *</label>
+                                    <label class="form-label"><?= t('Document Name') ?> *</label>
                                     <input type="text" class="form-control" name="document_name" required>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Category</label>
+                                    <label class="form-label"><?= t('Category') ?></label>
                                     <select class="form-select" name="category_id">
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= t('Select Category') ?></option>
                                         <?php foreach ($categories as $cat): ?>
                                             <option value="<?= $cat['id'] ?>"><?= htmlspecialchars($cat['category_name']) ?></option>
                                         <?php endforeach; ?>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Access Level</label>
+                                    <label class="form-label"><?= t('Access Level') ?></label>
                                     <select class="form-select" name="access_level">
-                                        <option value="private">Private — only me</option>
-                                        <option value="restricted">Restricted — assigned users</option>
-                                        <option value="public">Public — everyone with library access</option>
+                                        <option value="private"><?= t('Private — only me') ?></option>
+                                        <option value="restricted"><?= t('Restricted — assigned users') ?></option>
+                                        <option value="public"><?= t('Public — everyone with library access') ?></option>
                                     </select>
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label">File Selection *</label>
+                                    <label class="form-label"><?= t('File Selection') ?> *</label>
                                     <input type="file" class="form-control" name="document_file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.gif,.bmp">
-                                    <div class="form-text">Supported formats: PDF, Word documents, and images (JPG, PNG, GIF, BMP). Max size: 50MB.</div>
+                                    <div class="form-text"><?= t('Supported formats: PDF, Word documents, and images (JPG, PNG, GIF, BMP). Max size: 50MB.') ?></div>
                                 </div>
                                 <div class="col-12">
                                     <button type="submit" class="btn btn-primary" id="btnWizardUpload">
-                                        <i class="bi bi-cloud-upload"></i> Upload and Select
+                                        <i class="bi bi-cloud-upload"></i> <?= t('Upload and Select') ?>
                                     </button>
                                 </div>
                             </div>
@@ -165,7 +165,7 @@ if ($preselect_document_id > 0) {
             <!-- Step 2: Select Signature -->
             <div class="step-content d-none" id="step-2">
                 <div class="alert alert-info py-2 m-0 mb-3">
-                    <i class="bi bi-file-earmark-check"></i> Selected Document: <strong id="selected-doc-name">-</strong>
+                    <i class="bi bi-file-earmark-check"></i> <?= t('Selected Document:') ?> <strong id="selected-doc-name">-</strong>
                 </div>
 
                 <!-- Who signs this? Internal (default, unchanged flow below) vs
@@ -174,14 +174,14 @@ if ($preselect_document_id > 0) {
                 <div class="mb-4">
                     <div class="btn-group w-100" role="group">
                         <input type="radio" class="btn-check" name="signerType" id="signerTypeInternal" checked>
-                        <label class="btn btn-outline-primary" for="signerTypeInternal"><i class="bi bi-person-check"></i> I will sign this document</label>
+                        <label class="btn btn-outline-primary" for="signerTypeInternal"><i class="bi bi-person-check"></i> <?= t('I will sign this document') ?></label>
                         <input type="radio" class="btn-check" name="signerType" id="signerTypeExternal">
-                        <label class="btn btn-outline-primary" for="signerTypeExternal"><i class="bi bi-send"></i> Send to someone else to sign</label>
+                        <label class="btn btn-outline-primary" for="signerTypeExternal"><i class="bi bi-send"></i> <?= t('Send to someone else to sign') ?></label>
                     </div>
                 </div>
 
                 <div id="internalSignerPanel">
-                    <h5 class="mb-3">Choose Your Signature</h5>
+                    <h5 class="mb-3"><?= t('Choose Your Signature') ?></h5>
                     <div class="row g-3" id="wizardSignatureGrid">
                         <!-- Loaded via AJAX -->
                     </div>
@@ -190,29 +190,28 @@ if ($preselect_document_id > 0) {
                 <div id="externalSignerPanel" class="d-none">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Signer Name</label>
-                            <input type="text" class="form-control" id="extSignerName" placeholder="e.g. Jane Doe, ABC Suppliers Ltd">
+                            <label class="form-label small fw-bold"><?= t('Signer Name') ?></label>
+                            <input type="text" class="form-control" id="extSignerName" placeholder="<?= htmlspecialchars(t('e.g. Jane Doe, ABC Suppliers Ltd')) ?>">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Signer Email</label>
+                            <label class="form-label small fw-bold"><?= t('Signer Email') ?></label>
                             <input type="email" class="form-control" id="extSignerEmail" placeholder="jane@abcsuppliers.com">
                         </div>
                     </div>
                     <p class="small text-muted mt-2 mb-3">
-                        They'll receive an emailed link, valid for 7 days and usable once, to view and sign this
-                        document — no BMS account required.
+                        <?= t('They\'ll receive an emailed link, valid for 7 days and usable once, to view and sign this document — no BMS account required.') ?>
                     </p>
                     <div id="extSignerMessage"></div>
                     <div id="extSignerSendRow">
                         <button type="button" class="btn btn-primary" id="btnSendExternalRequest">
-                            <i class="bi bi-send"></i> Send Signature Request
+                            <i class="bi bi-send"></i> <?= t('Send Signature Request') ?>
                         </button>
                     </div>
                     <div id="extSignerSentRow" class="d-none text-center py-4">
                         <i class="bi bi-check-circle-fill text-success" style="font-size: 3rem;"></i>
-                        <h5 class="mt-3">Request sent</h5>
+                        <h5 class="mt-3"><?= t('Request sent') ?></h5>
                         <p class="text-muted" id="extSignerSentMessage"></p>
-                        <a href="e_signatures.php" class="btn btn-outline-secondary mt-2"><i class="bi bi-house"></i> Done</a>
+                        <a href="e_signatures.php" class="btn btn-outline-secondary mt-2"><i class="bi bi-house"></i> <?= t('Done') ?></a>
                     </div>
                 </div>
             </div>
@@ -232,34 +231,34 @@ if ($preselect_document_id > 0) {
                             </div>
                             <div id="preview-loading" class="py-5 text-white">
                                 <div class="spinner-border" role="status"></div>
-                                <p class="mt-2">Rendering PDF Preview...</p>
+                                <p class="mt-2"><?= t('Rendering PDF Preview...') ?></p>
                             </div>
                         </div>
                         <div class="d-flex justify-content-center mb-3">
                             <div class="btn-group btn-group-sm">
-                                <button class="btn btn-secondary" onclick="changePage(-1)"><i class="bi bi-chevron-left"></i> Previous Page</button>
-                                <span class="btn btn-light disabled">Page <span id="page-num">0</span> of <span id="page-count">0</span></span>
-                                <button class="btn btn-secondary" onclick="changePage(1)">Next Page <i class="bi bi-chevron-right"></i></button>
+                                <button class="btn btn-secondary" onclick="changePage(-1)"><i class="bi bi-chevron-left"></i> <?= t('Previous Page') ?></button>
+                                <span class="btn btn-light disabled"><?= t('Page') ?> <span id="page-num">0</span> of <span id="page-count">0</span></span>
+                                <button class="btn btn-secondary" onclick="changePage(1)"><?= t('Next Page') ?> <i class="bi bi-chevron-right"></i></button>
                             </div>
                         </div>
                     </div>
                     <div class="col-lg-4">
                         <div class="card bg-light border-0">
                             <div class="card-body">
-                                <h6>Positioning Controls</h6>
-                                <p class="small text-muted mb-3">Drag the signature on the document or use presets below.</p>
+                                <h6><?= t('Positioning Controls') ?></h6>
+                                <p class="small text-muted mb-3"><?= t('Drag the signature on the document or use presets below.') ?></p>
                                 
                                 <div class="mb-3">
-                                    <label class="form-label d-block">Quick Presets</label>
+                                    <label class="form-label d-block"><?= t('Quick Presets') ?></label>
                                     <div class="btn-group w-100" role="group">
-                                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setPresetPosition('bottom_left')">Bottom Left</button>
-                                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setPresetPosition('bottom_center')">Center</button>
-                                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setPresetPosition('bottom_right')">Bottom Right</button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setPresetPosition('bottom_left')"><?= t('Bottom Left') ?></button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setPresetPosition('bottom_center')"><?= t('Center') ?></button>
+                                        <button type="button" class="btn btn-outline-primary btn-sm" onclick="setPresetPosition('bottom_right')"><?= t('Bottom Right') ?></button>
                                     </div>
                                 </div>
 
                                 <div class="mb-3">
-                                    <label class="form-label">Signature Scale</label>
+                                    <label class="form-label"><?= t('Signature Scale') ?></label>
                                     <input type="range" class="form-range" id="sig-scale" min="50" max="200" value="100">
                                     <div class="d-flex justify-content-between small text-muted">
                                         <span>50%</span>
@@ -269,14 +268,13 @@ if ($preselect_document_id > 0) {
                                 </div>
 
                                 <div class="alert alert-warning small">
-                                    <i class="bi bi-info-circle"></i> This signature will be applied to the <strong>bottom</strong> of the document.
+                                    <i class="bi bi-info-circle"></i> <?= t('This signature will be applied to the') ?> <strong>bottom</strong> <?= t('of the document.') ?>
                                 </div>
 
                                 <div class="form-check mb-3">
                                     <input class="form-check-input" type="checkbox" id="wizardLegalCheck">
                                     <label class="form-check-label small" for="wizardLegalCheck">
-                                        I agree that my electronic signature applied to this document is
-                                        legally binding and the electronic equivalent of my handwritten signature.
+                                        <?= t('I agree that my electronic signature applied to this document is legally binding and the electronic equivalent of my handwritten signature.') ?>
                                     </label>
                                 </div>
                             </div>
@@ -290,26 +288,25 @@ if ($preselect_document_id > 0) {
                 <div class="text-center py-5">
                     <div id="signing-progress">
                         <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;"></div>
-                        <h5>Applying Signature...</h5>
-                        <p class="text-muted">Generating your signed document, please wait.</p>
+                        <h5><?= t('Applying Signature...') ?></h5>
+                        <p class="text-muted"><?= t('Generating your signed document, please wait.') ?></p>
                     </div>
                     <div id="signing-success" class="d-none">
                         <i class="bi bi-check-circle-fill text-success" style="font-size: 4rem;"></i>
-                        <h4 class="mt-3">Document Signed!</h4>
-                        <p class="text-muted">Your document has been signed, sealed with a tamper-evident
-                            certificate, and saved in the history.</p>
+                        <h4 class="mt-3"><?= t('Document Signed!') ?></h4>
+                        <p class="text-muted"><?= t('Your document has been signed, sealed with a tamper-evident certificate, and saved in the history.') ?></p>
                         <p class="small text-muted mb-3">
-                            Signing reference: <code id="signed-ref">—</code>
+                            <?= t('Signing reference:') ?> <code id="signed-ref">—</code>
                         </p>
                         <div class="mt-4 d-flex flex-wrap gap-2 justify-content-center">
                             <button class="btn btn-success btn-lg px-4" id="btnDownloadSigned">
-                                <i class="bi bi-download"></i> Download PDF
+                                <i class="bi bi-download"></i> <?= t('Download PDF') ?>
                             </button>
                             <button class="btn btn-outline-primary btn-lg px-4" id="btnVerifySigned">
-                                <i class="bi bi-shield-check"></i> Verify Integrity
+                                <i class="bi bi-shield-check"></i> <?= t('Verify Integrity') ?>
                             </button>
                             <a href="e_signatures.php" class="btn btn-outline-secondary btn-lg px-4">
-                                <i class="bi bi-house"></i> Done
+                                <i class="bi bi-house"></i> <?= t('Done') ?>
                             </a>
                         </div>
                     </div>
@@ -318,13 +315,13 @@ if ($preselect_document_id > 0) {
         </div>
         <div class="card-footer bg-white d-flex justify-content-between py-3">
             <button class="btn btn-outline-secondary" id="btnBack" onclick="changeStep(-1)" disabled>
-                <i class="bi bi-arrow-left"></i> Previous
+                <i class="bi bi-arrow-left"></i> <?= t('Previous') ?>
             </button>
             <button class="btn btn-primary" id="btnNext" onclick="changeStep(1)" disabled>
-                Next Step <i class="bi bi-arrow-right"></i>
+                <?= t('Next Step') ?> <i class="bi bi-arrow-right"></i>
             </button>
             <button class="btn btn-success d-none" id="btnFinalSign" onclick="processFinalSign()">
-                <i class="bi bi-pen"></i> Apply Signature
+                <i class="bi bi-pen"></i> <?= t('Apply Signature') ?>
             </button>
         </div>
     </div>
@@ -552,7 +549,7 @@ function initDataTable() {
                 }
             },
             { data: 'document_name', render: (d) => `<strong>${escapeHtml(d)}</strong>` },
-            { data: 'category_name', render: (d) => d || 'General' },
+            { data: 'category_name', render: (d) => d || <?= tj('General') ?> },
             { data: 'file_size', render: (d) => formatFileSize(d) },
             { data: 'uploaded_at', render: (d) => new Date(d).toLocaleDateString() }
         ],
@@ -663,12 +660,12 @@ $(document).on('click', '#btnSendExternalRequest', function () {
     const $msg = $('#extSignerMessage');
     $msg.html('');
 
-    if (!name) { $msg.html('<div class="alert alert-warning py-2">Please enter the signer\'s name.</div>'); return; }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $msg.html('<div class="alert alert-warning py-2">Please enter a valid email address.</div>'); return; }
-    if (!selectedDocId) { $msg.html('<div class="alert alert-warning py-2">Please go back and select a document first.</div>'); return; }
+    if (!name) { $msg.html('<div class="alert alert-warning py-2">' + <?= tj("Please enter the signer's name.") ?> + '</div>'); return; }
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { $msg.html('<div class="alert alert-warning py-2">'+<?= tj('Please enter a valid email address.') ?>+'</div>'); return; }
+    if (!selectedDocId) { $msg.html('<div class="alert alert-warning py-2">'+<?= tj('Please go back and select a document first.') ?>+'</div>'); return; }
 
     const orig = $btn.html();
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Sending...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Sending...') ?>+'');
 
     $.ajax({
         url: '<?= buildUrl("api/document/request_external_signature.php") ?>',
@@ -682,7 +679,7 @@ $(document).on('click', '#btnSendExternalRequest', function () {
         dataType: 'json',
         success: function (res) {
             if (!res.success) {
-                $msg.html('<div class="alert alert-danger py-2">' + (res.message || 'Could not send the request.') + '</div>');
+                $msg.html('<div class="alert alert-danger py-2">' + (res.message || <?= tj('Could not send the request.') ?>) + '</div>');
                 $btn.prop('disabled', false).html(orig);
                 return;
             }
@@ -691,7 +688,7 @@ $(document).on('click', '#btnSendExternalRequest', function () {
             $('#extSignerSentRow').removeClass('d-none');
         },
         error: function () {
-            $msg.html('<div class="alert alert-danger py-2">Server error while sending the request.</div>');
+            $msg.html('<div class="alert alert-danger py-2">'+<?= tj('Server error while sending the request.') ?>+'</div>');
             $btn.prop('disabled', false).html(orig);
         }
     });
@@ -703,7 +700,7 @@ function loadSignatures() {
     
     $.get('<?= buildUrl("api/document/get_user_signatures_list.php") ?>', function(data) {
         if (!data || data.length === 0) {
-            grid.html('<div class="col-12 text-center p-4">No signatures found. <a href="e_signatures.php">Create one</a></div>');
+            grid.html('<div class="col-12 text-center p-4">'+<?= tj('No signatures found.') ?>+' <a href="e_signatures.php">'+<?= tj('Create one') ?>+'</a></div>');
             return;
         }
 
@@ -740,7 +737,7 @@ function initPlacement() {
     $('#draggable-signature').show();
     
     if (selectedDocPath && selectedDocPath.toLowerCase().endsWith('.pdf')) {
-        $('#preview-loading').show().html('<div class="spinner-border" role="status"></div><p class="mt-2">Rendering PDF Preview...</p>');
+        $('#preview-loading').show().html('<div class="spinner-border" role="status"></div><p class="mt-2">'+<?= tj('Rendering PDF Preview...') ?>+'</p>');
         $('#sign-placement-area').css('visibility', 'hidden');
         
         // Render through the permission-checked endpoint, never the raw
@@ -764,9 +761,9 @@ function initPlacement() {
             $('#preview-loading').html(`
                 <div class="text-danger">
                     <i class="bi bi-exclamation-octagon fs-1"></i>
-                    <p class="mt-2">Failed to load PDF preview.</p>
-                    <small class="d-block">${error.message || 'Unknown error'}</small>
-                    <button class="btn btn-sm btn-outline-light mt-3" onclick="initPlacement()">Retry</button>
+                    <p class="mt-2">${<?= tj('Failed to load PDF preview.') ?>}</p>
+                    <small class="d-block">${error.message || <?= tj('Unknown error') ?>}</small>
+                    <button class="btn btn-sm btn-outline-light mt-3" onclick="initPlacement()">${<?= tj('Retry') ?>}</button>
                 </div>
             `);
         });
@@ -848,7 +845,7 @@ function setPresetPosition(pos) {
 
 async function processFinalSign() {
     if (!$('#wizardLegalCheck').is(':checked')) {
-        Swal.fire('Consent required', 'Please accept the consent statement before signing.', 'warning');
+        Swal.fire(<?= tj('Consent required') ?>, <?= tj('Please accept the consent statement before signing.') ?>, 'warning');
         return;
     }
 
@@ -856,9 +853,9 @@ async function processFinalSign() {
     if (!selectedDocPath || !selectedDocPath.toLowerCase().endsWith('.pdf')) {
         Swal.fire({
             icon: 'info',
-            title: 'PDF documents only',
-            html: 'Only <strong>PDF documents</strong> can be signed with a tamper-evident ' +
-                  'certificate.<br>Please convert this file to PDF and upload it again.'
+            title: <?= tj('PDF documents only') ?>,
+            html: ''+<?= tj('Only') ?>+' <strong>'+<?= tj('PDF documents') ?>+'</strong> '+<?= tj('can be signed with a tamper-evident') ?>+' ' +
+                  'certificate.<br>'+<?= tj('Please convert this file to PDF and upload it again.') ?>+''
         });
         return;
     }
@@ -887,7 +884,7 @@ async function processFinalSign() {
         });
 
     } catch (err) {
-        Swal.fire('Signing failed', err.message || 'Signing failed. Please try again.', 'error');
+        Swal.fire(<?= tj('Signing failed') ?>, err.message || <?= tj('Signing failed. Please try again.') ?>, 'error');
         changeStep(-1);
     }
 }
@@ -985,27 +982,27 @@ async function embedSignatureIntoPdf() {
         headers:     { 'X-CSRF-Token': CSRF_TOKEN },
     });
     const saveData = await saveResp.json();
-    if (!saveData.success) throw new Error(saveData.message || 'Failed to save signed document');
+    if (!saveData.success) throw new Error(saveData.message || <?= tj('Failed to save signed document') ?>);
 
     return saveData;
 }
 
 // Re-check the integrity of a signed document against its recorded hash.
 function verifySignedDocument(documentId) {
-    Swal.fire({ title: 'Verifying…', didOpen: () => Swal.showLoading(), allowOutsideClick: false });
+    Swal.fire({ title: <?= tj('Verifying…') ?>, didOpen: () => Swal.showLoading(), allowOutsideClick: false });
     $.getJSON('<?= buildUrl("api/document/verify_signed_document.php") ?>', { document_id: documentId })
         .done(function (res) {
             if (!res.success) {
-                Swal.fire('Verification', res.message || 'Could not verify the document.', 'error');
+                Swal.fire(<?= tj('Verification') ?>, res.message || <?= tj('Could not verify the document.') ?>, 'error');
             } else if (res.verified === true) {
-                Swal.fire('Verified ✓', res.message, 'success');
+                Swal.fire(<?= tj('Verified ✓') ?>, res.message, 'success');
             } else if (res.verified === false) {
-                Swal.fire('Tampered ✗', res.message, 'error');
+                Swal.fire(<?= tj('Tampered ✗') ?>, res.message, 'error');
             } else {
-                Swal.fire('Verification', res.message, 'info');
+                Swal.fire(<?= tj('Verification') ?>, res.message, 'info');
             }
         })
-        .fail(() => Swal.fire('Verification', 'Server error during verification.', 'error'));
+        .fail(() => Swal.fire(<?= tj('Verification') ?>, <?= tj('Server error during verification.') ?>, 'error'));
 }
 
 // Quick Upload logic
@@ -1013,7 +1010,7 @@ $('#wizardQuickUploadForm').on('submit', function(e) {
     e.preventDefault();
     const fd = new FormData(this);
     const btn = $('#btnWizardUpload');
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Uploading...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Uploading...') ?>+'');
     
     $.ajax({
         url: '<?= buildUrl("api/document/quick_upload_document.php") ?>',
@@ -1029,11 +1026,11 @@ $('#wizardQuickUploadForm').on('submit', function(e) {
                 $('#selected-doc-name').text(selectedDocName);
                 changeStep(1);
             } else {
-                Swal.fire('Error!', res.message, 'error');
+                Swal.fire(<?= tj('Error!') ?>, res.message, 'error');
             }
         },
-        error: () => Swal.fire('Error!', 'Upload failed', 'error'),
-        complete: () => btn.prop('disabled', false).html('<i class="bi bi-cloud-upload"></i> Upload and Select')
+        error: () => Swal.fire(<?= tj('Error!') ?>, <?= tj('Upload failed') ?>, 'error'),
+        complete: () => btn.prop('disabled', false).html('<i class="bi bi-cloud-upload"></i> '+<?= tj('Upload and Select') ?>+'')
     });
 });
 

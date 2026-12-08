@@ -8,7 +8,7 @@ if (!isAuthenticated()) {
 
 if (!canView('tenders')) {
     http_response_code(403);
-    exit('Permission denied');
+    exit(t('Permission denied'));
 }
 
 $id  = intval($_GET['id'] ?? 0);
@@ -29,7 +29,7 @@ $allowed_cols = [
 
 if (!$id || !in_array($col, $allowed_cols, true)) {
     http_response_code(400);
-    exit('Invalid request');
+    exit(t('Invalid request'));
 }
 
 $stmt = $pdo->prepare("SELECT `$col` FROM tenders WHERE tender_id = ?");
@@ -38,7 +38,7 @@ $rel_path = $stmt->fetchColumn();
 
 if (!$rel_path) {
     http_response_code(404);
-    exit('Document not found');
+    exit(t('Document not found'));
 }
 
 // Prevent path traversal
@@ -47,7 +47,7 @@ $full_path = ROOT_DIR . '/' . $rel_path;
 
 if (!file_exists($full_path) || !is_file($full_path)) {
     http_response_code(404);
-    exit('File not found on server');
+    exit(t('File not found on server'));
 }
 
 $ext = strtolower(pathinfo($full_path, PATHINFO_EXTENSION));

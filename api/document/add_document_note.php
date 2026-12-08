@@ -7,28 +7,28 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     if (!canView('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied');
+        throw new Exception(t('Access Denied'));
     }
 
     $document_id = isset($_POST['document_id']) ? (int)$_POST['document_id'] : 0;
     $note        = trim($_POST['note'] ?? '');
 
     if ($document_id <= 0 || $note === '') {
-        throw new Exception('A note is required');
+        throw new Exception(t('A note is required'));
     }
 
     $stmt = $pdo->prepare("SELECT id, document_name, access_level, uploaded_by FROM documents WHERE id = ?");
     $stmt->execute([$document_id]);
     $document = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$document) {
-        throw new Exception('Document not found');
+        throw new Exception(t('Document not found'));
     }
 
     $currentUserId = (int)$_SESSION['user_id'];
@@ -38,7 +38,7 @@ try {
         $chk->execute([$document_id, $currentUserId]);
         if (!$chk->fetchColumn()) {
             http_response_code(403);
-            throw new Exception('Access Denied: this document is not shared with you');
+            throw new Exception(t('Access Denied: this document is not shared with you'));
         }
     }
 
@@ -49,7 +49,7 @@ try {
     logActivity($pdo, $currentUserId, 'Note on Document',
         "Added a note to document \"{$document['document_name']}\" (ID: $document_id)");
 
-    echo json_encode(['success' => true, 'message' => 'Note added', 'id' => $newNoteId]);
+    echo json_encode(['success' => true, 'message' => t('Note added'), 'id' => $newNoteId]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 7 — Documents (library, workflows, templates, e-signature, compliance, customer docs)
+- Files: app/constant/document/*, api/document/*, api/*document*, lang/sw.php (+~520 keys)
+- Audit-log strings (logReportAction) and the stored signer fallback name stay in English; signature-request e-mail to the external signer is left as-is (recipient language unknown).
+
 ## 2026-12-08 — i18n(sw): Area 6 — Reports (financial statements, aging, tax/WHT, analysis, audit trail)
 - Files: app/constant/reports/*, api/*report*, lang/sw.php (+~344 keys)
 - Stat-card labels, report titles/descriptions, section headings (trial balance, balance sheet, asset schedule), SweetAlert/JS text and API messages translated; label arrays now output through t().

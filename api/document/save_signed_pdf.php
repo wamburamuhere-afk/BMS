@@ -38,14 +38,14 @@ try {
 
     // 2. Permission
     if (!canCreate('documents')) {
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
 
     // 3. Method
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         http_response_code(405);
-        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
         exit;
     }
 
@@ -64,18 +64,18 @@ try {
     $file = $_FILES['signed_pdf_file'] ?? null;
 
     if (!$original_document_id || !$signature_id || !$file) {
-        echo json_encode(['success' => false, 'message' => 'Missing required fields']);
+        echo json_encode(['success' => false, 'message' => t('Missing required fields')]);
         exit;
     }
 
     // Intent check — a signature without recorded consent is not legally defensible.
     if ($consent_text === '') {
-        echo json_encode(['success' => false, 'message' => 'Consent is required before a document can be signed']);
+        echo json_encode(['success' => false, 'message' => t('Consent is required before a document can be signed')]);
         exit;
     }
 
     if ($file['error'] !== UPLOAD_ERR_OK) {
-        echo json_encode(['success' => false, 'message' => 'File upload error: ' . $file['error']]);
+        echo json_encode(['success' => false, 'message' => strtr(t('File upload error: {0}'), ['{0}' => $file['error']])]);
         exit;
     }
 
@@ -88,13 +88,13 @@ try {
     $finfo    = new finfo(FILEINFO_MIME_TYPE);
     $realMime = $finfo->file($file['tmp_name']);
     if ($realMime !== 'application/pdf') {
-        echo json_encode(['success' => false, 'message' => 'Uploaded file is not a valid PDF']);
+        echo json_encode(['success' => false, 'message' => t('Uploaded file is not a valid PDF')]);
         exit;
     }
 
     // Size limit: 40 MB
     if ($file['size'] > 40 * 1024 * 1024) {
-        echo json_encode(['success' => false, 'message' => 'Signed PDF exceeds 40 MB limit']);
+        echo json_encode(['success' => false, 'message' => t('Signed PDF exceeds 40 MB limit')]);
         exit;
     }
 
@@ -103,7 +103,7 @@ try {
     $stmt->execute([$original_document_id]);
     $original = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$original) {
-        echo json_encode(['success' => false, 'message' => 'Original document not found']);
+        echo json_encode(['success' => false, 'message' => t('Original document not found')]);
         exit;
     }
 
@@ -111,7 +111,7 @@ try {
     $stmt = $pdo->prepare("SELECT id FROM user_signatures WHERE id = ? AND user_id = ? AND status = 'active'");
     $stmt->execute([$signature_id, $_SESSION['user_id']]);
     if (!$stmt->fetch()) {
-        echo json_encode(['success' => false, 'message' => 'Signature not found or not active']);
+        echo json_encode(['success' => false, 'message' => t('Signature not found or not active')]);
         exit;
     }
 
@@ -129,7 +129,7 @@ try {
     global $pdo;
     assertUploadWithinQuota($pdo, (int)$file['size']);
     if (!move_uploaded_file($file['tmp_name'], $full_path)) {
-        echo json_encode(['success' => false, 'message' => 'Failed to save signed PDF']);
+        echo json_encode(['success' => false, 'message' => t('Failed to save signed PDF')]);
         exit;
     }
 
@@ -236,7 +236,7 @@ try {
 
     echo json_encode([
         'success'             => true,
-        'message'             => 'Document signed successfully',
+        'message'             => t('Document signed successfully'),
         'new_document_id'     => $new_document_id,
         'signature_record_id' => $signature_record_id,
         'signing_reference'   => $signing_reference,
@@ -245,5 +245,5 @@ try {
 
 } catch (Exception $e) {
     error_log('save_signed_pdf.php error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'A server error occurred while signing the document']);
+    echo json_encode(['success' => false, 'message' => t('A server error occurred while signing the document')]);
 }

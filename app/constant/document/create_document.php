@@ -208,24 +208,24 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
 <div class="container-fluid mt-4 mb-5" id="createDocumentPage">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2 d-print-none">
         <div>
-            <h4 class="mb-0"><i class="bi bi-file-earmark-plus me-2 text-primary"></i>Create Document</h4>
-            <p class="text-muted mb-0 small">Write a letter or memo — save as a draft, print it, or send it straight into e-signing.</p>
+            <h4 class="mb-0"><i class="bi bi-file-earmark-plus me-2 text-primary"></i><?= t('Create Document') ?></h4>
+            <p class="text-muted mb-0 small"><?= t('Write a letter or memo — save as a draft, print it, or send it straight into e-signing.') ?></p>
         </div>
         <div class="d-flex gap-2 flex-wrap">
             <a href="<?= $project_id ? getUrl('project_view') . '?id=' . (int)$project_id : getUrl('document_library') ?>" class="btn btn-outline-secondary">
-                <i class="bi bi-arrow-left me-1"></i> Back
+                <i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?>
             </a>
             <?php if ($can_use_templates || $can_manage_templates): ?>
             <div class="dropdown">
                 <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
-                    <i class="bi bi-file-earmark-text me-1"></i> Templates
+                    <i class="bi bi-file-earmark-text me-1"></i> <?= t('Templates') ?>
                 </button>
                 <ul class="dropdown-menu">
                     <?php if ($can_use_templates): ?>
-                    <li><button type="button" class="dropdown-item" id="btnUseTemplate"><i class="bi bi-magic me-2"></i>Use Template...</button></li>
+                    <li><button type="button" class="dropdown-item" id="btnUseTemplate"><i class="bi bi-magic me-2"></i><?= t('Use Template...') ?></button></li>
                     <?php endif; ?>
                     <?php if ($can_manage_templates): ?>
-                    <li><button type="button" class="dropdown-item" id="btnSaveTemplate"><i class="bi bi-bookmark-plus me-2"></i>Save as Template...</button></li>
+                    <li><button type="button" class="dropdown-item" id="btnSaveTemplate"><i class="bi bi-bookmark-plus me-2"></i><?= t('Save as Template...') ?></button></li>
                     <?php endif; ?>
                 </ul>
             </div>
@@ -234,11 +234,11 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
                  these auto-fill from real data (company, recipient, date, etc.)
                  whenever the template is used to create a letter. -->
             <div class="dropdown">
-                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="Insert an auto-filling merge variable">
-                    <i class="bi bi-braces me-1"></i> Insert Variable
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false" title="<?= htmlspecialchars(t('Insert an auto-filling merge variable')) ?>">
+                    <i class="bi bi-braces me-1"></i> <?= t('Insert Variable') ?>
                 </button>
                 <ul class="dropdown-menu" style="max-height:320px; overflow-y:auto;">
-                    <li><h6 class="dropdown-header">Auto-fills when the letter is created</h6></li>
+                    <li><h6 class="dropdown-header"><?= t('Auto-fills when the letter is created') ?></h6></li>
                     <?php foreach ($merge_variables as $token => $label): ?>
                     <li><button type="button" class="dropdown-item insert-var-btn" data-token="<?= htmlspecialchars($token) ?>">
                         <?= htmlspecialchars($label) ?> <code class="text-muted ms-1">{{<?= htmlspecialchars($token) ?>}}</code>
@@ -248,17 +248,17 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
             </div>
             <?php if ($existing): ?>
             <button type="button" class="btn btn-outline-secondary" id="btnDuplicate">
-                <i class="bi bi-files me-1"></i> Duplicate
+                <i class="bi bi-files me-1"></i> <?= t('Duplicate') ?>
             </button>
             <?php endif; ?>
             <button type="button" class="btn btn-outline-primary" id="btnSaveDraft">
-                <i class="bi bi-save me-1"></i> Save Draft
+                <i class="bi bi-save me-1"></i> <?= t('Save Draft') ?>
             </button>
             <button type="button" class="btn btn-primary" id="btnSavePrint">
-                <i class="bi bi-printer me-1"></i> Save &amp; Print
+                <i class="bi bi-printer me-1"></i> <?= t('Save & Print') ?>
             </button>
             <button type="button" class="btn btn-primary" id="btnSaveSign">
-                <i class="bi bi-pen me-1"></i> Save &amp; Sign
+                <i class="bi bi-pen me-1"></i> <?= t('Save & Sign') ?>
             </button>
         </div>
     </div>
@@ -268,67 +268,67 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
          editable pattern as the sender address). -->
     <div class="row g-3 mb-2 d-print-none">
         <div class="col-md-4">
-            <label class="form-label small fw-bold">Date</label>
+            <label class="form-label small fw-bold"><?= t('Date') ?></label>
             <input type="date" class="form-control" id="f_letter_date" value="<?= htmlspecialchars($letter_date) ?>">
         </div>
         <div class="col-md-4">
-            <label class="form-label small fw-bold">Category</label>
+            <label class="form-label small fw-bold"><?= t('Category') ?></label>
             <select class="form-select select2-static" id="f_category_id">
-                <option value="">Select Category</option>
+                <option value=""><?= t('Select Category') ?></option>
                 <?php foreach ($categories as $cat): ?>
                     <option value="<?= (int)$cat['id'] ?>" <?= ((int)$category_id === (int)$cat['id']) ? 'selected' : '' ?>><?= htmlspecialchars($cat['category_name']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-bold">Access</label>
+            <label class="form-label small fw-bold"><?= t('Access') ?></label>
             <select class="form-select" id="f_access_level">
-                <option value="private" <?= $access_level === 'private' ? 'selected' : '' ?>>Private</option>
-                <option value="restricted" <?= $access_level === 'restricted' ? 'selected' : '' ?>>Restricted</option>
-                <option value="public" <?= $access_level === 'public' ? 'selected' : '' ?>>Public</option>
+                <option value="private" <?= $access_level === 'private' ? 'selected' : '' ?>><?= t('Private') ?></option>
+                <option value="restricted" <?= $access_level === 'restricted' ? 'selected' : '' ?>><?= t('Restricted') ?></option>
+                <option value="public" <?= $access_level === 'public' ? 'selected' : '' ?>><?= t('Public') ?></option>
             </select>
         </div>
         <div class="col-md-2">
-            <label class="form-label small fw-bold">Reference No.</label>
+            <label class="form-label small fw-bold"><?= t('Reference No.') ?></label>
             <input type="text" class="form-control" value="<?= htmlspecialchars($document_code) ?>" readonly>
         </div>
     </div>
 
     <div class="row g-3 mb-3 d-print-none align-items-start">
         <div class="col-md-3">
-            <label class="form-label small fw-bold">Signature Position</label>
+            <label class="form-label small fw-bold"><?= t('Signature Position') ?></label>
             <select class="form-select" id="f_signature_align">
-                <option value="left" <?= $signature_align === 'left' ? 'selected' : '' ?>>Left</option>
-                <option value="center" <?= $signature_align === 'center' ? 'selected' : '' ?>>Center</option>
-                <option value="right" <?= $signature_align === 'right' ? 'selected' : '' ?>>Right</option>
+                <option value="left" <?= $signature_align === 'left' ? 'selected' : '' ?>><?= t('Left') ?></option>
+                <option value="center" <?= $signature_align === 'center' ? 'selected' : '' ?>><?= t('Center') ?></option>
+                <option value="right" <?= $signature_align === 'right' ? 'selected' : '' ?>><?= t('Right') ?></option>
             </select>
-            <div class="form-text">Full-block letters sign left; modified-block often signs right.</div>
+            <div class="form-text"><?= t('Full-block letters sign left; modified-block often signs right.') ?></div>
         </div>
         <div class="col-md-9">
             <div class="form-check form-switch">
                 <input class="form-check-input" type="checkbox" id="f_use_letterhead" <?= $use_letterhead ? 'checked' : '' ?>>
-                <label class="form-check-label small fw-bold" for="f_use_letterhead">Include letterhead (logo &amp; sender address)</label>
-                <div class="form-text">Turn off if printing onto physical pre-printed letterhead paper. The "Printed by" footer always stays &mdash; that's an audit line, not letterhead branding.</div>
+                <label class="form-check-label small fw-bold" for="f_use_letterhead"><?= t('Include letterhead (logo & sender address)') ?></label>
+                <div class="form-text"><?= t('Turn off if printing onto physical pre-printed letterhead paper. The "Printed by" footer always stays — that\'s an audit line, not letterhead branding.') ?></div>
             </div>
         </div>
     </div>
 
     <?php if ($project_id): ?>
         <div class="alert alert-info py-2 px-3 mb-3 d-print-none" style="font-size: 0.85rem;">
-            <i class="bi bi-diagram-3 me-1"></i> This document will be linked to project: <strong><?= htmlspecialchars($project_name ?? ('#' . $project_id)) ?></strong>
+            <i class="bi bi-diagram-3 me-1"></i> <?= t('This document will be linked to project:') ?> <strong><?= htmlspecialchars($project_name ?? ('#' . $project_id)) ?></strong>
         </div>
     <?php endif; ?>
 
     <div class="col-12 mb-3 d-print-none">
-        <label class="form-label small fw-bold">Subject <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" id="f_subject" value="<?= htmlspecialchars($subject) ?>" placeholder="e.g. Notice of Meeting" required>
+        <label class="form-label small fw-bold"><?= t('Subject') ?> <span class="text-danger">*</span></label>
+        <input type="text" class="form-control" id="f_subject" value="<?= htmlspecialchars($subject) ?>" placeholder="<?= htmlspecialchars(t('e.g. Notice of Meeting')) ?>" required>
     </div>
 
-    <?php $ai_btn = aiButton('letterBody', 'document_letter', 'Generate letter with AI'); ?>
+    <?php $ai_btn = aiButton('letterBody', 'document_letter', t('Generate letter with AI')); ?>
     <?php if ($ai_btn !== ''): ?>
     <div class="mb-2 d-print-none">
         <?= $ai_btn ?>
-        <span class="text-muted small ms-1">Draft the letter body from a short instruction, then edit as needed.</span>
+        <span class="text-muted small ms-1"><?= t('Draft the letter body from a short instruction, then edit as needed.') ?></span>
     </div>
     <?php endif; ?>
 
@@ -350,12 +350,12 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
              structured fields so they can never be accidentally edited/broken by
              the rich-text editor. -->
         <div class="letter-paper-wrap d-print-none">
-            <div class="letter-paper-label"><i class="bi bi-eye"></i> Live Preview — this is exactly how the saved PDF will look</div>
+            <div class="letter-paper-label"><i class="bi bi-eye"></i> <?= t('Live Preview — this is exactly how the saved PDF will look') ?></div>
         </div>
         <div class="letter-paper mx-auto shadow-sm<?= $use_letterhead ? '' : ' no-letterhead' ?>" id="letterPaper">
         <div class="letter-head text-center">
             <?php if ($company_logo): ?>
-                <img src="<?= getUrl($company_logo) ?>" alt="Logo" class="letter-logo">
+                <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" class="letter-logo">
             <?php endif; ?>
             <div class="letter-company"><?= htmlspecialchars($company_name) ?></div>
         </div>
@@ -373,13 +373,13 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
                         <div><?= nl2br(htmlspecialchars($line)) ?></div>
                     <?php endforeach; ?>
                 </div>
-                <div class="letter-refno" id="letter-refno-display">Ref: <?= htmlspecialchars($document_code) ?></div>
+                <div class="letter-refno" id="letter-refno-display"><?= t('Ref:') ?> <?= htmlspecialchars($document_code) ?></div>
                 <div class="letter-date" id="letter-date-display"><?= htmlspecialchars(date('d M Y', strtotime($letter_date))) ?></div>
             </div>
         </div>
 
         <div class="letter-subject">
-            <strong>RE: <span id="letter-subject-display"><?= htmlspecialchars($subject ?: '(Subject)') ?></span></strong>
+            <strong><?= t('RE:') ?> <span id="letter-subject-display"><?= htmlspecialchars($subject ?: '(Subject)') ?></span></strong>
         </div>
 
         <!-- The ONE writable canvas — recipient, salutation, body, everything.
@@ -391,15 +391,15 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
         <div class="letter-signoff align-<?= htmlspecialchars($signature_align) ?>" id="letterSignoff">
             <div class="letter-signature-box">
                 <?php if ($signature_preview_path): ?>
-                    <img src="<?= htmlspecialchars(getUrl($signature_preview_path)) ?>" alt="Signature preview" class="letter-signature-img">
-                    <div class="letter-signature-watermark">PREVIEW</div>
+                    <img src="<?= htmlspecialchars(getUrl($signature_preview_path)) ?>" alt="<?= htmlspecialchars(t('Signature preview')) ?>" class="letter-signature-img">
+                    <div class="letter-signature-watermark"><?= t('PREVIEW') ?></div>
                 <?php else: ?>
                     <a href="<?= getUrl('e_signatures') ?>" class="letter-signature-cta d-print-none" target="_blank">
-                        <i class="bi bi-pen"></i> Set up your e-signature
+                        <i class="bi bi-pen"></i> <?= t('Set up your e-signature') ?>
                     </a>
                 <?php endif; ?>
             </div>
-            <div class="letter-signoff-name"><?= htmlspecialchars($signer_name ?: 'Signed by') ?></div>
+            <div class="letter-signoff-name"><?= htmlspecialchars($signer_name ?: t('Signed by')) ?></div>
             <?php if ($signer_role): ?><div class="letter-signoff-role"><?= htmlspecialchars($signer_role) ?></div><?php endif; ?>
         </div>
 
@@ -420,13 +420,13 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-magic me-1"></i> Use a Template</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><i class="bi bi-magic me-1"></i> <?= t('Use a Template') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
-                <input type="text" class="form-control mb-3" id="templatePickerSearch" placeholder="Search templates...">
+                <input type="text" class="form-control mb-3" id="templatePickerSearch" placeholder="<?= htmlspecialchars(t('Search templates...')) ?>">
                 <div id="templatePickerList" class="list-group" style="max-height: 50vh; overflow-y: auto;">
-                    <div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> Loading templates...</div>
+                    <div class="text-center text-muted py-4"><span class="spinner-border spinner-border-sm"></span> <?= t('Loading templates...') ?></div>
                 </div>
             </div>
         </div>
@@ -440,29 +440,29 @@ if ($company_vrn !== '')     { $sender_lines[] = 'VRN: ' . $company_vrn; }
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title"><i class="bi bi-bookmark-plus me-1"></i> Save as Template</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><i class="bi bi-bookmark-plus me-1"></i> <?= t('Save as Template') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="saveTemplateForm">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Template Name <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="tpl_name" required placeholder="e.g. Standard Notice of Meeting">
+                        <label class="form-label"><?= t('Template Name') ?> <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" id="tpl_name" required placeholder="<?= htmlspecialchars(t('e.g. Standard Notice of Meeting')) ?>">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Category</label>
+                        <label class="form-label"><?= t('Category') ?></label>
                         <select class="form-select select2-static" id="tpl_category_id">
-                            <option value="">Select Category</option>
+                            <option value=""><?= t('Select Category') ?></option>
                             <?php foreach ($categories as $tc): ?>
                                 <option value="<?= (int)$tc['id'] ?>"><?= htmlspecialchars($tc['category_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
-                    <div class="form-text">Saves the current letter body only — not the recipient, subject, or reference number.</div>
+                    <div class="form-text"><?= t('Saves the current letter body only — not the recipient, subject, or reference number.') ?></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Template</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><?= t('Save Template') ?></button>
                 </div>
             </form>
         </div>
@@ -734,7 +734,7 @@ const SAVE_SIGN_SIGNER_ROLE  = <?= json_encode($signer_role) ?>;
 
 
 $(document).ready(function () {
-    $('#f_category_id').select2({ theme: 'bootstrap-5', placeholder: 'Select...', allowClear: true, width: '100%' });
+    $('#f_category_id').select2({ theme: 'bootstrap-5', placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
 
     $('#letterBody').summernote({
         height: 320,
@@ -806,18 +806,18 @@ $(document).ready(function () {
         if (templatesCache) return; // already loaded this page session
         $.getJSON('<?= buildUrl('api/document/get_letter_templates.php') ?>', function (res) {
             if (!res.success) {
-                $('#templatePickerList').html('<div class="text-center text-danger py-4">' + (res.message || 'Could not load templates.') + '</div>');
+                $('#templatePickerList').html('<div class="text-center text-danger py-4">' + (res.message || <?= tj('Could not load templates.') ?>) + '</div>');
                 return;
             }
             templatesCache = res.templates;
             renderTemplateList(templatesCache);
         }).fail(function () {
-            $('#templatePickerList').html('<div class="text-center text-danger py-4">Server error loading templates.</div>');
+            $('#templatePickerList').html('<div class="text-center text-danger py-4">'+<?= tj('Server error loading templates.') ?>+'</div>');
         });
     });
     function renderTemplateList(templates) {
         if (!templates.length) {
-            $('#templatePickerList').html('<div class="text-center text-muted py-4">No saved templates yet. Write a letter, then use "Save as Template" to create your first one.</div>');
+            $('#templatePickerList').html('<div class="text-center text-muted py-4">'+<?= tj('No saved templates yet. Write a letter, then use "Save as Template" to create your first one.') ?>+'</div>');
             return;
         }
         let html = '';
@@ -827,7 +827,7 @@ $(document).ready(function () {
                     <strong>${safeOutput(t.template_name)}</strong>
                     ${t.category_name ? `<span class="badge bg-primary-subtle text-primary">${safeOutput(t.category_name)}</span>` : ''}
                 </div>
-                <small class="text-muted">Used ${t.usage_count || 0} time(s)</small>
+                <small class="text-muted">${<?= tj('Used {0} time(s)') ?>.replace('{0}', () => (t.usage_count || 0))}</small>
             </button>`;
         });
         $('#templatePickerList').html(html);
@@ -877,9 +877,9 @@ $(document).ready(function () {
         };
         if (!$('#letterBody').summernote('isEmpty')) {
             Swal.fire({
-                title: 'Replace current letter body?',
-                text: 'This will overwrite what you\'ve already written with the template.',
-                icon: 'warning', showCancelButton: true, confirmButtonText: 'Yes, replace it'
+                title: <?= tj('Replace current letter body?') ?>,
+                text: <?= tj('This will overwrite what you\'ve already written with the template.') ?>,
+                icon: 'warning', showCancelButton: true, confirmButtonText: <?= tj('Yes, replace it') ?>
             }).then(function (r) { if (r.isConfirmed) apply(); });
         } else {
             apply();
@@ -889,21 +889,21 @@ $(document).ready(function () {
     // ── Save as Template ──────────────────────────────────────────
     $('#btnSaveTemplate').on('click', function () {
         if ($('#letterBody').summernote('isEmpty')) {
-            Swal.fire({ icon: 'warning', title: 'Empty letter', text: 'Write the letter body first, then save it as a template.' });
+            Swal.fire({ icon: 'warning', title: <?= tj('Empty letter') ?>, text: <?= tj('Write the letter body first, then save it as a template.') ?> });
             return;
         }
         new bootstrap.Modal(document.getElementById('saveTemplateModal')).show();
     });
     $('#saveTemplateModal').on('shown.bs.modal', function () {
         if (!$('#tpl_category_id').hasClass('select2-hidden-accessible')) {
-            $('#tpl_category_id').select2({ theme: 'bootstrap-5', dropdownParent: $('#saveTemplateModal'), placeholder: 'Select...', allowClear: true, width: '100%' });
+            $('#tpl_category_id').select2({ theme: 'bootstrap-5', dropdownParent: $('#saveTemplateModal'), placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
         }
     });
     $('#saveTemplateForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/document/save_letter_template.php') ?>',
             type: 'POST',
@@ -924,12 +924,12 @@ $(document).ready(function () {
                 if (res.success) {
                     templatesCache = null; // force reload next time the picker opens
                     bootstrap.Modal.getInstance(document.getElementById('saveTemplateModal')).hide();
-                    Swal.fire({ icon: 'success', title: 'Template saved', timer: 1600, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Template saved') ?>, timer: 1600, showConfirmButton: false });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not save the template.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not save the template.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error while saving the template.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error while saving the template.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
@@ -944,9 +944,9 @@ function safeOutput(str) {
 
 function duplicateDocument() {
     Swal.fire({
-        title: 'Duplicate this document?',
-        text: 'Creates a new, separate draft with its own reference number — this one is left unchanged.',
-        icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, duplicate'
+        title: <?= tj('Duplicate this document?') ?>,
+        text: <?= tj('Creates a new, separate draft with its own reference number — this one is left unchanged.') ?>,
+        icon: 'question', showCancelButton: true, confirmButtonText: <?= tj('Yes, duplicate') ?>
     }).then(function (r) {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -958,10 +958,10 @@ function duplicateDocument() {
                 if (res.success) {
                     window.location.href = '<?= buildUrl('create_document') ?>?document_id=' + res.document_id;
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not duplicate the document.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not duplicate the document.') ?> });
                 }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error while duplicating.' }); }
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error while duplicating.') ?> }); }
         });
     });
 }
@@ -1010,11 +1010,11 @@ function resolveMergeTokens(html) {
 function saveDocument(mode) {
     const subject = $('#f_subject').val().trim();
     if (!subject) {
-        Swal.fire({ icon: 'warning', title: 'Subject required', text: 'Please enter a subject before saving.' });
+        Swal.fire({ icon: 'warning', title: <?= tj('Subject required') ?>, text: <?= tj('Please enter a subject before saving.') ?> });
         return;
     }
     if ($('#letterBody').summernote('isEmpty')) {
-        Swal.fire({ icon: 'warning', title: 'Empty letter', text: 'Please write the letter body before saving.' });
+        Swal.fire({ icon: 'warning', title: <?= tj('Empty letter') ?>, text: <?= tj('Please write the letter body before saving.') ?> });
         return;
     }
 
@@ -1024,7 +1024,7 @@ function saveDocument(mode) {
 
     const $btn = mode === 'draft' ? $('#btnSaveDraft') : (mode === 'print' ? $('#btnSavePrint') : $('#btnSaveSign'));
     const orig = $btn.html();
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
 
     const useLetterhead = $('#f_use_letterhead').is(':checked');
 
@@ -1059,13 +1059,13 @@ function saveDocument(mode) {
         dataType: 'json',
         success: function (res) {
             if (!res.success) {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not save the document.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not save the document.') ?> });
                 $btn.prop('disabled', false).html(orig);
                 return;
             }
             currentDocumentId = res.document_id;
             if (mode === 'draft') {
-                Swal.fire({ icon: 'success', title: 'Draft saved', text: 'Reference: ' + res.document_code, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Draft saved') ?>, text: <?= tj('Reference: ') ?> + res.document_code, timer: 1800, showConfirmButton: false })
                     .then(function () {
                         const url = new URL(window.location.href);
                         url.searchParams.set('document_id', res.document_id);
@@ -1085,7 +1085,7 @@ function saveDocument(mode) {
             }
         },
         error: function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server error while saving.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error while saving.') ?> });
             $btn.prop('disabled', false).html(orig);
         }
     });
@@ -1104,10 +1104,10 @@ async function signWithMostRecentSignature(documentId, documentName, $btn, origB
             $btn.prop('disabled', false).html(origBtnHtml);
             Swal.fire({
                 icon: 'info',
-                title: 'No saved signature yet',
-                html: 'The letter was saved. Create a signature once and it will be used automatically ' +
-                      'every time you click <strong>Save &amp; Sign</strong> from here on.',
-                confirmButtonText: 'Create my signature'
+                title: <?= tj('No saved signature yet') ?>,
+                html: <?= tj('The letter was saved. Create a signature once and it will be used automatically ') ?> +
+                      ''+<?= tj('every time you click') ?>+' <strong>'+<?= tj('Save & Sign') ?>+'</strong> '+<?= tj('from here on.') ?>+'',
+                confirmButtonText: <?= tj('Create my signature') ?>
             }).then(function (r) {
                 if (r.isConfirmed) window.location.href = '<?= buildUrl('e_signatures') ?>';
             });
@@ -1192,16 +1192,16 @@ async function signWithMostRecentSignature(documentId, documentName, $btn, origB
             headers: { 'X-CSRF-Token': CSRF_TOKEN },
         });
         const saveData = await saveResp.json();
-        if (!saveData.success) throw new Error(saveData.message || 'Failed to save the signed document');
+        if (!saveData.success) throw new Error(saveData.message || <?= tj('Failed to save the signed document') ?>);
 
         $btn.prop('disabled', false).html(origBtnHtml);
         Swal.fire({
             icon: 'success',
-            title: 'Signed',
-            html: 'Reference: <code>' + (saveData.signing_reference || signingReference) + '</code>',
-            confirmButtonText: 'Download signed PDF',
+            title: <?= tj('Signed') ?>,
+            html: ''+<?= tj('Reference:') ?>+' <code>' + (saveData.signing_reference || signingReference) + '</code>',
+            confirmButtonText: <?= tj('Download signed PDF') ?>,
             showCancelButton: true,
-            cancelButtonText: 'Done'
+            cancelButtonText: <?= tj('Done') ?>
         }).then(function (r) {
             if (r.isConfirmed) {
                 window.location.href = '<?= buildUrl("document_library") ?>?action=download&document_id=' + saveData.new_document_id;
@@ -1210,7 +1210,7 @@ async function signWithMostRecentSignature(documentId, documentName, $btn, origB
 
     } catch (err) {
         $btn.prop('disabled', false).html(origBtnHtml);
-        Swal.fire('Signing failed', err.message || 'Signing failed. Please try again.', 'error');
+        Swal.fire(<?= tj('Signing failed') ?>, err.message || <?= tj('Signing failed. Please try again.') ?>, 'error');
     }
 }
 </script>
