@@ -86,7 +86,7 @@ try {
         http_response_code(400);
         echo json_encode(['success' => false, 'message' => $simplePos
             ? 'No cash/bank account is configured for this business yet. Please set one up first.'
-            : 'Please choose the account the expense is paid from (Paid From).']);
+            : t('Please choose the account the expense is paid from (Paid From).')]);
         exit;
     }
 
@@ -260,7 +260,7 @@ try {
                 $accMap[(int)$row['account_id']] = $row['label'];
             }
             $ledger = [
-                'dr' => $accMap[$settle_debit]    ?? 'Expense Account',
+                'dr' => $accMap[$settle_debit]    ?? t('Expense Account'),
                 'cr' => $accMap[$bank_account_id] ?? 'Bank/Cash Account',
                 'amount' => number_format($amount, 2),
             ];

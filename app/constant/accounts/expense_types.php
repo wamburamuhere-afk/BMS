@@ -251,7 +251,7 @@ function renderCategories(categories){
     $list.empty();
     const level = activeCatPath.length === 0 ? 'categories' : 'sub-categories';
     if (!categories || categories.length === 0){
-        $list.html('<div class="text-center py-4 text-muted opacity-75"><i class="bi bi-info-circle me-1"></i> '+<?= tj('No') ?>+' ' + level + ' yet.' + (CAN_MANAGE ? ' Add one below.' : '') + '</div>');
+        $list.html('<div class="text-center py-4 text-muted opacity-75"><i class="bi bi-info-circle me-1"></i> '+<?= tj('No') ?>+' ' + level + ' yet.' + (CAN_MANAGE ? <?= tj(' Add one below.') ?> : '') + '</div>');
         return;
     }
     categories.forEach(function(cat){
@@ -346,7 +346,7 @@ function renameActiveType(e){
     Swal.fire({
         title:<?= tj('Rename Expense Type') ?>, input:'text', inputValue: t ? t.name : '',
         inputAttributes:{ autocomplete:'off' }, showCancelButton:true, confirmButtonText:<?= tj('Save') ?>,
-        inputValidator:(v)=>{ if (!v || !v.trim()) return 'Name cannot be empty.'; }
+        inputValidator:(v)=>{ if (!v || !v.trim()) return <?= tj('Name cannot be empty.') ?>; }
     }).then(function(r){
         if (!r.isConfirmed) return;
         const newName = r.value.trim();
@@ -379,10 +379,10 @@ function toggleShowProject(e){
     const label = t ? t.name : 'this type';
     const isOn = t && t.show_project == 1;
     Swal.fire({
-        title: isOn ? 'Disable Projects?' : 'Enable Projects?',
+        title: isOn ? <?= tj('Disable Projects?') ?> : <?= tj('Enable Projects?') ?>,
         text: <?= tj('This ') ?> + (isOn ? 'disables' : 'enables') + ' project linking for "' + label + '". Takes effect on new expense entries.',
         icon:'question', showCancelButton:true, confirmButtonColor: isOn ? '#6c757d' : '#198754',
-        confirmButtonText: isOn ? 'Yes, Disable' : 'Yes, Enable'
+        confirmButtonText: isOn ? <?= tj('Yes, Disable') ?> : <?= tj('Yes, Enable') ?>
     }).then(function(r){
         if (!r.isConfirmed) return;
         $.post(MANAGE_URL, { action:'toggle_show_project', id:activeTypeId }, function(res){
@@ -412,7 +412,7 @@ function renameCategory(id, currentName){
     Swal.fire({
         title:<?= tj('Rename Category') ?>, input:'text', inputValue:currentName,
         inputAttributes:{ autocomplete:'off' }, showCancelButton:true, confirmButtonText:<?= tj('Save') ?>,
-        inputValidator:(v)=>{ if (!v || !v.trim()) return 'Name cannot be empty.'; }
+        inputValidator:(v)=>{ if (!v || !v.trim()) return <?= tj('Name cannot be empty.') ?>; }
     }).then(function(r){
         if (!r.isConfirmed) return;
         $.post(MANAGE_URL, { action:'edit_category', id:id, name:r.value.trim() }, function(res){
@@ -424,7 +424,9 @@ function renameCategory(id, currentName){
 
 function deleteCategory(e, id, name, childCount){
     if (e){ e.preventDefault(); e.stopPropagation(); }
-    const sub = childCount > 0 ? '\n\nThis also removes its ' + childCount + ' sub-categor' + (childCount === 1 ? 'y' : 'ies') + ' and their children.' : '';
+    const sub = childCount > 0 ? <?= tj('
+
+This also removes its ') ?> + childCount + ' sub-categor' + (childCount === 1 ? 'y' : 'ies') + ' and their children.' : '';
     Swal.fire({
         title:<?= tj('Delete "') ?> + name + '"?', text:<?= tj('This action cannot be undone.') ?> + sub,
         icon:'warning', showCancelButton:true, confirmButtonText:<?= tj('Yes, delete') ?>, confirmButtonColor:'#dc3545'

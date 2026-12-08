@@ -339,7 +339,7 @@ $(function () {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('addRevenueModal')).hide();
                     Swal.fire({ icon: 'success', title: <?= tj('Created!') ?>, text: res.message, timer: 1800, showConfirmButton: false }).then(() => location.reload());
-                } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not create the revenue.' }); }
+                } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not create the revenue.') ?> }); }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }

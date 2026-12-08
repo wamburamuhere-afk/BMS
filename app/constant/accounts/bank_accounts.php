@@ -286,7 +286,7 @@ try {
                                         </div>
                                         <div>
                                             <div class="<?= $isGroup ? 'fw-semibold' : 'fw-bold' ?> text-dark"><?= htmlspecialchars($account['account_name']) ?><?= !empty($account['is_system']) ? ' <i class="bi bi-lock-fill text-warning" title="' . htmlspecialchars(t('System account — protected')) . '"></i>' : '' ?><?= $isGroup ? ' <span class="badge bg-light text-muted border ms-1" style="font-size:.6rem;">group</span>' : '' ?></div>
-                                            <small class="text-muted"><?= $isGroup ? 'Subtotal incl. sub-accounts' : 'ID: ' . $account['account_id'] ?></small>
+                                            <small class="text-muted"><?= $isGroup ? t('Subtotal incl. sub-accounts') : 'ID: ' . $account['account_id'] ?></small>
                                         </div>
                                     </div>
                                 </td>
@@ -574,7 +574,7 @@ document.getElementById('addBankAccountForm').addEventListener('submit', functio
             Swal.fire({
                 icon: 'error',
                 title: <?= tj('Error') ?>,
-                text: data.message || 'Failed to create account'
+                text: data.message || <?= tj('Failed to create account') ?>
             });
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
@@ -626,7 +626,7 @@ document.getElementById('editBankAccountForm').addEventListener('submit', functi
             Swal.fire({
                 icon: 'error',
                 title: <?= tj('Error') ?>,
-                text: data.message || 'Failed to update account'
+                text: data.message || <?= tj('Failed to update account') ?>
             });
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;

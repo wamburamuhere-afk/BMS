@@ -556,7 +556,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
     <div class="card mb-4">
         <div class="card-header custom-table-header bg-light">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><?= t('Budget Performance') ?> — <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?></h5>
+                <h5 class="mb-0"><?= t('Budget Performance') ?> — <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?></h5>
                 <div class="d-flex">
                     <span class="badge bg-light text-dark me-2">
                         <?= count($performance_data) ?> categories
@@ -772,7 +772,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                 <div class="text-center py-5">
                     <i class="bi bi-pie-chart" style="font-size: 4rem; color: #6c757d;"></i>
                     <h4 class="mt-3 text-muted"><?= t('No Budget Data Found') ?></h4>
-                    <p class="text-muted"><?= t('No budget has been created for') ?> <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?>.</p>
+                    <p class="text-muted"><?= t('No budget has been created for') ?> <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?>.</p>
                     <?php if ($can_create_budget): ?>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addBudgetModal">
                         <i class="bi bi-plus-circle"></i> <?= t('Create Budget') ?>
@@ -818,7 +818,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
             <h5 class="mb-0"><?= t('Unbudgeted Categories') ?></h5>
         </div>
         <div class="card-body">
-            <p class="text-muted"><?= t('The following categories have no budget allocated for') ?> <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?>:</p>
+            <p class="text-muted"><?= t('The following categories have no budget allocated for') ?> <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?>:</p>
             <div class="d-flex flex-wrap gap-2">
                 <?php foreach ($unbudgeted as $category): ?>
                 <span class="badge bg-secondary">
@@ -967,7 +967,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
 <script>
 $(document).ready(function() {
     // Log page view
-    logReportAction('Viewed Budget List', 'User viewed budget management for <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?>');
+    logReportAction('Viewed Budget List', 'User viewed budget management for <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?>');
 
     // Initialize DataTable
     if ($('#budgetTable').length) {
@@ -1017,7 +1017,7 @@ $(document).ready(function() {
                                 <?php endif; ?>
                                 <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= htmlspecialchars($c_name) ?></h1>
                                 <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Budget Performance Report</h2>
-                                <h3 style="color: #6c757d; margin: 0; font-size: 12pt;">Period: <?= ($selected_month !== 'all' ? $months[$selected_month] : 'All Months') ?> <?= ($selected_year !== 'all' ? $selected_year : 'All Years') ?></h3>
+                                <h3 style="color: #6c757d; margin: 0; font-size: 12pt;">Period: <?= ($selected_month !== 'all' ? $months[$selected_month] : t('All Months')) ?> <?= ($selected_year !== 'all' ? $selected_year : t('All Years')) ?></h3>
                                 <p style="color: #858796; margin: 5px 0 0 0; font-size: 10pt;">Generated on: ${new Date().toLocaleString()}</p>
                             </div>
                         `);
@@ -1067,7 +1067,7 @@ $(document).ready(function() {
                             </style>
                             <div class="bms-print-footer">
                                 <span class="bpf-text">
-                                    This document was <strong>Printed</strong> by <strong><?= htmlspecialchars(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= htmlspecialchars($_SESSION['user_role'] ?? 'User') ?></strong> on ${printDate}
+                                    This document was <strong>Printed</strong> by <strong><?= htmlspecialchars(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= htmlspecialchars($_SESSION['user_role'] ?? t('User')) ?></strong> on ${printDate}
                                 </span>
                                 <span class="bpf-text bpf-blue">
                                     Powered by BJP Technologies &copy; ${now.getFullYear()}, All Rights Reserved.

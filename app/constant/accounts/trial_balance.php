@@ -292,7 +292,7 @@ try {
                         <div>
                             <div class="text-muted small text-uppercase fw-bold mb-1"><?= t('Status') ?></div>
                             <h3 class="fw-bold <?= $is_balanced ? 'text-success' : 'text-danger' ?> mb-0">
-                                <?= $is_balanced ? 'Balanced' : 'Unbalanced' ?>
+                                <?= $is_balanced ? t('Balanced') : t('Unbalanced') ?>
                             </h3>
                         </div>
                         <?php if (!$is_balanced): ?>
@@ -314,7 +314,7 @@ try {
             <div>
                 <strong><?= t('TRIAL BALANCE DOES NOT BALANCE.') ?></strong>
                 <?= t('Difference =') ?> <span class="font-monospace fw-bold"><?= format_currency(abs($difference)) ?></span>
-                (<?= $difference > 0 ? 'Debits exceed Credits' : 'Credits exceed Debits' ?><?= t('). Investigate journal entries before relying on the Income Statement, Balance Sheet, or Cash Flow.') ?>
+                (<?= $difference > 0 ? t('Debits exceed Credits') : t('Credits exceed Debits') ?><?= t('). Investigate journal entries before relying on the Income Statement, Balance Sheet, or Cash Flow.') ?>
             </div>
         </div>
     <?php endif; ?>
@@ -438,7 +438,7 @@ try {
     </div>
 
     <div class="text-center mt-4 text-muted small d-print-none">
-        <p><?= t('Report generated on') ?> <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
+        <p><?= t('Report generated on') ?> <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? t('System')) ?></p>
     </div>
 </div>
 

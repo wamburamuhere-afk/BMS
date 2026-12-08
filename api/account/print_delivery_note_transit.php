@@ -56,7 +56,7 @@ if (!$dn) die("Delivery Note not found");
 
 $is_inbound     = ($dn['dn_type'] ?? 'inbound') !== 'outbound';
 $is_to_customer = (!$is_inbound && ($dn['party_type'] ?? '') === 'customer');
-$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? 'Sub-Contractor' : 'Supplier';
+$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? t('Sub-Contractor') : t('Supplier');
 $dn_no          = $is_inbound ? ($dn['dn_number'] ?: $dn['delivery_number']) : $dn['delivery_number'];
 
 $stmtItems = $pdo->prepare("
@@ -89,7 +89,7 @@ $wf_sigs = getWorkflowSignatures($pdo, 'delivery', $id);
 $dn_creator_name = trim(($dn['creator_first'] ?? '') . ' ' . ($dn['creator_last'] ?? ''))
                    ?: ($dn['created_by_username'] ?? '')
                    ?: ($dn['prepared_by_name']    ?? '');
-$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? 'Authorized Staff');
+$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? t('Authorized Staff'));
 
 $wf = [
     'created_by_name'    => $dn_creator_name,
@@ -201,7 +201,7 @@ $accent = getSetting('print_template_color_dn_transit', '#1b5fa8');
 
     <div class="two-col">
         <div class="box">
-            <div class="box-title"><?= $is_to_customer ? 'Customer Information' : (($is_inbound ? 'Received From' : 'Sent To') . ' (' . $party_label . ')') ?></div>
+            <div class="box-title"><?= $is_to_customer ? t('Customer Information') : (($is_inbound ? t('Received From') : t('Sent To')) . ' (' . $party_label . ')') ?></div>
             <?php if ($is_to_customer): ?>
             <div class="field-line"><strong><?= t('Name:') ?></strong> <?= htmlspecialchars($dn['customer_name'] ?: 'N/A') ?></div>
             <?php if (!empty($dn['customer_company'])): ?><div class="field-line"><strong><?= t('Company:') ?></strong> <?= htmlspecialchars($dn['customer_company']) ?></div><?php endif; ?>
@@ -209,7 +209,7 @@ $accent = getSetting('print_template_color_dn_transit', '#1b5fa8');
             <div class="field-line"><strong><?= t('Phone:') ?></strong> <?= htmlspecialchars($dn['c_phone'] ?: '') ?></div>
             <?php if (!empty($dn['c_email'])): ?><div class="field-line"><strong><?= t('Email:') ?></strong> <?= htmlspecialchars($dn['c_email']) ?></div><?php endif; ?>
             <?php else: ?>
-            <div class="field-line"><strong><?= t('Name:') ?></strong> <?= htmlspecialchars($dn['supplier_name'] ?: 'Local Inventory') ?></div>
+            <div class="field-line"><strong><?= t('Name:') ?></strong> <?= htmlspecialchars($dn['supplier_name'] ?: t('Local Inventory')) ?></div>
             <?php if (!empty($dn['supplier_company'])): ?><div class="field-line"><strong><?= t('Company:') ?></strong> <?= htmlspecialchars($dn['supplier_company']) ?></div><?php endif; ?>
             <div class="field-line"><strong><?= t('Address:') ?></strong> <?= htmlspecialchars($dn['s_address'] ?: '') ?></div>
             <div class="field-line"><strong><?= t('Phone:') ?></strong> <?= htmlspecialchars($dn['s_phone'] ?: '') ?></div>
@@ -218,7 +218,7 @@ $accent = getSetting('print_template_color_dn_transit', '#1b5fa8');
         <div class="box">
             <div class="box-title"><?= t('Delivery Details') ?></div>
             <div class="field-line"><strong><?= t('DN #:') ?></strong> <?= htmlspecialchars($dn_no) ?></div>
-            <div class="field-line"><strong><?= t('Type:') ?></strong> <?= $is_inbound ? 'Inbound (Received)' : 'Outbound (Sent)' ?></div>
+            <div class="field-line"><strong><?= t('Type:') ?></strong> <?= $is_inbound ? t('Inbound (Received)') : t('Outbound (Sent)') ?></div>
             <div class="field-line"><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($dn['delivery_date'])) ?></div>
             <div class="field-line"><strong><?= t('Status:') ?></strong> <?= strtoupper($dn['status']) ?></div>
             <div class="field-line"><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= htmlspecialchars($dn['warehouse_name'] ?: 'N/A') ?></div>
@@ -229,7 +229,7 @@ $accent = getSetting('print_template_color_dn_transit', '#1b5fa8');
         <div class="box-title"><?= t('Instructions') ?></div>
         <?php if (!empty($dn['project_name'])): ?><div class="field-line"><strong><?= t('Project:') ?></strong> <?= htmlspecialchars($dn['project_name']) ?></div><?php endif; ?>
         <?php if (!empty($dn['project_contract_no'])): ?><div class="field-line"><strong><?= t('Contract:') ?></strong> <?= htmlspecialchars($dn['project_contract_no']) ?></div><?php endif; ?>
-        <div class="field-line"><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: 'Staff')) ?></div>
+        <div class="field-line"><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: t('Staff'))) ?></div>
         <?php if ($linked_invoice): ?>
         <div class="field-line"><strong><?= t('Invoice:') ?></strong> <?= htmlspecialchars($linked_invoice['invoice_number']) ?> &mdash; <?= strtoupper(htmlspecialchars($linked_invoice['status'])) ?></div>
         <?php endif; ?>
@@ -241,7 +241,7 @@ $accent = getSetting('print_template_color_dn_transit', '#1b5fa8');
                 <th style="width:34px;"><?= t('S/NO') ?></th>
                 <th style="width:100px;">SKU</th>
                 <th><?= t('Item / Description') ?></th>
-                <th class="text-right" style="width:90px;"><?= $is_inbound ? 'Qty Received' : 'Qty Sent' ?></th>
+                <th class="text-right" style="width:90px;"><?= $is_inbound ? t('Qty Received') : t('Qty Sent') ?></th>
                 <th class="text-center" style="width:70px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
@@ -252,7 +252,7 @@ $accent = getSetting('print_template_color_dn_transit', '#1b5fa8');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($item['product_name'] ?? 'Unknown Product') ?></td>
+                <td><?= htmlspecialchars($item['product_name'] ?? t('Unknown Product')) ?></td>
                 <td class="text-right fw-bold"><?= number_format($item['quantity_delivered'], 2) ?></td>
                 <td class="text-center"><?= htmlspecialchars($item['unit'] ?: 'pcs') ?></td>
             </tr>

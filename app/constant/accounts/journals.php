@@ -382,10 +382,10 @@ function journalAction(url, payload, opts) {
             success: function (res) {
                 if (res && res.success) {
                     if (opts.log) logReportAction(opts.log[0], opts.log[1]);
-                    Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, text: res.message || 'Updated.', timer: 1800, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, text: res.message || <?= tj('Updated.') ?>, timer: 1800, showConfirmButton: false })
                         .then(function () { $('#journalsTable').DataTable().ajax.reload(null, false); });
                 } else {
-                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) ? res.message : 'Action failed.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) ? res.message : <?= tj('Action failed.') ?> });
                 }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); }

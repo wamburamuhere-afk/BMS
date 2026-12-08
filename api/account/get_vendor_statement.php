@@ -143,7 +143,7 @@ try {
     ");
     $billStmt->execute([$vendor_id, $vendor_type, $date_from, $date_to]);
     foreach ($billStmt->fetchAll(PDO::FETCH_ASSOC) as $b) {
-        $typeLabel  = $b['itype'] === 'sub_contractor' ? 'Sub-contractor invoice' : 'Invoice';
+        $typeLabel  = $b['itype'] === 'sub_contractor' ? t('Sub-contractor invoice') : t('Invoice');
         $statusNote = !in_array($b['status'], ['approved','paid'], true) ? " [{$b['status']}]" : '';
         $events[] = ['date' => $b['d'], 'type' => 'bill', 'ref' => $b['ref'],
                      'description' => "{$typeLabel} — {$b['ref']}{$statusNote}",

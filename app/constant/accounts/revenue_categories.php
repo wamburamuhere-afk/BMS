@@ -86,7 +86,7 @@ function updateStats(){ const a = countTree(tree, 0, {c:0,s:0}); $('#stat-cats')
 function renderCategories(cats){
     const $list = $('#cat-list'); $list.empty();
     const level = path.length === 0 ? 'categories' : 'sub-categories';
-    if (!cats || !cats.length){ $list.html('<div class="text-center py-4 text-muted opacity-75"><i class="bi bi-info-circle me-1"></i> '+<?= tj('No') ?>+' ' + level + ' yet.' + (CAN_MANAGE ? ' Add one below.' : '') + '</div>'); return; }
+    if (!cats || !cats.length){ $list.html('<div class="text-center py-4 text-muted opacity-75"><i class="bi bi-info-circle me-1"></i> '+<?= tj('No') ?>+' ' + level + ' yet.' + (CAN_MANAGE ? <?= tj(' Add one below.') ?> : '') + '</div>'); return; }
     cats.forEach(c => {
         const childCount = (c.children || []).length;
         const safe = String(c.name).replace(/'/g, "\\'");
@@ -135,7 +135,7 @@ function addCategory(e){
 
 function renameCategory(id, current){
     Swal.fire({ title:<?= tj('Rename Category') ?>, input:'text', inputValue:current, inputAttributes:{ autocomplete:'off' },
-        showCancelButton:true, confirmButtonText:<?= tj('Save') ?>, inputValidator:(v)=>{ if (!v || !v.trim()) return 'Name cannot be empty.'; } })
+        showCancelButton:true, confirmButtonText:<?= tj('Save') ?>, inputValidator:(v)=>{ if (!v || !v.trim()) return <?= tj('Name cannot be empty.') ?>; } })
     .then(r => { if (!r.isConfirmed) return;
         $.post(MANAGE_URL, { action:'edit_category', id:id, name:r.value.trim(), _csrf:CSRF }, function(res){
             if (res.success){ loadTree(() => showToast('success', <?= tj('Renamed.') ?>)); } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
@@ -145,7 +145,9 @@ function renameCategory(id, current){
 
 function deleteCategory(e, id, name, childCount){
     if (e){ e.preventDefault(); e.stopPropagation(); }
-    const sub = childCount > 0 ? '\n\nThis also removes its ' + childCount + ' sub-categor' + (childCount === 1 ? 'y' : 'ies') + '.' : '';
+    const sub = childCount > 0 ? <?= tj('
+
+This also removes its ') ?> + childCount + ' sub-categor' + (childCount === 1 ? 'y' : 'ies') + '.' : '';
     Swal.fire({ title:<?= tj('Delete "') ?> + name + '"?', text:<?= tj('This action cannot be undone.') ?> + sub, icon:'warning',
         showCancelButton:true, confirmButtonText:<?= tj('Yes, delete') ?>, confirmButtonColor:'#dc3545' })
     .then(r => { if (!r.isConfirmed) return;

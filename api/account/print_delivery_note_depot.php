@@ -57,7 +57,7 @@ if (!$dn) die("Delivery Note not found");
 
 $is_inbound     = ($dn['dn_type'] ?? 'inbound') !== 'outbound';
 $is_to_customer = (!$is_inbound && ($dn['party_type'] ?? '') === 'customer');
-$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? 'Sub-Contractor' : 'Supplier';
+$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? t('Sub-Contractor') : t('Supplier');
 $dn_no          = $is_inbound ? ($dn['dn_number'] ?: $dn['delivery_number']) : $dn['delivery_number'];
 
 $stmtItems = $pdo->prepare("
@@ -90,7 +90,7 @@ $wf_sigs = getWorkflowSignatures($pdo, 'delivery', $id);
 $dn_creator_name = trim(($dn['creator_first'] ?? '') . ' ' . ($dn['creator_last'] ?? ''))
                    ?: ($dn['created_by_username'] ?? '')
                    ?: ($dn['prepared_by_name']    ?? '');
-$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? 'Authorized Staff');
+$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? t('Authorized Staff'));
 
 $wf = [
     'created_by_name'    => $dn_creator_name,
@@ -200,7 +200,7 @@ $accent = getSetting('print_template_color_dn_depot', '#e05a1c');
 
     <div class="doc-title"><?= t('DELIVERY FORM') ?></div>
 
-    <div class="section-label"><?= $is_to_customer ? 'Customer Information' : (($is_inbound ? 'Received From' : 'Sent To') . ' (' . $party_label . ')') ?></div>
+    <div class="section-label"><?= $is_to_customer ? t('Customer Information') : (($is_inbound ? t('Received From') : t('Sent To')) . ' (' . $party_label . ')') ?></div>
     <div class="field-grid">
         <?php if ($is_to_customer): ?>
         <div class="field-row"><span class="flabel"><?= t('NAME:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['customer_name'] ?: 'N/A') ?></span></div>
@@ -215,7 +215,7 @@ $accent = getSetting('print_template_color_dn_depot', '#e05a1c');
         <div class="field-row"><span class="flabel"><?= t('TAX:') ?></span> <span class="fvalue"><?= implode(' | ', $c_tv) ?></span></div>
         <?php endif; ?>
         <?php else: ?>
-        <div class="field-row"><span class="flabel"><?= t('NAME:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['supplier_name'] ?: 'Local Inventory') ?></span></div>
+        <div class="field-row"><span class="flabel"><?= t('NAME:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['supplier_name'] ?: t('Local Inventory')) ?></span></div>
         <div class="field-row"><span class="flabel"><?= t('ADDRESS:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['s_address'] ?: '') ?></span></div>
         <div class="field-row"><span class="flabel"><?= t('PHONE:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['s_phone'] ?: '') ?></span></div>
         <?php
@@ -231,7 +231,7 @@ $accent = getSetting('print_template_color_dn_depot', '#e05a1c');
     <div class="section-label"><?= t('Delivery Details') ?></div>
     <div class="field-grid">
         <div class="field-row"><span class="flabel"><?= t('DN #:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn_no) ?></span></div>
-        <div class="field-row"><span class="flabel"><?= t('TYPE:') ?></span> <span class="fvalue"><?= $is_inbound ? 'Inbound (Received)' : 'Outbound (Sent)' ?></span></div>
+        <div class="field-row"><span class="flabel"><?= t('TYPE:') ?></span> <span class="fvalue"><?= $is_inbound ? t('Inbound (Received)') : t('Outbound (Sent)') ?></span></div>
         <div class="field-row"><span class="flabel"><?= t('DATE:') ?></span> <span class="fvalue"><?= date('d M Y', strtotime($dn['delivery_date'])) ?></span></div>
         <div class="field-row"><span class="flabel"><?= t('STATUS:') ?></span> <span class="fvalue"><?= strtoupper($dn['status']) ?></span></div>
         <div class="field-row"><span class="flabel"><?= t('WAREHOUSE:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['warehouse_name'] ?: 'N/A') ?></span></div>
@@ -241,7 +241,7 @@ $accent = getSetting('print_template_color_dn_depot', '#e05a1c');
         <?php if (!empty($dn['project_contract_no'])): ?>
         <div class="field-row"><span class="flabel"><?= t('CONTRACT:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['project_contract_no']) ?></span></div>
         <?php endif; ?>
-        <div class="field-row"><span class="flabel"><?= t('PREPARED BY:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: 'Staff')) ?></span></div>
+        <div class="field-row"><span class="flabel"><?= t('PREPARED BY:') ?></span> <span class="fvalue"><?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: t('Staff'))) ?></span></div>
         <?php if ($linked_invoice): ?>
         <div class="field-row"><span class="flabel"><?= t('INVOICE:') ?></span> <span class="fvalue"><?= htmlspecialchars($linked_invoice['invoice_number']) ?> &mdash; <?= strtoupper(htmlspecialchars($linked_invoice['status'])) ?></span></div>
         <?php endif; ?>
@@ -254,7 +254,7 @@ $accent = getSetting('print_template_color_dn_depot', '#e05a1c');
                 <th style="width:34px;"><?= t('S/NO') ?></th>
                 <th style="width:100px;">SKU</th>
                 <th><?= t('Item / Description') ?></th>
-                <th class="text-right" style="width:90px;"><?= $is_inbound ? 'Qty Received' : 'Qty Sent' ?></th>
+                <th class="text-right" style="width:90px;"><?= $is_inbound ? t('Qty Received') : t('Qty Sent') ?></th>
                 <th class="text-center" style="width:70px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
@@ -265,7 +265,7 @@ $accent = getSetting('print_template_color_dn_depot', '#e05a1c');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($item['product_name'] ?? 'Unknown Product') ?></td>
+                <td><?= htmlspecialchars($item['product_name'] ?? t('Unknown Product')) ?></td>
                 <td class="text-right fw-bold"><?= number_format($item['quantity_delivered'], 2) ?></td>
                 <td class="text-center"><?= htmlspecialchars($item['unit'] ?: 'pcs') ?></td>
             </tr>

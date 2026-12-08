@@ -190,7 +190,7 @@ try {
         'success'          => true,
         'message'          => sprintf('Period %s closed. Net %s: %s',
                                 $period_end,
-                                $net_profit >= 0 ? 'Profit' : 'Loss',
+                                $net_profit >= 0 ? t('Profit') : t('Loss'),
                                 number_format(abs($net_profit), 2)),
         'period_id'        => $period_id,
         'closing_entry_id' => $entry_id,

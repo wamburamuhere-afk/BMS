@@ -362,7 +362,7 @@ $(function () {
                         }
                     });
                 } else {
-                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not save the receipt.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not save the receipt.') ?> });
                 }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },

@@ -417,7 +417,7 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     <h5 class="card-title h6 text-uppercase text-muted mb-2"><?= t('Reconciliation Status') ?></h5>
                     <div class="d-flex justify-content-between align-items-center">
                         <h3 class="mb-0 fw-bold <?= $diff == 0 ? 'text-success' : 'text-danger' ?>">
-                             <?= $diff == 0 ? 'Balanced' : 'Unbalanced' ?>
+                             <?= $diff == 0 ? t('Balanced') : t('Unbalanced') ?>
                         </h3>
                         <i class="bi bi-scale fs-1 opacity-50"></i>
                     </div>
@@ -539,7 +539,7 @@ function loadMatchLines() {
                 const btn = $(this);
                 $('#cfl_transaction_id').val(btn.data('id'));
                 $('#cfl_amount').text(fmtN(btn.data('amt')));
-                $('#cfl_type').text(btn.data('type') === 'deposit' ? 'Money In (Deposit)' : 'Money Out (Withdrawal)');
+                $('#cfl_type').text(btn.data('type') === 'deposit' ? <?= tj('Money In (Deposit)') ?> : <?= tj('Money Out (Withdrawal)') ?>);
                 $('#cfl_date').text(btn.data('date'));
                 $('#cfl_desc').text(btn.data('desc'));
                 $('#cfl_memo').val(btn.data('desc'));
@@ -557,11 +557,11 @@ function suggestMatches() {
     $.getJSON(SUGGEST_URL, { reconciliation_id: REC_ID })
         .done(function (res) {
             if (!res || !res.success) {
-                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || 'Could not compute suggestions.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not compute suggestions.') ?> });
                 return;
             }
             const n = (res.suggested || []).length;
-            Swal.fire({ icon: n ? 'success' : 'info', title: n ? 'Suggestions found' : 'Nothing new', text: res.message, timer: 2200, showConfirmButton: false })
+            Swal.fire({ icon: n ? 'success' : 'info', title: n ? <?= tj('Suggestions found') ?> : <?= tj('Nothing new') ?>, text: res.message, timer: 2200, showConfirmButton: false })
                 .then(() => loadMatchLines());
         })
         .fail(function () {
@@ -616,7 +616,7 @@ function updateStatus(newStatus) {
             data: { reconciliation_id: REC_ID, status: newStatus, _csrf: CSRF },
             success: function (res) {
                 if (res && res.success) { location.reload(); }
-                else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || 'Unknown error' }); }
+                else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Unknown error') ?> }); }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
         });
@@ -635,7 +635,7 @@ function deleteReconciliation() {
             data: { reconciliation_id: REC_ID, _csrf: CSRF },
             success: function (res) {
                 if (res && res.success) { window.location.href = '<?= getUrl('bank-reconciliation') ?>'; }
-                else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || 'Unknown error' }); }
+                else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Unknown error') ?> }); }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
         });
@@ -656,7 +656,7 @@ function loadAdjustments() {
                 $('#adjTableBody').html('<tr><td colspan="5" class="text-center text-muted py-3 small">'+<?= tj('No adjustments yet.') ?>+'</td></tr>');
                 return;
             }
-            const labels = { bank_charge:'Bank Charge', interest_earned:'Interest Earned', nsf:'NSF / Bounced', standing_order:'Standing Order', other_out:'Other (Out)', other_in:'Other (In)' };
+            const labels = { bank_charge:<?= tj('Bank Charge') ?>, interest_earned:<?= tj('Interest Earned') ?>, nsf:<?= tj('NSF / Bounced') ?>, standing_order:<?= tj('Standing Order') ?>, other_out:<?= tj('Other (Out)') ?>, other_in:<?= tj('Other (In)') ?> };
             let html = '';
             res.adjustments.forEach(a => {
                 html += `<tr>

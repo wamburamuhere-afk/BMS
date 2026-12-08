@@ -59,7 +59,7 @@ if (!$dn) die("Delivery Note not found");
 
 $is_inbound     = ($dn['dn_type'] ?? 'inbound') !== 'outbound';
 $is_to_customer = (!$is_inbound && ($dn['party_type'] ?? '') === 'customer');
-$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? 'Sub-Contractor' : 'Supplier';
+$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? t('Sub-Contractor') : t('Supplier');
 $dn_no          = $is_inbound ? ($dn['dn_number'] ?: $dn['delivery_number']) : $dn['delivery_number'];
 
 $stmtItems = $pdo->prepare("
@@ -92,7 +92,7 @@ $wf_sigs = getWorkflowSignatures($pdo, 'delivery', $id);
 $dn_creator_name = trim(($dn['creator_first'] ?? '') . ' ' . ($dn['creator_last'] ?? ''))
                    ?: ($dn['created_by_username'] ?? '')
                    ?: ($dn['prepared_by_name']    ?? '');
-$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? 'Authorized Staff');
+$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? t('Authorized Staff'));
 
 $wf = [
     'created_by_name'    => $dn_creator_name,
@@ -246,14 +246,14 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
             <?php if (!empty($comp['email'])): ?><div class="field-line"><span class="flabel"><?= t('E-mail:') ?></span> <?= htmlspecialchars($comp['email']) ?></div><?php endif; ?>
         </div>
         <div class="panel">
-            <h3><?= $is_to_customer ? 'Receipt Information' : (($is_inbound ? 'Received From' : 'Sent To') . ' (' . $party_label . ')') ?></h3>
+            <h3><?= $is_to_customer ? t('Receipt Information') : (($is_inbound ? t('Received From') : t('Sent To')) . ' (' . $party_label . ')') ?></h3>
             <?php if ($is_to_customer): ?>
             <div class="field-line"><span class="flabel"><?= t('Name:') ?></span> <?= htmlspecialchars($dn['customer_name'] ?: 'N/A') ?></div>
             <div class="field-line"><span class="flabel"><?= t('Address:') ?></span> <?= htmlspecialchars($dn['c_address'] ?: '') ?></div>
             <div class="field-line"><span class="flabel"><?= t('Phone:') ?></span> <?= htmlspecialchars($dn['c_phone'] ?: '') ?></div>
             <?php if (!empty($dn['c_email'])): ?><div class="field-line"><span class="flabel"><?= t('E-mail:') ?></span> <?= htmlspecialchars($dn['c_email']) ?></div><?php endif; ?>
             <?php else: ?>
-            <div class="field-line"><span class="flabel"><?= t('Name:') ?></span> <?= htmlspecialchars($dn['supplier_name'] ?: 'Local Inventory') ?></div>
+            <div class="field-line"><span class="flabel"><?= t('Name:') ?></span> <?= htmlspecialchars($dn['supplier_name'] ?: t('Local Inventory')) ?></div>
             <div class="field-line"><span class="flabel"><?= t('Address:') ?></span> <?= htmlspecialchars($dn['s_address'] ?: '') ?></div>
             <div class="field-line"><span class="flabel"><?= t('Phone:') ?></span> <?= htmlspecialchars($dn['s_phone'] ?: '') ?></div>
             <?php endif; ?>
@@ -263,7 +263,7 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
     <div class="panel">
         <h3><?= t('Delivery Details') ?></h3>
         <div class="field-line"><span class="flabel"><?= t('DN #:') ?></span> <?= htmlspecialchars($dn_no) ?></div>
-        <div class="field-line"><span class="flabel"><?= t('Type:') ?></span> <?= $is_inbound ? 'Inbound (Received)' : 'Outbound (Sent)' ?></div>
+        <div class="field-line"><span class="flabel"><?= t('Type:') ?></span> <?= $is_inbound ? t('Inbound (Received)') : t('Outbound (Sent)') ?></div>
         <div class="field-line"><span class="flabel"><?= t('Date:') ?></span> <?= date('d M Y', strtotime($dn['delivery_date'])) ?></div>
         <div class="field-line"><span class="flabel"><?= t('Status:') ?></span> <?= strtoupper($dn['status']) ?></div>
         <div class="field-line"><span class="flabel"><?= wLabel('Warehouse:', 'Shop:') ?></span> <?= htmlspecialchars($dn['warehouse_name'] ?: 'N/A') ?></div>
@@ -279,7 +279,7 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
                 <th style="width:34px;"><?= t('No.') ?></th>
                 <th style="width:100px;">SKU</th>
                 <th><?= t('Item Description') ?></th>
-                <th class="text-right" style="width:90px;"><?= $is_inbound ? 'Qty Received' : 'Qty Sent' ?></th>
+                <th class="text-right" style="width:90px;"><?= $is_inbound ? t('Qty Received') : t('Qty Sent') ?></th>
                 <th class="text-center" style="width:70px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
@@ -290,7 +290,7 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($item['product_name'] ?? 'Unknown Product') ?></td>
+                <td><?= htmlspecialchars($item['product_name'] ?? t('Unknown Product')) ?></td>
                 <td class="text-right fw-bold"><?= number_format($item['quantity_delivered'], 2) ?></td>
                 <td class="text-center"><?= htmlspecialchars($item['unit'] ?: 'pcs') ?></td>
             </tr>
@@ -303,7 +303,7 @@ $accent = getSetting('print_template_color_dn_custody', '#6b7c5e');
         <div class="section-title"><?= t('Acknowledgment') ?></div>
         <div class="ack-row">
             <div class="ack-col">
-                <div class="ack-label"><?= t('Delivered By:') ?> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: 'Staff')) ?></div>
+                <div class="ack-label"><?= t('Delivered By:') ?> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: t('Staff'))) ?></div>
             </div>
             <div class="ack-col">
                 <div class="ack-label"><?= t('Received By:') ?></div>

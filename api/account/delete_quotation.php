@@ -48,7 +48,7 @@ try {
     $pdo->prepare("DELETE FROM quotations WHERE sales_order_id = ?")->execute([$quotation_id]);
     $pdo->commit();
 
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     logActivity($pdo, $_SESSION['user_id'], "Delete quotation",
         "deleted quotation #" . ($quotation['order_number'] ?? 'Unknown') . " with id $quotation_id");
 

@@ -482,7 +482,7 @@ function pvActions(r) {
         statusItems += `<li><a class="dropdown-item py-2 rounded text-danger pv-act" href="#" data-action="cancel" data-id="${r.id}"><i class="bi bi-x-circle text-danger me-2"></i>${<?= tj('Cancel Voucher') ?>}</a></li>`;
     }
     if (s === 'approved' || s === 'partially_paid') {
-        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="pay" data-id="${r.id}"><i class="bi bi-cash-coin text-primary me-2"></i>${s === 'partially_paid' ? 'Pay Remaining' : 'Pay Voucher'}</a></li>`;
+        statusItems += `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="pay" data-id="${r.id}"><i class="bi bi-cash-coin text-primary me-2"></i>${s === 'partially_paid' ? <?= tj('Pay Remaining') ?> : <?= tj('Pay Voucher') ?>}</a></li>`;
     }
 
     const canEdit   = (s === 'pending' || s === 'draft') ? `<li><a class="dropdown-item py-2 rounded pv-act" href="#" data-action="edit" data-id="${r.id}"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit Voucher') ?>}</a></li>` : '';
@@ -582,7 +582,7 @@ function renderCards(rows) {
                     ${(r.status==='pending'||r.status==='draft') ? `<button class="btn btn-sm btn-outline-info pv-act" data-action="mark_reviewed" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Mark Reviewed"><i class="bi bi-check2"></i></button>` : ''}
                     ${r.status==='reviewed' ? `<button class="btn btn-sm btn-outline-success pv-act" data-action="approve" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Approve"><i class="bi bi-check2-all"></i></button>` : ''}
                     ${r.status==='reviewed' ? `<button class="btn btn-sm btn-outline-danger pv-act" data-action="cancel" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Cancel"><i class="bi bi-x-circle"></i></button>` : ''}
-                    ${(r.status==='approved'||r.status==='partially_paid') ? `<button class="btn btn-sm btn-outline-primary pv-act" data-action="pay" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${r.status==='partially_paid'?'Pay Remaining':'Pay Voucher'}"><i class="bi bi-cash-coin"></i></button>` : ''}
+                    ${(r.status==='approved'||r.status==='partially_paid') ? `<button class="btn btn-sm btn-outline-primary pv-act" data-action="pay" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${r.status==='partially_paid'?<?= tj('Pay Remaining') ?>:<?= tj('Pay Voucher') ?>}"><i class="bi bi-cash-coin"></i></button>` : ''}
                     ${(r.status==='pending'||r.status==='draft'||r.status==='reviewed') ? `<button class="btn btn-sm btn-outline-danger pv-act" data-action="delete" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Delete"><i class="bi bi-trash"></i></button>` : ''}
                 </div>
             </div>
@@ -626,7 +626,7 @@ function loadVouchers() {
             renderTable(res.vouchers);
             if (res.stats) updateStats(res.stats);
         } else {
-            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Failed to load vouchers.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Failed to load vouchers.') ?> });
         }
     }).fail(function () {
         Swal.close();
@@ -724,12 +724,12 @@ function viewVoucherDetails(data) {
     $('#detail_status_badge').html(pvBadge(data.status));
     $('#detail_method_badge').html(`<span class="badge bg-light text-dark border text-uppercase px-3">${esc((data.payment_method||'').replace(/_/g,' '))}</span>`);
     $('#detail_payee').text(data.payee_name);
-    $('#detail_category').text(data.expense_account_name || data.category_name || 'Uncategorized');
+    $('#detail_category').text(data.expense_account_name || data.category_name || <?= tj('Uncategorized') ?>);
     $('#detail_amount').text(money(data.amount));
-    $('#detail_words').text(data.amount_in_words ? 'In Words: ' + data.amount_in_words : '');
-    $('#detail_reference').text(data.reference_number || 'None');
-    $('#detail_description').text(data.description || 'No description provided');
-    $('#detail_user').text(data.prepared_by_name || data.username || 'System Admin');
+    $('#detail_words').text(data.amount_in_words ? <?= tj('In Words: ') ?> + data.amount_in_words : '');
+    $('#detail_reference').text(data.reference_number || <?= tj('None') ?>);
+    $('#detail_description').text(data.description || <?= tj('No description provided') ?>);
+    $('#detail_user').text(data.prepared_by_name || data.username || <?= tj('System Admin') ?>);
     if (enableProjects && $('#detail_project').length) $('#detail_project').text(data.project_name || 'N/A');
     $('#detail_print_btn').off('click').on('click', () => printVoucher(data.id));
 
@@ -850,7 +850,7 @@ $('#payVoucherForm').on('submit', function (e) {
                 loadVouchers();
                 Swal.fire({ icon: 'success', title: <?= tj('Payment Recorded') ?>, text: data.message, showConfirmButton: true });
             } else {
-                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Could not record payment.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Could not record payment.') ?> });
             }
         },
         error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
@@ -863,7 +863,7 @@ $('#voucherModal').on('shown.bs.modal', function () {
     $(this).find('.select2-static').each(function () {
         if (!$(this).hasClass('select2-hidden-accessible')) {
             $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#voucherModal'), allowClear: true, width: '100%',
-                placeholder: $(this).find('option[value=""]').text() || 'Select...' });
+                placeholder: $(this).find('option[value=""]').text() || <?= tj('Select...') ?> });
         }
     });
 });

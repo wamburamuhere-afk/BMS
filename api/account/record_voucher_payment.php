@@ -147,8 +147,8 @@ try {
 
     $balance_remaining = round((float)$voucher['amount'] - $new_amount_paid, 2);
     $msg = $new_status === 'paid'
-         ? 'Voucher fully paid and recorded.'
-         : 'Partial payment recorded. Balance due: ' . number_format($balance_remaining, 2);
+         ? t('Voucher fully paid and recorded.')
+         : t('Partial payment recorded. Balance due: ') . number_format($balance_remaining, 2);
     if ($funds_warn) $msg .= ' ' . $funds_warn;
     echo json_encode([
         'success'           => true,

@@ -126,7 +126,7 @@ try {
 
     foreach ($items as $key => $item) {
         // Discount as % or a fixed amount — core/sales_line_discount.php.
-        $name = trim((string)($item['product_name'] ?? '')) ?: 'Line ' . ((int)$key + 1);
+        $name = trim((string)($item['product_name'] ?? '')) ?: t('Line ') . ((int)$key + 1);
         // A line raised from a sales-order line keeps that line's agreed discount.
         $soDisc = soLineDiscountFor($pdo, (int)($item['order_item_id'] ?? 0), (float)($item['quantity'] ?? 0), (int)$invoice_id);
         $m = salesLineMath($soDisc !== null ? array_merge($item, $soDisc) : $item, $name);

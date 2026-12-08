@@ -53,7 +53,7 @@ try {
     $name = 'EFD_' . $invoiceId . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
     assertUploadWithinQuota($pdo, (int)$f['size']);
     if (!move_uploaded_file((string)$f['tmp_name'], $dir . $name)) $out(['success' => false, 'message' => t('The file could not be saved. Please try again.')], 500);
-    $display = mb_substr(trim(pathinfo((string)$f['name'], PATHINFO_FILENAME)), 0, 150) ?: 'EFD receipt';
+    $display = mb_substr(trim(pathinfo((string)$f['name'], PATHINFO_FILENAME)), 0, 150) ?: t('EFD receipt');
     $pdo->prepare("INSERT INTO invoice_efd_receipts (invoice_id, receipt_number, receipt_date, file_name, file_path, file_type, file_size, uploaded_by)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?)")
         ->execute([$invoiceId, $number !== '' ? $number : null, $date !== '' ? $date : null, $display . '.' . $ext,

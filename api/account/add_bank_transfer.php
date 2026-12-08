@@ -78,7 +78,7 @@ try {
     $bal = accountLedgerBalance($pdo, $from_id);
     $total = round($amount + $charges, 2);
     $funds_warn = ($bal < $total)
-        ? 'Note: the source account\'s available balance (' . number_format($bal, 2) . ') is less than the transfer total (' . number_format($total, 2) . '). The transfer was still created.'
+        ? t('Note: the source account\'s available balance (') . number_format($bal, 2) . ') is less than the transfer total (' . number_format($total, 2) . '). The transfer was still created.'
         : null;
 
     // Transfer number: TRF-YYYY-NNNN (per §18 / §UI-6).

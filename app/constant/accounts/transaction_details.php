@@ -52,7 +52,7 @@ $items = $stmtItems->fetchAll();
 $grouped_items = [];
 $total_amount = 0;
 foreach ($items as $item) {
-    $type = $item['account_type'] ?? 'Uncategorized';
+    $type = $item['account_type'] ?? t('Uncategorized');
     if (!isset($grouped_items[$type])) {
         $grouped_items[$type] = [];
     }
@@ -139,14 +139,14 @@ $statusClass = get_status_badge($transaction['status']);
                                 <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
                                     <i class="bi bi-person text-primary"></i>
                                 </div>
-                                <p class="mb-0 fw-medium text-dark"><?php echo htmlspecialchars($transaction['created_by_name'] ?? 'System'); ?></p>
+                                <p class="mb-0 fw-medium text-dark"><?php echo htmlspecialchars($transaction['created_by_name'] ?? t('System')); ?></p>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label class="text-muted small text-uppercase fw-bold mb-2 d-block"><?= t('Last Modified') ?></label>
                             <p class="mb-0 fw-medium text-dark">
                                 <i class="bi bi-clock-history me-2 text-info"></i>
-                                <?php echo $transaction['updated_at'] ? date('M d, Y H:i', strtotime($transaction['updated_at'])) : 'Never'; ?>
+                                <?php echo $transaction['updated_at'] ? date('M d, Y H:i', strtotime($transaction['updated_at'])) : t('Never'); ?>
                             </p>
                         </div>
                     </div>

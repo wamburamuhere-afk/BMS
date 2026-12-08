@@ -58,7 +58,7 @@ if (!$dn) die("Delivery Note not found");
 // vendor box below still serves those and all inbound (received-from) DNs.
 $is_inbound     = ($dn['dn_type'] ?? 'inbound') !== 'outbound';
 $is_to_customer = (!$is_inbound && ($dn['party_type'] ?? '') === 'customer');
-$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? 'Sub-Contractor' : 'Supplier';
+$party_label    = (($dn['party_type'] ?? 'supplier') === 'subcontractor') ? t('Sub-Contractor') : t('Supplier');
 $dn_no          = $is_inbound ? ($dn['dn_number'] ?: $dn['delivery_number']) : $dn['delivery_number'];
 
 // Fetch Items
@@ -98,7 +98,7 @@ $wf_sigs = getWorkflowSignatures($pdo, 'delivery', $id);
 $dn_creator_name = trim(($dn['creator_first'] ?? '') . ' ' . ($dn['creator_last'] ?? ''))
                    ?: ($dn['created_by_username'] ?? '')
                    ?: ($dn['prepared_by_name']    ?? '');
-$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? 'Authorized Staff');
+$dn_creator_role = $dn['creator_role'] ?: ($dn['prepared_by_role'] ?? t('Authorized Staff'));
 
 $wf = [
     'created_by_name'    => $dn_creator_name,
@@ -345,7 +345,7 @@ $wf = [
         <div class="doc-title-box">
             <h2><?= t('DELIVERY NOTE') ?></h2>
             <p><strong><?= t('DN #:') ?></strong> <?= htmlspecialchars($dn_no) ?></p>
-            <p><strong><?= t('Type:') ?></strong> <?= $is_inbound ? 'Inbound (Received)' : 'Outbound (Sent)' ?></p>
+            <p><strong><?= t('Type:') ?></strong> <?= $is_inbound ? t('Inbound (Received)') : t('Outbound (Sent)') ?></p>
             <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($dn['delivery_date'])) ?></p>
             <p><strong><?= t('Status:') ?></strong> <?= strtoupper($dn['status']) ?></p>
         </div>
@@ -382,8 +382,8 @@ $wf = [
         </div>
         <?php else: ?>
         <div class="box">
-            <h3><?= $is_inbound ? 'Received From' : 'Sent To' ?> (<?= $party_label ?>)</h3>
-            <p><strong><?= htmlspecialchars($dn['supplier_name'] ?: 'Local Inventory') ?></strong></p>
+            <h3><?= $is_inbound ? t('Received From') : t('Sent To') ?> (<?= $party_label ?>)</h3>
+            <p><strong><?= htmlspecialchars($dn['supplier_name'] ?: t('Local Inventory')) ?></strong></p>
             <?php if (!empty($dn['supplier_company'])): ?>
             <p><?= htmlspecialchars($dn['supplier_company']) ?></p>
             <?php endif; ?>
@@ -417,7 +417,7 @@ $wf = [
             <?php if (!empty($dn['project_contract_no'])): ?>
             <p><strong><?= t('Contract:') ?></strong> <?= htmlspecialchars($dn['project_contract_no']) ?></p>
             <?php endif; ?>
-            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: 'Staff')) ?></p>
+            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($dn['prepared_by_name'] ?: ($dn_creator_name ?: t('Staff'))) ?></p>
             <?php if ($linked_invoice): ?>
             <p><strong><?= t('Invoice:') ?></strong> <?= htmlspecialchars($linked_invoice['invoice_number']) ?> &mdash; <?= strtoupper(htmlspecialchars($linked_invoice['status'])) ?></p>
             <?php endif; ?>
@@ -431,7 +431,7 @@ $wf = [
                 <th style="width:38px;"><?= t('S/NO') ?></th>
                 <th style="width:120px;">SKU</th>
                 <th><?= t('Item / Description') ?></th>
-                <th style="width:100px;"><?= $is_inbound ? 'Qty Received' : 'Qty Sent' ?></th>
+                <th style="width:100px;"><?= $is_inbound ? t('Qty Received') : t('Qty Sent') ?></th>
                 <th style="width:80px;"><?= t('Unit') ?></th>
             </tr>
         </thead>
@@ -444,7 +444,7 @@ $wf = [
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($item['product_name'] ?? 'Unknown Product') ?></td>
+                <td><?= htmlspecialchars($item['product_name'] ?? t('Unknown Product')) ?></td>
                 <td class="text-right fw-bold"><?= number_format($item['quantity_delivered'], 2) ?></td>
                 <td class="text-center"><?= htmlspecialchars($item['unit'] ?: 'pcs') ?></td>
             </tr>

@@ -190,7 +190,7 @@ global $company_name, $company_logo;
             <div class="row">
                 <div class="col-md-4">
                     <h6><?= t('Budget Name:') ?> <strong><?= htmlspecialchars($budget['category_name']) ?></strong></h6>
-                    <p class="text-muted"><?= htmlspecialchars($budget['category_description'] ?? 'No description') ?></p>
+                    <p class="text-muted"><?= htmlspecialchars($budget['category_description'] ?? t('No description')) ?></p>
                 </div>
                 <div class="col-md-4">
                     <h6><?= t('Period:') ?> <strong><?= date('F Y', mktime(0, 0, 0, $month, 1, $year)) ?></strong></h6>
@@ -432,7 +432,7 @@ global $company_name, $company_logo;
                         $qe_pct   = (float)$utilization_percentage;
                         $qe_bar   = $qe_pct >= 100 ? 'bg-danger' : ($qe_pct >= 80 ? 'bg-warning' : 'bg-success');
                         $qe_badge = $qe_pct >= 100 ? 'bg-danger' : ($qe_pct >= 80 ? 'bg-warning text-dark' : ($qe_pct > 0 ? 'bg-info text-dark' : 'bg-secondary'));
-                        $qe_label = $qe_pct >= 100 ? 'Fully Used' : ($qe_pct >= 80 ? 'Nearly Full' : ($qe_pct > 0 ? 'Partially Used' : 'Unused'));
+                        $qe_label = $qe_pct >= 100 ? t('Fully Used') : ($qe_pct >= 80 ? t('Nearly Full') : ($qe_pct > 0 ? t('Partially Used') : t('Unused')));
                     ?>
                     <div class="mb-3 p-3 rounded border <?= $qe_pct >= 100 ? 'border-danger bg-danger bg-opacity-10' : 'bg-light' ?>">
                         <div class="d-flex justify-content-between align-items-center mb-1">
@@ -662,7 +662,7 @@ $(document).ready(function() {
                     }
                     Swal.fire({
                         icon: 'success',
-                        title: res.posted ? 'Expense Posted to Ledger' : 'Expense Saved',
+                        title: res.posted ? <?= tj('Expense Posted to Ledger') ?> : <?= tj('Expense Saved') ?>,
                         html: html,
                         confirmButtonText: 'OK',
                         confirmButtonColor: '#0d6efd',
@@ -672,7 +672,7 @@ $(document).ready(function() {
                     Swal.fire({
                         icon: 'error',
                         title: <?= tj('Could Not Save Expense') ?>,
-                        text: res.message || 'An unexpected error occurred.',
+                        text: res.message || <?= tj('An unexpected error occurred.') ?>,
                         confirmButtonText: 'OK',
                         confirmButtonColor: '#dc3545'
                     });
@@ -680,7 +680,7 @@ $(document).ready(function() {
             },
             error: function(xhr) {
                 $btn.prop('disabled', false).html(orig);
-                const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : 'Server error — please try again.';
+                const msg = (xhr.responseJSON && xhr.responseJSON.message) ? xhr.responseJSON.message : <?= tj('Server error — please try again.') ?>;
                 Swal.fire({
                     icon: 'error',
                     title: <?= tj('Server Error') ?>,
@@ -715,7 +715,7 @@ function approveBudget(budgetId) {
                         showConfirmButton: false
                     }).then(() => location.reload());
                 } else {
-                    Swal.fire(<?= tj('Error') ?>, res.message || 'Failed to approve budget', 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Failed to approve budget') ?>, 'error');
                 }
             }, 'json');
         }
@@ -744,7 +744,7 @@ function rejectBudget(budgetId) {
                         showConfirmButton: false
                     }).then(() => location.reload());
                 } else {
-                    Swal.fire(<?= tj('Error') ?>, res.message || 'Failed to reject budget', 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Failed to reject budget') ?>, 'error');
                 }
             }, 'json');
         }

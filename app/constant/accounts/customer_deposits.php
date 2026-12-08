@@ -308,7 +308,7 @@ $(function () {
                     Swal.fire({ icon: 'success', title: <?= tj('Advance recorded') ?>, text: res.message, timer: 1600, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not record the advance.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not record the advance.') ?> });
                 }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
@@ -369,7 +369,7 @@ $(function () {
                     Swal.fire({ icon: 'success', title: <?= tj('Deposit applied') ?>, text: res.message, timer: 1600, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not apply the deposit.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not apply the deposit.') ?> });
                 }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },

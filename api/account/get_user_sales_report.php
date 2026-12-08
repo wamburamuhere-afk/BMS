@@ -55,7 +55,7 @@ if ($project_id !== null && !userCan('project', $project_id)) {
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.')]);
     return;
 }
 
@@ -197,7 +197,7 @@ try {
     $rows = [];
     foreach ($byUser as $r) {
         $uid = (int)$r['user_id'];
-        $name = trim($r['user_name']) !== '' ? trim($r['user_name']) : ($r['cashier_name'] ?: 'Unknown');
+        $name = trim($r['user_name']) !== '' ? trim($r['user_name']) : ($r['cashier_name'] ?: t('Unknown'));
         $rows[] = [
             'user_id'      => $uid,
             'name'         => $name,

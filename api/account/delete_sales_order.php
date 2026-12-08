@@ -59,9 +59,9 @@ try {
     $pdo->commit();
     
     // Log Activity
-    $type_label = ($order['is_quote'] == 1) ? 'Quotation' : 'Sales Order';
-    $user_name = $_SESSION['username'] ?? 'User';
-    $order_num = $order['order_number'] ?? 'Unknown';
+    $type_label = ($order['is_quote'] == 1) ? t('Quotation') : t('Sales Order');
+    $user_name = $_SESSION['username'] ?? t('User');
+    $order_num = $order['order_number'] ?? t('Unknown');
     $description = "deleted " . strtolower($type_label) . " #$order_num with id $order_id";
 
     logActivity($pdo, $_SESSION['user_id'], "Delete $type_label", $description);

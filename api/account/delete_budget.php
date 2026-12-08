@@ -62,7 +62,7 @@ try {
     $reversed = count($paid_expenses);
     $msg = $reversed > 0
         ? "Budget deleted and $reversed GL posting(s) reversed."
-        : 'Budget deleted successfully.';
+        : t('Budget deleted successfully.');
 
     logActivity($pdo, $_SESSION['user_id'], "Delete budget",
         "deleted budget with id $budget_id (Category: {$budget['category_id']}, Allocated: {$budget['allocated_amount']}) — $reversed GL posting(s) reversed");

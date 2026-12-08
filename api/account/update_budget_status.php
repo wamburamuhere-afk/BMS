@@ -74,8 +74,8 @@ try {
     }
 
     $msg = ($status === 'rejected' && !empty($paid_expenses))
-        ? 'Budget rejected and ' . count($paid_expenses) . ' GL posting(s) reversed.'
-        : 'Budget status updated successfully.';
+        ? t('Budget rejected and ') . count($paid_expenses) . ' GL posting(s) reversed.'
+        : t('Budget status updated successfully.');
 
     echo json_encode(['success' => true, 'message' => $msg]);
 

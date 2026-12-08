@@ -962,7 +962,7 @@ $(document).ready(function() {
                         </style>
                         <div class="bms-print-footer">
                             <span class="bpf-text">
-                                This document was <strong>Printed</strong> by <strong><?= htmlspecialchars(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= htmlspecialchars($_SESSION['user_role'] ?? 'User') ?></strong> on ${(function(){ const n=new Date(); const d=n.getDate().toString().padStart(2,'0'); const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][n.getMonth()]; const y=n.getFullYear(); const h=n.getHours().toString().padStart(2,'0'); const mi=n.getMinutes().toString().padStart(2,'0'); const s=n.getSeconds().toString().padStart(2,'0'); return d+' '+m+' '+y+' at '+h+':'+mi+':'+s; })()}
+                                This document was <strong>Printed</strong> by <strong><?= htmlspecialchars(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= htmlspecialchars($_SESSION['user_role'] ?? t('User')) ?></strong> on ${(function(){ const n=new Date(); const d=n.getDate().toString().padStart(2,'0'); const m=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][n.getMonth()]; const y=n.getFullYear(); const h=n.getHours().toString().padStart(2,'0'); const mi=n.getMinutes().toString().padStart(2,'0'); const s=n.getSeconds().toString().padStart(2,'0'); return d+' '+m+' '+y+' at '+h+':'+mi+':'+s; })()}
                             </span>
                             <span class="bpf-text bpf-blue">
                                 Powered by BJP Technologies &copy; ${new Date().getFullYear()}, All Rights Reserved.

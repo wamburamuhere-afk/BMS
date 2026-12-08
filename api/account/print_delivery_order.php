@@ -252,7 +252,7 @@ $statusColor  = $statusColors[$do['status']] ?? '#6c757d';
             <?php if (!empty($do['project_name'])): ?><p><strong><?= t('Project:') ?></strong> <?= htmlspecialchars($do['project_name']) ?></p><?php endif; ?>
             <?php if (!empty($do['contract_no'])): ?><p><strong><?= t('Contract No:') ?></strong> <?= htmlspecialchars($do['contract_no']) ?></p><?php endif; ?>
             <?php if (!empty($do['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= htmlspecialchars($do['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong><?= t('Expected Date:') ?></strong> <?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : 'Not specified' ?></p>
+            <p><strong><?= t('Expected Date:') ?></strong> <?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : t('Not specified') ?></p>
             <p><strong><?= t('Created By:') ?></strong> <?= htmlspecialchars($do_creator_name ?: 'N/A') ?></p>
         </div>
         <?php if (!empty($do['driver_name']) || !empty($do['vehicle_number']) || !empty($do['contact_person'])): ?>

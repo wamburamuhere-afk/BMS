@@ -681,7 +681,7 @@ try {
                     .then(response => response.json())
                     .then(data => {
                         if (!data.success) {
-                            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Failed to load data' });
+                            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Failed to load data') ?> });
                             callback({ draw: req.draw, recordsTotal: 0, recordsFiltered: 0, data: [] });
                             return;
                         }
@@ -716,7 +716,7 @@ try {
                 { data: null, orderable: false, render: (d, x, t) => t.type === 'expense' ? (t.expense_account_name || t.category_name || '-') : (t.source_account_name || t.category_name || '-') },
                 { data: 'reference_number', render: d => d || '-' },
                 { data: 'received_by', render: d => `<small>${d || '-'}</small>` },
-                { data: 'username', render: d => `<small class="text-muted">${d || 'System'}</small>` },
+                { data: 'username', render: d => `<small class="text-muted">${d || <?= tj('System') ?>}</small>` },
                 { data: 'amount', className: 'text-end fw-bold pe-4', render: (d, x, t) => { const r = pcRow(t); return `<span class="${r.amountClass}">${r.sign}${r.amount}</span>`; } },
                 { data: null, orderable: false, className: 'text-center d-print-none', render: (d, x, t) => t.receipt_file
                     ? `<a href="${PC_ATTACH_URL}?id=${t.id}" target="_blank" class="text-warning" title="${<?= tj('View Attachment') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-paperclip fs-5"></i></a>`
@@ -888,7 +888,7 @@ document.getElementById('addFundForm').addEventListener('submit', function (e) {
                 Swal.fire({ icon: 'success', title: <?= tj('Fund added') ?>, text: res.message, showConfirmButton: true })
                     .then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not add fund.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not add fund.') ?> });
                 btn.disabled = false; btn.innerHTML = orig;
             }
         })
@@ -917,11 +917,11 @@ function handleFormSubmit(formId, apiEndpoint) {
                 Swal.fire({
                     icon: 'success',
                     title: <?= tj('Success!') ?>,
-                    text: data.message || 'Transaction recorded successfully',
+                    text: data.message || <?= tj('Transaction recorded successfully') ?>,
                     showConfirmButton: true
                 }).then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Failed to save transaction' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Failed to save transaction') ?> });
                 submitBtn.disabled = false;
                 submitBtn.innerHTML = originalText;
             }
@@ -955,7 +955,7 @@ function deleteTransaction(id) {
                 if (data.success) {
                     Swal.fire(<?= tj('Deleted!') ?>, <?= tj('Transaction has been deleted.') ?>, 'success').then(() => location.reload());
                 } else {
-                    Swal.fire(<?= tj('Error!') ?>, data.message || 'Failed to delete.', 'error');
+                    Swal.fire(<?= tj('Error!') ?>, data.message || <?= tj('Failed to delete.') ?>, 'error');
                 }
             });
         }
@@ -1016,7 +1016,7 @@ function viewTransactionDetails(data) {
     document.getElementById('detail_category').innerText = data.category_name || 'N/A';
     document.getElementById('detail_amount').innerText = (isDeposit ? '+' : '-') + amount;
     document.getElementById('detail_amount').className = `fw-bold text-${badgeClass} mb-2`;
-    document.getElementById('detail_amount_type').innerText = (isDeposit ? 'Deposit' : 'Expense') + ' Amount';
+    document.getElementById('detail_amount_type').innerText = (isDeposit ? <?= tj('Deposit') ?> : <?= tj('Expense') ?>) + ' ' + <?= tj('Amount') ?>;
     document.getElementById('detail_reference').innerText    = data.reference_number || 'N/A';
     document.getElementById('detail_received_by').innerText  = data.received_by || 'N/A';
     document.getElementById('detail_department').innerText   = data.department || 'N/A';
@@ -1026,7 +1026,7 @@ function viewTransactionDetails(data) {
     document.getElementById('detail_receipt_type').innerText   = data.receipt_type ? data.receipt_type.charAt(0).toUpperCase() + data.receipt_type.slice(1) : 'N/A';
     document.getElementById('detail_receipt_number').innerText = data.receipt_number || 'N/A';
     document.getElementById('detail_description').innerText    = data.description || 'N/A';
-    document.getElementById('detail_user').innerText      = data.username || 'System';
+    document.getElementById('detail_user').innerText      = data.username || <?= tj('System') ?>;
     document.getElementById('detail_timestamp').innerText = data.created_at;
 
     const attachEl = document.getElementById('detail_attachment');
@@ -1186,7 +1186,7 @@ document.getElementById('pettyAccountForm').addEventListener('submit', function 
                 Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: <?= tj('Petty cash account updated') ?>, showConfirmButton: true })
                     .then(() => window.location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Failed to update account' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Failed to update account') ?> });
                 btn.disabled = false; btn.innerHTML = orig;
             }
         })

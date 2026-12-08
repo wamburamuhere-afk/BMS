@@ -56,7 +56,7 @@ function amountToWords($n) {
 $amount_words = amountToWords($t['amount']) . ' ' . bmsCurrencyUnitWord() . ' Only';   // TZS → "Shillings" as before
 
 // Prepared by full name
-$prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?: ($t['username'] ?? 'Unknown');
+$prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?: ($t['username'] ?? t('Unknown'));
 
 ?>
 <!DOCTYPE html>
@@ -224,7 +224,7 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
                         $mode = strtolower($t['payment_mode'] ?? 'cash');
                         echo $mode === 'cheque'
                             ? '' . t('Cheque') . ' &mdash; <span style="color:#495057;">' . htmlspecialchars($t['cheque_number'] ?: 'N/A') . '</span>'
-                            : 'Cash';
+                            : t('Cash');
                     ?>
                 </div>
             </div>
@@ -244,7 +244,7 @@ $prepared_by = trim(($t['first_name'] ?? '') . ' ' . ($t['last_name'] ?? '')) ?:
         <div class="row g-3">
             <div class="col-4">
                 <div class="v-label"><?= t('Category / Account') ?></div>
-                <div class="v-value"><?= htmlspecialchars($t['category_name'] ?: 'General') ?></div>
+                <div class="v-value"><?= htmlspecialchars($t['category_name'] ?: t('General')) ?></div>
             </div>
             <div class="col-4">
                 <div class="v-label"><?= t('Reference No.') ?></div>

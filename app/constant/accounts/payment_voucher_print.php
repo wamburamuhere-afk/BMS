@@ -302,7 +302,7 @@ $hasPayment = paymentAccountsHasAny($pa);
             <p style="font-size: 16px; font-weight: 800; color: #0d6efd; margin-top: 2px;"><?= htmlspecialchars($v['payee_name']) ?></p>
             <div style="margin-top: 10px;">
                 <p><strong><?= t('Expense Category:') ?></strong></p>
-                <p><?= htmlspecialchars($v['expense_account_name'] ?: 'Uncategorized') ?></p>
+                <p><?= htmlspecialchars($v['expense_account_name'] ?: t('Uncategorized')) ?></p>
             </div>
         </div>
         <div class="box">
@@ -310,7 +310,7 @@ $hasPayment = paymentAccountsHasAny($pa);
             <p><strong><?= t('Payment Method:') ?></strong> <?= strtoupper(str_replace('_', ' ', $v['payment_method'])) ?></p>
             <p><strong><?= t('Reference No:') ?></strong> <?= htmlspecialchars($v['reference_number'] ?: 'N/A') ?></p>
             <hr style="margin: 8px 0; border: none; border-top: 1px solid #dee2e6;">
-            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($v['prepared_by_name'] ?? 'Staff') ?></p>
+            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($v['prepared_by_name'] ?? t('Staff')) ?></p>
         </div>
     </div>
 

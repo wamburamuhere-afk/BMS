@@ -310,7 +310,7 @@ $(function () {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('addTransferModal')).hide();
                     Swal.fire({ icon: 'success', title: <?= tj('Created!') ?>, text: res.message, showConfirmButton: true }).then(() => location.reload());
-                } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not create the transfer.' }); }
+                } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not create the transfer.') ?> }); }
             },
             error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }

@@ -61,7 +61,7 @@ try {
     // By department (count) + by status (count)
     $byDept = []; $byStatus = [];
     foreach ($rows as $r) {
-        $d = $r['department'] ?: 'Unassigned';
+        $d = $r['department'] ?: t('Unassigned');
         $byDept[$d] = ($byDept[$d] ?? 0) + 1;
         $s = $r['status'] ?: 'unknown';
         $byStatus[$s] = ($byStatus[$s] ?? 0) + 1;
@@ -70,7 +70,7 @@ try {
 
     // Salary by department
     $salByDept = [];
-    foreach ($rows as $r) { $d = $r['department'] ?: 'Unassigned'; $salByDept[$d] = ($salByDept[$d] ?? 0) + (float)$r['basic_salary']; }
+    foreach ($rows as $r) { $d = $r['department'] ?: t('Unassigned'); $salByDept[$d] = ($salByDept[$d] ?? 0) + (float)$r['basic_salary']; }
     arsort($salByDept);
 
     echo json_encode([

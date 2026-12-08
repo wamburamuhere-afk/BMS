@@ -106,7 +106,7 @@ try {
         ]);
     }
 
-    $glNote = ($current === 'approved') ? ' GL entries reversed.' : '';
+    $glNote = ($current === 'approved') ? t(' GL entries reversed.') : '';
     echo json_encode(['success' => true, 'message' => "Invoice $num sent back to Pending.$glNote"]);
 
 } catch (Exception $e) {

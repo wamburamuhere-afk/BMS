@@ -310,7 +310,7 @@ if (!$is_admin && isset($_GET['debug'])) {
                         <tr>
                             <td class="ps-3 text-center text-muted small fw-bold"><?= $sn++ ?></td>
                             <td class="ps-3"><code>#<?= $shift['shift_id'] ?></code></td>
-                            <td class="fw-bold text-dark"><?= htmlspecialchars($shift['username'] ?? 'Unknown') ?></td>
+                            <td class="fw-bold text-dark"><?= htmlspecialchars($shift['username'] ?? t('Unknown')) ?></td>
                             <td class="small text-muted"><?= date('M d, y | h:i A', strtotime($shift['start_time'])) ?></td>
                             <td class="small text-muted"><?= $shift['end_time'] ? date('M d, y | h:i A', strtotime($shift['end_time'])) : '-' ?></td>
                             <td class="text-end"><?= format_currency($shift['starting_cash']) ?></td>
@@ -335,7 +335,7 @@ if (!$is_admin && isset($_GET['debug'])) {
                                         <li>
                                             <a class="dropdown-item py-2 edit-shift-btn" href="#" 
                                                data-id="<?= $shift['shift_id'] ?>"
-                                               data-user="<?= htmlspecialchars($shift['username'] ?? 'Unknown') ?>"
+                                               data-user="<?= htmlspecialchars($shift['username'] ?? t('Unknown')) ?>"
                                                data-opening="<?= $shift['starting_cash'] ?>"
                                                data-closing="<?= $shift['ending_cash'] ?>"
                                                data-status="<?= $shift['status'] ?>">

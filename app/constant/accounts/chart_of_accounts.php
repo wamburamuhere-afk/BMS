@@ -310,7 +310,7 @@ try {
     <div class="fixed-print-footer d-none d-print-block">
         <div class="mx-auto" style="width: 90%; border-top: 1px solid #eee; padding-top: 10px;">
             <p class="mb-0 text-muted" style="font-size: 10pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                 <?= t('This document was Printed by') ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+                 <?= t('This document was Printed by') ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
             </p>
             <p class="mb-0 fw-bold text-primary" style="font-size: 10pt; letter-spacing: 0.5px; white-space: nowrap;">
                 <?= t('Powered By BJP Technologies ©') ?> <?= date('Y') ?><?= t(', All Rights Reserved') ?>
@@ -1143,7 +1143,7 @@ function openAccountView(accountId) {
         .then(r => r.json())
         .then(data => {
             if (!data.success) {
-                document.getElementById('avDetails').innerHTML = `<div class="alert alert-danger">${escapeHtml(data.message || 'Failed to load account')}</div>`;
+                document.getElementById('avDetails').innerHTML = `<div class="alert alert-danger">${escapeHtml(data.message || <?= tj('Failed to load account') ?>)}</div>`;
                 return;
             }
             renderAccountView(data);
@@ -1541,9 +1541,9 @@ document.getElementById('accountForm').addEventListener('submit', function(e) {
             // §UI-2/4: hide modal + redraw the AJAX table (no full page reload), then SweetAlert
             bootstrap.Modal.getInstance(document.getElementById('accountModal'))?.hide();
             $('#accountsTable').DataTable().ajax.reload(null, false);
-            Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: data.message || 'Account saved', timer: 2000, showConfirmButton: false });
+            Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: data.message || <?= tj('Account saved') ?>, timer: 2000, showConfirmButton: false });
         } else {
-            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Error saving account' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Error saving account') ?> });
         }
     })
     .catch(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }))
@@ -1568,10 +1568,10 @@ document.getElementById('categoryForm').addEventListener('submit', function(e) {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('categoryModal'))?.hide();
             // Category sidebar is server-rendered → refresh after the toast.
-            Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: data.message || 'Category saved', timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: data.message || <?= tj('Category saved') ?>, timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Error saving category' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Error saving category') ?> });
             saveBtn.disabled = false;
             spinner.classList.add('d-none');
         }
@@ -1596,10 +1596,10 @@ document.getElementById('deleteForm').addEventListener('submit', function(e) {
     .then(data => {
         if (data.success) {
             bootstrap.Modal.getInstance(document.getElementById('deleteModal'))?.hide();
-            Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: data.message || 'Deleted', timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: data.message || <?= tj('Deleted') ?>, timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || 'Error deleting item' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: data.message || <?= tj('Error deleting item') ?> });
             deleteBtn.disabled = false;
             spinner.classList.add('d-none');
         }

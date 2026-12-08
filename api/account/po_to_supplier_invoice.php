@@ -192,8 +192,8 @@ try {
     echo json_encode([
         'success'     => true,
         'message'     => $is_partial
-            ? 'Invoice created for the remaining balance (' . number_format($amount, 0) . ').'
-            : 'Invoice created successfully',
+            ? t('Invoice created for the remaining balance (') . number_format($amount, 0) . ').'
+            : t('Invoice created successfully'),
         'invoice_id'  => $invoice_id,
         'invoice_ref' => $invoice_ref,
         'is_partial'  => $is_partial,

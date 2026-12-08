@@ -459,7 +459,7 @@ $period_entry_count = count($transactions);
                 </div>
                 <div class="card-body">
                     <p class="text-muted small mb-0">
-                        <?= nl2br(htmlspecialchars($account['description'] ?: 'No description provided for this account.')) ?>
+                        <?= nl2br(htmlspecialchars($account['description'] ?: t('No description provided for this account.'))) ?>
                     </p>
                 </div>
             </div>
@@ -605,7 +605,7 @@ $period_entry_count = count($transactions);
             <div class="d-flex gap-2 mb-3 d-print-none" id="glTabBar">
                 <button class="btn btn-primary btn-sm" id="tabSubLedger" onclick="switchGlTab('sub')">
                     <i class="bi bi-people-fill me-1"></i>
-                    <?= $is_ap_control ? 'Payable by Vendor' : 'Receivable by Customer' ?>
+                    <?= $is_ap_control ? t('Payable by Vendor') : t('Receivable by Customer') ?>
                 </button>
                 <button class="btn btn-outline-secondary btn-sm" id="tabFullGL" onclick="switchGlTab('gl')">
                     <i class="bi bi-journal-text me-1"></i> <?= t('Full GL Ledger') ?>
@@ -639,7 +639,7 @@ $period_entry_count = count($transactions);
                             <?php $currency = get_setting('currency', 'TZS'); $slSn = 1; ?>
                             <?php foreach ($apSubLedger as $v): ?>
                                 <?php
-                                    $vType  = $v['vendor_type'] === 'sub_contractor' ? 'Sub-contractor' : 'Supplier';
+                                    $vType  = $v['vendor_type'] === 'sub_contractor' ? t('Sub-contractor') : t('Supplier');
                                     $vClass = $v['vendor_type'] === 'sub_contractor' ? 'bg-purple text-white' : 'bg-primary text-white';
                                     $stmtUrl = getUrl('vendor_statement') . '?vendor_id=' . (int)$v['supplier_id'] . '&vendor_type=' . urlencode($v['vendor_type']);
                                 ?>
@@ -761,7 +761,7 @@ $period_entry_count = count($transactions);
             <div class="card border-0 shadow-sm mb-4" id="glLedgerSection"
                  <?= ($is_ap_control && count($apSubLedger) > 0) || ($is_ar_control && count($arSubLedger) > 0) ? 'style="display:none"' : '' ?>>
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2 d-print-none">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text text-primary me-1"></i> <?= ($is_ap_control || $is_ar_control) ? 'Full GL Ledger' : (count($children) > 0 ? "This account's own ledger" : 'Ledger') ?></h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text text-primary me-1"></i> <?= ($is_ap_control || $is_ar_control) ? t('Full GL Ledger') : (count($children) > 0 ? "This account's own ledger" : t('Ledger')) ?></h6>
                     <div class="d-flex align-items-center gap-2">
                         <div class="btn-group btn-group-sm" role="group" aria-label="<?= htmlspecialchars(t('Filter by side')) ?>">
                             <input type="radio" class="btn-check" name="ledgerSide" id="side_all" value="" checked onchange="applyLedgerSide(this.value)">
@@ -1173,7 +1173,7 @@ $period_entry_count = count($transactions);
                         Swal.fire({ icon: 'success', title: <?= tj('Reconciled') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                             .then(() => location.reload());
                     } else {
-                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Could not reconcile.' });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not reconcile.') ?> });
                     }
                 },
                 error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }

@@ -53,7 +53,7 @@ $items = $stmtItems->fetchAll();
 $grouped_items = [];
 $total_amount = 0;
 foreach ($items as $item) {
-    $type = $item['account_type'] ?? 'Uncategorized';
+    $type = $item['account_type'] ?? t('Uncategorized');
     if (!isset($grouped_items[$type])) {
         $grouped_items[$type] = [];
     }
@@ -139,14 +139,14 @@ $statusClass = get_status_badge($journal['status']);
                                 <div class="avatar-sm bg-light rounded-circle d-flex align-items-center justify-content-center me-2" style="width: 32px; height: 32px;">
                                     <i class="bi bi-person text-primary"></i>
                                 </div>
-                                <p class="mb-0 fw-medium text-dark"><?php echo htmlspecialchars($journal['created_by_name'] ?? 'System'); ?></p>
+                                <p class="mb-0 fw-medium text-dark"><?php echo htmlspecialchars($journal['created_by_name'] ?? t('System')); ?></p>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label class="text-muted small text-uppercase fw-bold mb-2 d-block"><?= t('Last Modified') ?></label>
                             <p class="mb-0 fw-medium text-dark">
                                 <i class="bi bi-clock-history me-2 text-info"></i>
-                                <?php echo $journal['updated_at'] ? date('M d, Y H:i', strtotime($journal['updated_at'])) : 'Never'; ?>
+                                <?php echo $journal['updated_at'] ? date('M d, Y H:i', strtotime($journal['updated_at'])) : t('Never'); ?>
                             </p>
                         </div>
                     </div>
@@ -339,10 +339,10 @@ $statusClass = get_status_badge($journal['status']);
                 success: function (res) {
                     if (res && res.success) {
                         logReportAction(opts.logAction, 'User ' + opts.logVerb + ' journal entry #' + JOURNAL_REF);
-                        Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, text: res.message || 'Done.', timer: 2000, showConfirmButton: false })
+                        Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, text: res.message || <?= tj('Done.') ?>, timer: 2000, showConfirmButton: false })
                             .then(function () { location.reload(); });
                     } else {
-                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) ? res.message : 'Action failed.' });
+                        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) ? res.message : <?= tj('Action failed.') ?> });
                     }
                 },
                 error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); }

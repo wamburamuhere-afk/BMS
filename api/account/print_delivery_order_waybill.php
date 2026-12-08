@@ -216,7 +216,7 @@ $accent = getSetting('print_template_color_do_waybill', '#0f766e');
         </div>
         <div class="band">
             <div class="band-title"><?= t('Expected Date') ?></div>
-            <div class="band-value" style="font-size:11px;"><?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : 'Not specified' ?></div>
+            <div class="band-value" style="font-size:11px;"><?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : t('Not specified') ?></div>
         </div>
     </div>
 

@@ -266,7 +266,7 @@ function loadStatement() {
         Swal.close();
         if (!res.success) {
             // §UI-4 — error via SweetAlert2
-            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || 'Failed to load statement.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Failed to load statement.') ?> });
             return;
         }
         const rows = res.data || [];

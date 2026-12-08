@@ -228,7 +228,7 @@ $accent = getSetting('print_template_color_do_convoy', '#374151');
     <?php if (!empty($do['contact_person']) || !empty($do['expected_date'])): ?>
     <div class="section-body" style="margin-bottom:18px;">
         <?php if (!empty($do['contact_person'])): ?><p><strong><?= t('Site Contact:') ?></strong> <?= htmlspecialchars($do['contact_person']) ?><?= !empty($do['contact_phone']) ? ' — ' . htmlspecialchars($do['contact_phone']) : '' ?></p><?php endif; ?>
-        <p><strong><?= t('Expected Date:') ?></strong> <?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : 'Not specified' ?></p>
+        <p><strong><?= t('Expected Date:') ?></strong> <?= !empty($do['expected_date']) ? date('d M Y', strtotime($do['expected_date'])) : t('Not specified') ?></p>
     </div>
     <?php endif; ?>
 

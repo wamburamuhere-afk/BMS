@@ -51,8 +51,8 @@ try {
     $stmt_info->execute([$order_id]);
     $order_info = $stmt_info->fetch(PDO::FETCH_ASSOC);
     
-    $type_label = ($order_info['is_quote'] == 1) ? 'Quotation' : 'Sales Order';
-    $user_name = $_SESSION['username'] ?? 'User';
+    $type_label = ($order_info['is_quote'] == 1) ? t('Quotation') : t('Sales Order');
+    $user_name = $_SESSION['username'] ?? t('User');
     $order_number = $order_info['order_number'];
     
     $description = "$user_name updated $type_label #$order_number status to " . ucfirst($status);

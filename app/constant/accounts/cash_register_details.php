@@ -109,7 +109,7 @@ $expected_balance = $shift['starting_cash'] + $cash_sales + $cash_in - $cash_out
                         </li>
                         <li class="list-group-item d-flex justify-content-between px-0">
                             <span class="text-muted"><?= t('Closed By') ?></span>
-                            <span><?= htmlspecialchars($shift['closed_by_name'] ?: 'System') ?></span>
+                            <span><?= htmlspecialchars($shift['closed_by_name'] ?: t('System')) ?></span>
                         </li>
                         <?php endif; ?>
                     </ul>

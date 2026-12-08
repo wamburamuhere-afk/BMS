@@ -137,8 +137,8 @@ try {
 
         // Snapshot creator info
         $creator_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-        if (empty($creator_name)) $creator_name = $_SESSION['username'] ?? 'System';
-        $creator_role = $_SESSION['user_role'] ?? 'Staff';
+        if (empty($creator_name)) $creator_name = $_SESSION['username'] ?? t('System');
+        $creator_role = $_SESSION['user_role'] ?? t('Staff');
 
         $stmt = $pdo->prepare("
             INSERT INTO purchase_orders (

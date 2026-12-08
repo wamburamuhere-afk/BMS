@@ -199,7 +199,7 @@ $accent = getSetting('print_template_color_rfq_minimal', '#1a7ea8');
 
     <!-- RFQ META (real fields only) -->
     <div class="rfq-meta-row">
-        <div><strong><?= t('Response Deadline') ?></strong><?= !empty($rfq['deadline_date']) ? date('d M Y', strtotime($rfq['deadline_date'])) : 'Not specified' ?></div>
+        <div><strong><?= t('Response Deadline') ?></strong><?= !empty($rfq['deadline_date']) ? date('d M Y', strtotime($rfq['deadline_date'])) : t('Not specified') ?></div>
         <?php if (!empty($rfq['project_name'])): ?><div><strong><?= t('Project') ?></strong><?= htmlspecialchars($rfq['project_name']) ?></div><?php endif; ?>
         <?php if (!empty($rfq['project_contract_no'])): ?><div><strong><?= t('Contract No') ?></strong><?= htmlspecialchars($rfq['project_contract_no']) ?></div><?php endif; ?>
         <?php if (!empty($rfq['warehouse_name'])): ?><div><strong><?= wLabel('Warehouse', 'Shop') ?></strong><?= htmlspecialchars($rfq['warehouse_name']) ?></div><?php endif; ?>
