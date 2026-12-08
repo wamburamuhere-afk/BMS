@@ -954,7 +954,7 @@ $(document).ready(function() {
             },
             {
                 data: 'depreciation_method',
-                render: data => data ? (data === 'straight_line' ? <?= tj('Straight Line') ?> : 'Reducing Balance') : '<span class="text-muted small">—</span>',
+                render: data => data ? (data === 'straight_line' ? <?= tj('Straight Line') ?> : <?= tj('Reducing Balance') ?>) : '<span class="text-muted small">—</span>',
                 createdCell: (td) => $(td).attr('data-label', 'Dep. Method')
             },
             {
