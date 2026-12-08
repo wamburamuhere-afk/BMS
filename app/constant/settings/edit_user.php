@@ -31,7 +31,7 @@ try {
     $stmt = $pdo->query("SELECT role_id, role_name FROM roles WHERE 1=1" . restaurantReadyRolesHideSql($pdo, 'roles') . " ORDER BY role_name");
     $roles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    $errors['database'] = t('Error fetching roles:') . ' ' . $e->getMessage();
+    $errors['database'] = strtr(t('Error fetching roles: {0}'), ['{0}' => $e->getMessage()]);
 }
 
 // Initialize variables
@@ -50,7 +50,7 @@ if ($user_id > 0) {
         $stmt->execute([$user_id]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
-        $errors['database'] = t('Error fetching user:') . ' ' . $e->getMessage();
+        $errors['database'] = strtr(t('Error fetching user: {0}'), ['{0}' => $e->getMessage()]);
     }
 }
 
@@ -198,7 +198,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $errors['database'] = t('Error updating user. Please try again.');
             }
         } catch (PDOException $e) {
-            $errors['database'] = t('Database error:') . ' ' . $e->getMessage();
+            $errors['database'] = strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()]);
         }
     }
 }

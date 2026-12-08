@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/product_import.php — bulk product import from a CSV (Smart POS).
  *
@@ -174,7 +175,7 @@ if (!function_exists('piColumns')) {
             $taken[$code] = true;
             return $code;
         }
-        throw new RuntimeException('Could not generate a unique code.');
+        throw new RuntimeException(t('Could not generate a unique code.'));
     }
 
     function piSku(): string

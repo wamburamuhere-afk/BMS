@@ -14,7 +14,7 @@ require_once __DIR__ . '/../../core/workflow.php';
 if (!isAuthenticated()) die('Unauthorized');
 
 $rfq_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if (!$rfq_id) die('Invalid RFQ ID');
+if (!$rfq_id) die(t('Invalid RFQ ID'));
 assertScopeForRecordHtml('rfq', 'rfq_id', $rfq_id);
 
 global $pdo;
@@ -35,7 +35,7 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$rfq_id]);
 $rfq = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$rfq) die('RFQ not found');
+if (!$rfq) die(t('RFQ not found'));
 
 $stmt2 = $pdo->prepare("SELECT * FROM rfq_items WHERE rfq_id = ? ORDER BY item_order");
 $stmt2->execute([$rfq_id]);
@@ -82,7 +82,7 @@ $accent = getSetting('print_template_color_rfq_striped', '#d9601a');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>RFQ #<?= htmlspecialchars($rfq['rfq_number']) ?></title>
+    <title><?= t('RFQ #') ?><?= htmlspecialchars($rfq['rfq_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -164,8 +164,8 @@ $accent = getSetting('print_template_color_rfq_striped', '#d9601a');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= t('Print') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= t('Close') ?></button>
     </div>
 
 
@@ -176,14 +176,14 @@ $accent = getSetting('print_template_color_rfq_striped', '#d9601a');
     <div class="letter-header">
         <div class="company-block">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
         </div>
         <div class="meta">
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($rfq['rfq_date'])) ?></p>
-            <p><strong>RFQ #:</strong> <?= htmlspecialchars($rfq['rfq_number']) ?></p>
-            <p><strong>Status:</strong> <?= strtoupper($status) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($rfq['rfq_date'])) ?></p>
+            <p><strong><?= t('RFQ #:') ?></strong> <?= htmlspecialchars($rfq['rfq_number']) ?></p>
+            <p><strong><?= t('Status:') ?></strong> <?= strtoupper($status) ?></p>
         </div>
     </div>
 
@@ -205,7 +205,7 @@ $accent = getSetting('print_template_color_rfq_striped', '#d9601a');
 
     <!-- TO -->
     <div class="to-block">
-        <div class="label">To</div>
+        <div class="label"><?= t('To') ?></div>
         <p><strong><?= htmlspecialchars($rfq['supplier_name'] ?? '—') ?></strong></p>
         <?php if (!empty($rfq['supplier_company'])): ?><p><?= htmlspecialchars($rfq['supplier_company']) ?></p><?php endif; ?>
         <?php if (!empty($rfq['s_postal_address'])): ?><p><?= htmlspecialchars($rfq['s_postal_address']) ?></p><?php endif; ?>
@@ -220,30 +220,30 @@ $accent = getSetting('print_template_color_rfq_striped', '#d9601a');
     </div>
 
     <!-- SUBJECT -->
-    <div class="subject-line">SUBJECT: <span>REQUEST FOR QUOTATION (RFQ)</span></div>
+    <div class="subject-line"><?= t('SUBJECT:') ?> <span><?= t('REQUEST FOR QUOTATION (RFQ)') ?></span></div>
 
     <!-- RFQ META (real fields only) -->
     <div class="rfq-meta-row">
-        <div><strong>Response Deadline</strong><?= !empty($rfq['deadline_date']) ? date('d M Y', strtotime($rfq['deadline_date'])) : 'Not specified' ?></div>
-        <?php if (!empty($rfq['project_name'])): ?><div><strong>Project</strong><?= htmlspecialchars($rfq['project_name']) ?></div><?php endif; ?>
-        <?php if (!empty($rfq['project_contract_no'])): ?><div><strong>Contract No</strong><?= htmlspecialchars($rfq['project_contract_no']) ?></div><?php endif; ?>
+        <div><strong><?= t('Response Deadline') ?></strong><?= !empty($rfq['deadline_date']) ? date('d M Y', strtotime($rfq['deadline_date'])) : t('Not specified') ?></div>
+        <?php if (!empty($rfq['project_name'])): ?><div><strong><?= t('Project') ?></strong><?= htmlspecialchars($rfq['project_name']) ?></div><?php endif; ?>
+        <?php if (!empty($rfq['project_contract_no'])): ?><div><strong><?= t('Contract No') ?></strong><?= htmlspecialchars($rfq['project_contract_no']) ?></div><?php endif; ?>
         <?php if (!empty($rfq['warehouse_name'])): ?><div><strong><?= wLabel('Warehouse', 'Shop') ?></strong><?= htmlspecialchars($rfq['warehouse_name']) ?></div><?php endif; ?>
-        <div><strong>Created By</strong><?= htmlspecialchars($rfq['username'] ?? 'N/A') ?></div>
+        <div><strong><?= t('Created By') ?></strong><?= htmlspecialchars($rfq['username'] ?? 'N/A') ?></div>
     </div>
 
     <!-- ITEMS TABLE -->
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">No.</th>
-                <th>Item / Description</th>
-                <th class="text-center" style="width:120px;">Unit</th>
-                <th class="text-right" style="width:100px;">Qty</th>
+                <th class="text-center" style="width:38px;"><?= t('No.') ?></th>
+                <th><?= t('Item / Description') ?></th>
+                <th class="text-center" style="width:120px;"><?= t('Unit') ?></th>
+                <th class="text-right" style="width:100px;"><?= t('Qty') ?></th>
             </tr>
         </thead>
         <tbody>
             <?php if (empty($items)): ?>
-                <tr><td colspan="4" style="text-align:center;color:#999;padding:20px;">No items found</td></tr>
+                <tr><td colspan="4" style="text-align:center;color:#999;padding:20px;"><?= t('No items found') ?></td></tr>
             <?php else: ?>
                 <?php foreach ($items as $i => $item): ?>
                 <tr>
@@ -257,7 +257,7 @@ $accent = getSetting('print_template_color_rfq_striped', '#d9601a');
         </tbody>
     </table>
 
-    <div class="closing-line">Sincerely,</div>
+    <div class="closing-line"><?= t('Sincerely,') ?></div>
 
     <?php require ROOT_DIR . '/includes/workflow_signature_row.php'; ?>
     </div>

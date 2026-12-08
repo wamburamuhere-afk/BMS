@@ -12,13 +12,13 @@ require_once __DIR__ . '/../../core/mobile_auth.php'; mobileBearerAuth(); mobile
 
 if (!isAuthenticated()) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Not authenticated']);
+    echo json_encode(['success' => false, 'message' => t('Not authenticated')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'POST required']);
+    echo json_encode(['success' => false, 'message' => t('POST required')]);
     exit;
 }
 
@@ -46,12 +46,12 @@ if (preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 
 if (!in_array($type, ['cash_in', 'cash_out'], true)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'type must be cash_in or cash_out']);
+    echo json_encode(['success' => false, 'message' => t('type must be cash_in or cash_out')]);
     exit;
 }
 if ($amount <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Amount must be greater than zero']);
+    echo json_encode(['success' => false, 'message' => t('Amount must be greater than zero')]);
     exit;
 }
 
@@ -86,7 +86,7 @@ try {
 
     if (!$shiftId) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'No open shift found. Open a shift first.']);
+        echo json_encode(['success' => false, 'message' => t('No open shift found. Open a shift first.')]);
         exit;
     }
 
@@ -96,15 +96,15 @@ try {
          VALUES (?, ?, ?, ?, 'cash', ?, ?, NOW())"
     )->execute([$crt_client_uuid ?: null, $shiftId, $type, $amount, $reason ?: null, $userId]);
 
-    $label = $type === 'cash_in' ? 'Cash in' : 'Cash out';
+    $label = $type === 'cash_in' ? t('Cash in') : t('Cash out');
     echo json_encode([
         'success'  => true,
-        'message'  => "$label of TZS " . number_format($amount, 2) . t(" recorded."),
+        'message'  => strtr(t('{0} of TZS {1} recorded.'), ['{0}' => $label, '{1}' => (number_format($amount,2))]),
         'shift_id' => (int)$shiftId,
     ]);
 
 } catch (Throwable $e) {
     error_log('quick_cash_drawer error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

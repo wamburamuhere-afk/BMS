@@ -6,7 +6,7 @@ global $pdo;
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -15,7 +15,7 @@ $supplier_id = $_GET['id'] ?? null;
 
 if (empty($supplier_id)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Supplier ID is required')]);
     exit();
 }
 
@@ -70,5 +70,5 @@ if ($supplier) {
     echo json_encode(['success' => true, 'data' => $supplier]);
 } else {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier not found']);
+    echo json_encode(['success' => false, 'message' => t('Supplier not found')]);
 }

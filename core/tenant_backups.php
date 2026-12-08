@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_backups.php
  * -----------------------
@@ -136,21 +137,21 @@ if (!function_exists('bmsBackupVerifyZip')) {
     {
         $z = new ZipArchive();
         if ($z->open($zipPath, ZipArchive::CHECKCONS) !== true) {
-            throw new Exception('written ZIP fails the consistency check');
+            throw new Exception(t('written ZIP fails the consistency check'));
         }
         try {
-            if ($z->locateName('manifest.json') === false) throw new Exception('written ZIP has no manifest.json');
+            if ($z->locateName('manifest.json') === false) throw new Exception(t('written ZIP has no manifest.json'));
             $stat = $z->statName('database.sql');
-            if ($stat === false || $stat['size'] <= 0) throw new Exception('written ZIP has no database.sql');
+            if ($stat === false || $stat['size'] <= 0) throw new Exception(t('written ZIP has no database.sql'));
 
             $fp = $z->getStream('database.sql');
-            if (!$fp) throw new Exception('cannot read database.sql back');
+            if (!$fp) throw new Exception(t('cannot read database.sql back'));
             // Keep only the tail while streaming; dumps can be large.
             $tail = '';
             while (!feof($fp)) $tail = substr($tail . fread($fp, 65536), -256);
             fclose($fp);
             if (substr(rtrim($tail), -strlen('SET FOREIGN_KEY_CHECKS=1;')) !== 'SET FOREIGN_KEY_CHECKS=1;') {
-                throw new Exception('database.sql is truncated (missing closing line)');
+                throw new Exception(t('database.sql is truncated (missing closing line)'));
             }
         } finally {
             $z->close();

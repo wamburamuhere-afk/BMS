@@ -200,9 +200,9 @@ includeHeader();
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
                     <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('summit'); return false;">Summit</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('wave'); return false;">Wave</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('onyx'); return false;">Onyx</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('summit'); return false;"><?= t('Summit') ?></a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('wave'); return false;"><?= t('Wave') ?></a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printInvoiceDoc('onyx'); return false;"><?= t('Onyx') ?></a></li>
                 </ul>
             </div>
             <?php
@@ -290,9 +290,9 @@ includeHeader();
                     $inv_pa  = floatval($invoice['paid_amount']);
                     $inv_bd  = floatval($invoice['balance_due']);
                     $inv_pct = $inv_gt > 0 ? min(100, round($inv_pa / $inv_gt * 100)) : 0;
-                    if ($inv_pct >= 100)     { $pay_chip = '<span class="badge bg-success">Fully Paid</span>';        $pay_bar = 'bg-success'; }
-                    elseif ($inv_pct > 0)   { $pay_chip = '<span class="badge bg-warning text-dark">Partial</span>'; $pay_bar = 'bg-warning'; }
-                    else                    { $pay_chip = '<span class="badge bg-danger">Unpaid</span>';              $pay_bar = 'bg-danger';  }
+                    if ($inv_pct >= 100)     { $pay_chip = '<span class="badge bg-success">' . t('Fully Paid') . '</span>';        $pay_bar = 'bg-success'; }
+                    elseif ($inv_pct > 0)   { $pay_chip = '<span class="badge bg-warning text-dark">' . t('Partial') . '</span>'; $pay_bar = 'bg-warning'; }
+                    else                    { $pay_chip = '<span class="badge bg-danger">' . t('Unpaid') . '</span>';              $pay_bar = 'bg-danger';  }
                     ?>
                     <div class="d-flex align-items-start gap-3">
                         <div class="bg-primary bg-opacity-10 p-2 rounded-circle flex-shrink-0">
@@ -383,7 +383,7 @@ includeHeader();
                                     <td class="text-end pe-4 font-monospace pt-3"><?= number_format($subtotal, 2) ?></td>
                                 </tr>
                                 <tr>
-                                    <td colspan="4" class="text-end text-muted">VAT (18%):</td>
+                                    <td colspan="4" class="text-end text-muted"><?= t('VAT (18%):') ?></td>
                                     <td class="text-end pe-4 font-monospace"><?= number_format($invoice['tax_amount'], 2) ?></td>
                                 </tr>
                                 <?php if (floatval($invoice['discount_amount']) > 0): ?>
@@ -834,14 +834,14 @@ function revertToPending(invId, invNum, currentStatus) {
                 Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }, 'json').fail(function(xhr) {
-            Swal.fire(<?= tj('Error') ?>, 'Request failed (' + xhr.status + '). Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Request failed (') ?> + xhr.status + '). Please try again.', 'error');
         });
     });
 }
 
 function cancelInvoice(invId, invNum, currentStatus) {
     const glNote = ['approved','overdue','partial'].includes(currentStatus)
-        ? '<br><br>The GL revenue entry will be reversed and any linked Sales Order quantities will be freed.'
+        ? '<br><br>'+<?= tj('The GL revenue entry will be reversed and any linked Sales Order quantities will be freed.') ?>+''
         : '';
     Swal.fire({
         title: <?= tj('Cancel Invoice?') ?>,
@@ -862,7 +862,7 @@ function cancelInvoice(invId, invNum, currentStatus) {
                 Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }, 'json').fail(function(xhr) {
-            Swal.fire(<?= tj('Error') ?>, 'Request failed (' + xhr.status + '). Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Request failed (') ?> + xhr.status + '). Please try again.', 'error');
         });
     });
 }
@@ -870,7 +870,7 @@ function cancelInvoice(invId, invNum, currentStatus) {
 function voidPayment(paymentId, ref) {
     Swal.fire({
         title: <?= tj('Void this payment?') ?>,
-        html: ref ? `Reference: <strong>${ref}</strong><br><br>` : '' +
+        html: ref ? `${<?= tj('Reference:') ?>} <strong>${ref}</strong><br><br>` : '' +
             'This will reverse the GL receipt entry, restore the invoice balance, and unwind the bank register.<br><br><strong><?= htmlspecialchars(t('This cannot be undone.')) ?></strong>',
         icon: 'warning',
         showCancelButton: true,
@@ -887,7 +887,7 @@ function voidPayment(paymentId, ref) {
                 Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
         }, 'json').fail(function(xhr) {
-            Swal.fire(<?= tj('Error') ?>, 'Request failed (' + xhr.status + '). Please try again.', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Request failed (') ?> + xhr.status + '). Please try again.', 'error');
         });
     });
 }

@@ -29,7 +29,7 @@ try {
 } catch (Exception $e) {
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }
 ?>

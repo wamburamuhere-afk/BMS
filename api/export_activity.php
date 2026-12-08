@@ -50,5 +50,5 @@ try {
 } catch (Throwable $e) {
     error_log('export_activity error: ' . $e->getMessage());
     http_response_code(500);
-    exit('Could not export activity.');
+    exit(t('Could not export activity.'));
 }

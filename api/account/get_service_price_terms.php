@@ -15,13 +15,13 @@ if (!isAuthenticated()) {
 }
 if (!canView('products')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $productId = (int)($_GET['product_id'] ?? 0);
 if ($productId <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid service']);
+    echo json_encode(['success' => false, 'message' => t('Invalid service')]);
     exit;
 }
 
@@ -30,7 +30,7 @@ try {
     $st = $pdo->prepare("SELECT product_id FROM products WHERE product_id = ? AND is_service = 1 AND status <> 'deleted'");
     $st->execute([$productId]);
     if (!$st->fetchColumn()) {
-        echo json_encode(['success' => false, 'message' => 'Service not found']);
+        echo json_encode(['success' => false, 'message' => t('Service not found')]);
         exit;
     }
 
@@ -75,5 +75,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_service_price_terms: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

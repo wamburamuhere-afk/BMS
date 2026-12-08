@@ -7,7 +7,7 @@ global $pdo;
 try {
     $id       = intval($_GET['id'] ?? 0);
     $for_edit = !empty($_GET['for_edit']);
-    if (!$id) throw new Exception('Invalid component ID.');
+    if (!$id) throw new Exception(t('Invalid component ID.'));
 
     // Component info + status
     $compStmt = $pdo->prepare("
@@ -19,7 +19,7 @@ try {
     ");
     $compStmt->execute([$id]);
     $component = $compStmt->fetch(PDO::FETCH_ASSOC);
-    if (!$component) throw new Exception('Component not found.');
+    if (!$component) throw new Exception(t('Component not found.'));
 
     if ($for_edit) {
         // ── Edit mode: one row per pac.id, LEFT JOIN material lists ──────────

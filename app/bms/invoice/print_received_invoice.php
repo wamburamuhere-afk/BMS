@@ -88,8 +88,8 @@ $wf = [
 ];
 
 function rpi_format_terms(string $t): string {
-    $labels = ['COD'=>'COD (Due on Receipt)','Net7'=>'Net 7 Days','Net14'=>'Net 14 Days',
-               'Net30'=>'Net 30 Days','Net45'=>'Net 45 Days','Net60'=>'Net 60 Days','Custom'=>'Custom'];
+    $labels = ['COD'=>t('COD (Due on Receipt)'),'Net7'=>t('Net 7 Days'),'Net14'=>t('Net 14 Days'),
+               'Net30'=>t('Net 30 Days'),'Net45'=>t('Net 45 Days'),'Net60'=>t('Net 60 Days'),'Custom'=>t('Custom')];
     if (isset($labels[$t])) return $labels[$t];
     if (preg_match('/^Net(\d+)$/', $t, $m)) return 'Net ' . $m[1] . ' Days';
     return $t;

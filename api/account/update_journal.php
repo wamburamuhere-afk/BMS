@@ -8,13 +8,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit;
 }
 
 if (!canEdit('journals')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit journal entries']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit journal entries')]);
     exit;
 }
 
@@ -34,14 +34,14 @@ try {
     $credit_descriptions = $_POST['credit_descriptions'] ?? [];
 
     if ($entry_id <= 0 || empty($entry_date) || empty($description) || empty($debit_accounts) || empty($credit_accounts)) {
-        throw new Exception('Missing required fields');
+        throw new Exception(t('Missing required fields'));
     }
 
     $total_debits = array_sum(array_map('floatval', $debit_amounts));
     $total_credits = array_sum(array_map('floatval', $credit_amounts));
 
     if (abs($total_debits - $total_credits) > 0.01) {
-        throw new Exception('Journal entry is not balanced');
+        throw new Exception(t('Journal entry is not balanced'));
     }
 
     // Period lock: block edit if the entry falls in a finalized reconciliation period
@@ -57,8 +57,7 @@ try {
     } catch (LedgerException $le) {
         http_response_code(409);
         echo json_encode(['success' => false, 'message' =>
-            'This journal entry cannot be edited — ' . $le->getMessage()
-            . ' To change a posted entry, void it (or post a reversing entry) and create a new one.']);
+            strtr(t('This journal entry cannot be edited — {0} To change a posted entry, void it (or post a reversing entry) and create a new one.'), ['{0}' => $le->getMessage()])]);
         exit;
     }
 
@@ -133,7 +132,7 @@ try {
     if ($transactionId) {
         $txnRes = updateGlobalTransaction($transactionId, $transactionData, $pdo);
         if (!$txnRes['success']) {
-            throw new Exception("Global Transaction Update Failed: " . $txnRes['error']);
+            throw new Exception(t('Global Transaction Update Failed: ') . $txnRes['error']);
         }
     } else {
         $txnRes = recordGlobalTransaction($transactionData, $pdo);
@@ -141,7 +140,7 @@ try {
             $pdo->prepare("UPDATE journal_entries SET transaction_id = ? WHERE entry_id = ?")
                 ->execute([$txnRes['transaction_id'], $entry_id]);
         } else {
-            throw new Exception("Global Transaction Recording Failed: " . $txnRes['error']);
+            throw new Exception(t('Global Transaction Recording Failed: ') . $txnRes['error']);
         }
     }
 
@@ -149,14 +148,14 @@ try {
 
     $pdo->commit();
 
-    echo json_encode(['success' => true, 'message' => 'Journal entry updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Journal entry updated successfully')]);
 
     } catch (Exception $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
         error_log("Error in update_journal.php: " . $e->getMessage());
         $message = $e->getMessage();
         if (strpos($message, '1062') !== false && strpos($message, 'reference_number') !== false) {
-            $message = "A journal entry with this reference number already exists. Please use a unique reference.";
+            $message = t('A journal entry with this reference number already exists. Please use a unique reference.');
         }
         echo json_encode(['success' => false, 'message' => $message]);
     }

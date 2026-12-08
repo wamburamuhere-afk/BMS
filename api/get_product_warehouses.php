@@ -6,7 +6,7 @@ require_once __DIR__ . '/../core/warehouse_scope.php';
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -37,6 +37,6 @@ try {
 } catch (Exception $e) {
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }

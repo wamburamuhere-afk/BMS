@@ -5,7 +5,7 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('recruitment')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('recruitment')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 try {
     $opening_id = intval($_GET['opening_id'] ?? 0);
@@ -16,7 +16,7 @@ try {
                                WHERE o.opening_id=? AND o.status!='deleted'");
         $stmt->execute([$opening_id]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$row) { echo json_encode(['success' => false, 'message' => 'Opening not found']); exit; }
+        if (!$row) { echo json_encode(['success' => false, 'message' => t('Opening not found')]); exit; }
         echo json_encode(['success' => true, 'data' => $row]);
         exit;
     }
@@ -52,5 +52,5 @@ try {
 } catch (Exception $e) {
     error_log("get_openings error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

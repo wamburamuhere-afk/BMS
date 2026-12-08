@@ -11,13 +11,13 @@ if (!isAuthenticated()) {
 
 if (!canView('employee_contracts')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $contract_id = intval($_GET['contract_id'] ?? $_GET['id'] ?? 0);
 if (!$contract_id) {
-    echo json_encode(['success' => false, 'message' => 'Contract ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Contract ID is required')]);
     exit;
 }
 
@@ -36,12 +36,12 @@ try {
     $stmt->execute([$contract_id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$row) { echo json_encode(['success' => false, 'message' => 'Contract not found']); exit; }
+    if (!$row) { echo json_encode(['success' => false, 'message' => t('Contract not found')]); exit; }
 
     echo json_encode(['success' => true, 'data' => $row]);
 
 } catch (Exception $e) {
     error_log("get_contract error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

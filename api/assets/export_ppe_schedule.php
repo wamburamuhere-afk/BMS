@@ -14,7 +14,7 @@ require_once __DIR__ . '/../../core/asset_settings.php';
 
 if (!isAuthenticated() || !canView('assets')) {
     http_response_code(403);
-    exit('Access denied');
+    exit(t('Access denied'));
 }
 
 $settings = getAssetSettings($pdo);
@@ -67,8 +67,8 @@ $emit('At ' . $closeLabel,       'cost_closing');
 
 fputcsv($out, ['DEPRECIATION']);
 $emit('At ' . $openLabel,           'dep_opening');
-$emit('Charges for the Year',       'dep_charge');
-$emit('Less Acc Depr on Disposal',  'dep_disposal', true);
+$emit(t('Charges for the Year'),       'dep_charge');
+$emit(t('Less Acc Depr on Disposal'),  'dep_disposal', true);
 $emit('At ' . $closeLabel,          'dep_closing');
 
 fputcsv($out, ['NET BOOK VALUE']);

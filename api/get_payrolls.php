@@ -16,7 +16,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 if (!canView('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied')]);
     exit;
 }
 

@@ -14,21 +14,21 @@ header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 // Reversing a payment is at least as sensitive as recording one — same gate as pay_debit_note.php.
-if (!canApprove('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canApprove('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 global $pdo;
 $id = intval($_POST['debit_note_id'] ?? 0);
-if ($id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid debit note ID']); exit; }
+if ($id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid debit note ID')]); exit; }
 
 try {
     $stmt = $pdo->prepare("SELECT * FROM debit_notes WHERE debit_note_id = ?");
     $stmt->execute([$id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) { echo json_encode(['success' => false, 'message' => 'Debit note not found']); exit; }
-    if ($dn['status'] !== 'paid') { echo json_encode(['success' => false, 'message' => 'Only a settled debit note can have its payment reversed.']); exit; }
-    if (empty($dn['payment_transaction_id'])) { echo json_encode(['success' => false, 'message' => 'No payment transaction is linked to this debit note.']); exit; }
+    if (!$dn) { echo json_encode(['success' => false, 'message' => t('Debit note not found')]); exit; }
+    if ($dn['status'] !== 'paid') { echo json_encode(['success' => false, 'message' => t('Only a settled debit note can have its payment reversed.')]); exit; }
+    if (empty($dn['payment_transaction_id'])) { echo json_encode(['success' => false, 'message' => t('No payment transaction is linked to this debit note.')]); exit; }
 
     $txnId = (int)$dn['payment_transaction_id'];
 
@@ -43,7 +43,7 @@ try {
 
     $rev = reverseInflowContra($pdo, $txnId, (int)$_SESSION['user_id']);
     if (empty($rev['reversed'])) {
-        throw new Exception(t('Could not reverse the settlement ledger entry (') . ($rev['reason'] ?? 'unknown') . ').');
+        throw new Exception(strtr(t('Could not reverse the settlement ledger entry ({0}).'), ['{0}' => (($rev['reason']??'unknown'))]));
     }
 
     $pdo->prepare("
@@ -68,7 +68,7 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => 'Settlement reversed. The debit note is approved again and can be re-settled if needed.']);
+    echo json_encode(['success' => true, 'message' => t('Settlement reversed. The debit note is approved again and can be re-settled if needed.')]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log('reverse_debit_note_payment error: ' . $e->getMessage());

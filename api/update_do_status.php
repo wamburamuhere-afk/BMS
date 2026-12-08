@@ -6,7 +6,7 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canEdit('do')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to change DO status']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to change DO status')]);
     exit;
 }
 
@@ -16,8 +16,8 @@ try {
     $user_id = $_SESSION['user_id'];
     $allowed = ['in_transit','delivered','cancelled'];
 
-    if ($do_id <= 0)               throw new Exception('Invalid DO ID.');
-    if (!in_array($status,$allowed)) throw new Exception('Invalid status.');
+    if ($do_id <= 0)               throw new Exception(t('Invalid DO ID.'));
+    if (!in_array($status,$allowed)) throw new Exception(t('Invalid status.'));
 
     // Phase C — block status changes against DOs on projects not in user scope
     assertScopeForRecord('delivery_orders', 'do_id', $do_id);
@@ -26,9 +26,9 @@ try {
     $stmt = $pdo->prepare("SELECT do.*, dn.delivery_number as dn_number FROM delivery_orders do LEFT JOIN deliveries dn ON do.dn_id = dn.delivery_id WHERE do.do_id = ?");
     $stmt->execute([$do_id]);
     $do = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$do) throw new Exception('Delivery Order not found.');
-    if ($do['status'] === 'delivered')  throw new Exception('DO is already delivered.');
-    if ($do['status'] === 'cancelled')  throw new Exception('DO is already cancelled.');
+    if (!$do) throw new Exception(t('Delivery Order not found.'));
+    if ($do['status'] === 'delivered')  throw new Exception(t('DO is already delivered.'));
+    if ($do['status'] === 'cancelled')  throw new Exception(t('DO is already cancelled.'));
 
     // Load DN items for stock update
     $items = $pdo->prepare("SELECT product_id, quantity_delivered as quantity FROM delivery_items WHERE delivery_id = ?");
@@ -115,7 +115,7 @@ try {
     }
 
     $pdo->commit();
-    echo json_encode(['success'=>true, 'message'=>"Delivery Order status updated to " . strtoupper(str_replace('_',' ',$status)) . "."]);
+    echo json_encode(['success'=>true, 'message'=>strtr(t('Delivery Order status updated to {0}.'), ['{0}' => (strtoupper(str_replace('_',' ',$status)))])]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

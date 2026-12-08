@@ -139,5 +139,5 @@ try {
     outputCSV($csv_data, $filename);
 
 } catch (Exception $e) {
-    echo "Error: " . $e->getMessage();
+    echo t('Error: ') . $e->getMessage();
 }

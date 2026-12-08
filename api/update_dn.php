@@ -9,7 +9,7 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canEdit('dn')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to edit delivery notes']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to edit delivery notes')]);
     exit;
 }
 
@@ -23,7 +23,7 @@ try {
     }
     if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success'=>false,'message'=>'Access denied: this project is not in your scope.']);
+        echo json_encode(['success'=>false,'message'=>t('Access denied: this project is not in your scope.')]);
         exit;
     }
 
@@ -46,26 +46,26 @@ try {
     $customer_lpo_id  = intval($_POST['customer_lpo_id'] ?? 0) ?: null;
     $user_id          = $_SESSION['user_id'];
 
-    $party_label = $party_type === 'subcontractor' ? 'Sub-contractor' : ($party_type === 'customer' ? 'Customer' : 'Supplier');
-    if ($delivery_id <= 0)  throw new Exception('DN ID is required.');
-    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? 'Shop is required.' : 'Warehouse is required.');
+    $party_label = $party_type === 'subcontractor' ? t('Sub-contractor') : ($party_type === 'customer' ? t('Customer') : t('Supplier'));
+    if ($delivery_id <= 0)  throw new Exception(t('DN ID is required.'));
+    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? t('Shop is required.') : t('Warehouse is required.'));
     if ($party_id <= 0) {
-        throw new Exception($party_label . ' is required.');
+        throw new Exception(strtr(t('{0} is required.'), ['{0}' => $party_label]));
     }
-    if (empty($items)) throw new Exception('At least one item is required.');
+    if (empty($items)) throw new Exception(t('At least one item is required.'));
 
     // Check DN exists and is still editable
     $stmt = $pdo->prepare("SELECT * FROM deliveries WHERE delivery_id = ?");
     $stmt->execute([$delivery_id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) throw new Exception('Delivery Note not found.');
-    if ($dn['status'] === 'approved') throw new Exception('Cannot edit an approved Delivery Note.');
+    if (!$dn) throw new Exception(t('Delivery Note not found.'));
+    if ($dn['status'] === 'approved') throw new Exception(t('Cannot edit an approved Delivery Note.'));
 
     $dn_type = $dn['dn_type'] ?? 'inbound';
 
     // Record DN keeps a hand-written supplier number
     if ($dn_type === 'inbound' && $manual_dn === '') {
-        throw new Exception("Please enter the supplier's Delivery Note number.");
+        throw new Exception(t('Please enter the supplier\'s Delivery Note number.'));
     }
 
     // Validate the counterparty
@@ -78,15 +78,15 @@ try {
     }
     $chk->execute([$party_id]);
     if (!$chk->fetch()) {
-        throw new Exception('Invalid or inactive ' . strtolower($party_label) . '.');
+        throw new Exception(strtr(t('Invalid or inactive {0}.'), ['{0}' => strtolower($party_label)]));
     }
 
     // Validate items
     foreach ($items as &$item) {
         $item['product_id'] = intval($item['product_id']);
         $item['quantity']   = floatval($item['quantity']);
-        if ($item['product_id'] <= 0) throw new Exception('Invalid product.');
-        if ($item['quantity'] <= 0)   throw new Exception('Quantity must be > 0.');
+        if ($item['product_id'] <= 0) throw new Exception(t('Invalid product.'));
+        if ($item['quantity'] <= 0)   throw new Exception(t('Quantity must be > 0.'));
         $item['unit'] = $item['unit'] ?? 'pcs';
     }
     unset($item);
@@ -142,7 +142,7 @@ try {
     logActivity($pdo, $user_id, 'Edit delivery note', "User edited delivery note: " . ($dn['dn_number'] ?: $dn['delivery_number']) . " (ID $delivery_id)");
     $pdo->commit();
 
-    echo json_encode(['success' => true, 'message' => 'Delivery Note updated successfully.', 'delivery_id' => $delivery_id]);
+    echo json_encode(['success' => true, 'message' => t('Delivery Note updated successfully.'), 'delivery_id' => $delivery_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

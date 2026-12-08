@@ -17,19 +17,19 @@ if (!isAuthenticated()) {
 }
 if (!isAdmin()) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: only Admins can revert quotations']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: only Admins can revert quotations')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $qid = (int)($_POST['quotation_id'] ?? 0);
 if ($qid <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Quotation ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Quotation ID')]);
     exit;
 }
 
@@ -47,7 +47,7 @@ try {
 
     $current = $q['status'];
     if (!in_array($current, ['reviewed', 'approved', 'cancelled'], true)) {
-        throw new Exception("Only Reviewed, Approved or Cancelled quotations can be sent back to Pending (current: $current).");
+        throw new Exception(strtr(t('Only Reviewed, Approved or Cancelled quotations can be sent back to Pending (current: {0}).'), ['{0}' => $current]));
     }
 
     $uid = (int)$_SESSION['user_id'];
@@ -83,7 +83,7 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => "Quotation $num sent back to Pending."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Quotation {0} sent back to Pending.'), ['{0}' => $num])]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

@@ -453,7 +453,7 @@ function supplier_status_label($status) {
                     <table id="suppliersTable" class="table table-striped table-hover" style="width: 100% !important;">
                         <thead>
                             <tr>
-                                <th class="align-middle text-center col-sno">S/NO</th>
+                                <th class="align-middle text-center col-sno"><?= t('S/NO') ?></th>
                                 <th class="align-middle col-info col-code"><?= t('Supplier Code') ?></th>
                                 <th class="align-middle col-info col-name"><?= t('Supplier Name') ?></th>
                                 <th class="align-middle col-info col-contact"><?= t('Contact Info') ?></th>
@@ -793,7 +793,7 @@ function supplier_status_label($status) {
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="acronym" class="form-label"><?= t('Acronym') ?></label>
-                                    <input type="text" class="form-control" id="acronym" name="acronym" placeholder="e.g. TANESCO, TRA">
+                                    <input type="text" class="form-control" id="acronym" name="acronym" placeholder="<?= htmlspecialchars(t('e.g. TANESCO, TRA')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="logo" class="form-label"><?= t('Company Logo') ?></label>
@@ -885,23 +885,23 @@ function supplier_status_label($status) {
                             <div class="row">
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="country" class="form-label"><?= t('Country') ?></label>
-                                    <input type="text" class="form-control" id="country" name="country" placeholder="e.g. Tanzania">
+                                    <input type="text" class="form-control" id="country" name="country" placeholder="<?= htmlspecialchars(t('e.g. Tanzania')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="state" class="form-label"><?= t('Region') ?></label>
-                                    <input type="text" class="form-control" id="state" name="state" placeholder="e.g. Dar es Salaam">
+                                    <input type="text" class="form-control" id="state" name="state" placeholder="<?= htmlspecialchars(t('e.g. Dar es Salaam')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="city" class="form-label"><?= t('District') ?></label>
-                                    <input type="text" class="form-control" id="city" name="city" placeholder="e.g. Ilala">
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="<?= htmlspecialchars(t('e.g. Ilala')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="ward" class="form-label"><?= t('Ward') ?></label>
-                                    <input type="text" class="form-control" id="ward" name="ward" placeholder="e.g. Kariakoo">
+                                    <input type="text" class="form-control" id="ward" name="ward" placeholder="<?= htmlspecialchars(t('e.g. Kariakoo')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="village" class="form-label"><?= t('Street/Village') ?></label>
-                                    <input type="text" class="form-control" id="village" name="village" placeholder="e.g. Mtaa wa Kariakoo">
+                                    <input type="text" class="form-control" id="village" name="village" placeholder="<?= htmlspecialchars(t('e.g. Mtaa wa Kariakoo')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="postal_code" class="form-label"><?= t('Zip Code') ?></label>
@@ -909,11 +909,11 @@ function supplier_status_label($status) {
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label for="address" class="form-label"><?= t('Physical Address') ?></label>
-                                    <textarea class="form-control" id="address" name="address" rows="2" placeholder="e.g. Ilala - Dar-es-salaam"></textarea>
+                                    <textarea class="form-control" id="address" name="address" rows="2" placeholder="<?= htmlspecialchars(t('e.g. Ilala - Dar-es-salaam')) ?>"></textarea>
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label for="postal_address" class="form-label"><?= t('Postal Address') ?></label>
-                                    <input type="text" class="form-control" id="postal_address" name="postal_address" placeholder="e.g. p.o. box 120, mbezi">
+                                    <input type="text" class="form-control" id="postal_address" name="postal_address" placeholder="<?= htmlspecialchars(t('e.g. p.o. box 120, mbezi')) ?>">
                                 </div>
                             </div>
                         </div>
@@ -1158,13 +1158,13 @@ function supplier_status_label($status) {
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_acronym" class="form-label"><?= t('Acronym') ?></label>
-                                    <input type="text" class="form-control" id="edit_acronym" name="acronym" placeholder="e.g. TANESCO, TRA">
+                                    <input type="text" class="form-control" id="edit_acronym" name="acronym" placeholder="<?= htmlspecialchars(t('e.g. TANESCO, TRA')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_logo" class="form-label"><?= t('Company Logo') ?></label>
                                     <input type="file" class="form-control" id="edit_logo" name="logo" accept="image/*">
                                     <div id="logo_container" class="mt-2" style="display:none;">
-                                        <img id="edit_logo_preview" src="" alt="Logo" class="img-thumbnail" style="height: 50px;">
+                                        <img id="edit_logo_preview" src="" alt="<?= htmlspecialchars(t('Logo')) ?>" class="img-thumbnail" style="height: 50px;">
                                         <button type="button" class="btn btn-sm btn-danger remove-logo-btn" onclick="$('#edit_logo_preview').attr('src', ''); $('#logo_container').hide(); $('#remove_logo').val('1');"><i class="bi bi-trash"></i></button>
                                         <input type="hidden" id="remove_logo" name="remove_logo" value="0">
                                     </div>
@@ -1753,7 +1753,7 @@ $(document).ready(function() {
         $('#addSupplierForm')[0].reset();
         $('#category_id').val('').trigger('change');
         resetOtherFields('#addSupplierModal');
-        addLocationCascade.setValues({ country: 'Tanzania' }); // back to defaults
+        addLocationCascade.setValues({ country: <?= tj('Tanzania') ?> }); // back to defaults
         $('#addSupplierTabs .nav-link:first').tab('show');
     });
     
@@ -1865,14 +1865,14 @@ function editSupplier(supplierId) {
                 // — the raw values are preserved directly onto plain hidden
                 // inputs instead, below.
                 <?php if ($simpleSupplierForm): ?>
-                $('#edit_country').val(response.data.country || 'Tanzania');
+                $('#edit_country').val(response.data.country || <?= tj('Tanzania') ?>);
                 $('#edit_state').val(response.data.state || '');
                 $('#edit_city').val(response.data.city || '');
                 $('#edit_ward').val(response.data.ward || '');
                 $('#edit_village').val(response.data.village || '');
                 <?php else: ?>
                 editLocationCascade.setValues({
-                    country:  response.data.country || 'Tanzania',
+                    country:  response.data.country || <?= tj('Tanzania') ?>,
                     region:   response.data.state || '',
                     district: response.data.city || '',
                     ward:     response.data.ward || '',

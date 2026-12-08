@@ -9,12 +9,12 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canEdit('categories')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -22,7 +22,7 @@ csrf_check();
 $id     = (int)($_POST['category_id'] ?? 0);
 $status = $_POST['status'] ?? '';
 if ($id <= 0 || !in_array($status, ['active', 'inactive'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid category or status']);
+    echo json_encode(['success' => false, 'message' => t('Invalid category or status')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ try {
     $st->execute([$id]);
     $name = $st->fetchColumn();
     if ($name === false) {
-        echo json_encode(['success' => false, 'message' => 'Category not found']);
+        echo json_encode(['success' => false, 'message' => t('Category not found')]);
         exit;
     }
 
@@ -44,5 +44,5 @@ try {
 } catch (PDOException $e) {
     error_log("update_supplier_category_status: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

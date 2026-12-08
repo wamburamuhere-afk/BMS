@@ -6,8 +6,8 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canCreate('warehouses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canCreate('warehouses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 
 $body = $_POST;
@@ -34,14 +34,14 @@ if ($client_uuid !== '') {
         $dupChk = $pdo->prepare("SELECT warehouse_id, warehouse_code, warehouse_name FROM warehouses WHERE client_uuid = ? LIMIT 1");
         $dupChk->execute([$client_uuid]);
         if ($dup = $dupChk->fetch(PDO::FETCH_ASSOC)) {
-            echo json_encode(['success' => true, 'idempotent' => true, 'warehouse_id' => (int)$dup['warehouse_id'], 'warehouse_code' => $dup['warehouse_code'], 'warehouse_name' => $dup['warehouse_name'], 'message' => 'Shop already exists.']);
+            echo json_encode(['success' => true, 'idempotent' => true, 'warehouse_id' => (int)$dup['warehouse_id'], 'warehouse_code' => $dup['warehouse_code'], 'warehouse_name' => $dup['warehouse_name'], 'message' => t('Shop already exists.')]);
             exit;
         }
     } catch (PDOException $_idemp) { $client_uuid = ''; }
 }
 
 $warehouse_name = trim($body['warehouse_name'] ?? '');
-if ($warehouse_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Shop name is required']); exit; }
+if ($warehouse_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Shop name is required')]); exit; }
 
 $warehouse_code = strtoupper(trim($body['warehouse_code'] ?? ''));
 $address        = trim($body['address']  ?? '');
@@ -78,7 +78,7 @@ try {
         $dup->execute([$warehouse_code]);
         if ($dup->fetchColumn()) {
             http_response_code(409);
-            echo json_encode(['success'=>false,'message'=>"Shop code '$warehouse_code' is already in use"]);
+            echo json_encode(['success'=>false,'message'=>strtr(t('Shop code \'{0}\' is already in use'), ['{0}' => $warehouse_code])]);
             exit;
         }
     }
@@ -150,11 +150,11 @@ try {
         'warehouse_id'   => $warehouse_id,
         'warehouse_code' => $warehouse_code,
         'warehouse_name' => $warehouse_name,
-        'message'        => 'Shop created successfully',
+        'message'        => t('Shop created successfully'),
     ]);
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('mobile/warehouses/create.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error']);
+    echo json_encode(['success'=>false,'message'=>t('Server error')]);
 }

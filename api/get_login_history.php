@@ -218,7 +218,7 @@ try {
         $data[] = [
             'id'                 => $row['id'],
             'user_id'            => $row['user_id'],
-            'username'           => $row['username'] ?? 'Deleted User',
+            'username'           => $row['username'] ?? t('Deleted User'),
             'email'              => $row['email']    ?? '',
             'role_name'          => $row['role_name'] ?? '',
             'user_is_active'     => $row['username'] === null ? null : (bool) $row['user_is_active'],

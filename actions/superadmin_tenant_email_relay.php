@@ -22,13 +22,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -40,19 +40,19 @@ $value    = $_POST['value'] ?? '';
 
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
 if (!in_array($action, ['get', 'set'], true)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Invalid action.']);
+    echo json_encode(['success' => false, 'message' => t('Invalid action.')]);
     exit;
 }
 
 if ($action === 'set' && !in_array($value, ['0', '1'], true)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Value must be 0 or 1.']);
+    echo json_encode(['success' => false, 'message' => t('Value must be 0 or 1.')]);
     exit;
 }
 
@@ -65,14 +65,14 @@ try {
 
     if (!$t || $t['status'] === 'deleted') {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Tenant not found or deleted.']);
+        echo json_encode(['success' => false, 'message' => t('Tenant not found or deleted.')]);
         exit;
     }
 
     $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
     if ($pw === null) {
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Could not decrypt tenant credentials.']);
+        echo json_encode(['success' => false, 'message' => t('Could not decrypt tenant credentials.')]);
         exit;
     }
 
@@ -99,5 +99,5 @@ try {
 } catch (Throwable $e) {
     error_log('superadmin_tenant_email_relay(' . $tenantId . '): ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Could not update tenant email relay setting.']);
+    echo json_encode(['success' => false, 'message' => t('Could not update tenant email relay setting.')]);
 }

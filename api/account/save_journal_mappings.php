@@ -33,20 +33,20 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!canEdit('chart_of_accounts')) {
-        throw new Exception('You do not have permission to edit journal mappings');
+        throw new Exception(t('You do not have permission to edit journal mappings'));
     }
 
     $mappings = $_POST['mappings'] ?? null;
     if (!is_array($mappings) || count($mappings) === 0) {
-        throw new Exception('No mappings supplied');
+        throw new Exception(t('No mappings supplied'));
     }
 
     // ── Per-row validation ──────────────────────────────────────────────
@@ -81,20 +81,20 @@ try {
         $label = $rows[$id] ?? "row #$idx";
 
         if (!isset($existing_set[$id])) {
-            $errors[] = "$label: mapping id=$id does not exist (event rows are added via migrations only)";
+            $errors[] = strtr(t('{0}: mapping id={1} does not exist (event rows are added via migrations only)'), ['{0}' => $label, '{1}' => $id]);
             continue;
         }
         if ($dr !== null && !isset($valid_account_set[$dr])) {
-            $errors[] = "$label: debit_account_id=$dr is not a valid active account";
+            $errors[] = strtr(t('{0}: debit_account_id={1} is not a valid active account'), ['{0}' => $label, '{1}' => $dr]);
         }
         if ($cr !== null && !isset($valid_account_set[$cr])) {
-            $errors[] = "$label: credit_account_id=$cr is not a valid active account";
+            $errors[] = strtr(t('{0}: credit_account_id={1} is not a valid active account'), ['{0}' => $label, '{1}' => $cr]);
         }
         if ($dr !== null && $cr !== null && $dr === $cr) {
-            $errors[] = "$label: debit and credit cannot be the same account";
+            $errors[] = strtr(t('{0}: debit and credit cannot be the same account'), ['{0}' => $label]);
         }
         if ($act === 1 && ($dr === null || $cr === null)) {
-            $errors[] = "$label: cannot activate without both debit and credit accounts set";
+            $errors[] = strtr(t('{0}: cannot activate without both debit and credit accounts set'), ['{0}' => $label]);
         }
 
         $clean[] = [
@@ -109,7 +109,7 @@ try {
     if (count($errors) > 0) {
         echo json_encode([
             'success' => false,
-            'message' => 'Validation failed',
+            'message' => t('Validation failed'),
             'errors'  => $errors,
         ]);
     } else {
@@ -158,7 +158,7 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode([
         'success' => false,
-        'message' => 'Database error: ' . $e->getMessage(),
+        'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()]),
     ]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

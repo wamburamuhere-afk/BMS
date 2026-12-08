@@ -42,52 +42,52 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); throw new Exception('Method not allowed'); }
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); throw new Exception(t('Method not allowed')); }
     csrf_check();
-    if (!canEdit('bank_reconciliation')) { http_response_code(403); throw new Exception('Access Denied: you do not have permission to import bank statements'); }
+    if (!canEdit('bank_reconciliation')) { http_response_code(403); throw new Exception(t('Access Denied: you do not have permission to import bank statements')); }
 
     $bankAccountId = (int)($_POST['bank_account_id'] ?? 0);
     $importAction  = $_POST['import_action'] ?? 'add_new';
     $autoMatch     = isset($_POST['auto_match']) && $_POST['auto_match'] !== 'false' && $_POST['auto_match'] !== '0';
 
-    if ($bankAccountId <= 0) throw new Exception('Bank account is required');
-    if (!in_array($importAction, ['add_new', 'update', 'replace'], true)) throw new Exception('Invalid import action');
+    if ($bankAccountId <= 0) throw new Exception(t('Bank account is required'));
+    if (!in_array($importAction, ['add_new', 'update', 'replace'], true)) throw new Exception(t('Invalid import action'));
 
     // The "bank account" must actually be a valid accounts row (BMS has no
     // separate bank_accounts table — see core/bank_register.php).
     $acctChk = $pdo->prepare("SELECT account_id FROM accounts WHERE account_id = ? AND status != 'deleted'");
     $acctChk->execute([$bankAccountId]);
-    if (!$acctChk->fetchColumn()) throw new Exception('Bank account not found');
+    if (!$acctChk->fetchColumn()) throw new Exception(t('Bank account not found'));
 
     // ---- File upload validation (security.md §19) ----
     if (!isset($_FILES['statement_file']) || $_FILES['statement_file']['error'] !== UPLOAD_ERR_OK) {
-        throw new Exception('Please select a statement file to upload');
+        throw new Exception(t('Please select a statement file to upload'));
     }
 
     $ext = strtolower(pathinfo($_FILES['statement_file']['name'], PATHINFO_EXTENSION));
-    if ($ext !== 'csv') throw new Exception('Only CSV files are supported. Export your statement as CSV and try again.');
+    if ($ext !== 'csv') throw new Exception(t('Only CSV files are supported. Export your statement as CSV and try again.'));
 
     $finfo = new finfo(FILEINFO_MIME_TYPE);
     $realMime = $finfo->file($_FILES['statement_file']['tmp_name']);
     $allowedMime = ['text/csv', 'text/plain', 'application/csv', 'application/vnd.ms-excel'];
-    if (!in_array($realMime, $allowedMime, true)) throw new Exception('File content does not look like a CSV file');
+    if (!in_array($realMime, $allowedMime, true)) throw new Exception(t('File content does not look like a CSV file'));
 
     $maxSize = 10 * 1024 * 1024; // 10MB, matches the UI's stated limit
-    if ($_FILES['statement_file']['size'] > $maxSize) throw new Exception('File exceeds the 10MB size limit');
+    if ($_FILES['statement_file']['size'] > $maxSize) throw new Exception(t('File exceeds the 10MB size limit'));
 
     $handle = fopen($_FILES['statement_file']['tmp_name'], 'r');
-    if (!$handle) throw new Exception('Unable to read the uploaded file');
+    if (!$handle) throw new Exception(t('Unable to read the uploaded file'));
 
     try {
         $headers = fgetcsv($handle);
-        if (!$headers) throw new Exception('Empty CSV file');
+        if (!$headers) throw new Exception(t('Empty CSV file'));
         $headers[0] = preg_replace('/^[\xEF\xBB\xBF\xFF\xFE]+/', '', $headers[0]);
         $headers = array_map('trim', $headers);
 
         $requiredHeaders = ['transaction_date', 'transaction_type', 'amount', 'description'];
         $missing = array_diff($requiredHeaders, $headers);
-        if (!empty($missing)) throw new Exception('Missing required column(s): ' . implode(', ', $missing));
+        if (!empty($missing)) throw new Exception(t('Missing required column(s): ') . implode(', ', $missing));
 
         $idx = array_flip($headers);
         $col = function (array $row, string $name, string $default = '') use ($idx) {

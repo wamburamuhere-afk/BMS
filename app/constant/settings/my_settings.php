@@ -401,10 +401,10 @@ $prefs = [
                                     <div class="col-md-6">
                                         <label for="user_date_format" class="form-label"><?= t('Date Format') ?></label>
                                         <select class="form-select" id="user_date_format" name="user_date_format">
-                                            <option value="d/m/Y" <?= $prefs['user_date_format'] == 'd/m/Y' ? 'selected' : '' ?>>DD/MM/YYYY</option>
-                                            <option value="m/d/Y" <?= $prefs['user_date_format'] == 'm/d/Y' ? 'selected' : '' ?>>MM/DD/YYYY</option>
-                                            <option value="Y-m-d" <?= $prefs['user_date_format'] == 'Y-m-d' ? 'selected' : '' ?>>YYYY-MM-DD</option>
-                                            <option value="d M Y" <?= $prefs['user_date_format'] == 'd M Y' ? 'selected' : '' ?>>DD Mon YYYY</option>
+                                            <option value="d/m/Y" <?= $prefs['user_date_format'] == 'd/m/Y' ? 'selected' : '' ?>><?= t('DD/MM/YYYY') ?></option>
+                                            <option value="m/d/Y" <?= $prefs['user_date_format'] == 'm/d/Y' ? 'selected' : '' ?>><?= t('MM/DD/YYYY') ?></option>
+                                            <option value="Y-m-d" <?= $prefs['user_date_format'] == 'Y-m-d' ? 'selected' : '' ?>><?= t('YYYY-MM-DD') ?></option>
+                                            <option value="d M Y" <?= $prefs['user_date_format'] == 'd M Y' ? 'selected' : '' ?>><?= t('DD Mon YYYY') ?></option>
                                         </select>
                                     </div>
                                 </div>

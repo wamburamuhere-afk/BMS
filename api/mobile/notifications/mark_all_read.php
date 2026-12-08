@@ -22,7 +22,7 @@ $user_id = (int)$_SESSION['user_id'];
 $action  = trim($_POST['action'] ?? 'mark_all_read');
 
 if (!in_array($action, ['mark_all_read', 'clear_read'], true)) {
-    echo json_encode(['success' => false, 'message' => 'action must be mark_all_read or clear_read']);
+    echo json_encode(['success' => false, 'message' => t('action must be mark_all_read or clear_read')]);
     exit;
 }
 
@@ -37,7 +37,7 @@ try {
         $affected = $stmt->rowCount();
         $message  = $affected > 0
             ? "All {$affected} notification(s) marked as read."
-            : 'No unread notifications.';
+            : t('No unread notifications.');
     } else {
         // clear_read: permanently delete already-read notifications for this user
         $stmt = $pdo->prepare("DELETE FROM notifications WHERE user_id = ? AND is_read = 1");
@@ -45,7 +45,7 @@ try {
         $affected = $stmt->rowCount();
         $message  = $affected > 0
             ? "Cleared {$affected} read notification(s)."
-            : 'No read notifications to clear.';
+            : t('No read notifications to clear.');
     }
 
     // Return updated unread count so Flutter can update the badge without a full re-fetch

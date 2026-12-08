@@ -14,13 +14,13 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 if (!canEdit('quotations')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to update quotation status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to update quotation status')]);
     exit;
 }
 
@@ -55,7 +55,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], "Update Quotation Status",
         "$user_name updated Quotation #{$quotation['order_number']} status to " . ucfirst($status));
 
-    echo json_encode(['success' => true, 'message' => 'Status updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Status updated successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

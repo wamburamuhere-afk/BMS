@@ -91,7 +91,7 @@ $currency     = getSetting('currency', 'TZS');
 <html>
 <head>
     <meta charset="UTF-8">
-    <title>Z-Report — <?= htmlspecialchars($shift['shift_code']) ?></title>
+    <title><?= t('Z-Report') ?> — <?= htmlspecialchars($shift['shift_code']) ?></title>
     <style>
         * { box-sizing: border-box; }
         body { font-family: Arial, Helvetica, sans-serif; max-width: 780px; margin: 0 auto; padding: 20px; font-size: 13px; color: #222; }

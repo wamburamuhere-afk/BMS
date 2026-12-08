@@ -30,7 +30,7 @@ if (!isAuthenticated()) {
 // Check if user has permission to view invoices
 if (!canView('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to view invoices']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to view invoices')]);
     exit;
 }
 
@@ -56,7 +56,7 @@ try {
 
     if ($warehouse_filter > 0 && !userCan('warehouse', $warehouse_filter)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : 'Access denied: this warehouse is not in your assigned scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.')]);
         exit;
     }
 

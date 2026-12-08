@@ -10,13 +10,13 @@ header('Content-Type: application/json');
 
 // Check authentication
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Validate ID
 if (!isset($_GET['id'])) {
-    echo json_encode(['success' => false, 'message' => 'Employee ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Employee ID is required')]);
     exit();
 }
 
@@ -34,7 +34,7 @@ try {
         $emp_project_id = $employee['project_id'] ?? null;
         if (!empty($emp_project_id) && function_exists('userCan') && !userCan('project', (int)$emp_project_id)) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Access denied: this employee belongs to a project not in your scope.']);
+            echo json_encode(['success' => false, 'message' => t('Access denied: this employee belongs to a project not in your scope.')]);
             exit;
         }
 
@@ -54,10 +54,10 @@ try {
 
         echo json_encode(['success' => true, 'data' => $employee]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Employee not found']);
+        echo json_encode(['success' => false, 'message' => t('Employee not found')]);
     }
 } catch (Exception $e) {
     error_log("Error fetching employee: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error occurred']);
+    echo json_encode(['success' => false, 'message' => t('Database error occurred')]);
 }
 ?>

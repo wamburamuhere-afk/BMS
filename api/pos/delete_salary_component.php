@@ -8,9 +8,9 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
-if (!canDelete('salary_components')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+if (!canDelete('salary_components')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
 
 try {
     $id = (int)($_POST['component_id'] ?? 0);
@@ -30,7 +30,7 @@ try {
     }
 
     logActivity($pdo, $_SESSION['user_id'], "Delete salary component", "deleted salary component with id $id");
-    echo json_encode(['success' => true, 'message' => 'Component deleted.']);
+    echo json_encode(['success' => true, 'message' => t('Component deleted.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

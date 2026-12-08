@@ -14,7 +14,7 @@ $stmt->execute([$id]);
 $tender = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$tender) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Tender not found.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Tender not found.') . "</div></div>";
     includeFooter();
     exit;
 }
@@ -40,17 +40,17 @@ $tenderNavActive = 'boq';
 <div class="container-fluid px-4 mt-4 mb-5">
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-3">
         <div class="mb-3 mb-md-0 text-center text-md-start">
-            <h2 class="fw-bold text-primary"><i class="bi bi-receipt-cutoff me-2"></i>Bills of Quantities</h2>
-            <p class="text-muted small mb-0">Tender No: <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
+            <h2 class="fw-bold text-primary"><i class="bi bi-receipt-cutoff me-2"></i><?= t('Bills of Quantities') ?></h2>
+            <p class="text-muted small mb-0"><?= t('Tender No:') ?> <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
         </div>
-        <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-arrow-left"></i> Back to List</a>
+        <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-arrow-left"></i> <?= t('Back to List') ?></a>
     </div>
 
     <?php require __DIR__ . '/_tender_nav.php'; ?>
 
     <div id="boq-message" class="mb-3"></div>
 
-    <p class="text-muted small">Structure the BOQ into bills (sections). Rates are TZS exclusive of VAT; contingency and VAT are added in the Collection / Summary below.</p>
+    <p class="text-muted small"><?= t('Structure the BOQ into bills (sections). Rates are TZS exclusive of VAT; contingency and VAT are added in the Collection / Summary below.') ?></p>
 
     <form id="boqForm">
         <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
@@ -63,7 +63,7 @@ $tenderNavActive = 'boq';
                 <input type="text" class="form-control form-control-sm fw-bold border-0 bg-transparent" style="max-width:320px;"
                        name="bill_titles[<?= $billId ?>]" value="<?= safe_output($bill['bill_title']) ?>" <?= $can_edit ? '' : 'readonly' ?>>
                 <?php if ($can_edit): ?>
-                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBill(<?= $billId ?>)"><i class="bi bi-trash"></i> Remove Bill</button>
+                <button type="button" class="btn btn-sm btn-outline-danger" onclick="deleteBill(<?= $billId ?>)"><i class="bi bi-trash"></i> <?= t('Remove Bill') ?></button>
                 <?php endif; ?>
             </div>
             <div class="table-responsive">
@@ -71,17 +71,17 @@ $tenderNavActive = 'boq';
                     <thead class="table-light">
                         <tr>
                             <th style="width:36px;">#</th>
-                            <th>Description</th>
-                            <th style="width:100px;">Unit</th>
-                            <th style="width:110px;">Qty</th>
-                            <th style="width:130px;">Rate (TZS)</th>
-                            <th style="width:140px;" class="text-end">Amount</th>
+                            <th><?= t('Description') ?></th>
+                            <th style="width:100px;"><?= t('Unit') ?></th>
+                            <th style="width:110px;"><?= t('Qty') ?></th>
+                            <th style="width:130px;"><?= t('Rate (TZS)') ?></th>
+                            <th style="width:140px;" class="text-end"><?= t('Amount') ?></th>
                             <?php if ($can_edit): ?><th style="width:40px;"></th><?php endif; ?>
                         </tr>
                     </thead>
                     <tbody class="boq-items-body">
                         <?php if (!$items): ?>
-                        <tr class="text-muted"><td colspan="7">No items.</td></tr>
+                        <tr class="text-muted"><td colspan="7"><?= t('No items.') ?></td></tr>
                         <?php endif; ?>
                         <?php foreach ($items as $i => $item): $itemId = $item['item_id']; ?>
                         <tr data-item-id="<?= $itemId ?>">
@@ -102,7 +102,7 @@ $tenderNavActive = 'boq';
                     </tbody>
                     <tfoot>
                         <tr class="fw-bold">
-                            <td colspan="5" class="text-end">Total — <?= caseFormat($bill['bill_title']) ?></td>
+                            <td colspan="5" class="text-end"><?= t('Total') ?> — <?= caseFormat($bill['bill_title']) ?></td>
                             <td class="text-end bill-total" data-bill-id="<?= $billId ?>"><?= number_format(array_sum(array_column($items, 'amount')), 2) ?></td>
                             <?php if ($can_edit): ?><td></td><?php endif; ?>
                         </tr>
@@ -111,25 +111,25 @@ $tenderNavActive = 'boq';
             </div>
             <?php if ($can_edit): ?>
             <div class="card-body py-2">
-                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addItem(<?= $billId ?>)"><i class="bi bi-plus-circle"></i> Add Item</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" onclick="addItem(<?= $billId ?>)"><i class="bi bi-plus-circle"></i> <?= t('Add Item') ?></button>
             </div>
             <?php endif; ?>
         </div>
         <?php endforeach; ?>
 
         <?php if (!$bills): ?>
-        <div class="alert alert-light border text-center text-muted">No bills yet. <?= $can_edit ? 'Add one below to start pricing this tender.' : '' ?></div>
+        <div class="alert alert-light border text-center text-muted"><?= t('No bills yet.') ?> <?= $can_edit ? t('Add one below to start pricing this tender.') : '' ?></div>
         <?php endif; ?>
 
         <?php if ($can_edit): ?>
         <div class="d-flex flex-wrap gap-2 mb-4">
-            <button type="button" class="btn btn-outline-primary" onclick="addBill()"><i class="bi bi-plus-circle"></i> Add Bill (Section)</button>
-            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Save BOQ</button>
+            <button type="button" class="btn btn-outline-primary" onclick="addBill()"><i class="bi bi-plus-circle"></i> <?= t('Add Bill (Section)') ?></button>
+            <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> <?= t('Save BOQ') ?></button>
         </div>
         <?php endif; ?>
 
         <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white fw-bold text-uppercase small">Collection / Summary</div>
+            <div class="card-header bg-white fw-bold text-uppercase small"><?= t('Collection / Summary') ?></div>
             <div class="card-body">
                 <?php foreach ($bills as $bill): $items = $itemsByBill[$bill['bill_id']] ?? []; ?>
                 <div class="d-flex justify-content-between py-1 border-bottom">
@@ -138,22 +138,22 @@ $tenderNavActive = 'boq';
                 </div>
                 <?php endforeach; ?>
                 <div class="d-flex justify-content-between py-1 border-bottom fw-bold">
-                    <span>Sub-total</span>
+                    <span><?= t('Sub-total') ?></span>
                     <span id="summarySubtotal">0.00</span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
-                    <span>Contingency</span>
+                    <span><?= t('Contingency') ?></span>
                     <span>
                         <input type="number" step="0.01" class="form-control form-control-sm d-inline-block" style="width:90px;" id="contingencyPercent" name="contingency_percent" value="<?= safe_output($tender['boq_contingency_percent'], '0') ?>" <?= $can_edit ? '' : 'readonly' ?>> %
                         &nbsp; <span id="summaryContingencyAmount">0.00</span>
                     </span>
                 </div>
                 <div class="d-flex justify-content-between align-items-center py-1 border-bottom">
-                    <span><input type="number" step="0.01" class="form-control form-control-sm d-inline-block" style="width:70px;" id="vatPercent" name="vat_percent" value="<?= safe_output($tender['boq_vat_percent'], '18') ?>" <?= $can_edit ? '' : 'readonly' ?>> % VAT</span>
+                    <span><input type="number" step="0.01" class="form-control form-control-sm d-inline-block" style="width:70px;" id="vatPercent" name="vat_percent" value="<?= safe_output($tender['boq_vat_percent'], '18') ?>" <?= $can_edit ? '' : 'readonly' ?>> <?= t('% VAT') ?></span>
                     <span id="summaryVatAmount">0.00</span>
                 </div>
                 <div class="d-flex justify-content-between py-2 fw-bold fs-5 text-primary">
-                    <span>GRAND TOTAL CARRIED TO FORM OF TENDER</span>
+                    <span><?= t('GRAND TOTAL CARRIED TO FORM OF TENDER') ?></span>
                     <span id="summaryGrandTotal"><?= number_format((float)$tender['boq_grand_total'], 2) ?></span>
                 </div>
             </div>
@@ -207,13 +207,13 @@ document.addEventListener('input', function (e) {
 });
 
 function addBill() {
-    $.post(BOQ_API, { action: 'ADD_BILL', tender_id: TENDER_ID, bill_title: 'New Bill', _csrf: '<?= csrf_token() ?>' }, function (res) {
+    $.post(BOQ_API, { action: 'ADD_BILL', tender_id: TENDER_ID, bill_title: <?= tj('New Bill') ?>, _csrf: '<?= csrf_token() ?>' }, function (res) {
         if (res.success) { location.reload(); } else { boqMessage('danger', res.message); }
     }, 'json');
 }
 
 function deleteBill(billId) {
-    Swal.fire({ title: 'Remove this bill?', text: 'All its items will be removed too.', icon: 'warning', showCancelButton: true, confirmButtonText: 'Remove' })
+    Swal.fire({ title: <?= tj('Remove this bill?') ?>, text: <?= tj('All its items will be removed too.') ?>, icon: 'warning', showCancelButton: true, confirmButtonText: <?= tj('Remove') ?> })
         .then(r => {
             if (!r.isConfirmed) return;
             $.post(BOQ_API, { action: 'DELETE_BILL', tender_id: TENDER_ID, bill_id: billId, _csrf: '<?= csrf_token() ?>' }, function (res) {
@@ -238,7 +238,7 @@ $('#boqForm').on('submit', function (e) {
     e.preventDefault();
     const $btn = $(this).find('[type="submit"]');
     const orig = $btn.html();
-    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+    $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
 
     $.ajax({
         url: BOQ_API,

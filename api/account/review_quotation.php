@@ -15,13 +15,13 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 if (!canReview('sales_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to review quotations']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to review quotations')]);
     exit;
 }
 
@@ -43,7 +43,7 @@ try {
         throw new Exception(t("Quotation not found"));
     }
     if ($quote['status'] !== 'pending') {
-        throw new Exception(t("Only a pending quotation can be reviewed (current status: ") . ucfirst($quote['status']) . ").");
+        throw new Exception(strtr(t('Only a pending quotation can be reviewed (current status: {0}).'), ['{0}' => ucfirst($quote['status'])]));
     }
 
     $actor = workflowActorSnapshot();
@@ -60,7 +60,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Review Quotation',
         "{$actor['name']} marked Quotation #{$quote['order_number']} as reviewed");
 
-    echo json_encode(['success' => true, 'message' => 'Quotation marked as reviewed.']);
+    echo json_encode(['success' => true, 'message' => t('Quotation marked as reviewed.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

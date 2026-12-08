@@ -19,7 +19,7 @@ $default_to   = date('Y-m-d');
 
 <div class="container-fluid mt-4 mb-5">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
-        <h4 class="mb-0"><i class="bi bi-bar-chart text-primary me-2"></i>CRM Reports</h4>
+        <h4 class="mb-0"><i class="bi bi-bar-chart text-primary me-2"></i><?= t('CRM Reports') ?></h4>
     </div>
 
     <!-- Date range filter -->
@@ -27,20 +27,20 @@ $default_to   = date('Y-m-d');
         <div class="card-body py-3">
             <div class="row g-2 align-items-end">
                 <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1">From</label>
+                    <label class="form-label small mb-1"><?= t('From') ?></label>
                     <input type="date" id="rptFrom" class="form-control form-control-sm" value="<?= $default_from ?>">
                 </div>
                 <div class="col-6 col-md-2">
-                    <label class="form-label small mb-1">To</label>
+                    <label class="form-label small mb-1"><?= t('To') ?></label>
                     <input type="date" id="rptTo" class="form-control form-control-sm" value="<?= $default_to ?>">
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-sm btn-primary" onclick="loadReport()"><i class="bi bi-funnel me-1"></i>Apply</button>
+                    <button class="btn btn-sm btn-primary" onclick="loadReport()"><i class="bi bi-funnel me-1"></i><?= t('Apply') ?></button>
                 </div>
                 <div class="col-auto">
-                    <button class="btn btn-sm btn-outline-secondary" onclick="setPeriod('month')">This Month</button>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="setPeriod('quarter')">This Quarter</button>
-                    <button class="btn btn-sm btn-outline-secondary" onclick="setPeriod('year')">This Year</button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="setPeriod('month')"><?= t('This Month') ?></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="setPeriod('quarter')"><?= t('This Quarter') ?></button>
+                    <button class="btn btn-sm btn-outline-secondary" onclick="setPeriod('year')"><?= t('This Year') ?></button>
                 </div>
             </div>
         </div>
@@ -68,7 +68,7 @@ $default_to   = date('Y-m-d');
     <!-- Report content area -->
     <div id="reportContent">
         <div class="text-center py-5 text-muted">
-            <div class="spinner-border spinner-border-sm me-1"></div> Loading report…
+            <div class="spinner-border spinner-border-sm me-1"></div> <?= t('Loading report…') ?>
         </div>
     </div>
 </div>
@@ -102,14 +102,14 @@ function switchTab(report) {
 }
 
 function loadReport() {
-    $('#reportContent').html('<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-1"></div> Loading…</div>');
+    $('#reportContent').html('<div class="text-center py-5 text-muted"><div class="spinner-border spinner-border-sm me-1"></div> '+<?= tj('Loading…') ?>+'</div>');
     if (chartInstance) { chartInstance.destroy(); chartInstance = null; }
     $.getJSON(REPORT_URL, { report: currentReport, from: $('#rptFrom').val(), to: $('#rptTo').val() })
         .done(res => {
             if (!res.success) { $('#reportContent').html(`<div class="alert alert-danger">${res.message}</div>`); return; }
             renderReport(currentReport, res);
         })
-        .fail(() => { $('#reportContent').html('<div class="alert alert-danger">Failed to load report.</div>'); });
+        .fail(() => { $('#reportContent').html('<div class="alert alert-danger">'+<?= tj('Failed to load report.') ?>+'</div>'); });
 }
 
 const fmt  = n => Number(n||0).toLocaleString(undefined,{minimumFractionDigits:0,maximumFractionDigits:0});
@@ -121,7 +121,7 @@ function renderReport(report, res) {
     switch (report) {
         case 'funnel': {
             const data = res.data || [];
-            if (!data.length) { $('#reportContent').html('<div class="alert alert-info">No data for selected period.</div>'); return; }
+            if (!data.length) { $('#reportContent').html('<div class="alert alert-info">'+<?= tj('No data for selected period.') ?>+'</div>'); return; }
             html = `<div class="row g-4">
                 <div class="col-lg-5">
                     <canvas id="rptChart" style="max-height:350px"></canvas>
@@ -144,7 +144,7 @@ function renderReport(report, res) {
                 type: 'bar',
                 data: {
                     labels: data.map(s => s.stage_name),
-                    datasets: [{ label: 'Leads', data: data.map(s => s.lead_count),
+                    datasets: [{ label: <?= tj('Leads') ?>, data: data.map(s => s.lead_count),
                         backgroundColor: data.map(s => s.color + 'cc'), borderColor: data.map(s => s.color), borderWidth: 1 }]
                 },
                 options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
@@ -157,10 +157,10 @@ function renderReport(report, res) {
             html = `<div class="table-responsive"><table class="table table-hover align-middle">
                 <thead class="table-light"><tr><th>Agent</th><th class="text-end">Leads</th><th class="text-end">Won</th><th class="text-end">Lost</th><th class="text-end">Win Rate</th><th class="text-end">Avg Won Value (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th><th class="text-end">Total Won (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th><th class="text-end">Activities</th></tr></thead>
                 <tbody>`;
-            if (!data.length) html += '<tr><td colspan="8" class="text-center text-muted py-4">No data.</td></tr>';
+            if (!data.length) html += '<tr><td colspan="8" class="text-center text-muted py-4">'+<?= tj('No data.') ?>+'</td></tr>';
             data.forEach(a => {
                 html += `<tr>
-                    <td class="fw-semibold">${esc(a.agent_name||'Unassigned')}</td>
+                    <td class="fw-semibold">${esc(a.agent_name||<?= tj('Unassigned') ?>)}</td>
                     <td class="text-end">${fmt(a.total_leads)}</td>
                     <td class="text-end text-primary fw-bold">${fmt(a.won_leads)}</td>
                     <td class="text-end text-danger">${fmt(a.lost_leads)}</td>
@@ -177,11 +177,11 @@ function renderReport(report, res) {
 
         case 'activity': {
             const data = res.data || [];
-            const typeLabels = { call:'Call', email:'Email', meeting:'Meeting', note:'Note', task:'Task', site_visit:'Site Visit' };
+            const typeLabels = { call:<?= tj('Call') ?>, email:<?= tj('Email') ?>, meeting:<?= tj('Meeting') ?>, note:<?= tj('Note') ?>, task:<?= tj('Task') ?>, site_visit:<?= tj('Site Visit') ?> };
             html = `<div class="table-responsive"><table class="table table-hover align-middle">
-                <thead class="table-light"><tr><th>Type</th><th>Agent</th><th class="text-end">Total</th><th class="text-end">Done</th><th class="text-end">Pending</th><th class="text-end">Overdue</th></tr></thead>
+                <thead class="table-light"><tr><th>${<?= tj('Type') ?>}</th><th>${<?= tj('Agent') ?>}</th><th class="text-end">${<?= tj('Total') ?>}</th><th class="text-end">${<?= tj('Done') ?>}</th><th class="text-end">${<?= tj('Pending') ?>}</th><th class="text-end">${<?= tj('Overdue') ?>}</th></tr></thead>
                 <tbody>`;
-            if (!data.length) html += '<tr><td colspan="6" class="text-center text-muted py-4">No activities in this period.</td></tr>';
+            if (!data.length) html += '<tr><td colspan="6" class="text-center text-muted py-4">'+<?= tj('No activities in this period.') ?>+'</td></tr>';
             data.forEach(a => {
                 html += `<tr>
                     <td><span class="badge" style="background:#e7f0ff;color:#0d6efd">${esc(typeLabels[a.activity_type]||a.activity_type)}</span></td>
@@ -214,7 +214,7 @@ function renderReport(report, res) {
             <div class="table-responsive"><table class="table table-hover align-middle">
                 <thead class="table-light"><tr><th>Lead</th><th>Stage</th><th class="text-end">Value (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th><th class="text-end">Prob%</th><th class="text-end">Weighted (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th><th>Close Date</th><th>Assigned</th></tr></thead>
                 <tbody>`;
-            if (!data.length) html += '<tr><td colspan="7" class="text-center text-muted py-4">No open leads with close dates in next 90 days.</td></tr>';
+            if (!data.length) html += '<tr><td colspan="7" class="text-center text-muted py-4">'+<?= tj('No open leads with close dates in next 90 days.') ?>+'</td></tr>';
             data.forEach(r => {
                 html += `<tr>
                     <td><div class="fw-semibold">${esc(r.first_name)} ${esc(r.last_name||'')}</div><small class="text-muted">${esc(r.company_name||'')}</small></td>
@@ -247,7 +247,7 @@ function renderReport(report, res) {
             <div class="table-responsive"><table class="table table-hover align-middle">
                 <thead class="table-light"><tr><th>Lost Reason</th><th>Stage Lost At</th><th class="text-end">Count</th><th class="text-end">Value (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th></tr></thead>
                 <tbody>`;
-            if (!lost.length) html += '<tr><td colspan="4" class="text-center text-muted py-4">No lost leads in this period.</td></tr>';
+            if (!lost.length) html += '<tr><td colspan="4" class="text-center text-muted py-4">'+<?= tj('No lost leads in this period.') ?>+'</td></tr>';
             lost.forEach(r => {
                 html += `<tr>
                     <td>${esc(r.lost_reason||'(No reason given)')}</td>
@@ -266,7 +266,7 @@ function renderReport(report, res) {
             html = `<div class="table-responsive"><table class="table table-hover align-middle">
                 <thead class="table-light"><tr><th>Campaign</th><th>Type</th><th class="text-end">Budget (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th><th class="text-end">Leads</th><th class="text-end">Converted</th><th class="text-end">Win Rate</th><th class="text-end">Won Value (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th><th class="text-end">ROI %</th></tr></thead>
                 <tbody>`;
-            if (!data.length) html += '<tr><td colspan="8" class="text-center text-muted py-4">No campaign data.</td></tr>';
+            if (!data.length) html += '<tr><td colspan="8" class="text-center text-muted py-4">'+<?= tj('No campaign data.') ?>+'</td></tr>';
             data.forEach(c => {
                 const roi = c.roi_pct !== null ? c.roi_pct + '%' : '—';
                 html += `<tr>
@@ -287,12 +287,12 @@ function renderReport(report, res) {
 
         case 'source': {
             const data = res.data || [];
-            const sourceLabel = { website:'Website', referral:'Referral', walk_in:'Walk-in', phone_call:'Phone Call',
-                social_media:'Social Media', exhibition:'Exhibition', cold_call:'Cold Call', email_campaign:'Email Campaign', other:'Other' };
+            const sourceLabel = { website:<?= tj('Website') ?>, referral:<?= tj('Referral') ?>, walk_in:<?= tj('Walk-in') ?>, phone_call:<?= tj('Phone Call') ?>,
+                social_media:<?= tj('Social Media') ?>, exhibition:<?= tj('Exhibition') ?>, cold_call:<?= tj('Cold Call') ?>, email_campaign:<?= tj('Email Campaign') ?>, other:<?= tj('Other') ?> };
             html = `<div class="table-responsive"><table class="table table-hover align-middle">
                 <thead class="table-light"><tr><th>Source</th><th class="text-end">Total Leads</th><th class="text-end">Won</th><th class="text-end">Converted</th><th class="text-end">Win Rate</th><th class="text-end">Avg Value (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th><th class="text-end">Won Value (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th></tr></thead>
                 <tbody>`;
-            if (!data.length) html += '<tr><td colspan="7" class="text-center text-muted py-4">No data.</td></tr>';
+            if (!data.length) html += '<tr><td colspan="7" class="text-center text-muted py-4">'+<?= tj('No data.') ?>+'</td></tr>';
             data.forEach(s => {
                 html += `<tr>
                     <td class="fw-semibold">${esc(sourceLabel[s.lead_source]||s.lead_source)}</td>

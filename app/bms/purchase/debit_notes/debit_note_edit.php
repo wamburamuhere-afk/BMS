@@ -11,7 +11,7 @@ includeHeader();
 global $pdo;
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Invalid ID</div></div>'; includeFooter(); exit; }
+if ($id <= 0) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Invalid ID') . '</div></div>'; includeFooter(); exit; }
 
 // Carry project context (in-project edit) so Back / Save return to the
 // project-anchored view, never stranding the user outside the project.
@@ -29,9 +29,9 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$id]);
 $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$dn) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Debit note not found</div></div>'; includeFooter(); exit; }
+if (!$dn) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Debit note not found') . '</div></div>'; includeFooter(); exit; }
 if ($dn['status'] !== 'pending') {
-    echo '<div class="container-fluid mt-4"><div class="alert alert-warning">Only a <strong>pending</strong> debit note can be edited. This one is <strong>' . htmlspecialchars(ucfirst($dn['status'])) . '</strong>.</div><a href="' . getUrl('debit_note_view') . '?id=' . $id . '" class="btn btn-primary">View</a></div>';
+    echo '<div class="container-fluid mt-4"><div class="alert alert-warning">' . t('Only a') . ' <strong>pending</strong> ' . t('debit note can be edited. This one is') . ' <strong>' . htmlspecialchars(ucfirst($dn['status'])) . '</strong>.</div><a href="' . getUrl('debit_note_view') . '?id=' . $id . '" class="btn btn-primary">View</a></div>';
     includeFooter(); exit;
 }
 
@@ -56,14 +56,14 @@ $sup_label = $dn['supplier_name'] . (!empty($dn['company_name']) ? ' — ' . $dn
 <div class="container-fluid mt-4" style="background:#fff;">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('debit_notes') ?>" class="text-decoration-none">Debit Notes</a></li>
-            <li class="breadcrumb-item active">Edit <?= htmlspecialchars($dn['debit_note_number']) ?></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('debit_notes') ?>" class="text-decoration-none"><?= t('Debit Notes') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Edit') ?> <?= htmlspecialchars($dn['debit_note_number']) ?></li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
-        <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square text-primary me-2"></i>Edit Debit Note</h4>
-        <a href="<?= getUrl('debit_note_view') ?>?id=<?= $id ?><?= $proj_qs ?>" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> Back</a>
+        <h4 class="mb-0 fw-bold"><i class="bi bi-pencil-square text-primary me-2"></i><?= t('Edit Debit Note') ?></h4>
+        <a href="<?= getUrl('debit_note_view') ?>?id=<?= $id ?><?= $proj_qs ?>" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?></a>
     </div>
 
     <form id="dnForm" autocomplete="off" enctype="multipart/form-data">
@@ -73,25 +73,25 @@ $sup_label = $dn['supplier_name'] . (!empty($dn['company_name']) ? ' — ' . $dn
         <div class="row g-3">
             <div class="col-lg-8">
                 <div class="card border-0 shadow-sm mb-3">
-                    <div class="card-header bg-primary text-white py-2"><i class="bi bi-info-circle me-1"></i> Debit Note Details</div>
+                    <div class="card-header bg-primary text-white py-2"><i class="bi bi-info-circle me-1"></i> <?= t('Debit Note Details') ?></div>
                     <div class="card-body">
                         <div class="row g-3">
                             <div class="col-md-6">
-                                <label class="form-label">Debit Note #</label>
+                                <label class="form-label"><?= t('Debit Note #') ?></label>
                                 <input type="text" class="form-control" id="f_number" value="<?= htmlspecialchars($dn['debit_note_number']) ?>" readonly>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Debit Date <span class="text-danger">*</span></label>
+                                <label class="form-label"><?= t('Debit Date') ?> <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" id="f_date" value="<?= htmlspecialchars($dn['debit_date']) ?>" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Supplier <span class="text-danger">*</span></label>
+                                <label class="form-label"><?= t('Supplier') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" id="f_supplier" required style="width:100%">
                                     <option value="<?= (int)$dn['supplier_id'] ?>" selected><?= caseFormat($sup_label) ?></option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Approved Purchase Return</label>
+                                <label class="form-label"><?= t('Approved Purchase Return') ?></label>
                                 <input type="text" class="form-control" value="<?= htmlspecialchars($dn['return_number'] ?: ('—')) ?>" readonly>
                             </div>
                             <div class="col-md-6">
@@ -99,11 +99,11 @@ $sup_label = $dn['supplier_name'] . (!empty($dn['company_name']) ? ' — ' . $dn
                                 <input type="text" class="form-control" value="<?= htmlspecialchars($dn['warehouse_name'] ?: '—') ?>" readonly>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label">Reason</label>
+                                <label class="form-label"><?= t('Reason') ?></label>
                                 <input type="text" class="form-control" id="f_reason" value="<?= htmlspecialchars($dn['reason'] ?? '') ?>">
                             </div>
                             <div class="col-12">
-                                <label class="form-label">Notes</label>
+                                <label class="form-label"><?= t('Notes') ?></label>
                                 <input type="text" class="form-control" id="f_notes" value="<?= htmlspecialchars($dn['notes'] ?? '') ?>">
                             </div>
                         </div>
@@ -111,16 +111,16 @@ $sup_label = $dn['supplier_name'] . (!empty($dn['company_name']) ? ' — ' . $dn
                 </div>
 
                 <div class="card border-0 shadow-sm mb-3">
-                    <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-list-ul text-primary me-1"></i> Line Items</div>
+                    <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-list-ul text-primary me-1"></i> <?= t('Line Items') ?></div>
                     <div class="table-responsive">
                         <table class="table align-middle mb-0">
                             <thead class="table-light">
                                 <tr>
-                                    <th style="min-width:240px;">Product</th>
-                                    <th class="text-center" style="width:110px;">Qty</th>
-                                    <th class="text-end" style="width:140px;">Unit Price</th>
+                                    <th style="min-width:240px;"><?= t('Product') ?></th>
+                                    <th class="text-center" style="width:110px;"><?= t('Qty') ?></th>
+                                    <th class="text-end" style="width:140px;"><?= t('Unit Price') ?></th>
                                     <th class="text-center" style="width:120px;">VAT</th>
-                                    <th class="text-end" style="width:140px;">Line Total</th>
+                                    <th class="text-end" style="width:140px;"><?= t('Line Total') ?></th>
                                     <th style="width:44px;"></th>
                                 </tr>
                             </thead>
@@ -128,13 +128,13 @@ $sup_label = $dn['supplier_name'] . (!empty($dn['company_name']) ? ' — ' . $dn
                         </table>
                     </div>
                     <div class="p-2">
-                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddLine"><i class="bi bi-plus-circle me-1"></i> Add Line</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="btnAddLine"><i class="bi bi-plus-circle me-1"></i> <?= t('Add Line') ?></button>
                     </div>
                 </div>
 
                 <!-- Attachments -->
                 <div class="card border-0 shadow-sm mb-3">
-                    <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-paperclip text-primary me-1"></i> Attachments &amp; Documents</div>
+                    <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-paperclip text-primary me-1"></i> <?= t('Attachments & Documents') ?></div>
                     <div class="card-body">
                         <?php if (!empty($attachments)): ?>
                         <div class="list-group list-group-flush mb-3">
@@ -151,25 +151,25 @@ $sup_label = $dn['supplier_name'] . (!empty($dn['company_name']) ? ' — ' . $dn
                         <?php endif; ?>
                         <div id="attachment-fields">
                             <div class="row g-2 attachment-row mb-2 align-items-center">
-                                <div class="col-md-5"><input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="Document Name"></div>
+                                <div class="col-md-5"><input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="<?= htmlspecialchars(t('Document Name')) ?>"></div>
                                 <div class="col-md-6"><input type="file" class="form-control form-control-sm" name="attachments[]"></div>
                                 <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeAttachmentRow(this)"><i class="bi bi-trash3"></i></button></div>
                             </div>
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-primary mt-1" onclick="addAttachmentRow()"><i class="bi bi-plus-circle me-1"></i> Add Attachment</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary mt-1" onclick="addAttachmentRow()"><i class="bi bi-plus-circle me-1"></i> <?= t('Add Attachment') ?></button>
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-4">
                 <div class="card border-0 shadow-sm" style="position:sticky; top:80px;">
-                    <div class="card-header bg-primary text-white py-2"><i class="bi bi-calculator me-1"></i> Summary</div>
+                    <div class="card-header bg-primary text-white py-2"><i class="bi bi-calculator me-1"></i> <?= t('Summary') ?></div>
                     <div class="card-body">
-                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">Subtotal</span><span class="fw-semibold" id="sumSubtotal">0.00</span></div>
-                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">VAT (18%)</span><span class="fw-semibold" id="sumVat">0.00</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= t('Subtotal') ?></span><span class="fw-semibold" id="sumSubtotal">0.00</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= t('VAT (18%)') ?></span><span class="fw-semibold" id="sumVat">0.00</span></div>
                         <hr>
-                        <div class="d-flex justify-content-between mb-3"><span class="h6 mb-0">Total Debit</span><span class="h5 fw-bold text-primary mb-0" id="sumTotal">0.00</span></div>
-                        <button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-check-circle me-1"></i> Save Changes</button>
+                        <div class="d-flex justify-content-between mb-3"><span class="h6 mb-0"><?= t('Total Debit') ?></span><span class="h5 fw-bold text-primary mb-0" id="sumTotal">0.00</span></div>
+                        <button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?></button>
                     </div>
                 </div>
             </div>
@@ -202,9 +202,9 @@ function lineRow(d){
         <td>${productCell}<input type="hidden" class="li-pid" value="${pid}"><input type="hidden" class="li-name" value="${esc(name)}"></td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-center li-qty" value="${qty}"></td>
         <td><input type="number" step="0.01" min="0" class="form-control form-control-sm text-end li-price" value="${price}"></td>
-        <td><select class="form-select form-select-sm li-vat"><option value="0" ${rate===0?'selected':''}>No Tax</option><option value="18" ${rate===18?'selected':''}>VAT 18%</option></select></td>
+        <td><select class="form-select form-select-sm li-vat"><option value="0" ${rate===0?'selected':''}>${<?= tj('No Tax') ?>}</option><option value="18" ${rate===18?'selected':''}>${<?= tj('VAT 18%') ?>}</option></select></td>
         <td class="text-end fw-semibold li-total">0.00</td>
-        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger li-del" title="Remove"><i class="bi bi-trash3"></i></button></td>
+        <td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger li-del" title="${<?= tj('Remove') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-trash3"></i></button></td>
     </tr>`;
 }
 function recalc(){
@@ -219,7 +219,7 @@ function addLine(d){
     const $row = $(lineRow(d || {readonly:false})).appendTo('#dnItemsBody');
     const $prod = $row.find('.li-product');
     if ($prod.length) {
-        $prod.select2({ theme:'bootstrap-5', placeholder:'Search product...', allowClear:false, width:'100%',
+        $prod.select2({ theme:'bootstrap-5', placeholder:<?= tj('Search product...') ?>, allowClear:false, width:'100%',
             minimumInputLength:0,
             ajax:{ url:DN_API_PROD, dataType:'json', delay:250, data:p=>({q:p.term}), processResults:d=>({results:d.results}), cache:true } });
         $prod.on('select2:select', function(e){
@@ -235,7 +235,7 @@ function addLine(d){
 function addAttachmentRow(){
     $('#attachment-fields').append(`
         <div class="row g-2 attachment-row mb-2 align-items-center">
-            <div class="col-md-5"><input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="Document Name"></div>
+            <div class="col-md-5"><input type="text" class="form-control form-control-sm" name="attachment_names[]" placeholder="${<?= tj('Document Name') ?>.replace(/"/g,'&quot;')}"></div>
             <div class="col-md-6"><input type="file" class="form-control form-control-sm" name="attachments[]"></div>
             <div class="col-md-1 text-end"><button type="button" class="btn btn-sm btn-outline-danger" onclick="removeAttachmentRow(this)"><i class="bi bi-trash3"></i></button></div>
         </div>`);
@@ -246,7 +246,7 @@ function removeAttachmentRow(btn){
 }
 
 $(document).ready(function(){
-    $('#f_supplier').select2({ theme:'bootstrap-5', placeholder:'Search supplier...', allowClear:false, width:'100%',
+    $('#f_supplier').select2({ theme:'bootstrap-5', placeholder:<?= tj('Search supplier...') ?>, allowClear:false, width:'100%',
         minimumInputLength:0, ajax:{ url:DN_API_SUP, dataType:'json', delay:300, data:p=>({q:p.term}), processResults:d=>({results:d.results}), cache:true } });
     $('#btnAddLine').on('click', ()=>addLine({readonly:false}));
     $('#dnItemsBody').on('input change', '.li-qty,.li-price,.li-vat', recalc);
@@ -256,7 +256,7 @@ $(document).ready(function(){
 
     $('#dnForm').on('submit', function(e){
         e.preventDefault();
-        if(!$('#f_supplier').val()){ Swal.fire({icon:'error',title:'Supplier required',text:'Please select a supplier.'}); return; }
+        if(!$('#f_supplier').val()){ Swal.fire({icon:'error',title:<?= tj('Supplier required') ?>,text:<?= tj('Please select a supplier.') ?>}); return; }
         const rows=[]; let valid=true;
         $('#dnItemsBody tr').each(function(){
             const pid=$(this).find('.li-pid').val(), name=$(this).find('.li-name').val().trim(),
@@ -264,7 +264,7 @@ $(document).ready(function(){
             if(!pid||qty<=0){ valid=false; return; }
             rows.push({description:name,quantity:qty,unit_price:price,tax_rate:rate,product_id:pid});
         });
-        if(!rows.length||!valid){ Swal.fire({icon:'error',title:'Invalid items',text:'Each line must be a real product with quantity > 0.'}); return; }
+        if(!rows.length||!valid){ Swal.fire({icon:'error',title:<?= tj('Invalid items') ?>,text:<?= tj('Each line must be a real product with quantity > 0.') ?>}); return; }
         const fd = new FormData(this);
         fd.set('debit_note_id', $('[name=debit_note_id]').val());
         fd.set('debit_date', $('#f_date').val());
@@ -273,13 +273,13 @@ $(document).ready(function(){
         fd.set('notes', $('#f_notes').val());
         fd.set('items', JSON.stringify(rows));
         const btn=$(this).find('[type="submit"]'); const orig=btn.html();
-        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({ url:DN_API_UPDATE, type:'POST', data:fd, processData:false, contentType:false, dataType:'json',
             success:function(res){
-                if(res.success){ Swal.fire({icon:'success',title:'Saved!',text:res.message,timer:1500,showConfirmButton:false}).then(()=>{ window.location.href='<?= getUrl('debit_note_view') ?>?id='+$('[name=debit_note_id]').val()+'<?= $proj_qs ?>'; }); }
-                else { Swal.fire({icon:'error',title:'Error',text:res.message}); }
+                if(res.success){ Swal.fire({icon:'success',title:<?= tj('Saved!') ?>,text:res.message,timer:1500,showConfirmButton:false}).then(()=>{ window.location.href='<?= getUrl('debit_note_view') ?>?id='+$('[name=debit_note_id]').val()+'<?= $proj_qs ?>'; }); }
+                else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); }
             },
-            error:function(){ Swal.fire({icon:'error',title:'Error',text:'Server error.'}); },
+            error:function(){ Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:<?= tj('Server error.') ?>}); },
             complete:function(){ btn.prop('disabled',false).html(orig); }
         });
     });

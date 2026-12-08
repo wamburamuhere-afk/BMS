@@ -6,7 +6,7 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!hasPermission('view_campaigns')) {
-    echo json_encode(['error' => 'Permission denied']);
+    echo json_encode(['error' => t('Permission denied')]);
     exit;
 }
 

@@ -5,13 +5,13 @@ require_once __DIR__ . '/../../../roots.php';
 // Phase 5d — AJAX-included partial; gate before any header chrome
 if (!isAuthenticated() || !canView('stock_adjustments')) {
     http_response_code(403);
-    die("Access Denied");
+    die(t('Access Denied'));
 }
 
 require_once HEADER_FILE;
 
 if (!isset($_GET['id'])) {
-    echo '<div class="alert alert-danger">Invalid Transfer ID</div>';
+    echo '<div class="alert alert-danger">' . t('Invalid Transfer ID') . '</div>';
     exit();
 }
 
@@ -28,7 +28,7 @@ $stmt->execute([$transfer_id]);
 $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 if (empty($items)) {
-    echo '<div class="alert alert-info">No items found for this transfer.</div>';
+    echo '<div class="alert alert-info">' . t('No items found for this transfer.') . '</div>';
     exit();
 }
 ?>

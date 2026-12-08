@@ -18,25 +18,25 @@ if (!isAuthenticated()) {
     echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit;
 }
 if (!isAdmin()) {
-    echo json_encode(['success' => false, 'message' => 'Admin access required']); exit;
+    echo json_encode(['success' => false, 'message' => t('Admin access required')]); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 csrf_check();
 
 if (!aiConfigured()) {
-    echo json_encode(['success' => false, 'message' => 'AI is not configured. Go to AI Settings to enable it.']); exit;
+    echo json_encode(['success' => false, 'message' => t('AI is not configured. Go to AI Settings to enable it.')]); exit;
 }
 $cap = aiCapInfo();
 if ($cap['exceeded']) {
     // On the service provider's key the company can't raise the limit itself (platform_ai_plan.md).
     if (($cap['source'] ?? 'own') === 'platform') { echo json_encode(['success' => false, 'message' => aiT("This month's AI limit has been reached. Please contact support.")]); exit; }
-    echo json_encode(['success' => false, 'message' => 'Monthly AI cost cap reached ($' . number_format($cap['cap'], 2) . '). Adjust it in AI Settings.']); exit;
+    echo json_encode(['success' => false, 'message' => strtr(t('Monthly AI cost cap reached (${0}). Adjust it in AI Settings.'), ['{0}' => (number_format($cap['cap'],2))])]); exit;
 }
 if (aiRateLimited(6)) {
-    echo json_encode(['success' => false, 'message' => 'Too many AI requests. Please wait a moment.']); exit;
+    echo json_encode(['success' => false, 'message' => t('Too many AI requests. Please wait a moment.')]); exit;
 }
 
 $mode      = $_POST['mode'] ?? 'briefing';
@@ -51,17 +51,17 @@ $report_from = $_POST['report_from'] ?? date('Y-m-01');
 $report_to   = $_POST['report_to']   ?? date('Y-m-d');
 
 if (!in_array($mode, ['briefing', 'anomalies', 'ask', 'report'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid mode']); exit;
+    echo json_encode(['success' => false, 'message' => t('Invalid mode')]); exit;
 }
 if ($mode === 'ask' && $query === '') {
-    echo json_encode(['success' => false, 'message' => 'Please enter a question first.']); exit;
+    echo json_encode(['success' => false, 'message' => t('Please enter a question first.')]); exit;
 }
 
 // Validate date formats
 $dateRx = '/^\d{4}-\d{2}-\d{2}$/';
 foreach ([$date_from, $date_to, $report_from, $report_to] as $d) {
     if ($d && !preg_match($dateRx, $d)) {
-        echo json_encode(['success' => false, 'message' => 'Invalid date format.']); exit;
+        echo json_encode(['success' => false, 'message' => t('Invalid date format.')]); exit;
     }
 }
 
@@ -347,7 +347,7 @@ PROMPT;
     ], ['feature' => $feature, 'max_tokens' => $maxTok, 'temperature' => 0.25]);
 
     if (!$result['ok']) {
-        echo json_encode(['success' => false, 'message' => $result['error'] ?? 'AI call failed. Check AI Settings.']);
+        echo json_encode(['success' => false, 'message' => $result['error'] ?? t('AI call failed. Check AI Settings.')]);
         exit;
     }
 
@@ -365,5 +365,5 @@ PROMPT;
 
 } catch (Throwable $e) {
     error_log('ai_audit_analysis.php error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Analysis failed. Check the server error log.']);
+    echo json_encode(['success' => false, 'message' => t('Analysis failed. Check the server error log.')]);
 }

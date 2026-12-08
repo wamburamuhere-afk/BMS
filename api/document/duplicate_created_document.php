@@ -18,31 +18,31 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     if (!canCreate('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to create documents');
+        throw new Exception(t('Access Denied: you do not have permission to create documents'));
     }
     csrf_check();
 
     $source_id = intval($_POST['document_id'] ?? 0);
     if (!$source_id) {
-        throw new Exception('Invalid document');
+        throw new Exception(t('Invalid document'));
     }
 
     $stmt = $pdo->prepare("SELECT * FROM documents WHERE id = ? AND source = 'created'");
     $stmt->execute([$source_id]);
     $source = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$source) {
-        throw new Exception('Document not found');
+        throw new Exception(t('Document not found'));
     }
     if ((int)$source['uploaded_by'] !== (int)$_SESSION['user_id'] && !isAdmin()) {
         http_response_code(403);
-        throw new Exception('Access denied: you can only duplicate your own created documents');
+        throw new Exception(t('Access denied: you can only duplicate your own created documents'));
     }
 
     $document_code  = nextCode($pdo, 'LTR');
@@ -85,7 +85,7 @@ try {
 
     $upload_dir = __DIR__ . '/../../uploads/documents/';
     if (!file_exists($upload_dir) && !mkdir($upload_dir, 0755, true)) {
-        throw new Exception('Failed to create upload directory');
+        throw new Exception(t('Failed to create upload directory'));
     }
     $safe_name = bin2hex(random_bytes(16)) . '.pdf';
     $target    = $upload_dir . $safe_name;
@@ -147,7 +147,7 @@ try {
 
     echo json_encode([
         'success'       => true,
-        'message'       => 'Document duplicated.',
+        'message'       => t('Document duplicated.'),
         'document_id'   => $new_id,
         'document_code' => $document_code,
     ]);

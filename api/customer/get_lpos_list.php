@@ -14,7 +14,7 @@ if (!isAuthenticated()) {
 
 if (!canView('lpo')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to view LPOs']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to view LPOs')]);
     exit;
 }
 
@@ -88,5 +88,5 @@ try {
 } catch (PDOException $e) {
     error_log("get_lpos_list error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../core/permissions.php';
 if (!headers_sent()) { header('Content-Type: application/json'); }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('asset_report')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('asset_report')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 $category = $_GET['category'] ?? '';
 $status   = $_GET['status'] ?? '';
@@ -77,5 +77,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_asset_report error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error']);
+    echo json_encode(['success'=>false,'message'=>t('Database error')]);
 }

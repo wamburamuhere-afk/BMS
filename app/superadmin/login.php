@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/login.php — platform operator sign-in.
  *
@@ -26,7 +27,7 @@ if (isSuperadminLoggedIn()) {
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Platform Sign In</title>
+<title><?= t('Platform Sign In') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
@@ -44,14 +45,13 @@ if (isSuperadminLoggedIn()) {
 <div class="login-container">
     <div class="brand">
         <i class="bi bi-shield-lock-fill text-primary"></i>
-        <h4 class="mt-2 mb-0">Platform Administration</h4>
-        <small class="text-muted">Tenant management</small>
+        <h4 class="mt-2 mb-0"><?= t('Platform Administration') ?></h4>
+        <small class="text-muted"><?= t('Tenant management') ?></small>
     </div>
 
     <div class="scope-note p-3 mb-3">
         <i class="bi bi-info-circle text-primary me-1"></i>
-        This sign-in is for platform operators only. It is separate from your
-        company account and does not sign you in to any company's system.
+        <?= t('This sign-in is for platform operators only. It is separate from your company account and does not sign you in to any company\'s system.') ?>
     </div>
 
     <div id="loginError" class="alert alert-danger d-none" role="alert"></div>
@@ -60,12 +60,11 @@ if (isSuperadminLoggedIn()) {
          Until the code is accepted there is no operator session at all. -->
     <div id="step-2fa" class="d-none">
         <p class="text-muted" style="font-size:.9rem;">
-            Enter the 6-digit code from your authenticator app. You can also use one of
-            your recovery codes.
+            <?= t('Enter the 6-digit code from your authenticator app. You can also use one of your recovery codes.') ?>
         </p>
         <form id="twoFactorForm" autocomplete="off" novalidate>
             <div class="mb-3">
-                <label for="totpCode" class="form-label">Code</label>
+                <label for="totpCode" class="form-label"><?= t('Code') ?></label>
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-shield-lock text-primary"></i></span>
                     <input type="text" class="form-control" id="totpCode" name="code"
@@ -74,12 +73,12 @@ if (isSuperadminLoggedIn()) {
                 </div>
             </div>
             <button type="submit" class="btn btn-primary w-100" id="btn2fa">
-                <i class="bi bi-shield-check me-1"></i> Verify
+                <i class="bi bi-shield-check me-1"></i> <?= t('Verify') ?>
             </button>
         </form>
         <div class="text-center mt-3">
             <a href="<?= saUrl('login') ?>" class="text-decoration-none" style="font-size:.85rem;">
-                <i class="bi bi-arrow-left me-1"></i>Start again
+                <i class="bi bi-arrow-left me-1"></i><?= t('Start again') ?>
             </a>
         </div>
     </div>
@@ -89,7 +88,7 @@ if (isSuperadminLoggedIn()) {
         <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
 
         <div class="mb-3">
-            <label for="email" class="form-label">Email</label>
+            <label for="email" class="form-label"><?= t('Email') ?></label>
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-envelope text-primary"></i></span>
                 <input type="email" class="form-control" id="email" name="email" required autofocus>
@@ -97,18 +96,18 @@ if (isSuperadminLoggedIn()) {
         </div>
 
         <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
+            <label for="password" class="form-label"><?= t('Password') ?></label>
             <div class="input-group">
                 <span class="input-group-text"><i class="bi bi-key text-primary"></i></span>
                 <input type="password" class="form-control" id="password" name="password" required>
-                <button class="btn btn-outline-secondary" type="button" id="togglePw" title="Show password">
+                <button class="btn btn-outline-secondary" type="button" id="togglePw" title="<?= htmlspecialchars(t('Show password')) ?>">
                     <i class="bi bi-eye"></i>
                 </button>
             </div>
         </div>
 
         <button type="submit" class="btn btn-primary w-100" id="btnSubmit">
-            <i class="bi bi-box-arrow-in-right me-1"></i> Sign In
+            <i class="bi bi-box-arrow-in-right me-1"></i> <?= t('Sign In') ?>
         </button>
     </form>
 
@@ -117,7 +116,7 @@ if (isSuperadminLoggedIn()) {
          scripts/create_superadmin.php or raw SQL over SSH. -->
     <div class="text-center mt-3">
         <a href="<?= saUrl('forgot') ?>" class="text-decoration-none" style="font-size:.85rem;">
-            Forgot your password?
+            <?= t('Forgot your password?') ?>
         </a>
     </div>
     </div><!-- /#step-password -->
@@ -138,7 +137,7 @@ $('#superadminLoginForm').on('submit', function (e) {
     e.preventDefault();
     $('#loginError').addClass('d-none').text('');
     const $btn = $('#btnSubmit').prop('disabled', true)
-        .html('<span class="spinner-border spinner-border-sm me-1"></span> Signing in...');
+        .html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Signing in...') ?>+'');
 
     $.ajax({
         url: '/actions/superadmin_login.php',
@@ -156,15 +155,15 @@ $('#superadminLoginForm').on('submit', function (e) {
             if (res && res.success) {
                 window.location.href = '<?= saUrl('') ?>';
             } else {
-                $('#loginError').removeClass('d-none').text((res && res.message) || 'Sign in failed.');
+                $('#loginError').removeClass('d-none').text((res && res.message) || <?= tj('Sign in failed.') ?>);
                 $('#password').val('').focus();
             }
         },
         error: function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not reach the server. Please try again.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Could not reach the server. Please try again.') ?> });
         },
         complete: function () {
-            $btn.prop('disabled', false).html('<i class="bi bi-box-arrow-in-right me-1"></i> Sign In');
+            $btn.prop('disabled', false).html('<i class="bi bi-box-arrow-in-right me-1"></i> '+<?= tj('Sign In') ?>+'');
         }
     });
 });
@@ -180,7 +179,7 @@ $('#twoFactorForm').on('submit', function (e) {
     e.preventDefault();
     $('#loginError').addClass('d-none').text('');
     const $btn = $('#btn2fa').prop('disabled', true)
-        .html('<span class="spinner-border spinner-border-sm me-1"></span> Checking...');
+        .html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Checking...') ?>+'');
 
     $.ajax({
         url: '/actions/superadmin_login.php',
@@ -191,15 +190,15 @@ $('#twoFactorForm').on('submit', function (e) {
             if (res && res.success) {
                 window.location.href = '<?= saUrl('') ?>';
             } else {
-                $('#loginError').removeClass('d-none').text((res && res.message) || 'That code is not right.');
+                $('#loginError').removeClass('d-none').text((res && res.message) || <?= tj('That code is not right.') ?>);
                 $('#totpCode').val('').focus();
             }
         },
         error: function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Could not reach the server. Please try again.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Could not reach the server. Please try again.') ?> });
         },
         complete: function () {
-            $btn.prop('disabled', false).html('<i class="bi bi-shield-check me-1"></i> Verify');
+            $btn.prop('disabled', false).html('<i class="bi bi-shield-check me-1"></i> '+<?= tj('Verify') ?>+'');
         }
     });
 });

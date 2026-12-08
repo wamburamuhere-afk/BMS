@@ -16,7 +16,7 @@ $warehouse_id = intval($_GET['warehouse_id'] ?? 0);
 $project_id = intval($_GET['project_id'] ?? 0);
 
 if (!$warehouse_id || !$project_id) {
-    echo json_encode(['success' => false, 'message' => 'Missing parameters']);
+    echo json_encode(['success' => false, 'message' => t('Missing parameters')]);
     exit();
 }
 
@@ -25,12 +25,12 @@ if (!$warehouse_id || !$project_id) {
 // Mirrors the check already in get_return_grns.php.
 if (!userCan('warehouse', $warehouse_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop is not in your scope' : 'Access denied: this warehouse is not in your scope']);
+    echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your scope') : t('Access denied: this warehouse is not in your scope')]);
     exit();
 }
 if (!userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope')]);
     exit();
 }
 
@@ -63,5 +63,5 @@ try {
 
     echo json_encode(['success' => true, 'data' => $suppliers]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

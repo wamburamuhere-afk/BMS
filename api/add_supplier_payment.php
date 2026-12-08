@@ -9,7 +9,7 @@ global $pdo;
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -17,12 +17,12 @@ $user_id = $_SESSION['user_id'];
 
 if (!canCreate('supplier_payments')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to add supplier payments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to add supplier payments')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -39,11 +39,11 @@ $paid_from_account_id = !empty($_POST['paid_from_account_id']) ? (int)$_POST['pa
 $wht_rate_id = !empty($_POST['wht_rate_id']) ? (int)$_POST['wht_rate_id'] : null;
 
 if (empty($supplier_id) || empty($amount) || empty($payment_method)) {
-    echo json_encode(['success' => false, 'message' => 'Please fill in all required fields']);
+    echo json_encode(['success' => false, 'message' => t('Please fill in all required fields')]);
     exit();
 }
 if (empty($paid_from_account_id)) {
-    echo json_encode(['success' => false, 'message' => 'Please choose the account the payment was made from (Paid From)']);
+    echo json_encode(['success' => false, 'message' => t('Please choose the account the payment was made from (Paid From)')]);
     exit();
 }
 
@@ -53,11 +53,11 @@ $wht_rate = $wht_rate_id ? whtRatePercent($pdo, $wht_rate_id) : 0.0;
 $wht_amt  = $wht_rate > 0 ? computeWht((float)$amount, $wht_rate) : 0.0;
 $wht_acc  = $wht_amt > 0 ? whtPayableAccountId($pdo) : null;
 if ($wht_amt > 0 && !$wht_acc) {
-    echo json_encode(['success' => false, 'message' => 'WHT was selected but no WHT Payable account is configured. Ask an admin to set it in settings.']);
+    echo json_encode(['success' => false, 'message' => t('WHT was selected but no WHT Payable account is configured. Ask an admin to set it in settings.')]);
     exit();
 }
 if ($wht_amt > 0 && $wht_amt >= (float)$amount) {
-    echo json_encode(['success' => false, 'message' => 'Withholding tax cannot meet or exceed the payment amount.']);
+    echo json_encode(['success' => false, 'message' => t('Withholding tax cannot meet or exceed the payment amount.')]);
     exit();
 }
 
@@ -175,7 +175,7 @@ try {
 
     // The consolidated outflow above always posts (or the whole payment rolled back),
     // so report the real transaction id and any "warn but allow" funds note.
-    $msg = 'Payment recorded successfully';
+    $msg = t('Payment recorded successfully');
     if ($funds_warn) $msg .= ' ' . $funds_warn;
     $response = ['success' => true, 'message' => $msg, 'payment_id' => $payment_id,
                  'journal_entry_id' => $outflow_txn, 'funds_warning' => $funds_warn];
@@ -183,5 +183,5 @@ try {
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -6,19 +6,19 @@ header('Content-Type: application/json');
 
 // Check authentication
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canDelete('attendance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete attendance records']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete attendance records')]);
     exit();
 }
 
 // Check request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -71,7 +71,7 @@ try {
         logActivity($pdo, $_SESSION['user_id'], 'Delete attendance',
             "deleted attendance record for employee {$emp_name} (id {$employee_id}) on {$attendance_date}");
 
-        echo json_encode(['success' => true, 'message' => 'Attendance record deleted successfully']);
+        echo json_encode(['success' => true, 'message' => t('Attendance record deleted successfully')]);
     } else {
         throw new Exception(t('Failed to delete attendance record'));
     }

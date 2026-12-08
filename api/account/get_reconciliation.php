@@ -7,7 +7,7 @@ header('Content-Type: application/json');
 try {
     $id = $_GET['id'] ?? 0;
     if (!$id) {
-        throw new Exception('Invalid Reconciliation ID');
+        throw new Exception(t('Invalid Reconciliation ID'));
     }
 
     // Include the account code/name so the edit modal can show the bank account
@@ -22,7 +22,7 @@ try {
     $reconciliation = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$reconciliation) {
-        throw new Exception('Reconciliation not found');
+        throw new Exception(t('Reconciliation not found'));
     }
 
     echo json_encode(['success' => true, 'data' => $reconciliation]);

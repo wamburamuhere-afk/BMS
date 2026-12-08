@@ -6,7 +6,7 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canCreate('do')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to create delivery orders']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to create delivery orders')]);
     exit;
 }
 
@@ -24,25 +24,25 @@ try {
     $notes          = trim($_POST['notes']            ?? '') ?: null;
     $user_id        = $_SESSION['user_id'];
 
-    if ($dn_id <= 0)      throw new Exception('DN ID is required.');
-    if ($project_id <= 0) throw new Exception('Project ID is required.');
+    if ($dn_id <= 0)      throw new Exception(t('DN ID is required.'));
+    if ($project_id <= 0) throw new Exception(t('Project ID is required.'));
 
     // Phase C — block creates against projects not in user scope
     if (!userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     // Validate DN is approved
     $dn = $pdo->prepare("SELECT * FROM deliveries WHERE delivery_id = ? AND project_id = ? AND status = 'approved'");
     $dn->execute([$dn_id, $project_id]);
     $dn = $dn->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) throw new Exception('DN not found or not approved.');
+    if (!$dn) throw new Exception(t('DN not found or not approved.'));
 
     // Check no DO exists
     $exists = $pdo->prepare("SELECT do_id FROM delivery_orders WHERE dn_id = ?");
     $exists->execute([$dn_id]);
-    if ($exists->fetch()) throw new Exception('A Delivery Order already exists for this DN.');
+    if ($exists->fetch()) throw new Exception(t('A Delivery Order already exists for this DN.'));
 
     // Company-prefixed sequential DO number (BFS-DO-0001).
     require_once __DIR__ . '/../core/code_generator.php';
@@ -73,7 +73,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => "Delivery Order #$do_number created successfully.",
+        'message'   => strtr(t('Delivery Order #{0} created successfully.'), ['{0}' => $do_number]),
         'do_id'     => $do_id,
         'do_number' => $do_number
     ]);

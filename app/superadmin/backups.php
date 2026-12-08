@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/backups.php — is every company's data backed up?
  *
@@ -31,7 +32,7 @@ try {
     ")->fetchAll(PDO::FETCH_ASSOC);
 } catch (Throwable $e) {
     error_log('superadmin backups: ' . $e->getMessage());
-    if ($health === null) $error = 'Backup status could not be read.';
+    if ($health === null) $error = t('Backup status could not be read.');
 }
 
 /** "3 h ago" from minutes. */
@@ -56,7 +57,7 @@ function bk_badge(string $state): string
         'failed'         => ['#dc3545', '#fff', 'Failed'],
         'overdue'        => ['#dc3545', '#fff', 'Overdue'],
         'never'          => ['#dc3545', '#fff', 'Never backed up'],
-        'not_configured' => ['#6c757d', '#fff', 'Not configured'],
+        'not_configured' => ['#6c757d', '#fff', t('Not configured')],
     ][$state] ?? ['#6c757d', '#fff', ucfirst($state)];
     return '<span class="badge" style="background:' . $bg . ';color:' . $fg . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>';
 }
@@ -69,7 +70,7 @@ $off = $health['offsite'] ?? null;
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Backups | Platform Administration</title>
+<title><?= t('Backups | Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
@@ -90,39 +91,39 @@ $off = $health['offsite'] ?? null;
 
 <div class="container-fluid p-3">
     <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-        <h5 class="mb-0 fw-bold"><i class="bi bi-hdd-stack text-primary me-1"></i> Backups</h5>
-        <span class="text-muted small">Full backup 00:30 · off-site copy 01:30 · database snapshots 06:30, 12:30, 18:30 (Dar es Salaam time)</span>
+        <h5 class="mb-0 fw-bold"><i class="bi bi-hdd-stack text-primary me-1"></i> <?= t('Backups') ?></h5>
+        <span class="text-muted small"><?= t('Full backup 00:30 · off-site copy 01:30 · database snapshots 06:30, 12:30, 18:30 (Dar es Salaam time)') ?></span>
     </div>
 
 <?php if ($error): ?>
     <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i><?= safe_output($error, '') ?></div>
 <?php elseif (!$health['ready']): ?>
-    <div class="alert alert-secondary">The control database is not set up on this host — nothing to show.</div>
+    <div class="alert alert-secondary"><?= t('The control database is not set up on this host — nothing to show.') ?></div>
 <?php else: ?>
 
     <div class="row g-2 mb-3">
         <div class="col-6 col-lg-3">
             <div class="stat-card">
                 <div class="stat-value"><?= (int)$health['counts']['ok'] ?> / <?= (int)$health['counts']['total'] ?></div>
-                <div class="stat-label"><i class="bi bi-check-circle me-1"></i>Databases backed up in the last 26 h</div>
+                <div class="stat-label"><i class="bi bi-check-circle me-1"></i><?= t('Databases backed up in the last 26 h') ?></div>
             </div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="stat-card<?= $health['counts']['problem'] ? ' bad' : '' ?>">
                 <div class="stat-value"><?= (int)$health['counts']['problem'] ?></div>
-                <div class="stat-label"><i class="bi bi-exclamation-triangle me-1"></i>Need attention</div>
+                <div class="stat-label"><i class="bi bi-exclamation-triangle me-1"></i><?= t('Need attention') ?></div>
             </div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="stat-card">
                 <div class="stat-value"><?= (int)$health['counts']['pending'] ?></div>
-                <div class="stat-label"><i class="bi bi-hourglass-split me-1"></i>New companies waiting for their first night</div>
+                <div class="stat-label"><i class="bi bi-hourglass-split me-1"></i><?= t('New companies waiting for their first night') ?></div>
             </div>
         </div>
         <div class="col-6 col-lg-3">
             <div class="stat-card<?= $off['state'] !== 'ok' ? ' bad' : '' ?>">
                 <div class="stat-value" style="font-size:1.1rem;"><?= bk_badge($off['state'] === 'never' ? 'not_configured' : $off['state']) ?></div>
-                <div class="stat-label mt-1"><i class="bi bi-cloud-arrow-up me-1"></i>Off-site copy (Google Drive)<?= $off['age_min'] !== null ? ' · ' . bk_ago($off['age_min']) : '' ?></div>
+                <div class="stat-label mt-1"><i class="bi bi-cloud-arrow-up me-1"></i><?= t('Off-site copy (Google Drive)') ?><?= $off['age_min'] !== null ? ' · ' . bk_ago($off['age_min']) : '' ?></div>
             </div>
         </div>
     </div>
@@ -137,21 +138,21 @@ $off = $health['offsite'] ?? null;
     <?php endif; ?>
 
     <div class="card detail-card mb-3">
-        <div class="card-header"><i class="bi bi-database text-primary me-1"></i> Every database</div>
+        <div class="card-header"><i class="bi bi-database text-primary me-1"></i> <?= t('Every database') ?></div>
         <div class="card-body">
             <div class="d-flex justify-content-end mb-2">
-                <input type="search" id="backupTblSearch" class="form-control form-control-sm w-auto" placeholder="Search…">
+                <input type="search" id="backupTblSearch" class="form-control form-control-sm w-auto" placeholder="<?= htmlspecialchars(t('Search…')) ?>">
             </div>
             <div class="table-responsive">
                 <table id="backupTable" class="table table-sm align-middle" style="width:100%">
                     <thead>
                         <tr>
-                            <th>Company</th>
-                            <th>Status</th>
-                            <th>Last full backup</th>
-                            <th>Size</th>
-                            <th>Last snapshot</th>
-                            <th>Last error</th>
+                            <th><?= t('Company') ?></th>
+                            <th><?= t('Status') ?></th>
+                            <th><?= t('Last full backup') ?></th>
+                            <th><?= t('Size') ?></th>
+                            <th><?= t('Last snapshot') ?></th>
+                            <th><?= t('Last error') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -190,35 +191,35 @@ $off = $health['offsite'] ?? null;
     <div class="row g-3">
         <div class="col-lg-5">
             <div class="card detail-card h-100">
-                <div class="card-header"><i class="bi bi-cloud-arrow-up text-primary me-1"></i> Off-site copy (Google Drive, encrypted)</div>
+                <div class="card-header"><i class="bi bi-cloud-arrow-up text-primary me-1"></i> <?= t('Off-site copy (Google Drive, encrypted)') ?></div>
                 <div class="card-body small">
                     <?php $d = $off['data']; ?>
                     <div class="mb-2"><?= bk_badge($off['state'] === 'never' ? 'not_configured' : $off['state']) ?></div>
                     <?php if ($d): ?>
                         <table class="table table-sm mb-2">
-                            <tr><th class="text-muted fw-normal">Last run</th><td><?= bk_ago($off['age_min']) ?> <span class="text-muted">(<?= safe_output($d['finished_at'] ?? '', '') ?>)</span></td></tr>
-                            <tr><th class="text-muted fw-normal">Uploaded / removed</th><td><?= (int)($d['uploaded'] ?? 0) ?> / <?= (int)($d['deleted'] ?? 0) ?></td></tr>
-                            <tr><th class="text-muted fw-normal">On Google Drive now</th><td><?= (int)($d['remote_files'] ?? 0) ?> files · <?= bk_size((int)($d['remote_bytes'] ?? 0)) ?></td></tr>
-                            <tr><th class="text-muted fw-normal">Destination</th><td><?= safe_output(($d['remote'] ?? '') . ':' . ($d['host'] ?? ''), '') ?></td></tr>
+                            <tr><th class="text-muted fw-normal"><?= t('Last run') ?></th><td><?= bk_ago($off['age_min']) ?> <span class="text-muted">(<?= safe_output($d['finished_at'] ?? '', '') ?>)</span></td></tr>
+                            <tr><th class="text-muted fw-normal"><?= t('Uploaded / removed') ?></th><td><?= (int)($d['uploaded'] ?? 0) ?> / <?= (int)($d['deleted'] ?? 0) ?></td></tr>
+                            <tr><th class="text-muted fw-normal"><?= t('On Google Drive now') ?></th><td><?= (int)($d['remote_files'] ?? 0) ?> files · <?= bk_size((int)($d['remote_bytes'] ?? 0)) ?></td></tr>
+                            <tr><th class="text-muted fw-normal"><?= t('Destination') ?></th><td><?= safe_output(($d['remote'] ?? '') . ':' . ($d['host'] ?? ''), '') ?></td></tr>
                         </table>
                     <?php endif; ?>
                     <?php if ($off['problem']): ?><div class="text-danger mb-2"><?= safe_output($off['problem'], '') ?></div><?php endif; ?>
                     <?php if (in_array($off['state'], ['never', 'not_configured'], true)): ?>
-                        <div class="text-muted">One-time setup on the server: install rclone, connect Google Drive, add the encrypted remote — steps in <code>backup_plan.md</code> §4.</div>
+                        <div class="text-muted"><?= t('One-time setup on the server: install rclone, connect Google Drive, add the encrypted remote — steps in') ?> <code>backup_plan.md</code> §4.</div>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
         <div class="col-lg-7">
             <div class="card detail-card h-100">
-                <div class="card-header"><i class="bi bi-x-octagon text-primary me-1"></i> Failures in the last 30 days</div>
+                <div class="card-header"><i class="bi bi-x-octagon text-primary me-1"></i> <?= t('Failures in the last 30 days') ?></div>
                 <div class="card-body">
                     <?php if (!$failures): ?>
-                        <div class="text-center text-muted py-4 small"><i class="bi bi-check2-circle d-block fs-3 mb-1"></i>No failed backups in the last 30 days.</div>
+                        <div class="text-center text-muted py-4 small"><i class="bi bi-check2-circle d-block fs-3 mb-1"></i><?= t('No failed backups in the last 30 days.') ?></div>
                     <?php else: ?>
                     <div class="table-responsive">
                         <table id="failTable" class="table table-sm align-middle" style="width:100%">
-                            <thead><tr><th>When</th><th>Database</th><th>Kind</th><th>Error</th></tr></thead>
+                            <thead><tr><th><?= t('When') ?></th><th><?= t('Database') ?></th><th><?= t('Kind') ?></th><th><?= t('Error') ?></th></tr></thead>
                             <tbody>
                             <?php foreach ($failures as $f): ?>
                                 <tr>
@@ -252,14 +253,14 @@ if (document.getElementById('backupTable')) {
         pageLength: 25,
         order: [[1, 'asc']],
         dom: 'rtip',
-        language: { emptyTable: 'No databases found.', zeroRecords: 'No matching databases.' }
+        language: { emptyTable: <?= tj('No databases found.') ?>, zeroRecords: <?= tj('No matching databases.') ?> }
     });
     $('#backupTblSearch').on('keyup', function () { backupTable.search(this.value).draw(); });
 }
 if (document.getElementById('failTable')) {
     $('#failTable').DataTable({
         responsive: false, scrollX: true, pageLength: 10, order: [[0, 'desc']], dom: 'rtip',
-        language: { emptyTable: 'No failures.', zeroRecords: 'No matching failures.' }
+        language: { emptyTable: <?= tj('No failures.') ?>, zeroRecords: <?= tj('No matching failures.') ?> }
     });
 }
 </script>

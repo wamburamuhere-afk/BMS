@@ -6,12 +6,12 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!canCreate('purchase_returns')) { // Or specific permission like 'approve_purchase_returns'
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -21,7 +21,7 @@ try {
     $allowed_statuses = ['pending', 'approved', 'rejected', 'completed', 'cancelled'];
 
     if (!$returnId || !in_array($status, $allowed_statuses)) {
-        throw new Exception("Invalid parameters");
+        throw new Exception(t('Invalid parameters'));
     }
 
     // Returns three-approval slice: pending->reviewed and reviewed->approved
@@ -30,7 +30,7 @@ try {
     // so the workflow_signatures row is captured. This endpoint stays usable
     // for post-approval transitions and stock-reversal scenarios.
     if (in_array($status, ['reviewed', 'approved'], true)) {
-        throw new Exception("Use the canonical Review/Approve buttons on the return view to perform this transition.");
+        throw new Exception(t('Use the canonical Review/Approve buttons on the return view to perform this transition.'));
     }
 
     // Phase C — block status changes against returns on projects not in user scope
@@ -44,7 +44,7 @@ try {
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$return) {
-        throw new Exception("Return record not found");
+        throw new Exception(t('Return record not found'));
     }
 
     $userId = $_SESSION['user_id'] ?? 0;
@@ -76,13 +76,13 @@ try {
 
     logActivity($pdo, $userId, "Updated Purchase Return Status", "Return ID: $returnId, Status: $status");
 
-    echo json_encode(['success' => true, 'message' => 'Return status updated to ' . ucfirst($status) . ' and stock adjusted.']);
+    echo json_encode(['success' => true, 'message' => strtr(t('Return status updated to {0} and stock adjusted.'), ['{0}' => ucfirst($status)])]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {
         $pdo->rollBack();
     }
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 
 /**

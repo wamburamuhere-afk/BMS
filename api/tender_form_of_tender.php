@@ -5,7 +5,7 @@ require_once __DIR__ . '/../core/tender_documents.php';
 
 if (!isAuthenticated()) {
     http_response_code(401);
-    echo 'Unauthorized';
+    echo t('Unauthorized');
     exit;
 }
 
@@ -16,7 +16,7 @@ $tender_id = (int)($_REQUEST['tender_id'] ?? 0);
 
 if (!$tender_id) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Invalid Tender ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Tender ID')]);
     exit;
 }
 
@@ -25,7 +25,7 @@ $tenderStmt->execute([$tender_id]);
 $tender = $tenderStmt->fetch(PDO::FETCH_ASSOC);
 if (!$tender) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Tender not found']);
+    echo json_encode(['success' => false, 'message' => t('Tender not found')]);
     exit;
 }
 
@@ -34,7 +34,7 @@ if (!$tender) {
 if ($action === 'PRINT') {
     if (!canView('tenders')) {
         http_response_code(403);
-        echo 'Access Denied';
+        echo t('Access Denied');
         exit;
     }
     require_once __DIR__ . '/../core/document_letter_render.php';
@@ -72,13 +72,13 @@ header('Content-Type: application/json');
 
 if (!canEdit('tenders') && !canCreate('tenders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit the Form of Tender']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit the Form of Tender')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -95,7 +95,7 @@ try {
                 ->execute([$bodyHtml, $letterDate, $tender_id]);
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Form of Tender] Saved letter for tender #$tender_id");
-            echo json_encode(['success' => true, 'message' => 'Letter saved.']);
+            echo json_encode(['success' => true, 'message' => t('Letter saved.')]);
             break;
 
         case 'REDRAFT':
@@ -104,14 +104,14 @@ try {
                 ->execute([$freshBody, $tender_id]);
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Form of Tender] Re-drafted letter from details for tender #$tender_id");
-            echo json_encode(['success' => true, 'message' => 'Letter re-drafted from tender details.', 'body_html' => $freshBody]);
+            echo json_encode(['success' => true, 'message' => t('Letter re-drafted from tender details.'), 'body_html' => $freshBody]);
             break;
 
         default:
-            echo json_encode(['success' => false, 'message' => 'Unknown action']);
+            echo json_encode(['success' => false, 'message' => t('Unknown action')]);
     }
 } catch (PDOException $e) {
     error_log("api/tender_form_of_tender.php error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

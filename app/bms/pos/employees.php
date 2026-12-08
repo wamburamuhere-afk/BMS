@@ -368,7 +368,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportEmployees()" style="background: #fff; color: #444;">
-                        <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <span class="d-none d-sm-inline">Excel</span>
+                        <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <span class="d-none d-sm-inline"><?= t('Excel') ?></span>
                     </button>
                     <?php if ($can_edit_employees): ?>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
@@ -409,7 +409,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                     </button>
                 </div>
                 <span class="badge bg-success-soft text-success border border-success px-3 py-2 fs-6 rounded-pill d-none d-sm-inline">
-                    <i class="bi bi-people-fill me-1"></i> <?= $total_employees ?> Employees
+                    <i class="bi bi-people-fill me-1"></i> <?= $total_employees ?> <?= t('Employees') ?>
                 </span>
             </div>
         </div>
@@ -965,7 +965,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                                     <input type="text" class="form-control" id="bank_account" name="bank_account" placeholder="<?= t('Bank account number') ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
-                                    <label for="bank_swift_code" class="form-label"><?= htmlspecialchars(t('Bank Identifier Code')) ?> <small class="text-muted">(SWIFT/routing)</small></label>
+                                    <label for="bank_swift_code" class="form-label"><?= htmlspecialchars(t('Bank Identifier Code')) ?> <small class="text-muted"><?= t('(SWIFT/routing)') ?></small></label>
                                     <input type="text" class="form-control" id="bank_swift_code" name="bank_swift_code" placeholder="<?= htmlspecialchars(t('e.g. CORUTZTZ')) ?>">
                                 </div>
                                 <div class="col-md-6 mb-3">
@@ -1177,7 +1177,7 @@ function initEmpSelect2(context, dropdownParent) {
         if ($el.hasClass('select2-hidden-accessible')) {
             $el.select2('destroy');
         }
-        var placeholder = $el.find('option[value=""]').first().text() || 'Select...';
+        var placeholder = $el.find('option[value=""]').first().text() || <?= tj('Select...') ?>;
         $el.select2($.extend({}, opts, { placeholder: placeholder }));
     });
 }
@@ -1316,7 +1316,7 @@ function loadReportingToOptions(departmentId, selectedId, selectedName, dropdown
             $el.append(opt);
         }
         const mode = res && res.mode;
-        initSelect2(mode === 'leadership' ? 'Select leader / assistant…' : 'Select employee…');
+        initSelect2(mode === 'leadership' ? 'Select leader / assistant…' : <?= tj('Select employee…') ?>);
         if (selectedId) { $el.val(String(selectedId)).trigger('change.select2'); }
         if (mode === 'leadership') $('#reporting_to_legacy_hint').html('<i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('This department has leadership set — pick the')) ?> <strong><?= htmlspecialchars(t('Leader')) ?></strong> <?= htmlspecialchars(t('or')) ?> <strong><?= htmlspecialchars(t('Assistant Leader')) ?></strong>.');
         else if (mode === 'all') $('#reporting_to_legacy_hint').text(<?= tj('No leader set for this department — pick any employee in it.') ?>);
@@ -1335,7 +1335,7 @@ $(document).ready(function() {
     $('.select2-static:not(.modal .select2-static)').each(function() {
         var $el = $(this);
         if ($el.hasClass('select2-hidden-accessible')) return;
-        var placeholder = $el.find('option[value=""]').first().text() || 'Select...';
+        var placeholder = $el.find('option[value=""]').first().text() || <?= tj('Select...') ?>;
         $el.select2({ theme: 'bootstrap-5', width: '100%', allowClear: true, placeholder: placeholder });
     });
 
@@ -1439,7 +1439,7 @@ $(document).ready(function() {
             lengthMenu: <?= tj('Show _MENU_ employees per page') ?>,
             info: <?= tj('Showing _START_ to _END_ of _TOTAL_ employees') ?>,
             infoEmpty: <?= tj('No employees found') ?>,
-            infoFiltered: "(filtered from _MAX_ total employees)",
+            infoFiltered: <?= tj('(filtered from _MAX_ total employees)') ?>,
             loadingRecords: <?= tj('Loading employees...') ?>,
             processing: '<div class="spinner-border text-primary" role="status"><span class="visually-hidden"><?= htmlspecialchars(t('Loading...')) ?></span></div>',
             zeroRecords: <?= tj('No matching employees found') ?>,
@@ -1479,7 +1479,7 @@ $(document).ready(function() {
         const submitBtn = $(this).find('[type="submit"]');
         const selectedProjectId = $('#project_id').val();   // capture before any reset
 
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: APP_URL + '/api/add_employee',
@@ -1499,12 +1499,12 @@ $(document).ready(function() {
                     });
                 } else {
                     $('#add-employee-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Employee') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
                 $('#add-employee-message').html('<div class="alert alert-danger"><?= htmlspecialchars(t('An error occurred. Please try again.')) ?></div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Employee') ?>+'');
                 console.error('Error:', error);
             }
         });
@@ -1517,7 +1517,7 @@ $(document).ready(function() {
         const formData = new FormData(this);
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Importing...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Importing...') ?>+'');
 
         $.ajax({
             url: APP_URL + '/api/import_employees',
@@ -1557,13 +1557,13 @@ $(document).ready(function() {
                     });
                 } else {
                     Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Import failed.') ?>, 'error');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Import Employees');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Import Employees') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
                 Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred during import.') ?>, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Import Employees');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Import Employees') ?>+'');
             }
         });
     });
@@ -1580,13 +1580,13 @@ $(document).ready(function() {
     $('#addEmployeeModal').on('hidden.bs.modal', function() {
         $('#addEmployeeForm')[0].reset();
         $('#add-employee-message').html('');
-        employeeLocationCascade.setValues({ country: 'Tanzania' }); // back to defaults
+        employeeLocationCascade.setValues({ country: <?= tj('Tanzania') ?> }); // back to defaults
         // Native form reset() clears #warehouse_id's value but fires no 'change'
         // event, so the option list itself could still be filtered from whatever
         // project the last edit session had. Re-apply so a fresh Add always shows
         // the correct default (unassigned warehouses only).
         if (empWarehouseFilter) empWarehouseFilter.refresh();
-        $('#addEmployeeForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
+        $('#addEmployeeForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Employee') ?>+'');
         toggleEmpOther('payment_frequency', 'payment_frequency_other_box', 'payment_frequency_other', false);
         $('#employeeTabs .nav-link:first').tab('show');
         if ($('#reporting_to_id').hasClass('select2-hidden-accessible')) {
@@ -1598,7 +1598,7 @@ $(document).ready(function() {
     $('#importEmployeesModal').on('hidden.bs.modal', function() {
         $('#importEmployeesForm')[0].reset();
         $('#import-message').html('');
-        $('#importEmployeesForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> Import Employees');
+        $('#importEmployeesForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Import Employees') ?>+'');
     });
     
 });
@@ -1927,7 +1927,7 @@ window.submitEmployeeForm = function() {
         processData: false,
         dataType: 'json',
         beforeSend: function() {
-            submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status"></span> Saving...');
+            submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status"></span> '+<?= tj('Saving...') ?>+'');
         },
         success: function(response) {
             if (response.success) {
@@ -1943,12 +1943,12 @@ window.submitEmployeeForm = function() {
                 });
             } else {
                 Swal.fire(<?= tj('Error') ?>, response.message, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Employee') ?>+'');
             }
         },
         error: function() {
             Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred while saving.') ?>, 'error');
-            submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Employee');
+            submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Employee') ?>+'');
         }
     });
 };
@@ -1960,7 +1960,7 @@ $(document).ready(function() {
         if (!window.isEditingEmployee) {
             $('#addEmployeeForm')[0].reset();
             $('#employee_id').val('');
-            $('#addEmployeeModalLabel').html('<i class="bi bi-plus-circle"></i> Add New Employee');
+            $('#addEmployeeModalLabel').html('<i class="bi bi-plus-circle"></i> '+<?= tj('Add New Employee') ?>+'');
             resetEmpPhotoPreview();
 
             // Reset Documents Wizards
@@ -2114,7 +2114,7 @@ function editEmployee(employeeId) {
                 $('#employee_id').val(emp.employee_id);
                 
                 // Change modal title
-                $('#addEmployeeModalLabel').html('<i class="bi bi-pencil"></i> Edit Employee');
+                $('#addEmployeeModalLabel').html('<i class="bi bi-pencil"></i> '+<?= tj('Edit Employee') ?>+'');
                 
                 // Step 0: Personal Information
                 resetEmpPhotoPreview();
@@ -2206,7 +2206,7 @@ function editEmployee(employeeId) {
                 // defined lists; unmatched legacy values are kept as extra
                 // options instead of being wiped.
                 employeeLocationCascade.setValues({
-                    country:  emp.country || 'Tanzania',
+                    country:  emp.country || <?= tj('Tanzania') ?>,
                     region:   emp.state || '',
                     district: emp.city || '',
                     ward:     emp.ward || '',
@@ -2337,7 +2337,7 @@ function updateStatus(employeeId, status) {
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#aaa',
-        confirmButtonText: 'Yes, ' + action + ' them!'
+        confirmButtonText: <?= tj('Yes, ') ?> + action + ' them!'
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -2387,7 +2387,7 @@ function confirmInactivate(employeeId, employeeName) {
         html:
             '<p class="text-start mb-3"><?= htmlspecialchars(t('This deactivates')) ?> <strong>' + safeName + '</strong> everywhere ' +
             '(attendance, leave, payroll, reporting). Nothing is deleted — every past record stays intact, ' +
-            'and they can be reactivated later from Inactive Employees.</p>' +
+            ''+<?= tj('and they can be reactivated later from Inactive Employees.') ?>+'</p>' +
             '<div class="text-start mb-2">' +
             '  <label class="form-label small fw-bold"><?= t('Reason') ?></label>' +
             '  <select id="inactivate_outcome" class="form-select form-select-sm mb-2">' +

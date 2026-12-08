@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/restaurant_supplier_credit.php — buy on credit and pay suppliers later (restaurant pay-later, 2026-11-02).
  *
@@ -165,7 +166,7 @@ if (!function_exists('restaurantRecordSupplierBill')) {
      */
     function restaurantRecordSupplierBill(PDO $pdo, array $b, int $userId): array
     {
-        if (!$pdo->inTransaction()) throw new LogicException('restaurantRecordSupplierBill must run inside a transaction');
+        if (!$pdo->inTransaction()) throw new LogicException(t('restaurantRecordSupplierBill must run inside a transaction'));
         $total = round((float)$b['total'], 2);
         $paid  = round((float)($b['paid'] ?? 0), 2);
         $due   = !empty($b['due_date']) ? (string)$b['due_date'] : null;

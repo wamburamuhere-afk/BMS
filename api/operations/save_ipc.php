@@ -9,7 +9,7 @@ $ipc_id            = $_POST['ipc_id'] ?? null;
 
 if (!empty($ipc_id) ? !canEdit('projects') : !canCreate('projects')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to ' . (!empty($ipc_id) ? 'edit' : 'create') . ' IPCs']);
+    echo json_encode(['success'=>false,'message'=>strtr(t('Access Denied: you do not have permission to {0} IPCs'), ['{0}' => ((!empty($ipc_id)?'edit':'create'))])]);
     exit();
 }
 
@@ -21,7 +21,7 @@ $period_to         = trim($_POST['period_to'] ?? '');
 $retention_percent = floatval($_POST['retention_percent'] ?? 10);
 $previous_payments = floatval($_POST['previous_payments'] ?? 0);
 $notes             = trim($_POST['notes'] ?? '');
-$status            = trim($_POST['status'] ?? 'Draft');
+$status            = trim($_POST['status'] ?? t('Draft'));
 
 // Items: array of {product_name, quantity, unit, unit_price, tax_percent}
 $items_raw = $_POST['items'] ?? [];
@@ -62,13 +62,13 @@ $retention_amount = round($certified_amount * $retention_percent / 100, 2);
 $net_payable      = round($certified_amount - $retention_amount - $previous_payments, 2);
 
 if (!$project_id) {
-    echo json_encode(['success'=>false,'message'=>'Project ID required']); exit();
+    echo json_encode(['success'=>false,'message'=>t('Project ID required')]); exit();
 }
 
 // Phase B (scope) — block writes against projects not in user scope
 if (!userCan('project', (int)$project_id)) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access denied: this project is not in your scope.']); exit();
+    echo json_encode(['success'=>false,'message'=>t('Access denied: this project is not in your scope.')]); exit();
 }
 
 try {
@@ -86,7 +86,7 @@ try {
             $items_json, $ipc_id, $project_id
         ]);
         logActivity($pdo, $_SESSION['user_id'], "Updated IPC {$ipc_id} on project {$project_id}");
-        echo json_encode(['success'=>true,'message'=>'IPC updated successfully','net_payable'=>$net_payable]);
+        echo json_encode(['success'=>true,'message'=>t('IPC updated successfully'),'net_payable'=>$net_payable]);
     } else {
         // Number allocation + IPC INSERT + creation signature are one atomic
         // unit: a failed save can't burn a sequential IPC number, and an IPC
@@ -128,8 +128,8 @@ try {
         }
 
         logActivity($pdo, $_SESSION['user_id'], "Created IPC {$no} on project {$project_id}");
-        echo json_encode(['success'=>true,'message'=>'IPC created successfully','ipc_number'=>$no,'ipc_id'=>$new_id,'net_payable'=>$net_payable]);
+        echo json_encode(['success'=>true,'message'=>t('IPC created successfully'),'ipc_number'=>$no,'ipc_id'=>$new_id,'net_payable'=>$net_payable]);
     }
 } catch (Throwable $e) {
-    echo json_encode(['success'=>false,'message'=>'DB error: '.$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>strtr(t('DB error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -10,13 +10,13 @@ require_once __DIR__ . '/../core/employee_status.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('my_hr')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canView('my_hr')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 // employee_id from the session link ONLY (D24)
 $eid = (int)($pdo->query("SELECT employee_id FROM users WHERE user_id = " . (int)$_SESSION['user_id'])->fetchColumn() ?: 0);
-if (!$eid) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Your account is not linked to an employee record']); exit; }
+if (!$eid) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Your account is not linked to an employee record')]); exit; }
 
 try {
     assertEmployeeActive($pdo, $eid);

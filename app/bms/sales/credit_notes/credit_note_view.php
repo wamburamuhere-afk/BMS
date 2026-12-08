@@ -11,7 +11,7 @@ includeHeader();
 global $pdo;
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Invalid ID</div></div>'; includeFooter(); exit; }
+if ($id <= 0) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Invalid ID') . '</div></div>'; includeFooter(); exit; }
 
 $stmt = $pdo->prepare("
     SELECT cn.*,
@@ -36,14 +36,14 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$id]);
 $cn = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$cn) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Credit note not found</div></div>'; includeFooter(); exit; }
+if (!$cn) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Credit note not found') . '</div></div>'; includeFooter(); exit; }
 
 // Phase 6 (pos_upgrade_plan.md): gate directly on warehouse scope (the
 // source invoice/sales order's warehouse) — credit notes carry no project_id
 // of their own, so this is the only scope check available on this page.
 if (!empty($cn['resolved_warehouse_id']) && !userCan('warehouse', (int)$cn['resolved_warehouse_id'])) {
     http_response_code(403);
-    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Access denied: this warehouse is not in your assigned scope.</div></div>';
+    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Access denied: this warehouse is not in your assigned scope.') . '</div></div>';
     includeFooter(); exit;
 }
 
@@ -118,9 +118,9 @@ $badge = [
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
                     <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('ledger'); return false;">Ledger</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('ledger'); return false;"><?= t('Ledger') ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('horizon'); return false;"><?= htmlspecialchars(t('Horizon')) ?></a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('ember'); return false;">Ember</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printCreditNoteDoc('ember'); return false;"><?= t('Ember') ?></a></li>
                 </ul>
             </div>
             <a class="btn btn-outline-secondary" href="<?= getUrl('credit_notes') ?>"><i class="bi bi-arrow-left me-1"></i> <?= htmlspecialchars(t('Back')) ?></a>
@@ -155,7 +155,7 @@ $badge = [
                         </tbody>
                         <tfoot class="table-light">
                             <tr><td colspan="4" class="text-end text-muted"><?= htmlspecialchars(t('Subtotal')) ?></td><td class="text-end"><?= number_format($cn['subtotal_amount'], 2) ?></td></tr>
-                            <tr><td colspan="4" class="text-end text-muted">VAT (18%)</td><td class="text-end"><?= number_format($cn['total_tax'], 2) ?></td></tr>
+                            <tr><td colspan="4" class="text-end text-muted"><?= t('VAT (18%)') ?></td><td class="text-end"><?= number_format($cn['total_tax'], 2) ?></td></tr>
                             <tr><td colspan="4" class="text-end fw-bold"><?= htmlspecialchars(t('Total Credit')) ?></td><td class="text-end fw-bold text-primary"><?= number_format($cn['grand_total'], 2) ?></td></tr>
                         </tfoot>
                     </table>
@@ -185,7 +185,7 @@ $badge = [
                         <?php if (!empty($cn['sales_return_id'])): ?>
                             <a href="<?= getUrl('sales_return_view') ?>?id=<?= (int)$cn['sales_return_id'] ?>" class="text-decoration-none"><?= caseFormat($cn['return_number'] ?: ('Return #' . $cn['sales_return_id'])) ?></a>
                         <?php elseif (!empty($cn['invoice_id'])): ?>
-                            Invoice #<?= (int)$cn['invoice_id'] ?>
+                            <?= t('Invoice #') ?><?= (int)$cn['invoice_id'] ?>
                         <?php else: ?>
                             <span class="text-muted"><?= htmlspecialchars(t('Standalone')) ?></span>
                         <?php endif; ?>
@@ -223,8 +223,8 @@ $badge = [
                 <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-shield-check text-primary me-1"></i> <?= htmlspecialchars(t('Approval Trail')) ?></div>
                 <div class="card-body small">
                     <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Created')) ?></span><span><?= caseFormat($cn['created_by_name'] ?: '—') ?><?= $cn['created_at'] ? ' · ' . date('d M', strtotime($cn['created_at'])) : '' ?></span></div>
-                    <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Reviewed')) ?></span><span><?= $cn['reviewed_by'] ? caseFormat($cn['reviewer_name']) . ($cn['reviewed_at'] ? ' · ' . date('d M', strtotime($cn['reviewed_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
-                    <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Approved')) ?></span><span><?= $cn['approved_by'] ? caseFormat($cn['approver_name']) . ($cn['approved_at'] ? ' · ' . date('d M', strtotime($cn['approved_at'])) : '') : '<span class="text-muted">Pending</span>' ?></span></div>
+                    <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Reviewed')) ?></span><span><?= $cn['reviewed_by'] ? caseFormat($cn['reviewer_name']) . ($cn['reviewed_at'] ? ' · ' . date('d M', strtotime($cn['reviewed_at'])) : '') : '<span class="text-muted">' . t('Pending') . '</span>' ?></span></div>
+                    <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Approved')) ?></span><span><?= $cn['approved_by'] ? caseFormat($cn['approver_name']) . ($cn['approved_at'] ? ' · ' . date('d M', strtotime($cn['approved_at'])) : '') : '<span class="text-muted">' . t('Pending') . '</span>' ?></span></div>
                     <div class="d-flex justify-content-between"><span class="text-muted"><?= htmlspecialchars(t('Refunded')) ?></span><span><?php if ($status === 'paid'): ?><?= caseFormat($cn['paid_from_name'] ?: t('Paid')) ?><?= $cn['paid_at'] ? ' · ' . date('d M', strtotime($cn['paid_at'])) : '' ?><?php else: ?><span class="text-muted">—</span><?php endif; ?></span></div>
                 </div>
             </div>
@@ -330,7 +330,7 @@ $(document).ready(function(){
         e.preventDefault();
         if(!$('#pay_account').val()){ Swal.fire({icon:'error',title:<?= tj('Account required') ?>,text:<?= tj('Choose the Paid From account.') ?>}); return; }
         const btn=$(this).find('[type="submit"]'); const orig=btn.html();
-        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> Paying...');
+        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Paying...') ?>+'');
         $.ajax({ url:'<?= buildUrl('api/sales/pay_credit_note.php') ?>', type:'POST', dataType:'json', data:$(this).serialize(),
             success:function(res){
                 if(res.success){ bootstrap.Modal.getInstance(document.getElementById('payModal')).hide();

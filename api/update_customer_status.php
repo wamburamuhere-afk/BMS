@@ -6,13 +6,13 @@ header('Content-Type: application/json');
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permission
 if (!canEdit('customers')) {
-     echo json_encode(['success' => false, 'message' => 'Permission denied']);
+     echo json_encode(['success' => false, 'message' => t('Permission denied')]);
      exit;
 }
 
@@ -22,14 +22,14 @@ $status = $_POST['status'] ?? '';
 
 // Validate required fields
 if (empty($customer_id) || empty($status)) {
-    echo json_encode(['success' => false, 'message' => 'Customer ID and status are required']);
+    echo json_encode(['success' => false, 'message' => t('Customer ID and status are required')]);
     exit();
 }
 
 // Validate status
 $valid_statuses = ['active', 'inactive', 'suspended', 'blacklisted'];
 if (!in_array($status, $valid_statuses)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid status']);
+    echo json_encode(['success' => false, 'message' => t('Invalid status')]);
     exit();
 }
 
@@ -39,7 +39,7 @@ $stmt->execute([$customer_id]);
 $customer = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$customer) {
-    echo json_encode(['success' => false, 'message' => 'Customer not found']);
+    echo json_encode(['success' => false, 'message' => t('Customer not found')]);
     exit();
 }
 

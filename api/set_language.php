@@ -6,13 +6,13 @@ if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Un
 csrf_check();
 
 if (orgLanguage() !== null) {
-    echo json_encode(['success' => false, 'message' => 'Language is set by your organization']);
+    echo json_encode(['success' => false, 'message' => t('Language is set by your organization')]);
     exit;
 }
 
 $lang = $_POST['lang'] ?? '';
 if (!in_array($lang, ['en', 'sw'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid language']);
+    echo json_encode(['success' => false, 'message' => t('Invalid language')]);
     exit;
 }
 

@@ -15,18 +15,18 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canEdit('journals')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('journals')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 
 $id = (int)($_POST['entry_id'] ?? 0);
-if ($id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid entry ID']); exit; }
+if ($id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid entry ID')]); exit; }
 
 try {
     $e = $pdo->prepare("SELECT * FROM journal_entries WHERE entry_id = ?");
     $e->execute([$id]);
     $entry = $e->fetch(PDO::FETCH_ASSOC);
-    if (!$entry) { echo json_encode(['success' => false, 'message' => 'Journal entry not found']); exit; }
-    if ($entry['status'] !== 'posted') { echo json_encode(['success' => false, 'message' => 'Only a posted journal can be reversed.']); exit; }
+    if (!$entry) { echo json_encode(['success' => false, 'message' => t('Journal entry not found')]); exit; }
+    if ($entry['status'] !== 'posted') { echo json_encode(['success' => false, 'message' => t('Only a posted journal can be reversed.')]); exit; }
 
     // Period lock: block reversal if the entry falls in a finalized reconciliation period
     assertNotInFinalizedReconPeriod($pdo, $id);
@@ -34,12 +34,12 @@ try {
     // Already reversed?
     $dup = $pdo->prepare("SELECT entry_id FROM journal_entries WHERE reverses_entry_id = ? LIMIT 1");
     $dup->execute([$id]);
-    if ($dup->fetchColumn()) { echo json_encode(['success' => false, 'message' => 'This journal has already been reversed.']); exit; }
+    if ($dup->fetchColumn()) { echo json_encode(['success' => false, 'message' => t('This journal has already been reversed.')]); exit; }
 
     $items = $pdo->prepare("SELECT account_id, type, amount, description FROM journal_entry_items WHERE entry_id = ?");
     $items->execute([$id]);
     $lines = $items->fetchAll(PDO::FETCH_ASSOC);
-    if (!$lines) { echo json_encode(['success' => false, 'message' => 'Original journal has no lines.']); exit; }
+    if (!$lines) { echo json_encode(['success' => false, 'message' => t('Original journal has no lines.')]); exit; }
 
     $total = 0.0;
     foreach ($lines as $l) if ($l['type'] === 'debit') $total += (float)$l['amount'];
@@ -78,7 +78,7 @@ try {
         'journal_items'      => $jitems,
         'skip_journal_mirror'=> true,
     ], $pdo);
-    if (empty($txn['success'])) { throw new Exception('Ledger posting failed: ' . ($txn['error'] ?? 'unknown')); }
+    if (empty($txn['success'])) { throw new Exception(t('Ledger posting failed: ') . ($txn['error'] ?? 'unknown')); }
 
     $pdo->prepare("UPDATE journal_entries SET transaction_id = ? WHERE entry_id = ?")->execute([$txn['transaction_id'], $revId]);
     $pdo->prepare("UPDATE journal_entries SET status = 'reversed' WHERE entry_id = ?")->execute([$id]);
@@ -86,9 +86,9 @@ try {
     logActivity($pdo, $_SESSION['user_id'], "Reversed journal entry #$id (reversal #$revId, {$refNo})");
     $pdo->commit();
 
-    echo json_encode(['success' => true, 'message' => 'Journal reversed. Reversal entry ' . $refNo . ' posted.', 'reversal_entry_id' => $revId]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Journal reversed. Reversal entry {0} posted.'), ['{0}' => $refNo]), 'reversal_entry_id' => $revId]);
 } catch (Throwable $ex) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('reverse_journal error: ' . $ex->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Could not reverse: ' . $ex->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Could not reverse: {0}'), ['{0}' => $ex->getMessage()])]);
 }

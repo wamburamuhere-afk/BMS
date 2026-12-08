@@ -6,25 +6,25 @@ global $pdo;
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canDelete('supplier_payments')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete supplier payments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete supplier payments')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
 $payment_id = $_POST['payment_id'] ?? '';
 
 if (empty($payment_id)) {
-    echo json_encode(['success' => false, 'message' => 'Payment ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Payment ID is required')]);
     exit();
 }
 
@@ -71,9 +71,9 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Delete supplier payment", "deleted supplier payment with id $payment_id" . (!empty($payment['purchase_order_id']) ? " (PO id " . $payment['purchase_order_id'] . ", amount reversed " . $payment['amount'] . ")" : ""));
 
-    echo json_encode(['success' => true, 'message' => 'Payment deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Payment deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

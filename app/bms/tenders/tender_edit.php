@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
     csrf_check();
     try {
         $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-        if (!$id) throw new Exception("Invalid Tender ID");
+        if (!$id) throw new Exception(t('Invalid Tender ID'));
 
         $tender_no = trim($_POST['tender_no'] ?? '');
         
@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
         $stmt = $pdo->prepare("SELECT * FROM tenders WHERE tender_id = ?");
         $stmt->execute([$id]);
         $current_tender = $stmt->fetch();
-        if (!$current_tender) throw new Exception("Tender not found");
+        if (!$current_tender) throw new Exception(t('Tender not found'));
 
         // Entering or leaving AWARDED must go through core/tender_award.php's
         // awardTenderToProject() (Decision action on the Tenders list) — that
@@ -33,14 +33,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
         $requested_status = strtoupper(trim($_POST['status'] ?? ''));
         $current_status = strtoupper($current_tender['status']);
         if ($requested_status !== $current_status && ($requested_status === 'AWARDED' || $current_status === 'AWARDED')) {
-            throw new Exception("AWARDED status can only be set via the 'Decision' action on the Tenders list (it creates the linked project correctly) and cannot be changed here once awarded.");
+            throw new Exception(t('AWARDED status can only be set via the \'Decision\' action on the Tenders list (it creates the linked project correctly) and cannot be changed here once awarded.'));
         }
 
         // Duplicate check
         $check = $pdo->prepare("SELECT COUNT(*) FROM tenders WHERE tender_no = ? AND tender_id != ?");
         $check->execute([$tender_no, $id]);
         if ($check->fetchColumn() > 0) {
-            throw new Exception("Tender Number '$tender_no' already exists on another record.");
+            throw new Exception(strtr(t('Tender Number \'{0}\' already exists on another record.'), ['{0}' => $tender_no]));
         }
 
         $customer_id = (!empty($_POST['procuring_entity_id']) && is_numeric($_POST['procuring_entity_id']))
@@ -62,11 +62,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
             $file_ext  = strtolower(pathinfo($_FILES['tender_document']['name'], PATHINFO_EXTENSION));
             $real_mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp_name);
             if (!in_array($file_ext, $allowed_ext))
-                throw new Exception("File type .$file_ext is not allowed.");
+                throw new Exception(strtr(t('File type .{0} is not allowed.'), ['{0}' => $file_ext]));
             if (!in_array($real_mime, $allowed_mime))
-                throw new Exception("File content type '$real_mime' is not permitted.");
+                throw new Exception(strtr(t('File content type \'{0}\' is not permitted.'), ['{0}' => $real_mime]));
             if ($_FILES['tender_document']['size'] > 20 * 1024 * 1024)
-                throw new Exception("File exceeds the 20 MB size limit.");
+                throw new Exception(t('File exceeds the 20 MB size limit.'));
             $upload_dir = ROOT_DIR . '/uploads/tenders/';
             if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
             $filename = bin2hex(random_bytes(16)) . '.' . $file_ext;
@@ -84,17 +84,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
         $ward_input    = $_POST['ward'] ?? null;
 
         // Phase 3 – currency & Participation Fee
-        $currency_choice   = $_POST['currency_choice'] ?? 'Tshs';
+        $currency_choice   = $_POST['currency_choice'] ?? t('Tshs');
         $entrance_fee_tzs  = !empty($_POST['entrance_fee_tzs']) ? floatval($_POST['entrance_fee_tzs']) : null;
         $entrance_fee_usd  = !empty($_POST['entrance_fee_usd']) ? floatval($_POST['entrance_fee_usd']) : null;
         $primary_amount    = ($currency_choice === 'USD') ? $entrance_fee_usd : $entrance_fee_tzs;
 
-        $category     = ($_POST['tender_category']     === 'Other') ? ($_POST['tender_category_other']     ?? 'Other') : $_POST['tender_category'];
-        $sub_category = ($_POST['tender_sub_category'] === 'Other') ? ($_POST['tender_sub_category_other'] ?? 'Other') : $_POST['tender_sub_category'];
-        $type         = ($_POST['tender_type']         === 'Other') ? ($_POST['tender_type_other']         ?? 'Other') : $_POST['tender_type'];
+        $category     = ($_POST['tender_category']     === 'Other') ? ($_POST['tender_category_other']     ?? t('Other')) : $_POST['tender_category'];
+        $sub_category = ($_POST['tender_sub_category'] === 'Other') ? ($_POST['tender_sub_category_other'] ?? t('Other')) : $_POST['tender_sub_category'];
+        $type         = ($_POST['tender_type']         === 'Other') ? ($_POST['tender_type_other']         ?? t('Other')) : $_POST['tender_type'];
 
-        $discipline = ($_POST['discipline'] === 'Other') ? ($_POST['discipline_other'] ?? 'Other') : $_POST['discipline'];
-        $role       = ($_POST['tender_role'] === 'Other') ? ($_POST['tender_role_other'] ?? 'Other') : $_POST['tender_role'];
+        $discipline = ($_POST['discipline'] === 'Other') ? ($_POST['discipline_other'] ?? t('Other')) : $_POST['discipline'];
+        $role       = ($_POST['tender_role'] === 'Other') ? ($_POST['tender_role_other'] ?? t('Other')) : $_POST['tender_role'];
 
         $stmt = $pdo->prepare("
             UPDATE tenders SET
@@ -149,7 +149,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
 
         logActivity($pdo, $_SESSION['user_id'], 'Edit tender', "User edited tender: $tender_no (ID $id)");
 
-        echo json_encode(['success' => true, 'message' => "Tender <b>$tender_no</b> updated successfully.", 'redirect' => getUrl('tender_view') . "?id=$id"]);
+        echo json_encode(['success' => true, 'message' => strtr(t('Tender <b>{0}</b> updated successfully.'), ['{0}' => $tender_no]), 'redirect' => getUrl('tender_view') . "?id=$id"]);
     } catch (Exception $e) {
         echo json_encode(['success' => false, 'message' => $e->getMessage()]);
     }
@@ -165,7 +165,7 @@ $stmt->execute([$id]);
 $tender = $stmt->fetch();
 
 if (!$tender) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Tender not found.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Tender not found.') . "</div></div>";
     exit;
 }
 
@@ -218,7 +218,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
             <?php $tenderNavActive = 'edit'; require __DIR__ . '/_tender_nav.php'; ?>
             <div class="card border-0 shadow-lg overflow-hidden" style="border-radius:15px;">
                 <div class="card-header bg-primary text-white p-4">
-                    <h5 class="fw-bold mb-0 text-white"><i class="bi bi-pencil-square me-2"></i>Edit Tender: <?= caseFormat($tender['tender_no']) ?></h5>
+                    <h5 class="fw-bold mb-0 text-white"><i class="bi bi-pencil-square me-2"></i><?= t('Edit Tender:') ?> <?= caseFormat($tender['tender_no']) ?></h5>
                     <!-- Phase indicator -->
                     <div class="d-flex gap-2 mt-3" id="phase-indicator">
                         <span class="badge bg-white text-primary px-3 py-2" id="ind-1"></span>
@@ -243,9 +243,9 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                             <div class="col-12"><h5 class="fw-bold text-primary mb-3"><?= t('Institution Details') ?></h5></div>
                             <div class="row g-4">
                                 <div class="col-md-9">
-                                    <label class="form-label fw-bold text-dark">Name of Procuring Entity <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold text-dark"><?= t('Name of Procuring Entity') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-creatable" name="procuring_entity_name" id="procuring_entity" required>
-                                        <option value="">-- Start typing or search from customers --</option>
+                                        <option value="">-- <?= t('Start typing or search from customers') ?> --</option>
                                         <?php foreach ($customers as $customer): ?>
                                             <option value="<?= safe_output($customer['customer_name']) ?>"
                                                     data-customer-id="<?= $customer['customer_id'] ?>"
@@ -253,39 +253,39 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                                                 <?= caseFormat($customer['customer_name']) ?><?= !empty($customer['company_name']) ? ' (' . caseFormat($customer['company_name']) . ')' : '' ?>
                                             </option>
                                         <?php endforeach; ?>
-                                        <option value="ADD_NEW_CUSTOMER" class="fw-bold text-primary">--- CREATE NEW CUSTOMER ---</option>
+                                        <option value="ADD_NEW_CUSTOMER" class="fw-bold text-primary">--- <?= t('CREATE NEW CUSTOMER') ?> ---</option>
                                     </select>
-                                    <div class="invalid-feedback">Procuring entity is required.</div>
+                                    <div class="invalid-feedback"><?= t('Procuring entity is required.') ?></div>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label fw-bold"><?= t('Acronym') ?></label>
-                                    <input type="text" class="form-control" name="acronym" id="acronym_field" value="<?= safe_output($tender['acronym']) ?>" placeholder="e.g. TANROADS">
+                                    <input type="text" class="form-control" name="acronym" id="acronym_field" value="<?= safe_output($tender['acronym']) ?>" placeholder="<?= htmlspecialchars(t('e.g. TANROADS')) ?>">
                                 </div>
                                 <input type="hidden" name="procuring_entity_id" id="procuring_entity_id" value="<?= $tender['customer_id'] ?>">
 
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Country <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="country" id="country" value="<?= safe_output($tender['country'] ?: "Tanzania") ?>" placeholder="Your country" required>
+                                    <label class="form-label fw-bold"><?= t('Country') ?> <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="country" id="country" value="<?= safe_output($tender['country'] ?: "Tanzania") ?>" placeholder="<?= htmlspecialchars(t('Your country')) ?>" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Region <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="region" id="region" value="<?= safe_output($res_region) ?>" placeholder="Your region" required>
+                                    <label class="form-label fw-bold"><?= t('Region') ?> <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="region" id="region" value="<?= safe_output($res_region) ?>" placeholder="<?= htmlspecialchars(t('Your region')) ?>" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">District <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('District') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="district" id="district" value="<?= safe_output($res_district) ?>" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Council <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Council') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="council" id="council" value="<?= safe_output($res_council) ?>" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Ward <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Ward') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="ward" id="ward" value="<?= safe_output($res_ward) ?>" required>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Contact Number <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Contact Number') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="contact_number" id="contact_number" value="<?= safe_output($tender['contact_number']) ?>" required>
                                 </div>
                                 <div class="col-md-4">
@@ -304,74 +304,74 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                             <div class="col-12"><h5 class="fw-bold text-primary mb-3"><?= t('Tender Details') ?></h5></div>
                             <div class="row g-4">
                                 <div class="col-12">
-                                    <label class="form-label fw-bold">Tender Description <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Description') ?> <span class="text-danger">*</span></label>
                                     <textarea class="form-control" name="tender_description" rows="2" required><?= safe_output($tender['tender_description']) ?></textarea>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Tender NO <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender NO') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="tender_no" value="<?= safe_output($tender['tender_no']) ?>" required>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold"><?= t('NeST Reference') ?></label>
-                                    <input type="text" class="form-control" name="nest_reference" value="<?= safe_output($tender['nest_reference'], '') ?>" placeholder="reference on nest.go.tz, once listed">
+                                    <input type="text" class="form-control" name="nest_reference" value="<?= safe_output($tender['nest_reference'], '') ?>" placeholder="<?= htmlspecialchars(t('reference on nest.go.tz, once listed')) ?>">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Tender Category <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Category') ?> <span class="text-danger">*</span></label>
                                     <?php 
                                     $standard_cats = ['Goods', 'Works', 'Consultancy', 'Non-consultancy'];
                                     $cat_is_other = !in_array($tender['tender_category'], $standard_cats);
                                     ?>
                                     <select class="form-select select2-basic select-with-other" name="tender_category" id="tender_category" data-other-target="#tender_category_other_wrapper" required>
-                                        <option value="">Select Category</option>
+                                        <option value=""><?= t('Select Category') ?></option>
                                         <?php foreach ($standard_cats as $cat): ?>
                                             <option value="<?= $cat ?>" <?= ($tender['tender_category'] === $cat) ? 'selected' : '' ?>><?= $cat ?></option>
                                         <?php endforeach; ?>
-                                        <option value="Other" <?= $cat_is_other ? 'selected' : '' ?>>Other (Specify)</option>
+                                        <option value="Other" <?= $cat_is_other ? 'selected' : '' ?>><?= t('Other (Specify)') ?></option>
                                     </select>
                                     <div id="tender_category_other_wrapper" class="<?= $cat_is_other ? '' : 'd-none' ?> mt-1">
                                         <div class="input-group">
-                                            <input type="text" class="form-control" name="tender_category_other" value="<?= $cat_is_other ? safe_output($tender['tender_category']) : '' ?>" placeholder="Specify Category...">
+                                            <input type="text" class="form-control" name="tender_category_other" value="<?= $cat_is_other ? safe_output($tender['tender_category']) : '' ?>" placeholder="<?= htmlspecialchars(t('Specify Category...')) ?>">
                                             <button class="btn btn-outline-secondary" type="button" onclick="resetOther('tender_category','tender_category_other_wrapper')"><i class="bi bi-x-lg"></i></button>
                                         </div>
                                     </div>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Tender Sub Category <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Sub Category') ?> <span class="text-danger">*</span></label>
                                     <?php 
                                     $standard_subs = ['Framework', 'Closed Framework', 'Contract', 'Pre-Qualification'];
                                     $sub_is_other = !in_array($tender['tender_sub_category'], $standard_subs);
                                     ?>
                                     <select class="form-select select2-no-search select-with-other" name="tender_sub_category" id="tender_sub_category" data-other-target="#tender_sub_category_other_wrapper" required>
-                                        <option value="">Select Sub Category</option>
+                                        <option value=""><?= t('Select Sub Category') ?></option>
                                         <?php foreach ($standard_subs as $sub): ?>
                                             <option value="<?= $sub ?>" <?= ($tender['tender_sub_category'] === $sub) ? 'selected' : '' ?>><?= $sub ?></option>
                                         <?php endforeach; ?>
-                                        <option value="Other" <?= $sub_is_other ? 'selected' : '' ?>>Other (Specify)</option>
+                                        <option value="Other" <?= $sub_is_other ? 'selected' : '' ?>><?= t('Other (Specify)') ?></option>
                                     </select>
                                     <div id="tender_sub_category_other_wrapper" class="<?= $sub_is_other ? '' : 'd-none' ?> mt-1">
                                         <div class="input-group">
-                                            <input type="text" class="form-control" name="tender_sub_category_other" value="<?= $sub_is_other ? safe_output($tender['tender_sub_category']) : '' ?>" placeholder="Specify Sub Category...">
+                                            <input type="text" class="form-control" name="tender_sub_category_other" value="<?= $sub_is_other ? safe_output($tender['tender_sub_category']) : '' ?>" placeholder="<?= htmlspecialchars(t('Specify Sub Category...')) ?>">
                                             <button class="btn btn-outline-secondary" type="button" onclick="resetOther('tender_sub_category','tender_sub_category_other_wrapper')"><i class="bi bi-x-lg"></i></button>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Type <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Type') ?> <span class="text-danger">*</span></label>
                                     <?php 
                                     $standard_types = ['Framework', 'Contract'];
                                     $type_is_other = !in_array($tender['tender_type'], $standard_types);
                                     ?>
                                     <select class="form-select select2-no-search select-with-other" name="tender_type" id="tender_type" data-other-target="#tender_type_other_wrapper" required>
-                                        <option value="">Select Type</option>
+                                        <option value=""><?= t('Select Type') ?></option>
                                         <?php foreach ($standard_types as $type): ?>
                                             <option value="<?= $type ?>" <?= ($tender['tender_type'] === $type) ? 'selected' : '' ?>><?= $type ?></option>
                                         <?php endforeach; ?>
-                                        <option value="Other" <?= $type_is_other ? 'selected' : '' ?>>Other (Specify)</option>
+                                        <option value="Other" <?= $type_is_other ? 'selected' : '' ?>><?= t('Other (Specify)') ?></option>
                                     </select>
                                     <div id="tender_type_other_wrapper" class="<?= $type_is_other ? '' : 'd-none' ?> mt-1">
                                         <div class="input-group">
-                                            <input type="text" class="form-control" name="tender_type_other" value="<?= $type_is_other ? safe_output($tender['tender_type']) : '' ?>" placeholder="Specify Type...">
+                                            <input type="text" class="form-control" name="tender_type_other" value="<?= $type_is_other ? safe_output($tender['tender_type']) : '' ?>" placeholder="<?= htmlspecialchars(t('Specify Type...')) ?>">
                                             <button class="btn btn-outline-secondary" type="button" onclick="resetOther('tender_type','tender_type_other_wrapper')"><i class="bi bi-x-lg"></i></button>
                                         </div>
                                     </div>
@@ -379,10 +379,10 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
 
                                 <div class="col-md-4">
                                     <label class="form-label fw-bold"><?= t('Duration') ?></label>
-                                    <input type="text" class="form-control" name="duration" value="<?= safe_output($tender['duration']) ?>" placeholder="Total days">
+                                    <input type="text" class="form-control" name="duration" value="<?= safe_output($tender['duration']) ?>" placeholder="<?= htmlspecialchars(t('Total days')) ?>">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Submission Deadline <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Submission Deadline') ?> <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control" name="submission_deadline" value="<?= $tender['submission_deadline'] ?>" required>
                                 </div>
                                 <div class="col-md-4">
@@ -392,51 +392,51 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                                 <div class="col-md-4">
                                     <label class="form-label fw-bold"><?= t('Bid Validity (days)') ?></label>
                                     <input type="number" min="1" class="form-control" name="bid_validity_days" value="<?= safe_output($tender['bid_validity_days'], '90') ?>">
-                                    <small class="text-muted fst-italic">Used in the Form of Tender letter's validity paragraph.</small>
+                                    <small class="text-muted fst-italic"><?= t('Used in the Form of Tender letter\'s validity paragraph.') ?></small>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Discipline <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Discipline') ?> <span class="text-danger">*</span></label>
                                     <?php 
                                     $standard_disc = ['Electrical works', 'Civil Works', 'Building Work', 'Mechanical works', 'Telecommunication', 'Renewable Energy works'];
                                     $disc_is_other = !in_array($tender['discipline'], $standard_disc);
                                     ?>
                                     <select class="form-select select2-basic select-with-other" name="discipline" id="discipline" data-other-target="#discipline_other_wrapper" required>
-                                        <option value="">Select Discipline</option>
+                                        <option value=""><?= t('Select Discipline') ?></option>
                                         <?php foreach ($standard_disc as $d): ?>
                                             <option value="<?= $d ?>" <?= ($tender['discipline'] === $d) ? 'selected' : '' ?>><?= $d ?></option>
                                         <?php endforeach; ?>
-                                        <option value="Other" <?= $disc_is_other ? 'selected' : '' ?>>Other (Specify...)</option>
+                                        <option value="Other" <?= $disc_is_other ? 'selected' : '' ?>><?= t('Other (Specify...)') ?></option>
                                     </select>
                                     <div id="discipline_other_wrapper" class="<?= $disc_is_other ? '' : 'd-none' ?> mt-1">
                                         <div class="input-group">
-                                            <input type="text" class="form-control" name="discipline_other" value="<?= $disc_is_other ? safe_output($tender['discipline']) : '' ?>" placeholder="Specify Discipline...">
+                                            <input type="text" class="form-control" name="discipline_other" value="<?= $disc_is_other ? safe_output($tender['discipline']) : '' ?>" placeholder="<?= htmlspecialchars(t('Specify Discipline...')) ?>">
                                             <button class="btn btn-outline-secondary" type="button" onclick="resetOther('discipline','discipline_other_wrapper')"><i class="bi bi-x-lg"></i></button>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Tender Role <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Role') ?> <span class="text-danger">*</span></label>
                                     <?php 
                                     $standard_roles = ['Main Contractor', 'Sub-Contractor', 'Lead Consultant', 'Sub-Consultant', 'Joint Venture Partner'];
                                     $role_is_other = !in_array($tender['tender_role'], $standard_roles);
                                     ?>
                                     <select class="form-select select2-basic select-with-other" name="tender_role" id="tender_role" data-other-target="#tender_role_other_wrapper" required>
-                                        <option value="">Select Role</option>
+                                        <option value=""><?= t('Select Role') ?></option>
                                         <?php foreach ($standard_roles as $r): ?>
                                             <option value="<?= $r ?>" <?= ($tender['tender_role'] === $r) ? 'selected' : '' ?>><?= $r ?></option>
                                         <?php endforeach; ?>
-                                        <option value="Other" <?= $role_is_other ? 'selected' : '' ?>>Other (Specify...)</option>
+                                        <option value="Other" <?= $role_is_other ? 'selected' : '' ?>><?= t('Other (Specify...)') ?></option>
                                     </select>
                                     <div id="tender_role_other_wrapper" class="<?= $role_is_other ? '' : 'd-none' ?> mt-1">
                                         <div class="input-group">
-                                            <input type="text" class="form-control" name="tender_role_other" value="<?= $role_is_other ? safe_output($tender['tender_role']) : '' ?>" placeholder="Specify Role...">
+                                            <input type="text" class="form-control" name="tender_role_other" value="<?= $role_is_other ? safe_output($tender['tender_role']) : '' ?>" placeholder="<?= htmlspecialchars(t('Specify Role...')) ?>">
                                             <button class="btn btn-outline-secondary" type="button" onclick="resetOther('tender_role','tender_role_other_wrapper')"><i class="bi bi-x-lg"></i></button>
                                         </div>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Current Status <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Current Status') ?> <span class="text-danger">*</span></label>
                                     <?php $is_awarded = (strtoupper($tender['status']) === 'AWARDED'); ?>
                                     <select class="form-select" name="status" required <?= $is_awarded ? 'disabled' : '' ?>>
                                         <?php
@@ -451,7 +451,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                                     </select>
                                     <?php if ($is_awarded): ?>
                                         <input type="hidden" name="status" value="AWARDED">
-                                        <small class="text-muted fst-italic">This tender has been awarded and its status is locked here — see the linked project on the Details tab.</small>
+                                        <small class="text-muted fst-italic"><?= t('This tender has been awarded and its status is locked here — see the linked project on the Details tab.') ?></small>
                                     <?php endif; ?>
                                 </div>
 
@@ -459,9 +459,9 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                                     <label class="form-label fw-bold"><?= t('Update Tender Docs / Others') ?></label>
                                     <input type="file" class="form-control" name="tender_document">
                                     <?php if ($tender['tender_document']): ?>
-                                        <div class="mt-2"><small class="text-success"><i class="bi bi-file-earmark-check"></i> Current: <a href="<?= buildUrl($tender['tender_document']) ?>" target="_blank" class="text-decoration-none">View Document</a></small></div>
+                                        <div class="mt-2"><small class="text-success"><i class="bi bi-file-earmark-check"></i> <?= t('Current:') ?> <a href="<?= buildUrl($tender['tender_document']) ?>" target="_blank" class="text-decoration-none"><?= t('View Document') ?></a></small></div>
                                     <?php endif; ?>
-                                    <small class="text-muted fst-italic">Upload a new file only if you wish to replace the current one.</small>
+                                    <small class="text-muted fst-italic"><?= t('Upload a new file only if you wish to replace the current one.') ?></small>
                                 </div>
                             </div>
                         </div>
@@ -469,12 +469,12 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                         <!-- ======== PHASE 3: TENDER Participation Fee ======== -->
                         <div class="wizard-phase d-none" id="phase-3">
                             <div class="col-12">
-                                <h5 class="fw-bold text-primary mb-1"><i class="bi bi-currency-exchange me-2"></i>Tender Participation Fee</h5>
-                                <p class="text-muted small mb-3">This is the document purchase / participation fee paid to obtain tender documents. It is <strong>not</strong> the contract bid amount.</p>
+                                <h5 class="fw-bold text-primary mb-1"><i class="bi bi-currency-exchange me-2"></i><?= t('Tender Participation Fee') ?></h5>
+                                <p class="text-muted small mb-3"><?= t('This is the document purchase / participation fee paid to obtain tender documents. It is') ?> <strong>not</strong> <?= t('the contract bid amount.') ?></p>
                             </div>
                             <div class="row g-4">
                                 <div class="col-12">
-                                    <label class="form-label fw-bold">Currency <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Currency') ?> <span class="text-danger">*</span></label>
                                     <div class="d-flex gap-4 flex-wrap mt-1">
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="currency_choice" id="cur_tzs" value="Tshs" <?= ($tender['currency'] === 'Tshs') ? 'checked' : '' ?>>
@@ -494,14 +494,14 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                                 <div id="section_tzs" class="col-12">
                                     <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                                         <div class="card-header bg-primary text-white py-2 px-3 fw-bold">
-                                            <i class="bi bi-cash me-2"></i>Tshs — Participation Fee
+                                            <i class="bi bi-cash me-2"></i><?= t('Tshs — Participation Fee') ?>
                                         </div>
                                         <div class="card-body p-3">
                                             <div class="row g-3">
                                                 <div class="col-md-12">
                                                     <label class="form-label fw-bold"><?= t('Participation Fee (Tshs)') ?></label>
                                                     <div class="input-group">
-                                                        <span class="input-group-text bg-primary text-white fw-bold">Tshs</span>
+                                                        <span class="input-group-text bg-primary text-white fw-bold"><?= t('Tshs') ?></span>
                                                         <input type="number" step="0.01" min="0" class="form-control" name="entrance_fee_tzs" id="entrance_fee_tzs" value="<?= $tender['entrance_fee_tzs'] ?>">
                                                     </div>
                                                 </div>
@@ -513,7 +513,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
                                 <div id="section_usd" class="col-12 d-none">
                                     <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                                         <div class="card-header bg-success text-white py-2 px-3 fw-bold">
-                                            <i class="bi bi-currency-dollar me-2"></i>USD — Participation Fee
+                                            <i class="bi bi-currency-dollar me-2"></i><?= t('USD — Participation Fee') ?>
                                         </div>
                                         <div class="card-body p-3">
                                             <div class="row g-3">
@@ -535,17 +535,17 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender edit form', "User accessed 
 
                     <div class="card-footer bg-light p-4 d-flex justify-content-between align-items-center">
                         <button type="button" class="btn btn-outline-secondary px-4 d-none" id="btn-prev" onclick="movePhase(-1)">
-                            <i class="bi bi-chevron-left"></i> Previous
+                            <i class="bi bi-chevron-left"></i> <?= t('Previous') ?>
                         </button>
                         <div class="ms-auto d-flex gap-2">
                             <a href="<?= getUrl('tender_view') . "?id=$id" ?>" class="btn btn-secondary px-4 shadow-sm align-self-center">
-                                Cancel
+                                <?= t('Cancel') ?>
                             </a>
                             <button type="button" class="btn btn-primary px-5 shadow-sm" id="btn-next" onclick="movePhase(1)">
-                                Next Step <i class="bi bi-chevron-right ms-1"></i>
+                                <?= t('Next Step') ?> <i class="bi bi-chevron-right ms-1"></i>
                             </button>
                             <button type="button" class="btn btn-success px-5 shadow-sm d-none" id="btn-submit">
-                                <i class="bi bi-check-circle me-1"></i> Save Changes
+                                <i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?>
                             </button>
                         </div>
                     </div>
@@ -571,7 +571,7 @@ function movePhase(dir) {
             else inp.classList.remove('is-invalid');
         });
         if (!valid) {
-            showError('Please fill in all required fields before proceeding.', currentPhase);
+            showError(<?= tj('Please fill in all required fields before proceeding.') ?>, currentPhase);
             return;
         }
     }
@@ -620,7 +620,7 @@ $(document).ready(function() {
     $('#btn-submit').on('click', function() {
         const form = document.getElementById('tenderWizardForm');
         const $btn = $(this);
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Saving...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>'+<?= tj('Saving...') ?>+'');
         hideError();
 
         const formData = new FormData(form);
@@ -636,7 +636,7 @@ $(document).ready(function() {
                 if (res.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Tender Updated!',
+                        title: <?= tj('Tender Updated!') ?>,
                         html: res.message,
                         confirmButtonColor: '#198754',
                         confirmButtonText: 'OK'
@@ -645,21 +645,21 @@ $(document).ready(function() {
                     });
                 } else {
                     showError(res.message);
-                    $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Changes');
+                    $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Changes') ?>+'');
                 }
             },
             error: function(xhr) {
                 let msg = 'Server error occurred.';
                 try { const r = JSON.parse(xhr.responseText); if (r.message) msg = r.message; } catch(e) {}
                 showError(msg);
-                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Changes');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Changes') ?>+'');
             }
         });
     });
 
-    $('.select2-basic').select2({ theme: 'bootstrap-5', placeholder: '-- Choose --', allowClear: true });
-    $('.select2-no-search').select2({ theme: 'bootstrap-5', placeholder: '-- Choose --', allowClear: true, minimumResultsForSearch: Infinity });
-    $('.select2-creatable').select2({ theme: 'bootstrap-5', placeholder: '-- Start typing --', allowClear: true, tags: true });
+    $('.select2-basic').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- Choose --') ?>, allowClear: true });
+    $('.select2-no-search').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- Choose --') ?>, allowClear: true, minimumResultsForSearch: Infinity });
+    $('.select2-creatable').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- Start typing --') ?>, allowClear: true, tags: true });
 
     $('input[name="currency_choice"]').on('change', function() {
         const val = $(this).val();

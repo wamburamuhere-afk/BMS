@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * Transaction Helper
  * Handles global transaction recording across modules.
@@ -96,7 +97,7 @@ function recordGlobalTransaction($data, $pdo) {
                 error_log("recordGlobalTransaction: journal mirror failed for txn $transaction_id: " . $e->getMessage());
                 return [
                     'success' => false,
-                    'error' => 'Ledger mirror failed: ' . $e->getMessage(),
+                    'error' => strtr(t('Ledger mirror failed: {0}'), ['{0}' => $e->getMessage()]),
                     'transaction_id' => $transaction_id,
                 ];
             }
@@ -104,7 +105,7 @@ function recordGlobalTransaction($data, $pdo) {
                 error_log("recordGlobalTransaction: journal mirror returned no entry for txn $transaction_id (malformed/unbalanced legs)");
                 return [
                     'success' => false,
-                    'error' => 'Ledger mirror did not post — the double entry was missing or unbalanced.',
+                    'error' => t('Ledger mirror did not post — the double entry was missing or unbalanced.'),
                     'transaction_id' => $transaction_id,
                 ];
             }
@@ -263,7 +264,7 @@ if (!function_exists('mirrorTransactionToJournal')) {
 
         $uid = $user_id ?: (int)($_SESSION['user_id'] ?? 0);
         if ($uid <= 0) $uid = (int)($pdo->query("SELECT MIN(user_id) FROM users")->fetchColumn() ?: 1);
-        $desc = (trim((string)$description) !== '') ? (string)$description : 'Transaction';
+        $desc = (trim((string)$description) !== '') ? (string)$description : t('Transaction');
         $date = preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$transaction_date) ? (string)$transaction_date : date('Y-m-d');
         $pid  = ($project_id !== null && $project_id !== '') ? (int)$project_id : null;
         $whId = ($warehouse_id !== null && $warehouse_id !== '' && (int)$warehouse_id > 0) ? (int)$warehouse_id : null;

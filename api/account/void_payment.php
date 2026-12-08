@@ -24,18 +24,18 @@ if (!isAuthenticated()) {
 // Voiding a receipt is the reverse of recording one — gate with the same canEdit('invoices').
 if (!canEdit('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to void payments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to void payments')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $payment_id = (int)($_POST['payment_id'] ?? 0);
-if ($payment_id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid payment ID']); exit; }
+if ($payment_id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid payment ID')]); exit; }
 
 try {
     global $pdo;
@@ -45,9 +45,9 @@ try {
                           FROM payments WHERE payment_id = ?");
     $p->execute([$payment_id]);
     $pay = $p->fetch(PDO::FETCH_ASSOC);
-    if (!$pay) { echo json_encode(['success' => false, 'message' => 'Payment not found']); exit; }
-    if ($pay['status'] === 'cancelled') { echo json_encode(['success' => false, 'message' => 'This payment is already voided.']); exit; }
-    if ($pay['status'] !== 'completed') { echo json_encode(['success' => false, 'message' => 'Only a completed payment can be voided.']); exit; }
+    if (!$pay) { echo json_encode(['success' => false, 'message' => t('Payment not found')]); exit; }
+    if ($pay['status'] === 'cancelled') { echo json_encode(['success' => false, 'message' => t('This payment is already voided.')]); exit; }
+    if ($pay['status'] !== 'completed') { echo json_encode(['success' => false, 'message' => t('Only a completed payment can be voided.')]); exit; }
 
     // Every invoice this payment touched (single link + allocations); confirm project
     // scope on each BEFORE changing anything.
@@ -107,7 +107,7 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => 'Payment voided — the ledger, invoice balance and bank record have been reversed.']);
+    echo json_encode(['success' => true, 'message' => t('Payment voided — the ledger, invoice balance and bank record have been reversed.')]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log('void_payment error: ' . $e->getMessage());

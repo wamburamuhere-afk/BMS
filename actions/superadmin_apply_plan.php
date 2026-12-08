@@ -18,13 +18,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -34,7 +34,7 @@ $tenantId = (int)($_POST['tenant_id'] ?? 0);
 $planId   = (int)($_POST['plan_id'] ?? 0);
 if ($tenantId <= 0 || $planId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'A tenant and a plan are both required.']);
+    echo json_encode(['success' => false, 'message' => t('A tenant and a plan are both required.')]);
     exit;
 }
 
@@ -48,6 +48,5 @@ if (!$r['ok']) {
 
 echo json_encode([
     'success' => true,
-    'message' => 'Plan applied — ' . $r['features_changed'] . ' module change(s), quotas '
-               . ($r['quotas_changed'] ? 'updated' : 'unchanged') . '.',
+    'message' => strtr(t('Plan applied — {0} module change(s), quotas {1}.'), ['{0}' => $r['features_changed'], '{1}' => (($r['quotas_changed']?'updated':'unchanged'))]),
 ]);

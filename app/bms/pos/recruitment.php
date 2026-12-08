@@ -115,7 +115,7 @@ function loadOpenings(){
             ${RC_CAN_EDIT?`<div class="btn-group btn-group-sm">
                 <button class="btn btn-outline-primary" onclick="editOpening(${o.opening_id})"><i class="bi bi-pencil"></i></button>
                 ${o.status==='open'?`<button class="btn btn-outline-warning" onclick="opStatus(${o.opening_id},'on_hold')"><?= htmlspecialchars(t('Hold')) ?></button><button class="btn btn-outline-secondary" onclick="opStatus(${o.opening_id},'closed')"><?= htmlspecialchars(t('Close')) ?></button>`:`<button class="btn btn-outline-success" onclick="opStatus(${o.opening_id},'open')"><?= htmlspecialchars(t('Reopen')) ?></button>`}
-            </div>`:''}</div></div></div>`).join('') || `<div class="col-12 text-center text-muted py-4">${RC_OPEN_ONLY?'No open positions.':'No openings yet.'}</div>`);
+            </div>`:''}</div></div></div>`).join('') || `<div class="col-12 text-center text-muted py-4">${RC_OPEN_ONLY?<?= tj('No open positions.') ?>:<?= tj('No openings yet.') ?>}</div>`);
     });
 }
 function loadCandidates(){
@@ -158,7 +158,7 @@ window.viewCandidate=viewCandidate;
 function starsInline(v){ v=parseInt(v,10)||0; let h=''; for(let i=1;i<=5;i++) h+=`<span style="color:${i<=v?'#f5b301':'#ced4da'}">&#9733;</span>`; return h; }
 
 function moveStage(id, stage){
-    Swal.fire({ title:<?= tj('Move to') ?> + ' '+stage.charAt(0).toUpperCase()+stage.slice(1)+'?', input:'text', inputPlaceholder:<?= tj('Note (required)') ?>, inputValidator:v=>!v?'A note is required':undefined, showCancelButton:true, confirmButtonText:<?= tj('Move') ?> }).then(res=>{
+    Swal.fire({ title:<?= tj('Move to') ?> + ' '+stage.charAt(0).toUpperCase()+stage.slice(1)+'?', input:'text', inputPlaceholder:<?= tj('Note (required)') ?>, inputValidator:v=>!v?<?= tj('A note is required') ?>:undefined, showCancelButton:true, confirmButtonText:<?= tj('Move') ?> }).then(res=>{
         if (!res.isConfirmed) return;
         $.post('<?= buildUrl('api/change_candidate_stage.php') ?>', { candidate_id:id, stage, note:res.value||'', action:'stage', _csrf:RC_CSRF }, function(r){
             if (r.success){ bootstrap.Modal.getInstance(document.getElementById('candidateViewModal'))?.hide(); loadCandidates(); loadOpenings(); Swal.fire({icon:'success',title:<?= tj('Done!') ?>,text:r.message,timer:1600,showConfirmButton:false}); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:r.message});

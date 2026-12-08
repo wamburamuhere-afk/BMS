@@ -14,9 +14,9 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
-if (!canDelete('employment_types')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+if (!canDelete('employment_types')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
 
 try {
     $id     = (int)($_POST['type_id'] ?? 0);
@@ -29,13 +29,13 @@ try {
         $chk->execute([$id]);
         $inUse = (int)$chk->fetchColumn();
         if ($inUse > 0) {
-            throw new Exception("Cannot deactivate: $inUse active employee(s) still use this employment type. Reassign them first.");
+            throw new Exception(strtr(t('Cannot deactivate: {0} active employee(s) still use this employment type. Reassign them first.'), ['{0}' => $inUse]));
         }
     }
 
     $pdo->prepare("UPDATE employment_types SET status = ?, updated_at = NOW() WHERE type_id = ?")->execute([$status, $id]);
     logActivity($pdo, $_SESSION['user_id'], "Employment type $status", "employment type id $id set to $status");
-    echo json_encode(['success' => true, 'message' => 'Status updated.']);
+    echo json_encode(['success' => true, 'message' => t('Status updated.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

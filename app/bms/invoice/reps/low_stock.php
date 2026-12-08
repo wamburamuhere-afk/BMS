@@ -288,7 +288,7 @@ function loadWarehouses(productId) {
             if (response.success && response.data.length > 0) {
                 response.data.forEach(warehouse => {
                     select.append(`<option value="${warehouse.warehouse_id}" data-stock="${warehouse.stock_quantity}">
-                        ${warehouse.warehouse_name} (Current: ${warehouse.stock_quantity})
+                        ${warehouse.warehouse_name} ${<?= tj('(Current: {0})') ?>.replace('{0}', () => (warehouse.stock_quantity))}
                     </option>`);
                 });
                 
@@ -366,7 +366,7 @@ function submitStockAdjustment() {
     const btn = event.target;
     const originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Processing...';
+    btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Processing...') ?>+'';
 
     $.ajax({
         url: 'api/adjust_stock',

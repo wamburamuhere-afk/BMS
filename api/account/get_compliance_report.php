@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../core/project_scope.php';
 if (!headers_sent()) { header('Content-Type: application/json'); }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('compliance_report') && !isAdmin()) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('compliance_report') && !isAdmin()) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 try {
     global $pdo;
@@ -67,7 +67,7 @@ try {
         $rows[] = [
             'category' => 'Missing TIN',
             'reference'=> $r['phone'] ?: '—',
-            'detail'   => $r['customer_name'] . ' — high-value customer with no TIN',
+            'detail'   => strtr(t('{0} — high-value customer with no TIN'), ['{0}' => $r['customer_name']]),
             'value'    => number_format((float)$r['total_sales'], 2),
             'severity' => 'high',
         ];
@@ -88,7 +88,7 @@ try {
         $rows[] = [
             'category' => 'Cancelled Invoice',
             'reference'=> $r['invoice_number'],
-            'detail'   => 'Cancelled on ' . date('d M Y', strtotime($r['invoice_date'])),
+            'detail'   => strtr(t('Cancelled on {0}'), ['{0}' => (date('d M Y',strtotime($r['invoice_date'])))]),
             'value'    => number_format((float)$r['grand_total'], 2),
             'severity' => 'medium',
         ];
@@ -108,7 +108,7 @@ try {
         $rows[] = [
             'category' => 'Missing Cost Price',
             'reference'=> $r['sku'] ?: $r['product_name'],
-            'detail'   => $r['product_name'] . ' — no cost price (distorts profit)',
+            'detail'   => strtr(t('{0} — no cost price (distorts profit)'), ['{0}' => $r['product_name']]),
             'value'    => 'Sell: ' . number_format((float)$r['selling_price'], 2),
             'severity' => 'medium',
         ];
@@ -149,5 +149,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_compliance_report error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error']);
+    echo json_encode(['success'=>false,'message'=>t('Database error')]);
 }

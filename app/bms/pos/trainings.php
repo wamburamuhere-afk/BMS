@@ -221,7 +221,7 @@ function viewTraining(id) {
 window.viewTraining = viewTraining;
 
 function trStatus(id, status) {
-    const labels = { in_progress:'Start', completed:'Complete', cancelled:'Cancel' };
+    const labels = { in_progress:<?= tj('Start') ?>, completed:<?= tj('Complete') ?>, cancelled:<?= tj('Cancel') ?> };
     Swal.fire({ title: labels[status]+' training?', icon: status==='cancelled'?'warning':'question', showCancelButton:true, confirmButtonColor: status==='cancelled'?'#dc3545':'#0d6efd', confirmButtonText:<?= tj('Yes') ?> })
         .then(r => { if (!r.isConfirmed) return;
             $.post('<?= buildUrl('api/manage_trainings.php') ?>', { action:'change_status', training_id:id, status, _csrf:TR_CSRF }, function (res) {

@@ -19,13 +19,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -35,14 +35,14 @@ $action   = trim($_POST['action'] ?? '');
 $tenantId = (int)($_POST['tenant_id'] ?? 0);
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'A tenant is required.']);
+    echo json_encode(['success' => false, 'message' => t('A tenant is required.')]);
     exit;
 }
 
 if ($action === 'clear') {
     planClearSchedule($tenantId);
     tenantLifecycleLog($tenantId, '', 'plan_schedule_cleared', 'Scheduled plan change cancelled by superadmin', 'system');
-    echo json_encode(['success' => true, 'message' => 'Scheduled change removed.']);
+    echo json_encode(['success' => true, 'message' => t('Scheduled change removed.')]);
     exit;
 }
 
@@ -51,12 +51,12 @@ if ($action === 'schedule') {
     $date   = trim($_POST['date'] ?? '');
     if ($planId <= 0) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'A plan is required.']);
+        echo json_encode(['success' => false, 'message' => t('A plan is required.')]);
         exit;
     }
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'A valid date (YYYY-MM-DD) is required.']);
+        echo json_encode(['success' => false, 'message' => t('A valid date (YYYY-MM-DD) is required.')]);
         exit;
     }
 
@@ -66,13 +66,13 @@ if ($action === 'schedule') {
     $plan = $pRow->fetch(PDO::FETCH_ASSOC);
     if (!$plan) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Plan not found.']);
+        echo json_encode(['success' => false, 'message' => t('Plan not found.')]);
         exit;
     }
 
     if (!controlColumnExists('tenants', 'scheduled_plan_key')) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Scheduled plan columns are not set up on this server yet.']);
+        echo json_encode(['success' => false, 'message' => t('Scheduled plan columns are not set up on this server yet.')]);
         exit;
     }
 
@@ -81,7 +81,7 @@ if ($action === 'schedule') {
     $tenant = $tRow->fetch(PDO::FETCH_ASSOC);
     if (!$tenant) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Tenant not found.']);
+        echo json_encode(['success' => false, 'message' => t('Tenant not found.')]);
         exit;
     }
 
@@ -93,10 +93,10 @@ if ($action === 'schedule') {
 
     echo json_encode([
         'success' => true,
-        'message' => '"' . $plan['name'] . '" scheduled for ' . date('d M Y', strtotime($date)) . '.',
+        'message' => strtr(t('"{0}" scheduled for {1}.'), ['{0}' => $plan['name'], '{1}' => (date('d M Y',strtotime($date)))]),
     ]);
     exit;
 }
 
 http_response_code(422);
-echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+echo json_encode(['success' => false, 'message' => t('Unknown action.')]);

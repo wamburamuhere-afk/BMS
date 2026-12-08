@@ -20,7 +20,7 @@ $stmt->execute([$id]);
 $tender = $stmt->fetch();
 
 if (!$tender) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Tender not found.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Tender not found.') . "</div></div>";
     includeFooter();
     exit;
 }
@@ -68,20 +68,20 @@ $company_logo = getSetting('company_logo', '');
     <div class="print-header d-none d-print-block text-center mb-4">
       
         
-        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 8px 0; font-size: 18pt; letter-spacing: 1px;">TENDER DETAILS REPORT</h2>
-        <p class="text-dark mb-1" style="font-size: 11pt;">Tender NO: <span class="fw-bold"><?= caseFormat($tender['tender_no']) ?></span></p>
+        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 8px 0; font-size: 18pt; letter-spacing: 1px;"><?= t('TENDER DETAILS REPORT') ?></h2>
+        <p class="text-dark mb-1" style="font-size: 11pt;"><?= t('Tender NO:') ?> <span class="fw-bold"><?= caseFormat($tender['tender_no']) ?></span></p>
         <div style="border-bottom: 3px solid #0d6efd; width: 120px; margin: 15px auto 25px;"></div>
     </div>
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4">
         <div class="d-print-none mb-3 mb-md-0 text-center text-md-start">
-            <h2 class="fw-bold text-primary"><i class="bi bi-file-earmark-text me-2"></i>Tender Details</h2>
-            <p class="text-muted small mb-0">Viewing comprehensive details for Tender No: <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
+            <h2 class="fw-bold text-primary"><i class="bi bi-file-earmark-text me-2"></i><?= t('Tender Details') ?></h2>
+            <p class="text-muted small mb-0"><?= t('Viewing comprehensive details for Tender No:') ?> <span class="fw-bold text-dark"><?= caseFormat($tender['tender_no']) ?></span></p>
         </div>
         <div class="d-flex flex-nowrap gap-1 gap-md-2 no-print justify-content-center justify-content-md-end">
-            <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-arrow-left"></i> <span class="d-none d-sm-inline">Back to List</span><span class="d-inline d-sm-none">Back</span></a>
-            <button onclick="printTender()" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-printer"></i> Print</button>
-            <a href="<?= getUrl('tender_edit') ?>?id=<?= $id ?>" class="btn btn-sm btn-primary text-nowrap"><i class="bi bi-pencil"></i> <span class="d-none d-sm-inline">Edit Tender</span><span class="d-inline d-sm-none">Edit</span></a>
+            <a href="<?= getUrl('tenders') ?>" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-arrow-left"></i> <span class="d-none d-sm-inline"><?= t('Back to List') ?></span><span class="d-inline d-sm-none"><?= t('Back') ?></span></a>
+            <button onclick="printTender()" class="btn btn-sm btn-outline-primary text-nowrap"><i class="bi bi-printer"></i> <?= t('Print') ?></button>
+            <a href="<?= getUrl('tender_edit') ?>?id=<?= $id ?>" class="btn btn-sm btn-primary text-nowrap"><i class="bi bi-pencil"></i> <span class="d-none d-sm-inline"><?= t('Edit Tender') ?></span><span class="d-inline d-sm-none"><?= t('Edit') ?></span></a>
         </div>
     </div>
 
@@ -89,8 +89,8 @@ $company_logo = getSetting('company_logo', '');
 
     <?php if ($linkedProject): ?>
     <div class="alert alert-success d-flex align-items-center justify-content-between no-print">
-        <span><i class="bi bi-check-circle-fill me-2"></i>This tender was <strong>AWARDED</strong> — Project created: <strong><?= caseFormat($linkedProject['project_name']) ?></strong></span>
-        <a href="<?= getUrl('project_view') ?>?id=<?= $linkedProject['project_id'] ?>" class="btn btn-sm btn-success text-nowrap"><i class="bi bi-arrow-right-circle"></i> View Project</a>
+        <span><i class="bi bi-check-circle-fill me-2"></i><?= t('This tender was') ?> <strong><?= t('AWARDED') ?></strong> — <?= t('Project created:') ?> <strong><?= caseFormat($linkedProject['project_name']) ?></strong></span>
+        <a href="<?= getUrl('project_view') ?>?id=<?= $linkedProject['project_id'] ?>" class="btn btn-sm btn-success text-nowrap"><i class="bi bi-arrow-right-circle"></i> <?= t('View Project') ?></a>
     </div>
     <?php endif; ?>
 
@@ -99,7 +99,7 @@ $company_logo = getSetting('company_logo', '');
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-building me-2"></i>Institution Details</h5>
+                    <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-building me-2"></i><?= t('Institution Details') ?></h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -133,7 +133,7 @@ $company_logo = getSetting('company_logo', '');
         <div class="col-md-6">
             <div class="card border-0 shadow-sm h-100 border-start border-primary border-4">
                 <div class="card-header bg-white py-3">
-                    <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle me-2"></i>Tender Details</h5>
+                    <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle me-2"></i><?= t('Tender Details') ?></h5>
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
@@ -169,12 +169,12 @@ $company_logo = getSetting('company_logo', '');
                                     elseif ($ef_usd)             echo 'USD ' . number_format($ef_usd, 2);
                                     else                         echo 'TSh ' . number_format($ef_tzs, 2);
                                 else: ?>
-                                    <span class="text-muted fst-italic small">Not recorded</span>
+                                    <span class="text-muted fst-italic small"><?= t('Not recorded') ?></span>
                                 <?php endif; ?>
                             </td>
                         </tr>
                         <tr>
-                            <th class="bg-light ps-3">Tender Sum <small class="text-muted fw-normal">(Contract Sum)</small></th>
+                            <th class="bg-light ps-3"><?= t('Tender Sum') ?> <small class="text-muted fw-normal"><?= t('(Contract Sum)') ?></small></th>
                             <td class="fw-bold text-primary fs-5">
                                 <?php
                                 $cs_tzs = $tender['tender_amount_tzs'] ?? null;
@@ -184,7 +184,7 @@ $company_logo = getSetting('company_logo', '');
                                     elseif ($cs_usd)            echo 'USD ' . number_format($cs_usd, 2);
                                     else                        echo 'TSh ' . number_format($cs_tzs, 2);
                                 else: ?>
-                                    <span class="text-muted fst-italic fs-6 fw-normal">Not yet submitted — set during Financial Submission</span>
+                                    <span class="text-muted fst-italic fs-6 fw-normal"><?= t('Not yet submitted — set during Financial Submission') ?></span>
                                 <?php endif; ?>
                             </td>
                         </tr>
@@ -198,8 +198,8 @@ $company_logo = getSetting('company_logo', '');
     <!-- 2: Assigned Staff -->
     <div class="card border-0 shadow-sm mb-4 border-top border-primary border-4">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-people me-2"></i>Technical Assigned Staff</h5>
-            <span class="badge bg-primary rounded-pill"><?= count($assigned_staff) ?> Members</span>
+            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-people me-2"></i><?= t('Technical Assigned Staff') ?></h5>
+            <span class="badge bg-primary rounded-pill"><?= count($assigned_staff) ?> <?= t('Members') ?></span>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -215,7 +215,7 @@ $company_logo = getSetting('company_logo', '');
                     </thead>
                     <tbody>
                         <?php if(empty($assigned_staff)): ?>
-                            <tr><td colspan="5" class="text-center py-4 text-muted small"><i class="bi bi-info-circle me-1"></i> No technical staff have been assigned to this tender yet.</td></tr>
+                            <tr><td colspan="5" class="text-center py-4 text-muted small"><i class="bi bi-info-circle me-1"></i> <?= t('No technical staff have been assigned to this tender yet.') ?></td></tr>
                         <?php else: ?>
                             <?php foreach($assigned_staff as $idx => $s): ?>
                                 <tr>
@@ -236,15 +236,15 @@ $company_logo = getSetting('company_logo', '');
     <!-- 3: Documents -->
     <?php
     $doc_map = [
-        'tender_document'             => ['label' => 'Tender Document',            'icon' => 'bi-file-earmark-text'],
-        'participation_fee_document'  => ['label' => 'Participation Fee Document', 'icon' => 'bi-receipt'],
-        'opening_document'            => ['label' => 'Opening Document',           'icon' => 'bi-folder2-open'],
-        'evaluation_document'         => ['label' => 'Evaluation Document',        'icon' => 'bi-clipboard-data'],
-        'post_qualification_document' => ['label' => 'Post Qualification Document','icon' => 'bi-patch-check'],
-        'award_letter_document'       => ['label' => 'Award Letter',               'icon' => 'bi-trophy'],
-        'submission_document'         => ['label' => 'Submission Document',        'icon' => 'bi-send'],
-        'submission_document_tzs'     => ['label' => 'Submission Document (TZS)',  'icon' => 'bi-send'],
-        'submission_document_usd'     => ['label' => 'Submission Document (USD)',  'icon' => 'bi-send'],
+        'tender_document'             => ['label' => t('Tender Document'),            'icon' => 'bi-file-earmark-text'],
+        'participation_fee_document'  => ['label' => t('Participation Fee Document'), 'icon' => 'bi-receipt'],
+        'opening_document'            => ['label' => t('Opening Document'),           'icon' => 'bi-folder2-open'],
+        'evaluation_document'         => ['label' => t('Evaluation Document'),        'icon' => 'bi-clipboard-data'],
+        'post_qualification_document' => ['label' => t('Post Qualification Document'),'icon' => 'bi-patch-check'],
+        'award_letter_document'       => ['label' => t('Award Letter'),               'icon' => 'bi-trophy'],
+        'submission_document'         => ['label' => t('Submission Document'),        'icon' => 'bi-send'],
+        'submission_document_tzs'     => ['label' => t('Submission Document (TZS)'),  'icon' => 'bi-send'],
+        'submission_document_usd'     => ['label' => t('Submission Document (USD)'),  'icon' => 'bi-send'],
     ];
     $uploaded_docs = [];
     foreach ($doc_map as $col => $meta) {
@@ -270,13 +270,13 @@ $company_logo = getSetting('company_logo', '');
     ?>
     <div class="card border-0 shadow-sm mb-4 border-top border-primary border-4 d-print-none">
         <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-folder2-open me-2"></i>Uploaded Documents</h5>
+            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-folder2-open me-2"></i><?= t('Uploaded Documents') ?></h5>
             <span class="badge bg-primary rounded-pill"><?= count($uploaded_docs) ?></span>
         </div>
         <div class="card-body">
             <?php if (empty($uploaded_docs)): ?>
                 <p class="text-muted text-center py-3 mb-0 small">
-                    <i class="bi bi-info-circle me-1"></i>No documents have been uploaded for this tender yet.
+                    <i class="bi bi-info-circle me-1"></i><?= t('No documents have been uploaded for this tender yet.') ?>
                 </p>
             <?php else: ?>
                 <div class="row g-3">
@@ -300,13 +300,13 @@ $company_logo = getSetting('company_logo', '');
                                 <?php if ($doc['viewable']): ?>
                                 <button class="btn btn-sm btn-outline-primary flex-fill"
                                         onclick="viewDoc('<?= caseFormat($view_url) ?>', '<?= caseFormat(addslashes($doc['label'])) ?>')">
-                                    <i class="bi bi-eye me-1"></i>View
+                                    <i class="bi bi-eye me-1"></i><?= t('View') ?>
                                 </button>
                                 <?php endif; ?>
                                 <a href="<?= caseFormat($view_url) ?>&amp;download=1"
                                    class="btn btn-sm btn-outline-secondary flex-fill"
                                    target="_blank">
-                                    <i class="bi bi-download me-1"></i>Download
+                                    <i class="bi bi-download me-1"></i><?= t('Download') ?>
                                 </a>
                             </div>
                         </div>
@@ -320,7 +320,7 @@ $company_logo = getSetting('company_logo', '');
     <!-- 4: Audit Trail -->
     <div class="card border-0 shadow-sm border-top border-primary border-4 d-print-none">
         <div class="card-header bg-white py-3">
-            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-clock-history me-2"></i>Audit Trail & Activity Log</h5>
+            <h5 class="mb-0 fw-bold text-primary"><i class="bi bi-clock-history me-2"></i><?= t('Audit Trail & Activity Log') ?></h5>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
@@ -335,7 +335,7 @@ $company_logo = getSetting('company_logo', '');
                     </thead>
                     <tbody>
                         <?php if(empty($logs)): ?>
-                            <tr><td colspan="4" class="text-center py-4 text-muted small">No audit trail records found for this tender.</td></tr>
+                            <tr><td colspan="4" class="text-center py-4 text-muted small"><?= t('No audit trail records found for this tender.') ?></td></tr>
                         <?php else: ?>
                             <?php foreach($logs as $log): ?>
                                 <tr class="small">
@@ -366,10 +366,10 @@ $company_logo = getSetting('company_logo', '');
             </div>
             <div class="modal-footer py-2 d-print-none">
                 <a id="docViewerDownload" href="#" class="btn btn-outline-secondary btn-sm" target="_blank">
-                    <i class="bi bi-download me-1"></i>Download
+                    <i class="bi bi-download me-1"></i><?= t('Download') ?>
                 </a>
                 <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">
-                    <i class="bi bi-x-circle me-1"></i>Close
+                    <i class="bi bi-x-circle me-1"></i><?= t('Close') ?>
                 </button>
             </div>
         </div>

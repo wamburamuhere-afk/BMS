@@ -172,7 +172,7 @@ try {
     }
     if ($short) {
         $pdo->rollBack();
-        $out(422, ['success' => false, 'message' => t('Not enough stock to accept this order:') . ' ' . implode(', ', $short) . '. ' . t('Reject it or call the customer.')]);
+        $out(422, ['success' => false, 'message' => strtr(t('Not enough stock to accept this order: {0}. Reject it or call the customer.'), ['{0}' => (implode(', ',$short))])]);
     }
     try {
         $acc = oorAcceptToHeld($pdo, $o, $uid, (int)($_POST['link_customer_id'] ?? 0));

@@ -14,7 +14,7 @@ header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 if (!canView('revenue') && !canView('revenue_categories')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 
 function buildRevenueTree(array $all, ?int $parentId): array {
@@ -35,5 +35,5 @@ try {
     echo json_encode(['success' => true, 'data' => buildRevenueTree($all, null)]);
 } catch (PDOException $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

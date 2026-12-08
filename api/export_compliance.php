@@ -100,7 +100,7 @@ try {
     
 } catch (Exception $e) {
     http_response_code(500);
-    echo "Error exporting compliance records: " . $e->getMessage();
+    echo t('Error exporting compliance records: ') . $e->getMessage();
     exit();
 }
 ?>

@@ -14,13 +14,13 @@ error_reporting(0);
 ini_set('display_errors', 0);
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canCreate('stock_adjustments')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to process bulk stock adjustments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to process bulk stock adjustments')]);
     exit();
 }
 
@@ -31,7 +31,7 @@ $default_warehouse = intval($_POST['default_warehouse'] ?? 0);
 
 try {
     if (!isset($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
-        throw new Exception("File upload failed");
+        throw new Exception(t('File upload failed'));
     }
 
     $file = $_FILES['file']['tmp_name'];
@@ -45,7 +45,7 @@ try {
     
     $headers = fgetcsv($handle);
     if (!$headers) {
-        throw new Exception("Empty or invalid CSV file");
+        throw new Exception(t('Empty or invalid CSV file'));
     }
     
     // Normalize headers
@@ -72,19 +72,19 @@ try {
 
         if (empty($sku)) {
             $failed_count++;
-            $errors[] = "Row $processed: Missing SKU";
+            $errors[] = strtr(t('Row {0}: Missing SKU'), ['{0}' => $processed]);
             continue;
         }
 
         if ($warehouse_id <= 0) {
             $failed_count++;
-            $errors[] = "Row $processed: Invalid " . (isShopLabel() ? "Shop" : "Warehouse") . " ID for SKU $sku";
+            $errors[] = strtr(t('Row {0}: Invalid {1} ID for SKU {2}'), ['{0}' => $processed, '{1}' => ((isShopLabel()?"Shop":"Warehouse")), '{2}' => $sku]);
             continue;
         }
 
         if (!userCan('warehouse', $warehouse_id)) {
             $failed_count++;
-            $errors[] = "Row $processed: Access denied — warehouse $warehouse_id is not in your assigned scope (SKU $sku)";
+            $errors[] = strtr(t('Row {0}: Access denied — warehouse {1} is not in your assigned scope (SKU {2})'), ['{0}' => $processed, '{1}' => $warehouse_id, '{2}' => $sku]);
             continue;
         }
 
@@ -97,7 +97,7 @@ try {
             $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
             if (!$product) {
-                throw new Exception("Product not found for SKU: $sku");
+                throw new Exception(strtr(t('Product not found for SKU: {0}'), ['{0}' => $sku]));
             }
 
             $product_id = $product['product_id'];
@@ -200,7 +200,7 @@ try {
         'success_count' => $success_count,
         'failed_count' => $failed_count,
         'errors' => $errors,
-        'message' => "Bulk processing finished."
+        'message' => t('Bulk processing finished.')
     ]);
 
 } catch (Exception $e) {

@@ -315,7 +315,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     </button>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                     <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportLeaves()" style="background: #fff; color: #444;">
-                        <i class="bi bi-file-earmark-excel text-success me-1"></i> Excel
+                        <i class="bi bi-file-earmark-excel text-success me-1"></i> <?= t('Excel') ?>
                     </button>
                     <?php if ($can_edit_leaves): ?>
                     <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
@@ -544,7 +544,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                                     <small class="text-muted d-block"><?= htmlspecialchars(t('Type')) ?></small>
                                                     <span class="badge bg-secondary"><?= caseFormat(leaveTypeLabel($leave)) ?></span>
                                                 </div>
-                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('Days')) ?></small><span class="badge bg-info"><?= $leave['total_days'] ?> Days</span></div>
+                                                <div class="col-6 border-bottom pb-1"><small class="text-muted d-block"><?= htmlspecialchars(t('Days')) ?></small><span class="badge bg-info"><?= $leave['total_days'] ?> <?= t('Days') ?></span></div>
                                                 <div class="col-6 border-bottom pb-1">
                                                     <small class="text-muted d-block"><?= htmlspecialchars(t('Status')) ?></small>
                                                     <span class="badge <?= $status_class ?>"><?= ucfirst($leave['status']) ?></span>
@@ -706,7 +706,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                 <div class="col-sm-6 col-lg-3 mb-3">
                     <div class="card custom-stat-card">
                         <div class="card-body">
-                            <h6 class="card-title"><?= caseFormat($balance['type_name']) ?> Leave</h6>
+                            <h6 class="card-title"><?= caseFormat($balance['type_name']) ?> <?= t('Leave') ?></h6>
                             <div class="d-flex justify-content-between align-items-center mb-2">
                                 <div>
                                     <h4 class="mb-0 text-primary"><?= $remaining ?></h4>
@@ -724,7 +724,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                      aria-valuemin="0" 
                                      aria-valuemax="100"></div>
                             </div>
-                            <small class="text-muted mt-2 d-block"><?= $percentage ?>% used</small>
+                            <small class="text-muted mt-2 d-block"><?= $percentage ?><?= t('% used') ?></small>
                         </div>
                     </div>
                 </div>
@@ -791,7 +791,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                         data-is-paid="<?= (int)$type['is_paid'] ?>"
                                         data-working-days-only="<?= (int)$type['count_working_days_only'] ?>">
                                     <?= caseFormat($type['type_name']) ?>
-                                    (Max: <?= (int)$type['max_days_per_year'] ?> days/year, <?= (int)$type['max_consecutive_days'] ?> consecutive)
+                                    <?= t('(Max:') ?> <?= (int)$type['max_days_per_year'] ?> days/year, <?= (int)$type['max_consecutive_days'] ?> <?= t('consecutive)') ?>
                                 </option>
                                 <?php endforeach; ?>
                             </select>
@@ -970,7 +970,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                                         data-is-paid="<?= (int)$type['is_paid'] ?>"
                                         data-working-days-only="<?= (int)$type['count_working_days_only'] ?>">
                                     <?= caseFormat($type['type_name']) ?>
-                                    (Max: <?= (int)$type['max_days_per_year'] ?> days/year, <?= (int)$type['max_consecutive_days'] ?> consecutive)
+                                    <?= t('(Max:') ?> <?= (int)$type['max_days_per_year'] ?> days/year, <?= (int)$type['max_consecutive_days'] ?> <?= t('consecutive)') ?>
                                 </option>
                                 <?php endforeach; ?>
                             </select>
@@ -1051,7 +1051,7 @@ function initLeavesSelect2(context, dropdownParent) {
         if ($el.hasClass('select2-hidden-accessible')) {
             $el.select2('destroy');
         }
-        var placeholder = $el.find('option[value=""]').first().text() || 'Select...';
+        var placeholder = $el.find('option[value=""]').first().text() || <?= tj('Select...') ?>;
         $el.select2($.extend({}, opts, { placeholder: placeholder }));
     });
 }
@@ -1093,7 +1093,7 @@ $(document).ready(function() {
     $('.select2-static:not(.modal .select2-static)').each(function() {
         var $el = $(this);
         if ($el.hasClass('select2-hidden-accessible')) return;
-        var placeholder = $el.find('option[value=""]').first().text() || 'Select...';
+        var placeholder = $el.find('option[value=""]').first().text() || <?= tj('Select...') ?>;
         $el.select2({ theme: 'bootstrap-5', width: '100%', allowClear: true, placeholder: placeholder });
     });
 
@@ -1108,7 +1108,7 @@ $(document).ready(function() {
     // Initialize DataTable
     window.leavesTable = $('#leavesTable').DataTable({
         language: {
-            search: "_INPUT_",
+            search: <?= tj('_INPUT_') ?>,
             searchPlaceholder: <?= tj('Search leaves...') ?>,
             paginate: {
                 first: <?= tj('First') ?>,
@@ -1151,7 +1151,7 @@ $(document).ready(function() {
         const formData = new FormData(this);
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Submitting...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Submitting...') ?>+'');
 
         $.ajax({
             url: APP_URL + '/api/apply_leave.php',
@@ -1173,13 +1173,13 @@ $(document).ready(function() {
                     });
                 } else {
                     Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Submission failed.') ?>, 'error');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Submit Leave Application');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Submit Leave Application') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
                 Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try again.') ?>, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Submit Leave Application');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Submit Leave Application') ?>+'');
             }
         });
     });
@@ -1191,7 +1191,7 @@ $(document).ready(function() {
         const formData = new FormData(this);
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Processing...') ?>+'');
 
         $.ajax({
             url: APP_URL + '/api/import_leaves.php',
@@ -1216,13 +1216,13 @@ $(document).ready(function() {
                     });
                 } else {
                     Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Import failed.') ?>, 'error');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Upload & Process') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
                 Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred during import.') ?>, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Upload & Process') ?>+'');
             }
         });
     });
@@ -1234,7 +1234,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Updating...') ?>+'');
 
         $.ajax({
             url: APP_URL + '/api/update_leave.php',
@@ -1254,13 +1254,13 @@ $(document).ready(function() {
                     });
                 } else {
                     Swal.fire(<?= tj('Error') ?>, response.message || <?= tj('Update failed.') ?>, 'error');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Leave Application');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Leave Application') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
                 console.error('Error:', error);
                 Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred. Please try again.') ?>, 'error');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Leave Application');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Leave Application') ?>+'');
             }
         });
     });
@@ -1268,7 +1268,7 @@ $(document).ready(function() {
     $('#editLeaveModal').on('hidden.bs.modal', function() {
         $('#editLeaveForm')[0].reset();
         $('#edit-leave-message').html('');
-        $('#editLeaveForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Leave Application');
+        $('#editLeaveForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Leave Application') ?>+'');
     });
 
     // Checkbox selection handlers
@@ -1281,13 +1281,13 @@ $(document).ready(function() {
         $('#applyLeaveForm')[0].reset();
         $('#apply-leave-message').html('');
         $('#documentSection').hide();
-        $('#applyLeaveForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Submit Leave Application');
+        $('#applyLeaveForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Submit Leave Application') ?>+'');
     });
     
     $('#bulkLeaveModal').on('hidden.bs.modal', function() {
         $('#bulkLeaveForm')[0].reset();
         $('#bulk-leave-message').html('');
-        $('#bulkLeaveForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> Upload & Process');
+        $('#bulkLeaveForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Upload & Process') ?>+'');
     });
 });
 
@@ -1315,16 +1315,16 @@ function updateLeaveTypeInfo(prefix) {
             $('<span>')
                 .addClass('badge')
                 .css({ background: paid ? '#0d6efd' : '#6c757d', color: '#fff' })
-                .text(paid ? 'Paid Leave' : 'Unpaid Leave')
+                .text(paid ? <?= tj('Paid Leave') ?> : <?= tj('Unpaid Leave') ?>)
         ).append(
             $('<small>').addClass('text-muted ms-2').text(
-                paid ? 'Salary is paid for these days.' : 'Salary is not paid for these days.'
+                paid ? <?= tj('Salary is paid for these days.') ?> : <?= tj('Salary is not paid for these days.') ?>
             )
         );
         if (workingDaysOnly) {
             $badge.append(
                 $('<span>').addClass('badge bg-info text-dark ms-2')
-                    .html('<i class="bi bi-calendar-week"></i> Working days only')
+                    .html('<i class="bi bi-calendar-week"></i> '+<?= tj('Working days only') ?>+'')
             ).append(
                 $('<small>').addClass('text-muted ms-2').text(<?= tj('Weekends and public holidays are not counted.') ?>)
             );
@@ -1389,7 +1389,7 @@ function bulkUpdateStatus(status) {
     }
     
     Swal.fire({
-        title: `${status.charAt(0).toUpperCase() + status.slice(1)} Applications?`,
+        title: `${status.charAt(0).toUpperCase() + status.slice(1)} ${<?= tj('Applications?') ?>}`,
         text: <?= tj('Are you sure you want to set {1} leave application(s) to "{0}"?') ?>.replace('{0}', status).replace('{1}', selectedIds.length),
         icon: 'question',
         showCancelButton: true,
@@ -1581,14 +1581,14 @@ function updateLeaveBalance() {
                             balanceHtml += `
                                 <div class="alert alert-danger mt-2">
                                     <i class="bi bi-exclamation-triangle"></i> 
-                                    After this leave, you will exceed your annual limit by ${Math.abs(afterLeave)} days.
+                                    ${<?= tj('After this leave, you will exceed your annual limit by {0} days.') ?>.replace('{0}', () => (Math.abs(afterLeave)))}
                                 </div>
                             `;
                         } else {
                             balanceHtml += `
                                 <div class="alert alert-info mt-2">
                                     <i class="bi bi-info-circle"></i> 
-                                    After this leave, you will have ${afterLeave} days remaining.
+                                    ${<?= tj('After this leave, you will have {0} days remaining.') ?>.replace('{0}', () => (afterLeave))}
                                 </div>
                             `;
                         }
@@ -2158,10 +2158,10 @@ function downloadLeaveTemplate() {
     <!-- Professional Branded Print Footer -->
     <div class="fixed-print-footer d-none d-print-block">
         <p class="mb-1 text-muted" style="font-size: 9pt;">
-             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? 'Staff') ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
+             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
         </p>
         <p class="mb-0 fw-bold text-primary" style="font-size: 11pt; letter-spacing: 0.5px;">
-            Powered By BJP Technologies  © 2026, All Rights Reserved
+            <?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
         </p>
     </div>
 

@@ -14,7 +14,7 @@ $action = $_POST['action'] ?? '';
 $description = $_POST['description'] ?? '';
 
 if (empty($action)) {
-    echo json_encode(['success' => false, 'message' => 'Action is required']);
+    echo json_encode(['success' => false, 'message' => t('Action is required')]);
     exit;
 }
 

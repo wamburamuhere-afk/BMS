@@ -17,14 +17,14 @@ if (!isAuthenticated()) {
 // 2. Permission check
 if (!canCreate('employee_documents')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to upload employee documents']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to upload employee documents')]);
     exit;
 }
 
 // 3. Method check
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -65,7 +65,7 @@ try {
     $doc_type = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$doc_type) throw new Exception(t('Document type not found or inactive'));
     if ((int)$doc_type['requires_expiry'] === 1 && $expire_date === '') {
-        throw new Exception("'{$doc_type['type_name']}' documents require an expiry date");
+        throw new Exception(strtr(t('\'{0}\' documents require an expiry date'), ['{0}' => $doc_type['type_name']]));
     }
 
     // File is mandatory — §19 5-step

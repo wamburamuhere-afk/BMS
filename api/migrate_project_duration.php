@@ -15,6 +15,6 @@ try {
         echo "Column $col already exists in projects table.\n";
     }
 } catch (Exception $e) {
-    echo "Error: " . $e->getMessage() . "\n";
+    echo t('Error: ') . $e->getMessage() . "\n";
 }
 ?>

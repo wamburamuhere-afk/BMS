@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === __FILE__) { http_response_code(404); exit; }
 // Shared by api/mobile/users/*.php — same rules as the web add_user.php / edit_user.php.
 if (!defined('BMS_MOBILE_USERS_COMMON')) {
@@ -8,8 +9,8 @@ if (!defined('BMS_MOBILE_USERS_COMMON')) {
     function mobileUsersBootstrap(string $method): void
     {
         if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-        if (!isAdmin())         { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Only an administrator can manage users']); exit; }
-        if ($_SERVER['REQUEST_METHOD'] !== $method) { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+        if (!isAdmin())         { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Only an administrator can manage users')]); exit; }
+        if ($_SERVER['REQUEST_METHOD'] !== $method) { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
         if ($method === 'POST') {
             if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
             mobileJsonBody();
@@ -80,7 +81,7 @@ if (!defined('BMS_MOBILE_USERS_COMMON')) {
             $in = implode(',', array_fill(0, count($ids), '?'));
             $st = $pdo->prepare("SELECT COUNT(*) FROM warehouses WHERE warehouse_id IN ($in) AND status != 'deleted'");
             $st->execute($ids);
-            if ((int)$st->fetchColumn() !== count($ids)) throw new InvalidArgumentException('One or more warehouse_ids do not exist');
+            if ((int)$st->fetchColumn() !== count($ids)) throw new InvalidArgumentException(t('One or more warehouse_ids do not exist'));
         }
         $me = (int)$_SESSION['user_id'];
         $pdo->prepare("DELETE FROM user_scope_overrides WHERE user_id = ? AND resource_type = 'warehouse'")->execute([$userId]);

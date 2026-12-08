@@ -10,7 +10,7 @@ if (!isAuthenticated()) {
 
 if (!canEdit('tenders') && !canCreate('tenders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit the tender materials schedule']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit the tender materials schedule')]);
     exit;
 }
 
@@ -34,7 +34,7 @@ if ($action === 'SEARCH_PRODUCTS') {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -45,14 +45,14 @@ $user_id = (int)$_SESSION['user_id'];
 $tender_id = (int)($_POST['tender_id'] ?? 0);
 
 if (!$tender_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Tender ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Tender ID')]);
     exit;
 }
 
 $tenderCheck = $pdo->prepare("SELECT tender_id FROM tenders WHERE tender_id = ?");
 $tenderCheck->execute([$tender_id]);
 if (!$tenderCheck->fetch()) {
-    echo json_encode(['success' => false, 'message' => 'Tender not found']);
+    echo json_encode(['success' => false, 'message' => t('Tender not found')]);
     exit;
 }
 
@@ -68,7 +68,7 @@ try {
             $stmt->execute([$tender_id, $nextOrder]);
             $materialId = (int)$pdo->lastInsertId();
 
-            echo json_encode(['success' => true, 'message' => 'Item added.', 'material_id' => $materialId]);
+            echo json_encode(['success' => true, 'message' => t('Item added.'), 'material_id' => $materialId]);
             break;
 
         case 'DELETE_ITEM':
@@ -76,12 +76,12 @@ try {
             $own = $pdo->prepare("SELECT material_id FROM tender_materials WHERE material_id = ? AND tender_id = ?");
             $own->execute([$materialId, $tender_id]);
             if (!$own->fetch()) {
-                echo json_encode(['success' => false, 'message' => 'Item not found for this tender']);
+                echo json_encode(['success' => false, 'message' => t('Item not found for this tender')]);
                 exit;
             }
             $pdo->prepare("DELETE FROM tender_materials WHERE material_id = ?")->execute([$materialId]);
 
-            echo json_encode(['success' => true, 'message' => 'Item removed.']);
+            echo json_encode(['success' => true, 'message' => t('Item removed.')]);
             break;
 
         case 'SAVE_MATERIALS':
@@ -117,15 +117,15 @@ try {
             $pdo->commit();
 
             logActivity($pdo, $user_id, 'UPDATE', "[Tender Materials] Saved materials schedule for tender #$tender_id");
-            echo json_encode(['success' => true, 'message' => 'Materials schedule saved.']);
+            echo json_encode(['success' => true, 'message' => t('Materials schedule saved.')]);
             break;
 
         default:
-            echo json_encode(['success' => false, 'message' => 'Unknown action']);
+            echo json_encode(['success' => false, 'message' => t('Unknown action')]);
     }
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log("api/tender_materials.php error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

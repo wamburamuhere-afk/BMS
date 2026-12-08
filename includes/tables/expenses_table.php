@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * includes/tables/expenses_table.php
  * Reusable Expenses table — markup + wiring for
@@ -112,7 +113,7 @@ $(function () {
         },
         voucher: {
             printedBy:   <?= json_encode(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''))) ?>,
-            printedRole: <?= json_encode($_SESSION['user_role'] ?? 'User') ?>,
+            printedRole: <?= json_encode($_SESSION['user_role'] ?? t('User')) ?>,
             logoHtml:    <?= json_encode($exp_logo_html) ?>,
             companyName: <?= json_encode($exp_c_name) ?>
         },

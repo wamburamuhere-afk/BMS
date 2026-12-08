@@ -18,14 +18,14 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 $me = currentSuperadmin();
 if ($me === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -35,7 +35,7 @@ $action = (string)($_POST['action'] ?? '');
 $id     = (int)($_POST['id'] ?? 0);
 if (!in_array($action, ['answered', 'open'], true) || $id <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Invalid request.']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request.')]);
     exit;
 }
 

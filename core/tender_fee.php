@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tender_fee.php — pay & post the tender participation fee to the GL.
  *
@@ -31,7 +32,7 @@ if (!function_exists('payTenderParticipationFee')) {
     {
         $feeAmount = round((float)($feeData['fee_amount'] ?? 0), 2);
         if ($feeAmount < 0) {
-            return ['success' => false, 'message' => 'Fee amount cannot be negative.'];
+            return ['success' => false, 'message' => t('Fee amount cannot be negative.')];
         }
 
         // Idempotency guard — same convention as the AWARDED guard in
@@ -41,10 +42,10 @@ if (!function_exists('payTenderParticipationFee')) {
         $chk->execute([$tenderId]);
         $row = $chk->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
-            return ['success' => false, 'message' => 'Tender not found'];
+            return ['success' => false, 'message' => t('Tender not found')];
         }
         if (!empty($row['participation_fee_paid'])) {
-            return ['success' => false, 'message' => "This tender's participation fee has already been paid and posted to the books — it cannot be recorded again."];
+            return ['success' => false, 'message' => t('This tender\'s participation fee has already been paid and posted to the books — it cannot be recorded again.')];
         }
 
         $bankAccountId    = !empty($feeData['bank_account_id']) ? (int)$feeData['bank_account_id'] : null;
@@ -54,7 +55,7 @@ if (!function_exists('payTenderParticipationFee')) {
         // without a named Dr/Cr pair (post_principle.md q2). A zero fee has
         // nothing to pay, so no account is required.
         if ($feeAmount > 0 && !$bankAccountId) {
-            return ['success' => false, 'message' => 'Please choose the account the participation fee is paid from (Paid From).'];
+            return ['success' => false, 'message' => t('Please choose the account the participation fee is paid from (Paid From).')];
         }
 
         // Fallback expense account — same defensive pattern as add_expense.php.
@@ -67,7 +68,7 @@ if (!function_exists('payTenderParticipationFee')) {
             ");
             $expenseAccountId = $stmtAcc->fetchColumn() ?: null;
             if (!$expenseAccountId) {
-                return ['success' => false, 'message' => 'No active Expense Account found. Please create one in the Chart of Accounts first.'];
+                return ['success' => false, 'message' => t('No active Expense Account found. Please create one in the Chart of Accounts first.')];
             }
         }
 
@@ -97,7 +98,7 @@ if (!function_exists('payTenderParticipationFee')) {
                     $feeAmount, $feeDate, $ref, $desc, null, 0, null);
 
                 if (!$txnId) {
-                    throw new Exception('Ledger posting failed — verify the expense account and paid-from account are active.');
+                    throw new Exception(t('Ledger posting failed — verify the expense account and paid-from account are active.'));
                 }
 
                 recordBankTransaction($pdo, $bankAccountId, $feeAmount, 'withdrawal', $feeDate, $ref, $desc, $userId);
@@ -128,14 +129,14 @@ if (!function_exists('payTenderParticipationFee')) {
             return [
                 'success' => true,
                 'message' => $feeAmount > 0
-                    ? 'Participation fee paid and posted to the books. Tender is now under INVITATION status.'
-                    : 'No fee payable — recorded. Tender is now under INVITATION status.',
+                    ? t('Participation fee paid and posted to the books. Tender is now under INVITATION status.')
+                    : t('No fee payable — recorded. Tender is now under INVITATION status.'),
                 'transaction_id' => $txnId,
                 'fee_amount' => $feeAmount,
             ];
         } catch (Throwable $e) {
             if ($ownTxn) $pdo->rollBack();
-            return ['success' => false, 'message' => 'Error recording fee: ' . $e->getMessage()];
+            return ['success' => false, 'message' => strtr(t('Error recording fee: {0}'), ['{0}' => $e->getMessage()])];
         }
     }
 }

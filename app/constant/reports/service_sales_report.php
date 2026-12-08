@@ -36,7 +36,7 @@ $posOn     = function_exists('tenantFeatureEnabled') ? tenantFeatureEnabled('pos
             <p class="text-muted mb-0"><?= t('Which services sell most, how they trend, and how quotations turn into sales') ?></p>
         </div>
         <div class="col-md-5 text-end">
-            <button class="btn btn-outline-primary shadow-sm px-3 fw-bold me-1" id="btnExcel"><i class="bi bi-download me-1"></i> Excel</button>
+            <button class="btn btn-outline-primary shadow-sm px-3 fw-bold me-1" id="btnExcel"><i class="bi bi-download me-1"></i> <?= t('Excel') ?></button>
             <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
@@ -78,7 +78,7 @@ $posOn     = function_exists('tenantFeatureEnabled') ? tenantFeatureEnabled('pos
     <div class="row g-3 mb-4" id="summaryCards">
         <?php foreach ([[t('Net Revenue'), 'stat-net'], [t('VAT Charged'), 'stat-vat'], [t('Documents'), 'stat-docs'], [t('Customers'), 'stat-cust']] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h4></div></div></div>
         <?php endforeach; ?>
         <div class="col-12"><div class="small text-muted" id="topServiceNote"></div></div>
@@ -174,14 +174,14 @@ $(function () {
     const table = $('#svcTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[9, 'desc']],
         dom: 'rtipB',
-        buttons: [{ extend: 'excelHtml5', className: 'd-none', title: 'Service Sales Report', footer: true }],
+        buttons: [{ extend: 'excelHtml5', className: 'd-none', title: <?= tj('Service Sales Report') ?>, footer: true }],
         columnDefs: [{ targets: [4, 5, 6, 7, 8, 9, 10, 11, 12], className: 'text-end' },
                      { targets: [7, 8, 9, 10, 12], render: (d, type) => type === 'display' ? fmt(d) : d },
                      { targets: [4], render: (d, type) => type === 'display' ? num(d) : d },
                      { targets: [11], render: (d, type) => type === 'display' ? d + '%' : d }],
         language: { emptyTable: L.empty, zeroRecords: L.noMatch }
     });
-    $('#btnExcel').on('click', () => { try { table.button('.buttons-excel').trigger(); } catch (e) { Swal.fire({ icon: 'error', title: 'Error', text: 'Excel export is not available on this page.' }); } });
+    $('#btnExcel').on('click', () => { try { table.button('.buttons-excel').trigger(); } catch (e) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Excel export is not available on this page.') ?> }); } });
 
     let charts = [];
     const base = { responsive: true, maintainAspectRatio: false, animation: false, plugins: { legend: { labels: { boxWidth: 12, font: { size: 10 } } } } };
@@ -223,7 +223,7 @@ $(function () {
             customer_id: $('#f-customer').val() || '', category_id: $('#f-category').val() || '', project_id: $('#f-project').val() || ''
         };
         $.getJSON(DATA_URL, params).done(function (res) {
-            if (!res || !res.success) { Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || L.error }); return; }
+            if (!res || !res.success) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || L.error }); return; }
             const s = res.summary;
             $('#stat-net').text(fmt(s.net_revenue));
             $('#stat-vat').text(fmt(s.vat));
@@ -242,7 +242,7 @@ $(function () {
             table.draw();
             $('#ft-qty').text(num(t.qty)); $('#ft-gross').text(fmt(t.gross)); $('#ft-disc').text(fmt(t.disc));
             $('#ft-net').text(fmt(t.net)); $('#ft-vat').text(fmt(t.vat));
-        }).fail(() => Swal.fire({ icon: 'error', title: 'Error', text: L.serverError }));
+        }).fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: L.serverError }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

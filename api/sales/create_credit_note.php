@@ -31,12 +31,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'get_nex
 
 if (!canCreate('credit_notes')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -48,9 +48,9 @@ $reason          = trim($_POST['reason'] ?? '');
 $notes           = trim($_POST['notes'] ?? '');
 $items           = json_decode($_POST['items'] ?? '[]', true);
 
-if ($customer_id <= 0) { echo json_encode(['success' => false, 'message' => 'Customer is required']); exit; }
-if (!$sales_return_id) { echo json_encode(['success' => false, 'message' => 'An approved sales return is required.']); exit; }
-if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => 'At least one line item is required']); exit; }
+if ($customer_id <= 0) { echo json_encode(['success' => false, 'message' => t('Customer is required')]); exit; }
+if (!$sales_return_id) { echo json_encode(['success' => false, 'message' => t('An approved sales return is required.')]); exit; }
+if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => t('At least one line item is required')]); exit; }
 
 try {
     $pdo->beginTransaction();
@@ -61,7 +61,7 @@ try {
                                WHERE sales_return_id = ? AND status NOT IN ('deleted','rejected','cancelled') LIMIT 1");
         $dup->execute([$sales_return_id]);
         if ($existing = $dup->fetchColumn()) {
-            throw new Exception("This sales return already has credit note {$existing}.");
+            throw new Exception(strtr(t('This sales return already has credit note {0}.'), ['{0}' => $existing]));
         }
     }
 
@@ -122,7 +122,7 @@ try {
         $att = saveNoteAttachments($pdo, 'credit_note_attachments', 'credit_note_id', $cn_id, 'credit_notes');
     } catch (Throwable $e) { error_log('credit note attachments: ' . $e->getMessage()); }
 
-    $msg = 'Credit note created successfully.';
+    $msg = t('Credit note created successfully.');
     if ($att['saved'] > 0) $msg .= " {$att['saved']} attachment(s) uploaded.";
 
     // Smart-notification: a new credit note needs attention. Fail-safe + kill-switched.

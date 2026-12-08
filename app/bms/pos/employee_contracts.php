@@ -256,7 +256,7 @@ function expiryChip(r) {
     const d = Number(r.days_to_expiry);
     if (r.status !== 'active') return safeOutput(r.end_date);
     if (d < 0)  return safeOutput(r.end_date) + ' <span class="badge bg-danger"><?= htmlspecialchars(t('Expired')) ?></span>';
-    if (d <= 60) return safeOutput(r.end_date) + ` <span class="badge bg-warning text-dark">${d}d left</span>`;
+    if (d <= 60) return safeOutput(r.end_date) + ` <span class="badge bg-warning text-dark">${d}${<?= tj('d left') ?>}</span>`;
     return safeOutput(r.end_date);
 }
 
@@ -359,7 +359,7 @@ $(document).ready(function () {
     $('#newContractForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/add_contract.php') ?>', type: 'POST',
             data: new FormData(this), contentType: false, processData: false, dataType: 'json',
@@ -421,7 +421,7 @@ function viewContract(id) {
             </div>
             <div class="text-end small text-muted">
                 <?= htmlspecialchars(t('Start:')) ?> <strong>${safeOutput(r.start_date)}</strong><br>
-                ${r.end_date ? 'End: <strong>' + safeOutput(r.end_date) + '</strong>' : 'Open-ended'}
+                ${r.end_date ? 'End: <strong>' + safeOutput(r.end_date) + '</strong>' : <?= tj('Open-ended') ?>}
             </div>
         </div>
         <table class="table table-sm">
@@ -436,13 +436,13 @@ function viewContract(id) {
 }
 
 function doContractAction(id, action) {
-    const labels = { activate: 'Activate', terminate: 'Terminate' };
+    const labels = { activate: <?= tj('Activate') ?>, terminate: <?= tj('Terminate') ?> };
     const opts = {
         title: labels[action] + '?',
         icon: action === 'activate' ? 'question' : 'warning',
         showCancelButton: true,
         confirmButtonColor: action === 'terminate' ? '#dc3545' : '#0d6efd',
-        confirmButtonText: 'Yes, ' + labels[action]
+        confirmButtonText: <?= tj('Yes, ') ?> + labels[action]
     };
     if (action === 'activate') opts.text = 'This becomes the employee\'s active contract. Any existing active contract is marked renewed.';
     if (action === 'terminate') opts.text = 'This ends the employee\'s active contract.';

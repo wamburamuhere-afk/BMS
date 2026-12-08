@@ -16,14 +16,14 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
     if (!canCreate('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to request signatures');
+        throw new Exception(t('Access Denied: you do not have permission to request signatures'));
     }
     csrf_check();
 
@@ -32,20 +32,20 @@ try {
     $signer_email = trim((string)($_POST['signer_email'] ?? ''));
 
     if ($document_id <= 0) {
-        throw new Exception('No document selected');
+        throw new Exception(t('No document selected'));
     }
     if ($signer_name === '') {
-        throw new Exception('Signer name is required');
+        throw new Exception(t('Signer name is required'));
     }
     if ($signer_email === '' || !filter_var($signer_email, FILTER_VALIDATE_EMAIL)) {
-        throw new Exception('A valid signer email is required');
+        throw new Exception(t('A valid signer email is required'));
     }
 
     $doc = $pdo->prepare("SELECT id, document_name FROM documents WHERE id = ?");
     $doc->execute([$document_id]);
     $document = $doc->fetch(PDO::FETCH_ASSOC);
     if (!$document) {
-        throw new Exception('Document not found');
+        throw new Exception(t('Document not found'));
     }
 
     // Without this, repeated clicks (or a scripted spam) could generate an
@@ -61,8 +61,7 @@ try {
     $existing->execute([$document_id]);
     if ($pending = $existing->fetch(PDO::FETCH_ASSOC)) {
         throw new Exception(
-            'A signature request is already pending for this document (sent to ' . $pending['signer_email']
-            . '). Cancel it from the Pending tab before sending a new one.'
+            strtr(t('A signature request is already pending for this document (sent to {0}). Cancel it from the Pending tab before sending a new one.'), ['{0}' => $pending['signer_email']])
         );
     }
 
@@ -91,14 +90,14 @@ try {
         throw $e;
     }
 
-    $requested_by_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?: ($_SESSION['username'] ?? 'A BMS user');
+    $requested_by_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?: ($_SESSION['username'] ?? t('A BMS user'));
     $sign_url = buildUrl('sign-document') . '?token=' . $token;
 
     $emailed = sendEmail(
         $signer_email,
         'A document is waiting for your signature',
-        '<p>Hello ' . htmlspecialchars($signer_name) . ',</p>'
-        . '<p>' . htmlspecialchars($requested_by_name) . ' has sent you a document to review and sign: <strong>'
+        '<p>' . t('Hello') . ' ' . htmlspecialchars($signer_name) . ',</p>'
+        . '<p>' . htmlspecialchars($requested_by_name) . ' ' . t('has sent you a document to review and sign:') . ' <strong>'
         . htmlspecialchars($document['document_name']) . '</strong>.</p>'
         . '<p><a href="' . htmlspecialchars($sign_url) . '" style="display:inline-block;padding:10px 20px;background:#0d6efd;color:#fff;text-decoration:none;border-radius:6px;">Review &amp; Sign Document</a></p>'
         . '<p style="font-size:12px;color:#6c757d;">This link expires in 7 days and can only be used once. If you weren\'t expecting this, you can safely ignore this email.</p>'
@@ -115,8 +114,8 @@ try {
     echo json_encode([
         'success'       => true,
         'message'       => $emailed
-            ? 'Signature request emailed to ' . $signer_email . '.'
-            : 'Signature request created, but the email could not be sent (' . mailer_last_error() . '). Share the link manually: ' . $sign_url,
+            ? t('Signature request emailed to ') . $signer_email . '.'
+            : t('Signature request created, but the email could not be sent (') . mailer_last_error() . '). Share the link manually: ' . $sign_url,
         'signature_id'  => $signature_id,
         'emailed'       => $emailed,
     ]);

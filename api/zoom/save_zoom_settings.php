@@ -9,8 +9,8 @@ require_once __DIR__ . '/../../core/crypto.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!isAdmin())         { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Only an administrator can change Zoom settings']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!isAdmin())         { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Only an administrator can change Zoom settings')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 try {
@@ -21,15 +21,15 @@ try {
     $hostEmail = trim($_POST['zoom_host_email'] ?? '');
 
     if ($enabled === '1' && ($accountId === '' || $clientId === '')) {
-        echo json_encode(['success' => false, 'message' => 'Account ID and Client ID are required to enable Zoom.']);
+        echo json_encode(['success' => false, 'message' => t('Account ID and Client ID are required to enable Zoom.')]);
         exit;
     }
     if ($enabled === '1' && $hostEmail === '') {
-        echo json_encode(['success' => false, 'message' => 'A Zoom Host Email is required to enable Zoom.']);
+        echo json_encode(['success' => false, 'message' => t('A Zoom Host Email is required to enable Zoom.')]);
         exit;
     }
     if ($hostEmail !== '' && !filter_var($hostEmail, FILTER_VALIDATE_EMAIL)) {
-        echo json_encode(['success' => false, 'message' => 'Zoom Host Email is not a valid email address.']);
+        echo json_encode(['success' => false, 'message' => t('Zoom Host Email is not a valid email address.')]);
         exit;
     }
 
@@ -58,9 +58,9 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => 'Zoom settings saved.']);
+    echo json_encode(['success' => true, 'message' => t('Zoom settings saved.')]);
 } catch (Throwable $e) {
     error_log('save_zoom_settings: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Could not save Zoom settings.']);
+    echo json_encode(['success' => false, 'message' => t('Could not save Zoom settings.')]);
 }

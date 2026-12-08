@@ -8,10 +8,10 @@ if (!isAuthenticated()) {
 }
 
 // Phase 5d — print pages get a canView gate (admin auto-bypass)
-if (!canView('stock_adjustments')) die("Access Denied");
+if (!canView('stock_adjustments')) die(t('Access Denied'));
 
 if (!isset($_GET['id'])) {
-    die("Transfer ID required.");
+    die(t('Transfer ID required.'));
 }
 
 $transfer_id = intval($_GET['id']);
@@ -30,7 +30,7 @@ $stmt->execute([$transfer_id]);
 $transfer = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$transfer) {
-    die("Transfer not found.");
+    die(t('Transfer not found.'));
 }
 
 $stmt = $pdo->prepare("
@@ -58,7 +58,7 @@ $comp = [
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Stock Transfer #<?= htmlspecialchars($transfer['transfer_number']) ?></title>
+    <title><?= t('Stock Transfer #') ?><?= htmlspecialchars($transfer['transfer_number']) ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {
@@ -235,8 +235,8 @@ $comp = [
 <body onload="window.print()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;">Print Document</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;">Close Tab</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#f8f9fa; border:1px solid #dee2e6; border-radius:4px;"><?= t('Print Document') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer; font-weight:600; background:#fff; border:1px solid #dee2e6; border-radius:4px;"><?= t('Close Tab') ?></button>
     </div>
 
     <!-- HEADER -->
@@ -245,23 +245,23 @@ $comp = [
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars(getUrl($comp['logo'])) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars(getUrl($comp['logo'])) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= t('P.O. Box') ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= t('Phone:') ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['website'])): ?>
-                    <p>Web: <?= htmlspecialchars($comp['website']) ?></p>
+                    <p><?= t('Web:') ?> <?= htmlspecialchars($comp['website']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['email'])): ?>
-                    <p>Email: <?= htmlspecialchars($comp['email']) ?></p>
+                    <p><?= t('Email:') ?> <?= htmlspecialchars($comp['email']) ?></p>
                     <?php endif; ?>
                     <?php
                     $tv = [];
@@ -275,10 +275,10 @@ $comp = [
         </div>
 
         <div class="doc-title-box">
-            <h2>Stock Transfer Note</h2>
-            <p><strong>Transfer #:</strong> <?= htmlspecialchars($transfer['transfer_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($transfer['transfer_date'])) ?></p>
-            <p><strong>Status:</strong> <?= ucfirst(htmlspecialchars($transfer['status'])) ?></p>
+            <h2><?= t('Stock Transfer Note') ?></h2>
+            <p><strong><?= t('Transfer #:') ?></strong> <?= htmlspecialchars($transfer['transfer_number']) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($transfer['transfer_date'])) ?></p>
+            <p><strong><?= t('Status:') ?></strong> <?= ucfirst(htmlspecialchars($transfer['status'])) ?></p>
         </div>
     </div>
 
@@ -287,13 +287,13 @@ $comp = [
         <div class="box">
             <h3><?= wLabel('From (Source Warehouse)', 'From (Source Shop)') ?></h3>
             <p><strong><?= htmlspecialchars($transfer['from_warehouse']) ?></strong></p>
-            <p>Code: <?= htmlspecialchars($transfer['from_code']) ?></p>
+            <p><?= t('Code:') ?> <?= htmlspecialchars($transfer['from_code']) ?></p>
         </div>
         <div class="box">
             <h3><?= wLabel('To (Destination Warehouse)', 'To (Destination Shop)') ?></h3>
             <p><strong><?= htmlspecialchars($transfer['to_warehouse']) ?></strong></p>
-            <p>Code: <?= htmlspecialchars($transfer['to_code']) ?></p>
-            <p><strong>Prepared By:</strong> <?= htmlspecialchars($transfer['created_by_name']) ?></p>
+            <p><?= t('Code:') ?> <?= htmlspecialchars($transfer['to_code']) ?></p>
+            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($transfer['created_by_name']) ?></p>
         </div>
     </div>
 
@@ -321,7 +321,7 @@ $comp = [
         </tbody>
         <tfoot>
             <tr>
-                <td colspan="4" class="text-right">Total Items:</td>
+                <td colspan="4" class="text-right"><?= t('Total Items:') ?></td>
                 <td class="text-right"><?= count($items) ?></td>
             </tr>
         </tfoot>
@@ -331,7 +331,7 @@ $comp = [
     <?php if (!empty($transfer['notes'])): ?>
     <div class="notes-section">
         <div>
-            <strong>Notes:</strong>
+            <strong><?= t('Notes:') ?></strong>
             <p><?= nl2br(htmlspecialchars($transfer['notes'])) ?></p>
         </div>
     </div>
@@ -340,15 +340,15 @@ $comp = [
     <!-- SIGNATURES -->
     <div class="signature-box">
         <div class="signature-line">
-            Authorized Signature<br>
+            <?= t('Authorized Signature') ?><br>
             <small>&nbsp;</small>
         </div>
         <div class="signature-line">
-            Received By<br>
+            <?= t('Received By') ?><br>
             <small>&nbsp;</small>
         </div>
         <div class="signature-line">
-            Date<br>
+            <?= t('Date') ?><br>
             <small>&nbsp;</small>
         </div>
     </div>

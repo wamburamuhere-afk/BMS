@@ -6,26 +6,26 @@ header('Content-Type: application/json');
 
 try {
     if (!isAuthenticated()) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
 
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     if (!canCreate('documents')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to upload documents');
+        throw new Exception(t('Access Denied: you do not have permission to upload documents'));
     }
 
     if (!isset($_FILES['document_file'])) {
-        throw new Exception('No file selected');
+        throw new Exception(t('No file selected'));
     }
 
     $upload_dir = '../../uploads/documents/';
     if (!file_exists($upload_dir)) {
         if (!mkdir($upload_dir, 0755, true)) {
-            throw new Exception("Failed to create upload directory");
+            throw new Exception(t('Failed to create upload directory'));
         }
     }
 
@@ -35,11 +35,11 @@ try {
     $max_size = 50 * 1024 * 1024; // 50MB
 
     if (!in_array($file_ext, $allowed_types)) {
-        throw new Exception("File type not allowed. Allowed formats: " . implode(', ', $allowed_types));
+        throw new Exception(t('File type not allowed. Allowed formats: ') . implode(', ', $allowed_types));
     }
 
     if ($file['size'] > $max_size) {
-        throw new Exception("File size exceeds 50MB limit");
+        throw new Exception(t('File size exceeds 50MB limit'));
     }
 
     $filename = uniqid() . '_' . preg_replace('/[^a-zA-Z0-9\.]/', '_', $file['name']);
@@ -51,14 +51,14 @@ try {
 
     assertUploadWithinQuota($pdo, (int)$file['size']);
     if (!move_uploaded_file($file['tmp_name'], $target_path)) {
-        throw new Exception("Failed to upload file to storage. Current dir: " . __DIR__);
+        throw new Exception(t('Failed to upload file to storage. Current dir: ') . __DIR__);
     }
 
     // Optional issue / expire dates
     $issue_date  = !empty($_POST['issue_date'])  ? $_POST['issue_date']  : null;
     $expire_date = !empty($_POST['expire_date']) ? $_POST['expire_date'] : null;
     if ($issue_date && $expire_date && $expire_date <= $issue_date) {
-        throw new Exception("Expire Date must be later than the Issue Date");
+        throw new Exception(t('Expire Date must be later than the Issue Date'));
     }
 
     $stmt = $pdo->prepare("
@@ -98,7 +98,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Document uploaded successfully!',
+        'message' => t('Document uploaded successfully!'),
         'document_id' => $document_id
     ]);
 

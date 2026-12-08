@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit(); }
 
 $project_id = $_GET['project_id'] ?? null;
-if (!$project_id) { echo json_encode(['success'=>false,'message'=>'Project ID required']); exit(); }
+if (!$project_id) { echo json_encode(['success'=>false,'message'=>t('Project ID required')]); exit(); }
 assertScopeForRecord('projects', 'project_id', intval($project_id));
 
 $stmt = $pdo->prepare("

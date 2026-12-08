@@ -16,13 +16,13 @@ if (!isAuthenticated()) {
 }
 
 if (!canEdit('lpo')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -32,12 +32,12 @@ $lpo_id     = intval($_POST['lpo_id'] ?? 0);
 $new_status = trim($_POST['new_status'] ?? '');
 
 if (!$lpo_id) {
-    echo json_encode(['success' => false, 'message' => 'LPO ID is required']);
+    echo json_encode(['success' => false, 'message' => t('LPO ID is required')]);
     exit;
 }
 
 if ($new_status !== 'cancelled') {
-    echo json_encode(['success' => false, 'message' => 'This endpoint only supports cancelling an LPO. Use the Review/Approve actions for workflow transitions.']);
+    echo json_encode(['success' => false, 'message' => t('This endpoint only supports cancelling an LPO. Use the Review/Approve actions for workflow transitions.')]);
     exit;
 }
 
@@ -47,12 +47,12 @@ try {
     $lpo = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$lpo) {
-        echo json_encode(['success' => false, 'message' => 'LPO not found']);
+        echo json_encode(['success' => false, 'message' => t('LPO not found')]);
         exit;
     }
 
     if ($lpo['status'] === 'fulfilled' || $lpo['status'] === 'cancelled') {
-        echo json_encode(['success' => false, 'message' => "Cannot cancel an LPO that is already '{$lpo['status']}'"]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Cannot cancel an LPO that is already \'{0}\''), ['{0}' => $lpo['status']])]);
         exit;
     }
 
@@ -61,9 +61,9 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "LPO #{$lpo['lpo_number']} (ID:{$lpo_id}): {$lpo['status']} → cancelled");
 
-    echo json_encode(['success' => true, 'message' => 'LPO cancelled.']);
+    echo json_encode(['success' => true, 'message' => t('LPO cancelled.')]);
 } catch (PDOException $e) {
     error_log("change_lpo_status error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

@@ -165,23 +165,22 @@ includeHeader();
             <div class="icon-container">
                 <i class="bi bi-shield-lock-fill"></i>
             </div>
-            <h1>Access Restricted</h1>
+            <h1><?= t('Access Restricted') ?></h1>
         </div>
 
         <div class="access-body-section">
             <p class="message-detail">
-                Your current account permissions (<b><?= htmlspecialchars($role_display) ?></b>) 
-                do not allow access to this page. 
+                <?= t('Your current account permissions (') ?><b><?= htmlspecialchars($role_display) ?></b><?= t(') do not allow access to this page.') ?> 
             </p>
 
             <div>
                 <a href="<?= getUrl('dashboard') ?>" class="btn-blue-premium">
-                    <i class="bi bi-house-door-fill"></i> BACK TO DASHBOARD
+                    <i class="bi bi-house-door-fill"></i> <?= t('BACK TO DASHBOARD') ?>
                 </a>
             </div>
 
             <div class="footer-branding">
-                BUSINESS MANAGEMENT SYSTEM
+                <?= t('BUSINESS MANAGEMENT SYSTEM') ?>
             </div>
         </div>
     </div>

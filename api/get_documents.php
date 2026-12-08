@@ -11,11 +11,11 @@ ini_set('display_errors', 0);
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
     if (!canView('document_library')) {
         http_response_code(403);
-        throw new Exception('Access Denied');
+        throw new Exception(t('Access Denied'));
     }
 
     $draw   = isset($_GET['draw'])   ? intval($_GET['draw'])   : 1;

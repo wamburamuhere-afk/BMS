@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_tenant_access.php — give a tenant more time, or set the
  * grace period that applies to them alone.
@@ -23,13 +24,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -40,7 +41,7 @@ $tenantId = (int)($_POST['tenant_id'] ?? 0);
 
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
@@ -58,9 +59,9 @@ if ($action === 'set_grace_days') {
         exit;
     }
     echo json_encode(['success' => true, 'message' => $days === null
-        ? 'This tenant now follows the platform default grace period ('
+        ? t('This tenant now follows the platform default grace period (')
           . tenantDefaultGraceDays() . ' days).'
-        : 'Grace period for this tenant set to ' . $days . ' day' . ($days === 1 ? '' : 's') . '.']);
+        : t('Grace period for this tenant set to ') . $days . ' day' . ($days === 1 ? '' : 's') . '.']);
     exit;
 }
 
@@ -75,9 +76,7 @@ if ($action === 'set_trial') {
     $days = (int)round((strtotime(substr((string)$r['ends_at'], 0, 10)) - strtotime(substr((string)$r['starts_at'], 0, 10))) / 86400);
     echo json_encode([
         'success'   => true,
-        'message'   => 'Free trial set: ' . date('d M Y', strtotime((string)$r['starts_at'])) . ' to '
-                     . date('d M Y', strtotime((string)$r['ends_at'])) . ' (' . $days . ' days).'
-                     . ($r['resumed'] ? ' Service has been restored.' : ''),
+        'message'   => strtr(t('Free trial set: {0} to {1} ({2} days).{3}'), ['{0}' => (date('d M Y',strtotime((string)$r['starts_at']))), '{1}' => (date('d M Y',strtotime((string)$r['ends_at']))), '{2}' => $days, '{3}' => (($r['resumed']?t(' Service has been restored.'):''))]),
         'starts_at' => $r['starts_at'],
         'ends_at'   => $r['ends_at'],
     ]);
@@ -86,7 +85,7 @@ if ($action === 'set_trial') {
 
 if ($action !== 'extend') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+    echo json_encode(['success' => false, 'message' => t('Unknown action.')]);
     exit;
 }
 
@@ -99,10 +98,8 @@ if (!$r['ok']) {
     exit;
 }
 
-$what = $r['field'] === 'trial_ends_at' ? 'Trial' : 'Subscription';
-$msg  = $what . ' extended by ' . $days . ' day' . ($days === 1 ? '' : 's')
-      . ' — now runs to ' . date('d M Y', strtotime((string)$r['ends_at'])) . '.'
-      . ($r['resumed'] ? ' Service has been restored.' : '');
+$what = $r['field'] === 'trial_ends_at' ? t('Trial') : t('Subscription');
+$msg  = strtr(t('{0} extended by {1} day{2} — now runs to {3}.{4}'), ['{0}' => $what, '{1}' => $days, '{2}' => (($days===1?'':'s')), '{3}' => (date('d M Y',strtotime((string)$r['ends_at']))), '{4}' => (($r['resumed']?t(' Service has been restored.'):''))]);
 
 echo json_encode([
     'success'  => true,

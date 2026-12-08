@@ -14,13 +14,13 @@ if (!isAuthenticated()) {
 
 if (!canDelete('employee_lifecycle')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete HR actions']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete HR actions')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -28,7 +28,7 @@ csrf_check();
 
 $event_id = intval($_POST['event_id'] ?? $_POST['id'] ?? 0);
 if (!$event_id) {
-    echo json_encode(['success' => false, 'message' => 'Event ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Event ID is required')]);
     exit;
 }
 
@@ -43,9 +43,9 @@ try {
     $stmt->execute([$event_id]);
     $ev = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$ev) throw new Exception('Event not found');
+    if (!$ev) throw new Exception(t('Event not found'));
     if (!in_array($ev['status'], ['pending', 'rejected', 'cancelled'], true)) {
-        throw new Exception('Approved events are permanent history and cannot be deleted');
+        throw new Exception(t('Approved events are permanent history and cannot be deleted'));
     }
 
     $pdo->prepare("UPDATE employee_lifecycle_events SET status = 'deleted', updated_by = ? WHERE event_id = ?")
@@ -63,7 +63,7 @@ try {
         "deleted {$ev['event_type']} \"{$ev['title']}\" (event #$event_id)");
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'HR action deleted']);
+    echo json_encode(['success' => true, 'message' => t('HR action deleted')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

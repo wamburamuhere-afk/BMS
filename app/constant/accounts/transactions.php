@@ -62,13 +62,13 @@ foreach ($transactions as $transaction) {
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-arrow-left-right"></i> Transactions Management</h2>
-                    <p class="text-muted mb-0">Track and manage all financial transactions</p>
+                    <h2><i class="bi bi-arrow-left-right"></i> <?= t('Transactions Management') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Track and manage all financial transactions') ?></p>
                 </div>
                 <div>
                     <?php if (canCreate('transactions')): ?>
                     <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
-                        <i class="bi bi-plus-circle"></i> Add New Transaction
+                        <i class="bi bi-plus-circle"></i> <?= t('Add New Transaction') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -83,16 +83,16 @@ foreach ($transactions as $transaction) {
         <div class="col-md-3">
             <div class="card custom-stat-card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <div class="text-uppercase small fw-bold mb-1 opacity-75">Total Volume</div>
+                    <div class="text-uppercase small fw-bold mb-1 opacity-75"><?= t('Total Volume') ?></div>
                     <div class="h4 mb-0 fw-bold"><?= format_currency($total_transactions) ?></div>
-                    <div class="mt-2 small opacity-75">All recorded transactions</div>
+                    <div class="mt-2 small opacity-75"><?= t('All recorded transactions') ?></div>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="card custom-stat-card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <div class="text-uppercase small fw-bold mb-1 opacity-75">This Month</div>
+                    <div class="text-uppercase small fw-bold mb-1 opacity-75"><?= t('This Month') ?></div>
                     <div class="h4 mb-0 fw-bold"><?= format_currency($current_month_total) ?></div>
                     <div class="mt-2 small opacity-75"><?= date('F Y') ?></div>
                 </div>
@@ -101,18 +101,18 @@ foreach ($transactions as $transaction) {
         <div class="col-md-3">
             <div class="card custom-stat-card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <div class="text-uppercase small fw-bold mb-1 opacity-75">This Year</div>
+                    <div class="text-uppercase small fw-bold mb-1 opacity-75"><?= t('This Year') ?></div>
                     <div class="h4 mb-0 fw-bold"><?= format_currency($current_year_total) ?></div>
-                    <div class="mt-2 small opacity-75">Fiscal Year <?= date('Y') ?></div>
+                    <div class="mt-2 small opacity-75"><?= t('Fiscal Year') ?> <?= date('Y') ?></div>
                 </div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="card custom-stat-card border-0 shadow-sm h-100">
                 <div class="card-body">
-                    <div class="text-uppercase small fw-bold mb-1 opacity-75">Total Records</div>
+                    <div class="text-uppercase small fw-bold mb-1 opacity-75"><?= t('Total Records') ?></div>
                     <div class="h4 mb-0 fw-bold"><?= number_format(count($transactions)) ?></div>
-                    <div class="mt-2 small opacity-75">Transaction count</div>
+                    <div class="mt-2 small opacity-75"><?= t('Transaction count') ?></div>
                 </div>
             </div>
         </div>
@@ -121,34 +121,34 @@ foreach ($transactions as $transaction) {
     <!-- Filters Card -->
     <div class="card mb-4">
         <div class="card-header bg-light">
-            <h6 class="mb-0"><i class="bi bi-funnel"></i> Filters & Search</h6>
+            <h6 class="mb-0"><i class="bi bi-funnel"></i> <?= t('Filters & Search') ?></h6>
         </div>
         <div class="card-body">
             <div class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label">Status</label>
+                    <label class="form-label"><?= t('Status') ?></label>
                     <select class="form-select" id="statusFilter">
-                        <option value="">All Status</option>
-                        <option value="draft">Draft</option>
-                        <option value="posted">Posted</option>
-                        <option value="void">Void</option>
-                        <option value="reversed">Reversed</option>
+                        <option value=""><?= t('All Status') ?></option>
+                        <option value="draft"><?= t('Draft') ?></option>
+                        <option value="posted"><?= t('Posted') ?></option>
+                        <option value="void"><?= t('Void') ?></option>
+                        <option value="reversed"><?= t('Reversed') ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Date From</label>
+                    <label class="form-label"><?= t('Date From') ?></label>
                     <input type="date" class="form-control" id="dateFromFilter">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label">Date To</label>
+                    <label class="form-label"><?= t('Date To') ?></label>
                     <input type="date" class="form-control" id="dateToFilter">
                 </div>
                 <div class="col-md-3 d-flex align-items-end">
                     <button type="button" class="btn btn-outline-secondary me-2" onclick="clearFilters()">
-                        <i class="bi bi-arrow-clockwise"></i> Clear
+                        <i class="bi bi-arrow-clockwise"></i> <?= t('Clear') ?>
                     </button>
                     <button type="button" class="btn btn-primary" onclick="applyFilters()">
-                        <i class="bi bi-filter"></i> Apply Filters
+                        <i class="bi bi-filter"></i> <?= t('Apply Filters') ?>
                     </button>
                 </div>
             </div>
@@ -161,34 +161,34 @@ foreach ($transactions as $transaction) {
             <!-- Buttons Group -->
             <div class="btn-group dropdown shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="copyTable()" style="background: #fff; color: #444;">
-                    <i class="bi bi-clipboard text-info me-1"></i> Copy
+                    <i class="bi bi-clipboard text-info me-1"></i> <?= t('Copy') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportExcel()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-excel text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-excel text-success me-1"></i> <?= t('Excel') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printTable()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                 </button>
             </div>
             
             <!-- Page Length -->
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#transactionsTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
                     <option value="50">50</option>
                     <option value="100">100</option>
-                    <option value="-1">All</option>
+                    <option value="-1"><?= t('All') ?></option>
                 </select>
             </div>
 
             <!-- Custom Search -->
             <div class="input-group input-group-sm shadow-sm" style="width: 250px; border-radius: 8px; overflow: hidden; border: 1px solid #dee2e6;">
                 <span class="input-group-text bg-white border-0"><i class="bi bi-search text-muted"></i></span>
-                <input type="text" class="form-control border-0 p-2" id="customTableSearch" placeholder="Search transactions..." onkeyup="$('#transactionsTable').DataTable().search(this.value).draw();">
+                <input type="text" class="form-control border-0 p-2" id="customTableSearch" placeholder="<?= htmlspecialchars(t('Search transactions...')) ?>" onkeyup="$('#transactionsTable').DataTable().search(this.value).draw();">
             </div>
         </div>
         <div>
@@ -202,7 +202,7 @@ foreach ($transactions as $transaction) {
     <div class="card">
         <div class="card-header bg-primary text-white">
             <div class="d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">All Transactions</h5>
+                <h5 class="mb-0"><?= t('All Transactions') ?></h5>
                 <div class="d-flex">
                     <span class="badge bg-light text-dark me-2">
                         <?= count($transactions) ?> records
@@ -218,13 +218,13 @@ foreach ($transactions as $transaction) {
                     <table id="transactionsTable" class="table table-striped table-hover w-100">
                         <thead>
                             <tr>
-                                <th>Date</th>
-                                <th>Description</th>
-                                <th>Reference</th>
-                                <th>Amount</th>
-                                <th>Status</th>
-                                <th>Created By</th>
-                                <th>Actions</th>
+                                <th><?= t('Date') ?></th>
+                                <th><?= t('Description') ?></th>
+                                <th><?= t('Reference') ?></th>
+                                <th><?= t('Amount') ?></th>
+                                <th><?= t('Status') ?></th>
+                                <th><?= t('Created By') ?></th>
+                                <th><?= t('Actions') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -266,32 +266,32 @@ foreach ($transactions as $transaction) {
                                         <ul class="dropdown-menu">
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('transaction/view') ?>?id=<?= $transaction['entry_id'] ?>">
-                                                    <i class="bi bi-eye"></i> View Details
+                                                    <i class="bi bi-eye"></i> <?= t('View Details') ?>
                                                 </a>
                                             </li>
                                             <?php if ($transaction['status'] === 'draft'): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="editTransaction(<?= $transaction['entry_id'] ?>)">
-                                                    <i class="bi bi-pencil"></i> Edit Transaction
+                                                    <i class="bi bi-pencil"></i> <?= t('Edit Transaction') ?>
                                                 </a>
                                             </li>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="updateStatus(<?= $transaction['entry_id'] ?>, 'posted')">
-                                                    <i class="bi bi-check-circle"></i> Post
+                                                    <i class="bi bi-check-circle"></i> <?= t('Post') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
                                             <?php if ($transaction['status'] === 'posted'): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="updateStatus(<?= $transaction['entry_id'] ?>, 'reversed')">
-                                                    <i class="bi bi-arrow-counterclockwise"></i> Reverse
+                                                    <i class="bi bi-arrow-counterclockwise"></i> <?= t('Reverse') ?>
                                                 </a>
                                             </li>
                                             <?php endif; ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item text-danger" href="#" onclick="confirmDelete(<?= $transaction['entry_id'] ?>)">
-                                                    <i class="bi bi-trash"></i> Delete
+                                                    <i class="bi bi-trash"></i> <?= t('Delete') ?>
                                                 </a>
                                             </li>
                                         </ul>
@@ -305,10 +305,10 @@ foreach ($transactions as $transaction) {
             <?php else: ?>
                 <div class="text-center py-5">
                     <i class="bi bi-arrow-left-right" style="font-size: 4rem; color: #6c757d;"></i>
-                    <h4 class="mt-3 text-muted">No Transactions Found</h4>
-                    <p class="text-muted">Get started by recording your first transaction.</p>
+                    <h4 class="mt-3 text-muted"><?= t('No Transactions Found') ?></h4>
+                    <p class="text-muted"><?= t('Get started by recording your first transaction.') ?></p>
                     <button type="button" class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#addTransactionModal">
-                        <i class="bi bi-plus-circle"></i> Add Your First Transaction
+                        <i class="bi bi-plus-circle"></i> <?= t('Add Your First Transaction') ?>
                     </button>
                 </div>
             <?php endif; ?>
@@ -322,9 +322,9 @@ foreach ($transactions as $transaction) {
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="addTransactionModalLabel">
-                    <i class="bi bi-plus-circle"></i> Add New Transaction
+                    <i class="bi bi-plus-circle"></i> <?= t('Add New Transaction') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="addTransactionForm">
                 <div class="modal-body">
@@ -332,56 +332,56 @@ foreach ($transactions as $transaction) {
                     
                     <div class="row">
                         <div class="col-md-6 mb-3">
-                            <label for="entry_date" class="form-label">Date <span class="text-danger">*</span></label>
+                            <label for="entry_date" class="form-label"><?= t('Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" id="entry_date" name="entry_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="amount" class="form-label">Amount <span class="text-danger">*</span></label>
+                            <label for="amount" class="form-label"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" id="amount" name="amount" step="0.01" min="0" required placeholder="0.00">
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="debit_account_id" class="form-label">Debit Account <span class="text-danger">*</span></label>
+                            <label for="debit_account_id" class="form-label"><?= t('Debit Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="debit_account_id" name="debit_account_id" required>
-                                <option value="">Select Debit Account</option>
+                                <option value=""><?= t('Select Debit Account') ?></option>
                                 <?php foreach ($accounts as $account): ?>
                                     <option value="<?= $account['account_id'] ?>"><?= safe_output($account['account_code'] . ' - ' . $account['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="credit_account_id" class="form-label">Credit Account <span class="text-danger">*</span></label>
+                            <label for="credit_account_id" class="form-label"><?= t('Credit Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="credit_account_id" name="credit_account_id" required>
-                                <option value="">Select Credit Account</option>
+                                <option value=""><?= t('Select Credit Account') ?></option>
                                 <?php foreach ($accounts as $account): ?>
                                     <option value="<?= $account['account_id'] ?>"><?= safe_output($account['account_code'] . ' - ' . $account['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="description" class="form-label">Description <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="description" name="description" required placeholder="Brief description of the transaction">
+                            <label for="description" class="form-label"><?= t('Description') ?> <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="description" name="description" required placeholder="<?= htmlspecialchars(t('Brief description of the transaction')) ?>">
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="reference_number" class="form-label">Reference Number</label>
-                            <input type="text" class="form-control" id="reference_number" name="reference_number" placeholder="Transaction ID, Receipt #, etc.">
+                            <label for="reference_number" class="form-label"><?= t('Reference Number') ?></label>
+                            <input type="text" class="form-control" id="reference_number" name="reference_number" placeholder="<?= htmlspecialchars(t('Transaction ID, Receipt #, etc.')) ?>">
                         </div>
                         <div class="col-12 mb-3">
-                            <label for="notes" class="form-label">Notes</label>
-                            <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="Additional notes or details"></textarea>
+                            <label for="notes" class="form-label"><?= t('Notes') ?></label>
+                            <textarea class="form-control" id="notes" name="notes" rows="3" placeholder="<?= htmlspecialchars(t('Additional notes or details')) ?>"></textarea>
                         </div>
                         <div class="col-md-6 mb-3">
-                            <label for="status" class="form-label">Status</label>
+                            <label for="status" class="form-label"><?= t('Status') ?></label>
                             <select class="form-select" id="status" name="status">
-                                <option value="draft" selected>Draft</option>
-                                <option value="posted">Posted</option>
+                                <option value="draft" selected><?= t('Draft') ?></option>
+                                <option value="posted"><?= t('Posted') ?></option>
                             </select>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check-circle"></i> Save Transaction
+                        <i class="bi bi-check-circle"></i> <?= t('Save Transaction') ?>
                     </button>
                 </div>
             </form>
@@ -401,14 +401,14 @@ $(document).ready(function() {
     // Initialize DataTable
     const table = $('#transactionsTable').DataTable({
         language: {
-            search: "Search transactions:",
-            lengthMenu: "Show _MENU_ records per page",
-            info: "Showing _START_ to _END_ of _TOTAL_ transactions",
+            search: <?= tj('Search transactions:') ?>,
+            lengthMenu: <?= tj('Show _MENU_ records per page') ?>,
+            info: <?= tj('Showing _START_ to _END_ of _TOTAL_ transactions') ?>,
             paginate: {
-                first: "First",
-                last: "Last",
-                next: "Next",
-                previous: "Previous"
+                first: <?= tj('First') ?>,
+                last: <?= tj('Last') ?>,
+                next: <?= tj('Next') ?>,
+                previous: <?= tj('Previous') ?>
             }
         },
         responsive: true,
@@ -424,14 +424,14 @@ $(document).ready(function() {
             {
                 extend: 'excel',
                 className: 'd-none',
-                title: 'Transactions Report - ' + new Date().toLocaleDateString(),
+                title: <?= tj('Transactions Report - ') ?> + new Date().toLocaleDateString(),
                 exportOptions: { columns: [0, 1, 2, 3, 4, 5] }
             },
             {
                 extend: 'print',
                 className: 'd-none',
                 title: '',
-                messageTop: '<div class="text-center mb-4"><h2 style="color: #0d6efd; font-weight: bold;">TRANSACTIONS MANAGEMENT REPORT</h2><p>Generated on: ' + new Date().toLocaleString() + '</p></div>',
+                messageTop: '<div class="text-center mb-4"><h2 style="color: #0d6efd; font-weight: bold;">'+<?= tj('TRANSACTIONS MANAGEMENT REPORT') ?>+'</h2><p>'+<?= tj('Generated on:') ?>+' ' + new Date().toLocaleString() + '</p></div>',
                 exportOptions: { columns: [0, 1, 2, 3, 4, 5] },
                 customize: function (win) {
                     $(win.document.body).css('font-size', '10pt').css('padding', '20px');
@@ -456,7 +456,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Saving...') ?>+'');
 
         $.ajax({
             url: '/api/add_transaction.php',
@@ -471,12 +471,12 @@ $(document).ready(function() {
                     }, 1500);
                 } else {
                     $('#add-transaction-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Transaction');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Transaction') ?>+'');
                 }
             },
             error: function() {
-                $('#add-transaction-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Transaction');
+                $('#add-transaction-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred. Please try again.') ?>+'</div>');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Transaction') ?>+'');
             }
         });
     });
@@ -485,10 +485,10 @@ $(document).ready(function() {
     $('#addTransactionModal').on('hidden.bs.modal', function() {
         $('#addTransactionForm')[0].reset();
         $('#add-transaction-message').html('');
-        $('#addTransactionForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Save Transaction');
+        $('#addTransactionForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Save Transaction') ?>+'');
         
         // Reset edit mode
-        $('#addTransactionModalLabel').html('<i class="bi bi-plus-circle"></i> Add New Transaction');
+        $('#addTransactionModalLabel').html('<i class="bi bi-plus-circle"></i> '+<?= tj('Add New Transaction') ?>+'');
         $('#addTransactionForm').attr('id', 'addTransactionForm');
         $('input[name="entry_id"]').remove();
     });
@@ -567,10 +567,10 @@ function editTransaction(entryId) {
                 $('#status').val(response.data.status);
                 
                 // Change modal to edit mode
-                $('#addTransactionModalLabel').html('<i class="bi bi-pencil"></i> Edit Transaction');
+                $('#addTransactionModalLabel').html('<i class="bi bi-pencil"></i> '+<?= tj('Edit Transaction') ?>+'');
                 $('#addTransactionForm').attr('id', 'editTransactionForm');
                 $('#editTransactionForm').append('<input type="hidden" name="entry_id" value="' + entryId + '">');
-                $('#editTransactionForm [type="submit"]').html('<i class="bi bi-check-circle"></i> Update Transaction');
+                $('#editTransactionForm [type="submit"]').html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Transaction') ?>+'');
                 
                 // Update form submission for edit
                 $('#editTransactionForm').off('submit').on('submit', function(e) {
@@ -580,11 +580,11 @@ function editTransaction(entryId) {
                 
                 $('#addTransactionModal').modal('show');
             } else {
-                alert('Error loading transaction data: ' + response.message);
+                alert(<?= tj('Error loading transaction data: ') ?> + response.message);
             }
         },
         error: function() {
-            alert('Error loading transaction data. Please try again.');
+            alert(<?= tj('Error loading transaction data. Please try again.') ?>);
         }
     });
 }
@@ -592,7 +592,7 @@ function editTransaction(entryId) {
 function updateTransaction(entryId, formData) {
     const submitBtn = $('#editTransactionForm [type="submit"]');
     
-    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Updating...');
+    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Updating...') ?>+'');
 
     $.ajax({
         url: '/api/update_transaction.php',
@@ -607,12 +607,12 @@ function updateTransaction(entryId, formData) {
                 }, 1500);
             } else {
                 $('#add-transaction-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Transaction');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Transaction') ?>+'');
             }
         },
         error: function() {
-            $('#add-transaction-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
-            submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> Update Transaction');
+            $('#add-transaction-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred. Please try again.') ?>+'</div>');
+            submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Update Transaction') ?>+'');
         }
     });
 }
@@ -636,11 +636,11 @@ function updateStatus(entryId, status) {
                 alert(response.message);
                 location.reload();
             } else {
-                alert('Error updating status: ' + response.message);
+                alert(<?= tj('Error updating status: ') ?> + response.message);
             }
         },
         error: function() {
-            alert('Error updating status. Please try again.');
+            alert(<?= tj('Error updating status. Please try again.') ?>);
         }
     });
 }
@@ -657,11 +657,11 @@ function confirmDelete(entryId) {
                     logReportAction('Deleted Transaction Record', 'User deleted transaction record #' + entryId);
                     location.reload();
                 } else {
-                    alert('Error deleting transaction: ' + response.message);
+                    alert(<?= tj('Error deleting transaction: ') ?> + response.message);
                 }
             },
             error: function() {
-                alert('Error deleting transaction. Please try again.');
+                alert(<?= tj('Error deleting transaction. Please try again.') ?>);
             }
         });
     }
@@ -670,7 +670,7 @@ function confirmDelete(entryId) {
 function copyTable() {
     logReportAction('Copied Transactions Table', 'User copied transactions table to clipboard');
     $('#transactionsTable').DataTable().button('.buttons-copy').trigger();
-    alert('Table data copied to clipboard');
+    alert(<?= tj('Table data copied to clipboard') ?>);
 }
 
 function exportExcel() {

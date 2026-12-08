@@ -19,7 +19,7 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -31,21 +31,21 @@ $is_update = ($lpo_id > 0);
 if ($is_update) {
     if (!canEdit('lpo')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to edit LPOs']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to edit LPOs')]);
         exit;
     }
     assertScopeForRecord('customer_lpos', 'lpo_id', $lpo_id);
 } else {
     if (!canCreate('lpo')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to create LPOs']);
+        echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to create LPOs')]);
         exit;
     }
 }
 
 if (!empty($_POST['project_id']) && !userCan('project', (int)$_POST['project_id'])) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
     exit;
 }
 

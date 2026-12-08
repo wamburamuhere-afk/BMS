@@ -17,7 +17,7 @@ require_once ROOT_DIR . '/core/activity_log_helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!isAdmin()) { echo json_encode(['success' => false, 'message' => 'Admin access required']); exit; }
+if (!isAdmin()) { echo json_encode(['success' => false, 'message' => t('Admin access required')]); exit; }
 
 $date_from   = $_GET['date_from'] ?? date('Y-m-01');
 $date_to     = $_GET['date_to']   ?? date('Y-m-d');
@@ -26,7 +26,7 @@ $granularity = $_GET['granularity'] ?? 'day';
 
 $dateRx = '/^\d{4}-\d{2}-\d{2}$/';
 if (!preg_match($dateRx, $date_from) || !preg_match($dateRx, $date_to)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid date format.']); exit;
+    echo json_encode(['success' => false, 'message' => t('Invalid date format.')]); exit;
 }
 if (!in_array($granularity, ['day', 'week', 'month', 'quarter', 'year'], true)) $granularity = 'day';
 
@@ -180,5 +180,5 @@ try {
 
 } catch (Throwable $e) {
     error_log('user_activity_report.php error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Report generation failed. Check the server error log.']);
+    echo json_encode(['success' => false, 'message' => t('Report generation failed. Check the server error log.')]);
 }

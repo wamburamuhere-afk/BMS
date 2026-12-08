@@ -167,7 +167,7 @@ $interestStyles = ['interested' => ['success', 'bi-emoji-smile'], 'thinking' => 
                     <!-- 1. Phone first: a known number fills the rest -->
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-bold" for="vPhone"><?= t('Phone') ?> <small class="text-muted fw-normal">(<?= t('optional') ?>)</small></label>
-                        <input type="tel" inputmode="tel" class="form-control form-control-lg" name="client_phone" id="vPhone" maxlength="30" placeholder="07XX XXX XXX">
+                        <input type="tel" inputmode="tel" class="form-control form-control-lg" name="client_phone" id="vPhone" maxlength="30" placeholder="<?= htmlspecialchars(t('07XX XXX XXX')) ?>">
                         <div class="small mt-1 d-none" id="phoneWarn"></div>
                     </div>
                     <div class="col-12 col-md-6">

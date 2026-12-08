@@ -7,10 +7,10 @@ require_once __DIR__ . '/../../../../core/permissions.php';
 require_once __DIR__ . '/../../../../core/workflow.php';
 
 if (!isAuthenticated()) die("Unauthorized");
-if (!canView('debit_notes')) die("Access Denied");
+if (!canView('debit_notes')) die(t('Access Denied'));
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) die("Invalid Debit Note ID");
+if ($id <= 0) die(t('Invalid Debit Note ID'));
 
 global $pdo;
 
@@ -25,7 +25,7 @@ $_p->execute([$id]);
 $_pid = $_p->fetchColumn();
 if ($_pid && !userCan('project', (int)$_pid)) {
     http_response_code(403);
-    die('Access denied: this debit note belongs to a project not in your scope.');
+    die(t('Access denied: this debit note belongs to a project not in your scope.'));
 }
 
 try {
@@ -52,7 +52,7 @@ try {
     ");
     $stmt->execute([$id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) die("Debit note not found");
+    if (!$dn) die(t('Debit note not found'));
 
     require_once __DIR__ . '/../../../../helpers.php';
     logActivity($pdo, $_SESSION['user_id'], 'Print Debit Note',
@@ -67,7 +67,7 @@ try {
     $stmtItems->execute([$id]);
     $items = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    die("Database Error");
+    die(t('Database Error'));
 }
 
 $currency = 'TZS';
@@ -110,7 +110,7 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>DEBIT NOTE #<?= htmlspecialchars($dn['debit_note_number']) ?></title>
+    <title><?= t('DEBIT NOTE #') ?><?= htmlspecialchars($dn['debit_note_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -169,8 +169,8 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= t('Print') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= t('Close') ?></button>
     </div>
 
 
@@ -178,7 +178,7 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
     <!-- COMPANY STRIP -->
     <div class="company-strip">
         <?php if (!empty($comp['logo'])): ?>
-        <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo">
+        <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
         <?php endif; ?>
         <div>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
@@ -199,22 +199,22 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
 
     <!-- TITLE BAR -->
     <div class="title-bar">
-        <h2>DEBIT NOTE</h2>
+        <h2><?= t('DEBIT NOTE') ?></h2>
         <div class="meta">
-            <p><strong>Debit Note #:</strong> <?= htmlspecialchars($dn['debit_note_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($dn['debit_date'])) ?></p>
-            <?php if (!empty($dn['return_number'])): ?><p><strong>Ref Return:</strong> <?= htmlspecialchars($dn['return_number']) ?></p><?php endif; ?>
+            <p><strong><?= t('Debit Note #:') ?></strong> <?= htmlspecialchars($dn['debit_note_number']) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($dn['debit_date'])) ?></p>
+            <?php if (!empty($dn['return_number'])): ?><p><strong><?= t('Ref Return:') ?></strong> <?= htmlspecialchars($dn['return_number']) ?></p><?php endif; ?>
         </div>
     </div>
 
     <!-- DEBIT TO + DEBIT NOTE INFORMATION -->
     <div class="two-col">
         <div>
-            <div class="section-label">Debit To</div>
+            <div class="section-label"><?= t('Debit To') ?></div>
             <div class="section-body">
                 <p><strong><?= htmlspecialchars($dn['supplier_name']) ?></strong></p>
                 <?php if (!empty($dn['company_name'])): ?><p><?= htmlspecialchars($dn['company_name']) ?></p><?php endif; ?>
-                <?php if (!empty($dn['s_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($dn['s_postal_address']) ?></p><?php endif; ?>
+                <?php if (!empty($dn['s_postal_address'])): ?><p><?= t('P.O. Box') ?> <?= htmlspecialchars($dn['s_postal_address']) ?></p><?php endif; ?>
                 <?php if (!empty($dn['s_address'])): ?><p><?= htmlspecialchars($dn['s_address']) ?></p><?php endif; ?>
                 <?php if (!empty($dn['s_phone'])): ?><p><?= htmlspecialchars($dn['s_phone']) ?></p><?php endif; ?>
                 <?php if (!empty($dn['s_email'])): ?><p><?= htmlspecialchars($dn['s_email']) ?></p><?php endif; ?>
@@ -226,12 +226,12 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
             </div>
         </div>
         <div>
-            <div class="section-label">Debit Note Information</div>
+            <div class="section-label"><?= t('Debit Note Information') ?></div>
             <div class="section-body">
-                <p><strong>Prepared By:</strong> <?= htmlspecialchars($creator_name ?: 'System') ?></p>
-                <p><strong>Currency:</strong> <?= htmlspecialchars($currency) ?></p>
-                <?php if (!empty($dn['warehouse_name'])): ?><p><strong>Returned From:</strong> <?= htmlspecialchars($dn['warehouse_name']) ?></p><?php endif; ?>
-                <?php if (!empty($dn['reason'])): ?><p><strong>Reason:</strong> <?= htmlspecialchars($dn['reason']) ?></p><?php endif; ?>
+                <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars($creator_name ?: t('System')) ?></p>
+                <p><strong><?= t('Currency:') ?></strong> <?= htmlspecialchars($currency) ?></p>
+                <?php if (!empty($dn['warehouse_name'])): ?><p><strong><?= t('Returned From:') ?></strong> <?= htmlspecialchars($dn['warehouse_name']) ?></p><?php endif; ?>
+                <?php if (!empty($dn['reason'])): ?><p><strong><?= t('Reason:') ?></strong> <?= htmlspecialchars($dn['reason']) ?></p><?php endif; ?>
                 <p style="margin-top:8px;"><span style="display:inline-block;padding:4px 12px;background:var(--accent);color:#fff;font-weight:700;font-size:11px;text-transform:uppercase;border-radius:3px;"><?= strtoupper($dn['status']) ?></span></p>
             </div>
         </div>
@@ -241,13 +241,13 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th>Item / Description</th>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:100px;">Unit Price</th>
+                <th class="text-center" style="width:38px;"><?= t('S/NO') ?></th>
+                <th class="text-center" style="width:100px;"><?= t('Product Code') ?></th>
+                <th><?= t('Item / Description') ?></th>
+                <th class="text-right" style="width:70px;"><?= t('Qty') ?></th>
+                <th class="text-right" style="width:100px;"><?= t('Unit Price') ?></th>
                 <th class="text-center" style="width:60px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= t('Total (') ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -255,7 +255,7 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($it['sku']) ? htmlspecialchars($it['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($it['description'] ?? 'Item') ?></td>
+                <td><?= htmlspecialchars($it['description'] ?? t('Item')) ?></td>
                 <td class="text-right"><?= rtrim(rtrim(number_format($it['quantity'], 2), '0'), '.') ?></td>
                 <td class="text-right"><?= number_format($it['unit_price'], 2) ?></td>
                 <td class="text-center"><?= ((float)$it['tax_rate'] == 18) ? '18%' : '—' ?></td>
@@ -267,15 +267,15 @@ $accent = getSetting('print_template_color_dbn_corporate', '#000000');
 
     <!-- TOTALS -->
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($dn['subtotal_amount'], 2) ?></span></div>
-        <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($dn['total_tax'], 2) ?></span></div>
-        <div class="totals-row grand-total"><span>TOTAL DEBIT:</span><span><?= $currency ?> <?= number_format($dn['grand_total'], 2) ?></span></div>
+        <div class="totals-row"><span><?= t('Subtotal:') ?></span><span><?= $currency ?> <?= number_format($dn['subtotal_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= t('VAT (18%):') ?></span><span><?= $currency ?> <?= number_format($dn['total_tax'], 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= t('TOTAL DEBIT:') ?></span><span><?= $currency ?> <?= number_format($dn['grand_total'], 2) ?></span></div>
     </div>
 
     <!-- NOTES -->
     <div class="notes-section">
         <?php if (!empty($dn['notes'])): ?>
-        <div><strong>Notes</strong><p><?= nl2br(htmlspecialchars($dn['notes'])) ?></p></div>
+        <div><strong><?= t('Notes') ?></strong><p><?= nl2br(htmlspecialchars($dn['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_lifecycle_policy.php — how long a tenant gets, and who decides.
  *
@@ -139,12 +140,12 @@ if (!function_exists('tenantExpiryLabel')) {
         if ($d === null) {
             $status = (string)($tenant['status'] ?? '');
             return in_array($status, ['trial', 'active'], true)
-                ? ['text' => 'No expiry', 'tone' => 'none']
+                ? ['text' => t('No expiry'), 'tone' => 'none']
                 : ['text' => '—',         'tone' => 'none'];
         }
-        if ($d < 0)   return ['text' => abs($d) . ' day' . (abs($d) === 1 ? '' : 's') . ' ago', 'tone' => 'danger'];
-        if ($d === 0) return ['text' => 'today', 'tone' => 'danger'];
-        if ($d <= 7)  return ['text' => $d . ' day' . ($d === 1 ? '' : 's'), 'tone' => 'warn'];
+        if ($d < 0)   return ['text' => strtr(t('{0} day{1} ago'), ['{0}' => abs($d), '{1}' => ((abs($d)===1?'':'s'))]), 'tone' => 'danger'];
+        if ($d === 0) return ['text' => t('today'), 'tone' => 'danger'];
+        if ($d <= 7)  return ['text' => strtr(t('{0} day{1}'), ['{0}' => $d, '{1}' => ($d === 1 ? '' : 's')]), 'tone' => 'warn'];
         return ['text' => $d . ' days', 'tone' => 'ok'];
     }
 }
@@ -348,10 +349,10 @@ if (!function_exists('applySubscriptionPayment')) {
             $st = $ctrl->prepare("SELECT * FROM tenants WHERE id = ? FOR UPDATE");
             $st->execute([$tenantId]);
             $t = $st->fetch(PDO::FETCH_ASSOC);
-            if (!$t) throw new RuntimeException('Tenant not found.');
+            if (!$t) throw new RuntimeException(t('Tenant not found.'));
             $status = (string)$t['status'];
             if (in_array($status, ['deleted', 'archived'], true)) {
-                throw new RuntimeException('This tenant is closed. Reactivate it before recording a payment.');
+                throw new RuntimeException(t('This tenant is closed. Reactivate it before recording a payment.'));
             }
 
             if ($source !== 'manual') {
@@ -498,8 +499,8 @@ if (!function_exists('setTenantTrial')) {
             if (in_array($status, ['deleted', 'archived'], true)) return $fail('This tenant is closed. Reactivate it first.');
             if ($status === 'suspended' && !in_array($reason, ['trial_expired', 'subscription_expired'], true)) {
                 return $fail($reason === 'awaiting_approval'
-                    ? 'This company is waiting for approval. Approve it instead — its trial starts that day.'
-                    : 'This company was suspended by hand. Activate it first, then set the trial.');
+                    ? t('This company is waiting for approval. Approve it instead — its trial starts that day.')
+                    : t('This company was suspended by hand. Activate it first, then set the trial.'));
             }
             $paid = $ctrl->prepare("SELECT COUNT(*) FROM tenant_payments WHERE tenant_id = ?");
             $paid->execute([$tenantId]);
@@ -542,14 +543,14 @@ if (!function_exists('setTenantGraceDays')) {
     function setTenantGraceDays(int $tenantId, ?int $days): array
     {
         if ($days !== null && ($days < 0 || $days > 90)) {
-            return ['ok' => false, 'error' => 'Grace days must be between 0 and 90, or left blank to use the default.'];
+            return ['ok' => false, 'error' => t('Grace days must be between 0 and 90, or left blank to use the default.')];
         }
         try {
             $ctrl = getControlPdo();
             $st = $ctrl->prepare("SELECT subdomain FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $sub = $st->fetchColumn();
-            if ($sub === false) return ['ok' => false, 'error' => 'Tenant not found.'];
+            if ($sub === false) return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $ctrl->prepare("UPDATE tenants SET grace_days = ? WHERE id = ?")->execute([$days, $tenantId]);
 
@@ -560,7 +561,7 @@ if (!function_exists('setTenantGraceDays')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantGraceDays(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not save the grace period.'];
+            return ['ok' => false, 'error' => t('Could not save the grace period.')];
         }
     }
 }

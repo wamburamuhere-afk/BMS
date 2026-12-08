@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * Employee status — direct inactivate/reactivate actions.
  *
@@ -31,7 +32,7 @@ if (!function_exists('inactivateEmployee')) {
         $cur->execute([$employee_id]);
         $before = $cur->fetch(PDO::FETCH_ASSOC);
         if (!$before) {
-            throw new InvalidArgumentException('Employee not found.');
+            throw new InvalidArgumentException(t('Employee not found.'));
         }
 
         $pdo->prepare("UPDATE employees SET status = 'inactive', employment_status = ?, inactivation_reason = ?, updated_by = ? WHERE employee_id = ?")
@@ -63,10 +64,10 @@ if (!function_exists('assertEmployeeActive')) {
         $stmt->execute([$employee_id]);
         $status = $stmt->fetchColumn();
         if ($status === false) {
-            throw new InvalidArgumentException("$label not found.");
+            throw new InvalidArgumentException(strtr(t('{0} not found.'), ['{0}' => $label]));
         }
         if ($status !== 'active') {
-            throw new InvalidArgumentException("$label is inactive and cannot be selected for this action.");
+            throw new InvalidArgumentException(strtr(t('{0} is inactive and cannot be selected for this action.'), ['{0}' => $label]));
         }
     }
 }
@@ -95,7 +96,7 @@ if (!function_exists('reactivateEmployee')) {
         $cur->execute([$employee_id]);
         $before = $cur->fetch(PDO::FETCH_ASSOC);
         if (!$before) {
-            throw new InvalidArgumentException('Employee not found.');
+            throw new InvalidArgumentException(t('Employee not found.'));
         }
 
         $pdo->prepare("UPDATE employees SET status = 'active', employment_status = 'active', inactivation_reason = NULL, updated_by = ? WHERE employee_id = ?")

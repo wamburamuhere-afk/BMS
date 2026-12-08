@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/online_order_record.php — the record of an online order from Accept to receipt, shared by
  * the restaurant online menu and the retail online shop (retail_online_shop_plan.md, "Online order
@@ -83,7 +84,7 @@ if (!function_exists('oorAcceptToHeld')) {
      */
     function oorAcceptToHeld(PDO $pdo, array $o, int $uid, int $linkCustomerId = 0): array
     {
-        if (oorIsTableOrder($o)) throw new RuntimeException('A table order joins its table, not a held order.');
+        if (oorIsTableOrder($o)) throw new RuntimeException(t('A table order joins its table, not a held order.'));
         $name  = trim((string)($o['customer_name'] ?? ''));
         $phone = trim((string)($o['customer_phone'] ?? ''));
         $cust  = ['customer_id' => null, 'created' => false, 'customer_name' => $name];

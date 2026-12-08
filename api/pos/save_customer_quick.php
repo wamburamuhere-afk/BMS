@@ -23,12 +23,12 @@ if (!isAuthenticated()) {
 }
 if (!canCreate('customers')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied: you cannot create customers']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied: you cannot create customers')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
@@ -47,12 +47,12 @@ $phone         = trim($body['phone']         ?? '');
 
 if ($customer_name === '') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Customer name is required']);
+    echo json_encode(['success' => false, 'message' => t('Customer name is required')]);
     exit;
 }
 if (mb_strlen($customer_name) > 191) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Customer name is too long (max 191 characters)']);
+    echo json_encode(['success' => false, 'message' => t('Customer name is too long (max 191 characters)')]);
     exit;
 }
 
@@ -85,5 +85,5 @@ try {
 } catch (Throwable $e) {
     error_log('save_customer_quick.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

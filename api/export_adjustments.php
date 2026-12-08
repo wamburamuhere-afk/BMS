@@ -8,7 +8,7 @@ require_once __DIR__ . '/../roots.php';
 
 // Check permissions
 if (!isset($_SESSION['user_id'])) {
-    die("Unauthorized access");
+    die(t('Unauthorized access'));
 }
 
 try {
@@ -30,7 +30,7 @@ try {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, ['Date', 'Reference #', 'SKU', 'Product Name', wLabel('Warehouse', 'Shop'), 'Location', 'Type', 'Quantity', 'Unit', 'Unit Cost', 'Total Value', 'Reason', 'Adjusted By', 'Notes']);
+    fputcsv($output, ['Date', 'Reference #', 'SKU', t('Product Name'), wLabel('Warehouse', 'Shop'), 'Location', 'Type', 'Quantity', 'Unit', 'Unit Cost', t('Total Value'), 'Reason', t('Adjusted By'), 'Notes']);
 
     // Build query
     $query = "
@@ -125,5 +125,5 @@ try {
     exit();
 
 } catch (PDOException $e) {
-    die("Export Failed: " . $e->getMessage());
+    die(strtr(t('Export Failed: {0}'), ['{0}' => $e->getMessage()]));
 }

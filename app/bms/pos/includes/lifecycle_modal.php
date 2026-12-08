@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * Shared "New HR Action" modal + JS (Tier 1 — employee lifecycle).
  * Included by hr_actions.php and employee_details.php so the form logic
@@ -276,8 +277,8 @@ if (projectsModuleActive()) {
         (REQUIRED[t] || []).forEach(id => $('#' + id).prop('required', true));
         // For "Department Leadership" the top Employee picker IS the leader.
         $('#lc_employee_label').html(t === 'leadership'
-            ? 'Leader (Employee) <span class="text-danger">*</span>'
-            : 'Employee <span class="text-danger">*</span>');
+            ? ''+<?= tj('Leader (Employee)') ?>+' <span class="text-danger">*</span>'
+            : ''+<?= tj('Employee') ?>+' <span class="text-danger">*</span>');
         if (t === 'leadership') $('#lc_current').addClass('d-none');
     }
 
@@ -350,7 +351,7 @@ if (projectsModuleActive()) {
     }
     $(document).on('change', '#lc_ldr_department', function () {
         const deptId = $(this).val();
-        if (!deptId) { $('#lc_ldr_current').html('Pick a department to see its current leadership.'); return; }
+        if (!deptId) { $('#lc_ldr_current').html(<?= tj('Pick a department to see its current leadership.') ?>); return; }
         // Auto-title if blank
         if (!$('#lc_title').val()) {
             const dn = $(this).find('option:selected').text();
@@ -375,7 +376,7 @@ if (projectsModuleActive()) {
         $('#lc_current').addClass('d-none');
         if (!PRESELECTED) $('#lc_employee').val(null).trigger('change.select2');
         $('#lc_ldr_assistant').val(null).trigger('change.select2');
-        $('#lc_ldr_current').html('Pick a department to see its current leadership.');
+        $('#lc_ldr_current').html(<?= tj('Pick a department to see its current leadership.') ?>);
         $('.lc-group').addClass('d-none');
     });
 
@@ -385,7 +386,7 @@ if (projectsModuleActive()) {
         if (t === 'transfer' && !$('#lc_new_department').val() && !$('#lc_new_project').val()) {
             const transferMsg = $('#lc_new_project').length
                 ? 'A transfer needs a new department and/or a new project.'
-                : 'A transfer needs a new department.';
+                : <?= tj('A transfer needs a new department.') ?>;
             Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: transferMsg });
             return;
         }
@@ -395,7 +396,7 @@ if (projectsModuleActive()) {
         }
         const btn = $(this).find('[type="submit"]');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: '<?= buildUrl('api/add_lifecycle_event.php') ?>',
             type: 'POST',

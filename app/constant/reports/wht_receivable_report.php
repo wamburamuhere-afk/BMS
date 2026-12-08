@@ -14,7 +14,7 @@ autoEnforcePermission('tax_report');
 $date_from   = $_GET['date_from'] ?? date('Y-m-01');
 $date_to     = $_GET['date_to']   ?? date('Y-m-t');
 $currency    = get_setting('currency', 'TZS');
-$company     = get_setting('company_name') ?: 'Business Management System';
+$company     = get_setting('company_name') ?: t('Business Management System');
 $company_tin = get_setting('company_tax_id', '');
 
 // Per-customer WHT withheld from us in the period (completed payments only).
@@ -42,20 +42,20 @@ $cf = fn($v) => $currency . ' ' . number_format((float)$v, 2);
 
 <div class="container-fluid py-4">
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">WITHHOLDING TAX CREDIT REPORT</h2>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('WITHHOLDING TAX CREDIT REPORT') ?></h2>
         <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= safe_output($company) ?><?= $company_tin ? ' &middot; TIN ' . safe_output($company_tin) : '' ?></p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">WHT withheld from us &middot; Period: <?= date('d M Y', strtotime($date_from)) ?> &ndash; <?= date('d M Y', strtotime($date_to)) ?></p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('WHT withheld from us · Period:') ?> <?= date('d M Y', strtotime($date_from)) ?> &ndash; <?= date('d M Y', strtotime($date_to)) ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-cash-stack me-2"></i>Withholding Tax Credit</h2>
-            <p class="text-muted mb-0">WHT your customers withheld from you, by customer — the credit you reclaim from TRA</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-cash-stack me-2"></i><?= t('Withholding Tax Credit') ?></h2>
+            <p class="text-muted mb-0"><?= t('WHT your customers withheld from you, by customer — the credit you reclaim from TRA') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print</button>
+            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
 
@@ -66,7 +66,7 @@ $cf = fn($v) => $currency . ' ' . number_format((float)$v, 2);
                     <input type="date" name="date_from" class="form-control" value="<?= htmlspecialchars($date_from) ?>"></div>
                 <div class="col-md-4"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('To') ?></label>
                     <input type="date" name="date_to" class="form-control" value="<?= htmlspecialchars($date_to) ?>"></div>
-                <div class="col-md-4"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> Apply</button></div>
+                <div class="col-md-4"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> <?= t('Apply') ?></button></div>
             </form>
         </div>
     </div>
@@ -74,15 +74,15 @@ $cf = fn($v) => $currency . ' ' . number_format((float)$v, 2);
     <div class="row g-3 mb-4">
         <?php foreach ([['Total WHT Credit', $cf($total_wht)], ['Taxable Base', $cf($total_base)], ['Customers', number_format(count($rows))], ['Payments', number_format($total_docs)]] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" style="color:#0d6efd;"><?= $c[1] ?></h4></div></div></div>
         <?php endforeach; ?>
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center">
-            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i>WHT Withheld From Us, by Customer</h6>
-            <span class="badge" style="background:#cfe2ff;color:#084298;">PAYMENT BASIS</span>
+            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i><?= t('WHT Withheld From Us, by Customer') ?></h6>
+            <span class="badge" style="background:#cfe2ff;color:#084298;"><?= t('PAYMENT BASIS') ?></span>
         </div>
         <div class="card-body p-0"><div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="whtrTable">
@@ -103,7 +103,7 @@ $cf = fn($v) => $currency . ' ' . number_format((float)$v, 2);
                     <?php endforeach; ?>
                 </tbody>
                 <tfoot class="table-light fw-bold"><tr>
-                    <td colspan="3" class="ps-3">GRAND TOTAL</td>
+                    <td colspan="3" class="ps-3"><?= t('GRAND TOTAL') ?></td>
                     <td class="text-end"><?= $cf($total_base) ?></td>
                     <td class="text-end"><?= $cf($total_wht) ?></td>
                     <td class="pe-3 text-end"><?= (int)$total_docs ?></td>
@@ -137,7 +137,7 @@ $(function () {
         $('#whtrTable').DataTable({
             responsive: false, scrollX: false, pageLength: 25, order: [[4, 'desc']],
             dom: 'rtip', columnDefs: [{ targets: [3, 4, 5], className: 'text-end' }],
-            language: { emptyTable: 'No withholding-tax credit recorded for this period.', zeroRecords: 'No matching customers.' }
+            language: { emptyTable: <?= tj('No withholding-tax credit recorded for this period.') ?>, zeroRecords: <?= tj('No matching customers.') ?> }
         });
     }
     if (typeof logReportAction === 'function') logReportAction('Viewed WHT Credit Report', 'Loaded withholding-tax credit report');

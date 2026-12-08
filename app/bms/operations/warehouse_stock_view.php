@@ -24,7 +24,7 @@ if ($warehouse_id <= 0 || $project_id <= 0) {
 require_once __DIR__ . '/../../../core/warehouse_scope.php';
 if (!userCan('warehouse', $warehouse_id)) {
     if (!headers_sent()) http_response_code(403);
-    die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+    die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 // Validate warehouse belongs to project
@@ -43,7 +43,7 @@ if (!$warehouse) {
 $proj_stmt = $pdo->prepare("SELECT project_name, contract_number FROM projects WHERE project_id = ?");
 $proj_stmt->execute([$project_id]);
 $proj_row     = $proj_stmt->fetch(PDO::FETCH_ASSOC) ?: [];
-$project_name = $proj_row['project_name'] ?: 'Project';
+$project_name = $proj_row['project_name'] ?: t('Project');
 $contract_no  = $proj_row['contract_number'] ?? '';
 
 $company_name = getSetting('company_name', 'BMS');
@@ -148,7 +148,7 @@ function moveBadge($type) {
         'production_out' => ['warning',   'Production Out'],
     ];
     $cfg = $map[$type] ?? ['dark', ucwords(str_replace('_', ' ', $type))];
-    return '<span class="badge bg-' . $cfg[0] . '">' . htmlspecialchars($cfg[1]) . '</span>';
+    return '<span class="badge bg-' . $cfg[0] . '">' . htmlspecialchars(t($cfg[1])) . '</span>';
 }
 
 $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
@@ -249,7 +249,7 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
 <!-- Print header/footer (hidden on screen, printed via JS) -->
 <div id="whPrintHeader" style="display:none;">
     <?php if (!empty($company_logo)): ?>
-        <img src="<?= getUrl($company_logo) ?>" alt="Logo">
+        <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
     <?php endif; ?>
     <h1><?= htmlspecialchars($company_name) ?></h1>
     <h2 id="printSectionHeading"><?= t('Stock Summary') ?></h2>
@@ -634,7 +634,7 @@ function attachLengthButtons(tableId) {
     });
     $hdr.prepend(
         '<div class="d-flex align-items-center gap-2 no-print me-auto">'
-      + '<small class="text-muted">Show:</small>'
+      + '<small class="text-muted">'+<?= tj('Show:') ?>+'</small>'
       + '<select class="form-select form-select-sm dt-len-select" style="width:75px;" data-table="' + tableId + '">' + opts + '</select>'
       + '</div>'
     );

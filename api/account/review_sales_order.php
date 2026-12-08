@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canReview('sales_orders')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to review sales orders']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to review sales orders')]);
     exit;
 }
 
@@ -53,7 +53,7 @@ try {
     }
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Sales Order marked as reviewed.']);
+    echo json_encode(['success' => true, 'message' => t('Sales Order marked as reviewed.')]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

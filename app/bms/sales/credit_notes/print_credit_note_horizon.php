@@ -267,7 +267,7 @@ $accent = getSetting('print_template_color_cn_horizon', '#1F5AA8');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($it['sku']) ? htmlspecialchars($it['sku']) : '—' ?></td>
-                <td><?= caseFormat($it['description'] ?? 'Item') ?></td>
+                <td><?= caseFormat($it['description'] ?? t('Item')) ?></td>
                 <td class="text-right"><?= rtrim(rtrim(number_format($it['quantity'], 2), '0'), '.') ?></td>
                 <td class="text-right"><?= number_format($it['unit_price'], 2) ?></td>
                 <td class="text-center"><?= ((float)$it['tax_rate'] == 18) ? '18%' : '—' ?></td>
@@ -291,7 +291,7 @@ $accent = getSetting('print_template_color_cn_horizon', '#1F5AA8');
 
         <div class="totals">
             <div class="totals-row"><span><?= htmlspecialchars(t('Subtotal:')) ?></span><span><?= $currency ?> <?= number_format($cn['subtotal_amount'], 2) ?></span></div>
-            <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($cn['total_tax'], 2) ?></span></div>
+            <div class="totals-row"><span><?= t('VAT (18%):') ?></span><span><?= $currency ?> <?= number_format($cn['total_tax'], 2) ?></span></div>
             <div class="totals-row grand-total"><span><?= htmlspecialchars(t('TOTAL CREDIT:')) ?></span><span><?= $currency ?> <?= number_format($cn['grand_total'], 2) ?></span></div>
         </div>
     </div>

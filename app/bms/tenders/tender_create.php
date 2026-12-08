@@ -19,7 +19,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
         $check = $pdo->prepare("SELECT COUNT(*) FROM tenders WHERE tender_no = ?");
         $check->execute([$tender_no]);
         if ($check->fetchColumn() > 0) {
-            throw new Exception("Tender Number '$tender_no' already exists. Please use a unique number.");
+            throw new Exception(strtr(t('Tender Number \'{0}\' already exists. Please use a unique number.'), ['{0}' => $tender_no]));
         }
 
         $customer_id = (!empty($_POST['procuring_entity_id']) && is_numeric($_POST['procuring_entity_id']))
@@ -42,11 +42,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
             $real_mime = (new finfo(FILEINFO_MIME_TYPE))->file($_FILES['tender_document']['tmp_name']);
 
             if (!in_array($file_ext, $allowed_ext, true))
-                throw new Exception('Tender document type not allowed. Accepted: ' . implode(', ', $allowed_ext));
+                throw new Exception(t('Tender document type not allowed. Accepted: ') . implode(', ', $allowed_ext));
             if (!in_array($real_mime, $allowed_mime, true))
-                throw new Exception('Tender document content does not match an allowed file type.');
+                throw new Exception(t('Tender document content does not match an allowed file type.'));
             if ($_FILES['tender_document']['size'] > 20 * 1024 * 1024)
-                throw new Exception('Tender document exceeds the 20 MB size limit.');
+                throw new Exception(t('Tender document exceeds the 20 MB size limit.'));
 
             $upload_dir = ROOT_DIR . '/uploads/tenders/';
             if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
         $ward_input    = $_POST['ward'] ?? null;
 
         // Phase 3 – currency & Participation Fee (document purchase fee paid to participate)
-        $currency_choice    = $_POST['currency_choice'] ?? 'Tshs';
+        $currency_choice    = $_POST['currency_choice'] ?? t('Tshs');
         $entrance_fee_tzs   = null;
         $entrance_fee_usd   = null;
         if ($currency_choice === 'Tshs') {
@@ -80,12 +80,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
             $primary_amount   = $entrance_fee_tzs;
         }
 
-        $category     = ($_POST['tender_category']     === 'Other') ? ($_POST['tender_category_other']     ?? 'Other') : $_POST['tender_category'];
-        $sub_category = ($_POST['tender_sub_category'] === 'Other') ? ($_POST['tender_sub_category_other'] ?? 'Other') : $_POST['tender_sub_category'];
-        $type         = ($_POST['tender_type']         === 'Other') ? ($_POST['tender_type_other']         ?? 'Other') : $_POST['tender_type'];
+        $category     = ($_POST['tender_category']     === 'Other') ? ($_POST['tender_category_other']     ?? t('Other')) : $_POST['tender_category'];
+        $sub_category = ($_POST['tender_sub_category'] === 'Other') ? ($_POST['tender_sub_category_other'] ?? t('Other')) : $_POST['tender_sub_category'];
+        $type         = ($_POST['tender_type']         === 'Other') ? ($_POST['tender_type_other']         ?? t('Other')) : $_POST['tender_type'];
 
-        $discipline = ($_POST['discipline'] === 'Other') ? ($_POST['discipline_other'] ?? 'Other') : $_POST['discipline'];
-        $role       = ($_POST['tender_role'] === 'Other') ? ($_POST['tender_role_other'] ?? 'Other') : $_POST['tender_role'];
+        $discipline = ($_POST['discipline'] === 'Other') ? ($_POST['discipline_other'] ?? t('Other')) : $_POST['discipline'];
+        $role       = ($_POST['tender_role'] === 'Other') ? ($_POST['tender_role_other'] ?? t('Other')) : $_POST['tender_role'];
 
         $stmt = $pdo->prepare("
             INSERT INTO tenders (
@@ -145,7 +145,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !empty($_SERVER['HTTP_X_REQUESTED_W
 
         logActivity($pdo, $_SESSION['user_id'], 'Create tender', "User created a new tender: $tender_no (ID $tender_id)");
 
-        echo json_encode(['success' => true, 'message' => "Tender <b>$tender_no</b> has been registered successfully.", 'redirect' => getUrl('tenders')]);
+        echo json_encode(['success' => true, 'message' => strtr(t('Tender <b>{0}</b> has been registered successfully.'), ['{0}' => $tender_no]), 'redirect' => getUrl('tenders')]);
     } catch (Exception $e) {
         echo json_encode(['success' => false, 'message' => $e->getMessage()]);
     }
@@ -177,7 +177,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
         <div class="col-lg-8 mx-auto">
             <div class="card border-0 shadow-lg overflow-hidden" style="border-radius:15px;">
                 <div class="card-header bg-primary text-white p-4">
-                    <h5 class="fw-bold mb-0 text-white"><i class="bi bi-file-earmark-plus me-2"></i>Register New Tender</h5>
+                    <h5 class="fw-bold mb-0 text-white"><i class="bi bi-file-earmark-plus me-2"></i><?= t('Register New Tender') ?></h5>
                     <!-- Phase indicator -->
                     <div class="d-flex gap-2 mt-3" id="phase-indicator">
                         <span class="badge bg-white text-primary px-3 py-2" id="ind-1"></span>
@@ -203,49 +203,49 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                             <div class="col-12"><h5 class="fw-bold text-primary mb-3"><?= t('Institution Details') ?></h5></div>
                             <div class="row g-4">
                                 <div class="col-md-9">
-                                    <label class="form-label fw-bold text-dark">Name of Procuring Entity <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold text-dark"><?= t('Name of Procuring Entity') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-creatable" name="procuring_entity_name" id="procuring_entity" required>
-                                        <option value="">-- Start typing or search from customers --</option>
+                                        <option value="">-- <?= t('Start typing or search from customers') ?> --</option>
                                         <?php foreach ($customers as $customer): ?>
                                             <option value="<?= safe_output($customer['customer_name']) ?>"
                                                     data-customer-id="<?= $customer['customer_id'] ?>">
                                                 <?= caseFormat($customer['customer_name']) ?><?= !empty($customer['company_name']) ? ' (' . caseFormat($customer['company_name']) . ')' : '' ?>
                                             </option>
                                         <?php endforeach; ?>
-                                        <option value="ADD_NEW_CUSTOMER" class="fw-bold text-primary">--- CREATE NEW CUSTOMER ---</option>
+                                        <option value="ADD_NEW_CUSTOMER" class="fw-bold text-primary">--- <?= t('CREATE NEW CUSTOMER') ?> ---</option>
                                     </select>
-                                    <div class="invalid-feedback">Procuring entity is required.</div>
+                                    <div class="invalid-feedback"><?= t('Procuring entity is required.') ?></div>
                                 </div>
                                 <div class="col-md-3">
                                     <label class="form-label fw-bold"><?= t('Acronym') ?></label>
-                                    <input type="text" class="form-control" name="acronym" id="acronym_field" placeholder="e.g. TANROADS">
+                                    <input type="text" class="form-control" name="acronym" id="acronym_field" placeholder="<?= htmlspecialchars(t('e.g. TANROADS')) ?>">
                                 </div>
                                 <!-- Hidden: tracks the linked customer ID for autofill -->
                                 <input type="hidden" name="procuring_entity_id" id="procuring_entity_id" value="">
 
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Country <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Country') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="country" id="country" placeholder="<?= t('Your country') ?>" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Region <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Region') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="region" id="region" placeholder="<?= t('Your region') ?>" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">District <span class="text-danger">*</span> your district</label>
+                                    <label class="form-label fw-bold"><?= t('District') ?> <span class="text-danger">*</span> <?= t('your district') ?></label>
                                     <input type="text" class="form-control" name="district" id="district" placeholder="" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Council <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="council" id="council" placeholder="your council" required>
+                                    <label class="form-label fw-bold"><?= t('Council') ?> <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="council" id="council" placeholder="<?= htmlspecialchars(t('your council')) ?>" required>
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label fw-bold">Ward <span class="text-danger">*</span></label>
-                                    <input type="text" class="form-control" name="ward" id="ward" placeholder="your ward" required>
+                                    <label class="form-label fw-bold"><?= t('Ward') ?> <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="ward" id="ward" placeholder="<?= htmlspecialchars(t('your ward')) ?>" required>
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Contact Number <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Contact Number') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="contact_number" id="contact_number" placeholder="+255-765-272-200" required>
                                 </div>
                                 <div class="col-md-4">
@@ -264,26 +264,26 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                             <div class="col-12"><h5 class="fw-bold text-primary mb-3"><?= t('Tender Details') ?></h5></div>
                             <div class="row g-4">
                                 <div class="col-12">
-                                    <label class="form-label fw-bold">Tender Description <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Description') ?> <span class="text-danger">*</span></label>
                                     <textarea class="form-control" name="tender_description" rows="2" placeholder="<?= t('Describe the tender scope...') ?>" required></textarea>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Tender NO <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender NO') ?> <span class="text-danger">*</span></label>
                                     <input type="text" class="form-control" name="tender_no" placeholder="<?= t('TR/001/...') ?>" required>
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label fw-bold"><?= t('NeST Reference') ?></label>
-                                    <input type="text" class="form-control" name="nest_reference" placeholder="reference on nest.go.tz, once listed">
+                                    <input type="text" class="form-control" name="nest_reference" placeholder="<?= htmlspecialchars(t('reference on nest.go.tz, once listed')) ?>">
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Tender Category <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Category') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-basic select-with-other" name="tender_category" id="tender_category" data-other-target="#tender_category_other_wrapper" required>
-                                        <option value="">Select Category</option>
-                                        <option value="Goods">Goods</option>
-                                        <option value="Works">Works</option>
-                                        <option value="Consultancy">Consultancy</option>
-                                        <option value="Non-consultancy">Non-consultancy</option>
-                                        <option value="Other">Other (Specify)</option>
+                                        <option value=""><?= t('Select Category') ?></option>
+                                        <option value="Goods"><?= t('Goods') ?></option>
+                                        <option value="Works"><?= t('Works') ?></option>
+                                        <option value="Consultancy"><?= t('Consultancy') ?></option>
+                                        <option value="Non-consultancy"><?= t('Non-consultancy') ?></option>
+                                        <option value="Other"><?= t('Other (Specify)') ?></option>
                                     </select>
                                     <div id="tender_category_other_wrapper" class="d-none mt-1">
                                         <div class="input-group">
@@ -294,14 +294,14 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                 </div>
 
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Tender Sub Category <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Sub Category') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-no-search select-with-other" name="tender_sub_category" id="tender_sub_category" data-other-target="#tender_sub_category_other_wrapper" required>
-                                        <option value="">Select Sub Category</option>
-                                        <option value="Framework">Framework</option>
-                                        <option value="Closed Framework">Closed Framework</option>
-                                        <option value="Contract">Contract</option>
-                                        <option value="Pre-Qualification">Pre-Qualification</option>
-                                        <option value="Other">Other (Specify)</option>
+                                        <option value=""><?= t('Select Sub Category') ?></option>
+                                        <option value="Framework"><?= t('Framework') ?></option>
+                                        <option value="Closed Framework"><?= t('Closed Framework') ?></option>
+                                        <option value="Contract"><?= t('Contract') ?></option>
+                                        <option value="Pre-Qualification"><?= t('Pre-Qualification') ?></option>
+                                        <option value="Other"><?= t('Other (Specify)') ?></option>
                                     </select>
                                     <div id="tender_sub_category_other_wrapper" class="d-none mt-1">
                                         <div class="input-group">
@@ -311,12 +311,12 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                     </div>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Type <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Type') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-no-search select-with-other" name="tender_type" id="tender_type" data-other-target="#tender_type_other_wrapper" required>
-                                        <option value="">Select Type</option>
-                                        <option value="Framework">Framework</option>
-                                        <option value="Contract">Contract</option>
-                                        <option value="Other">Other (Specify)</option>
+                                        <option value=""><?= t('Select Type') ?></option>
+                                        <option value="Framework"><?= t('Framework') ?></option>
+                                        <option value="Contract"><?= t('Contract') ?></option>
+                                        <option value="Other"><?= t('Other (Specify)') ?></option>
                                     </select>
                                     <div id="tender_type_other_wrapper" class="d-none mt-1">
                                         <div class="input-group">
@@ -331,7 +331,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                     <input type="text" class="form-control" name="duration" placeholder="<?= t('Total days') ?>">
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label fw-bold">Submission Deadline <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Submission Deadline') ?> <span class="text-danger">*</span></label>
                                     <input type="date" class="form-control" name="submission_deadline" required>
                                 </div>
                                 <div class="col-md-4">
@@ -341,20 +341,20 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                 <div class="col-md-4">
                                     <label class="form-label fw-bold"><?= t('Bid Validity (days)') ?></label>
                                     <input type="number" min="1" class="form-control" name="bid_validity_days" value="90" placeholder="90">
-                                    <small class="text-muted fst-italic">Used in the Form of Tender letter's validity paragraph.</small>
+                                    <small class="text-muted fst-italic"><?= t('Used in the Form of Tender letter\'s validity paragraph.') ?></small>
                                 </div>
 
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Discipline <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Discipline') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-basic select-with-other" name="discipline" id="discipline" data-other-target="#discipline_other_wrapper" required>
-                                        <option value="">Select Discipline</option>
-                                        <option value="Electrical works">Electrical works</option>
-                                        <option value="Civil Works">Civil Works</option>
-                                        <option value="Building Work">Building Work</option>
-                                        <option value="Mechanical works">Mechanical works</option>
-                                        <option value="Telecommunication">Telecommunication</option>
-                                        <option value="Renewable Energy works">Renewable Energy works</option>
-                                        <option value="Other">Other (Specify...)</option>
+                                        <option value=""><?= t('Select Discipline') ?></option>
+                                        <option value="Electrical works"><?= t('Electrical works') ?></option>
+                                        <option value="Civil Works"><?= t('Civil Works') ?></option>
+                                        <option value="Building Work"><?= t('Building Work') ?></option>
+                                        <option value="Mechanical works"><?= t('Mechanical works') ?></option>
+                                        <option value="Telecommunication"><?= t('Telecommunication') ?></option>
+                                        <option value="Renewable Energy works"><?= t('Renewable Energy works') ?></option>
+                                        <option value="Other"><?= t('Other (Specify...)') ?></option>
                                     </select>
                                     <div id="discipline_other_wrapper" class="d-none mt-1">
                                         <div class="input-group">
@@ -364,15 +364,15 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                     </div>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-bold">Tender Role <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Tender Role') ?> <span class="text-danger">*</span></label>
                                     <select class="form-select select2-basic select-with-other" name="tender_role" id="tender_role" data-other-target="#tender_role_other_wrapper" required>
-                                        <option value="">Select Role</option>
-                                        <option value="Main Contractor">Main Contractor</option>
-                                        <option value="Sub-Contractor">Sub-Contractor</option>
-                                        <option value="Lead Consultant">Lead Consultant</option>
-                                        <option value="Sub-Consultant">Sub-Consultant</option>
-                                        <option value="Joint Venture Partner">Joint Venture Partner</option>
-                                        <option value="Other">Other (Specify...)</option>
+                                        <option value=""><?= t('Select Role') ?></option>
+                                        <option value="Main Contractor"><?= t('Main Contractor') ?></option>
+                                        <option value="Sub-Contractor"><?= t('Sub-Contractor') ?></option>
+                                        <option value="Lead Consultant"><?= t('Lead Consultant') ?></option>
+                                        <option value="Sub-Consultant"><?= t('Sub-Consultant') ?></option>
+                                        <option value="Joint Venture Partner"><?= t('Joint Venture Partner') ?></option>
+                                        <option value="Other"><?= t('Other (Specify...)') ?></option>
                                     </select>
                                     <div id="tender_role_other_wrapper" class="d-none mt-1">
                                         <div class="input-group">
@@ -385,7 +385,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                 <div class="col-12">
                                     <label class="form-label fw-bold"><?= t('Attach Tender Docs / Others') ?></label>
                                     <input type="file" class="form-control" name="tender_document">
-                                    <small class="text-muted fst-italic">Upload any additional documents related to this tender invitation.</small>
+                                    <small class="text-muted fst-italic"><?= t('Upload any additional documents related to this tender invitation.') ?></small>
                                 </div>
                             </div>
                         </div>
@@ -393,14 +393,14 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                         <!-- ======== PHASE 3: Tender Participation Fee ======== -->
                         <div class="wizard-phase d-none" id="phase-3">
                             <div class="col-12">
-                                <h5 class="fw-bold text-primary mb-1"><i class="bi bi-ticket-perforated me-2"></i>Tender Participation Fee</h5>
-                                <p class="text-muted small mb-3">The fee paid to purchase tender documents and participate. This is <strong>not</strong> the bid/contract amount — that is recorded later at the Financial Submission stage.</p>
+                                <h5 class="fw-bold text-primary mb-1"><i class="bi bi-ticket-perforated me-2"></i><?= t('Tender Participation Fee') ?></h5>
+                                <p class="text-muted small mb-3"><?= t('The fee paid to purchase tender documents and participate. This is') ?> <strong>not</strong> <?= t('the bid/contract amount — that is recorded later at the Financial Submission stage.') ?></p>
                             </div>
                             <div class="row g-4">
 
                                 <!-- Currency Selector -->
                                 <div class="col-12">
-                                    <label class="form-label fw-bold">Currency <span class="text-danger">*</span></label>
+                                    <label class="form-label fw-bold"><?= t('Currency') ?> <span class="text-danger">*</span></label>
                                     <div class="d-flex gap-4 flex-wrap mt-1">
                                         <div class="form-check">
                                             <input class="form-check-input" type="radio" name="currency_choice" id="cur_tzs" value="Tshs" checked>
@@ -421,14 +421,14 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                 <div id="section_tzs" class="col-12">
                                     <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                                         <div class="card-header bg-primary text-white py-2 px-3 fw-bold">
-                                            <i class="bi bi-cash me-2"></i>Tshs — Participation Fee
+                                            <i class="bi bi-cash me-2"></i><?= t('Tshs — Participation Fee') ?>
                                         </div>
                                         <div class="card-body p-3">
                                             <div class="row g-3">
                                                 <div class="col-md-12">
-                                                    <label class="form-label fw-bold">Participation Fee (Tshs) <span class="text-danger">*</span></label>
+                                                    <label class="form-label fw-bold"><?= t('Participation Fee (Tshs)') ?> <span class="text-danger">*</span></label>
                                                     <div class="input-group">
-                                                        <span class="input-group-text bg-primary text-white fw-bold">Tshs</span>
+                                                        <span class="input-group-text bg-primary text-white fw-bold"><?= t('Tshs') ?></span>
                                                         <input type="number" step="0.01" min="0" class="form-control" name="tender_amount_tzs" id="tender_amount_tzs" placeholder="e.g. 50000000">
                                                     </div>
                                                 </div>
@@ -441,12 +441,12 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                                 <div id="section_usd" class="col-12 d-none">
                                     <div class="card border-0 rounded-3 overflow-hidden shadow-sm">
                                         <div class="card-header bg-success text-white py-2 px-3 fw-bold">
-                                            <i class="bi bi-currency-dollar me-2"></i>USD — Participation Fee
+                                            <i class="bi bi-currency-dollar me-2"></i><?= t('USD — Participation Fee') ?>
                                         </div>
                                         <div class="card-body p-3">
                                             <div class="row g-3">
                                                 <div class="col-md-12">
-                                                    <label class="form-label fw-bold">Participation Fee (USD) <span class="text-danger">*</span></label>
+                                                    <label class="form-label fw-bold"><?= t('Participation Fee (USD)') ?> <span class="text-danger">*</span></label>
                                                     <div class="input-group">
                                                         <span class="input-group-text bg-success text-white fw-bold">USD</span>
                                                         <input type="number" step="0.01" min="0" class="form-control" name="tender_amount_usd" id="tender_amount_usd" placeholder="e.g. 20000">
@@ -465,17 +465,17 @@ logActivity($pdo, $_SESSION['user_id'], 'View tender create form', 'User accesse
                     <!-- ======== Footer Buttons ======== -->
                     <div class="card-footer bg-light p-4 d-flex justify-content-between align-items-center">
                         <button type="button" class="btn btn-outline-secondary px-4 d-none" id="btn-prev" onclick="movePhase(-1)">
-                            <i class="bi bi-chevron-left"></i> Previous
+                            <i class="bi bi-chevron-left"></i> <?= t('Previous') ?>
                         </button>
                         <div class="ms-auto d-flex gap-2">
                             <a href="<?= getUrl('tenders') ?>" class="btn btn-secondary px-4 d-none" id="btn-cancel">
-                                Cancel
+                                <?= t('Cancel') ?>
                             </a>
                             <button type="button" class="btn btn-primary px-5" id="btn-next" onclick="movePhase(1)">
-                                Next Step <i class="bi bi-chevron-right ms-1"></i>
+                                <?= t('Next Step') ?> <i class="bi bi-chevron-right ms-1"></i>
                             </button>
                             <button type="button" class="btn btn-primary px-5 d-none" id="btn-submit">
-                                <i class="bi bi-check-circle me-1"></i> Finish &amp; Submit
+                                <i class="bi bi-check-circle me-1"></i> <?= t('Finish & Submit') ?>
                             </button>
                         </div>
                     </div>
@@ -502,7 +502,7 @@ function movePhase(dir) {
             else inp.classList.remove('is-invalid');
         });
         if (!valid) {
-            showError('Please fill in all required fields before proceeding to the next step.', currentPhase);
+            showError(<?= tj('Please fill in all required fields before proceeding to the next step.') ?>, currentPhase);
             return;
         }
     }
@@ -563,12 +563,12 @@ $(document).ready(function() {
             else inp.classList.remove('is-invalid');
         });
         if (!valid) {
-            showError('Please fill in all required fields in this step before submitting.');
+            showError(<?= tj('Please fill in all required fields in this step before submitting.') ?>);
             return;
         }
 
         const $btn = $(this);
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Saving...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>'+<?= tj('Saving...') ?>+'');
         hideError();
 
         const formData = new FormData(form);
@@ -584,7 +584,7 @@ $(document).ready(function() {
                 if (res.success) {
                     Swal.fire({
                         icon: 'success',
-                        title: 'Tender Registered!',
+                        title: <?= tj('Tender Registered!') ?>,
                         html: res.message,
                         confirmButtonColor: '#198754',
                         confirmButtonText: '<i class="bi bi-check-lg me-1"></i> OK',
@@ -594,22 +594,22 @@ $(document).ready(function() {
                     });
                 } else {
                     showError(res.message);
-                    $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Finish &amp; Submit');
+                    $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Finish & Submit') ?>+'');
                 }
             },
             error: function(xhr) {
                 let msg = 'An unexpected server error occurred. Please try again.';
                 try { const r = JSON.parse(xhr.responseText); if (r.message) msg = r.message; } catch(e) {}
                 showError(msg);
-                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Finish &amp; Submit');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Finish & Submit') ?>+'');
             }
         });
     });
 
     /* ---- Select2 init ---- */
-    $('.select2-basic').select2({ theme: 'bootstrap-5', placeholder: '-- Choose --', allowClear: true });
-    $('.select2-no-search').select2({ theme: 'bootstrap-5', placeholder: '-- Choose --', allowClear: true, minimumResultsForSearch: Infinity, dropdownParent: $('#phase-2') });
-    $('.select2-creatable').select2({ theme: 'bootstrap-5', placeholder: '-- Start typing or search --', allowClear: true, tags: true });
+    $('.select2-basic').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- Choose --') ?>, allowClear: true });
+    $('.select2-no-search').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- Choose --') ?>, allowClear: true, minimumResultsForSearch: Infinity, dropdownParent: $('#phase-2') });
+    $('.select2-creatable').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- Start typing or search --') ?>, allowClear: true, tags: true });
 
     /* ---- Currency toggle ---- */
     $('input[name="currency_choice"]').on('change', function() {

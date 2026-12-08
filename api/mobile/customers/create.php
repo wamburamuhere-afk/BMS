@@ -7,8 +7,8 @@ require_once __DIR__ . '/../../../core/code_generator.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canCreate('customers')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canCreate('customers')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 
 $body = $_POST;
@@ -33,7 +33,7 @@ if ($hasClientUuid) {
             $dupChk = $pdo->prepare("SELECT customer_id, customer_code, customer_name FROM customers WHERE client_uuid = ? LIMIT 1");
             $dupChk->execute([$client_uuid]);
             if ($dup = $dupChk->fetch(PDO::FETCH_ASSOC)) {
-                echo json_encode(['success' => true, 'idempotent' => true, 'customer_id' => (int)$dup['customer_id'], 'customer_code' => $dup['customer_code'], 'customer_name' => $dup['customer_name'], 'message' => 'Customer already exists.']);
+                echo json_encode(['success' => true, 'idempotent' => true, 'customer_id' => (int)$dup['customer_id'], 'customer_code' => $dup['customer_code'], 'customer_name' => $dup['customer_name'], 'message' => t('Customer already exists.')]);
                 exit;
             }
         } catch (PDOException $_idemp) { $client_uuid = ''; }
@@ -41,8 +41,8 @@ if ($hasClientUuid) {
 }
 
 $customer_name = trim($body['customer_name'] ?? '');
-if ($customer_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Customer name is required']); exit; }
-if (mb_strlen($customer_name) > 191) { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Customer name too long (max 191 characters)']); exit; }
+if ($customer_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Customer name is required')]); exit; }
+if (mb_strlen($customer_name) > 191) { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Customer name too long (max 191 characters)')]); exit; }
 
 $phone         = trim($body['phone']         ?? '');
 $email         = trim($body['email']         ?? '');
@@ -98,10 +98,10 @@ try {
         'customer_id'   => $customer_id,
         'customer_code' => $customer_code,
         'customer_name' => $customer_name,
-        'message'       => 'Customer created successfully',
+        'message'       => t('Customer created successfully'),
     ]);
 } catch (Throwable $e) {
     error_log('mobile/customers/create.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error']);
+    echo json_encode(['success'=>false,'message'=>t('Server error')]);
 }

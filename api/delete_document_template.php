@@ -3,16 +3,16 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../roots.php';
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
 
     if (!canDelete('document_templates')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to delete document templates');
+        throw new Exception(t('Access Denied: you do not have permission to delete document templates'));
     }
 
     $id = $_POST['id'] ?? null;
     if (!$id) {
-        throw new Exception("Template ID is required");
+        throw new Exception(t('Template ID is required'));
     }
 
     // Optionally delete the physical file too
@@ -29,7 +29,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Delete document template", "deleted document template with id $id");
 
-    echo json_encode(['success' => true, 'message' => "Template deleted successfully"]);
+    echo json_encode(['success' => true, 'message' => t('Template deleted successfully')]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }

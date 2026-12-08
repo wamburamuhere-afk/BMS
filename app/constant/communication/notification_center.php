@@ -41,12 +41,12 @@ if (!empty($user_data['notification_preferences'])) {
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-bell"></i> Notification Center</h2>
-                    <p class="text-muted mb-0">Manage your alerts and notification preferences</p>
+                    <h2><i class="bi bi-bell"></i> <?= t('Notification Center') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Manage your alerts and notification preferences') ?></p>
                 </div>
                 <div>
                     <button type="button" class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#preferencesModal">
-                        <i class="bi bi-gear"></i> Settings
+                        <i class="bi bi-gear"></i> <?= t('Settings') ?>
                     </button>
                 </div>
             </div>
@@ -61,7 +61,7 @@ if (!empty($user_data['notification_preferences'])) {
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="total-notifications">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Total Notifications</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Total Notifications') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-bell" style="font-size: 2rem;"></i>
@@ -77,7 +77,7 @@ if (!empty($user_data['notification_preferences'])) {
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="unread-count">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Unread Alerts</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Unread Alerts') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-envelope-exclamation" style="font-size: 2rem;"></i>
@@ -93,7 +93,7 @@ if (!empty($user_data['notification_preferences'])) {
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="high-priority-unread">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">High Priority</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('High Priority') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-exclamation-triangle" style="font-size: 2rem;"></i>
@@ -109,7 +109,7 @@ if (!empty($user_data['notification_preferences'])) {
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="today-count">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Today's Alerts</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Today\'s Alerts') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-calendar-check" style="font-size: 2rem;"></i>
@@ -125,13 +125,13 @@ if (!empty($user_data['notification_preferences'])) {
         <div class="col-lg-9">
             <div class="card shadow-sm mb-4">
                 <div class="card-header custom-table-header bg-light d-flex justify-content-between align-items-center py-3">
-                    <h5 class="mb-0"><i class="bi bi-list-ul"></i> Activity Log</h5>
+                    <h5 class="mb-0"><i class="bi bi-list-ul"></i> <?= t('Activity Log') ?></h5>
                     <div class="btn-group">
                         <button type="button" class="btn btn-success btn-sm" onclick="bulkAction('mark_all_read')">
-                            <i class="bi bi-check-all"></i> Mark All Read
+                            <i class="bi bi-check-all"></i> <?= t('Mark All Read') ?>
                         </button>
                         <button type="button" class="btn btn-outline-danger btn-sm" onclick="bulkAction('clear_all_read')">
-                            <i class="bi bi-trash"></i> Clear Read
+                            <i class="bi bi-trash"></i> <?= t('Clear Read') ?>
                         </button>
                     </div>
                 </div>
@@ -140,13 +140,13 @@ if (!empty($user_data['notification_preferences'])) {
                         <table id="notificationsTable" class="table table-hover align-middle" style="width:100%">
                             <thead class="bg-light text-muted small uppercase">
                                 <tr>
-                                    <th>S/NO</th>
-                                    <th>Content</th>
-                                    <th>Type</th>
-                                    <th>Priority</th>
-                                    <th>Status</th>
-                                    <th>Date</th>
-                                    <th class="text-end">Actions</th>
+                                    <th><?= t('S/NO') ?></th>
+                                    <th><?= t('Content') ?></th>
+                                    <th><?= t('Type') ?></th>
+                                    <th><?= t('Priority') ?></th>
+                                    <th><?= t('Status') ?></th>
+                                    <th><?= t('Date') ?></th>
+                                    <th class="text-end"><?= t('Actions') ?></th>
                                 </tr>
                             </thead>
                             <tbody class="small">
@@ -162,13 +162,13 @@ if (!empty($user_data['notification_preferences'])) {
         <div class="col-lg-3">
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-light py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> Filter Alerts</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> <?= t('Filter Alerts') ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Notification Type</label>
+                        <label class="form-label small text-muted"><?= t('Notification Type') ?></label>
                         <select class="form-select form-select-sm filter-input" id="filter_type">
-                            <option value="">All Types</option>
+                            <option value=""><?= t('All Types') ?></option>
                             <?php foreach ($notification_types as $type): ?>
                                 <option value="<?= htmlspecialchars($type) ?>"><?= ucfirst($type) ?></option>
                             <?php endforeach; ?>
@@ -176,30 +176,30 @@ if (!empty($user_data['notification_preferences'])) {
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Priority</label>
+                        <label class="form-label small text-muted"><?= t('Priority') ?></label>
                         <select class="form-select form-select-sm filter-input" id="filter_priority">
-                            <option value="">All Priorities</option>
-                            <option value="low">Low</option>
-                            <option value="medium">Medium</option>
-                            <option value="high">High</option>
+                            <option value=""><?= t('All Priorities') ?></option>
+                            <option value="low"><?= t('Low') ?></option>
+                            <option value="medium"><?= t('Medium') ?></option>
+                            <option value="high"><?= t('High') ?></option>
                         </select>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Status</label>
+                        <label class="form-label small text-muted"><?= t('Status') ?></label>
                         <select class="form-select form-select-sm filter-input" id="filter_status">
-                            <option value="">All Status</option>
-                            <option value="0">Unread Only</option>
-                            <option value="1">Read Only</option>
+                            <option value=""><?= t('All Status') ?></option>
+                            <option value="0"><?= t('Unread Only') ?></option>
+                            <option value="1"><?= t('Read Only') ?></option>
                         </select>
                     </div>
                     
                     <div class="d-grid gap-2">
                         <button type="button" class="btn btn-primary btn-sm" onclick="refreshTable()">
-                            Apply Filters
+                            <?= t('Apply Filters') ?>
                         </button>
                         <button type="button" class="btn btn-outline-secondary btn-sm" onclick="resetFilters()">
-                            Reset
+                            <?= t('Reset') ?>
                         </button>
                     </div>
                 </div>
@@ -208,7 +208,7 @@ if (!empty($user_data['notification_preferences'])) {
             <!-- Stats Chart -->
             <div class="card shadow-sm">
                 <div class="card-header bg-light py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up"></i> Overview</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up"></i> <?= t('Overview') ?></h6>
                 </div>
                 <div class="card-body">
                     <div style="height: 200px;">
@@ -225,49 +225,49 @@ if (!empty($user_data['notification_preferences'])) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Notification Settings</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><?= t('Notification Settings') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="preferencesForm">
                 <div class="modal-body">
                     <div class="row g-4">
                         <div class="col-md-6">
-                            <h6 class="border-bottom pb-2">Channels</h6>
+                            <h6 class="border-bottom pb-2"><?= t('Channels') ?></h6>
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" name="email_notifications" id="pref_email" <?= ($preferences['email_notifications'] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pref_email">Email Alerts</label>
+                                <label class="form-check-label" for="pref_email"><?= t('Email Alerts') ?></label>
                             </div>
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" name="push_notifications" id="pref_push" <?= ($preferences['push_notifications'] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pref_push">Browser Push</label>
+                                <label class="form-check-label" for="pref_push"><?= t('Browser Push') ?></label>
                             </div>
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" name="sms_notifications" id="pref_sms" <?= ($preferences['sms_notifications'] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pref_sms">SMS Notifications</label>
+                                <label class="form-check-label" for="pref_sms"><?= t('SMS Notifications') ?></label>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <h6 class="border-bottom pb-2">Alert Types</h6>
+                            <h6 class="border-bottom pb-2"><?= t('Alert Types') ?></h6>
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" name="loan_alerts" id="pref_loans" <?= ($preferences['loan_alerts'] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pref_loans">Loan Updates</label>
+                                <label class="form-check-label" for="pref_loans"><?= t('Loan Updates') ?></label>
                             </div>
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" name="payment_alerts" id="pref_payments" <?= ($preferences['payment_alerts'] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pref_payments">Payment Confirmations</label>
+                                <label class="form-check-label" for="pref_payments"><?= t('Payment Confirmations') ?></label>
                             </div>
                             <div class="form-check form-switch mb-2">
                                 <input class="form-check-input" type="checkbox" name="system_alerts" id="pref_system" <?= ($preferences['system_alerts'] ?? false) ? 'checked' : '' ?>>
-                                <label class="form-check-label" for="pref_system">System Maintenance</label>
+                                <label class="form-check-label" for="pref_system"><?= t('System Maintenance') ?></label>
                             </div>
                         </div>
                         <div class="col-12 mt-4">
-                            <h6 class="border-bottom pb-2">Quiet Hours</h6>
+                            <h6 class="border-bottom pb-2"><?= t('Quiet Hours') ?></h6>
                             <div class="row align-items-center">
                                 <div class="col-md-4">
                                     <div class="form-check form-switch">
                                         <input class="form-check-input" type="checkbox" name="quiet_hours_enabled" id="pref_quiet" <?= ($preferences['quiet_hours_enabled'] ?? false) ? 'checked' : '' ?>>
-                                        <label class="form-check-label" for="pref_quiet">Enable Quiet Period</label>
+                                        <label class="form-check-label" for="pref_quiet"><?= t('Enable Quiet Period') ?></label>
                                     </div>
                                 </div>
                                 <div class="col-md-4">
@@ -281,8 +281,8 @@ if (!empty($user_data['notification_preferences'])) {
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-primary">Save Changes</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Close') ?></button>
+                    <button type="submit" class="btn btn-primary"><?= t('Save Changes') ?></button>
                 </div>
             </form>
         </div>
@@ -347,7 +347,7 @@ $(document).ready(function() {
                 render: function(data, type, row) {
                     let related = '';
                     if (row.related_loan_id) {
-                        related = `<br><small class="text-primary"><i class="bi bi-link-45deg"></i> Loan #${row.related_loan_id} ${row.customer_name ? ' - ' + row.customer_name : ''}</small>`;
+                        related = `<br><small class="text-primary"><i class="bi bi-link-45deg"></i> ${<?= tj('Loan #') ?>}${row.related_loan_id} ${row.customer_name ? ' - ' + row.customer_name : ''}</small>`;
                     }
                     // The title opens the record it is about (and marks it read) — notification_open checks the link.
                     const open = NC_OPEN + '?id=' + encodeURIComponent(row.notification_id);
@@ -373,8 +373,8 @@ $(document).ready(function() {
             { 
                 data: 'is_read',
                 render: data => data == 1 
-                    ? '<span class="badge bg-light text-muted border px-3">Read</span>' 
-                    : '<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3">New</span>'
+                    ? '<span class="badge bg-light text-muted border px-3">'+<?= tj('Read') ?>+'</span>' 
+                    : '<span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3">'+<?= tj('New') ?>+'</span>'
             },
             { 
                 data: 'created_at',
@@ -386,11 +386,11 @@ $(document).ready(function() {
                 className: 'text-end',
                 render: function(data, type, row) {
                     let markReadBtn = row.is_read == 0 
-                        ? `<li><a class="dropdown-item text-success" href="javascript:void(0)" onclick="markRead(${row.notification_id})"><i class="bi bi-check-circle me-2"></i> Mark as Read</a></li>`
+                        ? `<li><a class="dropdown-item text-success" href="javascript:void(0)" onclick="markRead(${row.notification_id})"><i class="bi bi-check-circle me-2"></i> ${<?= tj('Mark as Read') ?>}</a></li>`
                         : '';
                     
                     let linkBtn = row.action_url 
-                        ? `<li><a class="dropdown-item" href="${NC_OPEN}?id=${encodeURIComponent(row.notification_id)}"><i class="bi bi-box-arrow-up-right me-2"></i> View Details</a></li>`
+                        ? `<li><a class="dropdown-item" href="${NC_OPEN}?id=${encodeURIComponent(row.notification_id)}"><i class="bi bi-box-arrow-up-right me-2"></i> ${<?= tj('View Details') ?>}</a></li>`
                         : '';
 
                     return `
@@ -402,7 +402,7 @@ $(document).ready(function() {
                             ${markReadBtn}
                             ${linkBtn}
                             ${(markReadBtn || linkBtn) ? '<li><hr class="dropdown-divider"></li>' : ''}
-                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteNotification(${row.notification_id})"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteNotification(${row.notification_id})"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>
                         </ul>
                     </div>`;
                 }
@@ -454,14 +454,14 @@ function markRead(id) {
 
 function deleteNotification(id) {
     Swal.fire({
-        title: 'Confirm Delete',
-        text: "Are you sure you want to delete this notification?",
+        title: <?= tj('Confirm Delete') ?>,
+        text: <?= tj('Are you sure you want to delete this notification?') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, Delete!',
-        cancelButtonText: 'Cancel'
+        confirmButtonText: <?= tj('Yes, Delete!') ?>,
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('/api/delete_notification.php', { notification_id: id }, function(res) {
@@ -470,8 +470,8 @@ function deleteNotification(id) {
                     refreshTable();
                     Swal.fire({
                         icon: 'success',
-                        title: 'Deleted!',
-                        text: 'Notification has been successfully removed from your list.',
+                        title: <?= tj('Deleted!') ?>,
+                        text: <?= tj('Notification has been successfully removed from your list.') ?>,
                         timer: 3000,
                         showConfirmButton: true,
                         confirmButtonText: 'OK',
@@ -480,8 +480,8 @@ function deleteNotification(id) {
                 } else {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: res.message || 'Could not be deleted',
+                        title: <?= tj('Error') ?>,
+                        text: res.message || <?= tj('Could not be deleted') ?>,
                         confirmButtonColor: '#6c757d'
                     });
                 }
@@ -492,9 +492,9 @@ function deleteNotification(id) {
 
 function bulkAction(action) {
     const isMarkRead = action === 'mark_all_read';
-    const title = isMarkRead ? 'Mark All as Read?' : 'Clear All Read?';
-    const text = isMarkRead ? 'Do you want to mark all notifications as read?' : 'Do you want to delete all read notifications?';
-    const confirmBtnText = isMarkRead ? 'Yes, Mark All' : 'Yes, Delete All';
+    const title = isMarkRead ? <?= tj('Mark All as Read?') ?> : <?= tj('Clear All Read?') ?>;
+    const text = isMarkRead ? <?= tj('Do you want to mark all notifications as read?') ?> : <?= tj('Do you want to delete all read notifications?') ?>;
+    const confirmBtnText = isMarkRead ? <?= tj('Yes, Mark All') ?> : <?= tj('Yes, Delete All') ?>;
     const icon = isMarkRead ? 'question' : 'warning';
     
     Swal.fire({
@@ -505,7 +505,7 @@ function bulkAction(action) {
         confirmButtonColor: isMarkRead ? '#28a745' : '#d33',
         cancelButtonColor: '#6c757d',
         confirmButtonText: confirmBtnText,
-        cancelButtonText: 'Cancel'
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('/api/notification_bulk_actions.php', { action: action }, function(res) {
@@ -513,8 +513,8 @@ function bulkAction(action) {
                     logReportAction('Bulk Notification Action', 'User performed ' + action.replace(/_/g, ' ') + ' on notifications');
                     refreshTable();
                     
-                    const successTitle = isMarkRead ? 'All Marked Read!' : 'All Read Deleted!';
-                    const successMsg = isMarkRead ? 'All notifications have been successfully marked as read.' : 'All read notifications have been permanently removed.';
+                    const successTitle = isMarkRead ? <?= tj('All Marked Read!') ?> : <?= tj('All Read Deleted!') ?>;
+                    const successMsg = isMarkRead ? <?= tj('All notifications have been successfully marked as read.') ?> : <?= tj('All read notifications have been permanently removed.') ?>;
                     
                     Swal.fire({
                         icon: 'success',
@@ -527,8 +527,8 @@ function bulkAction(action) {
                 } else {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: res.message || 'An error occurred',
+                        title: <?= tj('Error') ?>,
+                        text: res.message || <?= tj('An error occurred') ?>,
                         confirmButtonColor: '#6c757d'
                     });
                 }
@@ -573,7 +573,7 @@ function escapeHtml(text) {
 
 function showToast(type, message) {
     Swal.fire({
-        title: type === 'success' ? 'Success!' : (type === 'error' ? 'Error!' : 'Information'),
+        title: type === 'success' ? <?= tj('Success!') ?> : (type === 'error' ? <?= tj('Error!') ?> : <?= tj('Information') ?>),
         text: message,
         icon: type,
         timer: 3000,

@@ -3,7 +3,7 @@ require_once __DIR__ . '/../../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('crm_activities')) { echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('crm_activities')) { echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 try {
     $stmt = $pdo->prepare("
@@ -20,5 +20,5 @@ try {
     echo json_encode(['success' => true, 'updated' => $updated]);
 } catch (PDOException $e) {
     error_log('mark_overdue_activities error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

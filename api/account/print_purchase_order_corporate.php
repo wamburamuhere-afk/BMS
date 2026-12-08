@@ -184,7 +184,7 @@ $accent = getSetting('print_template_color_po_corporate', '#000000');
     <!-- COMPANY STRIP -->
     <div class="company-strip">
         <?php if (!empty($comp['logo'])): ?>
-        <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+        <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
         <?php endif; ?>
         <div>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>

@@ -106,7 +106,7 @@ if (!function_exists('helpPanelRender')) {
         <button type="button" class="btn btn-sm btn-link text-white text-decoration-none p-0 d-none" id="bhBack"><i class="bi bi-arrow-left me-1"></i><?= htmlspecialchars($s['back'], ENT_QUOTES, 'UTF-8') ?></button>
         <h5 class="offcanvas-title fw-bold mb-0 d-flex align-items-center gap-2 flex-grow-1" id="bmsHelpTitle"><i class="bi bi-question-circle"></i><span id="bhTitleText"><?= htmlspecialchars($s['help'], ENT_QUOTES, 'UTF-8') ?></span></h5>
         <span class="bh-ctx d-none" id="bhCtx"></span>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
     </div>
     <div class="offcanvas-body pt-3" id="bhBody">
         <div class="input-group mb-1" id="bhSearchWrap">

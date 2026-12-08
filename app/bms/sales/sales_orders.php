@@ -410,7 +410,7 @@ foreach ($orders as $order) {
                 <h3 class="fw-bold mb-1 text-dark text-uppercase"><?= htmlspecialchars(t('SALES ORDERS LIST')) ?></h3>
                 <p class="text-dark mb-0 small text-uppercase">
                     <?php if (!empty($filtered_customer_name)) echo "CUSTOMER: " . htmlspecialchars($filtered_customer_name) . " | "; ?>
-                    PRINTED ON: <?= date('M d, Y h:i A') ?>
+                    <?= t('PRINTED ON:') ?> <?= date('M d, Y h:i A') ?>
                 </p>
             </div>
             <hr>
@@ -440,7 +440,7 @@ foreach ($orders as $order) {
                     </h2>
                     <p class="text-muted mb-0">
                         <?php if (!empty($filtered_customer_name)): ?>
-                            Viewing all orders for <strong><?= caseFormat($filtered_customer_name) ?></strong>
+                            <?= t('Viewing all orders for') ?> <strong><?= caseFormat($filtered_customer_name) ?></strong>
                         <?php else: ?>
                             <?= htmlspecialchars(t('Manage customer sales orders and deliveries')) ?>
                         <?php endif; ?>
@@ -851,7 +851,7 @@ function initTable() {
                 width: '100px',
                 render: function(data) {
                     const isService = data === 'Non-Inventory';
-                    return `<span class="badge ${isService ? 'bg-info bg-opacity-10 text-info border border-info border-opacity-25' : 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'}" style="font-size:0.65rem;">${data || 'Inventory'}</span>`;
+                    return `<span class="badge ${isService ? 'bg-info bg-opacity-10 text-info border border-info border-opacity-25' : 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'}" style="font-size:0.65rem;">${data || <?= tj('Inventory') ?>}</span>`;
                 }
             },
             {
@@ -1044,11 +1044,11 @@ function changeOrderStatus(id, currentStatus) {
         'pending': 'Pending',
         'reviewed': 'Reviewed',
         'approved': 'Approved',
-        'processing': 'Processing',
-        'partially_delivered': 'Partially Delivered',
-        'delivered': 'Delivered',
-        'completed': 'Completed',
-        'cancelled': 'Cancelled'
+        'processing': <?= tj('Processing') ?>,
+        'partially_delivered': <?= tj('Partially Delivered') ?>,
+        'delivered': <?= tj('Delivered') ?>,
+        'completed': <?= tj('Completed') ?>,
+        'cancelled': <?= tj('Cancelled') ?>
     };
 
     let options = '';

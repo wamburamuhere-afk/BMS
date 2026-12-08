@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
 // Check permissions
 if (!canView('purchase_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to view purchase returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to view purchase returns')]);
     exit;
 }
 
@@ -137,5 +137,5 @@ try {
 
 } catch (Exception $e) {
     error_log("Error fetching purchase returns: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

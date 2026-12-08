@@ -37,7 +37,7 @@ function reverseTripLedger(PDO $pdo, array $trip, int $userId): void
 }
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
@@ -45,7 +45,7 @@ $attachment_path = null;
 
 try {
     if ($action === 'add') {
-        if (!canCreate('employee_trips')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+        if (!canCreate('employee_trips')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
         $employee_id = intval($_POST['employee_id'] ?? 0);
         $purpose = trim($_POST['purpose'] ?? '');
         $destination = trim($_POST['destination'] ?? '');
@@ -127,7 +127,7 @@ try {
             'completed' => ['paid', 'cancelled'],
             'paid'      => ['cancelled'],
         ];
-        if (!in_array($new, $map[$cur] ?? [], true)) throw new Exception("Cannot move a trip from $cur to $new");
+        if (!in_array($new, $map[$cur] ?? [], true)) throw new Exception(strtr(t('Cannot move a trip from {0} to {1}'), ['{0}' => $cur, '{1}' => $new]));
 
         // permission per verb
         $verbOk = true;
@@ -195,12 +195,12 @@ try {
         logActivity($pdo, $_SESSION['user_id'], 'Change trip status', "trip #$id: $cur → $new");
         logAudit($pdo, $_SESSION['user_id'], 'status_change', ['activity_type'=>'status_change','entity_type'=>'employee_trip','entity_id'=>$id,'description'=>"Trip $cur → $new",'old_values'=>['status'=>$cur],'new_values'=>['status'=>$new]]);
         $pdo->commit();
-        echo json_encode(['success' => true, 'message' => "Trip marked $new"]);
+        echo json_encode(['success' => true, 'message' => strtr(t('Trip marked {0}'), ['{0}' => $new])]);
         exit;
     }
 
     if ($action === 'delete') {
-        if (!canDelete('employee_trips')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+        if (!canDelete('employee_trips')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
         $id = intval($_POST['trip_id'] ?? 0);
         if (!$id) throw new Exception(t('Trip id is required'));
         if (function_exists('assertScopeForEmployeeRecord')) assertScopeForEmployeeRecord('employee_trips', 'trip_id', $id);
@@ -217,7 +217,7 @@ try {
         $pdo->commit();
 
         logActivity($pdo, $_SESSION['user_id'], 'Delete trip', "deleted trip #$id");
-        echo json_encode(['success' => true, 'message' => 'Trip deleted']);
+        echo json_encode(['success' => true, 'message' => t('Trip deleted')]);
         exit;
     }
 

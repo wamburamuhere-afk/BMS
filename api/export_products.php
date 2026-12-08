@@ -8,7 +8,7 @@ require_once __DIR__ . '/../roots.php';
 
 // Check permissions (basic check for now)
 if (!isset($_SESSION['user_id'])) {
-    die("Unauthorized access");
+    die(t('Unauthorized access'));
 }
 
 try {
@@ -20,7 +20,7 @@ try {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, ['SKU', 'Product Name', 'Category', 'Brand', 'Cost Price', 'Selling Price', 'Stock Quantity', 'Unit', 'Status']);
+    fputcsv($output, ['SKU', t('Product Name'), 'Category', 'Brand', 'Cost Price', 'Selling Price', 'Stock Quantity', 'Unit', 'Status']);
 
     // Fetch products joining with categories and brands
     $query = "
@@ -50,5 +50,5 @@ try {
     exit();
 
 } catch (PDOException $e) {
-    die("Export Failed: " . $e->getMessage());
+    die(strtr(t('Export Failed: {0}'), ['{0}' => $e->getMessage()]));
 }

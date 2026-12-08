@@ -12,7 +12,7 @@ if (!isAuthenticated()) {
 // role-string check so future non-admin roles can be delegated via user_roles.php.
 if (!canDelete('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied: you do not have permission to delete tax brackets']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied: you do not have permission to delete tax brackets')]);
     exit;
 }
 
@@ -35,7 +35,7 @@ try {
         logActivity($pdo, $_SESSION['user_id'], "Delete tax bracket", "deleted tax bracket with id $tax_bracket_id (soft delete)");
         echo json_encode([
             'success' => true,
-            'message' => 'Tax bracket deleted successfully'
+            'message' => t('Tax bracket deleted successfully')
         ]);
     } else {
         throw new Exception(t('Tax bracket not found'));

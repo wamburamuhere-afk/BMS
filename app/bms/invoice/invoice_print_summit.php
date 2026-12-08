@@ -109,7 +109,7 @@ $reviewer_name = trim($invoice['reviewer_name'] ?? '');
 $reviewer_role = trim($invoice['reviewer_role'] ?? '');
 $approver_name = trim($invoice['approver_name'] ?? '');
 $approver_role = trim($invoice['approver_role'] ?? '');
-$creator_label = $creator_name ? applyCaseMode($creator_name) . ($creator_role ? ' (' . ucfirst($creator_role) . ')' : '') : 'Unknown';
+$creator_label = $creator_name ? applyCaseMode($creator_name) . ($creator_role ? ' (' . ucfirst($creator_role) . ')' : '') : t('Unknown');
 
 $wf_status = $invoice['status'] ?? 'pending';
 $inv_id_for_sig = $invoice['invoice_id'] ?? 0;
@@ -388,7 +388,7 @@ $accent = getSetting('print_template_color_inv_summit', '#12b5c9');
             <div class="totals-row plain"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>- <?= $currency ?> <?= number_format($discount_amount, 2) ?></span></div>
             <?php endif;
             if ($tax_amount > 0): ?>
-            <div class="totals-row plain"><span>VAT:</span><span><?= $currency ?> <?= number_format($tax_amount, 2) ?></span></div>
+            <div class="totals-row plain"><span><?= t('VAT:') ?></span><span><?= $currency ?> <?= number_format($tax_amount, 2) ?></span></div>
             <?php endif; ?>
             <div class="totals-row grand-total"><span><?= htmlspecialchars(t('GRAND TOTAL:')) ?></span><span><?= $currency ?> <?= number_format($invoice['grand_total'], 2) ?></span></div>
             <?php

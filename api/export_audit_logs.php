@@ -109,7 +109,7 @@ try {
     
 } catch (Exception $e) {
     http_response_code(500);
-    echo "Error exporting audit logs: " . $e->getMessage();
+    echo t('Error exporting audit logs: ') . $e->getMessage();
     exit();
 }
 

@@ -27,7 +27,7 @@ try {
 } catch (PDOException $e) {
     echo json_encode([
         'success' => false,
-        'message' => 'Failed to fetch stock counts',
+        'message' => t('Failed to fetch stock counts'),
         'error' => $e->getMessage()
     ]);
 }

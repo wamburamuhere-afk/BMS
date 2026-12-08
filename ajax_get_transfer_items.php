@@ -11,7 +11,7 @@ if (!isset($_SESSION['user_id'])) {
 $transfer_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($transfer_id <= 0) {
-    echo '<div class="alert alert-danger">Invalid Transfer ID</div>';
+    echo '<div class="alert alert-danger">' . t('Invalid Transfer ID') . '</div>';
     exit;
 }
 
@@ -27,7 +27,7 @@ try {
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (empty($items)) {
-        echo '<div class="alert alert-info">No items found for this transfer.</div>';
+        echo '<div class="alert alert-info">' . t('No items found for this transfer.') . '</div>';
         exit;
     }
 ?>
@@ -35,11 +35,11 @@ try {
         <table class="table table-sm table-hover align-middle">
             <thead class="table-light">
                 <tr>
-                    <th class="text-center" width="50">S/NO</th>
-                    <th>Product Details</th>
+                    <th class="text-center" width="50"><?= t('S/NO') ?></th>
+                    <th><?= t('Product Details') ?></th>
                     <th class="text-center">SKU</th>
-                    <th class="text-center">Quantity</th>
-                    <th class="text-center">Unit</th>
+                    <th class="text-center"><?= t('Quantity') ?></th>
+                    <th class="text-center"><?= t('Unit') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -59,5 +59,5 @@ try {
     </div>
 <?php
 } catch (PDOException $e) {
-    echo '<div class="alert alert-danger">Error: ' . $e->getMessage() . '</div>';
+    echo '<div class="alert alert-danger">' . t('Error:') . ' ' . $e->getMessage() . '</div>';
 }

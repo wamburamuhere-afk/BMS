@@ -25,19 +25,19 @@ if (!isAuthenticated()) {
 // approving/paying a voucher, not plain edit.
 if (!canApprove('payment_vouchers')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to reverse a voucher payment']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to reverse a voucher payment')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $voucher_payment_id = (int)($_POST['voucher_payment_id'] ?? 0);
 if ($voucher_payment_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid payment ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid payment ID')]);
     exit;
 }
 
@@ -47,8 +47,8 @@ try {
     $vp = $pdo->prepare("SELECT id, voucher_id, amount, reversed_at FROM voucher_payments WHERE id = ?");
     $vp->execute([$voucher_payment_id]);
     $payment = $vp->fetch(PDO::FETCH_ASSOC);
-    if (!$payment) { echo json_encode(['success' => false, 'message' => 'Voucher payment not found']); exit; }
-    if (!empty($payment['reversed_at'])) { echo json_encode(['success' => false, 'message' => 'This payment has already been reversed.']); exit; }
+    if (!$payment) { echo json_encode(['success' => false, 'message' => t('Voucher payment not found')]); exit; }
+    if (!empty($payment['reversed_at'])) { echo json_encode(['success' => false, 'message' => t('This payment has already been reversed.')]); exit; }
 
     // Confirm project scope on the parent voucher before changing anything.
     assertScopeForRecord('payment_vouchers', 'id', (int)$payment['voucher_id']);

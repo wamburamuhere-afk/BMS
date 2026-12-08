@@ -14,7 +14,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canView('expenses')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -22,7 +22,7 @@ $employee_id        = intval($_GET['employee_id'] ?? 0);
 $current_payroll_id = intval($_GET['current_payroll_id'] ?? 0);
 
 if (!$employee_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid employee ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid employee ID')]);
     exit;
 }
 
@@ -61,5 +61,5 @@ try {
     echo json_encode(['success' => true, 'data' => $data]);
 } catch (PDOException $e) {
     error_log('get_employee_payrolls: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

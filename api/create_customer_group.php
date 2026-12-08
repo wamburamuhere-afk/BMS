@@ -11,12 +11,12 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canCreate('customer_groups')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -31,7 +31,7 @@ try {
     $st = $pdo->prepare("SELECT COUNT(*) FROM customer_groups WHERE LOWER(group_name) = LOWER(?) AND status != 'deleted'");
     $st->execute([$g['group_name']]);
     if ((int)$st->fetchColumn() > 0) {
-        echo json_encode(['success' => false, 'message' => 'A group with this name already exists']);
+        echo json_encode(['success' => false, 'message' => t('A group with this name already exists')]);
         exit;
     }
 
@@ -43,7 +43,7 @@ try {
                    $g['status'], $g['rules'] ? json_encode($g['rules']) : null, $uid, $uid]);
     $id = (int)$pdo->lastInsertId();
 
-    $message = 'Customer group created successfully.';
+    $message = t('Customer group created successfully.');
     if ($g['group_type'] === 'dynamic') {
         $r = customerGroupRefresh($pdo, $id, $g['rules'], $uid);
         $message .= ' ' . (int)($r['total'] ?? 0) . ' customer(s) match its rule.';
@@ -56,5 +56,5 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('create_customer_group: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

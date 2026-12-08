@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // core/smart_bms_plans_seed.php
 // The agreed Smart BMS plans (2026-12): seeded hidden, then published once under Smart BMS.
 // A plan that already exists (by plan_key) is never touched: superadmin edits win.
@@ -45,7 +46,7 @@ if (!function_exists('seedSmartBmsPlans')) {
     {
         $out = ['created' => [], 'skipped' => [], 'errors' => []];
         if (!planCatalogReady()) {
-            $out['errors'][] = 'The service-plan tables are not set up.';
+            $out['errors'][] = t('The service-plan tables are not set up.');
             return $out;
         }
         $pdo = getControlPdo();

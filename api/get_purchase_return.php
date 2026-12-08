@@ -7,14 +7,14 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!canView('purchase_returns')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if (!$id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid ID')]);
     exit;
 }
 
@@ -45,7 +45,7 @@ try {
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$return) {
-        throw new Exception("Return not found");
+        throw new Exception(t('Return not found'));
     }
 
     // Fetch Items with product names if available
@@ -63,6 +63,6 @@ try {
     echo json_encode(['success' => true, 'data' => $return]);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

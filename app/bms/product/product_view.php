@@ -487,8 +487,8 @@ global $company_logo, $company_name;
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-4 d-print-none px-2 px-md-4">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= $product['is_service'] == 1 ? getUrl('services') : getUrl('products') ?>"><?= $product['is_service'] == 1 ? 'Services' : 'Products' ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= $product['is_service'] == 1 ? getUrl('services') : getUrl('products') ?>"><?= $product['is_service'] == 1 ? t('Services') : t('Products') ?></a></li>
             <li class="breadcrumb-item active text-truncate" style="max-width: 150px;"><?= caseFormat($product['product_name']) ?></li>
         </ol>
     </nav>
@@ -501,7 +501,7 @@ global $company_logo, $company_name;
                     <h2 class="mb-0 fs-4 fs-md-2 fw-bold"><i class="bi bi-box"></i> <?= t('Product View') ?></h2>
                     <p class="text-muted mb-0 small mt-1 d-none d-md-block"><?= t('View comprehensive information about this product') ?></p>
                     <?php if (!$simpleProductForm): ?>
-                    <p class="text-muted mb-0 small mt-1 d-md-none">Product: <?= caseFormat($product['sku']) ?></p>
+                    <p class="text-muted mb-0 small mt-1 d-md-none"><?= t('Product:') ?> <?= caseFormat($product['sku']) ?></p>
                     <?php endif; ?>
                 </div>
                 
@@ -526,7 +526,7 @@ global $company_logo, $company_name;
                     <?php endif; ?>
                     <?php if ($can_delete_products && $product['status'] == 'inactive'): ?>
                     <button type="button" class="btn btn-outline-danger btn-sm shadow-sm" onclick="deleteProduct(<?= $product_id ?>)">
-                        <i class="bi bi-trash"></i> Delete
+                        <i class="bi bi-trash"></i> <?= t('Delete') ?>
                     </button>
                     <?php endif; ?>
                 </div>
@@ -593,7 +593,7 @@ global $company_logo, $company_name;
                          style="height: 300px; background: #f8f9fa; border-radius: 0.375rem;">
                         <div class="text-center">
                             <i class="bi bi-image" style="font-size: 4rem; color: #6c757d;"></i>
-                            <p class="text-muted mt-2">No image available</p>
+                            <p class="text-muted mt-2"><?= t('No image available') ?></p>
                         </div>
                     </div>
                     <?php endif; ?>
@@ -886,7 +886,7 @@ global $company_logo, $company_name;
                                             <div class="alert alert-warning">
                                                 <i class="bi bi-exclamation-triangle"></i>
                                                 <strong><?= t('Low Stock Alert!') ?></strong> 
-                                                Stock (<?= $product['available_stock'] ?>) is below reorder level (<?= $product['min_stock_level'] ?>).
+                                                <?= t('Stock (') ?><?= $product['available_stock'] ?><?= t(') is below reorder level (') ?><?= $product['min_stock_level'] ?>).
                                             </div>
                                             <?php else: ?>
                                             <div class="alert alert-success">
@@ -1071,7 +1071,7 @@ global $company_logo, $company_name;
                                             <?php else: ?>
                                             <div class="text-center py-4">
                                                 <i class="bi bi-graph-up" style="font-size: 3rem; color: #6c757d;"></i>
-                                                <p class="text-muted mt-2">No sales data available for the last 6 months</p>
+                                                <p class="text-muted mt-2"><?= t('No sales data available for the last 6 months') ?></p>
                                             </div>
                                             <?php endif; ?>
                                         </div>
@@ -1157,7 +1157,7 @@ global $company_logo, $company_name;
                                                             <?= caseFormat($sale['receipt_number']) ?>
                                                         </a>
                                                     </td>
-                                                    <td><?= caseFormat($sale['customer_name'] ?? 'Walk-in') ?></td>
+                                                    <td><?= caseFormat($sale['customer_name'] ?? t('Walk-in')) ?></td>
                                                     <td><?= format_number($sale['quantity'], 3) ?></td>
                                                     <td><?= format_currency($sale['unit_price']) ?></td>
                                                     <td><?= format_currency($sale['line_total']) ?></td>
@@ -1271,7 +1271,7 @@ global $company_logo, $company_name;
                                 <div class="col-md-6">
                                     <div class="card mb-4">
                                         <div class="card-header bg-info text-white">
-                                            <h6 class="mb-0"><i class="bi bi-tags"></i> Product Attributes</h6>
+                                            <h6 class="mb-0"><i class="bi bi-tags"></i> <?= t('Product Attributes') ?></h6>
                                         </div>
                                         <div class="card-body">
                                             <?php if (!empty($attributes) && is_array($attributes)): ?>
@@ -1287,7 +1287,7 @@ global $company_logo, $company_name;
                                             <?php else: ?>
                                             <div class="text-center py-3">
                                                 <i class="bi bi-tag" style="font-size: 2rem; color: #6c757d;"></i>
-                                                <p class="text-muted mt-2">No additional attributes defined</p>
+                                                <p class="text-muted mt-2"><?= t('No additional attributes defined') ?></p>
                                             </div>
                                             <?php endif; ?>
                                         </div>
@@ -1295,7 +1295,7 @@ global $company_logo, $company_name;
 
                                     <div class="card mb-4">
                                         <div class="card-header bg-success text-white">
-                                            <h6 class="mb-0"><i class="bi bi-calendar"></i> Date Information</h6>
+                                            <h6 class="mb-0"><i class="bi bi-calendar"></i> <?= t('Date Information') ?></h6>
                                         </div>
                                         <div class="card-body">
                                             <div class="row">
@@ -1311,7 +1311,7 @@ global $company_logo, $company_name;
                                             <?php if (!empty($product['last_purchase_date'])): ?>
                                             <div class="row">
                                                 <div class="col-12">
-                                                    <small class="text-muted">Last Purchase:</small>
+                                                    <small class="text-muted"><?= t('Last Purchase:') ?></small>
                                                     <p><?= format_date($product['last_purchase_date']) ?></p>
                                                 </div>
                                             </div>
@@ -1324,42 +1324,42 @@ global $company_logo, $company_name;
                                     <?php if ($product['is_service'] == 0): ?>
                                     <div class="card mb-4">
                                         <div class="card-header bg-warning text-dark">
-                                            <h6 class="mb-0"><i class="bi bi-shield-check"></i> Inventory Settings</h6>
+                                            <h6 class="mb-0"><i class="bi bi-shield-check"></i> <?= t('Inventory Settings') ?></h6>
                                         </div>
                                         <div class="card-body">
                                             <div class="row">
                                                 <div class="col-6 mb-3">
-                                                    <strong>Track Inventory:</strong><br>
+                                                    <strong><?= t('Track Inventory:') ?></strong><br>
                                                     <span class="badge bg-<?= ($product['track_inventory'] ?? 0) ? 'success' : 'secondary' ?>">
                                                         <?= ($product['track_inventory'] ?? 0) ? 'Yes' : 'No' ?>
                                                     </span>
                                                 </div>
                                                 <div class="col-6 mb-3">
-                                                    <strong>Allow Backorders:</strong><br>
+                                                    <strong><?= t('Allow Backorders:') ?></strong><br>
                                                     <span class="custom-badge">
                                                         <?= ($product['allow_backorders'] ?? 0) ? 'Yes' : 'No' ?>
                                                     </span>
                                                 </div>
                                                 <div class="col-6 mb-3">
-                                                    <strong>Allow Negative Stock:</strong><br>
+                                                    <strong><?= t('Allow Negative Stock:') ?></strong><br>
                                                     <span class="custom-badge">
                                                         <?= ($product['allow_negative_stock'] ?? 0) ? 'Yes' : 'No' ?>
                                                     </span>
                                                 </div>
                                                 <div class="col-6 mb-3">
-                                                    <strong>Require Serial Numbers:</strong><br>
+                                                    <strong><?= t('Require Serial Numbers:') ?></strong><br>
                                                     <span class="custom-badge">
                                                         <?= ($product['requires_serial'] ?? 0) ? 'Yes' : 'No' ?>
                                                     </span>
                                                 </div>
                                                 <div class="col-6 mb-3">
-                                                    <strong>Require Batch Numbers:</strong><br>
+                                                    <strong><?= t('Require Batch Numbers:') ?></strong><br>
                                                     <span class="custom-badge">
                                                         <?= ($product['requires_batch'] ?? 0) ? 'Yes' : 'No' ?>
                                                     </span>
                                                 </div>
                                                 <div class="col-6 mb-3">
-                                                    <strong>Is Expirable:</strong><br>
+                                                    <strong><?= t('Is Expirable:') ?></strong><br>
                                                     <span class="custom-badge">
                                                         <?= ($product['is_expirable'] ?? 0) ? 'Yes' : 'No' ?>
                                                     </span>
@@ -1369,7 +1369,7 @@ global $company_logo, $company_name;
                                             <?php if (($product['is_expirable'] ?? 0) && !empty($product['shelf_life_days'])): ?>
                                             <div class="alert alert-info mt-3">
                                                 <i class="bi bi-clock"></i>
-                                                <strong>Shelf Life:</strong> <?= $product['shelf_life_days'] ?> days
+                                                <strong><?= t('Shelf Life:') ?></strong> <?= $product['shelf_life_days'] ?> days
                                             </div>
                                             <?php endif; ?>
                                         </div>
@@ -1378,22 +1378,22 @@ global $company_logo, $company_name;
 
                                     <div class="card">
                                         <div class="card-header bg-light border-bottom">
-                                            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people"></i> User Information</h6>
+                                            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people"></i> <?= t('User Information') ?></h6>
                                         </div>
                                         <div class="card-body">
                                             <div class="row">
                                                 <div class="col-6">
-                                                    <small class="text-muted">Created By:</small>
+                                                    <small class="text-muted"><?= t('Created By:') ?></small>
                                                     <p><?= caseFormat($product['created_by_name']) ?></p>
                                                 </div>
                                                 <div class="col-6">
-                                                    <small class="text-muted">Updated By:</small>
+                                                    <small class="text-muted"><?= t('Updated By:') ?></small>
                                                     <p><?= caseFormat($product['updated_by_name']) ?></p>
                                                 </div>
                                             </div>
                                             <?php if (!empty($product['notes'])): ?>
                                             <div class="mt-3">
-                                                <strong>Internal Notes:</strong>
+                                                <strong><?= t('Internal Notes:') ?></strong>
                                                 <div class="border rounded p-2 mt-1 bg-light">
                                                     <?= nl2br(caseFormat($product['notes'])) ?>
                                                 </div>
@@ -1579,13 +1579,13 @@ global $company_logo, $company_name;
                                 <?php foreach ($purchase_orders as $order): ?>
                                 <a href="<?= getUrl('purchase_order_details') ?>?id=<?= $order['purchase_order_id'] ?>" class="list-group-item list-group-item-action">
                                     <div class="d-flex w-100 justify-content-between">
-                                        <h6 class="mb-1">PO#<?= $order['order_number'] ?></h6>
+                                        <h6 class="mb-1"><?= t('PO#') ?><?= $order['order_number'] ?></h6>
                                         <small><?= format_date($order['order_date']) ?></small>
                                     </div>
                                     <p class="mb-1">
-                                        <small>Supplier: <?= caseFormat($order['supplier_name']) ?></small>
+                                        <small><?= t('Supplier:') ?> <?= caseFormat($order['supplier_name']) ?></small>
                                     </p>
-                                    <small>Status: 
+                                    <small><?= t('Status:') ?> 
                                         <span class="badge bg-<?= 
                                             $order['status'] == 'received' ? 'success' : 
                                             ($order['status'] == 'pending' ? 'warning' : 
@@ -1613,13 +1613,13 @@ global $company_logo, $company_name;
                                 <?php foreach ($stock_transfers as $transfer): ?>
                                 <div class="list-group-item">
                                     <div class="d-flex w-100 justify-content-between align-items-center mb-1">
-                                        <h6 class="mb-0 fw-bold text-primary">TF#<?= $transfer['transfer_number'] ?></h6>
+                                        <h6 class="mb-0 fw-bold text-primary"><?= t('TF#') ?><?= $transfer['transfer_number'] ?></h6>
                                         <small class="text-muted"><i class="bi bi-clock"></i> <?= format_date($transfer['transfer_date'], 'd M Y') ?></small>
                                     </div>
                                     <div class="mb-2 p-2 bg-light rounded border">
                                         <small class="d-flex flex-column gap-1">
-                                            <span class="text-secondary"><i class="bi bi-box-arrow-right text-danger"></i> From: <span class="fw-medium text-dark"><?= caseFormat($transfer['from_warehouse']) ?></span></span>
-                                            <span class="text-secondary"><i class="bi bi-box-arrow-in-right text-success"></i> To: <span class="fw-medium text-dark"><?= caseFormat($transfer['to_warehouse']) ?></span></span>
+                                            <span class="text-secondary"><i class="bi bi-box-arrow-right text-danger"></i> <?= t('From:') ?> <span class="fw-medium text-dark"><?= caseFormat($transfer['from_warehouse']) ?></span></span>
+                                            <span class="text-secondary"><i class="bi bi-box-arrow-in-right text-success"></i> <?= t('To:') ?> <span class="fw-medium text-dark"><?= caseFormat($transfer['to_warehouse']) ?></span></span>
                                         </small>
                                     </div>
                                     <div class="d-flex justify-content-between align-items-center">
@@ -1630,10 +1630,10 @@ global $company_logo, $company_name;
                                             <?= ucfirst($transfer['status']) ?>
                                         </span>
                                         <div class="btn-group btn-group-sm d-print-none">
-                                            <button type="button" class="btn btn-outline-primary" onclick="viewTransferItems(<?= $transfer['transfer_id'] ?>, '<?= $transfer['transfer_number'] ?>')" title="View Details">
+                                            <button type="button" class="btn btn-outline-primary" onclick="viewTransferItems(<?= $transfer['transfer_id'] ?>, '<?= $transfer['transfer_number'] ?>')" title="<?= htmlspecialchars(t('View Details')) ?>">
                                                 <i class="bi bi-eye"></i>
                                             </button>
-                                            <a href="<?= getUrl('print_transfer') ?>?id=<?= $transfer['transfer_id'] ?>" target="_blank" class="btn btn-outline-secondary" title="Print Transfer">
+                                            <a href="<?= getUrl('print_transfer') ?>?id=<?= $transfer['transfer_id'] ?>" target="_blank" class="btn btn-outline-secondary" title="<?= htmlspecialchars(t('Print Transfer')) ?>">
                                                 <i class="bi bi-printer"></i>
                                             </a>
                                         </div>
@@ -1647,7 +1647,7 @@ global $company_logo, $company_name;
                                 </a>
                             </div>
                             <?php else: ?>
-                            <p class="text-muted">No stock transfers found for this product.</p>
+                            <p class="text-muted"><?= t('No stock transfers found for this product.') ?></p>
                             <?php endif; ?>
                         </div>
 
@@ -1715,7 +1715,7 @@ global $company_logo, $company_name;
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="viewTransferModalLabel"><?= t('Transfer Details') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body" id="viewTransferModalBody">
                 <!-- Content loaded via AJAX -->
@@ -1782,8 +1782,8 @@ function exportToExcel() {
     
     Swal.fire({
         icon: 'success',
-        title: 'Exported!',
-        text: 'Product details exported successfully.',
+        title: <?= tj('Exported!') ?>,
+        text: <?= tj('Product details exported successfully.') ?>,
         timer: 2000,
         showConfirmButton: false
     });
@@ -1808,13 +1808,13 @@ function adjustStock(productId) {
 
 function deleteProduct(productId) {
     Swal.fire({
-        title: 'Delete Product?',
-        text: "This action cannot be undone!",
+        title: <?= tj('Delete Product?') ?>,
+        text: <?= tj('This action cannot be undone!') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1827,8 +1827,8 @@ function deleteProduct(productId) {
                         logReportAction('Deleted Product', 'User deleted product ID: ' + productId);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Deleted!',
-                            text: 'Product has been deleted successfully.',
+                            title: <?= tj('Deleted!') ?>,
+                            text: <?= tj('Product has been deleted successfully.') ?>,
                             timer: 2000,
                             showConfirmButton: false
                         }).then(() => {
@@ -1837,16 +1837,16 @@ function deleteProduct(productId) {
                     } else {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Error',
-                            text: response.message || 'Failed to delete product'
+                            title: <?= tj('Error') ?>,
+                            text: response.message || <?= tj('Failed to delete product') ?>
                         });
                     }
                 },
                 error: function() {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: 'An error occurred while deleting product'
+                        title: <?= tj('Error') ?>,
+                        text: <?= tj('An error occurred while deleting product') ?>
                     });
                 }
             });
@@ -1858,13 +1858,13 @@ function toggleProductStatus(productId, newStatus) {
     const action = newStatus === 'active' ? 'activate' : 'deactivate';
     
     Swal.fire({
-        title: `${action.charAt(0).toUpperCase() + action.slice(1)} Product?`,
-        text: `Are you sure you want to ${action} this product?`,
+        title: `${action.charAt(0).toUpperCase() + action.slice(1)} ${<?= tj('Product?') ?>}`,
+        text: `${<?= tj('Are you sure you want to {0} this product?') ?>.replace('{0}', () => (action))}`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#3085d6',
         cancelButtonColor: '#d33',
-        confirmButtonText: `Yes, ${action} it!`
+        confirmButtonText: `${<?= tj('Yes, {0} it!') ?>.replace('{0}', () => (action))}`
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -1877,7 +1877,7 @@ function toggleProductStatus(productId, newStatus) {
                         logReportAction('Changed Product Status', 'User changed status of product ID ' + productId + ' to ' + newStatus);
                         Swal.fire({
                             icon: 'success',
-                            title: 'Updated!',
+                            title: <?= tj('Updated!') ?>,
                             text: response.message,
                             timer: 2000,
                             showConfirmButton: false
@@ -1887,16 +1887,16 @@ function toggleProductStatus(productId, newStatus) {
                     } else {
                         Swal.fire({
                             icon: 'error',
-                            title: 'Error',
-                            text: response.message || 'Failed to update status'
+                            title: <?= tj('Error') ?>,
+                            text: response.message || <?= tj('Failed to update status') ?>
                         });
                     }
                 },
                 error: function() {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: 'An error occurred while updating status'
+                        title: <?= tj('Error') ?>,
+                        text: <?= tj('An error occurred while updating status') ?>
                     });
                 }
             });
@@ -1923,7 +1923,7 @@ function transferStock(productId) {
     if (availableWh.length === 0) {
         Swal.fire({
             icon: 'warning',
-            title: 'No Stock Available',
+            title: <?= tj('No Stock Available') ?>,
             text: <?= json_encode(wLabel('There is no stock available in any warehouse to transfer.', 'There is no stock available in any shop to transfer.')) ?>
         });
         return;
@@ -1941,11 +1941,11 @@ function transferStock(productId) {
         
         Swal.fire({
             title: <?= json_encode(wLabel('Select Source Warehouse', 'Select Source Shop')) ?>,
-            text: 'Choose where to transfer stock FROM:',
+            text: <?= tj('Choose where to transfer stock FROM:') ?>,
             input: 'select',
             inputOptions: options,
             showCancelButton: true,
-            confirmButtonText: 'Continue to Transfer',
+            confirmButtonText: <?= tj('Continue to Transfer') ?>,
             confirmButtonColor: '#0d6efd',
             inputValidator: (value) => {
                 if (!value) return <?= json_encode(wLabel('You need to choose a warehouse!', 'You need to choose a shop!')) ?>
@@ -1960,7 +1960,7 @@ function transferStock(productId) {
 
 function viewTransferItems(id, number) {
     logReportAction('Viewed Transfer Details', 'User viewed items for transfer #' + number + ' from Product View');
-    $('#viewTransferModalLabel').text('Transfer Details: ' + number);
+    $('#viewTransferModalLabel').text(<?= tj('Transfer Details: ') ?> + number);
     $('#viewTransferModalBody').html('<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>');
     
     const modal = new bootstrap.Modal(document.getElementById('viewTransferModal'));
@@ -1974,7 +1974,7 @@ function viewTransferItems(id, number) {
             $('#viewTransferModalBody').html(response);
         },
         error: function() {
-            $('#viewTransferModalBody').html('<div class="alert alert-danger">Error loading items</div>');
+            $('#viewTransferModalBody').html('<div class="alert alert-danger">'+<?= tj('Error loading items') ?>+'</div>');
         }
     });
 }
@@ -1994,8 +1994,8 @@ $(document).ready(function() {
                     logReportAction('Adjusted Stock', 'User adjusted stock for product via the Details page');
                     Swal.fire({
                         icon: 'success',
-                        title: 'Success!',
-                        text: 'Stock adjusted successfully.',
+                        title: <?= tj('Success!') ?>,
+                        text: <?= tj('Stock adjusted successfully.') ?>,
                         timer: 2000,
                         showConfirmButton: false
                     }).then(() => {
@@ -2004,16 +2004,16 @@ $(document).ready(function() {
                 } else {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: response.message || 'Failed to adjust stock'
+                        title: <?= tj('Error') ?>,
+                        text: response.message || <?= tj('Failed to adjust stock') ?>
                     });
                 }
             },
             error: function() {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Error',
-                    text: 'An error occurred while processing adjustment'
+                    title: <?= tj('Error') ?>,
+                    text: <?= tj('An error occurred while processing adjustment') ?>
                 });
             }
         });
@@ -2025,7 +2025,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const $btn = $(this).find('[type="submit"]');
         const btnOrig = $btn.html();
-        $btn.html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...').prop('disabled', true);
+        $btn.html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'').prop('disabled', true);
 
         $.ajax({
             url: '<?= getUrl('api/update_product_alerts') ?>',
@@ -2038,16 +2038,16 @@ $(document).ready(function() {
                     logReportAction('Updated Stock Alerts', 'User updated alert thresholds for product #<?= $product_id ?>');
                     Swal.fire({
                         icon: 'success',
-                        title: 'Saved!',
-                        text: response.message || 'Alert settings updated successfully.',
+                        title: <?= tj('Saved!') ?>,
+                        text: response.message || <?= tj('Alert settings updated successfully.') ?>,
                         timer: 2000,
                         showConfirmButton: false
                     });
                 } else {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Error',
-                        text: response.message || 'Failed to save alert settings.'
+                        title: <?= tj('Error') ?>,
+                        text: response.message || <?= tj('Failed to save alert settings.') ?>
                     });
                 }
             },
@@ -2055,8 +2055,8 @@ $(document).ready(function() {
                 $btn.html(btnOrig).prop('disabled', false);
                 Swal.fire({
                     icon: 'error',
-                    title: 'Error',
-                    text: 'An error occurred while saving alert settings.'
+                    title: <?= tj('Error') ?>,
+                    text: <?= tj('An error occurred while saving alert settings.') ?>
                 });
             }
         });

@@ -227,7 +227,7 @@ if (isset($_GET['ajax'])) {
         <div class="mb-3"><img src="<?= htmlspecialchars('../../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 100px; width: auto;"></div>
     <?php endif; ?>
     <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= caseFormat($c_name) ?></h1>
-    <h2 style="font-weight: 800; text-transform: uppercase; margin-top: 10px;"><?= strtoupper($group_by) ?> SALES REPORT</h2>
+    <h2 style="font-weight: 800; text-transform: uppercase; margin-top: 10px;"><?= strtoupper($group_by) ?> <?= t('SALES REPORT') ?></h2>
     <hr style="border: 2px solid #0d6efd; width: 50%; margin: 15px auto;">
 </div>
 

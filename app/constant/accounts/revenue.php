@@ -81,35 +81,35 @@ function rev_badge(string $s): string {
 <div class="container-fluid mt-4" style="background:#fff;">
     <nav aria-label="breadcrumb" class="mb-3">
         <ol class="breadcrumb mb-0">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none">Dashboard</a></li>
-            <li class="breadcrumb-item active">Revenue</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>" class="text-decoration-none"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Revenue') ?></li>
         </ol>
     </nav>
 
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2" style="position:sticky;top:0;z-index:1020;background:#fff;padding:8px 0;">
         <div>
-            <h4 class="mb-0 fw-bold"><i class="bi bi-cash-coin text-primary me-2"></i>Revenue &amp; Other Income</h4>
-            <p class="text-muted small mb-0">Record non-sales income. GL, bank statement and P&amp;L update automatically on approval.</p>
+            <h4 class="mb-0 fw-bold"><i class="bi bi-cash-coin text-primary me-2"></i><?= t('Revenue & Other Income') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Record non-sales income. GL, bank statement and P&L update automatically on approval.') ?></p>
         </div>
         <div class="d-flex gap-2 align-items-center">
-            <a href="<?= getUrl('revenue_categories') ?>" class="btn btn-primary"><i class="bi bi-diagram-3-fill me-1"></i> Categories</a>
+            <a href="<?= getUrl('revenue_categories') ?>" class="btn btn-primary"><i class="bi bi-diagram-3-fill me-1"></i> <?= t('Categories') ?></a>
             <?php if ($can_create): ?>
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRevenueModal"><i class="bi bi-plus-circle me-1"></i> New Revenue</button>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addRevenueModal"><i class="bi bi-plus-circle me-1"></i> <?= t('New Revenue') ?></button>
             <?php endif; ?>
         </div>
     </div>
 
     <div class="row g-3 mb-4">
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-4 fw-bold text-primary"><?= $stat_total ?></div><div class="small text-muted">Total Records</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-4 fw-bold text-warning"><?= $stat_pending ?></div><div class="small text-muted">In Workflow</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-4 fw-bold" style="color:#0d6efd"><?= $stat_approved ?></div><div class="small text-muted">Approved</div></div></div>
-        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-5 fw-bold text-primary"><?= htmlspecialchars($currency) ?> <?= number_format($stat_amount, 2) ?></div><div class="small text-muted">Approved Income</div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-4 fw-bold text-primary"><?= $stat_total ?></div><div class="small text-muted"><?= t('Total Records') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-4 fw-bold text-warning"><?= $stat_pending ?></div><div class="small text-muted"><?= t('In Workflow') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-4 fw-bold" style="color:#0d6efd"><?= $stat_approved ?></div><div class="small text-muted"><?= t('Approved') ?></div></div></div>
+        <div class="col-6 col-md-3"><div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe;"><div class="fs-5 fw-bold text-primary"><?= htmlspecialchars($currency) ?> <?= number_format($stat_amount, 2) ?></div><div class="small text-muted"><?= t('Approved Income') ?></div></div></div>
     </div>
 
     <div class="d-none d-md-flex justify-content-end mb-2" id="viewToggle">
         <div class="btn-group">
-            <button class="btn btn-sm active" id="btnTableView" title="Table view" style="background:#0d6efd;color:#fff;border:1px solid #0d6efd;"><i class="bi bi-table"></i></button>
-            <button class="btn btn-sm" id="btnCardView" title="Card view" style="background:#fff;color:#0d6efd;border:1px solid #0d6efd;"><i class="bi bi-grid-3x3-gap"></i></button>
+            <button class="btn btn-sm active" id="btnTableView" title="<?= htmlspecialchars(t('Table view')) ?>" style="background:#0d6efd;color:#fff;border:1px solid #0d6efd;"><i class="bi bi-table"></i></button>
+            <button class="btn btn-sm" id="btnCardView" title="<?= htmlspecialchars(t('Card view')) ?>" style="background:#fff;color:#0d6efd;border:1px solid #0d6efd;"><i class="bi bi-grid-3x3-gap"></i></button>
         </div>
     </div>
 
@@ -119,15 +119,15 @@ function rev_badge(string $s): string {
                 <table id="revenueTable" class="table table-hover align-middle w-100 mb-0">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-3">S/NO</th>
-                            <th>Revenue #</th>
-                            <th>Date</th>
-                            <th>Category</th>
-                            <th>Income Account</th>
-                            <th>Received Into</th>
-                            <th class="text-end">Amount</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-end pe-3">Actions</th>
+                            <th class="ps-3"><?= t('S/NO') ?></th>
+                            <th><?= t('Revenue #') ?></th>
+                            <th><?= t('Date') ?></th>
+                            <th><?= t('Category') ?></th>
+                            <th><?= t('Income Account') ?></th>
+                            <th><?= t('Received Into') ?></th>
+                            <th class="text-end"><?= t('Amount') ?></th>
+                            <th class="text-center"><?= t('Status') ?></th>
+                            <th class="text-end pe-3"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -145,19 +145,19 @@ function rev_badge(string $s): string {
                                 <div class="dropdown d-flex justify-content-end">
                                     <button class="btn btn-sm btn-outline-primary dropdown-toggle shadow-sm px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear-fill me-1"></i></button>
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                                        <li><button class="dropdown-item py-2 rounded" onclick='viewRevenue(<?= htmlspecialchars(json_encode($r), ENT_QUOTES) ?>)'><i class="bi bi-eye text-primary me-2"></i> View</button></li>
+                                        <li><button class="dropdown-item py-2 rounded" onclick='viewRevenue(<?= htmlspecialchars(json_encode($r), ENT_QUOTES) ?>)'><i class="bi bi-eye text-primary me-2"></i> <?= t('View') ?></button></li>
                                         <?php if ($s === 'pending' && $can_review): ?>
-                                        <li><button class="dropdown-item py-2 rounded" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'reviewed')"><i class="bi bi-check2 text-primary me-2"></i> Mark Reviewed</button></li>
+                                        <li><button class="dropdown-item py-2 rounded" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'reviewed')"><i class="bi bi-check2 text-primary me-2"></i> <?= t('Mark Reviewed') ?></button></li>
                                         <?php endif; ?>
                                         <?php if ($s === 'reviewed' && $can_approve): ?>
-                                        <li><button class="dropdown-item py-2 rounded" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'approved')"><i class="bi bi-check2-all text-primary me-2"></i> Approve</button></li>
+                                        <li><button class="dropdown-item py-2 rounded" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'approved')"><i class="bi bi-check2-all text-primary me-2"></i> <?= t('Approve') ?></button></li>
                                         <?php endif; ?>
                                         <?php if (in_array($s, ['pending','reviewed'], true) && $can_edit): ?>
                                         <li><hr class="dropdown-divider"></li>
-                                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'rejected')"><i class="bi bi-slash-circle text-danger me-2"></i> Reject</button></li>
+                                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'rejected')"><i class="bi bi-slash-circle text-danger me-2"></i> <?= t('Reject') ?></button></li>
                                         <?php elseif (in_array($s, ['approved','posted'], true) && $can_edit): ?>
                                         <li><hr class="dropdown-divider"></li>
-                                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'rejected')"><i class="bi bi-x-octagon text-danger me-2"></i> Void</button></li>
+                                        <li><button class="dropdown-item py-2 rounded text-danger" onclick="changeStatus(<?= (int)$r['revenue_id'] ?>,'rejected')"><i class="bi bi-x-octagon text-danger me-2"></i> <?= t('Void') ?></button></li>
                                         <?php endif; ?>
                                     </ul>
                                 </div>
@@ -177,7 +177,7 @@ function rev_badge(string $s): string {
     <div class="modal-dialog modal-lg">
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> New Revenue / Other Income</h5>
+                <h5 class="modal-title"><i class="bi bi-cash-coin me-1"></i> <?= t('New Revenue / Other Income') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addRevenueForm" autocomplete="off">
@@ -185,54 +185,54 @@ function rev_badge(string $s): string {
                     <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Revenue Date <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Revenue Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="revenue_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Category</label>
+                            <label class="form-label small fw-bold"><?= t('Category') ?></label>
                             <select class="form-select select2-static" name="category_id">
-                                <option value="">— Select category (optional) —</option>
+                                <option value="">— <?= t('Select category (optional)') ?> —</option>
                                 <?php foreach ($catFlat as $c): ?>
                                     <option value="<?= $c['id'] ?>"><?= safe_output($c['label']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Income Account <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Income Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="income_account_id" required>
-                                <option value="">Select income account…</option>
+                                <option value=""><?= t('Select income account…') ?></option>
                                 <?php foreach ($income_accounts as $a): ?>
                                     <option value="<?= (int)$a['account_id'] ?>"><?= htmlspecialchars(($a['account_code'] ? $a['account_code'] . ' — ' : '') . $a['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text text-muted">The income (revenue) account credited when posted.</div>
+                            <div class="form-text text-muted"><?= t('The income (revenue) account credited when posted.') ?></div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Received Into <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Received Into') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="bank_account_id" required>
-                                <option value="">Select cash/bank account…</option>
+                                <option value=""><?= t('Select cash/bank account…') ?></option>
                                 <?php foreach ($cash_accounts as $a): ?>
                                     <option value="<?= (int)$a['account_id'] ?>"><?= htmlspecialchars((!empty($a['account_code']) ? $a['account_code'] . ' — ' : '') . $a['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Amount <span class="text-danger">*</span></label>
+                            <label class="form-label small fw-bold"><?= t('Amount') ?> <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" name="amount" step="0.01" min="0" required placeholder="0.00">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Payer / Source</label>
-                            <input type="text" class="form-control" name="payer_name" placeholder="Who paid (optional)">
+                            <label class="form-label small fw-bold"><?= t('Payer / Source') ?></label>
+                            <input type="text" class="form-control" name="payer_name" placeholder="<?= htmlspecialchars(t('Who paid (optional)')) ?>">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Reference</label>
-                            <input type="text" class="form-control" name="reference_number" placeholder="Optional bank/receipt ref">
+                            <label class="form-label small fw-bold"><?= t('Reference') ?></label>
+                            <input type="text" class="form-control" name="reference_number" placeholder="<?= htmlspecialchars(t('Optional bank/receipt ref')) ?>">
                         </div>
                         <?php if ($enable_projects == '1'): ?>
                         <div class="col-md-6">
-                            <label class="form-label small fw-bold">Project</label>
+                            <label class="form-label small fw-bold"><?= t('Project') ?></label>
                             <select class="form-select select2-static" name="project_id">
-                                <option value="">Company-wide (no project)</option>
+                                <option value=""><?= t('Company-wide (no project)') ?></option>
                                 <?php foreach ($projects as $p): ?>
                                     <option value="<?= (int)$p['project_id'] ?>"><?= safe_output($p['project_name']) ?></option>
                                 <?php endforeach; ?>
@@ -240,14 +240,14 @@ function rev_badge(string $s): string {
                         </div>
                         <?php endif; ?>
                         <div class="col-12">
-                            <label class="form-label small fw-bold">Description</label>
-                            <textarea class="form-control" name="description" rows="2" placeholder="What is this income for…"></textarea>
+                            <label class="form-label small fw-bold"><?= t('Description') ?></label>
+                            <textarea class="form-control" name="description" rows="2" placeholder="<?= htmlspecialchars(t('What is this income for…')) ?>"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light border-0">
-                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> Create Revenue</button>
+                    <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary btn-sm px-4"><i class="bi bi-check-circle me-1"></i> <?= t('Create Revenue') ?></button>
                 </div>
             </form>
         </div>
@@ -284,14 +284,14 @@ $(function () {
             buttons: [{ extend: 'excelHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } }],
             columnDefs: [{ targets: [6], className: 'text-end' }, { targets: [7, 8], orderable: false }],
             drawCallback: function () { renderCards(); },
-            language: { emptyTable: 'No revenue records yet.', zeroRecords: 'No matching records.' }
+            language: { emptyTable: <?= tj('No revenue records yet.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
         });
     }
 
     $('#addRevenueModal').on('shown.bs.modal', function () {
         $(this).find('.select2-static').each(function () {
             if (!$(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#addRevenueModal'), placeholder: 'Select...', allowClear: true, width: '100%' });
+                $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#addRevenueModal'), placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
             }
         });
     });
@@ -332,16 +332,16 @@ $(function () {
     $('#addRevenueForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: POST_URL, type: 'POST', data: new FormData(this), contentType: false, processData: false, dataType: 'json',
             success: function (res) {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('addRevenueModal')).hide();
-                    Swal.fire({ icon: 'success', title: 'Created!', text: res.message, timer: 1800, showConfirmButton: false }).then(() => location.reload());
-                } else { Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Could not create the revenue.' }); }
+                    Swal.fire({ icon: 'success', title: <?= tj('Created!') ?>, text: res.message, timer: 1800, showConfirmButton: false }).then(() => location.reload());
+                } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Could not create the revenue.') ?> }); }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
@@ -349,20 +349,20 @@ $(function () {
     window.changeStatus = function (id, status) {
         const verbs = { reviewed: 'mark this revenue reviewed', approved: 'approve this revenue (GL will be posted automatically)', rejected: 'reject / void this revenue' };
         Swal.fire({
-            title: 'Are you sure?', text: 'You are about to ' + (verbs[status] || status) + '.',
+            title: <?= tj('Are you sure?') ?>, text: <?= tj('You are about to ') ?> + (verbs[status] || status) + '.',
             icon: status === 'rejected' ? 'warning' : 'question', showCancelButton: true,
-            confirmButtonColor: status === 'rejected' ? '#dc3545' : '#0d6efd', confirmButtonText: 'Yes, proceed'
+            confirmButtonColor: status === 'rejected' ? '#dc3545' : '#0d6efd', confirmButtonText: <?= tj('Yes, proceed') ?>
         }).then(r => {
             if (!r.isConfirmed) return;
-            Swal.fire({ title: 'Processing...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            Swal.fire({ title: <?= tj('Processing...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             $.ajax({
                 url: STATUS_URL, type: 'POST', dataType: 'json', data: { id: id, status: status, _csrf: CSRF },
                 success: function (res) {
                     if (res.success) {
-                        Swal.fire({ icon: 'success', title: 'Done!', text: res.message + (res.sig_warning ? '\n\n' + res.sig_warning : ''), timer: 2200, showConfirmButton: false }).then(() => location.reload());
-                    } else { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); }
+                        Swal.fire({ icon: 'success', title: <?= tj('Done!') ?>, text: res.message + (res.sig_warning ? '\n\n' + res.sig_warning : ''), timer: 2200, showConfirmButton: false }).then(() => location.reload());
+                    } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); }
                 },
-                error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); }
+                error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); }
             });
         });
     };
@@ -378,7 +378,7 @@ $(function () {
         let html = '<table class="table table-sm mb-0 text-start">';
         rows.forEach(x => html += `<tr><th class="text-muted small" style="width:35%">${x[0]}</th><td>${esc(x[1])}</td></tr>`);
         html += '</table>';
-        Swal.fire({ title: 'Revenue ' + esc(r.revenue_number), html: html, confirmButtonColor: '#0d6efd', width: 560 });
+        Swal.fire({ title: <?= tj('Revenue ') ?> + esc(r.revenue_number), html: html, confirmButtonColor: '#0d6efd', width: 560 });
     };
 
     renderCards();
@@ -389,7 +389,7 @@ function renderCards() {
     const $cv = $('#cardView');
     const trs = $('#revenueTable tbody tr');
     if (!trs.length || (trs.length === 1 && $(trs[0]).find('td').length === 1)) {
-        $cv.html('<div class="col-12 text-center py-5 text-muted">No revenue records</div>'); return;
+        $cv.html('<div class="col-12 text-center py-5 text-muted">'+<?= tj('No revenue records') ?>+'</div>'); return;
     }
     let html = '';
     trs.each(function () {
@@ -401,11 +401,11 @@ function renderCards() {
 
         const btnStyle = 'flex:1;padding:3px 4px;font-size:0.75rem;';
         let btns = '';
-        btns += `<button class="btn btn-sm btn-outline-primary" style="${btnStyle}" title="View" onclick='viewRevenue(${JSON.stringify(rev)})'><i class="bi bi-eye"></i></button>`;
-        if (status === 'pending'  && CAN_REVIEW)  btns += `<button class="btn btn-sm btn-outline-primary" style="${btnStyle}" title="Mark Reviewed" onclick="changeStatus(${id},'reviewed')"><i class="bi bi-check2"></i></button>`;
-        if (status === 'reviewed' && CAN_APPROVE) btns += `<button class="btn btn-sm btn-outline-primary" style="${btnStyle}" title="Approve" onclick="changeStatus(${id},'approved')"><i class="bi bi-check2-all"></i></button>`;
-        if (['pending','reviewed'].includes(status) && CAN_EDIT) btns += `<button class="btn btn-sm btn-outline-danger" style="${btnStyle}" title="Reject" onclick="changeStatus(${id},'rejected')"><i class="bi bi-slash-circle"></i></button>`;
-        if (['approved','posted'].includes(status) && CAN_EDIT) btns += `<button class="btn btn-sm btn-outline-danger" style="${btnStyle}" title="Void" onclick="changeStatus(${id},'rejected')"><i class="bi bi-x-octagon"></i></button>`;
+        btns += `<button class="btn btn-sm btn-outline-primary" style="${btnStyle}" title="${<?= tj('View') ?>.replace(/"/g,'&quot;')}" onclick='viewRevenue(${JSON.stringify(rev)})'><i class="bi bi-eye"></i></button>`;
+        if (status === 'pending'  && CAN_REVIEW)  btns += `<button class="btn btn-sm btn-outline-primary" style="${btnStyle}" title="${<?= tj('Mark Reviewed') ?>.replace(/"/g,'&quot;')}" onclick="changeStatus(${id},'reviewed')"><i class="bi bi-check2"></i></button>`;
+        if (status === 'reviewed' && CAN_APPROVE) btns += `<button class="btn btn-sm btn-outline-primary" style="${btnStyle}" title="${<?= tj('Approve') ?>.replace(/"/g,'&quot;')}" onclick="changeStatus(${id},'approved')"><i class="bi bi-check2-all"></i></button>`;
+        if (['pending','reviewed'].includes(status) && CAN_EDIT) btns += `<button class="btn btn-sm btn-outline-danger" style="${btnStyle}" title="${<?= tj('Reject') ?>.replace(/"/g,'&quot;')}" onclick="changeStatus(${id},'rejected')"><i class="bi bi-slash-circle"></i></button>`;
+        if (['approved','posted'].includes(status) && CAN_EDIT) btns += `<button class="btn btn-sm btn-outline-danger" style="${btnStyle}" title="${<?= tj('Void') ?>.replace(/"/g,'&quot;')}" onclick="changeStatus(${id},'rejected')"><i class="bi bi-x-octagon"></i></button>`;
 
         html += `<div class="col-12">
             <div class="card border-0 shadow-sm">
@@ -415,8 +415,8 @@ function renderCards() {
                         ${td.eq(7).html()}
                     </div>
                     <div class="small text-muted">${td.eq(2).text()} &middot; ${td.eq(3).text()}</div>
-                    <div class="small text-muted mt-1">Into: ${td.eq(5).text()}</div>
-                    <div class="small fw-semibold text-primary mt-1">Amount: ${td.eq(6).text()}</div>
+                    <div class="small text-muted mt-1">${<?= tj('Into:') ?>} ${td.eq(5).text()}</div>
+                    <div class="small fw-semibold text-primary mt-1">${<?= tj('Amount:') ?>} ${td.eq(6).text()}</div>
                 </div>
                 <div class="card-footer bg-white border-top p-0">
                     <div style="display:flex;flex-wrap:nowrap;gap:4px;padding:6px;">${btns}</div>

@@ -6,7 +6,7 @@ require_once __DIR__ . '/../core/project_scope.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $cycle_id    = intval($_GET['cycle_id'] ?? 0);
 $status      = trim($_GET['status'] ?? '');
@@ -53,5 +53,5 @@ try {
 } catch (Exception $e) {
     error_log("get_appraisals error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

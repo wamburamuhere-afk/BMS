@@ -15,13 +15,13 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 if (!canReview('purchase_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to review purchase returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to review purchase returns')]);
     exit;
 }
 
@@ -30,7 +30,7 @@ try {
 
     $id = intval($_POST['return_id'] ?? $_POST['id'] ?? 0);
     if (!$id) {
-        throw new Exception("Missing purchase return ID");
+        throw new Exception(t('Missing purchase return ID'));
     }
 
     assertScopeForRecord('purchase_returns', 'purchase_return_id', $id);
@@ -39,10 +39,10 @@ try {
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row) {
-        throw new Exception("Purchase return not found");
+        throw new Exception(t('Purchase return not found'));
     }
     if ($row['status'] !== 'pending') {
-        throw new Exception("Only a pending purchase return can be reviewed (current status: " . ucfirst($row['status']) . ").");
+        throw new Exception(strtr(t('Only a pending purchase return can be reviewed (current status: {0}).'), ['{0}' => ucfirst($row['status'])]));
     }
 
     $actor = workflowActorSnapshot();
@@ -60,7 +60,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Review Purchase Return',
         "{$actor['name']} marked Purchase Return #{$row['return_number']} as reviewed");
 
-    $response = ['success' => true, 'message' => 'Purchase Return marked as reviewed.'];
+    $response = ['success' => true, 'message' => t('Purchase Return marked as reviewed.')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

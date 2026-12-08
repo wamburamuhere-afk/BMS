@@ -429,7 +429,7 @@ $can_approve = canApprove('sales_orders');
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportExcel()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <?= t('Excel') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="window.print()" style="background: #fff; color: #444;">
@@ -482,13 +482,13 @@ $can_approve = canApprove('sales_orders');
                                         if (in_array($q_status, ['approved','cancelled'])) {
                                             $exp_html = '<small class="text-muted">' . date('d M Y', strtotime($vld)) . '</small>';
                                         } elseif ($dleft < 0) {
-                                            $exp_html = '<span class="badge bg-danger" style="font-size:0.7rem;">Expired</span>';
+                                            $exp_html = '<span class="badge bg-danger" style="font-size:0.7rem;">' . t('Expired') . '</span>';
                                         } elseif ($dleft === 0) {
-                                            $exp_html = '<span class="badge bg-danger" style="font-size:0.7rem;">Today</span>';
+                                            $exp_html = '<span class="badge bg-danger" style="font-size:0.7rem;">' . t('Today') . '</span>';
                                         } elseif ($dleft <= 3) {
-                                            $exp_html = '<span class="badge bg-danger" style="font-size:0.7rem;">In ' . $dleft . 'd</span>';
+                                            $exp_html = '<span class="badge bg-danger" style="font-size:0.7rem;">' . t('In') . ' ' . $dleft . 'd</span>';
                                         } elseif ($dleft <= 7) {
-                                            $exp_html = '<span class="badge bg-warning text-dark" style="font-size:0.7rem;">In ' . $dleft . 'd</span>';
+                                            $exp_html = '<span class="badge bg-warning text-dark" style="font-size:0.7rem;">' . t('In') . ' ' . $dleft . 'd</span>';
                                         } else {
                                             $exp_html = '<small>' . date('d M Y', strtotime($vld)) . '</small>';
                                         }

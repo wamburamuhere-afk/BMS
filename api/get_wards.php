@@ -5,7 +5,7 @@ require_once __DIR__ . '/../roots.php';
 $council_id = isset($_GET['council_id']) ? intval($_GET['council_id']) : 0;
 
 if (!$council_id) {
-    echo json_encode(['success' => false, 'message' => 'Council ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Council ID is required')]);
     exit;
 }
 

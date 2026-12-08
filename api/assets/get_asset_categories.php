@@ -28,7 +28,7 @@ if (!isAuthenticated()) {
 
 if (!canView('assets')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: you do not have permission to view asset categories']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: you do not have permission to view asset categories')]);
     exit;
 }
 
@@ -68,5 +68,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_asset_categories error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

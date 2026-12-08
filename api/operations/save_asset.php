@@ -19,7 +19,7 @@ require_once __DIR__ . '/../../core/asset_gl_service.php';   // postAssetAcquisi
 global $pdo;
 
 if (!isAuthenticated()) {
-    echo json_encode(["success" => false, "message" => "Unauthorized access"]);
+    echo json_encode(["success" => false, "message" => t('Unauthorized access')]);
     exit;
 }
 
@@ -27,7 +27,7 @@ $asset_id = $_POST['asset_id'] ?? null;
 
 if (!empty($asset_id) ? !canEdit('assets') : !canCreate('assets')) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access Denied: you do not have permission to " . (!empty($asset_id) ? 'edit' : 'create') . " assets"]);
+    echo json_encode(["success" => false, "message" => strtr(t('Access Denied: you do not have permission to {0} assets'), ['{0}' => ((!empty($asset_id)?'edit':'create'))])]);
     exit;
 }
 
@@ -48,7 +48,7 @@ if ($action === 'update_status' && $asset_id) {
         logActivity($pdo, $user_id, "Updated Asset Status", "Asset ID: $asset_id, new status: $status");
         logAssetAudit($pdo, (int)$asset_id, 'status', 'status', $old_status, $status, (int)$user_id);
 
-        echo json_encode(["success" => true, "message" => "Asset status updated to " . ucfirst($status)]);
+        echo json_encode(["success" => true, "message" => strtr(t('Asset status updated to {0}'), ['{0}' => ucfirst($status)])]);
         exit;
     } catch (Exception $e) {
         echo json_encode(["success" => false, "message" => $e->getMessage()]);
@@ -98,7 +98,7 @@ if ($condition_in !== '' && !in_array($condition_in, ['excellent','good','fair',
 }
 
 if (!$asset_name || !$category) {
-    echo json_encode(["success" => false, "message" => "Asset Name and Category are required"]);
+    echo json_encode(["success" => false, "message" => t('Asset Name and Category are required')]);
     exit;
 }
 
@@ -106,13 +106,13 @@ if (!$asset_name || !$category) {
 //    "conflict"). Must exist, and an asset cannot be its own parent. ──────────
 if ($parent_asset_id !== null) {
     if (!empty($asset_id) && (int)$asset_id === $parent_asset_id) {
-        echo json_encode(["success" => false, "message" => "An asset cannot be its own parent. Choose a different parent or leave it blank."]);
+        echo json_encode(["success" => false, "message" => t('An asset cannot be its own parent. Choose a different parent or leave it blank.')]);
         exit;
     }
     $pchk = $pdo->prepare("SELECT COUNT(*) FROM assets WHERE asset_id = ?");
     $pchk->execute([$parent_asset_id]);
     if (!(int)$pchk->fetchColumn()) {
-        echo json_encode(["success" => false, "message" => "Parent Asset (ID {$parent_asset_id}) does not exist. Leave it blank or choose a valid asset from the list."]);
+        echo json_encode(["success" => false, "message" => strtr(t('Parent Asset (ID {0}) does not exist. Leave it blank or choose a valid asset from the list.'), ['{0}' => $parent_asset_id])]);
         exit;
     }
 }
@@ -212,7 +212,7 @@ try {
             $book_life, $book_rate, $book_method, $book_salvage, $area_start,
             $user_id, $asset_id,
         ]);
-        $message = "Asset updated successfully";
+        $message = t('Asset updated successfully');
     } else {
         $stmt = $pdo->prepare("INSERT INTO assets (
             asset_name, make, asset_code, category, category_id,
@@ -234,7 +234,7 @@ try {
             $user_id,
         ]);
         $asset_id = (int)$pdo->lastInsertId();
-        $message = "Asset added successfully";
+        $message = t('Asset added successfully');
     }
 
     // ── Parallel depreciation areas (only for depreciable categories) ────────
@@ -286,10 +286,9 @@ try {
     if (!empty($acq_post['posted']) && !empty($acq_post['entry_id'])) {
         $resp['journal_entry_id'] = $acq_post['entry_id'];
     } elseif (($acq_post['reason'] ?? '') === 'accounts_not_configured') {
-        $resp['ledger_warning'] = "Asset saved, but no ledger entry was created — the Fixed Asset / "
-                                . "Accounts Payable / equity control account could not be resolved.";
+        $resp['ledger_warning'] = t('Asset saved, but no ledger entry was created — the Fixed Asset / Accounts Payable / equity control account could not be resolved.');
     } elseif (($acq_post['reason'] ?? '') === 'post_error') {
-        $resp['ledger_warning'] = "Asset saved, but the capitalisation entry failed to post — see the server log.";
+        $resp['ledger_warning'] = t('Asset saved, but the capitalisation entry failed to post — see the server log.');
     }
     echo json_encode($resp);
 
@@ -299,13 +298,13 @@ try {
     $friendly = $msg;
     if ($e->getCode() === '23000') {
         if (stripos($msg, "asset_code") !== false) {
-            $friendly = "An asset with this code already exists. Use a different Asset Code.";
+            $friendly = t('An asset with this code already exists. Use a different Asset Code.');
         } elseif (stripos($msg, 'category_id') !== false) {
-            $friendly = "The selected category is no longer available. Please pick another from the dropdown.";
+            $friendly = t('The selected category is no longer available. Please pick another from the dropdown.');
         } elseif (stripos($msg, 'parent') !== false) {
-            $friendly = "The Parent Asset you selected no longer exists. Pick another or leave it blank.";
+            $friendly = t('The Parent Asset you selected no longer exists. Pick another or leave it blank.');
         } else {
-            $friendly = "This save conflicts with existing data. Please double-check the form and try again.";
+            $friendly = t('This save conflicts with existing data. Please double-check the form and try again.');
         }
     }
     error_log("save_asset SQLSTATE " . $e->getCode() . ": " . $msg);

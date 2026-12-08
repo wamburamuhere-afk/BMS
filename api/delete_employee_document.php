@@ -13,13 +13,13 @@ if (!isAuthenticated()) {
 
 if (!canDelete('employee_documents')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete employee documents']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete employee documents')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -27,7 +27,7 @@ csrf_check();
 
 $emp_doc_id = intval($_POST['emp_doc_id'] ?? $_POST['id'] ?? 0);
 if (!$emp_doc_id) {
-    echo json_encode(['success' => false, 'message' => 'Document ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Document ID is required')]);
     exit;
 }
 
@@ -64,7 +64,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Document deleted']);
+    echo json_encode(['success' => true, 'message' => t('Document deleted')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

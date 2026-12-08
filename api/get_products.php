@@ -141,7 +141,7 @@ try {
     error_log("POS Products Error: " . $e->getMessage());
     echo json_encode([
         'success' => false,
-        'message' => 'Failed to load products',
+        'message' => t('Failed to load products'),
         'error' => $e->getMessage()
     ]);
 }

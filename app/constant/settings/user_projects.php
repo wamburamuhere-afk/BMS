@@ -183,7 +183,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         ]);
     } catch (Throwable $e) {
         if ($pdo->inTransaction()) $pdo->rollBack();
-        echo json_encode(['success' => false, 'message' => t('Save failed:') . ' ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Save failed: {0}'), ['{0}' => $e->getMessage()])]);
     }
     exit;
 }

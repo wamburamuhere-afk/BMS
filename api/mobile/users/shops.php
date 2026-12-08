@@ -39,4 +39,4 @@ logAudit($pdo, $_SESSION['user_id'], 'user_warehouse_access_updated', [
     'description'   => "Updated warehouse access for user_id=$user_id via mobile",
     'new_values'    => ['grant_all_warehouses' => $now['all_shops'], 'warehouse_ids' => $now['warehouse_ids']],
 ]);
-echo json_encode(['success' => true, 'message' => 'Shop access saved', 'user_id' => $user_id] + $now);
+echo json_encode(['success' => true, 'message' => t('Shop access saved'), 'user_id' => $user_id] + $now);

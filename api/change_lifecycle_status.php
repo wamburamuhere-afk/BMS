@@ -21,7 +21,7 @@ if (!isAuthenticated()) {
 // 2. Method check (permission gate is per-action below)
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -33,15 +33,15 @@ $action        = trim($_POST['action'] ?? '');
 $reject_reason = trim($_POST['reject_reason'] ?? '');
 
 if (!$event_id) {
-    echo json_encode(['success' => false, 'message' => 'Event ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Event ID is required')]);
     exit;
 }
 if (!in_array($action, ['approve', 'reject', 'cancel'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid action']);
+    echo json_encode(['success' => false, 'message' => t('Invalid action')]);
     exit;
 }
 if ($action === 'reject' && $reject_reason === '') {
-    echo json_encode(['success' => false, 'message' => 'A reason is required to reject']);
+    echo json_encode(['success' => false, 'message' => t('A reason is required to reject')]);
     exit;
 }
 
@@ -54,7 +54,7 @@ if (function_exists('assertScopeForEmployeeRecord')) {
 //    convention, same as api/reject_leave.php using the approve verb)
 if (in_array($action, ['approve', 'reject'], true) && !canApprove('employee_lifecycle')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to ' . $action . ' HR actions']);
+    echo json_encode(['success' => false, 'message' => strtr(t('Access Denied: you do not have permission to {0} HR actions'), ['{0}' => $action])]);
     exit;
 }
 
@@ -66,14 +66,14 @@ try {
     $stmt->execute([$event_id]);
     $ev = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$ev) throw new Exception('Event not found');
-    if ($ev['status'] !== 'pending') throw new Exception('Only pending events can be ' . $action . 'd — this one is ' . $ev['status']);
+    if (!$ev) throw new Exception(t('Event not found'));
+    if ($ev['status'] !== 'pending') throw new Exception(strtr(t('Only pending events can be {0}d — this one is {1}'), ['{0}' => $action, '{1}' => $ev['status']]));
 
     // cancel = creator or canEdit
     if ($action === 'cancel'
         && (int)$ev['created_by'] !== (int)$_SESSION['user_id']
         && !canEdit('employee_lifecycle')) {
-        throw new Exception('Only the creator (or an editor) can cancel this event');
+        throw new Exception(t('Only the creator (or an editor) can cancel this event'));
     }
 
     // Approve gate is the 'approve' permission alone (canApprove('employee_lifecycle'),

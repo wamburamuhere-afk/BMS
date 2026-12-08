@@ -22,7 +22,7 @@ $user_id         = (int)$_SESSION['user_id'];
 $notification_id = (int)($_POST['notification_id'] ?? 0);
 
 if ($notification_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'notification_id is required']);
+    echo json_encode(['success' => false, 'message' => t('notification_id is required')]);
     exit;
 }
 
@@ -37,7 +37,7 @@ try {
 
     if ($stmt->rowCount() === 0) {
         // Either already read or does not belong to this user — both are safe non-errors
-        echo json_encode(['success' => true, 'message' => 'Already marked as read.']);
+        echo json_encode(['success' => true, 'message' => t('Already marked as read.')]);
         exit;
     }
 
@@ -48,7 +48,7 @@ try {
 
     echo json_encode([
         'success'      => true,
-        'message'      => 'Notification marked as read.',
+        'message'      => t('Notification marked as read.'),
         'unread_count' => $unread_count,
     ]);
 } catch (PDOException $e) {

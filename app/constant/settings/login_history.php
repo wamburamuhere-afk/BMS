@@ -55,11 +55,11 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
     <!-- Page header -->
     <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
         <div>
-            <h4 class="mb-0 fw-bold text-primary"><i class="bi bi-clock-history me-2"></i>User Login History <span class="badge bg-dark">Admin only</span></h4>
-            <p class="text-muted mb-0 small">Every sign-in by staff: when, from where, on what device, for how long, and how it ended.</p>
+            <h4 class="mb-0 fw-bold text-primary"><i class="bi bi-clock-history me-2"></i><?= t('User Login History') ?> <span class="badge bg-dark"><?= t('Admin only') ?></span></h4>
+            <p class="text-muted mb-0 small"><?= t('Every sign-in by staff: when, from where, on what device, for how long, and how it ended.') ?></p>
         </div>
         <a href="<?= getUrl('activity_log') ?>" class="btn btn-outline-secondary btn-sm">
-            <i class="bi bi-arrow-left me-1"></i>Back to Activity Logs
+            <i class="bi bi-arrow-left me-1"></i><?= t('Back to Activity Logs') ?>
         </a>
     </div>
 
@@ -68,31 +68,31 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
         <div class="col-6 col-md-4 col-lg">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-4 fw-bold text-success" id="stat-signed-in-now"><?= intval($stats['signed_in_now']) ?></div>
-                <div class="small text-muted">Signed In Now</div>
+                <div class="small text-muted"><?= t('Signed In Now') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-4 fw-bold text-primary" id="stat-signins-today"><?= intval($stats['signins_today']) ?></div>
-                <div class="small text-muted">Sign-ins Today</div>
+                <div class="small text-muted"><?= t('Sign-ins Today') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-4 col-lg">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-4 fw-bold text-info" id="stat-people-today"><?= intval($stats['people_today']) ?></div>
-                <div class="small text-muted">People Today</div>
+                <div class="small text-muted"><?= t('People Today') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-6 col-lg">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-4 fw-bold text-warning" id="stat-expired-today"><?= intval($stats['expired_today']) ?></div>
-                <div class="small text-muted">Expired Today</div>
+                <div class="small text-muted"><?= t('Expired Today') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-6 col-lg">
             <div class="card border-0 shadow-sm text-center p-3">
                 <div class="fs-4 fw-bold text-secondary" id="stat-precise-today"><?= intval($stats['precise_today']) ?></div>
-                <div class="small text-muted">Precise Today</div>
+                <div class="small text-muted"><?= t('Precise Today') ?></div>
             </div>
         </div>
     </div>
@@ -100,10 +100,10 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
     <!-- Methodology — how "Ended"/duration/location are actually computed, so an
          admin never misreads what these numbers mean. -->
     <div class="alert alert-light border small mb-4" style="border-radius:10px;">
-        <div class="mb-1"><i class="bi bi-info-circle me-1"></i>A session ends when the person signs out, or after <strong>30 minutes</strong> without activity (matching the POS terminal timeout). Nothing runs at the exact moment a session goes idle, so an <strong>Expired</strong> row shows when the person was <strong>last seen</strong> — not a logout time, which was never observed. Duration is measured to that same last-seen moment, and ticks live for anyone signed in right now.</div>
-        <div class="mb-1"><i class="bi bi-geo-alt me-1"></i><strong>Approximate</strong> location is inferred from the IP address — city-level at best, and on mobile networks it can report the carrier's city rather than the person's. <strong>Precise</strong> means the browser reported its actual position and the person's device permission prompt was accepted — the only source accurate to street level, shown with its accuracy radius.</div>
-        <div class="mb-0"><i class="bi bi-exclamation-triangle me-1"></i><strong>Unfamiliar</strong> flags a login the first time a user has ever signed in from that country + device combination — a prompt to look closer, nothing more. It never blocks or restricts anything by itself. <strong>Block Account</strong> is always a deliberate, manual admin action from the row's own menu: it signs the account out immediately and refuses its next login until an admin activates it again from here or Settings &gt; Users.</div>
-        <div class="mb-0 mt-1"><i class="bi bi-people me-1"></i>Signing in again while an earlier session for the same account is still open no longer force-ends that earlier one — an admin is emailed, and both rows stay <strong>Active</strong> here side by side until an admin reviews them and uses <strong>End Session</strong> on whichever shouldn't be there.</div>
+        <div class="mb-1"><i class="bi bi-info-circle me-1"></i><?= t('A session ends when the person signs out, or after') ?> <strong><?= t('30 minutes') ?></strong> <?= t('without activity (matching the POS terminal timeout). Nothing runs at the exact moment a session goes idle, so an') ?> <strong><?= t('Expired') ?></strong> <?= t('row shows when the person was') ?> <strong><?= t('last seen') ?></strong> — <?= t('not a logout time, which was never observed. Duration is measured to that same last-seen moment, and ticks live for anyone signed in right now.') ?></div>
+        <div class="mb-1"><i class="bi bi-geo-alt me-1"></i><strong><?= t('Approximate') ?></strong> <?= t('location is inferred from the IP address — city-level at best, and on mobile networks it can report the carrier\'s city rather than the person\'s.') ?> <strong><?= t('Precise') ?></strong> <?= t('means the browser reported its actual position and the person\'s device permission prompt was accepted — the only source accurate to street level, shown with its accuracy radius.') ?></div>
+        <div class="mb-0"><i class="bi bi-exclamation-triangle me-1"></i><strong><?= t('Unfamiliar') ?></strong> <?= t('flags a login the first time a user has ever signed in from that country + device combination — a prompt to look closer, nothing more. It never blocks or restricts anything by itself.') ?> <strong><?= t('Block Account') ?></strong> <?= t("is always a deliberate, manual admin action from the row's own menu: it signs the account out immediately and refuses its next login until an admin activates it") ?> <?= t('again from here or Settings > Users.') ?></div>
+        <div class="mb-0 mt-1"><i class="bi bi-people me-1"></i><?= t('Signing in again while an earlier session for the same account is still open no longer force-ends that earlier one — an admin is emailed, and both rows stay') ?> <strong><?= t('Active') ?></strong> <?= t('here side by side until an admin reviews them and uses') ?> <strong><?= t('End Session') ?></strong> <?= t('on whichever shouldn\'t be there.') ?></div>
     </div>
 
     <!-- Filters -->
@@ -111,92 +111,92 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
         <div class="card-body p-3">
             <div class="row g-2 mb-3">
                 <div class="col-12">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Period</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Period') ?></label>
                     <div class="btn-group flex-wrap" role="group" id="periodChips">
-                        <button type="button" class="btn btn-sm btn-outline-primary period-chip active" data-period="all">All Time</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="today">Today</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="week">This Week</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="month">This Month</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="year">This Year</button>
-                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="custom">Custom Range</button>
+                        <button type="button" class="btn btn-sm btn-outline-primary period-chip active" data-period="all"><?= t('All Time') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="today"><?= t('Today') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="week"><?= t('This Week') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="month"><?= t('This Month') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="year"><?= t('This Year') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-primary period-chip" data-period="custom"><?= t('Custom Range') ?></button>
                     </div>
                 </div>
             </div>
             <div class="row g-3 align-items-end" id="customRangeRow" style="display:none;">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('From') ?></label>
                     <input type="date" id="f-from" class="form-control" value="<?= date('Y-m-d', strtotime('-30 days')) ?>">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('To') ?></label>
                     <input type="date" id="f-to" class="form-control" value="<?= date('Y-m-d') ?>">
                 </div>
             </div>
             <div class="row g-3 align-items-end">
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">User</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('User') ?></label>
                     <select id="f-user" class="form-select" style="width:100%">
-                        <option value="">All Users</option>
+                        <option value=""><?= t('All Users') ?></option>
                         <?php foreach ($users as $u): ?>
                             <option value="<?= (int)$u['user_id'] ?>"><?= safe_output($u['username']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Ended</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Ended') ?></label>
                     <select id="f-ended" class="form-select" style="width:100%">
-                        <option value="">Any</option>
-                        <option value="active">Still signed in</option>
-                        <option value="manual">Signed out</option>
-                        <option value="timeout">Expired</option>
-                        <option value="revoked">Revoked</option>
-                        <option value="admin_ended">Ended by admin</option>
-                        <option value="blocked">Account blocked</option>
+                        <option value=""><?= t('Any') ?></option>
+                        <option value="active"><?= t('Still signed in') ?></option>
+                        <option value="manual"><?= t('Signed out') ?></option>
+                        <option value="timeout"><?= t('Expired') ?></option>
+                        <option value="revoked"><?= t('Revoked') ?></option>
+                        <option value="admin_ended"><?= t('Ended by admin') ?></option>
+                        <option value="blocked"><?= t('Account blocked') ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Flag</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Flag') ?></label>
                     <select id="f-unfamiliar" class="form-select" style="width:100%">
-                        <option value="">Any</option>
-                        <option value="1">Unfamiliar only</option>
+                        <option value=""><?= t('Any') ?></option>
+                        <option value="1"><?= t('Unfamiliar only') ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Device</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Device') ?></label>
                     <select id="f-device" class="form-select" style="width:100%">
-                        <option value="">Any device</option>
-                        <option value="Desktop">Desktop</option>
-                        <option value="Mobile">Mobile</option>
-                        <option value="Tablet">Tablet</option>
+                        <option value=""><?= t('Any device') ?></option>
+                        <option value="Desktop"><?= t('Desktop') ?></option>
+                        <option value="Mobile"><?= t('Mobile') ?></option>
+                        <option value="Tablet"><?= t('Tablet') ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Country</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Country') ?></label>
                     <select id="f-country" class="form-select" style="width:100%">
-                        <option value="">Anywhere</option>
+                        <option value=""><?= t('Anywhere') ?></option>
                         <?php foreach ($countries as $c): ?>
                             <option value="<?= safe_output($c) ?>"><?= safe_output($c) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Location</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Location') ?></label>
                     <select id="f-location-source" class="form-select" style="width:100%">
-                        <option value="">Any source</option>
-                        <option value="precise">Precise (device)</option>
-                        <option value="approximate">Approximate (IP)</option>
-                        <option value="none">No location</option>
+                        <option value=""><?= t('Any source') ?></option>
+                        <option value="precise"><?= t('Precise (device)') ?></option>
+                        <option value="approximate"><?= t('Approximate (IP)') ?></option>
+                        <option value="none"><?= t('No location') ?></option>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Search</label>
-                    <input type="text" id="f-search" class="form-control" placeholder="IP, city, browser…">
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Search') ?></label>
+                    <input type="text" id="f-search" class="form-control" placeholder="<?= htmlspecialchars(t('IP, city, browser…')) ?>">
                 </div>
             </div>
             <div class="row mt-2">
                 <div class="col-12 d-flex gap-2">
-                    <button id="btn-filter" class="btn btn-primary fw-bold"><i class="bi bi-filter me-1"></i>Apply Filters</button>
-                    <button id="btn-reset" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise me-1"></i>Reset</button>
+                    <button id="btn-filter" class="btn btn-primary fw-bold"><i class="bi bi-filter me-1"></i><?= t('Apply Filters') ?></button>
+                    <button id="btn-reset" class="btn btn-outline-secondary"><i class="bi bi-arrow-counterclockwise me-1"></i><?= t('Reset') ?></button>
                 </div>
             </div>
         </div>
@@ -205,15 +205,15 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
     <!-- Table / Card -->
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0 d-flex align-items-center justify-content-between py-3">
-            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-list-columns-reverse me-2"></i>Login Records</h6>
+            <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-list-columns-reverse me-2"></i><?= t('Login Records') ?></h6>
             <div class="d-flex align-items-center gap-2">
                 <span class="badge bg-primary" id="total-badge">—</span>
                 <!-- View toggle — desktop only -->
-                <div class="btn-group d-none d-md-flex" id="viewToggle" role="group" aria-label="View mode">
-                    <button class="btn btn-sm btn-outline-secondary active" id="btnTableView" title="Table view">
+                <div class="btn-group d-none d-md-flex" id="viewToggle" role="group" aria-label="<?= htmlspecialchars(t('View mode')) ?>">
+                    <button class="btn btn-sm btn-outline-secondary active" id="btnTableView" title="<?= htmlspecialchars(t('Table view')) ?>">
                         <i class="bi bi-table"></i>
                     </button>
-                    <button class="btn btn-sm btn-outline-secondary" id="btnCardView" title="Card view">
+                    <button class="btn btn-sm btn-outline-secondary" id="btnCardView" title="<?= htmlspecialchars(t('Card view')) ?>">
                         <i class="bi bi-grid-3x2-gap"></i>
                     </button>
                 </div>
@@ -227,15 +227,15 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3">#</th>
-                                <th>User</th>
-                                <th>IP Address</th>
-                                <th>Location &amp; Device</th>
-                                <th>ISP / Org</th>
-                                <th>Role</th>
-                                <th>Login Time</th>
-                                <th>Ended</th>
-                                <th>Duration</th>
-                                <th class="pe-3 text-end">Actions</th>
+                                <th><?= t('User') ?></th>
+                                <th><?= t('IP Address') ?></th>
+                                <th><?= t('Location & Device') ?></th>
+                                <th><?= t('ISP / Org') ?></th>
+                                <th><?= t('Role') ?></th>
+                                <th><?= t('Login Time') ?></th>
+                                <th><?= t('Ended') ?></th>
+                                <th><?= t('Duration') ?></th>
+                                <th class="pe-3 text-end"><?= t('Actions') ?></th>
                             </tr>
                         </thead>
                         <tbody></tbody>
@@ -339,12 +339,12 @@ function refreshStatCards() {
 function locationBadge(r) {
     if (r.location_source === 'precise') {
         const acc = r.precise_accuracy_m ? ` (±${Math.round(r.precise_accuracy_m)}m)` : '';
-        return `<span class="badge bg-success-subtle text-success border border-success-subtle" title="Device-reported position, consented"><i class="bi bi-geo-alt-fill me-1"></i>Precise${acc}</span>`;
+        return `<span class="badge bg-success-subtle text-success border border-success-subtle" title="${<?= tj('Device-reported position, consented') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-geo-alt-fill me-1"></i>${<?= tj('Precise') ?>}${acc}</span>`;
     }
     if (r.location_source === 'approximate') {
-        return `<span class="badge bg-light text-muted border" title="Inferred from IP address"><i class="bi bi-geo-alt me-1"></i>Approx (IP)</span>`;
+        return `<span class="badge bg-light text-muted border" title="${<?= tj('Inferred from IP address') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-geo-alt me-1"></i>${<?= tj('Approx (IP)') ?>}</span>`;
     }
-    return `<span class="badge bg-light text-muted border">No location</span>`;
+    return `<span class="badge bg-light text-muted border">${<?= tj('No location') ?>}</span>`;
 }
 
 // "Ended" cell: real lifecycle state + a human detail line, matching what the
@@ -353,19 +353,19 @@ function locationBadge(r) {
 function endedBadge(r) {
     const at = (iso) => iso ? new Date(iso.replace(' ', 'T')).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) : '';
     if (!r.logout_at) {
-        return { badge: '<span class="badge bg-success">Active</span>', detail: 'so far', isActive: true };
+        return { badge: '<span class="badge bg-success">'+<?= tj('Active') ?>+'</span>', detail: 'so far', isActive: true };
     }
     const by = r.revoked_by_name ? ` by ${safeOutput(r.revoked_by_name)}` : '';
     switch (r.logout_type) {
-        case 'timeout':     return { badge: '<span class="badge bg-warning text-dark">Expired</span>',        detail: 'last seen ' + at(r.logout_at) };
-        case 'revoked':     return { badge: '<span class="badge bg-danger">Revoked</span>',                   detail: 'at ' + at(r.logout_at) + by };
-        case 'admin_ended': return { badge: '<span class="badge bg-dark">Ended by admin</span>',              detail: 'at ' + at(r.logout_at) + by };
-        case 'blocked':     return { badge: '<span class="badge bg-danger"><i class="bi bi-slash-circle me-1"></i>Account Blocked</span>', detail: 'at ' + at(r.logout_at) + by };
+        case 'timeout':     return { badge: '<span class="badge bg-warning text-dark">'+<?= tj('Expired') ?>+'</span>',        detail: 'last seen ' + at(r.logout_at) };
+        case 'revoked':     return { badge: '<span class="badge bg-danger">'+<?= tj('Revoked') ?>+'</span>',                   detail: 'at ' + at(r.logout_at) + by };
+        case 'admin_ended': return { badge: '<span class="badge bg-dark">'+<?= tj('Ended by admin') ?>+'</span>',              detail: 'at ' + at(r.logout_at) + by };
+        case 'blocked':     return { badge: '<span class="badge bg-danger"><i class="bi bi-slash-circle me-1"></i>'+<?= tj('Account Blocked') ?>+'</span>', detail: 'at ' + at(r.logout_at) + by };
         // core/account_recovery.php ends every open session when a password is
         // reset — otherwise whoever already had the old password stays signed
         // in and the reset achieves nothing.
-        case 'password_reset': return { badge: '<span class="badge bg-dark"><i class="bi bi-key me-1"></i>Password Reset</span>', detail: 'at ' + at(r.logout_at) };
-        default:            return { badge: '<span class="badge bg-secondary-subtle text-secondary border">Signed out</span>', detail: 'at ' + at(r.logout_at) };
+        case 'password_reset': return { badge: '<span class="badge bg-dark"><i class="bi bi-key me-1"></i>'+<?= tj('Password Reset') ?>+'</span>', detail: 'at ' + at(r.logout_at) };
+        default:            return { badge: '<span class="badge bg-secondary-subtle text-secondary border">'+<?= tj('Signed out') ?>+'</span>', detail: 'at ' + at(r.logout_at) };
     }
 }
 
@@ -376,7 +376,7 @@ function endedBadge(r) {
 // before deciding, themselves, whether to act on it.
 function unfamiliarBadge(r) {
     if (!r.is_unfamiliar) return '';
-    return `<span class="badge bg-warning text-dark ms-1" title="First time this user has signed in from this country + device combination"><i class="bi bi-exclamation-triangle-fill me-1"></i>Unfamiliar</span>`;
+    return `<span class="badge bg-warning text-dark ms-1" title="${<?= tj('First time this user has signed in from this country + device combination') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-exclamation-triangle-fill me-1"></i>${<?= tj('Unfamiliar') ?>}</span>`;
 }
 
 // Render the Location & Device cell HTML (shared by table column renderer and card)
@@ -400,19 +400,19 @@ function endSession(id) {
     const doIt = () => {
         $.post('<?= buildUrl('api/revoke_session.php') ?>', { id: id, reason: 'revoked' }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Session ended', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Session ended') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => $('#loginTable').DataTable().ajax.reload(null, false));
             } else {
-                Swal.fire({ icon: 'error', title: 'Could not end session', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Could not end session') ?>, text: res.message });
             }
         }, 'json').fail(function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> });
         });
     };
     Swal.fire({
-        title: 'End this session?',
-        text: 'The user will be signed out the next time they take any action.',
-        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, end it'
+        title: <?= tj('End this session?') ?>,
+        text: <?= tj('The user will be signed out the next time they take any action.') ?>,
+        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, end it') ?>
     }).then(r => { if (r.isConfirmed) doIt(); });
 }
 
@@ -437,18 +437,18 @@ function toggleAccount(userId, username, action) {
             : `They will be able to sign in again immediately.`,
         icon: 'warning', showCancelButton: true,
         confirmButtonColor: isBlock ? '#dc3545' : '#198754',
-        confirmButtonText: isBlock ? 'Yes, block account' : 'Yes, activate account'
+        confirmButtonText: isBlock ? <?= tj('Yes, block account') ?> : <?= tj('Yes, activate account') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('ajax/toggle_user.php') ?>', { user_id: userId, action: action }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: isBlock ? 'Account blocked' : 'Account activated', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: isBlock ? <?= tj('Account blocked') ?> : <?= tj('Account activated') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => $('#loginTable').DataTable().ajax.reload(null, false));
             } else {
-                Swal.fire({ icon: 'error', title: 'Could not update account', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Could not update account') ?>, text: res.message });
             }
         }, 'json').fail(function () {
-            Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> });
         });
     });
 }
@@ -468,7 +468,7 @@ function renderActionsMenu(r) {
 
     let items = '';
     if (isActive && !isSelf) {
-        items += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="endSession(${r.id})"><i class="bi bi-x-octagon text-warning me-2"></i>End Session</a></li>`;
+        items += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="endSession(${r.id})"><i class="bi bi-x-octagon text-warning me-2"></i>${<?= tj('End Session') ?>}</a></li>`;
     }
     const canToggleAccount = r.user_is_active !== null && Number(r.user_id) !== CURRENT_ADMIN_USER_ID;
     if (canToggleAccount) {
@@ -491,7 +491,7 @@ function renderActionsMenu(r) {
 // Render cards grid from a DataTables rows data array
 function renderCards(rows) {
     if (!rows.length) {
-        $('#loginCards').html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>No login records found</div>');
+        $('#loginCards').html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-3 d-block mb-2"></i>'+<?= tj('No login records found') ?>+'</div>');
         return;
     }
     let html = '';
@@ -568,8 +568,8 @@ $(document).ready(function () {
 
     // Select2 on user/country filters
     if ($.fn.select2) {
-        $('#f-user').select2({ theme: 'bootstrap-5', placeholder: 'All Users', allowClear: true, width: '100%' });
-        $('#f-country').select2({ theme: 'bootstrap-5', placeholder: 'Anywhere', allowClear: true, width: '100%' });
+        $('#f-user').select2({ theme: 'bootstrap-5', placeholder: <?= tj('All Users') ?>, allowClear: true, width: '100%' });
+        $('#f-country').select2({ theme: 'bootstrap-5', placeholder: <?= tj('Anywhere') ?>, allowClear: true, width: '100%' });
     }
 
     // ── DataTables — server-side ─────────────────────────────────────────
@@ -666,12 +666,12 @@ $(document).ready(function () {
             }
         ],
         language: {
-            processing:  'Loading…',
-            emptyTable:  'No login records found.',
-            zeroRecords: 'No matching records.',
-            info:        'Showing _START_–_END_ of _TOTAL_',
-            infoEmpty:   'Showing 0 records',
-            infoFiltered: '(filtered from _MAX_ total)'
+            processing:  <?= tj('Loading…') ?>,
+            emptyTable:  <?= tj('No login records found.') ?>,
+            zeroRecords: <?= tj('No matching records.') ?>,
+            info:        <?= tj('Showing _START_–_END_ of _TOTAL_') ?>,
+            infoEmpty:   <?= tj('Showing 0 records') ?>,
+            infoFiltered: <?= tj('(filtered from _MAX_ total)') ?>
         },
         drawCallback: function () {
             const api = this.api();

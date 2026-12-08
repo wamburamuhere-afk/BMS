@@ -8,7 +8,7 @@ global $pdo;
 
 // Check permission
 if (!isAdmin() && !canEdit('warehouses')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -35,15 +35,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     // Validate input
     if (empty($warehouse_id)) {
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Shop ID is required' : 'Warehouse ID is required']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Shop ID is required') : t('Warehouse ID is required')]);
         exit;
     }
     if (empty($warehouse_name)) {
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Shop name is required' : 'Warehouse name is required']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Shop name is required') : t('Warehouse name is required')]);
         exit;
     }
     if (empty($warehouse_code)) {
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Shop code is required' : 'Warehouse code is required']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Shop code is required') : t('Warehouse code is required')]);
         exit;
     }
 
@@ -64,11 +64,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $cur_proj_stmt->execute([$warehouse_id]);
     $cur_project_id = $cur_proj_stmt->fetchColumn();
     if ($cur_project_id !== false && $cur_project_id !== null && !userCan('project', (int)$cur_project_id)) {
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop belongs to a project not in your scope.' : 'Access denied: this warehouse belongs to a project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop belongs to a project not in your scope.') : t('Access denied: this warehouse belongs to a project not in your scope.')]);
         exit;
     }
     if ($project_id !== null && !userCan('project', (int)$project_id)) {
-        echo json_encode(['success' => false, 'message' => 'Access denied: that project is not in your assigned scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: that project is not in your assigned scope.')]);
         exit;
     }
 
@@ -103,11 +103,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         logActivity($pdo, $user_id, 'Updated Warehouse (via API)', "User updated warehouse: $warehouse_name ($warehouse_code)");
         
         $pdo->commit();
-        echo json_encode(['success' => true, 'message' => isShopLabel() ? 'Shop updated successfully!' : 'Warehouse updated successfully!']);
+        echo json_encode(['success' => true, 'message' => isShopLabel() ? t('Shop updated successfully!') : t('Warehouse updated successfully!')]);
     } catch (Exception $e) {
         $pdo->rollBack();
-        echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
     }
 } else {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
 }

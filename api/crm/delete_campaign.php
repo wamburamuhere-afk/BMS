@@ -7,18 +7,18 @@ if (!isAuthenticated()) {
     echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit;
 }
 if (!canDelete('campaign_management')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 
 csrf_check();
 
 $campaign_id = intval($_POST['campaign_id'] ?? 0);
 if (!$campaign_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid campaign ID']); exit;
+    echo json_encode(['success' => false, 'message' => t('Invalid campaign ID')]); exit;
 }
 
 try {
@@ -30,7 +30,7 @@ try {
     if ($linkedLeads > 0) {
         echo json_encode([
             'success' => false,
-            'message' => "Cannot delete: $linkedLeads lead(s) are linked to this campaign. Remove the campaign from those leads first.",
+            'message' => strtr(t('Cannot delete: {0} lead(s) are linked to this campaign. Remove the campaign from those leads first.'), ['{0}' => $linkedLeads]),
         ]); exit;
     }
 
@@ -38,7 +38,7 @@ try {
     $chk->execute([$campaign_id]);
     $campaign = $chk->fetch(PDO::FETCH_ASSOC);
     if (!$campaign) {
-        echo json_encode(['success' => false, 'message' => 'Campaign not found']); exit;
+        echo json_encode(['success' => false, 'message' => t('Campaign not found')]); exit;
     }
 
     $pdo->prepare("UPDATE marketing_campaigns SET is_deleted = 1 WHERE campaign_id = ?")
@@ -51,5 +51,5 @@ try {
 } catch (PDOException $e) {
     error_log('delete_campaign error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

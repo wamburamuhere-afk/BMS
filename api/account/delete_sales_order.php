@@ -12,14 +12,14 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 // Check permissions
 if (!canDelete('sales_orders')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to delete sales orders']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to delete sales orders')]);
     exit;
 }
 
@@ -66,7 +66,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Delete $type_label", $description);
 
-    echo json_encode(['success' => true, 'message' => 'Order deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Order deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

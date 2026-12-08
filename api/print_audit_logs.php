@@ -67,7 +67,7 @@ try {
     $reportTime = date('h:i A');
     
 } catch (Exception $e) {
-    die("Error loading audit logs: " . $e->getMessage());
+    die(strtr(t('Error loading audit logs: {0}'), ['{0}' => $e->getMessage()]));
 }
 
 function generateSampleAuditLogs() {
@@ -102,7 +102,7 @@ function generateSampleAuditLogs() {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Audit Logs Report - <?= $reportDate ?></title>
+    <title><?= t('Audit Logs Report') ?> - <?= $reportDate ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <style>
@@ -140,9 +140,9 @@ function generateSampleAuditLogs() {
         <!-- Print Button -->
         <div class="no-print text-end mb-3">
             <button onclick="window.print()" class="btn btn-primary">
-                <i class="bi bi-printer"></i> Print Report
+                <i class="bi bi-printer"></i> <?= t('Print Report') ?>
             </button>
-            <button onclick="window.close()" class="btn btn-secondary">Close</button>
+            <button onclick="window.close()" class="btn btn-secondary"><?= t('Close') ?></button>
         </div>
 
         <!-- Header -->
@@ -150,39 +150,39 @@ function generateSampleAuditLogs() {
             <div class="row align-items-center">
                 <div class="col-8">
                     <h2 class="mb-1 fw-bold text-uppercase"><?= $companyName ?></h2>
-                    <h4 class="text-primary mb-0 fw-bold text-uppercase">System Activity Audit Logs Report</h4>
+                    <h4 class="text-primary mb-0 fw-bold text-uppercase"><?= t('System Activity Audit Logs Report') ?></h4>
                 </div>
                 <div class="col-4 text-end">
-                    <p class="mb-0"><strong>Report Date:</strong> <?= $reportDate ?></p>
-                    <p class="mb-0"><strong>Generated:</strong> <?= $reportTime ?></p>
+                    <p class="mb-0"><strong><?= t('Report Date:') ?></strong> <?= $reportDate ?></p>
+                    <p class="mb-0"><strong><?= t('Generated:') ?></strong> <?= $reportTime ?></p>
                     <?php if ($activityType): ?>
-                        <p class="mb-0"><strong>Activity:</strong> <?= htmlspecialchars($activityType) ?></p>
+                        <p class="mb-0"><strong><?= t('Activity:') ?></strong> <?= htmlspecialchars($activityType) ?></p>
                     <?php endif; ?>
                     <?php if ($dateRange && $dateRange != 'all'): ?>
-                        <p class="mb-0"><strong>Period:</strong> <?= ucfirst($dateRange) ?></p>
+                        <p class="mb-0"><strong><?= t('Period:') ?></strong> <?= ucfirst($dateRange) ?></p>
                     <?php endif; ?>
                 </div>
             </div>
         </div>
 
         <!-- Logs Table -->
-        <h5 class="mb-3 fw-bold">Activity Logs</h5>
+        <h5 class="mb-3 fw-bold"><?= t('Activity Logs') ?></h5>
         
         <?php if (empty($records)): ?>
             <div class="alert alert-info">
-                <i class="bi bi-info-circle"></i> No audit logs found matching the selected filters.
+                <i class="bi bi-info-circle"></i> <?= t('No audit logs found matching the selected filters.') ?>
             </div>
         <?php else: ?>
             <table class="table table-bordered table-sm">
                 <thead class="table-light">
                     <tr>
                         <th style="width: 5%;">#</th>
-                        <th style="width: 15%;">Timestamp</th>
-                        <th style="width: 12%;">User</th>
-                        <th style="width: 12%;">Activity</th>
-                        <th style="width: 36%;">Description</th>
-                        <th style="width: 12%;">IP Address</th>
-                        <th style="width: 8%;">Status</th>
+                        <th style="width: 15%;"><?= t('Timestamp') ?></th>
+                        <th style="width: 12%;"><?= t('User') ?></th>
+                        <th style="width: 12%;"><?= t('Activity') ?></th>
+                        <th style="width: 36%;"><?= t('Description') ?></th>
+                        <th style="width: 12%;"><?= t('IP Address') ?></th>
+                        <th style="width: 8%;"><?= t('Status') ?></th>
                     </tr>
                 </thead>
                 <tbody>
@@ -190,7 +190,7 @@ function generateSampleAuditLogs() {
                         <tr>
                             <td><?= $index + 1 ?></td>
                             <td><small><?= date('M d, Y H:i', strtotime($record['created_at'])) ?></small></td>
-                            <td><?= htmlspecialchars($record['username'] ?? 'System') ?></td>
+                            <td><?= htmlspecialchars($record['username'] ?? t('System')) ?></td>
                             <td><?= htmlspecialchars($record['activity_type'] ?? 'N/A') ?></td>
                             <td><small><?= htmlspecialchars($record['description'] ?? '') ?></small></td>
                             <td><code class="small"><?= htmlspecialchars($record['ip_address'] ?? 'N/A') ?></code></td>
@@ -211,11 +211,11 @@ function generateSampleAuditLogs() {
         <div class="footer-section">
             <div class="row">
                 <div class="col-6">
-                    <p class="mb-0"><strong>Total Records:</strong> <?= count($records) ?></p>
-                    <p class="mb-0"><strong>Generated By:</strong> <?= $_SESSION['username'] ?? 'System' ?></p>
+                    <p class="mb-0"><strong><?= t('Total Records:') ?></strong> <?= count($records) ?></p>
+                    <p class="mb-0"><strong><?= t('Generated By:') ?></strong> <?= $_SESSION['username'] ?? t('System') ?></p>
                 </div>
                 <div class="col-6 text-end">
-                    <p class="mb-0"><em>This is a computer-generated report</em></p>
+                    <p class="mb-0"><em><?= t('This is a computer-generated report') ?></em></p>
                     <p class="mb-0">&copy; <?= date('Y') ?> <?= $companyName ?></p>
                 </div>
             </div>

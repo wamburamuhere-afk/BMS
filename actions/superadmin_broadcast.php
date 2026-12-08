@@ -25,13 +25,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -42,12 +42,12 @@ $audience = (string)($_POST['audience'] ?? '');
 
 if (!in_array($action, ['count', 'send'], true)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Unknown action.']);
+    echo json_encode(['success' => false, 'message' => t('Unknown action.')]);
     exit;
 }
 if ($audience === '') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No audience specified.']);
+    echo json_encode(['success' => false, 'message' => t('No audience specified.')]);
     exit;
 }
 
@@ -86,7 +86,7 @@ try {
 
     if ($awhere === null) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Unknown audience.']);
+        echo json_encode(['success' => false, 'message' => t('Unknown audience.')]);
         exit;
     }
 
@@ -105,12 +105,12 @@ try {
     $body    = trim((string)($_POST['body']    ?? ''));
     if ($subject === '' || $body === '') {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Subject and body are required.']);
+        echo json_encode(['success' => false, 'message' => t('Subject and body are required.')]);
         exit;
     }
     if (mb_strlen($subject) > 200) {
         http_response_code(422);
-        echo json_encode(['success' => false, 'message' => 'Subject must be ≤200 characters.']);
+        echo json_encode(['success' => false, 'message' => t('Subject must be ≤200 characters.')]);
         exit;
     }
 
@@ -153,11 +153,11 @@ try {
         'success' => true,
         'sent'    => $sent,
         'failed'  => $failed,
-        'message' => "Broadcast sent to {$sent} tenant" . ($sent !== 1 ? 's' : '') . '.',
+        'message' => strtr(t('Broadcast sent to {0} tenant{1}.'), ['{0}' => $sent, '{1}' => (($sent!==1?'s':''))]),
     ]);
 
 } catch (\Throwable $e) {
     error_log('superadmin_broadcast.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error. Please try again.']);
+    echo json_encode(['success' => false, 'message' => t('Server error. Please try again.')]);
 }

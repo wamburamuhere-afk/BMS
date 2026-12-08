@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // core/payroll_calc.php
 // ONE payroll calculation shared by api/process_payroll.php (what is saved and posted)
 // and api/preview_payroll.php (what the Run Payroll preview shows), so the preview can
@@ -150,7 +151,7 @@ if (!function_exists('payrollComputeEmployee')) {
             $st->execute([$eid]);
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $d) {
                 $deductions += (float)$d['amount'];
-                $otherLines[] = ['name' => trim((string)$d['deduction_type']) !== '' ? (string)$d['deduction_type'] : 'Deduction', 'amount' => (float)$d['amount']];
+                $otherLines[] = ['name' => trim((string)$d['deduction_type']) !== '' ? (string)$d['deduction_type'] : t('Deduction'), 'amount' => (float)$d['amount']];
             }
         }
 

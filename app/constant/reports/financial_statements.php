@@ -7,20 +7,20 @@ if (function_exists('autoEnforcePermission')) autoEnforcePermission('financial_r
 
 // financial_statements.php — Links to all sub-reports
 $reports = [
-    ['icon'=>'bi-cash-stack','title'=>'Cash Flow Statement','desc'=>'Operating, investing and financing activities','url'=>'cash_flow','color'=>'primary'],
-    ['icon'=>'bi-building','title'=>'Balance Sheet','desc'=>'Assets, liabilities and equity position','url'=>'balance_sheet','color'=>'success'],
-    ['icon'=>'bi-calculator','title'=>'Trial Balance','desc'=>'Verification that debits equal credits','url'=>'trial_balance','color'=>'info'],
-    ['icon'=>'bi-graph-up','title'=>'Income Statement','desc'=>'Revenue, expenses and net profit','url'=>'income_statement','color'=>'warning'],
+    ['icon'=>'bi-cash-stack','title'=>'Cash Flow Statement','desc'=>t('Operating, investing and financing activities'),'url'=>'cash_flow','color'=>'primary'],
+    ['icon'=>'bi-building','title'=>'Balance Sheet','desc'=>t('Assets, liabilities and equity position'),'url'=>'balance_sheet','color'=>'success'],
+    ['icon'=>'bi-calculator','title'=>'Trial Balance','desc'=>t('Verification that debits equal credits'),'url'=>'trial_balance','color'=>'info'],
+    ['icon'=>'bi-graph-up','title'=>'Income Statement','desc'=>t('Revenue, expenses and net profit'),'url'=>'income_statement','color'=>'warning'],
     ['icon'=>'bi-journal-text','title'=>'General Ledger','desc'=>'Detailed account transaction history','url'=>'ledger_report','color'=>'secondary'],
-    ['icon'=>'bi-receipt','title'=>'Tax Report','desc'=>'VAT and tax collection summary','url'=>'tax_report','color'=>'danger'],
-    ['icon'=>'bi-heart-pulse','title'=>'Books Health Check','desc'=>'Read-only ledger integrity — do the books balance & reconcile?','url'=>'books_health','color'=>'dark'],
+    ['icon'=>'bi-receipt','title'=>'Tax Report','desc'=>t('VAT and tax collection summary'),'url'=>'tax_report','color'=>'danger'],
+    ['icon'=>'bi-heart-pulse','title'=>'Books Health Check','desc'=>t('Read-only ledger integrity — do the books balance & reconcile?'),'url'=>'books_health','color'=>'dark'],
 ];
 ?>
 <div class="container-fluid py-4">
     <div class="row mb-5 align-items-center">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-bar-graph me-2"></i>Financial Statements</h2>
-            <p class="text-muted mb-0">All financial reports in one place</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-bar-graph me-2"></i><?= t('Financial Statements') ?></h2>
+            <p class="text-muted mb-0"><?= t('All financial reports in one place') ?></p>
         </div>
     </div>
     <div class="row g-4">
@@ -34,13 +34,13 @@ $reports = [
                                 <i class="bi <?= $r['icon'] ?> fs-3"></i>
                             </div>
                             <div>
-                                <h5 class="fw-bold mb-0 text-dark"><?= $r['title'] ?></h5>
-                                <p class="text-muted small mb-0"><?= $r['desc'] ?></p>
+                                <h5 class="fw-bold mb-0 text-dark"><?= t($r['title']) ?></h5>
+                                <p class="text-muted small mb-0"><?= t($r['desc']) ?></p>
                             </div>
                         </div>
                         <div class="text-end">
                             <span class="badge bg-<?= $r['color'] ?> bg-opacity-10 text-<?= $r['color'] ?> px-3 py-2">
-                                View Report <i class="bi bi-arrow-right ms-1"></i>
+                                <?= t('View Report') ?> <i class="bi bi-arrow-right ms-1"></i>
                             </span>
                         </div>
                     </div>

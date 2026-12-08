@@ -12,10 +12,10 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 if (!canEdit('hr_performance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to update goals']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to update goals')]);
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 try {
@@ -40,7 +40,7 @@ try {
     if (!$goal) throw new Exception(t('Goal not found'));
 
     $cur = $goal['status'];
-    if (in_array($cur, ['completed', 'cancelled'], true)) throw new Exception("This goal is $cur and can no longer be updated");
+    if (in_array($cur, ['completed', 'cancelled'], true)) throw new Exception(strtr(t('This goal is {0} and can no longer be updated'), ['{0}' => $cur]));
 
     // Resolve the resulting status
     $status = $cur;
@@ -50,7 +50,7 @@ try {
             'in_progress' => ['completed', 'cancelled'],
         ];
         if ($new_status !== $cur && !in_array($new_status, $allowed[$cur] ?? [], true)) {
-            throw new Exception("Cannot move a goal from $cur to $new_status");
+            throw new Exception(strtr(t('Cannot move a goal from {0} to {1}'), ['{0}' => $cur, '{1}' => $new_status]));
         }
         $status = $new_status;
     } else {
@@ -80,7 +80,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => "Progress updated to {$progress}%" . ($status !== $cur ? " ($status)" : '')]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Progress updated to {0}%{1}'), ['{0}' => $progress, '{1}' => (($status!==$cur?" ($status)":''))])]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

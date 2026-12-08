@@ -170,9 +170,9 @@ $return_url = $is_from_po
     <!-- Breadcrumb -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none dn-sticky-nav">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= $return_url ?>">Delivery Notes</a></li>
-            <li class="breadcrumb-item active"><?= $is_edit ? 'Edit Record DN' : 'Record Delivery Note' ?></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= $return_url ?>"><?= t('Delivery Notes') ?></a></li>
+            <li class="breadcrumb-item active"><?= $is_edit ? t('Edit Record DN') : t('Record Delivery Note') ?></li>
         </ol>
     </nav>
 
@@ -181,13 +181,13 @@ $return_url = $is_from_po
         <div>
             <h4 class="fw-bold mb-1">
                 <i class="bi bi-box-arrow-in-down text-primary me-2"></i>
-                <?= $is_edit ? 'Edit Record Delivery Note' : 'Record Delivery Note' ?>
-                <span class="badge bg-primary-subtle text-primary border border-primary ms-1" style="font-size:.65rem;">INBOUND</span>
+                <?= $is_edit ? t('Edit Record Delivery Note') : t('Record Delivery Note') ?>
+                <span class="badge bg-primary-subtle text-primary border border-primary ms-1" style="font-size:.65rem;"><?= t('INBOUND') ?></span>
             </h4>
-            <p class="text-muted small mb-0">Goods <strong>received from</strong> a supplier or sub-contractor — recorded against their physical delivery note.</p>
+            <p class="text-muted small mb-0"><?= t('Goods') ?> <strong><?= t('received from') ?></strong> <?= t('a supplier or sub-contractor — recorded against their physical delivery note.') ?></p>
         </div>
         <a href="<?= $return_url ?>" class="btn btn-outline-secondary btn-sm flex-shrink-0">
-            <i class="bi bi-arrow-left me-1"></i> Back
+            <i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?>
         </a>
     </div>
 
@@ -199,43 +199,43 @@ $return_url = $is_from_po
             <div class="col-lg-8">
                 <div class="card shadow-sm border-0 mb-4">
                     <div class="card-header bg-primary text-white py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Delivery Note Details</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i><?= t('Delivery Note Details') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="row g-3">
                             <!-- 1. DN NUMBER (typed by hand) -->
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Supplier's DN Number <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><?= t('Supplier\'s DN Number') ?> <span class="text-danger">*</span></label>
                                 <input type="text" class="form-control form-control-lg fw-bold border-primary border-opacity-50"
                                        name="dn_number" id="dn_number"
                                        value="<?= $dn ? safe_output($dn['dn_number']) : '' ?>"
-                                       placeholder="Type the number written on the supplier's delivery note" required>
-                                <small class="text-muted"><i class="bi bi-pencil me-1"></i>Enter the number exactly as it appears on the physical note the supplier brought.</small>
+                                       placeholder="<?= htmlspecialchars(t('Type the number written on the supplier\'s delivery note')) ?>" required>
+                                <small class="text-muted"><i class="bi bi-pencil me-1"></i><?= t('Enter the number exactly as it appears on the physical note the supplier brought.') ?></small>
                             </div>
 
                             <hr class="my-1">
 
                             <!-- 2. PARTY TYPE (dropdown) -->
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Received From <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><?= t('Received From') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" name="party_type" id="dn_party_type">
-                                    <option value="supplier" <?= $cur_party_type === 'supplier' ? 'selected' : '' ?>>Supplier</option>
-                                    <option value="subcontractor" <?= $cur_party_type === 'subcontractor' ? 'selected' : '' ?>>Sub-Contractor</option>
+                                    <option value="supplier" <?= $cur_party_type === 'supplier' ? 'selected' : '' ?>><?= t('Supplier') ?></option>
+                                    <option value="subcontractor" <?= $cur_party_type === 'subcontractor' ? 'selected' : '' ?>><?= t('Sub-Contractor') ?></option>
                                 </select>
                             </div>
 
                             <!-- 3. SPECIFIC PARTY -->
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold" id="partyLabel">Select Supplier <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold" id="partyLabel"><?= t('Select Supplier') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" name="party_id" id="dn_party_id" required></select>
                             </div>
 
                             <?php if (projectsModuleActive()): ?>
                             <!-- Project -->
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Project <span class="text-muted small">(Optional)</span></label>
+                                <label class="form-label fw-semibold"><?= t('Project') ?> <span class="text-muted small"><?= t('(Optional)') ?></span></label>
                                 <select class="form-select select2-static" name="project_id" id="dn_project_id">
-                                    <option value="0">-- No Project (General) --</option>
+                                    <option value="0">-- <?= t('No Project (General)') ?> --</option>
                                     <?php foreach ($all_projects as $p): ?>
                                     <option value="<?= $p['project_id'] ?>" <?= ($project_id == $p['project_id']) ? 'selected' : '' ?>><?= caseFormat($p['project_name']) ?></option>
                                     <?php endforeach; ?>
@@ -253,47 +253,47 @@ $return_url = $is_from_po
 
                             <!-- PO reference -->
                             <div class="col-md-6" id="poFieldWrap">
-                                <label class="form-label fw-semibold">Purchase Order Reference <span class="text-muted small">(Optional)</span></label>
+                                <label class="form-label fw-semibold"><?= t('Purchase Order Reference') ?> <span class="text-muted small"><?= t('(Optional)') ?></span></label>
                                 <select class="form-select" name="purchase_order_id" id="dn_purchase_order_id">
-                                    <option value="">-- Select PO (Optional) --</option>
+                                    <option value="">-- <?= t('Select PO (Optional)') ?> --</option>
                                 </select>
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">DN Date <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><?= t('DN Date') ?> <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" name="delivery_date" value="<?= $dn ? $dn['delivery_date'] : date('Y-m-d') ?>" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Contact Person</label>
-                                <input type="text" class="form-control" name="contact_person" value="<?= $dn ? safe_output($dn['contact_person']) : '' ?>" placeholder="Person who received delivery">
+                                <label class="form-label fw-semibold"><?= t('Contact Person') ?></label>
+                                <input type="text" class="form-control" name="contact_person" value="<?= $dn ? safe_output($dn['contact_person']) : '' ?>" placeholder="<?= htmlspecialchars(t('Person who received delivery')) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Contact Phone</label>
+                                <label class="form-label fw-semibold"><?= t('Contact Phone') ?></label>
                                 <input type="text" class="form-control" name="contact_phone" value="<?= $dn ? safe_output($dn['contact_phone']) : '' ?>" placeholder="+255...">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Delivery Address</label>
-                                <input type="text" class="form-control" name="delivery_address" value="<?= $dn ? safe_output($dn['delivery_address']) : '' ?>" placeholder="Delivery site address">
+                                <label class="form-label fw-semibold"><?= t('Delivery Address') ?></label>
+                                <input type="text" class="form-control" name="delivery_address" value="<?= $dn ? safe_output($dn['delivery_address']) : '' ?>" placeholder="<?= htmlspecialchars(t('Delivery site address')) ?>">
                             </div>
 
                             <hr class="col-12 my-1">
 
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Vehicle / Truck No. <span class="text-muted small fw-normal">(Optional)</span></label>
-                                <input type="text" class="form-control" name="vehicle_number" value="<?= $dn ? safe_output($dn['vehicle_number'] ?? '') : '' ?>" placeholder="e.g. T 123 ABC">
+                                <label class="form-label fw-semibold"><?= t('Vehicle / Truck No.') ?> <span class="text-muted small fw-normal"><?= t('(Optional)') ?></span></label>
+                                <input type="text" class="form-control" name="vehicle_number" value="<?= $dn ? safe_output($dn['vehicle_number'] ?? '') : '' ?>" placeholder="<?= htmlspecialchars(t('e.g. T 123 ABC')) ?>">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Driver Name <span class="text-muted small fw-normal">(Optional)</span></label>
-                                <input type="text" class="form-control" name="driver_name" value="<?= $dn ? safe_output($dn['driver_name'] ?? '') : '' ?>" placeholder="Full name of driver">
+                                <label class="form-label fw-semibold"><?= t('Driver Name') ?> <span class="text-muted small fw-normal"><?= t('(Optional)') ?></span></label>
+                                <input type="text" class="form-control" name="driver_name" value="<?= $dn ? safe_output($dn['driver_name'] ?? '') : '' ?>" placeholder="<?= htmlspecialchars(t('Full name of driver')) ?>">
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold">Shipping Method <span class="text-muted small fw-normal">(Optional)</span></label>
-                                <input type="text" class="form-control" name="shipping_method" value="<?= $dn ? safe_output($dn['shipping_method'] ?? '') : '' ?>" placeholder="e.g. Road, Air, Sea">
+                                <label class="form-label fw-semibold"><?= t('Shipping Method') ?> <span class="text-muted small fw-normal"><?= t('(Optional)') ?></span></label>
+                                <input type="text" class="form-control" name="shipping_method" value="<?= $dn ? safe_output($dn['shipping_method'] ?? '') : '' ?>" placeholder="<?= htmlspecialchars(t('e.g. Road, Air, Sea')) ?>">
                             </div>
 
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Notes</label>
-                                <textarea class="form-control" name="notes" rows="2" placeholder="Additional notes..."><?= $dn ? safe_output($dn['notes']) : '' ?></textarea>
+                                <label class="form-label fw-semibold"><?= t('Notes') ?></label>
+                                <textarea class="form-control" name="notes" rows="2" placeholder="<?= htmlspecialchars(t('Additional notes...')) ?>"><?= $dn ? safe_output($dn['notes']) : '' ?></textarea>
                             </div>
                         </div>
                     </div>
@@ -302,19 +302,19 @@ $return_url = $is_from_po
                 <!-- Items -->
                 <div class="card shadow-sm border-0 mb-4">
                     <div class="card-header bg-light py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-list-task me-2 text-primary"></i>Materials Received</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-list-task me-2 text-primary"></i><?= t('Materials Received') ?></h6>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0" id="dnItemsTable" style="min-width:560px;">
                                 <thead class="bg-light text-uppercase small fw-bold">
                                     <tr>
-                                        <th class="ps-3" style="width:50px;">S/NO</th>
-                                        <th>Product</th>
-                                        <th style="width:120px;">In Stock</th>
-                                        <th style="width:130px;">Qty Received</th>
-                                        <th style="width:80px;">Unit</th>
-                                        <th style="width:110px;">Condition</th>
+                                        <th class="ps-3" style="width:50px;"><?= t('S/NO') ?></th>
+                                        <th><?= t('Product') ?></th>
+                                        <th style="width:120px;"><?= t('In Stock') ?></th>
+                                        <th style="width:130px;"><?= t('Qty Received') ?></th>
+                                        <th style="width:80px;"><?= t('Unit') ?></th>
+                                        <th style="width:110px;"><?= t('Condition') ?></th>
                                         <th style="width:55px;"></th>
                                     </tr>
                                 </thead>
@@ -327,7 +327,7 @@ $return_url = $is_from_po
                         </div>
                         <div class="p-3 border-top">
                             <button type="button" class="btn btn-primary btn-sm" onclick="addDNItem()">
-                                <i class="bi bi-plus-circle me-1"></i> Add Item
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Item') ?>
                             </button>
                         </div>
                     </div>
@@ -336,12 +336,12 @@ $return_url = $is_from_po
                 <!-- Supplier's DN scans (required, named, multiple) -->
                 <div class="card shadow-sm border-0 border-start border-primary border-3">
                     <div class="card-header bg-light py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip me-2 text-primary"></i>Supplier's Delivery Note — Attachments <span class="text-danger">*</span></h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip me-2 text-primary"></i><?= t('Supplier\'s Delivery Note — Attachments') ?> <span class="text-danger">*</span></h6>
                     </div>
                     <div class="card-body p-3">
                         <?php if ($is_edit && $dn_attachments): ?>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Existing Attachments</label>
+                            <label class="form-label small fw-bold text-muted text-uppercase"><?= t('Existing Attachments') ?></label>
                             <?php foreach ($dn_attachments as $a): ?>
                             <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-1" id="att-<?= $a['attachment_id'] ?>">
                                 <a href="<?= getUrl($a['file_path']) ?>" target="_blank" class="text-decoration-none small text-truncate">
@@ -354,15 +354,15 @@ $return_url = $is_from_po
                         <?php endif; ?>
 
                         <label class="form-label fw-semibold">
-                            Upload named scans of the supplier's physical DN
+                            <?= t('Upload named scans of the supplier\'s physical DN') ?>
                             <?php if (!$is_edit): ?><span class="text-danger">*</span><?php endif; ?>
                         </label>
                         <div id="attachmentRows"></div>
                         <button type="button" class="btn btn-outline-primary btn-sm mt-1" onclick="addAttachmentRow()">
-                            <i class="bi bi-plus-circle me-1"></i> Add Attachment
+                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add Attachment') ?>
                         </button>
-                        <div><small class="text-muted">Each attachment needs a name and a file. PDF, image or Word. Max 10MB each.
-                            <?= $is_edit ? 'Existing files above are kept; rows added here are appended.' : 'At least one attachment is required.' ?>
+                        <div><small class="text-muted"><?= t('Each attachment needs a name and a file. PDF, image or Word. Max 10MB each.') ?>
+                            <?= $is_edit ? t('Existing files above are kept; rows added here are appended.') : t('At least one attachment is required.') ?>
                         </small></div>
                     </div>
                 </div>
@@ -372,27 +372,27 @@ $return_url = $is_from_po
             <div class="col-lg-4">
                 <div class="card shadow-sm border-0 border-primary mb-4">
                     <div class="card-header bg-primary text-white py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-clipboard-check me-2"></i>Record Summary</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-clipboard-check me-2"></i><?= t('Record Summary') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Total Items:</span>
+                            <span class="text-muted"><?= t('Total Items:') ?></span>
                             <span class="fw-bold" id="dnTotalItems">0</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Total Qty:</span>
+                            <span class="text-muted"><?= t('Total Qty:') ?></span>
                             <span class="fw-bold text-primary" id="dnTotalQty">0</span>
                         </div>
                         <hr>
                         <div class="alert alert-primary small py-2 mb-3">
                             <i class="bi bi-info-circle me-1"></i>
-                            This records goods <strong>received from</strong> the supplier. The DN number and attachments come from their physical note.
+                            <?= t('This records goods') ?> <strong><?= t('received from') ?></strong> <?= t('the supplier. The DN number and attachments come from their physical note.') ?>
                         </div>
                         <div class="d-grid gap-2">
                             <button type="button" class="btn btn-primary shadow-sm px-4" onclick="submitDN('draft')">
-                                <i class="bi bi-save me-2"></i> <?= $is_edit ? 'Update Record' : 'Save Record DN' ?>
+                                <i class="bi bi-save me-2"></i> <?= $is_edit ? t('Update Record') : t('Save Record DN') ?>
                             </button>
-                            <a href="<?= $return_url ?>" class="btn btn-link text-muted text-decoration-none small">Cancel</a>
+                            <a href="<?= $return_url ?>" class="btn btn-link text-muted text-decoration-none small"><?= t('Cancel') ?></a>
                         </div>
                     </div>
                 </div>
@@ -402,7 +402,7 @@ $return_url = $is_from_po
                         <h6 class="mb-0 fw-bold small"><i class="bi bi-building me-2"></i><?= wLabel('Current Warehouse Stock', 'Current Shop Stock') ?></h6>
                     </div>
                     <div class="card-body p-2" id="warehouseStockList">
-                        <div class="text-center text-muted py-3 small">Loading...</div>
+                        <div class="text-center text-muted py-3 small"><?= t('Loading...') ?></div>
                     </div>
                 </div>
             </div>
@@ -462,7 +462,7 @@ function addAttachmentRow(name) {
     <div class="row g-2 mb-2 attachment-row align-items-center" id="${id}">
         <div class="col-12 col-md-5">
             <input type="text" class="form-control form-control-sm att-name" name="attachment_name[]"
-                placeholder="Attachment name (e.g. Supplier DN page 1)" value="${name || ''}">
+                placeholder="${<?= tj('Attachment name (e.g. Supplier DN page 1)') ?>.replace(/"/g,'&quot;')}" value="${name || ''}">
         </div>
         <div class="col-9 col-md-6">
             <input type="file" class="form-control form-control-sm att-file" name="attachment_file[]"
@@ -496,7 +496,7 @@ function rebuildWarehouses() {
 function rebuildParty(preserve) {
     const type = $('#dn_party_type').val();
     const list = type === 'subcontractor' ? ALL_SUBCONTRACTORS : ALL_SUPPLIERS;
-    $('#partyLabel').html((type === 'subcontractor' ? 'Select Sub-Contractor' : 'Select Supplier') + ' <span class="text-danger">*</span>');
+    $('#partyLabel').html((type === 'subcontractor' ? <?= tj('Select Sub-Contractor') ?> : <?= tj('Select Supplier') ?>) + ' <span class="text-danger">*</span>');
     const $sel = $('#dn_party_id');
     const current = preserve ? $sel.val() : null;
     initS2($sel, type === 'subcontractor' ? '-- Select Sub-Contractor --' : '-- Select Supplier --');
@@ -514,7 +514,7 @@ function rebuildPOs() {
     const supplierId = parseInt($('#dn_party_id').val()) || 0;
     const current = $sel.val() || PRESET_PO;
     initS2($sel, '-- Select PO (Optional) --');
-    $sel.empty().append($('<option>').val('').text('-- Select PO (Optional) --'));
+    $sel.empty().append($('<option>').val('').text(<?= tj('-- Select PO (Optional) --') ?>));
     if (type === 'supplier') {
         ALL_POS.filter(p => !supplierId || p.supplier_id === supplierId)
             .forEach(p => $sel.append($('<option>').val(p.id).text(p.text).prop('selected', p.id == current)));
@@ -523,7 +523,7 @@ function rebuildPOs() {
 }
 
 $(document).ready(function () {
-    $('#dn_project_id').select2({ theme: 'bootstrap-5', placeholder: '-- No Project (General) --', allowClear: true, width: '100%' });
+    $('#dn_project_id').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- No Project (General) --') ?>, allowClear: true, width: '100%' });
 
     rebuildWarehouses();
     $('#dn_party_type').val(CUR_PARTY_TYPE);
@@ -564,7 +564,7 @@ function loadWarehouseStock(callback) {
         return;
     }
     document.getElementById('warehouseStockCard').style.display = '';
-    document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-muted py-2 small"><i class="bi bi-hourglass-split me-1"></i>Loading stock...</div>';
+    document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-muted py-2 small"><i class="bi bi-hourglass-split me-1"></i>'+<?= tj('Loading stock...') ?>+'</div>';
     $.getJSON(APP_URL + '/api/get_project_warehouse_stock', { warehouse_id: warehouseId, project_id: PROJECT_ID }, function (res) {
         if (res.success && res.data && res.data.length > 0) {
             warehouseStock = res.data;
@@ -583,7 +583,7 @@ function loadWarehouseStock(callback) {
         }
         if (typeof callback === 'function') callback();
     }).fail(function () {
-        document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-danger py-2 small">Failed to load stock.</div>';
+        document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-danger py-2 small">'+<?= tj('Failed to load stock.') ?>+'</div>';
         if (typeof callback === 'function') callback();
     });
 }
@@ -615,7 +615,7 @@ function showProductDropdown(rowId, inputEl) {
 
     if (filtered.length === 0) {
         dropdown.style.cssText = `position:absolute;top:${r.bottom+sY+2}px;left:${r.left}px;width:${Math.max(r.width,260)}px;background:#fff;border:1px solid #ced4da;border-radius:6px;padding:10px 14px;font-size:.85rem;color:#888;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.1);`;
-        dropdown.innerHTML = '<i class="bi bi-search me-2"></i>No products found';
+        dropdown.innerHTML = '<i class="bi bi-search me-2"></i>'+<?= tj('No products found') ?>+'';
         document.body.appendChild(dropdown);
         setTimeout(closeAllDropdowns, 2000);
         return;
@@ -625,7 +625,7 @@ function showProductDropdown(rowId, inputEl) {
         const item = document.createElement('div');
         item.style.cssText = 'padding:8px 12px;cursor:pointer;border-bottom:1px solid #f0f0f0;';
         const tracked = p.track_inventory == 1 || p.track_inventory === true;
-        const txt = tracked ? `${p.available_quantity} ${p.unit}` : 'Non-tracked';
+        const txt = tracked ? `${p.available_quantity} ${p.unit}` : <?= tj('Non-tracked') ?>;
         const bg = tracked ? (p.available_quantity > 0 ? '#cfe2ff' : '#f8d7da') : '#fff3cd';
         const col = tracked ? (p.available_quantity > 0 ? '#084298' : '#842029') : '#664d03';
         item.innerHTML = `<div class="d-flex justify-content-between align-items-center">
@@ -667,7 +667,7 @@ function addDNItem(productId, productName, qty, unit, available, condition) {
         <td class="text-center text-muted fw-bold serial-num ps-2" style="width:50px;"></td>
         <td style="min-width:180px;">
             <div style="position:relative;">
-                <input type="text" id="pname_${rowId}" class="form-control form-control-sm" placeholder="Type or click to search..."
+                <input type="text" id="pname_${rowId}" class="form-control form-control-sm" placeholder="${<?= tj('Type or click to search...') ?>.replace(/"/g,'&quot;')}"
                     value="${productName}" autocomplete="off"
                     oninput="showProductDropdown('${rowId}', this)" onfocus="showProductDropdown('${rowId}', this)"
                     onblur="setTimeout(closeAllDropdowns, 200)">
@@ -679,7 +679,7 @@ function addDNItem(productId, productName, qty, unit, available, condition) {
         </td>
         <td style="width:130px;">
             <input type="number" id="qty_${rowId}" class="form-control form-control-sm qty-input" name="quantity[]"
-                value="${qty}" min="0.001" step="0.001" placeholder="Qty" oninput="updateDNSummary()">
+                value="${qty}" min="0.001" step="0.001" placeholder="${<?= tj('Qty') ?>.replace(/"/g,'&quot;')}" oninput="updateDNSummary()">
         </td>
         <td style="width:75px;">
             <span class="text-muted small fw-semibold" id="unit_${rowId}">${unit}</span>
@@ -687,9 +687,9 @@ function addDNItem(productId, productName, qty, unit, available, condition) {
         </td>
         <td style="width:110px;">
             <select id="cond_${rowId}" name="condition[]" class="form-select form-select-sm cond-select">
-                <option value="good" ${condition === 'good' ? 'selected' : ''}>Good</option>
-                <option value="damaged" ${condition === 'damaged' ? 'selected' : ''}>Damaged</option>
-                <option value="expired" ${condition === 'expired' ? 'selected' : ''}>Expired</option>
+                <option value="good" ${condition === 'good' ? 'selected' : ''}>${<?= tj('Good') ?>}</option>
+                <option value="damaged" ${condition === 'damaged' ? 'selected' : ''}>${<?= tj('Damaged') ?>}</option>
+                <option value="expired" ${condition === 'expired' ? 'selected' : ''}>${<?= tj('Expired') ?>}</option>
             </select>
         </td>
         <td class="text-center pe-2" style="width:48px;">
@@ -727,7 +727,7 @@ function handlePOSelection(select) {
 }
 
 function loadPOItemsForDN(poId) {
-    Swal.fire({ title: 'Loading PO Items...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Loading PO Items...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.get('<?= getUrl("api/get_po_items") ?>', { id: poId }, function (res) {
         Swal.close();
         if (res.success && res.data && res.data.items) {
@@ -743,11 +743,11 @@ function loadPOItemsForDN(poId) {
             });
             updateDNSummary();
         } else {
-            Swal.fire({ icon: 'error', title: 'Error', text: res.message || 'Failed to load PO items' });
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message || <?= tj('Failed to load PO items') ?> });
         }
     }, 'json').fail(function () {
         Swal.close();
-        Swal.fire({ icon: 'error', title: 'Server Error', text: 'Could not reach server.' });
+        Swal.fire({ icon: 'error', title: <?= tj('Server Error') ?>, text: <?= tj('Could not reach server.') ?> });
     });
 }
 
@@ -757,18 +757,18 @@ document.addEventListener('click', function (e) {
 
 function deleteAttachment(id) {
     Swal.fire({
-        title: 'Remove attachment?', icon: 'warning', showCancelButton: true,
-        confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, remove', cancelButtonText: 'Cancel'
+        title: <?= tj('Remove attachment?') ?>, icon: 'warning', showCancelButton: true,
+        confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, remove') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl("api/delete_dn_attachment.php") ?>', { attachment_id: id }, function (res) {
             if (res.success) {
                 $('#att-' + id).remove();
-                Swal.fire({ icon: 'success', title: 'Removed', timer: 1200, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Removed') ?>, timer: 1200, showConfirmButton: false });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
-        }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Network error.' }));
+        }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Network error.') ?> }));
     });
 }
 
@@ -781,10 +781,10 @@ function submitDN(status) {
     const warehouse = $('#dn_warehouse_id').val();
     const date      = $('[name="delivery_date"]').val();
 
-    if (!dnNumber)  { Swal.fire({ icon: 'warning', title: "DN Number Required", text: "Enter the supplier's DN number." }); return; }
-    if (!partyId)   { Swal.fire({ icon: 'warning', title: 'Required', text: 'Select the ' + (partyType === 'subcontractor' ? 'sub-contractor' : 'supplier') + '.' }); return; }
-    if (!warehouse) { Swal.fire({ icon: 'warning', title: 'Required', text: DNC_I18N.selectAWarehouse }); return; }
-    if (!date)      { Swal.fire({ icon: 'warning', title: 'Required', text: 'Enter the DN date.' }); return; }
+    if (!dnNumber)  { Swal.fire({ icon: 'warning', title: <?= tj('DN Number Required') ?>, text: <?= tj('Enter the supplier\'s DN number.') ?> }); return; }
+    if (!partyId)   { Swal.fire({ icon: 'warning', title: <?= tj('Required') ?>, text: <?= tj('Select the ') ?> + (partyType === 'subcontractor' ? 'sub-contractor' : 'supplier') + '.' }); return; }
+    if (!warehouse) { Swal.fire({ icon: 'warning', title: <?= tj('Required') ?>, text: DNC_I18N.selectAWarehouse }); return; }
+    if (!date)      { Swal.fire({ icon: 'warning', title: <?= tj('Required') ?>, text: <?= tj('Enter the DN date.') ?> }); return; }
 
     const items = [];
     $('#dnItemsBody tr').each(function () {
@@ -794,7 +794,7 @@ function submitDN(status) {
         const condition = $(this).find('select[name="condition[]"]').val() || 'good';
         if (productId && qty > 0) items.push({ product_id: productId, quantity: qty, unit: unit, condition: condition });
     });
-    if (items.length === 0) { Swal.fire({ icon: 'warning', title: 'No Valid Items', text: 'Add at least one item with a product and quantity.' }); return; }
+    if (items.length === 0) { Swal.fire({ icon: 'warning', title: <?= tj('No Valid Items') ?>, text: <?= tj('Add at least one item with a product and quantity.') ?> }); return; }
 
     const fd = new FormData();
     fd.append('dn_type', 'inbound');
@@ -828,23 +828,23 @@ function submitDN(status) {
         }
     });
     if (!IS_EDIT && fileCount === 0) {
-        Swal.fire({ icon: 'warning', title: 'Attachment Required', text: "Attach at least one scan of the supplier's delivery note." });
+        Swal.fire({ icon: 'warning', title: <?= tj('Attachment Required') ?>, text: <?= tj('Attach at least one scan of the supplier\'s delivery note.') ?> });
         return;
     }
 
-    Swal.fire({ title: 'Saving...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Saving...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.ajax({
         url: '<?= $is_edit ? buildUrl("api/update_dn.php") : buildUrl("api/create_dn.php") ?>',
         type: 'POST', data: fd, processData: false, contentType: false,
         success: function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, confirmButtonColor: '#0d6efd' })
+                Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, confirmButtonColor: '#0d6efd' })
                     .then(() => { window.location.href = '<?= $return_url ?>'; });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }); }
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); }
     });
 }
 </script>

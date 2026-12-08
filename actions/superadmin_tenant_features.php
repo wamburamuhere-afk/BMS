@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * actions/superadmin_tenant_features.php — grant or revoke feature areas for ONE
  * tenant.
@@ -20,13 +21,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -35,7 +36,7 @@ csrf_check();   // §21 — exits 419 on mismatch
 $tenantId = (int)($_POST['tenant_id'] ?? 0);
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
@@ -46,7 +47,7 @@ if ($tenantId <= 0) {
 $raw = $_POST['features'] ?? [];
 if (!is_array($raw)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Malformed request.']);
+    echo json_encode(['success' => false, 'message' => t('Malformed request.')]);
     exit;
 }
 
@@ -58,7 +59,7 @@ foreach ($raw as $key => $val) {
 
 if (!$desired) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No modules were submitted.']);
+    echo json_encode(['success' => false, 'message' => t('No modules were submitted.')]);
     exit;
 }
 
@@ -73,7 +74,7 @@ if (!$r['ok']) {
 echo json_encode([
     'success' => true,
     'message' => $r['changed'] === 0
-        ? 'No changes — this tenant already had exactly those modules.'
+        ? t('No changes — this tenant already had exactly those modules.')
         : $r['changed'] . ' module' . ($r['changed'] === 1 ? '' : 's')
           . ' updated. It takes effect on this tenant\'s next request; no other tenant is affected.',
     'changed' => $r['changed'],

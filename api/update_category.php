@@ -12,7 +12,7 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canEdit('categories')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit product categories']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit product categories')]);
     exit();
 }
 
@@ -24,7 +24,7 @@ try {
     $status = $_POST['status'] ?? 'active';
 
     if (!$category_id || empty($category_name)) {
-        throw new Exception("Category ID and name are required");
+        throw new Exception(t('Category ID and name are required'));
     }
 
     $stmt = $pdo->prepare("UPDATE categories SET category_name = ?, parent_id = ?, description = ?, status = ? WHERE category_id = ?");
@@ -34,7 +34,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => "Category updated successfully"
+        'message' => t('Category updated successfully')
     ]);
 
 } catch (Exception $e) {

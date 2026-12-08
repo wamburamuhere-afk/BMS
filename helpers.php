@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // helpers.php
 
 // Company operating currency (TZS default; KES/BIF/RWF/SSP/USD) — used by format_currency() below.
@@ -52,19 +53,19 @@ function createRepaymentSchedule(
     $grace_period = 0
 ) {
     if (!is_numeric($amount) || $amount <= 0) {
-        throw new Exception("Invalid loan amount");
+        throw new Exception(t('Invalid loan amount'));
     }
 
     // Normalize rate
     $rate = str_replace(['%', 'M', 'P'], '', (string)$rate);
     if (!is_numeric($rate)) {
-        throw new Exception("Invalid interest rate");
+        throw new Exception(t('Invalid interest rate'));
     }
     $rate = (float)$rate;
     if ($rate > 1) $rate /= 100;
 
     if (!is_numeric($term) || $term <= 0) {
-        throw new Exception("Invalid loan term");
+        throw new Exception(t('Invalid loan term'));
     }
 
     // Get repayment cycle
@@ -73,7 +74,7 @@ function createRepaymentSchedule(
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$row) {
-        throw new Exception("Invalid repayment cycle");
+        throw new Exception(t('Invalid repayment cycle'));
     }
 
     $cycle = strtolower($row['cycle']);
@@ -143,7 +144,7 @@ function createRepaymentSchedule(
             break;
 
         default:
-            throw new Exception("Unsupported repayment cycle");
+            throw new Exception(t('Unsupported repayment cycle'));
     }
 
     /**
@@ -257,7 +258,7 @@ function csrf_check() {
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $token)) {
         http_response_code(419);
         if (!headers_sent()) header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'message' => 'Invalid CSRF token. Please refresh and try again.']);
+        echo json_encode(['success' => false, 'message' => t('Invalid CSRF token. Please refresh and try again.')]);
         exit;
     }
 }
@@ -278,7 +279,7 @@ function ri_check_po_cap(PDO $pdo, int $po_id, float $new_amount, ?int $exclude_
     $po->execute([$po_id]);
     $poRow = $po->fetch(PDO::FETCH_ASSOC);
     if (!$poRow) {
-        return ['ok' => false, 'message' => 'Linked PO not found', 'po_total' => 0, 'invoiced' => 0, 'after' => 0];
+        return ['ok' => false, 'message' => t('Linked PO not found'), 'po_total' => 0, 'invoiced' => 0, 'after' => 0];
     }
     $sql    = "SELECT COALESCE(SUM(amount),0) FROM supplier_invoices WHERE po_id = ? AND status != 'deleted'";
     $params = [$po_id];
@@ -294,9 +295,7 @@ function ri_check_po_cap(PDO $pdo, int $po_id, float $new_amount, ?int $exclude_
         $fmt  = fn($n) => 'TZS ' . number_format($n, 0);
         return [
             'ok'       => false,
-            'message'  => "This invoice ({$fmt($new_amount)}) plus previous invoices ({$fmt($invoiced)}) "
-                        . "totals {$fmt($after)}, which exceeds PO {$poRow['order_number']} total of {$fmt($total)} "
-                        . "by {$fmt($over)}. Return the invoice to the supplier for correction.",
+            'message'  => strtr(t('This invoice ({0}) plus previous invoices ({1}) totals {2}, which exceeds PO {3} total of {4} by {5}. Return the invoice to the supplier for correction.'), ['{0}' => $fmt($new_amount), '{1}' => $fmt($invoiced), '{2}' => $fmt($after), '{3}' => $poRow['order_number'], '{4}' => $fmt($total), '{5}' => $fmt($over)]),
             'po_total' => $total,
             'invoiced' => $invoiced,
             'after'    => $after,

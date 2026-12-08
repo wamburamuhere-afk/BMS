@@ -25,7 +25,7 @@ if (!isAuthenticated()) {
 
 if (!canView('debit_notes')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -81,7 +81,7 @@ try {
             'number'      => $r['debit_note_number'],
             'date'        => $r['debit_date'] ? date('d M Y', strtotime($r['debit_date'])) : '—',
             'supplier_id' => (int) $r['supplier_id'],
-            'supplier'    => $r['supplier_name'] ?: 'Supplier',
+            'supplier'    => $r['supplier_name'] ?: t('Supplier'),
             'origin'      => $origin,
             'amount'      => (float) $r['grand_total'],
             'status'      => $r['status'],
@@ -119,5 +119,5 @@ try {
 } catch (Exception $e) {
     error_log('get_debit_notes error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

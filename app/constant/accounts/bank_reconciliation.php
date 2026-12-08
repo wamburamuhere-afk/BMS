@@ -48,24 +48,24 @@ if ($bank_account_id) {
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4" id="printHeader">
        
-        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Bank Reconciliation Report</h2>
-        <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated on: <?= date('F j, Y, g:i a') ?></p>
+        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('Bank Reconciliation Report') ?></h2>
+        <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= t('Generated on:') ?> <?= date('F j, Y, g:i a') ?></p>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
 
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
         <div class="d-print-none">
-            <h2 class="fw-bold mb-1"><i class="bi bi-bank me-2 text-primary"></i>Bank Reconciliation</h2>
-            <p class="text-muted mb-0">Reconcile bank statements with your accounting records</p>
+            <h2 class="fw-bold mb-1"><i class="bi bi-bank me-2 text-primary"></i><?= t('Bank Reconciliation') ?></h2>
+            <p class="text-muted mb-0"><?= t('Reconcile bank statements with your accounting records') ?></p>
         </div>
         <div class="d-flex gap-2">
             <?php if ($can_edit_reconciliation): ?>
             <button type="button" class="btn btn-outline-primary shadow-sm" data-bs-toggle="modal" data-bs-target="#importStatementModal">
-                <i class="bi bi-upload"></i> Import Statement
+                <i class="bi bi-upload"></i> <?= t('Import Statement') ?>
             </button>
             <button type="button" class="btn btn-primary shadow-sm" onclick="openNewReconciliation()">
-                <i class="bi bi-plus-circle"></i> New Reconciliation
+                <i class="bi bi-plus-circle"></i> <?= t('New Reconciliation') ?>
             </button>
             <?php endif; ?>
         </div>
@@ -107,7 +107,7 @@ if ($bank_account_id) {
                             <i class="bi bi-list-check"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;">Total Reconciliations</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;"><?= t('Total Reconciliations') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap"><?= $stats['total_reconciliations'] ?? 0 ?></h4>
                         </div>
                     </div>
@@ -122,7 +122,7 @@ if ($bank_account_id) {
                             <i class="bi bi-check-circle"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;">Reconciled</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;"><?= t('Reconciled') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap"><?= $stats['reconciled'] ?? 0 ?></h4>
                         </div>
                     </div>
@@ -137,7 +137,7 @@ if ($bank_account_id) {
                             <i class="bi bi-clock"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;">Pending</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;"><?= t('Pending') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap"><?= $stats['pending'] ?? 0 ?></h4>
                         </div>
                     </div>
@@ -152,7 +152,7 @@ if ($bank_account_id) {
                             <i class="bi bi-exclamation-triangle"></i>
                         </div>
                         <div class="overflow-hidden flex-grow-1">
-                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;">Disputed</p>
+                            <p class="small mb-0 opacity-75 text-uppercase text-nowrap overflow-hidden" style="text-overflow: ellipsis;"><?= t('Disputed') ?></p>
                             <h4 class="mb-0 fw-bold auto-resize text-nowrap"><?= $stats['disputed'] ?? 0 ?></h4>
                         </div>
                     </div>
@@ -164,43 +164,43 @@ if ($bank_account_id) {
     <!-- Filters Card -->
     <div class="card mb-4 border-0 shadow-sm d-print-none">
         <div class="card-header bg-light py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i>Filters & Search</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-funnel me-2"></i><?= t('Filters & Search') ?></h6>
         </div>
         <div class="card-body">
             <form id="reconciliationFilterForm" method="GET" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Bank Account</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= t('Bank Account') ?></label>
                     <select class="form-select" id="bank_account_id" name="bank_account_id" style="width:100%;">
-                        <option value="">All Bank Accounts</option>
+                        <option value=""><?= t('All Bank Accounts') ?></option>
                         <?php if ($bank_account_id && $selected_bank_label !== ''): ?>
                         <option value="<?= (int)$bank_account_id ?>" selected><?= safe_output($selected_bank_label) ?></option>
                         <?php endif; ?>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Start Date</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= t('Start Date') ?></label>
                     <input type="date" class="form-control" id="start_date" name="start_date" value="<?= $start_date ?>">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">End Date</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= t('End Date') ?></label>
                     <input type="date" class="form-control" id="end_date" name="end_date" value="<?= $end_date ?>">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase">Status</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase"><?= t('Status') ?></label>
                     <select class="form-select" id="status" name="status">
-                        <option value="">All Status</option>
-                        <option value="pending">Pending</option>
-                        <option value="reconciled">Reconciled</option>
-                        <option value="disputed">Disputed</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value=""><?= t('All Status') ?></option>
+                        <option value="pending"><?= t('Pending') ?></option>
+                        <option value="reconciled"><?= t('Reconciled') ?></option>
+                        <option value="disputed"><?= t('Disputed') ?></option>
+                        <option value="cancelled"><?= t('Cancelled') ?></option>
                     </select>
                 </div>
                 <div class="col-12 d-flex justify-content-end gap-2 mt-3">
                     <button type="submit" class="btn btn-primary px-4">
-                        <i class="bi bi-filter me-1"></i> Apply Filter
+                        <i class="bi bi-filter me-1"></i> <?= t('Apply Filter') ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary px-4" onclick="clearFilters()">
-                        <i class="bi bi-arrow-counterclockwise me-1"></i> Clear
+                        <i class="bi bi-arrow-counterclockwise me-1"></i> <?= t('Clear') ?>
                     </button>
                 </div>
             </form>
@@ -211,7 +211,7 @@ if ($bank_account_id) {
 
     <!-- Section Title -->
     <div class="mb-3 d-print-none">
-        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i>Reconciliation Records</h5>
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-clock-history me-2 text-primary"></i><?= t('Reconciliation Records') ?></h5>
     </div>
 
     <!-- Actions Bar -->
@@ -219,20 +219,20 @@ if ($bank_account_id) {
         <div class="d-flex align-items-center gap-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="copyTable()" style="background: #fff; color: #444;">
-                    <i class="bi bi-clipboard text-info me-1"></i> Copy
+                    <i class="bi bi-clipboard text-info me-1"></i> <?= t('Copy') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportExcel()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <?= t('Excel') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printReconciliations()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                 </button>
             </div>
             
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" id="filter_limit" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#reconciliationsTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
@@ -243,7 +243,7 @@ if ($bank_account_id) {
         </div>
         <div>
             <span class="badge bg-success-soft text-success border border-success px-3 py-2 fs-6 rounded-pill">
-                <i class="bi bi-check-circle-fill me-1"></i> <?= $stats['total_reconciliations'] ?? 0 ?> Records
+                <i class="bi bi-check-circle-fill me-1"></i> <?= $stats['total_reconciliations'] ?? 0 ?> <?= t('Records') ?>
             </span>
         </div>
     </div>
@@ -257,14 +257,14 @@ if ($bank_account_id) {
                 <table id="reconciliationsTable" class="table table-hover align-middle" style="width:100%">
                     <thead class="bg-light">
                         <tr>
-                            <th style="width:50px;" class="ps-4">S/NO</th>
+                            <th style="width:50px;" class="ps-4"><?= t('S/NO') ?></th>
                             <th class="ps-4">ID</th>
-                            <th>Account</th>
-                            <th>Date</th>
-                            <th class="text-end">Statement Bal</th>
-                            <th class="text-end">Difference</th>
-                            <th class="text-center">Status</th>
-                            <th class="text-end pe-4 d-print-none">Actions</th>
+                            <th><?= t('Account') ?></th>
+                            <th><?= t('Date') ?></th>
+                            <th class="text-end"><?= t('Statement Bal') ?></th>
+                            <th class="text-end"><?= t('Difference') ?></th>
+                            <th class="text-center"><?= t('Status') ?></th>
+                            <th class="text-end pe-4 d-print-none"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                 </table>
@@ -281,9 +281,9 @@ if ($bank_account_id) {
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white py-3">
                 <h5 class="modal-title fw-bold" id="reconciliationModalLabel">
-                    <i class="bi bi-plus-circle me-2"></i> New Bank Reconciliation
+                    <i class="bi bi-plus-circle me-2"></i> <?= t('New Bank Reconciliation') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="reconciliationForm">
                 <input type="hidden" id="reconciliation_id" name="reconciliation_id" value="">
@@ -292,47 +292,47 @@ if ($bank_account_id) {
                     
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label for="modal_bank_account_id" class="form-label small fw-bold text-muted text-uppercase">Bank Account <span class="text-danger">*</span></label>
+                            <label for="modal_bank_account_id" class="form-label small fw-bold text-muted text-uppercase"><?= t('Bank Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select shadow-sm" id="modal_bank_account_id" name="bank_account_id" style="width:100%;" required>
                                 <option value=""></option>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label for="modal_reconciliation_date" class="form-label small fw-bold text-muted text-uppercase">Reconciliation Date <span class="text-danger">*</span></label>
+                            <label for="modal_reconciliation_date" class="form-label small fw-bold text-muted text-uppercase"><?= t('Reconciliation Date') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control shadow-sm" id="modal_reconciliation_date" name="reconciliation_date" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label for="modal_period_start" class="form-label small fw-bold text-muted text-uppercase">Period Start <span class="text-danger">*</span></label>
+                            <label for="modal_period_start" class="form-label small fw-bold text-muted text-uppercase"><?= t('Period Start') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control shadow-sm" id="modal_period_start" name="period_start" value="<?= date('Y-m-01') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label for="modal_period_end" class="form-label small fw-bold text-muted text-uppercase">Period End <span class="text-danger">*</span></label>
+                            <label for="modal_period_end" class="form-label small fw-bold text-muted text-uppercase"><?= t('Period End') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control shadow-sm" id="modal_period_end" name="period_end" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label for="modal_statement_balance" class="form-label small fw-bold text-muted text-uppercase">Statement Balance <span class="text-danger">*</span></label>
+                            <label for="modal_statement_balance" class="form-label small fw-bold text-muted text-uppercase"><?= t('Statement Balance') ?> <span class="text-danger">*</span></label>
                             <div class="input-group shadow-sm">
                                 <span class="input-group-text bg-light fw-bold border-end-0"><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?></span>
                                 <input type="number" class="form-control border-start-0" id="modal_statement_balance" name="statement_balance" step="0.01" required>
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label for="modal_book_balance" class="form-label small fw-bold text-muted text-uppercase">Book Balance <span class="text-danger">*</span></label>
+                            <label for="modal_book_balance" class="form-label small fw-bold text-muted text-uppercase"><?= t('Book Balance') ?> <span class="text-danger">*</span></label>
                             <div class="input-group shadow-sm">
                                 <span class="input-group-text bg-light fw-bold border-end-0"><?= htmlspecialchars(trim(bmsCurrencySymbol())) ?></span>
                                 <input type="number" class="form-control border-start-0" id="modal_book_balance" name="book_balance" step="0.01" required>
                             </div>
                         </div>
                         <div class="col-12">
-                            <label for="modal_notes" class="form-label small fw-bold text-muted text-uppercase">Notes</label>
-                            <textarea class="form-control shadow-sm" id="modal_notes" name="notes" rows="3" placeholder="Any notes or comments about this reconciliation"></textarea>
+                            <label for="modal_notes" class="form-label small fw-bold text-muted text-uppercase"><?= t('Notes') ?></label>
+                            <textarea class="form-control shadow-sm" id="modal_notes" name="notes" rows="3" placeholder="<?= htmlspecialchars(t('Any notes or comments about this reconciliation')) ?>"></textarea>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer bg-light border-0 py-3">
-                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-outline-secondary px-4 fw-semibold" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-semibold" id="modalSubmitBtn">
-                        <i class="bi bi-check-circle me-1"></i> Create Reconciliation
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Create Reconciliation') ?>
                     </button>
                 </div>
             </form>
@@ -348,49 +348,49 @@ if ($bank_account_id) {
         <div class="modal-content">
             <div class="modal-header bg-info text-white">
                 <h5 class="modal-title" id="importStatementModalLabel">
-                    <i class="bi bi-upload"></i> Import Bank Statement
+                    <i class="bi bi-upload"></i> <?= t('Import Bank Statement') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="importStatementForm" enctype="multipart/form-data">
                 <div class="modal-body">
                     <div id="import-message" class="mb-3"></div>
                     
                     <div class="alert alert-info">
-                        <h6><i class="bi bi-info-circle"></i> Import Instructions:</h6>
+                        <h6><i class="bi bi-info-circle"></i> <?= t('Import Instructions:') ?></h6>
                         <ul class="mb-0">
-                            <li>Supported formats: CSV only</li>
-                            <li>Date format: YYYY-MM-DD</li>
-                            <li>Amount format: 1234.56 (no currency symbols)</li>
-                            <li>Transaction types: deposit, withdrawal</li>
-                            <li>Maximum file size: 10MB</li>
+                            <li><?= t('Supported formats: CSV only') ?></li>
+                            <li><?= t('Date format: YYYY-MM-DD') ?></li>
+                            <li><?= t('Amount format: 1234.56 (no currency symbols)') ?></li>
+                            <li><?= t('Transaction types: deposit, withdrawal') ?></li>
+                            <li><?= t('Maximum file size: 10MB') ?></li>
                         </ul>
                     </div>
                     
                     <div class="row">
                         <div class="col-md-12 mb-3">
-                            <label for="import_bank_account_id" class="form-label">Bank Account <span class="text-danger">*</span></label>
+                            <label for="import_bank_account_id" class="form-label"><?= t('Bank Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select" id="import_bank_account_id" name="bank_account_id" style="width:100%;" required>
                                 <option value=""></option>
                             </select>
                         </div>
                         <div class="col-md-12 mb-3">
-                            <label for="statement_file" class="form-label">Statement File <span class="text-danger">*</span></label>
+                            <label for="statement_file" class="form-label"><?= t('Statement File') ?> <span class="text-danger">*</span></label>
                             <input type="file" class="form-control" id="statement_file" name="statement_file" accept=".csv" required>
                         </div>
                         <div class="col-md-12 mb-3">
-                            <label for="import_action" class="form-label">Import Action</label>
+                            <label for="import_action" class="form-label"><?= t('Import Action') ?></label>
                             <select class="form-select" id="import_action" name="import_action">
-                                <option value="add_new">Add New Transactions Only</option>
-                                <option value="replace">Replace All Transactions for Period</option>
-                                <option value="update">Update Existing Transactions</option>
+                                <option value="add_new"><?= t('Add New Transactions Only') ?></option>
+                                <option value="replace"><?= t('Replace All Transactions for Period') ?></option>
+                                <option value="update"><?= t('Update Existing Transactions') ?></option>
                             </select>
                         </div>
                         <div class="col-md-12 mb-3">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="auto_match" name="auto_match" checked>
                                 <label class="form-check-label" for="auto_match">
-                                    Attempt to auto-match with existing transactions
+                                    <?= t('Attempt to auto-match with existing transactions') ?>
                                 </label>
                             </div>
                         </div>
@@ -398,11 +398,11 @@ if ($bank_account_id) {
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-outline-secondary" onclick="downloadTemplate()">
-                        <i class="bi bi-download"></i> Download Template
+                        <i class="bi bi-download"></i> <?= t('Download Template') ?>
                     </button>
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-info">
-                        <i class="bi bi-upload"></i> Import Statement
+                        <i class="bi bi-upload"></i> <?= t('Import Statement') ?>
                     </button>
                 </div>
             </form>
@@ -429,7 +429,7 @@ $(document).ready(function() {
     $('#bank_account_id').select2({
         theme: 'bootstrap-5',
         width: '100%',
-        placeholder: 'All Bank Accounts',
+        placeholder: <?= tj('All Bank Accounts') ?>,
         allowClear: true,
         ajax: {
             url: '<?= buildUrl('api/account/search_bank_accounts.php') ?>',
@@ -450,7 +450,7 @@ $(document).ready(function() {
     $('#modal_bank_account_id').select2({
         theme: 'bootstrap-5',
         width: '100%',
-        placeholder: 'Select Bank Account',
+        placeholder: <?= tj('Select Bank Account') ?>,
         dropdownParent: $('#reconciliationModal'),
         ajax: {
             url: '<?= buildUrl('api/account/search_bank_accounts.php') ?>',
@@ -470,7 +470,7 @@ $(document).ready(function() {
     $('#import_bank_account_id').select2({
         theme: 'bootstrap-5',
         width: '100%',
-        placeholder: 'Select Bank Account',
+        placeholder: <?= tj('Select Bank Account') ?>,
         dropdownParent: $('#importStatementModal'),
         ajax: {
             url: '<?= buildUrl('api/account/search_bank_accounts.php') ?>',
@@ -563,14 +563,14 @@ $(document).ready(function() {
             }
         ],
         language: {
-            search: "Search:",
-            lengthMenu: "Show _MENU_ records",
-            info: "Showing _START_ to _END_ of _TOTAL_ records",
+            search: <?= tj('Search:') ?>,
+            lengthMenu: <?= tj('Show _MENU_ records') ?>,
+            info: <?= tj('Showing _START_ to _END_ of _TOTAL_ records') ?>,
             paginate: {
-                first: "First",
-                last: "Last",
-                next: "Next",
-                previous: "Previous"
+                first: <?= tj('First') ?>,
+                last: <?= tj('Last') ?>,
+                next: <?= tj('Next') ?>,
+                previous: <?= tj('Previous') ?>
             }
         },
         responsive: true,
@@ -589,7 +589,7 @@ $(document).ready(function() {
         const formData = $(this).serialize();
         const submitBtn = $('#modalSubmitBtn');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Processing...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Processing...') ?>+'');
 
         $.ajax({
             url: url,
@@ -601,7 +601,7 @@ $(document).ready(function() {
                     $('#reconciliationModal').modal('hide');
                     
                     Swal.fire({
-                        title: isEdit ? 'Updated!' : 'Created!',
+                        title: isEdit ? <?= tj('Updated!') ?> : 'Created!',
                         text: response.message,
                         icon: 'success',
                         confirmButtonColor: '#198754', // Green color
@@ -615,12 +615,12 @@ $(document).ready(function() {
                     });
                 } else {
                     $('#reconciliation-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> ' + (isEdit ? 'Update Reconciliation' : 'Create Reconciliation'));
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> ' + (isEdit ? <?= tj('Update Reconciliation') ?> : 'Create Reconciliation'));
                 }
             },
             error: function(xhr, status, error) {
-                $('#reconciliation-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> ' + (isEdit ? 'Update Reconciliation' : 'Create Reconciliation'));
+                $('#reconciliation-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred. Please try again.') ?>+'</div>');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-check-circle"></i> ' + (isEdit ? <?= tj('Update Reconciliation') ?> : 'Create Reconciliation'));
                 console.error('Error:', error);
             }
         });
@@ -633,7 +633,7 @@ $(document).ready(function() {
         const formData = new FormData(this);
         const submitBtn = $(this).find('[type="submit"]');
         
-        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Importing...');
+        submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Importing...') ?>+'');
 
         $.ajax({
             url: '<?= buildUrl('api/account/import_bank_statement.php') ?>',
@@ -646,19 +646,19 @@ $(document).ready(function() {
                 if (response.success) {
                     $('#importStatementModal').modal('hide');
                     Swal.fire({
-                        title: 'Imported!',
+                        title: <?= tj('Imported!') ?>,
                         text: response.message,
                         icon: 'success',
                         confirmButtonColor: '#198754'
                     }).then(() => location.reload());
                 } else {
                     $('#import-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Import Statement');
+                    submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Import Statement') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
-                $('#import-message').html('<div class="alert alert-danger">An error occurred. Please try again.</div>');
-                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> Import Statement');
+                $('#import-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred. Please try again.') ?>+'</div>');
+                submitBtn.prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Import Statement') ?>+'');
                 console.error('Error:', error);
             }
         });
@@ -691,15 +691,15 @@ $(document).ready(function() {
         // Clear the AJAX Select2 (form.reset doesn't) and drop any injected option.
         $('#modal_bank_account_id').val(null).trigger('change');
         $('#reconciliation-message').html('');
-        $('#modalSubmitBtn').prop('disabled', false).html('<i class="bi bi-check-circle"></i> Create Reconciliation');
-        $('#reconciliationModalLabel').html('<i class="bi bi-plus-circle me-2"></i> New Bank Reconciliation');
+        $('#modalSubmitBtn').prop('disabled', false).html('<i class="bi bi-check-circle"></i> '+<?= tj('Create Reconciliation') ?>+'');
+        $('#reconciliationModalLabel').html('<i class="bi bi-plus-circle me-2"></i> '+<?= tj('New Bank Reconciliation') ?>+'');
     });
     
     $('#importStatementModal').on('hidden.bs.modal', function() {
         $('#importStatementForm')[0].reset();
         $('#import_bank_account_id').val(null).trigger('change');   // clear AJAX Select2
         $('#import-message').html('');
-        $('#importStatementForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> Import Statement');
+        $('#importStatementForm [type="submit"]').prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Import Statement') ?>+'');
     });
 });
 
@@ -746,8 +746,8 @@ function openNewReconciliation() {
     $('#reconciliation_id').val('');
     $('#reconciliationForm')[0].reset();
     $('#modal_bank_account_id').val(null).trigger('change');   // clear AJAX Select2
-    $('#reconciliationModalLabel').html('<i class="bi bi-plus-circle me-2"></i> New Bank Reconciliation');
-    $('#modalSubmitBtn').html('<i class="bi bi-check-circle me-1"></i> Create Reconciliation');
+    $('#reconciliationModalLabel').html('<i class="bi bi-plus-circle me-2"></i> '+<?= tj('New Bank Reconciliation') ?>+'');
+    $('#modalSubmitBtn').html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Create Reconciliation') ?>+'');
     $('#reconciliationModal').modal('show');
 }
 
@@ -778,28 +778,28 @@ function editReconciliation(reconciliationId) {
                 $('#modal_book_balance').val(data.book_balance);
                 $('#modal_notes').val(data.notes);
                 
-                $('#reconciliationModalLabel').html('<i class="bi bi-pencil-square me-2"></i> Edit Bank Reconciliation');
-                $('#modalSubmitBtn').html('<i class="bi bi-save me-1"></i> Update Reconciliation');
+                $('#reconciliationModalLabel').html('<i class="bi bi-pencil-square me-2"></i> '+<?= tj('Edit Bank Reconciliation') ?>+'');
+                $('#modalSubmitBtn').html('<i class="bi bi-save me-1"></i> '+<?= tj('Update Reconciliation') ?>+'');
                 $('#reconciliationModal').modal('show');
             } else {
-                Swal.fire('Error', response.message, 'error');
+                Swal.fire(<?= tj('Error') ?>, response.message, 'error');
             }
         },
         error: function() {
-            Swal.fire('Error', 'Could not fetch reconciliation details', 'error');
+            Swal.fire(<?= tj('Error') ?>, <?= tj('Could not fetch reconciliation details') ?>, 'error');
         }
     });
 }
 
 function finalizeReconciliation(reconciliationId) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You want to finalize this reconciliation? This action cannot be undone.",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You want to finalize this reconciliation? This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#198754',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, finalize it!'
+        confirmButtonText: <?= tj('Yes, finalize it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -810,17 +810,17 @@ function finalizeReconciliation(reconciliationId) {
                 success: function(response) {
                     if (response.success) {
                         Swal.fire({
-                            title: 'Finalized!',
+                            title: <?= tj('Finalized!') ?>,
                             text: response.message,
                             icon: 'success',
                             confirmButtonColor: '#198754'
                         }).then(() => location.reload());
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
-                    Swal.fire('Error', 'An error occurred while finalizing. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred while finalizing. Please try again.') ?>, 'error');
                     console.error('Error:', error);
                 }
             });
@@ -838,13 +838,13 @@ function updateStatus(reconciliationId, status) {
     const action = actionMap[status] || 'update';
     
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You want to " + action + " this reconciliation?",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You want to ') ?> + action + " this reconciliation?",
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: status === 'disputed' ? '#ffc107' : (status === 'cancelled' ? '#6c757d' : '#198754'),
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, ' + action + ' it'
+        confirmButtonText: <?= tj('Yes, ') ?> + action + ' it'
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -858,17 +858,17 @@ function updateStatus(reconciliationId, status) {
                 success: function(response) {
                     if (response.success) {
                         Swal.fire({
-                            title: 'Updated!',
+                            title: <?= tj('Updated!') ?>,
                             text: response.message,
                             icon: 'success',
                             confirmButtonColor: '#198754'
                         }).then(() => location.reload());
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function(xhr, status, error) {
-                    Swal.fire('Error', 'An error occurred while updating status. Please try again.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred while updating status. Please try again.') ?>, 'error');
                     console.error('Error:', error);
                 }
             });
@@ -877,13 +877,13 @@ function updateStatus(reconciliationId, status) {
 }
 function deleteReconciliation(id) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You won't be able to revert this!",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You won\'t be able to revert this!') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -894,18 +894,18 @@ function deleteReconciliation(id) {
                 success: function(response) {
                     if (response.success) {
                         Swal.fire({
-                            title: 'Deleted!',
-                            text: 'The reconciliation record has been deleted.',
+                            title: <?= tj('Deleted!') ?>,
+                            text: <?= tj('The reconciliation record has been deleted.') ?>,
                             icon: 'success',
                             confirmButtonColor: '#198754'
                         });
                         $('#reconciliationsTable').DataTable().ajax.reload();
                     } else {
-                        Swal.fire('Error', response.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, response.message, 'error');
                     }
                 },
                 error: function() {
-                    Swal.fire('Error', 'An error occurred while deleting.', 'error');
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('An error occurred while deleting.') ?>, 'error');
                 }
             });
         }
@@ -921,7 +921,7 @@ function copyTable() {
     document.execCommand('copy');
     document.execCommand('copy');
     window.getSelection().removeAllRanges();
-    Swal.fire({ icon: 'success', title: 'Copied!', text: 'Table data copied to clipboard', timer: 1000, showConfirmButton: false });
+    Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, timer: 1000, showConfirmButton: false });
 }
 
 function printReconciliations() {

@@ -14,12 +14,12 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canCreate('projects')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create goods returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create goods returns')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -29,7 +29,7 @@ $project_id = intval($_POST['project_id'] ?? 0);
 // Phase B (scope) — block writes against projects not in user scope
 if ($project_id > 0 && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
     exit;
 }
 
@@ -44,13 +44,13 @@ $notes         = trim($_POST['notes'] ?? '');
 $items_json    = $_POST['items_json'] ?? '[]';
 
 if (empty($return_number) || $supplier_id <= 0 || $warehouse_id <= 0 || empty($return_reason)) {
-    echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Please fill all required fields, including shop.' : 'Please fill all required fields, including warehouse.']);
+    echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Please fill all required fields, including shop.') : t('Please fill all required fields, including warehouse.')]);
     exit;
 }
 
 $items = json_decode($items_json, true) ?: [];
 if (empty($items)) {
-    echo json_encode(['success' => false, 'message' => 'Please add at least one item.']);
+    echo json_encode(['success' => false, 'message' => t('Please add at least one item.')]);
     exit;
 }
 
@@ -109,11 +109,11 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => 'Goods return note ' . $return_number . ' saved successfully.',
+        'message'   => strtr(t('Goods return note {0} saved successfully.'), ['{0}' => $return_number]),
         'return_id' => $return_id
     ]);
 
 } catch (Exception $e) {
     $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -8,7 +8,7 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 
 csrf_check();
@@ -26,12 +26,12 @@ $allowed_types    = ['Email', 'SMS', 'Social Media', 'Direct Call', 'Other'];
 $allowed_statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
 
 if ($campaign_name === '') {
-    echo json_encode(['success' => false, 'message' => 'Campaign name is required']); exit;
+    echo json_encode(['success' => false, 'message' => t('Campaign name is required')]); exit;
 }
 if (!in_array($type, $allowed_types, true)) $type = 'Other';
 if (!in_array($status, $allowed_statuses, true)) $status = 'Planned';
 if ($start_date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $start_date)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid start date']); exit;
+    echo json_encode(['success' => false, 'message' => t('Invalid start date')]); exit;
 }
 if ($end_date !== null && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date)) {
     $end_date = null;
@@ -40,12 +40,12 @@ if ($end_date !== null && !preg_match('/^\d{4}-\d{2}-\d{2}$/', $end_date)) {
 try {
     if ($campaign_id) {
         if (!canEdit('campaign_management')) {
-            echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
         }
         $chk = $pdo->prepare("SELECT campaign_id FROM marketing_campaigns WHERE campaign_id = ? AND is_deleted = 0");
         $chk->execute([$campaign_id]);
         if (!$chk->fetchColumn()) {
-            echo json_encode(['success' => false, 'message' => 'Campaign not found']); exit;
+            echo json_encode(['success' => false, 'message' => t('Campaign not found')]); exit;
         }
         $pdo->prepare("
             UPDATE marketing_campaigns SET
@@ -59,7 +59,7 @@ try {
 
     } else {
         if (!canCreate('campaign_management')) {
-            echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+            echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
         }
         $pdo->prepare("
             INSERT INTO marketing_campaigns
@@ -75,5 +75,5 @@ try {
 } catch (PDOException $e) {
     error_log('save_campaign error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

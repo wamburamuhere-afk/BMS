@@ -27,12 +27,12 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 csrf_check();
 if (!canEdit('bank_reconciliation')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 
 try {
@@ -41,9 +41,9 @@ try {
     $glAccountId = (int)($_POST['gl_account_id']     ?? 0);
     $memo        = trim($_POST['memo'] ?? '');
 
-    if ($recId  <= 0) throw new Exception('Invalid reconciliation');
-    if ($txnId  <= 0) throw new Exception('Invalid transaction line');
-    if ($glAccountId <= 0) throw new Exception('GL contra account is required');
+    if ($recId  <= 0) throw new Exception(t('Invalid reconciliation'));
+    if ($txnId  <= 0) throw new Exception(t('Invalid transaction line'));
+    if ($glAccountId <= 0) throw new Exception(t('GL contra account is required'));
 
     // Load the reconciliation
     $rec = $pdo->prepare(
@@ -51,7 +51,7 @@ try {
     );
     $rec->execute([$recId]);
     $rec = $rec->fetch(PDO::FETCH_ASSOC);
-    if (!$rec) throw new Exception('Reconciliation not found or not pending');
+    if (!$rec) throw new Exception(t('Reconciliation not found or not pending'));
 
     $bankId = (int)$rec['bank_account_id'];
 
@@ -69,7 +69,7 @@ try {
     );
     $line->execute([$txnId, $bankId]);
     $line = $line->fetch(PDO::FETCH_ASSOC);
-    if (!$line) throw new Exception('Line not found, is not a statement-side line, or already matched');
+    if (!$line) throw new Exception(t('Line not found, is not a statement-side line, or already matched'));
 
     $amount  = (float)$line['amount'];
     $date    = $line['transaction_date'];
@@ -126,7 +126,7 @@ try {
 
     echo json_encode([
         'success'  => true,
-        'message'  => 'Journal entry posted and line matched.',
+        'message'  => t('Journal entry posted and line matched.'),
         'entry_id' => $entryId,
         'new_book' => $newBook,
         'new_diff' => $newDiff,

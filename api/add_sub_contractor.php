@@ -9,14 +9,14 @@ global $pdo;
 // Check if user is logged in
 if (!isAuthenticated()) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permission dynamically (Using suppliers permission as blueprint)
 if (!canCreate('suppliers')) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to add sub-contractors']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to add sub-contractors')]);
     exit();
 }
 
@@ -94,7 +94,7 @@ upsertFormLookup($pdo, 'currency',            $currency,      $lk_uid);
 // Validate required fields
 if (empty($supplier_name)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Sub-Contractor name is required']);
+    echo json_encode(['success' => false, 'message' => t('Sub-Contractor name is required')]);
     exit();
 }
 
@@ -102,7 +102,7 @@ if (empty($supplier_name)) {
 if (!empty($project_id) && function_exists('userCan') && !userCan('project', (int)$project_id)) {
     header('Content-Type: application/json');
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
     exit();
 }
 
@@ -122,7 +122,7 @@ $existing = $check_stmt->fetch();
 
 if ($existing) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => "Sub-Contractor already exists with this name or company name"]);
+    echo json_encode(['success' => false, 'message' => t('Sub-Contractor already exists with this name or company name')]);
     exit();
 }
 

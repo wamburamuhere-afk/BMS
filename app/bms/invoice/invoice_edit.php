@@ -265,7 +265,7 @@ $warehouses = warehousesForSelect($pdo);
                                     <span id="discount-total" class="fw-bold text-danger">0.00</span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>VAT (18%):</span>
+                                    <span><?= t('VAT (18%):') ?></span>
                                     <span id="tax-total" class="fw-bold">0.00</span>
                                 </div>
                                 <hr>

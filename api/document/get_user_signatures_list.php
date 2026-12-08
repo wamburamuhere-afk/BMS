@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
 
     $stmt = $pdo->prepare("

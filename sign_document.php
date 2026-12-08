@@ -60,7 +60,7 @@ $company_name = get_setting('company_name', 'Business Management System');
 <meta charset="UTF-8">
 <link rel="icon" type="image/png" href="assets/images/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Sign Document | <?= htmlspecialchars($company_name) ?></title>
+<title><?= t('Sign Document') ?> | <?= htmlspecialchars($company_name) ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 <style>
@@ -75,65 +75,63 @@ $company_name = get_setting('company_name', 'Business Management System');
 </head>
 <body>
 <div class="sign-wrap">
-    <div class="sign-header"><?= htmlspecialchars($company_name) ?> &mdash; Document Signing</div>
+    <div class="sign-header"><?= htmlspecialchars($company_name) ?> &mdash; <?= t('Document Signing') ?></div>
     <div class="sign-card">
 
 <?php if ($state === 'invalid'): ?>
         <div class="status-box">
             <i class="bi bi-x-circle text-danger" style="font-size:3rem;"></i>
-            <h4 class="mt-3">This link is invalid or has expired</h4>
-            <p class="text-muted">Signing links are single-use and expire after 7 days. Please contact the sender for a new link.</p>
+            <h4 class="mt-3"><?= t('This link is invalid or has expired') ?></h4>
+            <p class="text-muted"><?= t('Signing links are single-use and expire after 7 days. Please contact the sender for a new link.') ?></p>
         </div>
 
 <?php elseif ($state === 'already_signed'): ?>
         <div class="status-box">
             <i class="bi bi-check-circle text-success" style="font-size:3rem;"></i>
-            <h4 class="mt-3">This document has already been signed</h4>
+            <h4 class="mt-3"><?= t('This document has already been signed') ?></h4>
             <p class="text-muted"><?= htmlspecialchars($document['document_name']) ?></p>
         </div>
 
 <?php else: ?>
         <h5 class="mb-1"><?= htmlspecialchars($document['document_name']) ?></h5>
-        <p class="text-muted small mb-3">Requested for the signature of <?= htmlspecialchars($signature['signer_name']) ?> (<?= htmlspecialchars($signature['signer_email']) ?>)</p>
+        <p class="text-muted small mb-3"><?= t('Requested for the signature of') ?> <?= htmlspecialchars($signature['signer_name']) ?> (<?= htmlspecialchars($signature['signer_email']) ?>)</p>
 
         <embed id="docFrame" class="doc-frame mb-4" type="application/pdf" src="<?= htmlspecialchars(getUrl($document['file_path'])) ?>">
 
         <div id="signSection">
-            <h6 class="fw-bold mb-2">Draw your signature</h6>
+            <h6 class="fw-bold mb-2"><?= t('Draw your signature') ?></h6>
             <canvas id="sigCanvas"></canvas>
             <div class="d-flex justify-content-end mt-2 mb-4">
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSig"><i class="bi bi-eraser"></i> Clear</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="btnClearSig"><i class="bi bi-eraser"></i> <?= t('Clear') ?></button>
             </div>
 
             <div class="form-check mb-2">
                 <input class="form-check-input" type="checkbox" id="identityCheck">
                 <label class="form-check-label small" for="identityCheck">
-                    I confirm that I am <strong><?= htmlspecialchars($signature['signer_name']) ?></strong>
-                    (<?= htmlspecialchars($signature['signer_email']) ?>) and am authorised to sign this document.
-                    <span class="text-muted">(If this link was forwarded to you and you are not this person, please close this
-                    page and contact the sender.)</span>
+                    <?= t('I confirm that I am') ?> <strong><?= htmlspecialchars($signature['signer_name']) ?></strong>
+                    (<?= htmlspecialchars($signature['signer_email']) ?><?= t(') and am authorised to sign this document.') ?>
+                    <span class="text-muted"><?= t('(If this link was forwarded to you and you are not this person, please close this page and contact the sender.)') ?></span>
                 </label>
             </div>
 
             <div class="form-check mb-3">
                 <input class="form-check-input" type="checkbox" id="consentCheck">
                 <label class="form-check-label small" for="consentCheck">
-                    I, <?= htmlspecialchars($signature['signer_name']) ?>, agree that clicking "Sign Document" constitutes my
-                    electronic signature on this document, and is legally binding to the same extent as a handwritten signature.
+                    I, <?= htmlspecialchars($signature['signer_name']) ?><?= t(', agree that clicking "Sign Document" constitutes my electronic signature on this document, and is legally binding to the same extent as a handwritten signature.') ?>
                 </label>
             </div>
 
             <div id="signMessage"></div>
 
             <button type="button" class="btn btn-primary" id="btnSign">
-                <i class="bi bi-pen"></i> Sign Document
+                <i class="bi bi-pen"></i> <?= t('Sign Document') ?>
             </button>
         </div>
 
         <div id="doneSection" class="status-box" style="display:none;">
             <i class="bi bi-check-circle text-success" style="font-size:3rem;"></i>
-            <h4 class="mt-3">Signed successfully</h4>
-            <p class="text-muted">Thank you — a copy has been recorded. You may close this page.</p>
+            <h4 class="mt-3"><?= t('Signed successfully') ?></h4>
+            <p class="text-muted"><?= t('Thank you — a copy has been recorded. You may close this page.') ?></p>
         </div>
 <?php endif; ?>
 
@@ -180,22 +178,22 @@ $company_name = get_setting('company_name', 'Business Management System');
         const $msg = document.getElementById('signMessage');
         $msg.innerHTML = '';
         if (!hasDrawn) {
-            $msg.innerHTML = '<div class="alert alert-warning py-2">Please draw your signature first.</div>';
+            $msg.innerHTML = '<div class="alert alert-warning py-2">'+<?= tj('Please draw your signature first.') ?>+'</div>';
             return;
         }
         if (!document.getElementById('identityCheck').checked) {
-            $msg.innerHTML = '<div class="alert alert-warning py-2">Please confirm your identity to continue.</div>';
+            $msg.innerHTML = '<div class="alert alert-warning py-2">'+<?= tj('Please confirm your identity to continue.') ?>+'</div>';
             return;
         }
         if (!document.getElementById('consentCheck').checked) {
-            $msg.innerHTML = '<div class="alert alert-warning py-2">Please confirm the consent statement to continue.</div>';
+            $msg.innerHTML = '<div class="alert alert-warning py-2">'+<?= tj('Please confirm the consent statement to continue.') ?>+'</div>';
             return;
         }
 
         const $btn = this;
         const orig = $btn.innerHTML;
         $btn.disabled = true;
-        $btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Signing...';
+        $btn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Signing...') ?>+'';
 
         try {
             const sigPngDataUrl = canvas.toDataURL('image/png');
@@ -232,7 +230,7 @@ $company_name = get_setting('company_name', 'Business Management System');
             const res = await fetch('<?= buildUrl('api/document/submit_external_signature.php') ?>', { method: 'POST', body: fd }).then(r => r.json());
 
             if (!res.success) {
-                $msg.innerHTML = '<div class="alert alert-danger py-2">' + (res.message || 'Could not save your signature.') + '</div>';
+                $msg.innerHTML = '<div class="alert alert-danger py-2">' + (res.message || <?= tj('Could not save your signature.') ?>) + '</div>';
                 $btn.disabled = false; $btn.innerHTML = orig;
                 return;
             }
@@ -241,7 +239,7 @@ $company_name = get_setting('company_name', 'Business Management System');
             document.getElementById('doneSection').style.display = 'block';
         } catch (err) {
             console.error(err);
-            $msg.innerHTML = '<div class="alert alert-danger py-2">Something went wrong while preparing your signature. Please try again.</div>';
+            $msg.innerHTML = '<div class="alert alert-danger py-2">'+<?= tj('Something went wrong while preparing your signature. Please try again.') ?>+'</div>';
             $btn.disabled = false; $btn.innerHTML = orig;
         }
     });

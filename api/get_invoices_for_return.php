@@ -4,7 +4,7 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canView('purchase_returns')) { echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
+if (!canView('purchase_returns')) { echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
 
 $supplier_id = intval($_GET['supplier_id'] ?? 0);
 if (!$supplier_id) { echo json_encode(['success'=>true,'data',[]]); exit; }

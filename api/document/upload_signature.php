@@ -18,12 +18,12 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canCreate('e_signatures')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to upload signatures']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to upload signatures')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST' || empty($_FILES['signature_file'])) {
-    echo json_encode(['success' => false, 'message' => 'Invalid request']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request')]);
     exit;
 }
 
@@ -34,14 +34,14 @@ try {
     $file   = $_FILES['signature_file'];
 
     if ($file['error'] !== UPLOAD_ERR_OK) {
-        throw new Exception('File upload error (code ' . $file['error'] . ')');
+        throw new Exception(strtr(t('File upload error (code {0})'), ['{0}' => $file['error']]));
     }
 
     // 1. Whitelist by extension
     $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
     $allowed_ext = ['png', 'jpg', 'jpeg'];
     if (!in_array($ext, $allowed_ext, true)) {
-        throw new Exception('Invalid file type. Only PNG and JPEG images are allowed.');
+        throw new Exception(t('Invalid file type. Only PNG and JPEG images are allowed.'));
     }
 
     // 2. Whitelist by REAL MIME (magic bytes — never trust $_FILES['type'])
@@ -49,12 +49,12 @@ try {
     $real_mime = $finfo->file($file['tmp_name']);
     $allowed_mime = ['image/png', 'image/jpeg'];
     if (!in_array($real_mime, $allowed_mime, true)) {
-        throw new Exception('File content is not a valid PNG or JPEG image.');
+        throw new Exception(t('File content is not a valid PNG or JPEG image.'));
     }
 
     // 3. Size limit — 2 MB
     if ($file['size'] > 2 * 1024 * 1024) {
-        throw new Exception('Signature image exceeds the 2 MB size limit.');
+        throw new Exception(t('Signature image exceeds the 2 MB size limit.'));
     }
 
     // 5. Store under uploads/ with .htaccess protection
@@ -86,7 +86,7 @@ try {
     $dbPath   = '/uploads/signatures/' . $userId . '/' . $filename;
 
     if (!is_uploaded_file($file['tmp_name'])) {
-        throw new Exception('Failed to store the uploaded signature.');
+        throw new Exception(t('Failed to store the uploaded signature.'));
     }
     if ($clean) {
         // A photo that is not a signature (or dark paper) is refused with the reason.
@@ -104,7 +104,7 @@ try {
         error_log('upload_signature.php: GD missing — signature stored without cleaning');
         assertUploadWithinQuota($pdo, (int)$file['size']);
         if (!move_uploaded_file($file['tmp_name'], $filepath)) {
-            throw new Exception('Failed to store the uploaded signature.');
+            throw new Exception(t('Failed to store the uploaded signature.'));
         }
     }
 
@@ -116,7 +116,7 @@ try {
 
     logActivity($pdo, $userId, 'Uploaded an electronic signature image');
 
-    echo json_encode(['success' => true, 'message' => 'Signature uploaded successfully']);
+    echo json_encode(['success' => true, 'message' => t('Signature uploaded successfully')]);
 
 } catch (Exception $e) {
     error_log('upload_signature.php error: ' . $e->getMessage());

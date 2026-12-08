@@ -376,10 +376,10 @@ $(document).ready(function() {
                 render: (data, type, row) => {
                     const ds = row.delivery_status;
                     if (ds === 'complete') {
-                        return `<span class="text-success text-uppercase fw-bold" style="font-size:0.85rem;letter-spacing:0.5px;">COMPLETE</span>`;
+                        return `<span class="text-success text-uppercase fw-bold" style="font-size:0.85rem;letter-spacing:0.5px;">${<?= tj('COMPLETE') ?>}</span>`;
                     }
                     if (ds === 'partial') {
-                        return `<span class="text-warning text-uppercase fw-bold" style="font-size:0.85rem;letter-spacing:0.5px;">PARTIAL</span>`;
+                        return `<span class="text-warning text-uppercase fw-bold" style="font-size:0.85rem;letter-spacing:0.5px;">${<?= tj('PARTIAL') ?>}</span>`;
                     }
                     const colors = {
                         'draft': 'text-muted',
@@ -459,7 +459,7 @@ $(document).ready(function() {
                 };
                 const ds = row.delivery_status;
                 const statusColor = ds === 'complete' ? 'bg-success' : (ds === 'partial' ? 'bg-warning' : (statusColors[row.status] || 'bg-dark'));
-                const statusLabel = ds === 'complete' ? 'COMPLETE' : (ds === 'partial' ? 'PARTIAL' : row.status.replace('_', ' '));
+                const statusLabel = ds === 'complete' ? <?= tj('COMPLETE') ?> : (ds === 'partial' ? <?= tj('PARTIAL') ?> : row.status.replace('_', ' '));
 
                 const card = `
                     <div class="col-12 col-md-6 col-lg-4">

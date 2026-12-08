@@ -126,11 +126,11 @@ logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Open Credit Note Form',
                     <div class="card-header bg-primary text-white py-2"><i class="bi bi-calculator me-1"></i> <?= htmlspecialchars(t('Summary')) ?></div>
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Subtotal')) ?></span><span class="fw-semibold" id="sumSubtotal">0.00</span></div>
-                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">VAT (18%)</span><span class="fw-semibold" id="sumVat">0.00</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= t('VAT (18%)') ?></span><span class="fw-semibold" id="sumVat">0.00</span></div>
                         <hr>
                         <div class="d-flex justify-content-between mb-3"><span class="h6 mb-0"><?= htmlspecialchars(t('Total Credit')) ?></span><span class="h5 fw-bold text-primary mb-0" id="sumTotal">0.00</span></div>
                         <button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Create Credit Note')) ?></button>
-                        <p class="small text-muted mt-2 mb-0"><?= htmlspecialchars(t('Created as')) ?> <strong><?= htmlspecialchars(t('Pending')) ?></strong>. It then follows Review → Approve → Refund.</p>
+                        <p class="small text-muted mt-2 mb-0"><?= htmlspecialchars(t('Created as')) ?> <strong><?= htmlspecialchars(t('Pending')) ?></strong><?= t('. It then follows Review → Approve → Refund.') ?></p>
                     </div>
                 </div>
             </div>
@@ -271,7 +271,7 @@ $(document).ready(function(){
         fd.set('items', JSON.stringify(rows));
 
         const btn=$(this).find('[type="submit"]'); const orig=btn.html();
-        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({ url:CN_API_CREATE, type:'POST', data:fd, processData:false, contentType:false, dataType:'json',
             success:function(res){
                 if(res.success){ Swal.fire({icon:'success',title:<?= tj('Created!') ?>,text:res.message,timer:1600,showConfirmButton:false}).then(()=>{ window.location.href='credit_note_view?id='+res.id; }); }

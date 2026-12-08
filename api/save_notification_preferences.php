@@ -4,13 +4,13 @@ require_once __DIR__ . '/../roots.php';
 
 try {
     $userId = $_SESSION['user_id'] ?? 0;
-    if (!$userId) throw new Exception("Not authenticated");
+    if (!$userId) throw new Exception(t('Not authenticated'));
 
     // User-personal endpoint: row-level scoped to user_id below; canView gate
     // is defense in depth (admin auto-bypasses).
     if (!canView('notification_center')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have access to the notification center');
+        throw new Exception(t('Access Denied: you do not have access to the notification center'));
     }
 
     // Preferences are stored as a JSON string in the users table
@@ -21,7 +21,7 @@ try {
 
     logActivity($pdo, $userId, "Updated Notification Preferences", "User ID: $userId");
 
-    echo json_encode(['success' => true, 'message' => "Preferences saved successfully"]);
+    echo json_encode(['success' => true, 'message' => t('Preferences saved successfully')]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }

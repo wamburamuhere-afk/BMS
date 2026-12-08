@@ -15,13 +15,13 @@ if (!isset($_SESSION['user_id'])) {
 // legacy role-string check so non-admin roles can be delegated via user_roles.php
 if (!canDelete('stock_adjustments')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete stock adjustments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete stock adjustments')]);
     exit;
 }
 
 if (!isset($_POST['adjustment_id'])) {
     http_response_code(400);
-    echo json_encode(['success' => false, 'message' => 'Adjustment ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Adjustment ID is required')]);
     exit;
 }
 
@@ -41,7 +41,7 @@ try {
     $adjustment = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$adjustment) {
-        throw new Exception("Adjustment not found");
+        throw new Exception(t('Adjustment not found'));
     }
 
     $product_id = $adjustment['product_id'];
@@ -52,7 +52,7 @@ try {
     // Phase 6 (pos_upgrade_plan.md) — the warehouse itself must be one this
     // user is directly granted, on top of the project-level check above.
     if (!empty($warehouse_id) && !userCan('warehouse', (int)$warehouse_id)) {
-        throw new Exception(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     // Determine the effect on stock to reverse
@@ -114,9 +114,9 @@ try {
         'description' => "Deleted stock adjustment #$adjustment_id (Product: $product_id, Warehouse: $warehouse_id)"
     ]);
     
-    echo json_encode(['success' => true, 'message' => 'Adjustment deleted and stock reversed successfully']);
+    echo json_encode(['success' => true, 'message' => t('Adjustment deleted and stock reversed successfully')]);
 
 } catch (Exception $e) {
     $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

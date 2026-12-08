@@ -264,9 +264,9 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
 <div class="container-fluid mt-3">
     <nav aria-label="breadcrumb" class="mb-3 d-print-none dn-sticky-nav">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= $return_url ?>">Delivery Notes</a></li>
-            <li class="breadcrumb-item active"><?= $is_edit ? 'Edit Outbound DN' : 'Create Delivery Note' ?></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= $return_url ?>"><?= t('Delivery Notes') ?></a></li>
+            <li class="breadcrumb-item active"><?= $is_edit ? t('Edit Outbound DN') : t('Create Delivery Note') ?></li>
         </ol>
     </nav>
 
@@ -274,13 +274,13 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
         <div>
             <h4 class="fw-bold mb-1">
                 <i class="bi bi-box-arrow-up-right text-primary me-2"></i>
-                <?= $is_edit ? 'Edit Outbound Delivery Note' : 'Create Delivery Note' ?>
-                <span class="badge bg-primary-subtle text-primary border border-primary ms-1" style="font-size:.65rem;">OUTBOUND</span>
+                <?= $is_edit ? t('Edit Outbound Delivery Note') : t('Create Delivery Note') ?>
+                <span class="badge bg-primary-subtle text-primary border border-primary ms-1" style="font-size:.65rem;"><?= t('OUTBOUND') ?></span>
             </h4>
-            <p class="text-muted small mb-0">Goods <strong>sent to a customer</strong> — optionally linked to a Sales Order or LPO — the DN number is generated automatically.</p>
+            <p class="text-muted small mb-0"><?= t('Goods') ?> <strong><?= t('sent to a customer') ?></strong> — <?= t('optionally linked to a Sales Order or LPO — the DN number is generated automatically.') ?></p>
         </div>
         <a href="<?= $return_url ?>" class="btn btn-outline-secondary btn-sm flex-shrink-0">
-            <i class="bi bi-arrow-left me-1"></i> Back
+            <i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?>
         </a>
     </div>
 
@@ -288,10 +288,10 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
     <div class="alert alert-info d-flex align-items-center gap-2 d-print-none">
         <i class="bi bi-info-circle fs-5"></i>
         <div>
-            Pre-filling from Customer LPO <strong><?= caseFormat($lpo['lpo_number']) ?></strong>
+            <?= t('Pre-filling from Customer LPO') ?> <strong><?= caseFormat($lpo['lpo_number']) ?></strong>
             — <strong><?= caseFormat($locked_customer_name) ?></strong>
-            — <?= count($lpo_items) ?> item(s) with remaining quantity loaded.
-            <a href="<?= getUrl('lpo_view') ?>?id=<?= $lpo_id ?>" class="ms-2">Back to LPO</a>
+            — <?= count($lpo_items) ?> <?= t('item(s) with remaining quantity loaded.') ?>
+            <a href="<?= getUrl('lpo_view') ?>?id=<?= $lpo_id ?>" class="ms-2"><?= t('Back to LPO') ?></a>
         </div>
     </div>
     <?php endif; ?>
@@ -300,14 +300,14 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
     <div class="alert alert-info d-flex align-items-center gap-2 d-print-none">
         <i class="bi bi-info-circle fs-5"></i>
         <div>
-            Pre-filling from Sales Order <strong><?= caseFormat($so['order_number']) ?></strong>
+            <?= t('Pre-filling from Sales Order') ?> <strong><?= caseFormat($so['order_number']) ?></strong>
             — <strong><?= caseFormat($locked_customer_name) ?></strong>
             <?php if (!empty($so_items)): ?>
-            — <?= count($so_items) ?> item(s) with remaining quantity loaded.
+            — <?= count($so_items) ?> <?= t('item(s) with remaining quantity loaded.') ?>
             <?php else: ?>
-            — <span class="text-warning-emphasis">all items already delivered.</span>
+            — <span class="text-warning-emphasis"><?= t('all items already delivered.') ?></span>
             <?php endif; ?>
-            <a href="<?= getUrl('sales_order_view') ?>?id=<?= $so_id ?>" class="ms-2">Back to SO</a>
+            <a href="<?= getUrl('sales_order_view') ?>?id=<?= $so_id ?>" class="ms-2"><?= t('Back to SO') ?></a>
         </div>
     </div>
     <?php endif; ?>
@@ -328,18 +328,18 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
             <div class="col-lg-8">
                 <div class="card shadow-sm border-0 mb-4">
                     <div class="card-header bg-primary text-white py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i>Delivery Note Details</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-info-circle me-2"></i><?= t('Delivery Note Details') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="row g-3">
                             <!-- DN NUMBER — auto -->
                             <div class="col-12">
-                                <label class="form-label fw-semibold">DN Number</label>
+                                <label class="form-label fw-semibold"><?= t('DN Number') ?></label>
                                 <div class="form-control bg-light fw-bold text-primary">
                                     <i class="bi bi-magic me-1"></i>
-                                    <?= $is_edit && $dn ? caseFormat($dn['delivery_number']) : 'Generated automatically on save' ?>
+                                    <?= $is_edit && $dn ? caseFormat($dn['delivery_number']) : t('Generated automatically on save') ?>
                                 </div>
-                                <small class="text-muted">Outbound delivery notes are numbered automatically by the system.</small>
+                                <small class="text-muted"><?= t('Outbound delivery notes are numbered automatically by the system.') ?></small>
                             </div>
 
                             <hr class="my-1">
@@ -349,48 +349,48 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
                             <input type="hidden" name="party_type" id="dn_party_type" value="<?= $cur_party_type ?>">
                             <input type="hidden" name="party_id" id="dn_party_id" value="<?= $cur_party_id ?>">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Send To</label>
+                                <label class="form-label fw-semibold"><?= t('Send To') ?></label>
                                 <div class="form-control bg-light fw-bold"><i class="bi bi-truck me-1"></i> <?= caseFormat($legacy_party_name) ?></div>
-                                <small class="text-muted"><?= $cur_party_type === 'subcontractor' ? 'Sub-Contractor' : 'Supplier' ?> — legacy record, this page now only creates customer deliveries.</small>
+                                <small class="text-muted"><?= $cur_party_type === 'subcontractor' ? t('Sub-Contractor') : t('Supplier') ?> — <?= t('legacy record, this page now only creates customer deliveries.') ?></small>
                             </div>
                             <?php elseif ($party_locked_via_source): ?>
                             <!-- LOCKED CUSTOMER PARTY (from Sales Order or Customer LPO) -->
                             <input type="hidden" name="party_type" id="dn_party_type" value="customer">
                             <input type="hidden" name="party_id" id="dn_party_id" value="<?= $cur_party_id ?>">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Send To</label>
+                                <label class="form-label fw-semibold"><?= t('Send To') ?></label>
                                 <div class="form-control bg-light fw-bold"><i class="bi bi-person-check me-1"></i> <?= caseFormat($locked_customer_name) ?></div>
-                                <?php $locked_via = $so ? 'Sales Order' : ($lpo ? 'LPO' : (($is_edit && !empty($dn['order_id'])) ? 'Sales Order' : 'LPO')); ?>
-                                <small class="text-muted">Customer — locked from the linked <?= $locked_via ?>.</small>
+                                <?php $locked_via = $so ? t('Sales Order') : ($lpo ? 'LPO' : (($is_edit && !empty($dn['order_id'])) ? t('Sales Order') : 'LPO')); ?>
+                                <small class="text-muted"><?= t('Customer — locked from the linked') ?> <?= $locked_via ?>.</small>
                             </div>
                             <?php else: ?>
                             <!-- FREE CUSTOMER PICK — the only party this page creates. A Sales Order or
                                  LPO link is optional, never required. -->
                             <input type="hidden" name="party_type" id="dn_party_type" value="customer">
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Customer <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><?= t('Customer') ?> <span class="text-danger">*</span></label>
                                 <select class="form-select" name="party_id" id="dn_party_id" required></select>
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Sales Order <span class="text-muted small">(Optional)</span></label>
+                                <label class="form-label fw-semibold"><?= t('Sales Order') ?> <span class="text-muted small"><?= t('(Optional)') ?></span></label>
                                 <select class="form-select" id="dn_source_order_id" disabled>
-                                    <option value="">-- Select Customer first --</option>
+                                    <option value="">-- <?= t('Select Customer first') ?> --</option>
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Customer LPO <span class="text-muted small">(Optional)</span></label>
+                                <label class="form-label fw-semibold"><?= t('Customer LPO') ?> <span class="text-muted small"><?= t('(Optional)') ?></span></label>
                                 <select class="form-select" id="dn_source_lpo_id" disabled>
-                                    <option value="">-- Select Customer first --</option>
+                                    <option value="">-- <?= t('Select Customer first') ?> --</option>
                                 </select>
                             </div>
                             <?php endif; ?>
 
                             <?php if (projectsModuleActive()): ?>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Project <span class="text-muted small">(Optional)</span></label>
+                                <label class="form-label fw-semibold"><?= t('Project') ?> <span class="text-muted small"><?= t('(Optional)') ?></span></label>
                                 <select class="form-select select2-static" name="project_id" id="dn_project_id">
-                                    <option value="0">-- No Project (General) --</option>
+                                    <option value="0">-- <?= t('No Project (General)') ?> --</option>
                                     <?php foreach ($all_projects as $p): ?>
                                     <option value="<?= $p['project_id'] ?>" <?= ($project_id == $p['project_id']) ? 'selected' : '' ?>><?= caseFormat($p['project_name']) ?></option>
                                     <?php endforeach; ?>
@@ -405,24 +405,24 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
                                 </select>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">DN Date <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold"><?= t('DN Date') ?> <span class="text-danger">*</span></label>
                                 <input type="date" class="form-control" name="delivery_date" value="<?= $dn ? $dn['delivery_date'] : date('Y-m-d') ?>" required>
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Contact Person</label>
-                                <input type="text" class="form-control" name="contact_person" value="<?= $dn ? safe_output($dn['contact_person']) : '' ?>" placeholder="Person receiving the goods">
+                                <label class="form-label fw-semibold"><?= t('Contact Person') ?></label>
+                                <input type="text" class="form-control" name="contact_person" value="<?= $dn ? safe_output($dn['contact_person']) : '' ?>" placeholder="<?= htmlspecialchars(t('Person receiving the goods')) ?>">
                             </div>
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Contact Phone</label>
+                                <label class="form-label fw-semibold"><?= t('Contact Phone') ?></label>
                                 <input type="text" class="form-control" name="contact_phone" value="<?= $dn ? safe_output($dn['contact_phone']) : '' ?>" placeholder="+255...">
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Delivery Address</label>
-                                <input type="text" class="form-control" id="dn_delivery_address" name="delivery_address" value="<?= $dn ? safe_output($dn['delivery_address']) : safe_output($prefill_delivery_address) ?>" placeholder="Destination address">
+                                <label class="form-label fw-semibold"><?= t('Delivery Address') ?></label>
+                                <input type="text" class="form-control" id="dn_delivery_address" name="delivery_address" value="<?= $dn ? safe_output($dn['delivery_address']) : safe_output($prefill_delivery_address) ?>" placeholder="<?= htmlspecialchars(t('Destination address')) ?>">
                             </div>
                             <div class="col-12">
-                                <label class="form-label fw-semibold">Notes</label>
-                                <textarea class="form-control" name="notes" rows="2" placeholder="Additional notes..."><?= $dn ? safe_output($dn['notes']) : '' ?></textarea>
+                                <label class="form-label fw-semibold"><?= t('Notes') ?></label>
+                                <textarea class="form-control" name="notes" rows="2" placeholder="<?= htmlspecialchars(t('Additional notes...')) ?>"><?= $dn ? safe_output($dn['notes']) : '' ?></textarea>
                             </div>
                         </div>
                     </div>
@@ -430,18 +430,18 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
 
                 <div class="card shadow-sm border-0">
                     <div class="card-header bg-light py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-list-task me-2 text-primary"></i>Materials to Send</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-list-task me-2 text-primary"></i><?= t('Materials to Send') ?></h6>
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0" id="dnItemsTable" style="min-width:560px;">
                                 <thead class="bg-light text-uppercase small fw-bold">
                                     <tr>
-                                        <th class="ps-3" style="width:50px;">S/NO</th>
-                                        <th>Product</th>
-                                        <th style="width:120px;">Available</th>
-                                        <th style="width:130px;">Qty to Send</th>
-                                        <th style="width:80px;">Unit</th>
+                                        <th class="ps-3" style="width:50px;"><?= t('S/NO') ?></th>
+                                        <th><?= t('Product') ?></th>
+                                        <th style="width:120px;"><?= t('Available') ?></th>
+                                        <th style="width:130px;"><?= t('Qty to Send') ?></th>
+                                        <th style="width:80px;"><?= t('Unit') ?></th>
                                         <th style="width:55px;"></th>
                                     </tr>
                                 </thead>
@@ -450,11 +450,11 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
                         </div>
                         <div id="dnItemsEmpty" class="text-center py-4 text-muted">
                             <i class="bi bi-box-seam fs-3 d-block mb-2 opacity-25"></i>
-                            <p class="small">Select a warehouse first, then click "Add Item"</p>
+                            <p class="small"><?= t('Select a warehouse first, then click "Add Item"') ?></p>
                         </div>
                         <div class="p-3 border-top">
                             <button type="button" class="btn btn-primary btn-sm" onclick="addDNItem()">
-                                <i class="bi bi-plus-circle me-1"></i> Add Item
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Add Item') ?>
                             </button>
                         </div>
                     </div>
@@ -465,12 +465,12 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
                      Required only when this DN has no Project (see toggleAttachmentRequirement()). -->
                 <div class="card shadow-sm border-0 mt-4">
                     <div class="card-header bg-light py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip me-2 text-primary"></i>Reference Document <span id="attRequiredMark" class="text-danger d-none">*</span></h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-paperclip me-2 text-primary"></i><?= t('Reference Document') ?> <span id="attRequiredMark" class="text-danger d-none">*</span></h6>
                     </div>
                     <div class="card-body p-3">
                         <?php if ($is_edit && $dn_attachments): ?>
                         <div class="mb-3">
-                            <label class="form-label small fw-bold text-muted text-uppercase">Existing Attachments</label>
+                            <label class="form-label small fw-bold text-muted text-uppercase"><?= t('Existing Attachments') ?></label>
                             <?php foreach ($dn_attachments as $a): ?>
                             <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-1" id="att-<?= $a['attachment_id'] ?>">
                                 <a href="<?= getUrl($a['file_path']) ?>" target="_blank" class="text-decoration-none small text-truncate">
@@ -482,13 +482,13 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
                         </div>
                         <?php endif; ?>
 
-                        <label class="form-label fw-semibold">Upload named copies of the Customer PO / Sales Order / other reference</label>
+                        <label class="form-label fw-semibold"><?= t('Upload named copies of the Customer PO / Sales Order / other reference') ?></label>
                         <div id="attachmentRows"></div>
                         <button type="button" class="btn btn-outline-primary btn-sm mt-1" onclick="addAttachmentRow()">
-                            <i class="bi bi-plus-circle me-1"></i> Add Attachment
+                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add Attachment') ?>
                         </button>
-                        <div><small class="text-muted">Each attachment needs a name and a file. PDF, image or Word. Max 10MB each.
-                            <span id="attHelpText">Optional when this DN is linked to a Project.</span>
+                        <div><small class="text-muted"><?= t('Each attachment needs a name and a file. PDF, image or Word. Max 10MB each.') ?>
+                            <span id="attHelpText"><?= t('Optional when this DN is linked to a Project.') ?></span>
                         </small></div>
                     </div>
                 </div>
@@ -497,37 +497,37 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
             <div class="col-lg-4">
                 <div class="card shadow-sm border-0 border-primary mb-4">
                     <div class="card-header bg-primary text-white py-3">
-                        <h6 class="mb-0 fw-bold"><i class="bi bi-clipboard-check me-2"></i>DN Summary</h6>
+                        <h6 class="mb-0 fw-bold"><i class="bi bi-clipboard-check me-2"></i><?= t('DN Summary') ?></h6>
                     </div>
                     <div class="card-body p-4">
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Total Items:</span>
+                            <span class="text-muted"><?= t('Total Items:') ?></span>
                             <span class="fw-bold" id="dnTotalItems">0</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span class="text-muted">Total Qty:</span>
+                            <span class="text-muted"><?= t('Total Qty:') ?></span>
                             <span class="fw-bold text-primary" id="dnTotalQty">0</span>
                         </div>
                         <hr>
                         <div class="alert alert-primary small py-2 mb-3">
                             <i class="bi bi-info-circle me-1"></i>
-                            This creates an outbound delivery note for goods <strong>sent to</strong> the selected party. No attachment is required.
+                            <?= t('This creates an outbound delivery note for goods') ?> <strong><?= t('sent to') ?></strong> <?= t('the selected party. No attachment is required.') ?>
                         </div>
                         <div class="d-grid gap-2">
                             <button type="button" class="btn btn-primary shadow-sm px-4" onclick="submitDN('draft')">
-                                <i class="bi bi-save me-2"></i> <?= $is_edit ? 'Update DN' : 'Create Delivery Note' ?>
+                                <i class="bi bi-save me-2"></i> <?= $is_edit ? t('Update DN') : t('Create Delivery Note') ?>
                             </button>
-                            <a href="<?= $return_url ?>" class="btn btn-link text-muted text-decoration-none small">Cancel</a>
+                            <a href="<?= $return_url ?>" class="btn btn-link text-muted text-decoration-none small"><?= t('Cancel') ?></a>
                         </div>
                     </div>
                 </div>
 
                 <div class="card shadow-sm border-0" id="warehouseStockCard" style="display:none;">
                     <div class="card-header bg-light py-2">
-                        <h6 class="mb-0 fw-bold small"><i class="bi bi-building me-2"></i>Available Stock</h6>
+                        <h6 class="mb-0 fw-bold small"><i class="bi bi-building me-2"></i><?= t('Available Stock') ?></h6>
                     </div>
                     <div class="card-body p-2" id="warehouseStockList">
-                        <div class="text-center text-muted py-3 small">Loading...</div>
+                        <div class="text-center text-muted py-3 small"><?= t('Loading...') ?></div>
                     </div>
                 </div>
             </div>
@@ -582,7 +582,7 @@ function rebuildParty(preserve) {
     const $sel = $('#dn_party_id');
     const current = preserve ? $sel.val() : null;
     initS2($sel, '-- Select Customer --');
-    $sel.empty().append($('<option>').val('').text('-- Select Customer --'));
+    $sel.empty().append($('<option>').val('').text(<?= tj('-- Select Customer --') ?>));
     ALL_CUSTOMERS.forEach(s => $sel.append($('<option>').val(s.id).text(s.text).prop('selected', s.id == current)));
     $sel.trigger('change.select2');
 }
@@ -594,8 +594,8 @@ function toggleAttachmentRequirement() {
     const required = !PROJECT_ID;
     $('#attRequiredMark').toggleClass('d-none', !required);
     $('#attHelpText').text(required
-        ? 'Required — this DN has no Project, so at least one attachment is needed.'
-        : 'Optional when this DN is linked to a Project.');
+        ? <?= tj('Required — this DN has no Project, so at least one attachment is needed.') ?>
+        : <?= tj('Optional when this DN is linked to a Project.') ?>);
 }
 
 function addAttachmentRow(name) {
@@ -605,7 +605,7 @@ function addAttachmentRow(name) {
     <div class="row g-2 mb-2 attachment-row align-items-center" id="${id}">
         <div class="col-12 col-md-5">
             <input type="text" class="form-control form-control-sm att-name" name="attachment_name[]"
-                placeholder="Attachment name (e.g. Customer PO)" value="${name || ''}">
+                placeholder="${<?= tj('Attachment name (e.g. Customer PO)') ?>.replace(/"/g,'&quot;')}" value="${name || ''}">
         </div>
         <div class="col-9 col-md-6">
             <input type="file" class="form-control form-control-sm att-file" name="attachment_file[]"
@@ -623,18 +623,18 @@ function removeAttachmentRow(id) {
 }
 function deleteAttachment(id) {
     Swal.fire({
-        title: 'Remove attachment?', icon: 'warning', showCancelButton: true,
-        confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, remove', cancelButtonText: 'Cancel'
+        title: <?= tj('Remove attachment?') ?>, icon: 'warning', showCancelButton: true,
+        confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, remove') ?>, cancelButtonText: <?= tj('Cancel') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl("api/delete_dn_attachment.php") ?>', { attachment_id: id }, function (res) {
             if (res.success) {
                 $('#att-' + id).remove();
-                Swal.fire({ icon: 'success', title: 'Removed', timer: 1200, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Removed') ?>, timer: 1200, showConfirmButton: false });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
-        }, 'json').fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Network error.' }));
+        }, 'json').fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Network error.') ?> }));
     });
 }
 
@@ -646,25 +646,25 @@ function populateDnSources(customerId) {
     const $so = $('#dn_source_order_id');
     const $lpo = $('#dn_source_lpo_id');
     if (!customerId) {
-        $so.html('<option value="">-- Select Customer first --</option>').prop('disabled', true);
-        $lpo.html('<option value="">-- Select Customer first --</option>').prop('disabled', true);
+        $so.html('<option value="">-- '+<?= tj('Select Customer first') ?>+' --</option>').prop('disabled', true);
+        $lpo.html('<option value="">-- '+<?= tj('Select Customer first') ?>+' --</option>').prop('disabled', true);
         return;
     }
-    $so.prop('disabled', true).html('<option value="">Loading...</option>');
-    $lpo.prop('disabled', true).html('<option value="">Loading...</option>');
+    $so.prop('disabled', true).html('<option value="">'+<?= tj('Loading...') ?>+'</option>');
+    $lpo.prop('disabled', true).html('<option value="">'+<?= tj('Loading...') ?>+'</option>');
     $.getJSON('<?= buildUrl("api/get_customer_dn_sources.php") ?>', { customer_id: customerId }, function (res) {
         if (!res.success) return;
-        $so.prop('disabled', false).html('<option value="">-- None --</option>');
+        $so.prop('disabled', false).html('<option value="">-- '+<?= tj('None') ?>+' --</option>');
         res.data.sales_orders.forEach(function (o) {
             $so.append($('<option>').val(o.sales_order_id).text(o.order_number + ' (' + o.order_date + ')'));
         });
-        $lpo.prop('disabled', false).html('<option value="">-- None --</option>');
+        $lpo.prop('disabled', false).html('<option value="">-- '+<?= tj('None') ?>+' --</option>');
         res.data.lpos.forEach(function (l) {
             $lpo.append($('<option>').val(l.lpo_id).text(l.lpo_number + ' (' + l.issue_date + ')'));
         });
     }).fail(function () {
-        $so.prop('disabled', false).html('<option value="">-- None --</option>');
-        $lpo.prop('disabled', false).html('<option value="">-- None --</option>');
+        $so.prop('disabled', false).html('<option value="">-- '+<?= tj('None') ?>+' --</option>');
+        $lpo.prop('disabled', false).html('<option value="">-- '+<?= tj('None') ?>+' --</option>');
     });
 }
 
@@ -674,10 +674,10 @@ function loadDnSourcePrefill(type, id) {
         else $('#dn_customer_lpo_id_field').val('');
         return;
     }
-    Swal.fire({ title: 'Loading reference...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Loading reference...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.getJSON('<?= buildUrl("api/get_dn_source_prefill.php") ?>', { type: type, id: id }, function (res) {
         Swal.close();
-        if (!res.success) { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); return; }
+        if (!res.success) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); return; }
         const d = res.data;
 
         // A DN traces to one source at a time — picking one clears the other.
@@ -704,17 +704,17 @@ function loadDnSourcePrefill(type, id) {
             addDNItem();
             Swal.fire({
                 icon: 'warning', toast: true, position: 'top-end', showConfirmButton: false, timer: 4000,
-                title: 'No remaining items', text: 'Everything on this reference has already been delivered.'
+                title: <?= tj('No remaining items') ?>, text: <?= tj('Everything on this reference has already been delivered.') ?>
             });
         }
     }).fail(function () {
         Swal.close();
-        Swal.fire({ icon: 'error', title: 'Error', text: 'Failed to load reference details.' });
+        Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Failed to load reference details.') ?> });
     });
 }
 
 $(document).ready(function () {
-    $('#dn_project_id').select2({ theme: 'bootstrap-5', placeholder: '-- No Project (General) --', allowClear: true, width: '100%' });
+    $('#dn_project_id').select2({ theme: 'bootstrap-5', placeholder: <?= tj('-- No Project (General) --') ?>, allowClear: true, width: '100%' });
 
     rebuildWarehouses();
     rebuildParty(false);
@@ -766,7 +766,7 @@ function loadWarehouseStock(callback) {
         return;
     }
     document.getElementById('warehouseStockCard').style.display = '';
-    document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-muted py-2 small"><i class="bi bi-hourglass-split me-1"></i>Loading stock...</div>';
+    document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-muted py-2 small"><i class="bi bi-hourglass-split me-1"></i>'+<?= tj('Loading stock...') ?>+'</div>';
     $.getJSON(APP_URL + '/api/get_project_warehouse_stock', { warehouse_id: warehouseId, project_id: PROJECT_ID }, function (res) {
         if (res.success && res.data && res.data.length > 0) {
             warehouseStock = res.data;
@@ -781,11 +781,11 @@ function loadWarehouseStock(callback) {
             document.getElementById('warehouseStockList').innerHTML = html;
         } else {
             warehouseStock = [];
-            document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-muted py-2 small">No stock in this warehouse.</div>';
+            document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-muted py-2 small">'+<?= tj('No stock in this warehouse.') ?>+'</div>';
         }
         if (typeof callback === 'function') callback();
     }).fail(function () {
-        document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-danger py-2 small">Failed to load stock.</div>';
+        document.getElementById('warehouseStockList').innerHTML = '<div class="text-center text-danger py-2 small">'+<?= tj('Failed to load stock.') ?>+'</div>';
         if (typeof callback === 'function') callback();
     });
 }
@@ -799,7 +799,7 @@ function showProductDropdown(rowId, inputEl) {
         d.className = 'dn-product-dropdown';
         const r = inputEl.getBoundingClientRect(), sY = window.pageYOffset || document.documentElement.scrollTop;
         d.style.cssText = `position:absolute;top:${r.bottom+sY+2}px;left:${r.left}px;width:${Math.max(r.width,260)}px;background:#fff8f0;border:1px solid #f0ad4e;border-radius:6px;padding:10px 14px;font-size:.85rem;color:#664d03;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.1);`;
-        d.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>Please select a warehouse first';
+        d.innerHTML = '<i class="bi bi-exclamation-triangle me-2"></i>'+<?= tj('Please select a warehouse first') ?>+'';
         document.body.appendChild(d);
         setTimeout(closeAllDropdowns, 2500);
         return;
@@ -816,7 +816,7 @@ function showProductDropdown(rowId, inputEl) {
 
     if (filtered.length === 0) {
         dropdown.style.cssText = `position:absolute;top:${r.bottom+sY+2}px;left:${r.left}px;width:${Math.max(r.width,260)}px;background:#fff;border:1px solid #ced4da;border-radius:6px;padding:10px 14px;font-size:.85rem;color:#888;z-index:99999;box-shadow:0 4px 16px rgba(0,0,0,.1);`;
-        dropdown.innerHTML = '<i class="bi bi-search me-2"></i>No products found';
+        dropdown.innerHTML = '<i class="bi bi-search me-2"></i>'+<?= tj('No products found') ?>+'';
         document.body.appendChild(dropdown);
         setTimeout(closeAllDropdowns, 2000);
         return;
@@ -826,7 +826,7 @@ function showProductDropdown(rowId, inputEl) {
         const item = document.createElement('div');
         item.style.cssText = 'padding:8px 12px;cursor:pointer;border-bottom:1px solid #f0f0f0;';
         const tracked = p.track_inventory == 1 || p.track_inventory === true;
-        const txt = tracked ? `${p.available_quantity} ${p.unit}` : 'Non-tracked';
+        const txt = tracked ? `${p.available_quantity} ${p.unit}` : <?= tj('Non-tracked') ?>;
         const bg = tracked ? (p.available_quantity > 0 ? '#d1e7dd' : '#f8d7da') : '#fff3cd';
         const col = tracked ? (p.available_quantity > 0 ? '#0f5132' : '#842029') : '#664d03';
         item.innerHTML = `<div class="d-flex justify-content-between align-items-center">
@@ -873,7 +873,7 @@ function addDNItem(productId, productName, qty, unit, available, orderItemId) {
         <td class="text-center text-muted fw-bold serial-num ps-2" style="width:50px;"></td>
         <td style="min-width:180px;">
             <div style="position:relative;">
-                <input type="text" id="pname_${rowId}" class="form-control form-control-sm" placeholder="Type or click to search..."
+                <input type="text" id="pname_${rowId}" class="form-control form-control-sm" placeholder="${<?= tj('Type or click to search...') ?>.replace(/"/g,'&quot;')}"
                     value="${productName}" autocomplete="off"
                     oninput="showProductDropdown('${rowId}', this)" onfocus="showProductDropdown('${rowId}', this)"
                     onblur="setTimeout(closeAllDropdowns, 200)">
@@ -886,7 +886,7 @@ function addDNItem(productId, productName, qty, unit, available, orderItemId) {
         </td>
         <td style="width:130px;">
             <input type="number" id="qty_${rowId}" class="form-control form-control-sm qty-input" name="quantity[]"
-                value="${qty}" min="0.001" step="0.001" placeholder="Qty" oninput="updateDNSummary()">
+                value="${qty}" min="0.001" step="0.001" placeholder="${<?= tj('Qty') ?>.replace(/"/g,'&quot;')}" oninput="updateDNSummary()">
         </td>
         <td style="width:75px;">
             <span class="text-muted small fw-semibold" id="unit_${rowId}">${unit}</span>
@@ -933,9 +933,9 @@ function submitDN(status) {
     const date      = $('[name="delivery_date"]').val();
 
     const partyNoun = partyType === 'subcontractor' ? 'sub-contractor' : (partyType === 'customer' ? 'customer' : 'supplier');
-    if (!partyId)   { Swal.fire({ icon: 'warning', title: 'Required', text: 'Select the ' + partyNoun + '.' }); return; }
-    if (!warehouse) { Swal.fire({ icon: 'warning', title: 'Required', text: <?= json_encode(wLabel('Select a warehouse.', 'Select a shop.')) ?> }); return; }
-    if (!date)      { Swal.fire({ icon: 'warning', title: 'Required', text: 'Enter the DN date.' }); return; }
+    if (!partyId)   { Swal.fire({ icon: 'warning', title: <?= tj('Required') ?>, text: <?= tj('Select the ') ?> + partyNoun + '.' }); return; }
+    if (!warehouse) { Swal.fire({ icon: 'warning', title: <?= tj('Required') ?>, text: <?= json_encode(wLabel('Select a warehouse.', 'Select a shop.')) ?> }); return; }
+    if (!date)      { Swal.fire({ icon: 'warning', title: <?= tj('Required') ?>, text: <?= tj('Enter the DN date.') ?> }); return; }
 
     const items = [];
     $('#dnItemsBody tr').each(function () {
@@ -945,7 +945,7 @@ function submitDN(status) {
         const orderItemId = parseInt($(this).find('input[name="order_item_id[]"]').val()) || 0;
         if (productId && qty > 0) items.push({ product_id: productId, quantity: qty, unit: unit, order_item_id: orderItemId || null });
     });
-    if (items.length === 0) { Swal.fire({ icon: 'warning', title: 'No Valid Items', text: 'Add at least one item with a product and quantity.' }); return; }
+    if (items.length === 0) { Swal.fire({ icon: 'warning', title: <?= tj('No Valid Items') ?>, text: <?= tj('Add at least one item with a product and quantity.') ?> }); return; }
 
     const fd = new FormData();
     fd.append('dn_type', 'outbound');
@@ -978,23 +978,23 @@ function submitDN(status) {
         }
     });
     if (!PROJECT_ID && !IS_EDIT && fileCount === 0) {
-        Swal.fire({ icon: 'warning', title: 'Attachment Required', text: 'This DN has no Project, so at least one reference-document attachment is required.' });
+        Swal.fire({ icon: 'warning', title: <?= tj('Attachment Required') ?>, text: <?= tj('This DN has no Project, so at least one reference-document attachment is required.') ?> });
         return;
     }
 
-    Swal.fire({ title: 'Saving...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: <?= tj('Saving...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
     $.ajax({
         url: '<?= $is_edit ? buildUrl("api/update_dn.php") : buildUrl("api/create_dn.php") ?>',
         type: 'POST', data: fd, processData: false, contentType: false,
         success: function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, confirmButtonColor: '#0d6efd' })
+                Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, confirmButtonColor: '#0d6efd' })
                     .then(() => { window.location.href = '<?= $return_url ?>'; });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         },
-        error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error. Please try again.' }); }
+        error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error. Please try again.') ?> }); }
     });
 }
 </script>

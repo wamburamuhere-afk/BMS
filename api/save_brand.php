@@ -16,7 +16,7 @@ try {
 
     if (!empty($brand_id) ? !canEdit('products') : !canCreate('products')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to ' . (!empty($brand_id) ? 'edit' : 'create') . ' brands');
+        throw new Exception(strtr(t('Access Denied: you do not have permission to {0} brands'), ['{0}' => ((!empty($brand_id)?'edit':'create'))]));
     }
     $brand_name = trim($_POST['brand_name'] ?? '');
     $website = trim($_POST['website'] ?? '');
@@ -24,21 +24,21 @@ try {
     $status = $_POST['status'] ?? 'active';
 
     if (empty($brand_name)) {
-        throw new Exception("Brand name is required");
+        throw new Exception(t('Brand name is required'));
     }
 
     if ($brand_id) {
         // Update
         $stmt = $pdo->prepare("UPDATE brands SET brand_name = ?, website = ?, description = ?, status = ? WHERE brand_id = ?");
         $stmt->execute([$brand_name, $website, $description, $status, $brand_id]);
-        $message = "Brand updated successfully";
+        $message = t('Brand updated successfully');
         logActivity($pdo, $_SESSION['user_id'], "Updated Brand", "Brand: $brand_name (ID: $brand_id)");
     } else {
         // Create
         $stmt = $pdo->prepare("INSERT INTO brands (brand_name, website, description, status) VALUES (?, ?, ?, ?)");
         $stmt->execute([$brand_name, $website, $description, $status]);
         $brand_id = $pdo->lastInsertId();
-        $message = "Brand created successfully";
+        $message = t('Brand created successfully');
         logActivity($pdo, $_SESSION['user_id'], "Created Brand", "Brand: $brand_name (ID: $brand_id)");
     }
 

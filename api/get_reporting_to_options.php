@@ -11,7 +11,7 @@ if (ob_get_length()) ob_clean();
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access', 'results' => []]);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access'), 'results' => []]);
     exit();
 }
 
@@ -74,5 +74,5 @@ try {
     echo json_encode(['success' => true, 'mode' => 'all', 'results' => $results]);
 } catch (Exception $e) {
     error_log("get_reporting_to_options: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error occurred', 'results' => []]);
+    echo json_encode(['success' => false, 'message' => t('Database error occurred'), 'results' => []]);
 }

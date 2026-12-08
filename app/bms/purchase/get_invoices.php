@@ -14,7 +14,7 @@ if (!isAuthenticated()) {
 // Check if user has permission to view invoices
 if (!canView('invoices')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to view invoices']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to view invoices')]);
     exit;
 }
 

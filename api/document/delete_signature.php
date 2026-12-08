@@ -6,20 +6,20 @@ header('Content-Type: application/json');
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized');
+        throw new Exception(t('Unauthorized'));
     }
 
     csrf_check();
 
     if (!canDelete('e_signatures')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to delete signatures');
+        throw new Exception(t('Access Denied: you do not have permission to delete signatures'));
     }
 
     $signature_id = $_POST['id'] ?? 0;
     
     if (!$signature_id) {
-        throw new Exception('Signature ID is required');
+        throw new Exception(t('Signature ID is required'));
     }
     
     // Get signature details first
@@ -28,7 +28,7 @@ try {
     $signature = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$signature) {
-        throw new Exception("Signature not found or you don't have permission to delete it");
+        throw new Exception(t('Signature not found or you don\'t have permission to delete it'));
     }
 
     // Delete files from server
@@ -47,7 +47,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Signature deleted successfully'
+        'message' => t('Signature deleted successfully')
     ]);
 
 } catch (Exception $e) {

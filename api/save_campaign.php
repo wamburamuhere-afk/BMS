@@ -4,13 +4,13 @@ require_once __DIR__ . '/../roots.php';
 
 try {
     $userId = $_SESSION['user_id'] ?? 0;
-    if (!$userId) throw new Exception('Unauthorized');
+    if (!$userId) throw new Exception(t('Unauthorized'));
 
     $id = $_POST['campaign_id'] ?? null;
 
     if (!empty($id) ? !canEdit('campaign_management') : !canCreate('campaign_management')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to ' . (!empty($id) ? 'edit' : 'create') . ' marketing campaigns');
+        throw new Exception(strtr(t('Access Denied: you do not have permission to {0} marketing campaigns'), ['{0}' => ((!empty($id)?'edit':'create'))]));
     }
     $name = $_POST['campaign_name'] ?? '';
     $type = $_POST['type'] ?? '';
@@ -21,21 +21,21 @@ try {
     $status = $_POST['status'] ?? 'Planned';
 
     if (empty($name) || empty($type)) {
-        throw new Exception("Campaign name and type are required");
+        throw new Exception(t('Campaign name and type are required'));
     }
 
     if (!empty($id)) {
         // Update existing
         $stmt = $pdo->prepare("UPDATE marketing_campaigns SET campaign_name = ?, type = ?, target_audience = ?, start_date = ?, end_date = ?, budget = ?, status = ? WHERE campaign_id = ?");
         $stmt->execute([$name, $type, $target, $start, $end, $budget, $status, $id]);
-        $msg = "Campaign updated successfully";
+        $msg = t('Campaign updated successfully');
         logActivity($pdo, $userId, "Updated Marketing Campaign", "Campaign: $name (ID: $id)");
     } else {
         // Create new
         $stmt = $pdo->prepare("INSERT INTO marketing_campaigns (campaign_name, type, target_audience, start_date, end_date, budget, status, created_by) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([$name, $type, $target, $start, $end, $budget, $status, $userId]);
         $newId = $pdo->lastInsertId();
-        $msg = "Campaign created successfully";
+        $msg = t('Campaign created successfully');
         logActivity($pdo, $userId, "Created Marketing Campaign", "Campaign: $name (ID: $newId)");
     }
 

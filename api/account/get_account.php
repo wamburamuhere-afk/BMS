@@ -8,7 +8,7 @@ try {
     $account_id = $_GET['account_id'] ?? '';
     
     if (empty($account_id)) {
-        throw new Exception('Account ID is required');
+        throw new Exception(t('Account ID is required'));
     }
     
     $stmt = $pdo->prepare("
@@ -40,7 +40,7 @@ try {
     $account = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$account) {
-        throw new Exception('Account not found');
+        throw new Exception(t('Account not found'));
     }
     
     echo json_encode([

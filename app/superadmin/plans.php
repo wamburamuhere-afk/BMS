@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/plans.php — reusable pricing/feature bundles.
  *
@@ -77,7 +78,7 @@ try {
     }
 } catch (Throwable $e) {
     error_log('superadmin plans: ' . $e->getMessage());
-    $error = 'The plan catalogue could not be read.';
+    $error = t('The plan catalogue could not be read.');
 }
 $productNames = [];
 foreach ($products as $pr) $productNames[$pr['product_key']] = $pr['name'];
@@ -106,7 +107,7 @@ if ($catalog) {
 }
 $productProfileText = [
     'bms_shop' => 'Point of Sale + Warehouses, Simple Mode on (locked), Shop wording, Supplier Access on — the self-registration setup.',
-    'bms_full' => 'Each plan has the modules you tick; Simple Mode and Shop wording off.',
+    'bms_full' => t('Each plan has the modules you tick; Simple Mode and Shop wording off.'),
 ];
 // Plans grouped under their product (internal plans last).
 $planGroups = [];
@@ -134,7 +135,7 @@ foreach ($products as $pr) {
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Plans | Platform Administration</title>
+<title><?= t('Plans | Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet">
@@ -171,10 +172,10 @@ foreach ($products as $pr) {
 
 <div class="container-fluid p-3">
     <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
-        <h5 class="mb-0 fw-bold"><i class="bi bi-box-seam text-primary me-1"></i> Plans</h5>
+        <h5 class="mb-0 fw-bold"><i class="bi bi-box-seam text-primary me-1"></i> <?= t('Plans') ?></h5>
         <?php if (!$setup && !$error): ?>
         <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#planModal" onclick="openCreate()">
-            <i class="bi bi-plus-circle me-1"></i> New plan
+            <i class="bi bi-plus-circle me-1"></i> <?= t('New plan') ?>
         </button>
         <?php endif; ?>
     </div>
@@ -183,23 +184,22 @@ foreach ($products as $pr) {
         <div class="alert alert-danger"><i class="bi bi-exclamation-triangle me-1"></i><?= safe_output($error, '') ?></div>
     <?php elseif ($setup): ?>
         <div class="card detail-card">
-            <div class="card-header"><i class="bi bi-tools text-primary me-1"></i> One setup step remains on this server</div>
+            <div class="card-header"><i class="bi bi-tools text-primary me-1"></i> <?= t('One setup step remains on this server') ?></div>
             <div class="card-body">
-                <p>Plan management is not set up on this server yet, so there is nothing to show here.</p>
-                <p class="text-muted small">Run this once on this host, then reload this page:</p>
-                <pre class="p-3 rounded mb-3" style="background:#e7f0ff;border:1px solid #b6ccfe"><code>php scripts/setup_control_db.php</code></pre>
+                <p><?= t('Plan management is not set up on this server yet, so there is nothing to show here.') ?></p>
+                <p class="text-muted small"><?= t('Run this once on this host, then reload this page:') ?></p>
+                <pre class="p-3 rounded mb-3" style="background:#e7f0ff;border:1px solid #b6ccfe"><code><?= t('php scripts/setup_control_db.php') ?></code></pre>
             </div>
         </div>
     <?php else: ?>
     <?php if (!$catalog): ?>
         <div class="alert alert-primary py-2 small"><i class="bi bi-info-circle me-1"></i>
-            Selling plans (prices, add-ons, public offers) needs one more setup step on this server:
-            <code>php scripts/setup_control_db.php</code></div>
+            <?= t('Selling plans (prices, add-ons, public offers) needs one more setup step on this server:') ?>
+            <code><?= t('php scripts/setup_control_db.php') ?></code></div>
     <?php endif; ?>
     <?php if ($catalog && $products): ?>
-    <div class="group-title mb-2"><i class="bi bi-grid-1x2 me-1"></i> Products</div>
-    <p class="text-muted small mb-2">A product decides what a tenant on its plans gets (modes and default modules). Its plans appear on the
-        registration page only when <strong>On registration</strong> is set and at least one plan is public, active and priced.</p>
+    <div class="group-title mb-2"><i class="bi bi-grid-1x2 me-1"></i> <?= t('Products') ?></div>
+    <p class="text-muted small mb-2"><?= t('A product decides what a tenant on its plans gets (modes and default modules). Its plans appear on the registration page only when') ?> <strong><?= t('On registration') ?></strong> <?= t('is set and at least one plan is public, active and priced.') ?></p>
     <div class="row g-3 mb-4">
         <?php foreach ($products as $pr): $k = $pr['product_key']; $st = $productStats[$k] ?? ['plans' => 0, 'sellable' => 0]; ?>
         <div class="col-12 col-lg-6">
@@ -207,8 +207,8 @@ foreach ($products as $pr) {
                 <div class="pc-head px-3 py-2 d-flex justify-content-between align-items-center gap-2">
                     <span class="fw-semibold text-truncate"><i class="bi bi-<?= $k === 'bms_shop' ? 'shop' : 'building' ?> text-primary me-1"></i><?= safe_output($pr['name'], '') ?></span>
                     <span class="d-flex gap-1 flex-shrink-0">
-                        <span class="badge <?= (int)$pr['show_on_registration'] ? 'badge-public' : 'badge-hidden' ?>"><?= (int)$pr['show_on_registration'] ? 'On registration' : 'Not on registration' ?></span>
-                        <?php if (!$pr['is_active']): ?><span class="badge bg-secondary">Inactive</span><?php endif; ?>
+                        <span class="badge <?= (int)$pr['show_on_registration'] ? 'badge-public' : 'badge-hidden' ?>"><?= (int)$pr['show_on_registration'] ? t('On registration') : t('Not on registration') ?></span>
+                        <?php if (!$pr['is_active']): ?><span class="badge bg-secondary"><?= t('Inactive') ?></span><?php endif; ?>
                     </span>
                 </div>
                 <div class="p-3">
@@ -217,13 +217,13 @@ foreach ($products as $pr) {
                     <div class="small mb-2"><i class="bi bi-gear me-1 text-primary"></i><?= safe_output($productProfileText[$k], '') ?></div>
                     <?php endif; ?>
                     <div class="small mb-2"><i class="bi bi-box-seam me-1 text-primary"></i><?= (int)$st['plans'] ?> plan<?= $st['plans'] === 1 ? '' : 's' ?>,
-                        <?= (int)$st['sellable'] ?> on sale (public, active, priced)</div>
+                        <?= (int)$st['sellable'] ?> <?= t('on sale (public, active, priced)') ?></div>
                     <?php if ((int)$pr['show_on_registration'] && $pr['is_active'] && !$st['sellable']): ?>
-                    <div class="alert alert-warning py-1 px-2 small mb-2"><i class="bi bi-exclamation-triangle me-1"></i>Shown on registration but nothing is on sale — customers see "contact us".</div>
+                    <div class="alert alert-warning py-1 px-2 small mb-2"><i class="bi bi-exclamation-triangle me-1"></i><?= t('Shown on registration but nothing is on sale — customers see "contact us".') ?></div>
                     <?php endif; ?>
                     <div class="d-flex gap-2">
-                        <button class="btn btn-sm btn-outline-primary" onclick="openProduct('<?= safe_output($k, '') ?>')"><i class="bi bi-pencil me-1"></i> Edit product</button>
-                        <button class="btn btn-sm btn-outline-primary" onclick="openCreate('<?= safe_output($k, '') ?>')" data-bs-toggle="modal" data-bs-target="#planModal"><i class="bi bi-plus-circle me-1"></i> Plan</button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="openProduct('<?= safe_output($k, '') ?>')"><i class="bi bi-pencil me-1"></i> <?= t('Edit product') ?></button>
+                        <button class="btn btn-sm btn-outline-primary" onclick="openCreate('<?= safe_output($k, '') ?>')" data-bs-toggle="modal" data-bs-target="#planModal"><i class="bi bi-plus-circle me-1"></i> <?= t('Plan') ?></button>
                     </div>
                 </div>
             </div>
@@ -234,23 +234,21 @@ foreach ($products as $pr) {
     <?php if (!$plans): ?>
         <div class="text-center text-muted py-5">
             <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-            No plans yet.
+            <?= t('No plans yet.') ?>
             <div class="mt-3">
                 <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#planModal" onclick="openCreate()">
-                    <i class="bi bi-plus-circle me-1"></i> Create the first plan
+                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create the first plan') ?>
                 </button>
             </div>
         </div>
     <?php else: ?>
     <p class="text-muted small">
-        Applying a plan to a tenant sets its modules and quotas in one click — using the same
-        <a href="<?= saUrl('features') ?>">Modules</a> switches and usage limits you can already edit per
-        tenant. A tenant stays fully, independently editable afterward; nothing here is a hard link.
-        A <strong>public</strong> plan with prices is what customers can buy (registration, Subscription, BJP's invoices).
+        <?= t('Applying a plan to a tenant sets its modules and quotas in one click — using the same') ?>
+        <a href="<?= saUrl('features') ?>"><?= t('Modules') ?></a> <?= t('switches and usage limits you can already edit per tenant. A tenant stays fully, independently editable afterward; nothing here is a hard link. A') ?> <strong>public</strong> <?= t('plan with prices is what customers can buy (registration, Subscription, BJP\'s invoices).') ?>
     </p>
     <?php foreach ($planGroups as $gKey => $gPlans): ?>
     <div class="group-title mb-2 mt-2"><i class="bi bi-<?= $gKey === '' ? 'lock' : 'tags' ?> me-1"></i>
-        <?= $gKey === '' ? 'Internal plans (not sold)' : safe_output(($productNames[$gKey] ?? $gKey) . ' plans', '') ?></div>
+        <?= $gKey === '' ? t('Internal plans (not sold)') : safe_output(($productNames[$gKey] ?? $gKey) . ' plans', '') ?></div>
     <div class="row g-3 mb-3">
         <?php foreach ($gPlans as $p): $nMods = count($p['_features']); ?>
         <div class="col-12 col-md-6 col-xl-4">
@@ -258,52 +256,52 @@ foreach ($products as $pr) {
                 <div class="card-header d-flex justify-content-between align-items-center gap-2">
                     <span class="text-truncate"><i class="bi bi-box-seam text-primary me-1"></i><?= safe_output($p['name'], '') ?></span>
                     <span class="d-flex gap-1 flex-shrink-0">
-                        <?php if (!empty($p['is_popular'])): ?><span class="badge badge-popular">Most popular</span><?php endif; ?>
-                        <?php if (!$p['is_active']): ?><span class="badge bg-secondary">Retired</span>
+                        <?php if (!empty($p['is_popular'])): ?><span class="badge badge-popular"><?= t('Most popular') ?></span><?php endif; ?>
+                        <?php if (!$p['is_active']): ?><span class="badge bg-secondary"><?= t('Retired') ?></span>
                         <?php elseif ($catalog): ?>
-                            <span class="badge <?= !empty($p['is_public']) ? 'badge-public' : 'badge-hidden' ?>"><?= !empty($p['is_public']) ? 'Public' : 'Hidden' ?></span>
+                            <span class="badge <?= !empty($p['is_public']) ? 'badge-public' : 'badge-hidden' ?>"><?= !empty($p['is_public']) ? t('Public') : t('Hidden') ?></span>
                         <?php endif; ?>
                     </span>
                 </div>
                 <div class="card-body d-flex flex-column">
                     <?php if (!empty($p['product_key'])): ?>
                         <div class="mb-1"><span class="badge badge-product"><?= safe_output($productNames[$p['product_key']] ?? $p['product_key'], '') ?></span>
-                        <span class="small text-muted ms-1">Tier <?= (int)$p['tier_rank'] ?></span></div>
+                        <span class="small text-muted ms-1"><?= t('Tier') ?> <?= (int)$p['tier_rank'] ?></span></div>
                     <?php endif; ?>
                     <?php if (!empty($p['tagline'])): ?><div class="small fw-semibold mb-1"><?= safe_output($p['tagline'], '') ?></div><?php endif; ?>
                     <p class="text-muted small mb-2"><?= safe_output($p['description'] ?? '', 'No description.') ?></p>
                     <div class="small mb-2">
-                        <i class="bi bi-people me-1 text-primary"></i><?= $p['max_users'] !== null ? (int)$p['max_users'] . ' max users' : 'Unlimited users' ?><br>
+                        <i class="bi bi-people me-1 text-primary"></i><?= $p['max_users'] !== null ? (int)$p['max_users'] . ' max users' : t('Unlimited users') ?><br>
                         <?php if ($catalog): ?>
-                        <i class="bi bi-shop me-1 text-primary"></i><?php $unit = ($p['product_key'] ?? '') === 'bms_shop' ? 'shop' : 'warehouse'; ?><?= ($p['max_shops'] ?? null) !== null ? (int)$p['max_shops'] . ' max ' . $unit . ((int)$p['max_shops'] === 1 ? '' : 's') : 'Unlimited ' . $unit . 's' ?><br>
+                        <i class="bi bi-shop me-1 text-primary"></i><?php $unit = ($p['product_key'] ?? '') === 'bms_shop' ? 'shop' : 'warehouse'; ?><?= ($p['max_shops'] ?? null) !== null ? (int)$p['max_shops'] . ' max ' . $unit . ((int)$p['max_shops'] === 1 ? '' : 's') : t('Unlimited ') . $unit . 's' ?><br>
                         <?php endif; ?>
-                        <i class="bi bi-hdd me-1 text-primary"></i><?= $p['max_storage_mb'] !== null ? number_format((int)$p['max_storage_mb']) . ' MB storage' : 'Unlimited storage' ?><br>
+                        <i class="bi bi-hdd me-1 text-primary"></i><?= $p['max_storage_mb'] !== null ? number_format((int)$p['max_storage_mb']) . ' MB storage' : t('Unlimited storage') ?><br>
                         <i class="bi bi-grid me-1 text-primary"></i><?= $nMods ?> module<?= $nMods === 1 ? '' : 's' ?> included
                     </div>
                     <?php if ($p['_prices']): ?>
                     <ul class="list-unstyled small price-list mb-2">
                         <?php foreach ($p['_prices'] as $pr): ?>
-                        <li><span><?= safe_output($pr['term_label'], '') ?><?= (int)$pr['is_default'] ? ' <i class="bi bi-star-fill text-primary" title="Default"></i>' : '' ?></span>
+                        <li><span><?= safe_output($pr['term_label'], '') ?><?= (int)$pr['is_default'] ? ' <i class="bi bi-star-fill text-primary" title="' . htmlspecialchars(t('Default')) . '"></i>' : '' ?></span>
                             <strong>TZS <?= number_format((int)$pr['price_tzs']) ?></strong></li>
                         <?php endforeach; ?>
                     </ul>
                     <?php elseif ($catalog): ?>
-                    <div class="small text-muted mb-2"><i class="bi bi-tag me-1"></i>No prices — not for sale.</div>
+                    <div class="small text-muted mb-2"><i class="bi bi-tag me-1"></i><?= t('No prices — not for sale.') ?></div>
                     <?php endif; ?>
                     <?php if ($p['_addons']): ?>
-                    <div class="small text-muted mb-2"><i class="bi bi-plus-square me-1"></i>Add-ons: <?= safe_output(implode(', ', array_column($p['_addons'], 'name')), '') ?></div>
+                    <div class="small text-muted mb-2"><i class="bi bi-plus-square me-1"></i><?= t('Add-ons:') ?> <?= safe_output(implode(', ', array_column($p['_addons'], 'name')), '') ?></div>
                     <?php endif; ?>
-                    <div class="small text-muted mb-3"><?= (int)$p['tenants_using'] ?> tenant<?= (int)$p['tenants_using'] === 1 ? '' : 's' ?> currently on this plan</div>
+                    <div class="small text-muted mb-3"><?= (int)$p['tenants_using'] ?> tenant<?= (int)$p['tenants_using'] === 1 ? '' : 's' ?> <?= t('currently on this plan') ?></div>
                     <div class="mt-auto d-flex gap-2">
                         <button class="btn btn-sm btn-outline-primary flex-fill" onclick="openEdit(<?= (int)$p['id'] ?>)" data-bs-toggle="modal" data-bs-target="#planModal">
-                            <i class="bi bi-pencil me-1"></i> Edit
+                            <i class="bi bi-pencil me-1"></i> <?= t('Edit') ?>
                         </button>
                         <?php if ($p['is_active']): ?>
-                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleActive(<?= (int)$p['id'] ?>, false)" title="Retire">
+                        <button class="btn btn-sm btn-outline-secondary" onclick="toggleActive(<?= (int)$p['id'] ?>, false)" title="<?= htmlspecialchars(t('Retire')) ?>">
                             <i class="bi bi-pause-circle"></i>
                         </button>
                         <?php else: ?>
-                        <button class="btn btn-sm btn-outline-primary" onclick="toggleActive(<?= (int)$p['id'] ?>, true)" title="Restore">
+                        <button class="btn btn-sm btn-outline-primary" onclick="toggleActive(<?= (int)$p['id'] ?>, true)" title="<?= htmlspecialchars(t('Restore')) ?>">
                             <i class="bi bi-play-circle"></i>
                         </button>
                         <?php endif; ?>
@@ -324,7 +322,7 @@ foreach ($products as $pr) {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-grid-1x2 me-1"></i> Edit product</h5>
+                <h5 class="modal-title"><i class="bi bi-grid-1x2 me-1"></i> <?= t('Edit product') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="productForm" autocomplete="off">
@@ -332,30 +330,30 @@ foreach ($products as $pr) {
                     <input type="hidden" id="pp_key">
                     <div id="product-message" class="mb-2"></div>
                     <div class="mb-3">
-                        <label class="form-label">Product name <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= t('Product name') ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" id="pp_name" required maxlength="100">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Description</label>
+                        <label class="form-label"><?= t('Description') ?></label>
                         <input type="text" class="form-control" id="pp_desc" maxlength="255">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Sort order</label>
+                        <label class="form-label"><?= t('Sort order') ?></label>
                         <input type="number" class="form-control" id="pp_sort" min="0" max="9999">
                     </div>
                     <div class="form-check form-switch mb-2">
                         <input class="form-check-input" type="checkbox" id="pp_show">
-                        <label class="form-check-label" for="pp_show">On registration — its public plans are offered to new customers</label>
+                        <label class="form-check-label" for="pp_show"><?= t('On registration — its public plans are offered to new customers') ?></label>
                     </div>
                     <div class="form-check form-switch">
                         <input class="form-check-input" type="checkbox" id="pp_active">
-                        <label class="form-check-label" for="pp_active">Active</label>
+                        <label class="form-check-label" for="pp_active"><?= t('Active') ?></label>
                     </div>
-                    <div class="form-text mt-2">The name is display only — what the product does for a tenant is fixed and does not change with it.</div>
+                    <div class="form-text mt-2"><?= t('The name is display only — what the product does for a tenant is fixed and does not change with it.') ?></div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save product</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Save product') ?></button>
                 </div>
             </form>
         </div>
@@ -368,7 +366,7 @@ foreach ($products as $pr) {
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="planModalTitle"><i class="bi bi-box-seam me-1"></i> New plan</h5>
+                <h5 class="modal-title" id="planModalTitle"><i class="bi bi-box-seam me-1"></i> <?= t('New plan') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="planForm" autocomplete="off">
@@ -377,67 +375,67 @@ foreach ($products as $pr) {
                     <div id="plan-message" class="mb-2"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Plan name <span class="text-danger">*</span></label>
+                            <label class="form-label"><?= t('Plan name') ?> <span class="text-danger">*</span></label>
                             <input type="text" class="form-control" id="f_name" name="name" required maxlength="100">
                         </div>
                         <div class="col-md-3">
-                            <label class="form-label">Sort order</label>
+                            <label class="form-label"><?= t('Sort order') ?></label>
                             <input type="number" class="form-control" id="f_sort" name="sort_order" value="0">
                         </div>
                         <?php if ($catalog): ?>
                         <div class="col-md-3">
-                            <label class="form-label">Tier <i class="bi bi-info-circle text-primary" title="Higher = bigger plan. Paying for a higher tier applies at once; a lower tier waits for the end of the paid period."></i></label>
+                            <label class="form-label"><?= t('Tier') ?> <i class="bi bi-info-circle text-primary" title="<?= htmlspecialchars(t('Higher = bigger plan. Paying for a higher tier applies at once; a lower tier waits for the end of the paid period.')) ?>"></i></label>
                             <input type="number" class="form-control" id="f_tier" min="0" max="1000" value="0">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Product</label>
+                            <label class="form-label"><?= t('Product') ?></label>
                             <select class="form-select select2-static" id="f_product">
-                                <option value="">— Not sold (internal plan) —</option>
+                                <option value="">— <?= t('Not sold (internal plan)') ?> —</option>
                                 <?php foreach ($products as $pr): ?>
                                 <option value="<?= safe_output($pr['product_key'], '') ?>"><?= safe_output($pr['name'], '') ?><?= $pr['is_active'] ? '' : ' (inactive)' ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Tagline</label>
-                            <input type="text" class="form-control" id="f_tagline" maxlength="150" placeholder="e.g. For one small shop">
+                            <label class="form-label"><?= t('Tagline') ?></label>
+                            <input type="text" class="form-control" id="f_tagline" maxlength="150" placeholder="<?= htmlspecialchars(t('e.g. For one small shop')) ?>">
                         </div>
                         <?php endif; ?>
                         <div class="col-12">
-                            <label class="form-label">Description</label>
+                            <label class="form-label"><?= t('Description') ?></label>
                             <input type="text" class="form-control" id="f_desc" name="description" maxlength="255">
                         </div>
                         <?php if ($catalog): ?>
                         <div class="col-12 d-flex gap-4 flex-wrap">
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="f_public">
-                                <label class="form-check-label" for="f_public">Public — customers can buy it</label>
+                                <label class="form-check-label" for="f_public"><?= t('Public — customers can buy it') ?></label>
                             </div>
                             <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" id="f_popular">
-                                <label class="form-check-label" for="f_popular">Mark as "Most popular"</label>
+                                <label class="form-check-label" for="f_popular"><?= t('Mark as "Most popular"') ?></label>
                             </div>
                         </div>
                         <?php endif; ?>
 
-                        <div class="col-12 form-section"><i class="bi bi-speedometer2 me-1"></i> Limits</div>
+                        <div class="col-12 form-section"><i class="bi bi-speedometer2 me-1"></i> <?= t('Limits') ?></div>
                         <div class="col-md-4">
-                            <label class="form-label">Max active users</label>
-                            <input type="text" inputmode="numeric" class="form-control" id="f_users" name="max_users" placeholder="Unlimited">
+                            <label class="form-label"><?= t('Max active users') ?></label>
+                            <input type="text" inputmode="numeric" class="form-control" id="f_users" name="max_users" placeholder="<?= htmlspecialchars(t('Unlimited')) ?>">
                         </div>
                         <?php if ($catalog): ?>
                         <div class="col-md-4">
-                            <label class="form-label" id="f_shops_label">Max shops</label>
-                            <input type="text" inputmode="numeric" class="form-control" id="f_shops" placeholder="Unlimited">
+                            <label class="form-label" id="f_shops_label"><?= t('Max shops') ?></label>
+                            <input type="text" inputmode="numeric" class="form-control" id="f_shops" placeholder="<?= htmlspecialchars(t('Unlimited')) ?>">
                         </div>
                         <?php endif; ?>
                         <div class="col-md-4">
-                            <label class="form-label">Max storage (MB)</label>
-                            <input type="text" inputmode="numeric" class="form-control" id="f_storage" name="max_storage_mb" placeholder="Unlimited">
+                            <label class="form-label"><?= t('Max storage (MB)') ?></label>
+                            <input type="text" inputmode="numeric" class="form-control" id="f_storage" name="max_storage_mb" placeholder="<?= htmlspecialchars(t('Unlimited')) ?>">
                         </div>
 
                         <div class="col-12">
-                            <label class="form-label">Included modules</label>
+                            <label class="form-label"><?= t('Included modules') ?></label>
                             <div id="productModules" class="product-modules p-2 d-none"></div>
                             <div id="moduleTicks">
                             <div class="feature-pick p-2">
@@ -452,40 +450,40 @@ foreach ($products as $pr) {
                                     <?php endforeach; ?>
                                 </div>
                             </div>
-                            <div class="form-text">Applying this plan turns these modules ON for a tenant and everything else OFF.</div>
+                            <div class="form-text"><?= t('Applying this plan turns these modules ON for a tenant and everything else OFF.') ?></div>
                             </div>
                         </div>
 
                         <?php if ($catalog): ?>
                         <div class="col-12 form-section d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-tag me-1"></i> Prices</span>
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addPriceRow()"><i class="bi bi-plus-circle me-1"></i> Add term</button>
+                            <span><i class="bi bi-tag me-1"></i> <?= t('Prices') ?></span>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addPriceRow()"><i class="bi bi-plus-circle me-1"></i> <?= t('Add term') ?></button>
                         </div>
                         <div class="col-12">
                             <div class="table-responsive">
                                 <table class="table table-sm mini-table mb-1">
-                                    <thead><tr><th style="width:110px">Length</th><th style="width:120px">Unit</th><th>Name shown</th><th style="width:170px">Price (TZS)</th><th style="width:70px" class="text-center">Default</th><th style="width:44px"></th></tr></thead>
+                                    <thead><tr><th style="width:110px"><?= t('Length') ?></th><th style="width:120px"><?= t('Unit') ?></th><th><?= t('Name shown') ?></th><th style="width:170px"><?= t('Price (TZS)') ?></th><th style="width:70px" class="text-center"><?= t('Default') ?></th><th style="width:44px"></th></tr></thead>
                                     <tbody id="priceRows"></tbody>
                                 </table>
                             </div>
-                            <div class="form-text">A saved term's length cannot change (issued invoices point at it) — remove it and add a new one. Removed terms are retired, never deleted.</div>
+                            <div class="form-text"><?= t('A saved term\'s length cannot change (issued invoices point at it) — remove it and add a new one. Removed terms are retired, never deleted.') ?></div>
                         </div>
 
                         <div class="col-12 form-section d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-list-check me-1"></i> What's included (extra lines)</span>
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addItemRow()"><i class="bi bi-plus-circle me-1"></i> Add line</button>
+                            <span><i class="bi bi-list-check me-1"></i> <?= t('What\'s included (extra lines)') ?></span>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addItemRow()"><i class="bi bi-plus-circle me-1"></i> <?= t('Add line') ?></button>
                         </div>
                         <div class="col-12">
                             <table class="table table-sm mini-table mb-1">
-                                <thead><tr><th>Line</th><th style="width:35%">Value (optional)</th><th style="width:44px"></th></tr></thead>
+                                <thead><tr><th><?= t('Line') ?></th><th style="width:35%"><?= t('Value (optional)') ?></th><th style="width:44px"></th></tr></thead>
                                 <tbody id="itemRows"></tbody>
                             </table>
-                            <div class="form-text">Users, shops, storage and modules are listed automatically from the fields above — no need to type them here.</div>
+                            <div class="form-text"><?= t('Users, shops, storage and modules are listed automatically from the fields above — no need to type them here.') ?></div>
                         </div>
 
                         <div class="col-12 form-section d-flex justify-content-between align-items-center">
-                            <span><i class="bi bi-plus-square me-1"></i> Add-ons</span>
-                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addAddonRow()"><i class="bi bi-plus-circle me-1"></i> Add add-on</button>
+                            <span><i class="bi bi-plus-square me-1"></i> <?= t('Add-ons') ?></span>
+                            <button type="button" class="btn btn-sm btn-outline-primary" onclick="addAddonRow()"><i class="bi bi-plus-circle me-1"></i> <?= t('Add add-on') ?></button>
                         </div>
                         <div class="col-12">
                             <div class="table-responsive">
@@ -494,14 +492,14 @@ foreach ($products as $pr) {
                                     <tbody id="addonRows"></tbody>
                                 </table>
                             </div>
-                            <div class="form-text">Priced per unit for each term (e.g. one extra shop for 6 months). An add-on line on an invoice always follows the plan's term.</div>
+                            <div class="form-text"><?= t('Priced per unit for each term (e.g. one extra shop for 6 months). An add-on line on an invoice always follows the plan\'s term.') ?></div>
                         </div>
                         <?php endif; ?>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Save plan</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Save plan') ?></button>
                 </div>
             </form>
         </div>
@@ -523,22 +521,22 @@ $.ajaxSetup({ headers: { 'X-CSRF-Token': SA_CSRF_TOKEN } });
 // A sold product fixes its modules (the server applies the same list), so the
 // ticks are only for internal plans; a product shows its list read-only.
 const PRODUCT_MODE_TEXT = {
-    bms_shop: 'Same setup as self-registration: Simple Mode (locked), Shop wording and Supplier Access.',
-    bms_full: 'Simple Mode and Shop wording are off for its tenants.',
+    bms_shop: <?= tj('Same setup as self-registration: Simple Mode (locked), Shop wording and Supplier Access.') ?>,
+    bms_full: <?= tj('Simple Mode and Shop wording are off for its tenants.') ?>,
 };
 function applyProductRules() {
     const pk = CATALOG ? ($('#f_product').val() || '') : '';
     const mods = PRODUCT_MODULES[pk];
     const box = $('#productModules');
-    $('#f_shops_label').text(pk === 'bms_shop' ? 'Max shops' : 'Max warehouses');
+    $('#f_shops_label').text(pk === 'bms_shop' ? <?= tj('Max shops') ?> : <?= tj('Max warehouses') ?>);
     if (mods) {
-        const name = esc((PRODUCTS[pk] || {}).name || 'This product');
+        const name = esc((PRODUCTS[pk] || {}).name || <?= tj('This product') ?>);
         box.html('<div class="small fw-semibold mb-2" style="color:#052c65"><i class="bi bi-lock me-1"></i>' + name
-                 + ' always includes these modules — no ticks needed.</div>'
+                 + ' '+<?= tj('always includes these modules — no ticks needed.') ?>+'</div>'
                  + '<div class="d-flex flex-wrap gap-1 mb-2">'
                  + mods.map(m => '<span class="mod-chip"><i class="bi bi-check2"></i>' + esc(m) + '</span>').join('') + '</div>'
                  + '<div class="small text-muted">' + esc(PRODUCT_MODE_TEXT[pk] || '')
-                 + ' Extra modules for one customer are granted on that tenant.</div>').removeClass('d-none');
+                 + ' '+<?= tj('Extra modules for one customer are granted on that tenant.') ?>+'</div>').removeClass('d-none');
         $('#moduleTicks').addClass('d-none');
     } else {
         box.addClass('d-none').html('');
@@ -562,7 +560,7 @@ function openProduct(key) {
 $('#productForm').on('submit', function (e) {
     e.preventDefault();
     const btn = $(this).find('[type="submit"]'), orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({ url: '/actions/superadmin_plans.php', method: 'POST', dataType: 'json', data: {
         _csrf: SA_CSRF_TOKEN, action: 'save_product', product_key: $('#pp_key').val(),
         name: $('#pp_name').val(), description: $('#pp_desc').val(), sort_order: $('#pp_sort').val(),
@@ -570,9 +568,9 @@ $('#productForm').on('submit', function (e) {
     }}).done(function (res) {
         if (res && res.success) {
             bootstrap.Modal.getInstance(document.getElementById('productModal')).hide();
-            Swal.fire({ icon: 'success', title: 'Saved', text: res.message, timer: 1600, showConfirmButton: false }).then(() => location.reload());
+            Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: res.message, timer: 1600, showConfirmButton: false }).then(() => location.reload());
         } else {
-            $('#product-message').html('<div class="alert alert-danger py-2 mb-0">' + esc((res && res.message) || 'Could not save.') + '</div>');
+            $('#product-message').html('<div class="alert alert-danger py-2 mb-0">' + esc((res && res.message) || <?= tj('Could not save.') ?>) + '</div>');
         }
     }).fail(function (xhr) {
         let msg = 'Could not save.';
@@ -600,12 +598,12 @@ function addPriceRow(p) {
     const tr = $(`<tr class="price-row" data-id="${p.id || 0}">
         <td><input type="number" min="1" max="120" class="form-control form-control-sm pr-value" value="${esc(p.duration_value)}" ${saved ? 'disabled' : ''}></td>
         <td><select class="form-select form-select-sm pr-unit" ${saved ? 'disabled' : ''}>
-            <option value="month" ${p.duration_unit === 'month' ? 'selected' : ''}>month(s)</option>
-            <option value="year" ${p.duration_unit === 'year' ? 'selected' : ''}>year(s)</option></select></td>
+            <option value="month" ${p.duration_unit === 'month' ? 'selected' : ''}>${<?= tj('month(s)') ?>}</option>
+            <option value="year" ${p.duration_unit === 'year' ? 'selected' : ''}>${<?= tj('year(s)') ?>}</option></select></td>
         <td><input type="text" maxlength="60" class="form-control form-control-sm pr-label" value="${esc(p.term_label)}" placeholder="auto"></td>
         <td><input type="text" inputmode="numeric" class="form-control form-control-sm pr-price" value="${p.price_tzs !== '' ? esc(Number(p.price_tzs).toLocaleString('en-US')) : ''}"></td>
         <td class="text-center"><input type="radio" name="pr_default" class="form-check-input pr-default" ${p.is_default ? 'checked' : ''}></td>
-        <td><button type="button" class="btn btn-sm btn-outline-danger" title="Remove"><i class="bi bi-trash"></i></button></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" title="${<?= tj('Remove') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-trash"></i></button></td>
     </tr>`);
     tr.find('.btn-outline-danger').on('click', function () { tr.remove(); renderAddonHead(); });
     tr.find('.pr-value, .pr-unit').on('change input', function () {
@@ -631,9 +629,9 @@ function collectPriceTerms() {
 function addItemRow(i) {
     i = i || { label: '', value: '' };
     const tr = $(`<tr class="item-row">
-        <td><input type="text" maxlength="100" class="form-control form-control-sm it-label" value="${esc(i.label)}" placeholder="e.g. Free setup"></td>
+        <td><input type="text" maxlength="100" class="form-control form-control-sm it-label" value="${esc(i.label)}" placeholder="${<?= tj('e.g. Free setup') ?>.replace(/"/g,'&quot;')}"></td>
         <td><input type="text" maxlength="100" class="form-control form-control-sm it-value" value="${esc(i.value)}"></td>
-        <td><button type="button" class="btn btn-sm btn-outline-danger" title="Remove"><i class="bi bi-trash"></i></button></td>
+        <td><button type="button" class="btn btn-sm btn-outline-danger" title="${<?= tj('Remove') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-trash"></i></button></td>
     </tr>`);
     tr.find('button').on('click', () => tr.remove());
     $('#itemRows').append(tr);
@@ -643,7 +641,7 @@ function addItemRow(i) {
 function renderAddonHead() {
     if (!CATALOG) return;
     const terms = collectPriceTerms();
-    let h = '<tr><th>Name</th><th style="width:130px">Raises</th><th style="width:80px">Units</th>';
+    let h = '<tr><th>'+<?= tj('Name') ?>+'</th><th style="width:130px">'+<?= tj('Raises') ?>+'</th><th style="width:80px">'+<?= tj('Units') ?>+'</th>';
     terms.forEach(t => { h += `<th style="width:130px">${esc(t.label)}</th>`; });
     h += '<th style="width:44px"></th></tr>';
     $('#addonHead').html(h);
@@ -659,12 +657,12 @@ function renderAddonHead() {
 function addAddonRow(a) {
     a = a || { id: 0, name: '', quota: 'max_shops', units: 1, prices: {} };
     const tr = $(`<tr class="addon-row" data-id="${a.id || 0}">
-        <td><input type="text" maxlength="100" class="form-control form-control-sm ad-name" value="${esc(a.name)}" placeholder="e.g. Extra shop"></td>
+        <td><input type="text" maxlength="100" class="form-control form-control-sm ad-name" value="${esc(a.name)}" placeholder="${<?= tj('e.g. Extra shop') ?>.replace(/"/g,'&quot;')}"></td>
         <td><select class="form-select form-select-sm ad-quota">
-            <option value="max_shops" ${a.quota === 'max_shops' ? 'selected' : ''}>Shops</option>
-            <option value="max_users" ${a.quota === 'max_users' ? 'selected' : ''}>Users</option></select></td>
+            <option value="max_shops" ${a.quota === 'max_shops' ? 'selected' : ''}>${<?= tj('Shops') ?>}</option>
+            <option value="max_users" ${a.quota === 'max_users' ? 'selected' : ''}>${<?= tj('Users') ?>}</option></select></td>
         <td><input type="number" min="1" max="1000" class="form-control form-control-sm ad-units" value="${esc(a.units)}"></td>
-        <td class="ad-remove"><button type="button" class="btn btn-sm btn-outline-danger" title="Remove"><i class="bi bi-trash"></i></button></td>
+        <td class="ad-remove"><button type="button" class="btn btn-sm btn-outline-danger" title="${<?= tj('Remove') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-trash"></i></button></td>
     </tr>`);
     tr.find('.ad-remove button').on('click', () => tr.remove());
     $('#addonRows').append(tr);
@@ -686,7 +684,7 @@ function resetForm() {
 function openCreate(productKey) {
     resetForm();
     if (CATALOG && productKey) $('#f_product').val(productKey).trigger('change');
-    $('#planModalTitle').html('<i class="bi bi-box-seam me-1"></i> New plan');
+    $('#planModalTitle').html('<i class="bi bi-box-seam me-1"></i> '+<?= tj('New plan') ?>+'');
 }
 
 function openEdit(id) {
@@ -711,7 +709,7 @@ function openEdit(id) {
         (p.items || []).forEach(addItemRow);
         (p.addons || []).forEach(addAddonRow);
     }
-    $('#planModalTitle').html('<i class="bi bi-pencil me-1"></i> Edit plan');
+    $('#planModalTitle').html('<i class="bi bi-pencil me-1"></i> '+<?= tj('Edit plan') ?>+'');
 }
 
 $('#planForm').on('submit', function (e) {
@@ -758,15 +756,15 @@ $('#planForm').on('submit', function (e) {
         });
     }
 
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({ url: '/actions/superadmin_plans.php', method: 'POST', dataType: 'json', data: data })
         .done(function (res) {
             if (res && res.success) {
                 bootstrap.Modal.getInstance(document.getElementById('planModal')).hide();
-                Swal.fire({ icon: 'success', title: 'Saved', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Saved') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => location.reload());
             } else {
-                $('#plan-message').html('<div class="alert alert-danger py-2 mb-0">' + esc((res && res.message) || 'Could not save.') + '</div>');
+                $('#plan-message').html('<div class="alert alert-danger py-2 mb-0">' + esc((res && res.message) || <?= tj('Could not save.') ?>) + '</div>');
             }
         })
         .fail(function (xhr) {
@@ -780,10 +778,10 @@ $('#planForm').on('submit', function (e) {
 
 function toggleActive(id, active) {
     Swal.fire({
-        title: active ? 'Restore this plan?' : 'Retire this plan?',
-        text: active ? 'It becomes available to apply to tenants again.' : 'It can no longer be applied to new tenants or bought. Tenants already on it are unaffected.',
+        title: active ? <?= tj('Restore this plan?') ?> : <?= tj('Retire this plan?') ?>,
+        text: active ? <?= tj('It becomes available to apply to tenants again.') ?> : <?= tj('It can no longer be applied to new tenants or bought. Tenants already on it are unaffected.') ?>,
         icon: 'question', showCancelButton: true, confirmButtonColor: '#0d6efd',
-        confirmButtonText: active ? 'Restore' : 'Retire',
+        confirmButtonText: active ? <?= tj('Restore') ?> : <?= tj('Retire') ?>,
     }).then(function (r) {
         if (!r.isConfirmed) return;
         $.ajax({
@@ -791,11 +789,11 @@ function toggleActive(id, active) {
             data: { _csrf: SA_CSRF_TOKEN, action: 'toggle_active', id: id, active: active ? 1 : 0 },
         }).done(function (res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Done', timer: 1500, showConfirmButton: false }).then(() => location.reload());
+                Swal.fire({ icon: 'success', title: <?= tj('Done') ?>, timer: 1500, showConfirmButton: false }).then(() => location.reload());
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not update.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not update.') ?> });
             }
-        }).fail(function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Could not update.' }); });
+        }).fail(function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Could not update.') ?> }); });
     });
 }
 </script>

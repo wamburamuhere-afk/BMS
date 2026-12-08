@@ -25,7 +25,7 @@ $whChk->execute([$id]);
 $curWarehouseId = $whChk->fetchColumn();
 if (!empty($curWarehouseId) && function_exists('userCan') && !userCan('warehouse', (int)$curWarehouseId)) {
     http_response_code(403);
-    die('Access denied: this material list is not in your warehouse scope.');
+    die(t('Access denied: this material list is not in your warehouse scope.'));
 }
 
 // Load list header
@@ -119,7 +119,7 @@ try {
 } catch (Exception $e) {}
 
 $export_user = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-$export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
+$export_role = ucwords($_SESSION['user_role'] ?? t('Staff'));
 ?>
 <style>
 .ml-view-header-card { background:#fff; border-left:4px solid #0d6efd; }
@@ -162,9 +162,9 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('purchases') ?>">Procurement</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('nip_materials') ?>">Materials</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('purchases') ?>"><?= t('Procurement') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('nip_materials') ?>"><?= t('Materials') ?></a></li>
             <li class="breadcrumb-item active"><?= htmlspecialchars($header['list_no']) ?></li>
         </ol>
     </nav>
@@ -172,23 +172,23 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4">
        
-        <h4 class="fw-bold text-dark text-uppercase">Materials List — <?= htmlspecialchars($header['list_no']) ?></h4>
-        <p class="text-muted small">Date: <?= date('d M, Y') ?></p>
+        <h4 class="fw-bold text-dark text-uppercase"><?= t('Materials List') ?> — <?= htmlspecialchars($header['list_no']) ?></h4>
+        <p class="text-muted small"><?= t('Date:') ?> <?= date('d M, Y') ?></p>
         <hr>
     </div>
 
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-start mb-4 d-print-none">
         <div>
-            <h2 class="fw-bold mb-1"><i class="bi bi-eye text-primary me-2"></i>View Materials</h2>
+            <h2 class="fw-bold mb-1"><i class="bi bi-eye text-primary me-2"></i><?= t('View Materials') ?></h2>
             <p class="text-muted mb-0 small"><?= htmlspecialchars($header['name']) ?></p>
         </div>
         <div class="d-flex gap-2">
             <button class="btn btn-outline-info fw-bold shadow-sm" onclick="mlMoreDetails()">
-                <i class="bi bi-layout-text-window me-1"></i> More Details
+                <i class="bi bi-layout-text-window me-1"></i> <?= t('More Details') ?>
             </button>
             <a href="<?= getUrl('nip_materials') ?>" class="btn btn-light border fw-bold">
-                <i class="bi bi-arrow-left me-1"></i> Back
+                <i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?>
             </a>
         </div>
     </div>
@@ -198,7 +198,7 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
         <div class="card-body py-3">
             <div class="row g-3">
                 <div class="col-sm-6 col-md-3">
-                    <div class="text-muted small">Materials List No</div>
+                    <div class="text-muted small"><?= t('Materials List No') ?></div>
                     <div class="fw-bold">
                         <span class="badge bg-primary" style="font-size:.85rem;letter-spacing:.5px;">
                             <?= htmlspecialchars($header['list_no']) ?>
@@ -206,15 +206,15 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
                     </div>
                 </div>
                 <div class="col-sm-6 col-md-3">
-                    <div class="text-muted small">List Name</div>
+                    <div class="text-muted small"><?= t('List Name') ?></div>
                     <div class="fw-bold text-dark"><?= htmlspecialchars($header['name']) ?></div>
                 </div>
                 <div class="col-sm-6 col-md-3">
-                    <div class="text-muted small">Project</div>
+                    <div class="text-muted small"><?= t('Project') ?></div>
                     <div class="fw-bold"><?= htmlspecialchars($header['project_name']) ?></div>
                 </div>
                 <div class="col-sm-6 col-md-3">
-                    <div class="text-muted small">Warehouse</div>
+                    <div class="text-muted small"><?= t('Warehouse') ?></div>
                     <div class="fw-bold"><?= htmlspecialchars($header['warehouse_name']) ?></div>
                 </div>
             </div>
@@ -224,21 +224,21 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
     <!-- Table action bar -->
     <div class="d-flex align-items-center gap-2 mb-3 d-print-none">
         <div class="d-flex align-items-center gap-1">
-            <label class="mb-0 small text-muted">Show</label>
+            <label class="mb-0 small text-muted"><?= t('Show') ?></label>
             <select id="viewMatLength" class="form-select form-select-sm" style="width:auto;">
                 <option value="10">10</option>
                 <option value="25">25</option>
                 <option value="50">50</option>
                 <option value="100">100</option>
-                <option value="-1">All</option>
+                <option value="-1"><?= t('All') ?></option>
             </select>
             <span class="small text-muted">entries</span>
         </div>
         <button onclick="window.print()" class="btn btn-light border btn-sm">
-            <i class="bi bi-printer me-1"></i> Print
+            <i class="bi bi-printer me-1"></i> <?= t('Print') ?>
         </button>
         <button onclick="mlExportPdf()" class="btn btn-light border btn-sm">
-            <i class="bi bi-download me-1"></i> Export PDF
+            <i class="bi bi-download me-1"></i> <?= t('Export PDF') ?>
         </button>
     </div>
 
@@ -249,11 +249,11 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
                 <table class="table table-hover align-middle mb-0" id="viewMatTable">
                     <thead>
                         <tr>
-                            <th class="text-center ps-3" style="width:6%">S/NO</th>
-                            <th style="width:38%">Description</th>
-                            <th class="text-center" style="width:12%">Unit</th>
-                            <th class="text-center" style="width:20%">Item No (SKU)</th>
-                            <th class="text-center" style="width:14%">Quantity</th>
+                            <th class="text-center ps-3" style="width:6%"><?= t('S/NO') ?></th>
+                            <th style="width:38%"><?= t('Description') ?></th>
+                            <th class="text-center" style="width:12%"><?= t('Unit') ?></th>
+                            <th class="text-center" style="width:20%"><?= t('Item No (SKU)') ?></th>
+                            <th class="text-center" style="width:14%"><?= t('Quantity') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -261,7 +261,7 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
                     <tr>
                         <td colspan="5" class="text-center py-5 text-muted">
                             <i class="bi bi-box-seam" style="font-size:3rem;opacity:.25;"></i>
-                            <p class="mt-3">No materials found. Ensure the NIPs in this list have components defined.</p>
+                            <p class="mt-3"><?= t('No materials found. Ensure the NIPs in this list have components defined.') ?></p>
                         </td>
                     </tr>
                     <?php else: ?>
@@ -292,10 +292,10 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
     <!-- Print footer — shown only when printing -->
     <div class="print-footer d-none">
         <p style="margin:0 0 1px;color:#888;font-size:8px;">
-            This document was Printed by <strong style="color:#212529;"><?= htmlspecialchars($export_user) ?></strong>
+            <?= t('This document was Printed by') ?> <strong style="color:#212529;"><?= htmlspecialchars($export_user) ?></strong>
             on <strong style="color:#212529;"><?= date('d M, Y \a\t H:i') ?></strong>
         </p>
-        <p style="margin:0;font-weight:bold;color:#0d6efd;font-size:8px;">Powered By BJP Technologies &copy; <?= date('Y') ?>, All Rights Reserved</p>
+        <p style="margin:0;font-weight:bold;color:#0d6efd;font-size:8px;"><?= t('Powered By BJP Technologies') ?> &copy; <?= date('Y') ?><?= t(', All Rights Reserved') ?></p>
     </div>
 </div>
 
@@ -306,7 +306,7 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
             <div class="modal-header text-white py-3" style="background:#0d6efd;">
                 <div>
                     <h5 class="modal-title fw-bold mb-0">
-                        <i class="bi bi-layout-text-window me-2"></i>More Details
+                        <i class="bi bi-layout-text-window me-2"></i><?= t('More Details') ?>
                     </h5>
                     <small class="opacity-75"><?= htmlspecialchars($header['list_no']) ?> — <?= htmlspecialchars($header['name']) ?></small>
                 </div>
@@ -316,22 +316,22 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
                 <?php if (empty($details_by_nip)): ?>
                 <div class="text-center py-5 text-muted">
                     <i class="bi bi-box-seam" style="font-size:3rem;opacity:.25;"></i>
-                    <p class="mt-3">No NIP details found for this material list.</p>
+                    <p class="mt-3"><?= t('No NIP details found for this material list.') ?></p>
                 </div>
                 <?php else: ?>
                 <div class="table-responsive">
                     <table class="table table-bordered align-middle mb-0 small" id="detailsTable">
                         <thead>
                             <tr class="text-center">
-                                <th style="width:5%">S/NO</th>
-                                <th class="text-start" style="width:18%">NIP Name</th>
-                                <th style="width:12%">Item Code</th>
-                                <th style="width:9%">Qty (NIP)</th>
-                                <th style="width:8%">Unit (NIP)</th>
-                                <th class="text-start" style="width:20%">Component</th>
-                                <th style="width:8%">Unit</th>
-                                <th style="width:10%">Qty (Component)</th>
-                                <th style="width:10%">Total</th>
+                                <th style="width:5%"><?= t('S/NO') ?></th>
+                                <th class="text-start" style="width:18%"><?= t('NIP Name') ?></th>
+                                <th style="width:12%"><?= t('Item Code') ?></th>
+                                <th style="width:9%"><?= t('Qty (NIP)') ?></th>
+                                <th style="width:8%"><?= t('Unit (NIP)') ?></th>
+                                <th class="text-start" style="width:20%"><?= t('Component') ?></th>
+                                <th style="width:8%"><?= t('Unit') ?></th>
+                                <th style="width:10%"><?= t('Qty (Component)') ?></th>
+                                <th style="width:10%"><?= t('Total') ?></th>
                             </tr>
                         </thead>
                         <tbody>
@@ -376,9 +376,9 @@ $export_role = ucwords($_SESSION['user_role'] ?? 'Staff');
                 <?php endif; ?>
             </div>
             <div class="modal-footer bg-white border-top justify-content-between">
-                <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Close') ?></button>
                 <button type="button" class="btn btn-primary shadow-sm fw-bold" onclick="mlPrintDetails()">
-                    <i class="bi bi-printer me-1"></i> Print Details
+                    <i class="bi bi-printer me-1"></i> <?= t('Print Details') ?>
                 </button>
             </div>
         </div>
@@ -422,7 +422,7 @@ function mlMoreDetails() {
 function mlPrintDetails() {
     var tableHtml = document.getElementById('detailsTable')
         ? document.getElementById('detailsTable').outerHTML
-        : '<p>No details available.</p>';
+        : '<p>'+<?= tj('No details available.') ?>+'</p>';
 
     var d = new Date();
     var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -433,7 +433,7 @@ function mlPrintDetails() {
 
     var logoHtml = ML_COMPANY_LOGO ? '<img src="' + ML_COMPANY_LOGO + '" style="height:55px;margin-bottom:8px;"><br>' : '';
 
-    var html = '<!DOCTYPE html><html><head><title>Details — ' + ML_LIST_NO + '</title>'
+    var html = '<!DOCTYPE html><html><head><title>'+<?= tj('Details') ?>+' — ' + ML_LIST_NO + '</title>'
         + '<style>'
         + '@page{margin:0.5cm 1cm 1.5cm 1cm;}'
         + 'body{font-family:Arial,sans-serif;font-size:11px;color:#333;margin:0;padding-bottom:1.2cm;}'
@@ -451,17 +451,17 @@ function mlPrintDetails() {
         + '</style></head><body>'
         + '<div class="header">' + logoHtml
         + '<div class="co-name">' + ML_COMPANY_NAME.toUpperCase() + '</div>'
-        + '<div style="font-weight:bold;font-size:13px;text-transform:uppercase;">Materials Details</div>'
+        + '<div style="font-weight:bold;font-size:13px;text-transform:uppercase;">'+<?= tj('Materials Details') ?>+'</div>'
         + '</div>'
         + '<div class="meta">'
-        + '<span><strong>List No:</strong> ' + ML_LIST_NO + ' &nbsp;|&nbsp; <strong>Name:</strong> ' + ML_LIST_NAME + '</span>'
-        + '<span><strong>Date:</strong> ' + now + '</span>'
+        + '<span><strong>'+<?= tj('List No:') ?>+'</strong> ' + ML_LIST_NO + ' &nbsp;|&nbsp; <strong>'+<?= tj('Name:') ?>+'</strong> ' + ML_LIST_NAME + '</span>'
+        + '<span><strong>'+<?= tj('Date:') ?>+'</strong> ' + now + '</span>'
         + '</div>'
         + tableHtml
         + '<div class="footer">'
-        + '<p style="margin:0 0 2px;color:#888;">This document was Printed by <strong style="color:#212529;">' + ML_EXPORT_USER + ' - ' + ML_EXPORT_ROLE + '</strong>'
+        + '<p style="margin:0 0 2px;color:#888;">'+<?= tj('This document was Printed by') ?>+' <strong style="color:#212529;">' + ML_EXPORT_USER + ' - ' + ML_EXPORT_ROLE + '</strong>'
         + ' on <strong style="color:#212529;">' + now + '</strong></p>'
-        + '<p style="margin:0;font-weight:bold;color:#0d6efd;">Powered By BJP Technologies &copy; ' + yr + ', All Rights Reserved</p>'
+        + '<p style="margin:0;font-weight:bold;color:#0d6efd;">'+<?= tj('Powered By BJP Technologies') ?>+' &copy; ' + yr + ''+<?= tj(', All Rights Reserved') ?>+'</p>'
         + '</div></body></html>';
 
     var win = window.open('', '_blank', 'width=1000,height=700');
@@ -495,26 +495,26 @@ function mlExportPdf() {
         '<div style="text-align:center;border-bottom:2px solid #0d6efd;padding-bottom:10px;margin-bottom:12px;">'
         + logoHtml
         + '<div style="font-size:18px;font-weight:bold;color:#0d6efd;margin:4px 0;">' + ML_COMPANY_NAME.toUpperCase() + '</div>'
-        + '<div style="font-weight:bold;font-size:14px;text-transform:uppercase;margin:4px 0;">Materials List</div>'
+        + '<div style="font-weight:bold;font-size:14px;text-transform:uppercase;margin:4px 0;">'+<?= tj('Materials List') ?>+'</div>'
         + '</div>'
         + '<div style="display:flex;justify-content:space-between;margin-bottom:10px;font-size:10px;color:#555;border-bottom:1px solid #eee;padding-bottom:6px;">'
-        + '<span><strong>List No:</strong> ' + ML_LIST_NO + '&nbsp;|&nbsp;<strong>Name:</strong> ' + ML_LIST_NAME + '</span>'
-        + '<span><strong>Date:</strong> ' + now + '</span>'
+        + '<span><strong>'+<?= tj('List No:') ?>+'</strong> ' + ML_LIST_NO + '&nbsp;|&nbsp;<strong>'+<?= tj('Name:') ?>+'</strong> ' + ML_LIST_NAME + '</span>'
+        + '<span><strong>'+<?= tj('Date:') ?>+'</strong> ' + now + '</span>'
         + '</div>'
         + '<table style="width:100%;border-collapse:collapse;">'
         + '<thead><tr style="background:#0d6efd;color:#fff;">'
-        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:6%;text-align:center;">S/NO</th>'
-        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:42%;text-align:left;">Description</th>'
-        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:12%;text-align:center;">Unit</th>'
-        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:22%;text-align:center;">Item No (SKU)</th>'
-        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:12%;text-align:center;">Quantity</th>'
+        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:6%;text-align:center;">'+<?= tj('S/NO') ?>+'</th>'
+        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:42%;text-align:left;">'+<?= tj('Description') ?>+'</th>'
+        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:12%;text-align:center;">'+<?= tj('Unit') ?>+'</th>'
+        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:22%;text-align:center;">'+<?= tj('Item No (SKU)') ?>+'</th>'
+        + '<th style="padding:5px 7px;border:1px solid #dee2e6;font-size:10px;width:12%;text-align:center;">'+<?= tj('Quantity') ?>+'</th>'
         + '</tr></thead>'
         + '<tbody>' + tbodyHtml + '</tbody>'
         + '</table>'
         + '<div style="margin-top:20px;border-top:1px solid #ddd;padding-top:8px;text-align:center;font-size:9px;color:#888;">'
-        + '<div style="margin-bottom:2px;">Exported by <strong style="color:#212529;">' + ML_EXPORT_USER + ' — ' + ML_EXPORT_ROLE + '</strong>'
+        + '<div style="margin-bottom:2px;">'+<?= tj('Exported by') ?>+' <strong style="color:#212529;">' + ML_EXPORT_USER + ' — ' + ML_EXPORT_ROLE + '</strong>'
         + ' on <strong style="color:#212529;">' + now + '</strong></div>'
-        + '<div style="font-weight:bold;color:#0d6efd;">Powered By BJP Technologies &copy; ' + yr + ', All Rights Reserved</div>'
+        + '<div style="font-weight:bold;color:#0d6efd;">'+<?= tj('Powered By BJP Technologies') ?>+' &copy; ' + yr + ''+<?= tj(', All Rights Reserved') ?>+'</div>'
         + '</div>';
 
     document.body.appendChild(container);

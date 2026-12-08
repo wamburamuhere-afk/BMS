@@ -87,9 +87,9 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none dn-list-sticky-nav">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('purchases') ?>">Purchases</a></li>
-            <li class="breadcrumb-item active">Delivery Notes</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('purchases') ?>"><?= t('Purchases') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Delivery Notes') ?></li>
         </ol>
     </nav>
 
@@ -98,18 +98,18 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="col-12">
             <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3">
                 <div>
-                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-check text-primary"></i> Delivery Notes (DN)</h2>
-                    <p class="text-muted mb-0">Track and manage supplier delivery notes and goods received</p>
+                    <h2 class="fw-bold text-dark mb-1"><i class="bi bi-file-earmark-check text-primary"></i> <?= t('Delivery Notes (DN)') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Track and manage supplier delivery notes and goods received') ?></p>
                 </div>
                 <div class="d-flex gap-2 flex-wrap">
                     <?php if ($can_create_grn && !$is_outbound_view): ?>
                     <a href="<?= getUrl('dn_create') ?>" class="btn btn-success px-3 shadow-sm">
-                        <i class="bi bi-box-arrow-in-down me-1"></i> Record DN <span class="d-none d-sm-inline">(Inbound)</span>
+                        <i class="bi bi-box-arrow-in-down me-1"></i> <?= t('Record DN') ?> <span class="d-none d-sm-inline"><?= t('(Inbound)') ?></span>
                     </a>
                     <?php endif; ?>
                     <?php if ($can_create_grn && $is_outbound_view): ?>
                     <a href="<?= getUrl('dn_outbound') ?>" class="btn btn-primary px-3 shadow-sm">
-                        <i class="bi bi-box-arrow-up-right me-1"></i> Create DN <span class="d-none d-sm-inline">(Outbound)</span>
+                        <i class="bi bi-box-arrow-up-right me-1"></i> <?= t('Create DN') ?> <span class="d-none d-sm-inline"><?= t('(Outbound)') ?></span>
                     </a>
                     <?php endif; ?>
                 </div>
@@ -125,7 +125,7 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
                             <h4 class="mb-0 fw-bold text-nowrap" id="stat-total-grns" style="font-size: 1.2rem; color: #0f5132 !important;"><?= $initial_stats['count'] ?></h4>
-                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;">Total Delivery Notes</p>
+                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;"><?= t('Total Delivery Notes') ?></p>
                         </div>
                         <div class="flex-shrink-0 ms-2">
                             <i class="bi bi-file-earmark-text text-success" style="font-size: 1.5rem; opacity: 0.8;"></i>
@@ -140,7 +140,7 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
                             <h4 class="mb-0 fw-bold text-nowrap" id="stat-completed-grns" style="font-size: 1.2rem; color: #0f5132 !important;"><?= $initial_stats['completed_count'] ?></h4>
-                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;">Fully Received</p>
+                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;"><?= t('Fully Received') ?></p>
                         </div>
                         <div class="flex-shrink-0 ms-2">
                             <i class="bi bi-check-circle-fill text-success" style="font-size: 1.5rem; opacity: 0.8;"></i>
@@ -155,7 +155,7 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
                             <h4 class="mb-0 fw-bold text-nowrap" id="stat-pending-grns" style="font-size: 1.2rem; color: #0f5132 !important;"><?= $initial_stats['pending_count'] ?></h4>
-                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;">Pending Processing</p>
+                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;"><?= t('Pending Processing') ?></p>
                         </div>
                         <div class="flex-shrink-0 ms-2">
                             <i class="bi bi-clock-history text-warning" style="font-size: 1.5rem; opacity: 0.8;"></i>
@@ -170,7 +170,7 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="flex-grow-1 overflow-hidden">
                             <h4 class="mb-0 fw-bold text-nowrap" id="stat-active-projects" style="font-size: 1.2rem; color: #0f5132 !important;"><?= count($projects) ?></h4>
-                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;">Linked Projects</p>
+                            <p class="mb-0 text-uppercase small fw-bold text-truncate opacity-75" style="font-size: 0.7rem; color: #0f5132 !important;"><?= t('Linked Projects') ?></p>
                         </div>
                         <div class="flex-shrink-0 ms-2">
                             <i class="bi bi-diagram-3 text-success" style="font-size: 1.5rem; opacity: 0.8;"></i>
@@ -184,53 +184,53 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     <!-- Filters Card -->
     <div class="card mb-4 d-print-none border-0 shadow-sm">
         <div class="card-header bg-white border-bottom py-3">
-            <h6 class="mb-0 fw-bold text-muted"><i class="bi bi-funnel me-1"></i> Filters & Parameters</h6>
+            <h6 class="mb-0 fw-bold text-muted"><i class="bi bi-funnel me-1"></i> <?= t('Filters & Parameters') ?></h6>
         </div>
         <div class="card-body">
             <form id="filterForm" class="row g-3">
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold">Supplier</label>
+                    <label class="form-label small fw-bold"><?= t('Supplier') ?></label>
                     <select class="form-select select2-static" name="supplier" id="dn_filter_supplier">
-                        <option value="">All Suppliers</option>
+                        <option value=""><?= t('All Suppliers') ?></option>
                         <?php foreach ($suppliers as $supplier): ?>
                             <option value="<?= $supplier['supplier_id'] ?>" <?= $dn_supplier_filter == $supplier['supplier_id'] ? 'selected' : '' ?>><?= caseFormat($supplier['supplier_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold">Status</label>
+                    <label class="form-label small fw-bold"><?= t('Status') ?></label>
                     <select class="form-select select2-static" name="status" id="dn_filter_status">
-                        <option value="">All Statuses</option>
-                        <option value="pending">Pending</option>
-                        <option value="reviewed">Reviewed</option>
-                        <option value="approved">Approved</option>
-                        <option value="delivered">Delivered</option>
-                        <option value="cancelled">Cancelled</option>
+                        <option value=""><?= t('All Statuses') ?></option>
+                        <option value="pending"><?= t('Pending') ?></option>
+                        <option value="reviewed"><?= t('Reviewed') ?></option>
+                        <option value="approved"><?= t('Approved') ?></option>
+                        <option value="delivered"><?= t('Delivered') ?></option>
+                        <option value="cancelled"><?= t('Cancelled') ?></option>
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold">Warehouse</label>
+                    <label class="form-label small fw-bold"><?= t('Warehouse') ?></label>
                     <select class="form-select select2-static" name="warehouse" id="dn_filter_warehouse">
-                        <option value="">All Warehouses</option>
+                        <option value=""><?= t('All Warehouses') ?></option>
                         <?php foreach ($warehouses as $warehouse): ?>
                             <option value="<?= $warehouse['warehouse_id'] ?>"><?= caseFormat($warehouse['warehouse_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold">From Date</label>
+                    <label class="form-label small fw-bold"><?= t('From Date') ?></label>
                     <input type="date" class="form-control" name="date_from">
                 </div>
                 <div class="col-md-2">
-                    <label class="form-label small fw-bold">To Date</label>
+                    <label class="form-label small fw-bold"><?= t('To Date') ?></label>
                     <input type="date" class="form-control" name="date_to">
                 </div>
                 <div class="col-md-12 d-flex justify-content-end gap-2 mt-3">
                     <button type="submit" class="btn btn-primary px-4 shadow-sm">
-                        <i class="bi bi-search me-1"></i> Search
+                        <i class="bi bi-search me-1"></i> <?= t('Search') ?>
                     </button>
                     <button type="button" class="btn btn-outline-secondary px-4 shadow-sm" onclick="clearDNFilters()">
-                        <i class="bi bi-arrow-clockwise me-1"></i> Reset
+                        <i class="bi bi-arrow-clockwise me-1"></i> <?= t('Reset') ?>
                     </button>
                 </div>
             </form>
@@ -244,8 +244,8 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
          print. Only the report-specific title/date belongs here, matching the
          pattern already used by Customer/Supplier/Sub-Contractor print. -->
     <div class="d-none d-print-block text-center mb-4 mt-2">
-        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">Delivery Notes Report</h2>
-        <p style="color: #6c757d; margin: 0; font-size: 10pt;">Generated officially on <?= date('d M Y, H:i') ?></p>
+        <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('Delivery Notes Report') ?></h2>
+        <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= t('Generated officially on') ?> <?= date('d M Y, H:i') ?></p>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
 
@@ -254,25 +254,25 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="row g-2 print-stats-row" style="display: flex !important; flex-direction: row !important; flex-wrap: nowrap !important;">
             <div class="col-4" style="flex: 1 1 0px !important;">
                 <div class="print-stat-card" style="border: 1px solid #000; padding: 10px; text-align: center; height: 100%;">
-                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;">Total Delivery Notes</p>
+                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;"><?= t('Total Delivery Notes') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 15pt;"><?= $initial_stats['count'] ?></h3>
                 </div>
             </div>
             <div class="col-4" style="flex: 1 1 0px !important;">
                 <div class="print-stat-card" style="border: 1px solid #000; padding: 10px; text-align: center; height: 100%;">
-                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;">Fully Received</p>
+                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;"><?= t('Fully Received') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 15pt;"><?= $initial_stats['completed_count'] ?></h3>
                 </div>
             </div>
             <div class="col-4" style="flex: 1 1 0px !important;">
                 <div class="print-stat-card" style="border: 1px solid #000; padding: 10px; text-align: center; height: 100%;">
-                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;">Pending Processing</p>
+                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;"><?= t('Pending Processing') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 15pt;"><?= $initial_stats['pending_count'] ?></h3>
                 </div>
             </div>
             <div class="col-4" style="flex: 1 1 0px !important;">
                 <div class="print-stat-card" style="border: 1px solid #000; padding: 10px; text-align: center; height: 100%;">
-                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;">Linked Projects</p>
+                    <p style="color: #000; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 700;"><?= t('Linked Projects') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 15pt;"><?= count($projects) ?></h3>
                 </div>
             </div>
@@ -284,16 +284,16 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <div class="d-flex flex-wrap align-items-center gap-2 gap-md-3">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 10px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportExcel()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> Excel
+                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <?= t('Excel') ?>
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="logReportAction('Printed Delivery Notes List', 'User generated a printed report of the delivery notes'); window.print()" style="background: #fff; color: #444;">
-                    <i class="bi bi-printer text-primary me-1"></i> Print
+                    <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
                 </button>
             </div>
             
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 10px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 50px; box-shadow: none; background: transparent;" onchange="BMSDnTable.dt("dnTable").page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
@@ -304,7 +304,7 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="text-end">
             <span class="badge bg-success-soft text-success border border-success px-3 py-2 fs-6 rounded-pill">
-                <i class="bi bi-file-earmark-check-fill me-1"></i> Delivery Records
+                <i class="bi bi-file-earmark-check-fill me-1"></i> <?= t('Delivery Records') ?>
             </span>
         </div>
     </div>
@@ -316,14 +316,14 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <?php if (!$is_outbound_view): ?>
         <li class="nav-item">
             <button class="nav-link active" type="button" data-dntype="inbound">
-                <i class="bi bi-box-arrow-in-down me-1"></i> Inbound — Received
+                <i class="bi bi-box-arrow-in-down me-1"></i> <?= t('Inbound — Received') ?>
                 <span class="badge bg-primary ms-1" id="tabCountInbound">0</span>
             </button>
         </li>
         <?php else: ?>
         <li class="nav-item">
             <button class="nav-link active" type="button" data-dntype="outbound">
-                <i class="bi bi-box-arrow-up-right me-1"></i> Outbound — Sent
+                <i class="bi bi-box-arrow-up-right me-1"></i> <?= t('Outbound — Sent') ?>
                 <span class="badge bg-info ms-1" id="tabCountOutbound">0</span>
             </button>
         </li>
@@ -333,12 +333,12 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
     <!-- Table Card -->
     <div class="card border-0 shadow-sm mb-4" id="dnTableCard" style="border-top-left-radius:0;">
         <div class="card-header bg-white py-3 border-bottom d-print-none d-flex justify-content-between align-items-center">
-            <h5 class="mb-0 fw-bold" id="dnListHeading"><?= $is_outbound_view ? 'Outbound Delivery Notes — Sent' : 'Inbound Delivery Notes — Received' ?></h5>
+            <h5 class="mb-0 fw-bold" id="dnListHeading"><?= $is_outbound_view ? t('Outbound Delivery Notes — Sent') : t('Inbound Delivery Notes — Received') ?></h5>
             <div class="btn-group shadow-sm d-none d-md-flex" role="group">
-                <button type="button" class="btn btn-light btn-sm border" onclick="toggleViewMode('table')" id="tableViewBtn-toggle" title="Table View">
+                <button type="button" class="btn btn-light btn-sm border" onclick="toggleViewMode('table')" id="tableViewBtn-toggle" title="<?= htmlspecialchars(t('Table View')) ?>">
                     <i class="bi bi-table"></i>
                 </button>
-                <button type="button" class="btn btn-light btn-sm border" onclick="toggleViewMode('card')" id="cardViewBtn-toggle" title="Card View">
+                <button type="button" class="btn btn-light btn-sm border" onclick="toggleViewMode('card')" id="cardViewBtn-toggle" title="<?= htmlspecialchars(t('Card View')) ?>">
                     <i class="bi bi-grid"></i>
                 </button>
             </div>
@@ -352,7 +352,7 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
                 $tbl = [
                     'id'             => 'dnTable',
                     'card'           => '#card-view-container',
-                    'party_label'    => $is_outbound_view ? 'Customer' : 'Supplier / Sub-Contractor',
+                    'party_label'    => $is_outbound_view ? t('Customer') : t('Supplier / Sub-Contractor'),
                     'on_stats'       => 'updateStats',
                     'on_type_counts' => 'function (c) { $("#tabCountInbound").text(c.inbound || 0); $("#tabCountOutbound").text(c.outbound || 0); }',
                     'page_length'    => 25,
@@ -420,7 +420,7 @@ $(document).ready(function() {
         currentDnType = 'outbound';
         $('#dnTypeTabs .nav-link').removeClass('active');
         $('#dnTypeTabs .nav-link[data-dntype="outbound"]').addClass('active');
-        $('#dnListHeading').text('Outbound Delivery Notes — Sent');
+        $('#dnListHeading').text(<?= tj('Outbound Delivery Notes — Sent') ?>);
     }
 
 
@@ -446,8 +446,8 @@ $(document).ready(function() {
         $(this).addClass('active');
         currentDnType = $(this).data('dntype');
         $('#dnListHeading').text(currentDnType === 'outbound'
-            ? 'Outbound Delivery Notes — Sent'
-            : 'Inbound Delivery Notes — Received');
+            ? <?= tj('Outbound Delivery Notes — Sent') ?>
+            : <?= tj('Inbound Delivery Notes — Received') ?>);
         BMSDnTable.reload("dnTable");
     });
 });
@@ -476,8 +476,8 @@ function exportExcel() {
 
 function changeStatus(id, newStatus) {
     const cfg = {
-        'review':   { title: 'Submit for Review?',  text: 'This DN will be sent for review.',            color: '#0d6efd', btn: 'Yes, Submit' },
-        'approved': { title: 'Approve Delivery Note?', text: 'Once approved, stock will be updated.',      color: '#198754', btn: 'Yes, Approve' }
+        'review':   { title: <?= tj('Submit for Review?') ?>,  text: <?= tj('This DN will be sent for review.') ?>,            color: '#0d6efd', btn: <?= tj('Yes, Submit') ?> },
+        'approved': { title: <?= tj('Approve Delivery Note?') ?>, text: <?= tj('Once approved, stock will be updated.') ?>,      color: '#198754', btn: <?= tj('Yes, Approve') ?> }
     };
     const m = cfg[newStatus];
     
@@ -486,16 +486,16 @@ function changeStatus(id, newStatus) {
         showCancelButton: true,
         confirmButtonColor: m.color,
         confirmButtonText: m.btn,
-        cancelButtonText: 'Cancel'
+        cancelButtonText: <?= tj('Cancel') ?>
     }).then(r => {
         if (r.isConfirmed) {
-            Swal.fire({ title: 'Updating...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+            Swal.fire({ title: <?= tj('Updating...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
             $.post('<?= getUrl("api/operations/change_dn_status") ?>', { delivery_id: id, status: newStatus }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Updated!', text: res.message, confirmButtonColor: '#198754' })
+                    Swal.fire({ icon: 'success', title: <?= tj('Updated!') ?>, text: res.message, confirmButtonColor: '#198754' })
                         .then(() => BMSDnTable.reload("dnTable"));
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             }, 'json');
         }

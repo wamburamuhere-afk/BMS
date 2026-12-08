@@ -26,7 +26,7 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -34,11 +34,11 @@ csrf_check();
 try {
     $id     = (int)($_POST['id'] ?? 0);
     $status = $_POST['status'] ?? '';
-    if ($id <= 0 || $status === '') throw new Exception('Missing required parameters');
+    if ($id <= 0 || $status === '') throw new Exception(t('Missing required parameters'));
 
     // 'posted' is accepted from legacy UI but normalised to 'approved' below.
     if (!in_array($status, ['reviewed', 'approved', 'posted', 'rejected'], true)) {
-        throw new Exception('Invalid status');
+        throw new Exception(t('Invalid status'));
     }
     // Normalise legacy "posted" to "approved" — they are the same step now.
     if ($status === 'posted') $status = 'approved';
@@ -48,7 +48,7 @@ try {
             : canEdit('revenue'));   // rejected
     if (!$gateOk) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'You do not have permission to ' . $status . ' a revenue']);
+        echo json_encode(['success' => false, 'message' => strtr(t('You do not have permission to {0} a revenue'), ['{0}' => $status])]);
         exit;
     }
 
@@ -57,7 +57,7 @@ try {
                              FROM revenues WHERE revenue_id = ?");
     $snap->execute([$id]);
     $r = $snap->fetch(PDO::FETCH_ASSOC);
-    if (!$r) throw new Exception('Revenue not found');
+    if (!$r) throw new Exception(t('Revenue not found'));
     $old = $r['old_status'];
 
     $transitions = [
@@ -67,7 +67,7 @@ try {
         'posted'   => ['rejected'],          // backward compat — old records
     ];
     if (!isset($transitions[$old]) || !in_array($status, $transitions[$old], true)) {
-        throw new Exception("Cannot move a $old revenue to $status");
+        throw new Exception(strtr(t('Cannot move a {0} revenue to {1}'), ['{0}' => $old, '{1}' => $status]));
     }
 
     $amount  = (float)$r['amount'];
@@ -106,11 +106,11 @@ try {
     if ($status === 'approved') {
         // Post GL at approval — idempotent (skip if already posted).
         if (empty($r['transaction_id'])) {
-            if ($amount <= 0) throw new Exception('Amount must be greater than zero.');
-            if ($bank <= 0 || $income <= 0) throw new Exception('Revenue is missing its received-into or income account.');
+            if ($amount <= 0) throw new Exception(t('Amount must be greater than zero.'));
+            if ($bank <= 0 || $income <= 0) throw new Exception(t('Revenue is missing its received-into or income account.'));
 
             $txnId = postInflow($pdo, 'revenue', $bank, $income, $amount, $r['revenue_date'], $ref, $desc, $proj);
-            if (!$txnId) throw new Exception('Ledger posting failed — check the received-into and income accounts.');
+            if (!$txnId) throw new Exception(t('Ledger posting failed — check the received-into and income accounts.'));
 
             recordBankTransaction($pdo, $bank, $amount, 'deposit', $r['revenue_date'], $ref, $desc, $uid);
             $pdo->prepare("UPDATE revenues SET transaction_id = ? WHERE revenue_id = ?")->execute([$txnId, $id]);
@@ -126,7 +126,7 @@ try {
 
     logActivity($pdo, $uid, "Revenue $ref: $old → $status");
 
-    $response = ['success' => true, 'message' => "Revenue updated to $status."];
+    $response = ['success' => true, 'message' => strtr(t('Revenue updated to {0}.'), ['{0}' => $status])];
     if (!empty($sigResult) && !$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

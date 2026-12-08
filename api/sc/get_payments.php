@@ -12,14 +12,14 @@ $supplier_id = intval($_GET['supplier_id'] ?? 0);
 $project_id  = intval($_GET['project_id'] ?? 0);
 
 if (!$supplier_id || !$project_id) {
-    echo json_encode(['success' => false, 'message' => 'supplier_id and project_id are required']);
+    echo json_encode(['success' => false, 'message' => t('supplier_id and project_id are required')]);
     exit();
 }
 
 // Phase C — block reads against projects not in user scope
 if (!userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your scope.')]);
     exit();
 }
 

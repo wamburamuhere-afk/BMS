@@ -8,13 +8,13 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception('Invalid method');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception(t('Invalid method'));
     csrf_check();
 
     if (!canCreate('do')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to create delivery orders');
+        throw new Exception(t('Access Denied: you do not have permission to create delivery orders'));
     }
 
     $project_id     = intval($_POST['project_id']     ?? 0);
@@ -27,16 +27,16 @@ try {
     $notes          = trim($_POST['notes']             ?? '') ?: null;
     $items          = json_decode($_POST['items'] ?? '[]', true) ?: [];
 
-    if ($project_id <= 0)   throw new Exception('Project is required.');
-    if ($supplier_id <= 0)  throw new Exception('Supplier is required.');
-    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? 'Shop is required.' : 'Warehouse is required.');
-    if (!$do_date)           throw new Exception('DO Date is required.');
-    if (empty($items))       throw new Exception('At least one delivered item is required.');
+    if ($project_id <= 0)   throw new Exception(t('Project is required.'));
+    if ($supplier_id <= 0)  throw new Exception(t('Supplier is required.'));
+    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? t('Shop is required.') : t('Warehouse is required.'));
+    if (!$do_date)           throw new Exception(t('DO Date is required.'));
+    if (empty($items))       throw new Exception(t('At least one delivered item is required.'));
 
     // Phase C — block creates against projects not in user scope
     if (!userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     // Company-prefixed sequential DO number (BFS-DO-0001).
@@ -120,7 +120,7 @@ try {
 
     echo json_encode([
         'success'   => true,
-        'message'   => "Delivery Order #$do_number created successfully.",
+        'message'   => strtr(t('Delivery Order #{0} created successfully.'), ['{0}' => $do_number]),
         'do_id'     => $do_id,
         'do_number' => $do_number,
     ]);

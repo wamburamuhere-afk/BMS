@@ -8,14 +8,14 @@ error_reporting(0);
 // Block unauthenticated access
 if (!isAuthenticated()) {
     http_response_code(403);
-    die("Access Denied: Please log in to view this file.");
+    die(t('Access Denied: Please log in to view this file.'));
 }
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($id <= 0) {
     http_response_code(400);
-    die("Invalid transaction ID.");
+    die(t('Invalid transaction ID.'));
 }
 
 // Fetch file path from DB
@@ -25,7 +25,7 @@ $receipt_file = $stmt->fetchColumn();
 
 if (!$receipt_file) {
     http_response_code(404);
-    die("No attachment found for this transaction.");
+    die(t('No attachment found for this transaction.'));
 }
 
 // PRE-EXISTING BUG, fixed here: this read `uploads/petty_cash/` while
@@ -38,7 +38,7 @@ $file_path = bmsUploadsDir('finance/petty_cash') . basename($receipt_file);
 
 if (!file_exists($file_path)) {
     http_response_code(404);
-    die("File not found on server.");
+    die(t('File not found on server.'));
 }
 
 // Map extension to content type

@@ -190,7 +190,7 @@ function loadRules() {
 function renderAccordion(events) {
     // group by module
     const groups = {};
-    events.forEach(e => { (groups[e.module || 'Other'] = groups[e.module || 'Other'] || []).push(e); });
+    events.forEach(e => { (groups[e.module || <?= tj('Other') ?>] = groups[e.module || <?= tj('Other') ?>] || []).push(e); });
     let html = '';
     let i = 0;
     Object.keys(groups).sort().forEach(mod => {
@@ -232,7 +232,7 @@ function eventCard(e) {
             <div class="mt-2">${chips}${noRules}</div>
           </div>
           <div class="d-flex align-items-center gap-2">
-            <div class="form-check form-switch" title="Enable/disable this event">
+            <div class="form-check form-switch" title="${<?= tj('Enable/disable this event') ?>.replace(/"/g,'&quot;')}">
               <input class="form-check-input" type="checkbox" ${e.is_active?'checked':''} onchange="toggleEvent('${esc(e.event_key)}', this.checked)">
             </div>
             <div class="dropdown">

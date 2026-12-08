@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/dashboard.php — the platform panel's real landing page.
  *
@@ -27,7 +28,7 @@ try {
     $stats = tenantStats();
 } catch (Throwable $e) {
     error_log('superadmin dashboard (stats): ' . $e->getMessage());
-    $error = 'The tenant registry could not be read.';
+    $error = t('The tenant registry could not be read.');
 }
 
 // ── Monthly time-series helper, last 12 months ──────────────────────────────
@@ -176,7 +177,7 @@ try {
     }
     if ($items) {
         $attention['migrations'] = [
-            'title' => 'Tenants with a failing migration',
+            'title' => t('Tenants with a failing migration'),
             'icon'  => 'bi-exclamation-octagon',
             'color' => 'danger',
             'items' => $items,
@@ -197,7 +198,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['provisioning'] = [
-            'title' => 'Provisioning attempts that failed (30d)',
+            'title' => t('Provisioning attempts that failed (30d)'),
             'icon'  => 'bi-x-octagon',
             'color' => 'danger',
             'items' => $rows,
@@ -222,7 +223,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['in_grace'] = [
-            'title' => 'Tenants in grace period — awaiting payment or extension',
+            'title' => t('Tenants in grace period — awaiting payment or extension'),
             'icon'  => 'bi-hourglass-split',
             'color' => 'warning',
             'items' => $rows,
@@ -269,7 +270,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['trial_urgent'] = [
-            'title' => 'Trials expiring in ≤ 3 days',
+            'title' => t('Trials expiring in ≤ 3 days'),
             'icon'  => 'bi-clock-history',
             'color' => 'danger',
             'items' => $rows,
@@ -292,7 +293,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['trial_warning'] = [
-            'title' => 'Trials expiring in 4–7 days',
+            'title' => t('Trials expiring in 4–7 days'),
             'icon'  => 'bi-hourglass-split',
             'color' => 'warning',
             'items' => $rows,
@@ -313,7 +314,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['long_suspended'] = [
-            'title' => 'Suspended 14+ days — reactivate or close out',
+            'title' => t('Suspended 14+ days — reactivate or close out'),
             'icon'  => 'bi-pause-circle',
             'color' => 'secondary',
             'items' => $rows,
@@ -334,7 +335,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['delete_debris'] = [
-            'title' => 'Deletions that left manual cleanup behind',
+            'title' => t('Deletions that left manual cleanup behind'),
             'icon'  => 'bi-exclamation-triangle',
             'color' => 'danger',
             'items' => $rows,
@@ -378,7 +379,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['billing_overdue'] = [
-            'title' => 'Tenants with overdue payment',
+            'title' => t('Tenants with overdue payment'),
             'icon'  => 'bi-exclamation-circle',
             'color' => 'danger',
             'items' => $rows,
@@ -401,7 +402,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['billing_due_soon'] = [
-            'title' => 'Billing due in ≤7 days',
+            'title' => t('Billing due in ≤7 days'),
             'icon'  => 'bi-calendar2-event',
             'color' => 'warning',
             'items' => $rows,
@@ -425,7 +426,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['bridge_alerts'] = [
-            'title' => 'Paid BJP invoices waiting for a decision',
+            'title' => t('Paid BJP invoices waiting for a decision'),
             'icon'  => 'bi-receipt-cutoff',
             'color' => 'warning',
             'items' => $rows,
@@ -483,7 +484,7 @@ function saAttentionItemHtml(string $key, array $it): string
             break;
         case 'provisioning':
             $body = '<div class="fw-semibold small">' . safe_output($it['subdomain'], 'Unknown') . '</div>'
-                  . '<div class="text-muted" style="font-size:.75rem;">step "' . safe_output($it['step'], '') . '" — ' . safe_output($it['status'], '') . ' · ' . saTimeAgo((string)$it['created_at']) . '</div>';
+                  . '<div class="text-muted" style="font-size:.75rem;">' . t('step "') . '' . safe_output($it['step'], '') . '" — ' . safe_output($it['status'], '') . ' · ' . saTimeAgo((string)$it['created_at']) . '</div>';
             break;
         case 'stale_trials':
             $body = '<div class="fw-semibold small">' . safe_output($it['company_name'], '') . ' <span class="text-muted fw-normal">(' . safe_output($it['subdomain'], '') . ')</span></div>'
@@ -503,7 +504,7 @@ function saAttentionItemHtml(string $key, array $it): string
             $tenantLink = null; // no single tenant to jump to
             break;
         case 'in_grace':
-            $gLabel = ($it['status'] ?? '') === 'trial' ? 'Trial' : 'Subscription';
+            $gLabel = ($it['status'] ?? '') === 'trial' ? t('Trial') : t('Subscription');
             $gDays  = (int)($it['grace_days_left'] ?? 0);
             $body = '<div class="fw-semibold small">' . safe_output($it['company_name'] ?? $it['subdomain'], 'Unknown') . ' <span class="text-muted fw-normal">(' . safe_output($it['subdomain'], '') . ')</span></div>'
                   . '<div class="text-muted" style="font-size:.75rem;">' . $gLabel . ' expired · <strong>' . $gDays . ' day' . ($gDays === 1 ? '' : 's') . '</strong> left in grace · auto-suspends ' . safe_output($it['grace_until'] ?? '?', '?') . '</div>';
@@ -511,10 +512,10 @@ function saAttentionItemHtml(string $key, array $it): string
         case 'billing_overdue':
         case 'billing_due_soon':
             $body = '<div class="fw-semibold small">' . safe_output($it['company_name'] ?? $it['subdomain'], 'Unknown') . ' <span class="text-muted fw-normal">(' . safe_output($it['subdomain'], '') . ')</span></div>'
-                  . '<div class="text-muted" style="font-size:.75rem;">Next billing: ' . safe_output($it['next_billing_date'] ?? '—', '—') . ' · Status: ' . safe_output($it['payment_status'], 'unknown') . '</div>';
+                  . '<div class="text-muted" style="font-size:.75rem;">' . t('Next billing:') . ' ' . safe_output($it['next_billing_date'] ?? '—', '—') . ' · Status: ' . safe_output($it['payment_status'], 'unknown') . '</div>';
             break;
         case 'bridge_alerts':
-            $body = '<div class="fw-semibold small">Invoice ' . safe_output($it['invoice_ref'], '') . ($it['subdomain'] ? ' <span class="text-muted fw-normal">(' . safe_output($it['subdomain'], '') . ')</span>' : '') . '</div>'
+            $body = '<div class="fw-semibold small">' . t('Invoice') . ' ' . safe_output($it['invoice_ref'], '') . ($it['subdomain'] ? ' <span class="text-muted fw-normal">(' . safe_output($it['subdomain'], '') . ')</span>' : '') . '</div>'
                   . '<div class="text-muted" style="font-size:.75rem;">' . safe_output($it['message'], '') . ' · ' . saTimeAgo((string)$it['created_at']) . '</div>'
                   . '<button type="button" class="btn btn-xs btn-outline-primary mt-1" data-resolve-alert="' . (int)$it['alert_id'] . '">Done</button>';
             break;
@@ -523,14 +524,14 @@ function saAttentionItemHtml(string $key, array $it): string
     }
 
     $link = $tenantLink
-        ? '<a href="' . htmlspecialchars($tenantLink, ENT_QUOTES, 'UTF-8') . '" class="btn btn-xs btn-light border p-1 py-0 shadow-sm ms-2" title="View tenant"><i class="bi bi-arrow-right-short fs-5 text-primary"></i></a>'
+        ? '<a href="' . htmlspecialchars($tenantLink, ENT_QUOTES, 'UTF-8') . '" class="btn btn-xs btn-light border p-1 py-0 shadow-sm ms-2" title="' . htmlspecialchars(t('View tenant'), ENT_QUOTES, 'UTF-8') . '"><i class="bi bi-arrow-right-short fs-5 text-primary"></i></a>'
         : '';
 
     return '<div class="d-flex justify-content-between align-items-center gap-2"><div style="min-width:0;flex:1;">' . $body . '</div>' . $link . '</div>';
 }
 
 $firstName = trim((string)($me['name'] ?? ''));
-$firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
+$firstName = $firstName !== '' ? explode(' ', $firstName)[0] : t('Operator');
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -539,7 +540,7 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Dashboard | Platform Administration</title>
+<title><?= t('Dashboard | Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <style>
@@ -563,8 +564,8 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
 
     <div class="d-flex justify-content-between align-items-end flex-wrap gap-2 mb-3">
         <div>
-            <h4 class="mb-0 fw-bold">Welcome back, <?= safe_output($firstName, 'Operator') ?></h4>
-            <div class="text-muted small">Platform overview across <?= (int)($stats['total'] ?? 0) ?> registered compan<?= ((int)($stats['total'] ?? 0)) === 1 ? 'y' : 'ies' ?>.</div>
+            <h4 class="mb-0 fw-bold"><?= t('Welcome back,') ?> <?= safe_output($firstName, 'Operator') ?></h4>
+            <div class="text-muted small"><?= t('Platform overview across') ?> <?= (int)($stats['total'] ?? 0) ?> <?= t('registered compan') ?><?= ((int)($stats['total'] ?? 0)) === 1 ? 'y' : 'ies' ?>.</div>
         </div>
     </div>
 
@@ -578,12 +579,12 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
                         <i class="bi bi-bell-fill fs-4 pulse-icon"></i>
                     </div>
                     <div>
-                        <h6 class="mb-0 fw-bold text-dark">System requires your attention</h6>
+                        <h6 class="mb-0 fw-bold text-dark"><?= t('System requires your attention') ?></h6>
                         <p class="mb-0 text-muted small"><strong><?= (int)$attentionTotal ?></strong> item<?= $attentionTotal === 1 ? '' : 's' ?> across <?= count($attention) ?> categor<?= count($attention) === 1 ? 'y' : 'ies' ?>.</p>
                     </div>
                 </div>
                 <button class="btn btn-warning btn-sm fw-bold px-3 shadow-sm" type="button" data-bs-toggle="collapse" data-bs-target="#saAttentionDetail">
-                    <i class="bi bi-eye me-1"></i> View Details
+                    <i class="bi bi-eye me-1"></i> <?= t('View Details') ?>
                 </button>
             </div>
 
@@ -600,7 +601,7 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
                             <span class="badge bg-<?= $group['color'] ?> rounded-pill"><?= count($group['items']) ?></span>
                             <div class="ms-auto">
                                 <button class="btn btn-sm btn-outline-<?= $group['color'] ?> collapsed d-flex align-items-center gap-1" type="button" data-bs-toggle="collapse" data-bs-target="#saGrp-<?= htmlspecialchars($key, ENT_QUOTES, 'UTF-8') ?>">
-                                    <i class="bi bi-list-ul"></i><span class="d-none d-sm-inline">View here</span>
+                                    <i class="bi bi-list-ul"></i><span class="d-none d-sm-inline"><?= t('View here') ?></span>
                                 </button>
                             </div>
                         </div>
@@ -624,8 +625,8 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
         <div class="card-body p-3 d-flex align-items-center">
             <div class="bg-success-subtle text-success p-2 rounded-circle me-3 shadow-sm"><i class="bi bi-check-circle-fill fs-4"></i></div>
             <div>
-                <h6 class="mb-0 fw-bold text-dark">All clear</h6>
-                <p class="mb-0 text-muted small">No failing migrations, stuck trials, provisioning issues, or cleanup debris right now.</p>
+                <h6 class="mb-0 fw-bold text-dark"><?= t('All clear') ?></h6>
+                <p class="mb-0 text-muted small"><?= t('No failing migrations, stuck trials, provisioning issues, or cleanup debris right now.') ?></p>
             </div>
         </div>
     </div>
@@ -633,43 +634,43 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
 
     <!-- Quick actions -->
     <div class="card border-0 shadow-sm mb-4">
-        <div class="card-header bg-light"><h6 class="mb-0"><i class="bi bi-lightning-charge text-primary me-1"></i> Quick Actions</h6></div>
+        <div class="card-header bg-light"><h6 class="mb-0"><i class="bi bi-lightning-charge text-primary me-1"></i> <?= t('Quick Actions') ?></h6></div>
         <div class="card-body">
             <div class="row row-cols-2 row-cols-lg-3 row-cols-xl-6 g-3">
                 <div class="col">
                     <a href="<?= saUrl('tenants/new') ?>" class="btn btn-outline-primary w-100 h-100 py-3">
                         <i class="bi bi-plus-circle display-6"></i>
-                        <div class="mt-2 fw-semibold">New Company</div>
+                        <div class="mt-2 fw-semibold"><?= t('New Company') ?></div>
                     </a>
                 </div>
                 <div class="col">
                     <a href="<?= saUrl('tenants') ?>" class="btn btn-outline-info w-100 h-100 py-3">
                         <i class="bi bi-building display-6"></i>
-                        <div class="mt-2 fw-semibold">All Tenants</div>
+                        <div class="mt-2 fw-semibold"><?= t('All Tenants') ?></div>
                     </a>
                 </div>
                 <div class="col">
                     <a href="<?= saUrl('features') ?>" class="btn btn-outline-secondary w-100 h-100 py-3">
                         <i class="bi bi-grid display-6"></i>
-                        <div class="mt-2 fw-semibold">Modules</div>
+                        <div class="mt-2 fw-semibold"><?= t('Modules') ?></div>
                     </a>
                 </div>
                 <div class="col">
                     <a href="<?= saUrl('plans') ?>" class="btn btn-outline-warning w-100 h-100 py-3">
                         <i class="bi bi-box-seam display-6"></i>
-                        <div class="mt-2 fw-semibold">Plans</div>
+                        <div class="mt-2 fw-semibold"><?= t('Plans') ?></div>
                     </a>
                 </div>
                 <div class="col">
                     <a href="<?= saUrl('settings') ?>" class="btn btn-outline-success w-100 h-100 py-3">
                         <i class="bi bi-gear-wide-connected display-6"></i>
-                        <div class="mt-2 fw-semibold">Platform Settings</div>
+                        <div class="mt-2 fw-semibold"><?= t('Platform Settings') ?></div>
                     </a>
                 </div>
                 <div class="col">
                     <a href="<?= saUrl('profile') ?>" class="btn btn-outline-dark w-100 h-100 py-3">
                         <i class="bi bi-person-gear display-6"></i>
-                        <div class="mt-2 fw-semibold">My Account</div>
+                        <div class="mt-2 fw-semibold"><?= t('My Account') ?></div>
                     </a>
                 </div>
             </div>
@@ -697,7 +698,7 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
         <?php if (($stats['expiring_soon'] ?? 0) > 0): ?>
         <div class="col-6 col-md-3">
             <div class="card bg-danger text-white border-0 shadow-sm p-3">
-                <div class="small opacity-75"><i class="bi bi-clock-history me-1"></i>Expiring ≤7d</div>
+                <div class="small opacity-75"><i class="bi bi-clock-history me-1"></i><?= t('Expiring ≤7d') ?></div>
                 <div class="value"><?= (int)$stats['expiring_soon'] ?></div>
             </div>
         </div>
@@ -705,7 +706,7 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
         <?php if ($mrr > 0): ?>
         <div class="col-6 col-md-3">
             <div class="card bg-success text-white border-0 shadow-sm p-3">
-                <div class="small opacity-75"><i class="bi bi-graph-up me-1"></i>MRR (TZS)</div>
+                <div class="small opacity-75"><i class="bi bi-graph-up me-1"></i><?= t('MRR (TZS)') ?></div>
                 <div class="value" style="font-size:1.3rem"><?= number_format($mrr) ?></div>
             </div>
         </div>
@@ -717,11 +718,11 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
         <div class="col-lg-7">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header bg-white d-flex justify-content-between align-items-center py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up-arrow text-primary me-2"></i>Tenant Growth &amp; Health</h6>
-                    <span class="badge bg-primary-subtle text-primary"><?= (int)$newLast30 ?> new in last 30 days</span>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-graph-up-arrow text-primary me-2"></i><?= t('Tenant Growth & Health') ?></h6>
+                    <span class="badge bg-primary-subtle text-primary"><?= (int)$newLast30 ?> <?= t('new in last 30 days') ?></span>
                 </div>
                 <div class="card-body">
-                    <div class="text-muted mb-2" style="font-size:.72rem;">"Cumulative (Net)" is signups minus churn, running total — not the same as "currently active" (a suspended tenant still counts as retained), and its scale grows over time, so it will visually dominate the other five once the tenant base is large.</div>
+                    <div class="text-muted mb-2" style="font-size:.72rem;"><?= t('"Cumulative (Net)" is signups minus churn, running total — not the same as "currently active" (a suspended tenant still counts as retained), and its scale grows over time, so it will visually dominate the other five once the tenant base is large.') ?></div>
                     <div style="position:relative;height:320px;">
                         <canvas id="saGrowthChart"></canvas>
                     </div>
@@ -731,8 +732,8 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
         <div class="col-lg-5">
             <div class="card border-0 shadow-sm h-100">
                 <div class="card-header bg-light d-flex justify-content-between align-items-center">
-                    <h6 class="mb-0 text-uppercase" style="font-size:.75rem;letter-spacing:.05em;font-weight:700;"><i class="bi bi-clock-history"></i> Recent Platform Activity</h6>
-                    <a href="<?= saUrl('activity') ?>" class="btn btn-sm btn-primary">View All</a>
+                    <h6 class="mb-0 text-uppercase" style="font-size:.75rem;letter-spacing:.05em;font-weight:700;"><i class="bi bi-clock-history"></i> <?= t('Recent Platform Activity') ?></h6>
+                    <a href="<?= saUrl('activity') ?>" class="btn btn-sm btn-primary"><?= t('View All') ?></a>
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush" style="max-height:420px;overflow-y:auto;">
@@ -756,7 +757,7 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
                             </div>
                         </div>
                         <?php endforeach; else: ?>
-                        <div class="text-center text-muted py-4"><i class="bi bi-activity fs-2 d-block mb-2"></i>No activity yet.</div>
+                        <div class="text-center text-muted py-4"><i class="bi bi-activity fs-2 d-block mb-2"></i><?= t('No activity yet.') ?></div>
                         <?php endif; ?>
                     </div>
                 </div>
@@ -767,13 +768,13 @@ $firstName = $firstName !== '' ? explode(' ', $firstName)[0] : 'Operator';
     <!-- Module adoption -->
     <div class="card border-0 shadow-sm">
         <div class="card-header bg-white py-3">
-            <h6 class="mb-0 fw-bold"><i class="bi bi-grid text-primary me-2"></i>Module Adoption</h6>
+            <h6 class="mb-0 fw-bold"><i class="bi bi-grid text-primary me-2"></i><?= t('Module Adoption') ?></h6>
         </div>
         <div class="card-body">
             <?php if ($featuresSetup): ?>
-                <div class="text-center text-muted py-5"><i class="bi bi-tools fs-2 d-block mb-2"></i>Module control is not set up on this server yet.</div>
+                <div class="text-center text-muted py-5"><i class="bi bi-tools fs-2 d-block mb-2"></i><?= t('Module control is not set up on this server yet.') ?></div>
             <?php elseif (!$featureLabels): ?>
-                <div class="text-center text-muted py-5"><i class="bi bi-inbox fs-2 d-block mb-2"></i>No modules registered.</div>
+                <div class="text-center text-muted py-5"><i class="bi bi-inbox fs-2 d-block mb-2"></i><?= t('No modules registered.') ?></div>
             <?php else: ?>
                 <div style="position:relative;height:<?= max(220, count($featureLabels) * 30) ?>px;">
                     <canvas id="saFeatureChart"></canvas>
@@ -804,12 +805,12 @@ new Chart(document.getElementById('saGrowthChart'), {
     data: {
         labels: <?= json_encode($growthLabels) ?>,
         datasets: [
-            { label: 'New', data: <?= json_encode($growthData) ?>, borderColor: '#2a78d6' },
-            { label: 'Churned', data: <?= json_encode($churnedData) ?>, borderColor: '#eb6834' },
-            { label: 'Suspended', data: <?= json_encode($suspendedData) ?>, borderColor: '#1baf7a' },
-            { label: 'Cumulative (Net)', data: <?= json_encode($cumulativeData) ?>, borderColor: '#eda100' },
-            { label: 'Failed provisioning', data: <?= json_encode($failedProvisioningData) ?>, borderColor: '#e87ba4' },
-            { label: 'Blocked signups', data: <?= json_encode($blockedSignupsData) ?>, borderColor: '#008300' }
+            { label: <?= tj('New') ?>, data: <?= json_encode($growthData) ?>, borderColor: '#2a78d6' },
+            { label: <?= tj('Churned') ?>, data: <?= json_encode($churnedData) ?>, borderColor: '#eb6834' },
+            { label: <?= tj('Suspended') ?>, data: <?= json_encode($suspendedData) ?>, borderColor: '#1baf7a' },
+            { label: <?= tj('Cumulative (Net)') ?>, data: <?= json_encode($cumulativeData) ?>, borderColor: '#eda100' },
+            { label: <?= tj('Failed provisioning') ?>, data: <?= json_encode($failedProvisioningData) ?>, borderColor: '#e87ba4' },
+            { label: <?= tj('Blocked signups') ?>, data: <?= json_encode($blockedSignupsData) ?>, borderColor: '#008300' }
         ].map((ds) => Object.assign(ds, {
             backgroundColor: ds.borderColor,
             borderWidth: 2,
@@ -843,7 +844,7 @@ new Chart(document.getElementById('saFeatureChart'), {
     data: {
         labels: <?= json_encode($featureLabels) ?>,
         datasets: [{
-            label: 'Tenants using',
+            label: <?= tj('Tenants using') ?>,
             data: <?= json_encode($featureData) ?>,
             backgroundColor: '#2a78d6',
             borderRadius: 4,
@@ -875,7 +876,7 @@ document.addEventListener('click', function (e) {
     const fd = new FormData();
     fd.append('_csrf', <?= json_encode(csrf_token()) ?>); fd.append('action', 'resolve_alert'); fd.append('alert_id', b.dataset.resolveAlert);
     fetch('/actions/superadmin_tenant_vendor_customer.php', { method: 'POST', body: fd })
-        .then(r => r.json()).then(j => { if (j.success) location.reload(); else { b.disabled = false; b.textContent = j.message || 'Error'; } })
+        .then(r => r.json()).then(j => { if (j.success) location.reload(); else { b.disabled = false; b.textContent = j.message || <?= tj('Error') ?>; } })
         .catch(() => { b.disabled = false; });
 });
 </script>

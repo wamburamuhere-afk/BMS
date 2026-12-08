@@ -68,7 +68,7 @@ if (!function_exists('requireCashBankAccount')) {
         if ($id <= 0) {
             throw new MoneyPostingException(
                 MONEY_ERR_NO_ACCOUNT,
-                "No $label account was selected. Choose the cash/bank account the money moves through so it is recorded in the books."
+                strtr(t('No {0} account was selected. Choose the cash/bank account the money moves through so it is recorded in the books.'), ['{0}' => $label])
             );
         }
 
@@ -86,13 +86,12 @@ if (!function_exists('requireCashBankAccount')) {
         if (!$row) {
             throw new MoneyPostingException(
                 MONEY_ERR_NOT_CASH_BANK,
-                "The selected $label account (#$id) does not exist."
+                strtr(t('The selected {0} account (#{1}) does not exist.'), ['{0}' => $label, '{1}' => $id])
             );
         }
         throw new MoneyPostingException(
             MONEY_ERR_NOT_CASH_BANK,
-            "\"{$row['account_name']}\" is not an active cash/bank account — money can only move through a Bank or Cash account. "
-            . "Pick a valid $label account or tag this account's Sub Type as Bank/Cash."
+            strtr(t('"{0}" is not an active cash/bank account — money can only move through a Bank or Cash account. Pick a valid {1} account or tag this account\'s Sub Type as Bank/Cash.'), ['{0}' => $row['account_name'], '{1}' => $label])
         );
     }
 }
@@ -134,21 +133,21 @@ if (!function_exists('postOutflowOrFail')) {
         ?int $projectId = null, float $whtAmount = 0.0, ?int $whtAccountId = null
     ): int {
         if ($amount <= 0) {
-            throw new MoneyPostingException(MONEY_ERR_AMOUNT_INVALID, 'Amount must be greater than zero.');
+            throw new MoneyPostingException(MONEY_ERR_AMOUNT_INVALID, t('Amount must be greater than zero.'));
         }
         $src = requireCashBankAccount($pdo, $paidFromAccountId, 'Paid-From');
         if (!$debitAccountId || (int)$debitAccountId <= 0) {
             throw new MoneyPostingException(
                 MONEY_ERR_CONTROL_UNMAPPED,
-                'The offsetting account for this payment (e.g. Accounts Payable / the expense account) is not configured. Ask an admin to set it.'
+                t('The offsetting account for this payment (e.g. Accounts Payable / the expense account) is not configured. Ask an admin to set it.')
             );
         }
         if ($whtAmount > 0) {
             if (!$whtAccountId) {
-                throw new MoneyPostingException(MONEY_ERR_WHT_INVALID, 'Withholding tax was requested but no WHT Payable account is configured.');
+                throw new MoneyPostingException(MONEY_ERR_WHT_INVALID, t('Withholding tax was requested but no WHT Payable account is configured.'));
             }
             if ($whtAmount >= $amount) {
-                throw new MoneyPostingException(MONEY_ERR_WHT_INVALID, 'Withholding tax cannot meet or exceed the payment amount.');
+                throw new MoneyPostingException(MONEY_ERR_WHT_INVALID, t('Withholding tax cannot meet or exceed the payment amount.'));
             }
         }
 
@@ -157,7 +156,7 @@ if (!function_exists('postOutflowOrFail')) {
         if (!$txn) {
             throw new MoneyPostingException(
                 MONEY_ERR_LEDGER_WRITE,
-                'The payment could not be written to the ledger — the double entry did not post. Nothing was saved.'
+                t('The payment could not be written to the ledger — the double entry did not post. Nothing was saved.')
             );
         }
         return (int)$txn;
@@ -178,13 +177,13 @@ if (!function_exists('postInflowOrFail')) {
         ?int $projectId = null
     ): int {
         if ($amount <= 0) {
-            throw new MoneyPostingException(MONEY_ERR_AMOUNT_INVALID, 'Amount must be greater than zero.');
+            throw new MoneyPostingException(MONEY_ERR_AMOUNT_INVALID, t('Amount must be greater than zero.'));
         }
         $dst = requireCashBankAccount($pdo, $receivedIntoAccountId, 'Received-Into');
         if (!$creditAccountId || (int)$creditAccountId <= 0) {
             throw new MoneyPostingException(
                 MONEY_ERR_CONTROL_UNMAPPED,
-                'The income/source account for this receipt is not configured. Ask an admin to set it.'
+                t('The income/source account for this receipt is not configured. Ask an admin to set it.')
             );
         }
 
@@ -193,7 +192,7 @@ if (!function_exists('postInflowOrFail')) {
         if (!$txn) {
             throw new MoneyPostingException(
                 MONEY_ERR_LEDGER_WRITE,
-                'The receipt could not be written to the ledger — the double entry did not post. Nothing was saved.'
+                t('The receipt could not be written to the ledger — the double entry did not post. Nothing was saved.')
             );
         }
         return (int)$txn;

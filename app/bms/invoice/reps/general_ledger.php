@@ -75,7 +75,7 @@ if ($account_id > 0) {
     $_GET = $saved_get;
     $gl = json_decode($raw, true);
     $ok = $gl && !empty($gl['success']);
-    $err = $ok ? '' : ($gl['message'] ?? 'Failed to load report');
+    $err = $ok ? '' : ($gl['message'] ?? t('Failed to load report'));
 }
 
 // Projects dropdown (scoped endpoint, same pattern as TB/BS/CF).
@@ -134,7 +134,7 @@ if (!function_exists('gl_fmt')) {
                         if ($opt['statement'] !== $cur_stmt) {
                             if ($cur_stmt !== '') echo '</optgroup>';
                             $cur_stmt = $opt['statement']; $cur_cat = '';
-                            $group_label = $cur_stmt === 'BS' ? 'Balance Sheet Accounts' : 'Income Statement Accounts';
+                            $group_label = $cur_stmt === 'BS' ? t('Balance Sheet Accounts') : t('Income Statement Accounts');
                             echo '<optgroup label="' . htmlspecialchars($group_label) . '">';
                         }
                     ?>
@@ -156,7 +156,7 @@ if (!function_exists('gl_fmt')) {
             <div class="col-md-3">
                 <label class="form-label small fw-bold"><?= t('Project') ?></label>
                 <select class="form-select form-select-sm" name="project_id">
-                    <option value=""><?= ($ok && empty($gl['data']['meta']['is_admin'])) ? t('All My Projects') : 'All Projects (Consolidated)' ?></option>
+                    <option value=""><?= ($ok && empty($gl['data']['meta']['is_admin'])) ? t('All My Projects') : t('All Projects (Consolidated)') ?></option>
                     <?php foreach ($projects_list as $p): ?>
                         <option value="<?= (int)$p['project_id'] ?>" <?= $project_id === (int)$p['project_id'] ? 'selected' : '' ?>>
                             <?= htmlspecialchars($p['project_name']) ?>
@@ -197,7 +197,7 @@ if (!function_exists('gl_fmt')) {
     <?php if (isset($meta['is_admin']) && $meta['is_admin'] === false): ?>
         <div class="alert alert-secondary border-0 mx-3 mt-3 py-2 d-print-none" style="font-size: 0.85rem;">
             <i class="bi bi-shield-lock me-2"></i>
-            <?= htmlspecialchars(t('Showing your scoped view:')) ?> <?= count($meta['scoped_project_ids'] ?? []) ?> assigned project(s) + untagged company-wide entries.
+            <?= htmlspecialchars(t('Showing your scoped view:')) ?> <?= count($meta['scoped_project_ids'] ?? []) ?> <?= t('assigned project(s) + untagged company-wide entries.') ?>
         </div>
     <?php endif; ?>
 
@@ -226,11 +226,11 @@ if (!function_exists('gl_fmt')) {
         <div class="d-flex justify-content-between align-items-center">
             <div>
                 <small class="text-muted text-uppercase fw-bold"><?= htmlspecialchars(t('Opening Balance')) ?></small>
-                <div class="small text-muted">as of <?= date('d M Y', strtotime($start_date)) ?></div>
+                <div class="small text-muted"><?= t('as of') ?> <?= date('d M Y', strtotime($start_date)) ?></div>
             </div>
             <div class="text-end">
                 <div class="fs-5 fw-bold font-monospace"><?= gl_fmt($open) ?> <?= htmlspecialchars(bmsCompanyCurrency()) ?></div>
-                <small class="text-muted">(<?= $normal === 'debit' ? 'Dr' : 'Cr' ?> natural)</small>
+                <small class="text-muted">(<?= $normal === 'debit' ? 'Dr' : 'Cr' ?> <?= t('natural)') ?></small>
             </div>
         </div>
     </div>
@@ -297,11 +297,11 @@ if (!function_exists('gl_fmt')) {
         <div class="d-flex justify-content-between align-items-center">
             <div>
                 <small class="text-muted text-uppercase fw-bold"><?= htmlspecialchars(t('Closing Balance')) ?></small>
-                <div class="small text-muted">as of <?= date('d M Y', strtotime($end_date)) ?></div>
+                <div class="small text-muted"><?= t('as of') ?> <?= date('d M Y', strtotime($end_date)) ?></div>
             </div>
             <div class="text-end">
                 <div class="fs-4 fw-bold font-monospace text-info"><?= gl_fmt($close) ?> <?= htmlspecialchars(bmsCompanyCurrency()) ?></div>
-                <small class="text-muted">(<?= $normal === 'debit' ? 'Dr' : 'Cr' ?> natural)</small>
+                <small class="text-muted">(<?= $normal === 'debit' ? 'Dr' : 'Cr' ?> <?= t('natural)') ?></small>
             </div>
         </div>
     </div>

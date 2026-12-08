@@ -104,7 +104,7 @@ try {
     if (!$orig)                               { throw new Exception(t('Original sale not found.')); }
     if ((int)$orig['is_return_sale'] === 1)   { throw new Exception(t('Cannot return a return transaction.')); }
     if (!in_array($orig['sale_status'], ['completed', 'partially_refunded'], true)) {
-        throw new Exception(t('Only completed sales can be returned (status: ') . $orig['sale_status'] . ').');
+        throw new Exception(strtr(t('Only completed sales can be returned (status: {0}).'), ['{0}' => $orig['sale_status']]));
     }
 
     $warehouse_id = $orig['warehouse_id'] !== null && $orig['warehouse_id'] !== '' ? (int)$orig['warehouse_id'] : null;
@@ -131,7 +131,7 @@ try {
         $already    = (float)$l['returned_quantity'];
         $returnable = (float)$l['quantity'] - $already;
         if ($rq > $returnable + 0.0001) {
-            throw new Exception("Cannot return {$rq} of '{$l['product_name']}' — only {$returnable} remaining.");
+            throw new Exception(strtr(t('Cannot return {0} of \'{1}\' — only {2} remaining.'), ['{0}' => $rq, '{1}' => $l['product_name'], '{2}' => $returnable]));
         }
         // 2026-11-03 — a part (0.5) may come back only for goods sold by measure (kg, litre …),
         // or when the sale line itself was a part. Half a bottle can't be returned.

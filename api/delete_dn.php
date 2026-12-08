@@ -6,14 +6,14 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canDelete('dn')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to delete delivery notes']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to delete delivery notes')]);
     exit;
 }
 
 try {
     $delivery_id = intval($_POST['delivery_id'] ?? 0);
     $user_id     = $_SESSION['user_id'];
-    if ($delivery_id <= 0) throw new Exception('Invalid DN ID.');
+    if ($delivery_id <= 0) throw new Exception(t('Invalid DN ID.'));
 
     // Phase C — block deletes against DNs on projects not in user scope
     assertScopeForRecord('deliveries', 'delivery_id', $delivery_id);
@@ -21,9 +21,9 @@ try {
     $dn = $pdo->prepare("SELECT * FROM deliveries WHERE delivery_id = ?");
     $dn->execute([$delivery_id]);
     $dn = $dn->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) throw new Exception('Delivery Note not found.');
+    if (!$dn) throw new Exception(t('Delivery Note not found.'));
     if (!isAdmin() && !in_array($dn['status'], ['draft','pending','cancelled'])) {
-        throw new Exception('Only draft, pending, or cancelled DNs can be deleted.');
+        throw new Exception(t('Only draft, pending, or cancelled DNs can be deleted.'));
     }
 
     $pdo->beginTransaction();
@@ -32,7 +32,7 @@ try {
     logActivity($pdo, $user_id, "Delete delivery note", "deleted delivery note #" . $dn['delivery_number'] . " with id $delivery_id");
     $pdo->commit();
 
-    echo json_encode(['success'=>true, 'message'=>'Delivery Note deleted successfully.']);
+    echo json_encode(['success'=>true, 'message'=>t('Delivery Note deleted successfully.')]);
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode(['success'=>false, 'message'=>$e->getMessage()]);

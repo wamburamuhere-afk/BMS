@@ -18,19 +18,19 @@ $users = $pdo->query("SELECT user_id, username FROM users ORDER BY username ASC"
 
 <div class="container-fluid py-4">
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">SYSTEM AUDIT TRAIL REPORT</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">History of system activities &amp; data changes</p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('SYSTEM AUDIT TRAIL REPORT') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('History of system activities & data changes') ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-shield-lock me-2"></i>System Audit Trail</h2>
-            <p class="text-muted mb-0">Activity &amp; data-change history for compliance</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-shield-lock me-2"></i><?= t('System Audit Trail') ?></h2>
+            <p class="text-muted mb-0"><?= t('Activity & data-change history for compliance') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print</button>
+            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
 
@@ -43,14 +43,14 @@ $users = $pdo->query("SELECT user_id, username FROM users ORDER BY username ASC"
                     <input type="date" name="end_date" id="f-to" class="form-control" value="<?= htmlspecialchars($end_date) ?>"></div>
                 <div class="col-md-3"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('User') ?></label>
                     <select name="user_id" id="f-user" class="form-select" style="width:100%">
-                        <option value="">All Staff</option>
+                        <option value=""><?= t('All Staff') ?></option>
                         <?php foreach ($users as $u): ?><option value="<?= (int)$u['user_id'] ?>"><?= safe_output($u['username']) ?></option><?php endforeach; ?>
                     </select></div>
                 <div class="col-md-2"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Log Type') ?></label>
                     <select name="log_type" id="f-type" class="form-select" style="width:100%">
-                        <option value="">Both Types</option>
-                        <option value="activity">Activity</option>
-                        <option value="audit">Audit (Data Changes)</option>
+                        <option value=""><?= t('Both Types') ?></option>
+                        <option value="activity"><?= t('Activity') ?></option>
+                        <option value="audit"><?= t('Audit (Data Changes)') ?></option>
                     </select></div>
                 <div class="col-md-2"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Action') ?></label>
                     <input type="text" name="action" id="f-action" class="form-control" placeholder="<?= t('Login, Delete…') ?>"></div>
@@ -62,17 +62,17 @@ $users = $pdo->query("SELECT user_id, username FROM users ORDER BY username ASC"
     <div class="row g-3 mb-4" id="summaryCards">
         <?php foreach ([['Total Entries','stat-total'],['Activity Logs','stat-activity'],['Audit Logs','stat-audit'],['Date Range','stat-range']] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;font-size:<?= $c[1]==='stat-range'?'.95rem':'1.5rem' ?>;">—</h4></div></div></div>
         <?php endforeach; ?>
     </div>
 
     <div class="alert d-print-none" id="capNote" style="display:none;background:#cfe2ff;color:#084298;border:1px solid #b6ccfe;border-radius:10px;font-size:.85rem;">
-        <i class="bi bi-info-circle me-1"></i> Showing the 2,000 most recent entries for this filter. Narrow the date range or filters to see older entries.
+        <i class="bi bi-info-circle me-1"></i> <?= t('Showing the 2,000 most recent entries for this filter. Narrow the date range or filters to see older entries.') ?>
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
-        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-list-columns-reverse me-2"></i>Audit Trail</h6></div>
+        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-list-columns-reverse me-2"></i><?= t('Audit Trail') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="auditTable">
                 <thead class="table-light"><tr>
@@ -122,7 +122,7 @@ $(function () {
     const table = $('#auditTable').DataTable({
         responsive: false, scrollX: false, pageLength: 50, order: [[0, 'asc']],
         dom: 'rtip', columnDefs: [{ targets: 3, className: 'text-center' }],
-        language: { emptyTable: 'No log entries for this filter.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('No log entries for this filter.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
 
     function loadReport() {
@@ -132,7 +132,7 @@ $(function () {
             action: $('#f-action').val() || ''
         };
         $.getJSON(DATA_URL, params).done(function (res) {
-            if (!res || !res.success) { Swal.fire({ icon:'error', title:'Error', text:(res&&res.message)||'Could not load the trail.' }); return; }
+            if (!res || !res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:(res&&res.message)||<?= tj('Could not load the trail.') ?> }); return; }
             const s = res.summary;
             $('#stat-total').text(Number(s.total).toLocaleString());
             $('#stat-activity').text(Number(s.activity).toLocaleString());
@@ -150,7 +150,7 @@ $(function () {
                 esc(r.ip_address || '—')
             ]));
             table.draw();
-        }).fail(() => Swal.fire({ icon:'error', title:'Error', text:'Server error loading the trail.' }));
+        }).fail(() => Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error loading the trail.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

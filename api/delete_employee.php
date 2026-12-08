@@ -15,13 +15,13 @@ require_once __DIR__ . '/../core/employee_status.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canDelete('employees')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete employees']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete employees')]);
     exit();
 }
 
@@ -61,7 +61,7 @@ try {
         "deleted (inactivated) employee \"{$emp_name}\" with id {$employee_id}");
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Employee deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Employee deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) {

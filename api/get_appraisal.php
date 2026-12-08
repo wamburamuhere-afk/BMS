@@ -5,10 +5,10 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('hr_performance')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $appraisal_id = intval($_GET['appraisal_id'] ?? $_GET['id'] ?? 0);
-if (!$appraisal_id) { echo json_encode(['success' => false, 'message' => 'Appraisal ID is required']); exit; }
+if (!$appraisal_id) { echo json_encode(['success' => false, 'message' => t('Appraisal ID is required')]); exit; }
 
 if (function_exists('assertScopeForEmployeeRecord')) {
     assertScopeForEmployeeRecord('employee_appraisals', 'appraisal_id', $appraisal_id);
@@ -29,7 +29,7 @@ try {
     ");
     $stmt->execute([$appraisal_id]);
     $appraisal = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$appraisal) { echo json_encode(['success' => false, 'message' => 'Appraisal not found']); exit; }
+    if (!$appraisal) { echo json_encode(['success' => false, 'message' => t('Appraisal not found')]); exit; }
 
     $items = $pdo->prepare("
         SELECT it.item_id, it.indicator_id, it.expected_rating, it.actual_rating, it.comment,
@@ -47,5 +47,5 @@ try {
 } catch (Exception $e) {
     error_log("get_appraisal error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

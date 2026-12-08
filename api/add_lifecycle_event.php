@@ -20,14 +20,14 @@ if (!isAuthenticated()) {
 // 2. Permission check
 if (!canCreate('employee_lifecycle')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to record HR actions']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to record HR actions')]);
     exit;
 }
 
 // 3. Method check
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -46,14 +46,14 @@ try {
     $notice_date = trim($_POST['notice_date'] ?? '');
 
     $valid_types = ['promotion', 'demotion', 'transfer', 'award', 'warning', 'complaint', 'resignation', 'termination', 'leadership'];
-    if (!$employee_id) throw new Exception('Employee is required');
-    if (!in_array($event_type, $valid_types, true)) throw new Exception('Invalid event type');
-    if (!$event_date || !strtotime($event_date)) throw new Exception('A valid event date is required');
-    if ($title === '') throw new Exception('Title is required');
+    if (!$employee_id) throw new Exception(t('Employee is required'));
+    if (!in_array($event_type, $valid_types, true)) throw new Exception(t('Invalid event type'));
+    if (!$event_date || !strtotime($event_date)) throw new Exception(t('A valid event date is required'));
+    if ($title === '') throw new Exception(t('Title is required'));
     if ($end_date !== '' && (!strtotime($end_date) || strtotime($end_date) < strtotime($event_date))) {
-        throw new Exception('End date must be a valid date on or after the event date');
+        throw new Exception(t('End date must be a valid date on or after the event date'));
     }
-    if ($notice_date !== '' && !strtotime($notice_date)) throw new Exception('Notice date is not a valid date');
+    if ($notice_date !== '' && !strtotime($notice_date)) throw new Exception(t('Notice date is not a valid date'));
 
     // Project-scope gate — the target employee must be in the caller's scope
     if (function_exists('assertScopeForEmployee')) {
@@ -64,7 +64,7 @@ try {
     $stmt = $pdo->prepare("SELECT * FROM employees WHERE employee_id = ? AND (status IS NULL OR status != 'deleted')");
     $stmt->execute([$employee_id]);
     $employee = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$employee) throw new Exception('Employee not found');
+    if (!$employee) throw new Exception(t('Employee not found'));
 
     // An inactive employee has no ongoing employment relationship left to
     // promote, transfer, award, warn, or terminate again — this is history
@@ -89,30 +89,30 @@ try {
     switch ($event_type) {
         case 'promotion':
         case 'demotion':
-            if (!$new_designation_id) throw new Exception('New designation is required for a ' . $event_type);
+            if (!$new_designation_id) throw new Exception(t('New designation is required for a ') . $event_type);
             $chk = $pdo->prepare("SELECT designation_id FROM designations WHERE designation_id = ? AND status = 'active'");
             $chk->execute([$new_designation_id]);
-            if (!$chk->fetch()) throw new Exception('Selected designation does not exist or is inactive');
-            if ($new_salary !== null && $new_salary < 0) throw new Exception('New salary cannot be negative');
+            if (!$chk->fetch()) throw new Exception(t('Selected designation does not exist or is inactive'));
+            if ($new_salary !== null && $new_salary < 0) throw new Exception(t('New salary cannot be negative'));
             break;
 
         case 'transfer':
             if (!$new_department_id && !$new_project_id) {
-                throw new Exception('A transfer needs a new department and/or a new project');
+                throw new Exception(t('A transfer needs a new department and/or a new project'));
             }
             if ($new_department_id) {
                 $chk = $pdo->prepare("SELECT department_id FROM departments WHERE department_id = ? AND status = 'active'");
                 $chk->execute([$new_department_id]);
-                if (!$chk->fetch()) throw new Exception('Selected department does not exist or is inactive');
+                if (!$chk->fetch()) throw new Exception(t('Selected department does not exist or is inactive'));
             }
             if ($new_project_id) {
                 $chk = $pdo->prepare("SELECT project_id FROM projects WHERE project_id = ?");
                 $chk->execute([$new_project_id]);
-                if (!$chk->fetch()) throw new Exception('Selected project does not exist');
+                if (!$chk->fetch()) throw new Exception(t('Selected project does not exist'));
                 // Destination project must also be in the caller's scope
                 if (function_exists('userCan') && !userCan('project', $new_project_id)) {
                     http_response_code(403);
-                    echo json_encode(['success' => false, 'message' => 'Access denied: the destination project is not in your assigned scope.']);
+                    echo json_encode(['success' => false, 'message' => t('Access denied: the destination project is not in your assigned scope.')]);
                     exit;
                 }
             }
@@ -120,35 +120,35 @@ try {
 
         case 'warning':
             if (!in_array($severity, ['verbal', 'written', 'final'], true)) {
-                throw new Exception('Warning severity must be verbal, written or final');
+                throw new Exception(t('Warning severity must be verbal, written or final'));
             }
             break;
 
         case 'complaint':
-            if ($complainant === '') throw new Exception('Complainant is required for a complaint');
+            if ($complainant === '') throw new Exception(t('Complainant is required for a complaint'));
             break;
 
         case 'resignation':
-            if ($end_date === '') throw new Exception('Last working day (end date) is required for a resignation');
+            if ($end_date === '') throw new Exception(t('Last working day (end date) is required for a resignation'));
             break;
 
         case 'termination':
-            if ($termination_type === '') throw new Exception('Termination type is required');
+            if ($termination_type === '') throw new Exception(t('Termination type is required'));
             break;
 
         case 'leadership':
             // employee_id is the new LEADER (validated required above).
-            if (!$new_department_id) throw new Exception('A department is required to assign leadership');
+            if (!$new_department_id) throw new Exception(t('A department is required to assign leadership'));
             $chk = $pdo->prepare("SELECT department_id FROM departments WHERE department_id = ? AND status = 'active'");
             $chk->execute([$new_department_id]);
-            if (!$chk->fetch()) throw new Exception('Selected department does not exist or is inactive');
+            if (!$chk->fetch()) throw new Exception(t('Selected department does not exist or is inactive'));
             if ($leadership_assistant_id !== null) {
                 if ($leadership_assistant_id === $employee_id) {
-                    throw new Exception('The assistant leader must be a different employee from the leader');
+                    throw new Exception(t('The assistant leader must be a different employee from the leader'));
                 }
                 $chk = $pdo->prepare("SELECT employee_id FROM employees WHERE employee_id = ? AND (status IS NULL OR status != 'deleted')");
                 $chk->execute([$leadership_assistant_id]);
-                if (!$chk->fetch()) throw new Exception('Selected assistant leader was not found');
+                if (!$chk->fetch()) throw new Exception(t('Selected assistant leader was not found'));
             }
             break;
     }
@@ -162,11 +162,11 @@ try {
     // ── Optional attachment (security §19 — all five steps) ────────────────
     $attachment_name = null;
     if (!empty($_FILES['attachment']) && $_FILES['attachment']['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK) throw new Exception('Attachment upload failed');
+        if ($_FILES['attachment']['error'] !== UPLOAD_ERR_OK) throw new Exception(t('Attachment upload failed'));
 
         $ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
         $allowed_ext = ['pdf', 'doc', 'docx', 'xls', 'xlsx', 'jpg', 'jpeg', 'png', 'gif'];
-        if (!in_array($ext, $allowed_ext, true)) throw new Exception('Attachment file type not allowed');
+        if (!in_array($ext, $allowed_ext, true)) throw new Exception(t('Attachment file type not allowed'));
 
         $finfo = new finfo(FILEINFO_MIME_TYPE);
         $real_mime = $finfo->file($_FILES['attachment']['tmp_name']);
@@ -177,16 +177,16 @@ try {
             'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'image/jpeg', 'image/png', 'image/gif'
         ];
-        if (!in_array($real_mime, $allowed_mime, true)) throw new Exception('Attachment content does not match allowed types');
+        if (!in_array($real_mime, $allowed_mime, true)) throw new Exception(t('Attachment content does not match allowed types'));
 
-        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception('Attachment exceeds the 10MB size limit');
+        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception(t('Attachment exceeds the 10MB size limit'));
 
         $safe_name = bin2hex(random_bytes(16)) . '.' . $ext;
         $target_dir = __DIR__ . '/../uploads/lifecycle/';
         if (!is_dir($target_dir)) mkdir($target_dir, 0755, true);
         assertUploadWithinQuota($pdo, (int)$_FILES['attachment']['size']);
         if (!move_uploaded_file($_FILES['attachment']['tmp_name'], $target_dir . $safe_name)) {
-            throw new Exception('Attachment upload failed');
+            throw new Exception(t('Attachment upload failed'));
         }
         $attachment_path = 'uploads/lifecycle/' . $safe_name;
         $attachment_name = $_FILES['attachment']['name'];
@@ -264,7 +264,7 @@ try {
 
     $pdo->commit();
     $msg = $leadership_applied
-        ? 'Department leadership updated'
+        ? t('Department leadership updated')
         : ucfirst($event_type) . ' recorded and awaiting approval';
     echo json_encode(['success' => true, 'message' => $msg, 'event_id' => $event_id]);
 

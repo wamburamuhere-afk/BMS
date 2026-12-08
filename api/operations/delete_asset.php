@@ -20,19 +20,19 @@ require_once __DIR__ . '/../../core/expense_posting.php';   // accrualEntryId / 
 global $pdo;
 
 if (!isAuthenticated()) {
-    echo json_encode(["success" => false, "message" => "Unauthorized access"]);
+    echo json_encode(["success" => false, "message" => t('Unauthorized access')]);
     exit;
 }
 
 if (!canDelete('assets')) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access Denied: you do not have permission to delete assets"]);
+    echo json_encode(["success" => false, "message" => t('Access Denied: you do not have permission to delete assets')]);
     exit;
 }
 
 $asset_id = (int)($_POST['asset_id'] ?? 0);
 if (!$asset_id) {
-    echo json_encode(["success" => false, "message" => "Asset ID is required"]);
+    echo json_encode(["success" => false, "message" => t('Asset ID is required')]);
     exit;
 }
 
@@ -41,11 +41,11 @@ try {
     $a->execute([$asset_id]);
     $asset = $a->fetch(PDO::FETCH_ASSOC);
     if (!$asset) {
-        echo json_encode(["success" => false, "message" => "Asset not found"]);
+        echo json_encode(["success" => false, "message" => t('Asset not found')]);
         exit;
     }
     if ($asset['status'] === 'deleted') {
-        echo json_encode(["success" => false, "message" => "This asset is already deleted"]);
+        echo json_encode(["success" => false, "message" => t('This asset is already deleted')]);
         exit;
     }
 
@@ -57,7 +57,7 @@ try {
     if ($depCount > 0 || $dispCount > 0 || in_array($asset['status'], ['disposed', 'written_off'], true)) {
         http_response_code(409);
         echo json_encode(["success" => false, "message" =>
-            "This asset has posted depreciation or disposal entries and cannot be deleted. Dispose the asset instead — that keeps the ledger history intact."]);
+            t('This asset has posted depreciation or disposal entries and cannot be deleted. Dispose the asset instead — that keeps the ledger history intact.')]);
         exit;
     }
 
@@ -82,7 +82,7 @@ try {
     logActivity($pdo, $user_id, "Delete asset",
         "deleted asset {$asset['asset_code']} with id $asset_id — soft-deleted; capitalisation entry reversed if present");
 
-    echo json_encode(["success" => true, "message" => "Asset deleted successfully"]);
+    echo json_encode(["success" => true, "message" => t('Asset deleted successfully')]);
 } catch (Throwable $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log("delete_asset error: " . $e->getMessage());

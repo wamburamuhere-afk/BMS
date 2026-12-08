@@ -21,13 +21,13 @@ if ($method === 'POST') {
         
         echo json_encode([
             'success' => true,
-            'message' => 'Cart updated',
+            'message' => t('Cart updated'),
             'timestamp' => $_SESSION['pos_cart_updated']
         ]);
     } else {
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid data'
+            'message' => t('Invalid data')
         ]);
     }
     
@@ -67,6 +67,6 @@ if ($method === 'POST') {
 } else {
     echo json_encode([
         'success' => false,
-        'message' => 'Method not allowed'
+        'message' => t('Method not allowed')
     ]);
 }

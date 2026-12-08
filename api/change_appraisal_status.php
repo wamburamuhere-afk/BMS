@@ -10,16 +10,16 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $appraisal_id  = intval($_POST['appraisal_id'] ?? 0);
 $action        = trim($_POST['action'] ?? '');
 $reject_reason = trim($_POST['reject_reason'] ?? '');
 
-if (!$appraisal_id) { echo json_encode(['success' => false, 'message' => 'Appraisal ID is required']); exit; }
-if (!in_array($action, ['submit', 'approve', 'reject'], true)) { echo json_encode(['success' => false, 'message' => 'Invalid action']); exit; }
-if ($action === 'reject' && $reject_reason === '') { echo json_encode(['success' => false, 'message' => 'A reason is required to reject']); exit; }
+if (!$appraisal_id) { echo json_encode(['success' => false, 'message' => t('Appraisal ID is required')]); exit; }
+if (!in_array($action, ['submit', 'approve', 'reject'], true)) { echo json_encode(['success' => false, 'message' => t('Invalid action')]); exit; }
+if ($action === 'reject' && $reject_reason === '') { echo json_encode(['success' => false, 'message' => t('A reason is required to reject')]); exit; }
 
 if (function_exists('assertScopeForEmployeeRecord')) {
     assertScopeForEmployeeRecord('employee_appraisals', 'appraisal_id', $appraisal_id);
@@ -30,7 +30,7 @@ $verbPerm = ['submit' => 'canSubmit', 'approve' => 'canApprove', 'reject' => 'ca
 $fn = $verbPerm[$action];
 if (!$fn('hr_performance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => t('You do not have permission to ') . $action . ' appraisals']);
+    echo json_encode(['success' => false, 'message' => strtr(t('You do not have permission to {0} appraisals'), ['{0}' => $action])]);
     exit;
 }
 
@@ -48,7 +48,7 @@ try {
     if (!$ap) throw new Exception(t('Appraisal not found'));
 
     $cur = $ap['status'];
-    if (!isset($transitions[$cur][$action])) throw new Exception("Cannot $action an appraisal that is '$cur'");
+    if (!isset($transitions[$cur][$action])) throw new Exception(strtr(t('Cannot {0} an appraisal that is \'{1}\''), ['{0}' => $action, '{1}' => $cur]));
     $new = $transitions[$cur][$action];
 
     // Segregation of duties — cannot approve your own appraisal (admins exempt)
@@ -64,7 +64,7 @@ try {
     if ($action === 'submit') {
         $pdo->prepare("UPDATE employee_appraisals SET status='submitted', updated_by=? WHERE appraisal_id=?")
             ->execute([$_SESSION['user_id'], $appraisal_id]);
-        $message = 'Appraisal submitted';
+        $message = t('Appraisal submitted');
         $newVals = ['status' => 'submitted'];
 
     } elseif ($action === 'approve') {
@@ -75,13 +75,13 @@ try {
         $avg = $avg !== null ? (float)$avg : null;
         $pdo->prepare("UPDATE employee_appraisals SET status='approved', overall_rating=?, approved_by=?, approved_at=NOW(), updated_by=? WHERE appraisal_id=?")
             ->execute([$avg, $_SESSION['user_id'], $_SESSION['user_id'], $appraisal_id]);
-        $message = 'Appraisal approved (overall ' . ($avg !== null ? number_format($avg, 2) : 'n/a') . '/5)';
+        $message = strtr(t('Appraisal approved (overall {0}/5)'), ['{0}' => (($avg!==null?number_format($avg,2):'n/a'))]);
         $newVals = ['status' => 'approved', 'overall_rating' => $avg];
 
     } else { // reject
         $pdo->prepare("UPDATE employee_appraisals SET status='rejected', reject_reason=?, approved_by=?, approved_at=NOW(), updated_by=? WHERE appraisal_id=?")
             ->execute([$reject_reason, $_SESSION['user_id'], $_SESSION['user_id'], $appraisal_id]);
-        $message = 'Appraisal rejected';
+        $message = t('Appraisal rejected');
         $newVals = ['status' => 'rejected', 'reject_reason' => $reject_reason];
     }
 

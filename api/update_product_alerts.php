@@ -10,12 +10,12 @@ ini_set('display_errors', 0);
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!isAdmin() && !canEdit('products')) {
-    echo json_encode(['success' => false, 'message' => 'Insufficient permissions to update alert settings']);
+    echo json_encode(['success' => false, 'message' => t('Insufficient permissions to update alert settings')]);
     exit();
 }
 
@@ -26,7 +26,7 @@ $max_stock_level= floatval($_POST['max_stock_level'] ?? 0);
 $email_alerts   = isset($_POST['email_alerts']) ? 1 : 0;
 
 if (!$product_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid product ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid product ID')]);
     exit();
 }
 
@@ -42,7 +42,7 @@ try {
     $product = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$product) {
-        echo json_encode(['success' => false, 'message' => 'Product not found']);
+        echo json_encode(['success' => false, 'message' => t('Product not found')]);
         exit();
     }
 
@@ -71,10 +71,10 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Alert settings updated successfully'
+        'message' => t('Alert settings updated successfully')
     ]);
 
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

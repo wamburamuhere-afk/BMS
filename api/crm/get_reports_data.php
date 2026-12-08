@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../core/project_scope.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('crm_reports')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('crm_reports')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $report    = trim($_GET['report'] ?? '');
 $from      = preg_match('/^\d{4}-\d{2}-\d{2}$/', $_GET['from'] ?? '') ? $_GET['from'] : date('Y-01-01');
@@ -13,7 +13,7 @@ $project_id = (isset($_GET['project_id']) && $_GET['project_id'] !== '') ? (int)
 
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
     exit;
 }
 
@@ -194,10 +194,10 @@ try {
             break;
 
         default:
-            echo json_encode(['success' => false, 'message' => 'Unknown report type']);
+            echo json_encode(['success' => false, 'message' => t('Unknown report type')]);
     }
 } catch (PDOException $e) {
     error_log('get_reports_data error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

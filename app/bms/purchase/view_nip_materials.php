@@ -29,7 +29,7 @@ $stmt->execute([$product_id]);
 $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$row) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Non-Inventory product not found.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Non-Inventory product not found.') . "</div></div>";
     includeFooter();
     exit();
 }
@@ -86,8 +86,8 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-4 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('nip_materials') ?>">Materials</a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('nip_materials') ?>"><?= t('Materials') ?></a></li>
             <li class="breadcrumb-item active"><?= htmlspecialchars($row['product_name']) ?></li>
         </ol>
     </nav>
@@ -107,10 +107,10 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
         </div>
         <div class="d-flex gap-2">
             <a href="<?= getUrl('nip_materials') ?>" class="btn btn-light border fw-bold">
-                <i class="bi bi-arrow-left me-1"></i> Back to List
+                <i class="bi bi-arrow-left me-1"></i> <?= t('Back to List') ?>
             </a>
             <button class="btn btn-primary px-4 shadow-sm fw-bold" onclick="location.reload()">
-                <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+                <i class="bi bi-arrow-clockwise me-1"></i> <?= t('Refresh') ?>
             </button>
         </div>
     </div>
@@ -120,13 +120,13 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
         <?php 
         $logo = get_setting('company_logo');
         if ($logo): ?>
-            <img src="<?= getUrl($logo) ?>" alt="Logo" height="60" class="mb-3">
+            <img src="<?= getUrl($logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" height="60" class="mb-3">
         <?php endif; ?>
         <h2 class="fw-bold text-primary mb-1"><?= get_setting('company_name', 'BMS') ?></h2>
-        <h4 class="text-dark fw-bold">Material Specification Sheet</h4>
+        <h4 class="text-dark fw-bold"><?= t('Material Specification Sheet') ?></h4>
         <div class="text-muted small">
-            Product: <span class="text-dark fw-bold"><?= htmlspecialchars($row['product_name']) ?></span> | 
-            Date: <?= date('d M, Y') ?>
+            <?= t('Product:') ?> <span class="text-dark fw-bold"><?= htmlspecialchars($row['product_name']) ?></span> | 
+            <?= t('Date:') ?> <?= date('d M, Y') ?>
         </div>
         <hr class="mt-3">
     </div>
@@ -135,7 +135,7 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
     <div class="row g-3 mb-4">
         <div class="col-md-3">
             <div class="card border shadow-sm p-3 h-100 text-center">
-                <div class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Project</div>
+                <div class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;"><?= t('Project') ?></div>
                 <div class="fw-bold fs-5 text-dark"><?= htmlspecialchars($row['project_name']) ?></div>
             </div>
         </div>
@@ -147,13 +147,13 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
         </div>
         <div class="col-md-3">
             <div class="card border shadow-sm p-3 h-100 text-center">
-                <div class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Selling Price</div>
+                <div class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;"><?= t('Selling Price') ?></div>
                 <div class="fw-bold fs-5 text-primary"><?= format_currency($row['selling_price']) ?></div>
             </div>
         </div>
         <div class="col-md-3">
             <div class="card border shadow-sm p-3 h-100 text-center">
-                <div class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;">Tax Rate</div>
+                <div class="text-muted small text-uppercase fw-bold mb-1" style="font-size: 0.7rem;"><?= t('Tax Rate') ?></div>
                 <div class="fw-bold fs-5 text-dark"><?= htmlspecialchars($row['tax_name']) ?> (<?= $row['tax_rate'] ?>%)</div>
             </div>
         </div>
@@ -162,20 +162,20 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
     <!-- 3. Controls Row (Below cards, Left aligned, Small white buttons) -->
     <div class="d-flex align-items-center gap-2 mb-4 d-print-none">
         <button class="btn btn-sm btn-white border bg-white shadow-sm px-3 fw-bold" onclick="exportNIPDetailPDF()" style="font-size: 0.78rem; height: 32px;">
-            <i class="bi bi-file-earmark-pdf me-1 text-danger"></i> Export PDF
+            <i class="bi bi-file-earmark-pdf me-1 text-danger"></i> <?= t('Export PDF') ?>
         </button>
         <button class="btn btn-sm btn-white border bg-white shadow-sm px-3 fw-bold" onclick="window.print()" style="font-size: 0.78rem; height: 32px;">
-            <i class="bi bi-printer me-1 text-primary"></i> Print Details
+            <i class="bi bi-printer me-1 text-primary"></i> <?= t('Print Details') ?>
         </button>
         <div class="d-flex align-items-center gap-1 border rounded bg-white px-2 shadow-sm" style="height: 32px;">
-            <span class="text-muted" style="font-size: 0.72rem;">Show:</span>
+            <span class="text-muted" style="font-size: 0.72rem;"><?= t('Show:') ?></span>
             <select class="form-select form-select-sm border-0 p-0" id="nipPerPage" style="width: auto; font-size: 0.75rem; background: none; cursor: pointer;">
                 <option value="5">5</option>
                 <option value="10" selected>10</option>
                 <option value="25">25</option>
                 <option value="50">50</option>
                 <option value="100">100</option>
-                <option value="all">All</option>
+                <option value="all"><?= t('All') ?></option>
             </select>
         </div>
     </div>
@@ -184,7 +184,7 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
     <div class="card shadow-sm border-0 mb-5">
         <div class="card-header bg-primary text-white py-3">
             <h5 class="card-title mb-0 fw-bold">
-                <i class="bi bi-list-check me-2"></i>Material Components (<?= count($components) ?>)
+                <i class="bi bi-list-check me-2"></i><?= t('Material Components (') ?><?= count($components) ?>)
             </h5>
         </div>
         <div class="card-body p-0">
@@ -192,11 +192,11 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
                 <table class="table table-hover align-middle mb-0" id="nipComponentTable">
                     <thead class="bg-light">
                         <tr class="small text-uppercase fw-bold">
-                            <th class="ps-4 py-3" style="width: 8%;">S/No</th>
-                            <th style="width: 42%;">Component Name</th>
-                            <th style="width: 15%;" class="text-center">Unit</th>
-                            <th style="width: 15%;" class="text-end">Qty / Unit</th>
-                            <th style="width: 20%;" class="text-end pe-4">Total Qty</th>
+                            <th class="ps-4 py-3" style="width: 8%;"><?= t('S/No') ?></th>
+                            <th style="width: 42%;"><?= t('Component Name') ?></th>
+                            <th style="width: 15%;" class="text-center"><?= t('Unit') ?></th>
+                            <th style="width: 15%;" class="text-end"><?= t('Qty / Unit') ?></th>
+                            <th style="width: 20%;" class="text-end pe-4"><?= t('Total Qty') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -204,7 +204,7 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
                         <tr>
                             <td colspan="5" class="text-center py-5 text-muted">
                                 <i class="bi bi-inbox fs-1 opacity-25 d-block mb-2"></i>
-                                No material components linked to this product.
+                                <?= t('No material components linked to this product.') ?>
                             </td>
                         </tr>
                         <?php else: ?>
@@ -271,7 +271,7 @@ $(document).ready(function() {
         // Generate Buttons
         let btnHtml = '';
         if (totalPages > 1) {
-            btnHtml = '<span class="text-muted small me-2 align-self-center">Show</span>';
+            btnHtml = '<span class="text-muted small me-2 align-self-center">'+<?= tj('Show') ?>+'</span>';
             for (let p = 1; p <= totalPages; p++) {
                 const activeClass = p === detailCurrentPage ? 'btn-secondary shadow-sm' : 'btn-outline-secondary';
                 btnHtml += `<button class="btn btn-sm ${activeClass} fw-bold me-1" onclick="goToDetailPage(${p})" style="min-width:32px; border-radius: 4px;">${p}</button>`;
@@ -301,8 +301,8 @@ async function exportNIPDetailPDF() {
     const pageHeight = doc.internal.pageSize.getHeight();
 
     Swal.fire({
-        title: 'Preparing PDF...',
-        text: 'Creating a high-quality material specification sheet.',
+        title: <?= tj('Preparing PDF...') ?>,
+        text: <?= tj('Creating a high-quality material specification sheet.') ?>,
         icon: 'info',
         allowOutsideClick: false,
         didOpen: () => { Swal.showLoading(); }

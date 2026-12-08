@@ -49,7 +49,7 @@ if (!function_exists('approve_pr_adjust_stock')) {
                     $stmtPName = $pdo->prepare("SELECT product_name FROM products WHERE product_id = ?");
                     $stmtPName->execute([$product_id]);
                     $pName = $stmtPName->fetchColumn();
-                    throw new Exception("Insufficient stock for '$pName' in this warehouse. Required: $qty, Available: $currentVal.");
+                    throw new Exception(strtr(t('Insufficient stock for \'{0}\' in this warehouse. Required: {1}, Available: {2}.'), ['{0}' => $pName, '{1}' => $qty, '{2}' => $currentVal]));
                 }
             }
 
@@ -91,13 +91,13 @@ if (!isAuthenticated()) {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 if (!canApprove('purchase_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to approve purchase returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to approve purchase returns')]);
     exit;
 }
 
@@ -106,7 +106,7 @@ try {
 
     $id = intval($_POST['return_id'] ?? $_POST['id'] ?? 0);
     if (!$id) {
-        throw new Exception("Missing purchase return ID");
+        throw new Exception(t('Missing purchase return ID'));
     }
 
     assertScopeForRecord('purchase_returns', 'purchase_return_id', $id);
@@ -118,10 +118,10 @@ try {
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$row) {
-        throw new Exception("Purchase return not found");
+        throw new Exception(t('Purchase return not found'));
     }
     if ($row['status'] !== 'reviewed') {
-        throw new Exception("Only a reviewed purchase return can be approved (current status: " . ucfirst($row['status']) . ").");
+        throw new Exception(strtr(t('Only a reviewed purchase return can be approved (current status: {0}).'), ['{0}' => ucfirst($row['status'])]));
     }
 
     $actor = workflowActorSnapshot();
@@ -155,7 +155,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Approve Purchase Return',
         "{$actor['name']} approved Purchase Return #{$row['return_number']}");
 
-    $response = ['success' => true, 'message' => 'Purchase Return approved.'];
+    $response = ['success' => true, 'message' => t('Purchase Return approved.')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';
     }

@@ -27,8 +27,9 @@ if (!function_exists('aiButton')) {
      * Render a ✨ Generate button bound to a target field id. Returns '' when AI
      * is unavailable. Also injects the shared modal+JS once per page.
      */
-    function aiButton(string $targetFieldId, string $fieldType = 'text', string $label = 'Generate with AI'): string
+    function aiButton(string $targetFieldId, string $fieldType = 'text', string $label = ''): string
     {
+        if ($label === '') $label = t('Generate with AI');
         if (!aiWidgetAvailable()) return '';
         $html = '<button type="button" class="btn btn-sm btn-outline-primary ai-gen-btn" '
               . 'data-ai-target="' . htmlspecialchars($targetFieldId, ENT_QUOTES) . '" '

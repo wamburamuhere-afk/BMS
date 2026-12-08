@@ -41,7 +41,7 @@ try {
 } catch (Exception $e) {
     echo json_encode([
         'success' => false,
-        'message' => 'Error loading accounts: ' . $e->getMessage()
+        'message' => strtr(t('Error loading accounts: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }
 ?>

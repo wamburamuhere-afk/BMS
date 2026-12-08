@@ -30,7 +30,7 @@ if (!$security->validateSession()) {
     http_response_code(401);
     echo json_encode([
         'success' => false,
-        'message' => 'Unauthorized: Session expired or invalid'
+        'message' => t('Unauthorized: Session expired or invalid')
     ]);
     exit;
 }
@@ -90,7 +90,7 @@ try {
             http_response_code(404);
             echo json_encode([
                 'success' => false,
-                'message' => 'Invalid action'
+                'message' => t('Invalid action')
             ]);
     }
     
@@ -99,7 +99,7 @@ try {
     http_response_code(500);
     echo json_encode([
         'success' => false,
-        'message' => 'Internal server error'
+        'message' => t('Internal server error')
     ]);
 }
 
@@ -114,7 +114,7 @@ function handleGetProducts() {
         http_response_code(429);
         echo json_encode([
             'success' => false,
-            'message' => 'Too many requests. Please try again later.'
+            'message' => t('Too many requests. Please try again later.')
         ]);
         return;
     }
@@ -146,7 +146,7 @@ function handleGetProduct() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid product ID'
+            'message' => t('Invalid product ID')
         ]);
         return;
     }
@@ -176,7 +176,7 @@ function handleProcessSale() {
         http_response_code(429);
         echo json_encode([
             'success' => false,
-            'message' => 'Too many sale attempts. Please wait.'
+            'message' => t('Too many sale attempts. Please wait.')
         ]);
         return;
     }
@@ -188,7 +188,7 @@ function handleProcessSale() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Validation failed',
+            'message' => t('Validation failed'),
             'errors' => $validation['errors']
         ]);
         return;
@@ -209,7 +209,7 @@ function handleProcessSale() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid sale data',
+            'message' => t('Invalid sale data'),
             'errors' => $inputValidation['errors']
         ]);
         return;
@@ -262,7 +262,7 @@ function handleHoldSale() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Validation failed',
+            'message' => t('Validation failed'),
             'errors' => $validation['errors']
         ]);
         return;
@@ -317,7 +317,7 @@ function handleLoadHeldSale() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid hold ID'
+            'message' => t('Invalid hold ID')
         ]);
         return;
     }
@@ -334,7 +334,7 @@ function handleLoadHeldSale() {
             http_response_code(404);
             echo json_encode([
                 'success' => false,
-                'message' => 'Held sale not found'
+                'message' => t('Held sale not found')
             ]);
             return;
         }
@@ -365,7 +365,7 @@ function handleLoadHeldSale() {
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => 'Failed to load held sale'
+            'message' => t('Failed to load held sale')
         ]);
     }
 }
@@ -382,7 +382,7 @@ function handleDeleteHeldSale() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Validation failed',
+            'message' => t('Validation failed'),
             'errors' => $validation['errors']
         ]);
         return;
@@ -408,7 +408,7 @@ function handleDeleteHeldSale() {
 
         echo json_encode([
             'success' => true,
-            'message' => 'Held sale deleted'
+            'message' => t('Held sale deleted')
         ]);
         
     } catch (PDOException $e) {
@@ -416,7 +416,7 @@ function handleDeleteHeldSale() {
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => 'Failed to delete held sale'
+            'message' => t('Failed to delete held sale')
         ]);
     }
 }
@@ -433,7 +433,7 @@ function handleCheckStock() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid product ID'
+            'message' => t('Invalid product ID')
         ]);
         return;
     }
@@ -454,7 +454,7 @@ function handleEndShift() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Validation failed',
+            'message' => t('Validation failed'),
             'errors' => $validation['errors']
         ]);
         return;
@@ -494,7 +494,7 @@ function handleGetCashBalance() {
         http_response_code(400);
         echo json_encode([
             'success' => false,
-            'message' => 'Invalid shift ID'
+            'message' => t('Invalid shift ID')
         ]);
         return;
     }
@@ -535,7 +535,7 @@ function handleGetCashBalance() {
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => 'Failed to get cash balance'
+            'message' => t('Failed to get cash balance')
         ]);
     }
 }
@@ -553,6 +553,6 @@ function handleOpenCashDrawer() {
     // For now, just return success
     echo json_encode([
         'success' => true,
-        'message' => 'Cash drawer opened'
+        'message' => t('Cash drawer opened')
     ]);
 }

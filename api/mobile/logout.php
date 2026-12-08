@@ -11,7 +11,7 @@ require_once __DIR__ . '/../../core/mobile_auth.php';
 
 if (!in_array($_SERVER['REQUEST_METHOD'], ['POST', 'DELETE'], true)) {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -44,9 +44,9 @@ try {
         logActivity($pdo, (int)$row['user_id'], 'Mobile Logout', 'Mobile session token revoked');
     }
 
-    echo json_encode(['success' => true, 'message' => 'Logged out successfully']);
+    echo json_encode(['success' => true, 'message' => t('Logged out successfully')]);
 
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

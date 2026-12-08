@@ -22,7 +22,7 @@ if (!isAuthenticated()) {
 $type = $_GET['type'] ?? '';
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if (!in_array($type, ['order', 'lpo'], true) || $id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid request']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request')]);
     exit;
 }
 
@@ -34,7 +34,7 @@ try {
         $sostmt->execute([$id]);
         $so = $sostmt->fetch(PDO::FETCH_ASSOC);
         if (!$so) {
-            echo json_encode(['success' => false, 'message' => 'Sales Order not found or not eligible']);
+            echo json_encode(['success' => false, 'message' => t('Sales Order not found or not eligible')]);
             exit;
         }
         // Found 2026-07-18 (IDOR): this endpoint returned full order data —
@@ -44,12 +44,12 @@ try {
         // this user's own (now-scoped) picker list.
         if (!empty($so['project_id']) && !userCan('project', (int)$so['project_id'])) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Access denied: this Sales Order is not in your scope']);
+            echo json_encode(['success' => false, 'message' => t('Access denied: this Sales Order is not in your scope')]);
             exit;
         }
         if (!empty($so['warehouse_id']) && !userCan('warehouse', (int)$so['warehouse_id'])) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Access denied: this Sales Order is not in your scope']);
+            echo json_encode(['success' => false, 'message' => t('Access denied: this Sales Order is not in your scope')]);
             exit;
         }
 
@@ -86,18 +86,18 @@ try {
         $lstmt->execute([$id]);
         $lpo = $lstmt->fetch(PDO::FETCH_ASSOC);
         if (!$lpo || !in_array($lpo['status'], ['approved', 'partially_fulfilled'], true)) {
-            echo json_encode(['success' => false, 'message' => 'Customer LPO not found or not eligible']);
+            echo json_encode(['success' => false, 'message' => t('Customer LPO not found or not eligible')]);
             exit;
         }
         // Same IDOR fix as the Sales Order branch above.
         if (!empty($lpo['project_id']) && !userCan('project', (int)$lpo['project_id'])) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Access denied: this Customer LPO is not in your scope']);
+            echo json_encode(['success' => false, 'message' => t('Access denied: this Customer LPO is not in your scope')]);
             exit;
         }
         if (!empty($lpo['warehouse_id']) && !userCan('warehouse', (int)$lpo['warehouse_id'])) {
             http_response_code(403);
-            echo json_encode(['success' => false, 'message' => 'Access denied: this Customer LPO is not in your scope']);
+            echo json_encode(['success' => false, 'message' => t('Access denied: this Customer LPO is not in your scope')]);
             exit;
         }
 
@@ -140,5 +140,5 @@ try {
         ]]);
     }
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

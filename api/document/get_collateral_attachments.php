@@ -14,7 +14,7 @@ if (!isset($_SESSION['user_id'])) {
 $collateral_id = $_GET['collateral_id'] ?? 0;
 
 if (!$collateral_id) {
-    echo json_encode(['success' => false, 'message' => 'Collateral ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Collateral ID is required')]);
     exit();
 }
 
@@ -49,7 +49,7 @@ try {
     error_log("Error fetching collateral attachments: " . $e->getMessage());
     echo json_encode([
         'success' => false,
-        'message' => 'Error fetching attachments: ' . $e->getMessage()
+        'message' => strtr(t('Error fetching attachments: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }
 ?>

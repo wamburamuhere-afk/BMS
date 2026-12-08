@@ -41,7 +41,7 @@ $SECTION_LABEL = [
     'equity'    => 'EQUITY',
     'revenue'   => 'REVENUE',
     'expense'   => 'EXPENSES',
-    'cogs'      => 'COST OF GOODS SOLD',
+    'cogs'      => t('COST OF GOODS SOLD'),
 ];
 
 $sections          = [];   // category → ['rows' => [...], 'subtotal_debit' => 0, 'subtotal_credit' => 0]
@@ -313,9 +313,8 @@ try {
             <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
             <div>
                 <strong><?= htmlspecialchars(t('TRIAL BALANCE DOES NOT BALANCE.')) ?></strong>
-                Difference = <span class="font-monospace fw-bold"><?= format_currency(abs($difference)) ?></span>
-                (<?= $difference > 0 ? t('Debits exceed Credits') : t('Credits exceed Debits') ?>).
-                Investigate journal entries before relying on the Income Statement, Balance Sheet, or Cash Flow.
+                <?= t('Difference =') ?> <span class="font-monospace fw-bold"><?= format_currency(abs($difference)) ?></span>
+                (<?= $difference > 0 ? t('Debits exceed Credits') : t('Credits exceed Debits') ?><?= t('). Investigate journal entries before relying on the Income Statement, Balance Sheet, or Cash Flow.') ?>
             </div>
         </div>
     <?php endif; ?>
@@ -323,7 +322,7 @@ try {
     <?php if (!empty($missing_classification ?? [])): ?>
     <div class="alert alert-warning border-0 py-2 px-3 mb-3 d-print-none" style="font-size: 0.85rem;">
         <i class="bi bi-info-circle-fill me-2"></i>
-        <strong><?= count($missing_classification) ?> account type(s) are unclassified.</strong>
+        <strong><?= count($missing_classification) ?> <?= t('account type(s) are unclassified.') ?></strong>
         <?= htmlspecialchars(t('Their accounts appear in the "Unclassified" section below — please classify them via Settings → Account Types so they\'re rolled up to the correct section.')) ?>
     </div>
     <?php endif; ?>
@@ -331,7 +330,7 @@ try {
     <?php if (!empty($contra_count)): ?>
     <div class="alert alert-warning border-0 py-2 px-3 mb-3 d-print-none" style="font-size: 0.85rem;">
         <i class="bi bi-exclamation-circle-fill me-2"></i>
-        <strong><?= $contra_count ?> account(s) show contra-balances</strong>
+        <strong><?= $contra_count ?> <?= t('account(s) show contra-balances') ?></strong>
         <?= htmlspecialchars(t('(debit-natural accounts with credit balances, or vice versa) — flagged in red below. Common causes: overdrawn bank, reversed journal posting, or wrong account type.')) ?>
     </div>
     <?php endif; ?>
@@ -389,7 +388,7 @@ try {
                                 <?php endforeach; ?>
                                 <tr class="tb-subtotal">
                                     <td colspan="2" class="ps-4 fst-italic text-muted py-1" style="font-size: 0.8rem;">
-                                        Subtotal — <?= htmlspecialchars($SECTION_LABEL[$cat]) ?>
+                                        <?= t('Subtotal') ?> — <?= htmlspecialchars($SECTION_LABEL[$cat]) ?>
                                     </td>
                                     <td class="text-end font-monospace fw-semibold py-1" style="font-size: 0.85rem; border-top: 1px solid #dee2e6;">
                                         <?= abs($section['subtotal_debit']) > 0.001 ? format_currency($section['subtotal_debit']) : '—' ?>
@@ -439,7 +438,7 @@ try {
     </div>
 
     <div class="text-center mt-4 text-muted small d-print-none">
-        <p><?= htmlspecialchars(t('Report generated on')) ?> <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? 'System') ?></p>
+        <p><?= htmlspecialchars(t('Report generated on')) ?> <?= date('Y-m-d H:i:s') ?> | <?= htmlspecialchars($_SESSION['username'] ?? t('System')) ?></p>
     </div>
 </div>
 

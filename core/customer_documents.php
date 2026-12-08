@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // scope-audit: skip — BJP's side of a company's Billing page: every read is pinned to the one customer linked to the signed tenant, never a staff scope
 /**
  * core/customer_documents.php — what a company sees of its BJP documents on its own
@@ -79,7 +80,7 @@ if (!function_exists('cdTemplates')) {
     function cdRenderDocument(PDO $pdo, string $type, int $id): string
     {
         $tpl = cdTemplates($type)[cdTemplateKey($type)][1] ?? null;
-        if ($tpl === null || !is_file($tpl)) throw new RuntimeException('Template missing.');
+        if ($tpl === null || !is_file($tpl)) throw new RuntimeException(t('Template missing.'));
         if (!defined('BMS_CUSTOMER_COPY')) define('BMS_CUSTOMER_COPY', true);   // templates skip the staff login/scope checks
         $savedGet = $_GET; $savedReq = $_REQUEST; $level = error_reporting();
         $_GET['id'] = $_REQUEST['id'] = (string)$id;
@@ -341,11 +342,11 @@ if (!function_exists('cdTemplates')) {
             $subject = ['invoice' => "Invoice $number from BJP", 'quotation' => "Quotation $number from BJP", 'receipt' => "EFD receipt for invoice $number"][$event] ?? "Document $number from BJP";
             $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
             $name = trim((string)(($c['company_name'] ?? '') ?: ($c['customer_name'] ?? '') ?: $t['company_name']));
-            $html = '<p>Hello ' . $e($name) . ',</p>'
-                  . '<p>BJP Technologies has added ' . $e($what) . ' (<b>' . $e($number) . '</b>) to your account.</p>'
-                  . '<p>Open it any time under <b>Subscription → Billing details</b> in your system' . ($link ? ':' : '.') . '</p>'
+            $html = '<p>' . t('Hello') . ' ' . $e($name) . ',</p>'
+                  . '<p>' . t('BJP Technologies has added') . ' ' . $e($what) . ' (<b>' . $e($number) . '</b>) to your account.</p>'
+                  . '<p>' . t('Open it any time under') . ' <b>' . t('Subscription → Billing details') . '</b> ' . t('in your system') . '' . ($link ? ':' : '.') . '</p>'
                   . ($link ? '<p><a href="' . $e($link) . '" style="background:#0d6efd;color:#fff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block">Open Billing details</a></p>' : '')
-                  . '<p style="color:#64748b;font-size:12px">You do not need to keep this email — the document stays on your Billing page.</p>';
+                  . '<p style="color:#64748b;font-size:12px">' . t('You do not need to keep this email — the document stays on your Billing page.') . '</p>';
 
             if (defined('CUSTOMER_DOC_MAIL_CAPTURE_FILE')) {
                 return (bool)file_put_contents(CUSTOMER_DOC_MAIL_CAPTURE_FILE, json_encode(['to' => $to, 'subject' => $subject, 'html' => $html, 'event' => $event]) . "\n", FILE_APPEND);

@@ -11,10 +11,10 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('products')) { echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('products')) { echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 $product_id = (int)($_GET['product_id'] ?? 0);
-if (!$product_id) { echo json_encode(['success' => false, 'message' => 'Invalid product ID']); exit; }
+if (!$product_id) { echo json_encode(['success' => false, 'message' => t('Invalid product ID')]); exit; }
 
 $stmt = $pdo->prepare("SELECT id, unit_label, base_unit_multiplier, unit_price_override FROM product_unit_conversions WHERE product_id = ? ORDER BY unit_label ASC");
 $stmt->execute([$product_id]);

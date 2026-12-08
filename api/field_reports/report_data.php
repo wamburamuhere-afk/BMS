@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // GET date_from, date_to (or date), user_id (admins only), lang (sw|en) — the report as
 // data, for the downloadable / shareable PDF (includes/field_reports/report_share.php).
 // Same rows, columns, summary and wording as the print page and the Excel export.
@@ -30,8 +31,8 @@ $printedBy = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'
 $role      = ucfirst((string)($_SESSION['user_role'] ?? $_SESSION['role'] ?? 'User'));
 $at        = frDateLabel(date('Y-m-d'), $lang) . ' ' . ($lang === 'sw' ? 'saa' : 'at') . ' ' . date('H:i');
 $footer    = $lang === 'sw'
-    ? 'Ripoti hii imechapishwa na ' . caseFormat($printedBy) . ' — ' . $role . ' ' . $at
-    : 'This document was Printed by ' . caseFormat($printedBy) . ' — ' . $role . ' on ' . $at;
+    ? t('Ripoti hii imechapishwa na ') . caseFormat($printedBy) . ' — ' . $role . ' ' . $at
+    : t('This document was Printed by ') . caseFormat($printedBy) . ' — ' . $role . ' on ' . $at;
 $rangeLabel = frRangeLabel($from, $to, $lang);
 
 $filename = frReportFilename($subject, $lang, $from, $to);

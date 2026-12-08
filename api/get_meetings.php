@@ -8,7 +8,7 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('meetings')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('meetings')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 try {
     $meeting_id = intval($_GET['meeting_id'] ?? 0);
@@ -16,7 +16,7 @@ try {
         $stmt = $pdo->prepare("SELECT * FROM meetings WHERE meeting_id=? AND status!='deleted'");
         $stmt->execute([$meeting_id]);
         $m = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$m) { echo json_encode(['success' => false, 'message' => 'Meeting not found']); exit; }
+        if (!$m) { echo json_encode(['success' => false, 'message' => t('Meeting not found')]); exit; }
         // Covers both attendee identity types (migration 2026_07_25_meeting_attendees_user_id):
         // in-person attendees carry employee_id (attendance-markable), Zoom attendees
         // carry user_id. linked_user_id resolves either identity to a BMS user_id so
@@ -92,5 +92,5 @@ try {
 } catch (Exception $e) {
     error_log("get_meetings error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/superadmin_recovery.php — the platform operator's own way back in.
  *
@@ -177,8 +178,7 @@ if (!function_exists('saRecoveryComplete')) {
         $row = saRecoveryVerify($rawToken);
         if (!$row) {
             return ['ok' => false, 'error' =>
-                'This link is no longer valid. It may have expired, already been used, or been '
-              . 'replaced by a newer one. Please request a new one.'];
+                t('This link is no longer valid. It may have expired, already been used, or been replaced by a newer one. Please request a new one.')];
         }
 
         try {
@@ -190,7 +190,7 @@ if (!function_exists('saRecoveryComplete')) {
                                       WHERE reset_id = ? AND used_at IS NULL");
             $claim->execute([recoveryNow(), $row['reset_id']]);
             if ($claim->rowCount() === 0) {
-                return ['ok' => false, 'error' => 'This link has already been used. Please request a new one.'];
+                return ['ok' => false, 'error' => t('This link has already been used. Please request a new one.')];
             }
 
             // locked_until / failed_attempts cleared deliberately — see the
@@ -206,7 +206,7 @@ if (!function_exists('saRecoveryComplete')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('saRecoveryComplete: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The change could not be saved. Please try again.'];
+            return ['ok' => false, 'error' => t('The change could not be saved. Please try again.')];
         }
     }
 }
@@ -221,17 +221,17 @@ if (!function_exists('saRecoverySendEmail')) {
         $mins = (int)SA_RECOVERY_TTL_MIN;
 
         $body = "<p>Hello {$name},</p>"
-              . '<p>We received a request to reset the password for your <strong>platform operator</strong> '
+              . '<p>' . t('We received a request to reset the password for your') . ' <strong>' . t('platform operator') . '</strong> '
               . 'account.</p>'
               . '<p style="margin:24px 0;"><a href="' . $safe . '" '
               . 'style="background:#0d6efd;color:#fff;padding:12px 22px;border-radius:6px;'
               . 'text-decoration:none;display:inline-block;font-weight:600;">Choose a new password</a></p>'
               . "<p>This link works <strong>once</strong> and expires in <strong>{$mins} minutes</strong>. "
               . 'Using it also lifts any sign-in lockout on the account.</p>'
-              . '<p>If the button does not work, copy this address into your browser:<br>'
+              . '<p>' . t('If the button does not work, copy this address into your browser:') . '<br>'
               . '<span style="font-size:12px;color:#555;word-break:break-all;">' . $safe . '</span></p>'
               . '<hr style="border:none;border-top:1px solid #eee;margin:20px 0;">'
-              . '<p style="color:#b02a37;font-size:13px;"><strong>Did not ask for this?</strong> '
+              . '<p style="color:#b02a37;font-size:13px;"><strong>' . t('Did not ask for this?') . '</strong> '
               . 'Your password has not changed. This account administers every company on the platform — '
               . 'if you are not expecting this email, treat it as an attempt to take it over.</p>';
 
@@ -251,7 +251,7 @@ if (!function_exists('saRecoveryNotifyChanged')) {
         $body = "<p>Hello {$name},</p>"
               . "<p>The password for your platform operator account was reset on <strong>{$when}</strong>, "
               . 'and any sign-in lockout on it has been lifted.</p>'
-              . '<p style="color:#b02a37;"><strong>If this was not you, act immediately.</strong> '
+              . '<p style="color:#b02a37;"><strong>' . t('If this was not you, act immediately.') . '</strong> '
               . 'This account can reach every company on the platform.</p>';
 
         return sendEmail((string)$row['email'], 'Your platform operator password was reset',

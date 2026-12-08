@@ -16,13 +16,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ csrf_check();
 $tenantId = (int)($_POST['tenant_id'] ?? 0);
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
@@ -46,7 +46,7 @@ try {
 
     if (!$tenant) {
         http_response_code(404);
-        echo json_encode(['success' => false, 'message' => 'Tenant not found.']);
+        echo json_encode(['success' => false, 'message' => t('Tenant not found.')]);
         exit;
     }
 
@@ -67,10 +67,10 @@ try {
         'Operator notes updated'
     );
 
-    echo json_encode(['success' => true, 'message' => 'Notes saved.']);
+    echo json_encode(['success' => true, 'message' => t('Notes saved.')]);
 
 } catch (\Throwable $e) {
     error_log('superadmin_tenant_notes.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error. Please try again.']);
+    echo json_encode(['success' => false, 'message' => t('Database error. Please try again.')]);
 }

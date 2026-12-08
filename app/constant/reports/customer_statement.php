@@ -28,15 +28,15 @@ if ($preCustId > 0) {
 <div class="container-fluid py-4">
     <div class="row mb-3 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-person me-2"></i>Customer Statement</h2>
-            <p class="text-muted mb-0">Statement of account with a running receivable balance</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-file-earmark-person me-2"></i><?= t('Customer Statement') ?></h2>
+            <p class="text-muted mb-0"><?= t('Statement of account with a running receivable balance') ?></p>
         </div>
         <div class="col-md-6 text-end d-flex justify-content-end gap-2">
             <button class="btn btn-primary shadow-sm px-4 fw-bold" id="btnPrint" onclick="window.print()" disabled>
-                <i class="bi bi-printer me-2"></i> Print
+                <i class="bi bi-printer me-2"></i> <?= t('Print') ?>
             </button>
             <button class="btn btn-outline-secondary shadow-sm" onclick="history.back()">
-                <i class="bi bi-arrow-left me-1"></i> Back
+                <i class="bi bi-arrow-left me-1"></i> <?= t('Back') ?>
             </button>
         </div>
     </div>
@@ -45,7 +45,7 @@ if ($preCustId > 0) {
         <div class="card-body p-4">
             <form id="filterForm" class="row g-3 align-items-end">
                 <div class="col-md-5">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">Customer</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Customer') ?></label>
                     <?php if ($preCustId > 0): ?>
                         <input type="hidden" id="f-customer" value="<?= $preCustId ?>">
                         <div class="form-control bg-light fw-bold"><?= caseFormat($preCustName) ?></div>
@@ -54,11 +54,11 @@ if ($preCustId > 0) {
                     <?php endif; ?>
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">From</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('From') ?></label>
                     <input type="date" name="date_from" id="f-from" class="form-control" value="<?= htmlspecialchars($date_from) ?>">
                 </div>
                 <div class="col-md-3">
-                    <label class="form-label small fw-bold text-muted text-uppercase mb-1">To</label>
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('To') ?></label>
                     <input type="date" name="date_to" id="f-to" class="form-control" value="<?= htmlspecialchars($date_to) ?>">
                 </div>
                 <div class="col-md-1">
@@ -73,47 +73,47 @@ if ($preCustId > 0) {
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;border-left:4px solid #0d6efd!important;border-radius:10px;">
                 <div class="fs-5 fw-bold text-primary" id="sc-charged">—</div>
-                <div class="small text-muted">Total Invoiced</div>
+                <div class="small text-muted"><?= t('Total Invoiced') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;border-left:4px solid #198754!important;border-radius:10px;">
                 <div class="fs-5 fw-bold text-success" id="sc-paid">—</div>
-                <div class="small text-muted">Total Received</div>
+                <div class="small text-muted"><?= t('Total Received') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;border-left:4px solid #6f42c1!important;border-radius:10px;">
                 <div class="fs-5 fw-bold" id="sc-opening" style="color:#6f42c1;">—</div>
-                <div class="small text-muted">Opening Balance</div>
+                <div class="small text-muted"><?= t('Opening Balance') ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#d1e7dd;border-left:4px solid #052c65!important;border-radius:10px;">
                 <div class="fs-5 fw-bold" id="sc-closing" style="color:#052c65;">—</div>
-                <div class="small text-muted">Closing Balance</div>
+                <div class="small text-muted"><?= t('Closing Balance') ?></div>
             </div>
         </div>
     </div>
 
     <div id="statementDoc" style="display:none;">
         <div class="text-center mb-3">
-            <h3 class="fw-bold text-primary mb-0" style="letter-spacing:1px;">CUSTOMER STATEMENT OF ACCOUNT</h3>
+            <h3 class="fw-bold text-primary mb-0" style="letter-spacing:1px;"><?= t('CUSTOMER STATEMENT OF ACCOUNT') ?></h3>
             <div class="text-muted small" id="doc-period"></div>
         </div>
 
         <div class="row mb-3">
             <div class="col-md-6">
                 <div class="border rounded p-3 h-100" style="border-color:#b6ccfe!important;">
-                    <div class="small text-muted text-uppercase fw-bold mb-1">Statement For</div>
+                    <div class="small text-muted text-uppercase fw-bold mb-1"><?= t('Statement For') ?></div>
                     <div class="fw-bold" id="doc-cust-name">—</div>
                     <div class="small text-muted" id="doc-cust-contact"></div>
                 </div>
             </div>
             <div class="col-md-6">
                 <div class="border rounded p-3 h-100 d-flex flex-column justify-content-center" style="border-color:#b6ccfe!important;background:#e7f0ff;">
-                    <div class="d-flex justify-content-between"><span class="small text-muted text-uppercase fw-bold">Opening Receivable</span><span class="fw-bold" id="doc-opening">—</span></div>
-                    <div class="d-flex justify-content-between mt-1"><span class="small text-muted text-uppercase fw-bold">Closing Receivable</span><span class="fw-bold fs-5" id="doc-closing" style="color:#052c65;">—</span></div>
+                    <div class="d-flex justify-content-between"><span class="small text-muted text-uppercase fw-bold"><?= t('Opening Receivable') ?></span><span class="fw-bold" id="doc-opening">—</span></div>
+                    <div class="d-flex justify-content-between mt-1"><span class="small text-muted text-uppercase fw-bold"><?= t('Closing Receivable') ?></span><span class="fw-bold fs-5" id="doc-closing" style="color:#052c65;">—</span></div>
                 </div>
             </div>
         </div>
@@ -123,14 +123,14 @@ if ($preCustId > 0) {
                 <table class="table table-sm align-middle mb-0" id="stmtTable">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-3">S/No</th>
-                            <th>Date</th>
-                            <th>Type</th>
-                            <th>Reference</th>
-                            <th>Description</th>
-                            <th class="text-end">Invoice</th>
-                            <th class="text-end">Payment</th>
-                            <th class="text-end pe-3">Balance</th>
+                            <th class="ps-3"><?= t('S/No') ?></th>
+                            <th><?= t('Date') ?></th>
+                            <th><?= t('Type') ?></th>
+                            <th><?= t('Reference') ?></th>
+                            <th><?= t('Description') ?></th>
+                            <th class="text-end"><?= t('Invoice') ?></th>
+                            <th class="text-end"><?= t('Payment') ?></th>
+                            <th class="text-end pe-3"><?= t('Balance') ?></th>
                         </tr>
                     </thead>
                     <tbody></tbody>
@@ -143,7 +143,7 @@ if ($preCustId > 0) {
 
     <div id="emptyState" class="text-center text-muted py-5">
         <i class="bi bi-file-earmark-person display-4 opacity-25"></i>
-        <p class="mt-2 mb-0">Select a customer and date range to generate a statement.</p>
+        <p class="mt-2 mb-0"><?= t('Select a customer and date range to generate a statement.') ?></p>
     </div>
 </div>
 
@@ -178,9 +178,9 @@ $(function () {
     const dt  = s => s ? new Date(s).toLocaleDateString() : '';
 
     const TYPE_META = {
-        invoice:     { label: 'Invoice',     cls: 'bg-warning text-dark',  icon: 'bi-receipt',        rowCls: 'row-invoice' },
-        payment:     { label: 'Payment',     cls: 'bg-success text-white', icon: 'bi-cash-stack',      rowCls: 'row-payment' },
-        credit_note: { label: 'Credit Note', cls: 'bg-info text-dark',     icon: 'bi-receipt-cutoff', rowCls: 'row-credit'  },
+        invoice:     { label: <?= tj('Invoice') ?>,     cls: 'bg-warning text-dark',  icon: 'bi-receipt',        rowCls: 'row-invoice' },
+        payment:     { label: <?= tj('Payment') ?>,     cls: 'bg-success text-white', icon: 'bi-cash-stack',      rowCls: 'row-payment' },
+        credit_note: { label: <?= tj('Credit Note') ?>, cls: 'bg-info text-dark',     icon: 'bi-receipt-cutoff', rowCls: 'row-credit'  },
     };
 
     function typeBadge(type) {
@@ -190,7 +190,7 @@ $(function () {
 
     <?php if (!$preCustId): ?>
     $('#f-customer').select2({
-        theme: 'bootstrap-5', placeholder: 'Search a customer…', allowClear: true, width: '100%',
+        theme: 'bootstrap-5', placeholder: <?= tj('Search a customer…') ?>, allowClear: true, width: '100%',
         ajax: { url: CUST_URL, dataType: 'json', delay: 300, data: p => ({ q: p.term }), processResults: d => d, cache: true }
     });
     <?php endif; ?>
@@ -219,7 +219,7 @@ $(function () {
             const rowCls = (TYPE_META[data.type] || {}).rowCls || '';
             if (rowCls) $(row).addClass(rowCls);
         },
-        language: { emptyTable: 'No transactions in this period.', zeroRecords: 'No matching records.' },
+        language: { emptyTable: <?= tj('No transactions in this period.') ?>, zeroRecords: <?= tj('No matching records.') ?> },
         drawCallback: function () {
             renderCards(this.api().rows({ page: 'current' }).data().toArray());
         }
@@ -228,7 +228,7 @@ $(function () {
     // ── Mobile card view (§UI-7) ─────────────────────────────────────────────
     function renderCards(rows) {
         if (!rows.length) {
-            $('#cardView').html('<div class="col-12 text-center py-5 text-muted">No transactions found</div>');
+            $('#cardView').html('<div class="col-12 text-center py-5 text-muted">'+<?= tj('No transactions found') ?>+'</div>');
             return;
         }
         let html = '';
@@ -246,7 +246,7 @@ $(function () {
                         <div class="d-flex gap-3">
                             ${row.charge  ? `<div><div class="small text-muted">Invoice</div><div class="fw-bold">${fmt(row.charge)}</div></div>` : ''}
                             ${row.payment ? `<div><div class="small text-muted">Payment</div><div class="fw-bold text-success">${fmt(row.payment)}</div></div>` : ''}
-                            <div class="ms-auto text-end"><div class="small text-muted">Balance</div><div class="fw-bold text-primary">${fmt(row.balance)}</div></div>
+                            <div class="ms-auto text-end"><div class="small text-muted">${<?= tj('Balance') ?>}</div><div class="fw-bold text-primary">${fmt(row.balance)}</div></div>
                         </div>
                     </div>
                 </div>
@@ -270,19 +270,19 @@ $(function () {
     // ── Load statement ────────────────────────────────────────────────────────
     function loadStatement() {
         const cid = $('#f-customer').val();
-        if (!cid) { Swal.fire({ icon: 'info', title: 'Select a customer', text: 'Please choose a customer first.' }); return; }
+        if (!cid) { Swal.fire({ icon: 'info', title: <?= tj('Select a customer') ?>, text: <?= tj('Please choose a customer first.') ?> }); return; }
         const params = { customer_id: cid, date_from: $('#f-from').val(), date_to: $('#f-to').val() };
         $.getJSON(DATA_URL, params)
             .done(function (res) {
                 if (!res || !res.success) {
-                    Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not load the statement.' });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not load the statement.') ?> });
                     return;
                 }
 
                 $('#doc-cust-name').text(res.customer.customer_name ? applyCaseModeJs(res.customer.customer_name) : '—');
                 const contact = [res.customer.phone, res.customer.email, res.customer.address].filter(Boolean).join(' · ');
                 $('#doc-cust-contact').text(contact);
-                $('#doc-period').text('Period: ' + dt(res.date_from) + '  –  ' + dt(res.date_to));
+                $('#doc-period').text(<?= tj('Period: ') ?> + dt(res.date_from) + '  –  ' + dt(res.date_to));
                 $('#doc-opening').text(fmt(res.opening_balance));
                 $('#doc-closing').text(fmt(res.closing_balance));
 
@@ -295,7 +295,7 @@ $(function () {
                 table.clear().rows.add(res.lines || []).draw();
 
                 $('#stmtTable tfoot').html(
-                    `<tr><td class="ps-3" colspan="5">Totals</td>
+                    `<tr><td class="ps-3" colspan="5">${<?= tj('Totals') ?>}</td>
                          <td class="text-end">${fmt(res.totals.charge)}</td>
                          <td class="text-end">${fmt(res.totals.payment)}</td>
                          <td class="text-end pe-3">${fmt(res.closing_balance)}</td></tr>`
@@ -306,7 +306,7 @@ $(function () {
                 table.columns.adjust();
                 $('#btnPrint').prop('disabled', false);
             })
-            .fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error loading the statement.' }));
+            .fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error loading the statement.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadStatement(); });

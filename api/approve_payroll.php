@@ -6,20 +6,20 @@ require_once __DIR__ . '/../core/payroll_tax.php';      // statutory schedule + 
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canApprove('payroll') && !canEdit('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to approve payroll']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to approve payroll')]);
     exit();
 }
 
 $payroll_id = $_POST['payroll_id'] ?? null;
 
 if (!$payroll_id) {
-    echo json_encode(['success' => false, 'message' => 'Payroll ID required']);
+    echo json_encode(['success' => false, 'message' => t('Payroll ID required')]);
     exit();
 }
 
@@ -42,7 +42,7 @@ try {
     if (!$accrualTxn) {
         $pdo->rollBack();
         echo json_encode(['success' => false,
-            'message' => 'GL accrual could not be posted — ensure Salaries Expense, PAYE Payable, NSSF Payable and Salaries Payable accounts are mapped in System Settings, then try again.']);
+            'message' => t('GL accrual could not be posted — ensure Salaries Expense, PAYE Payable, NSSF Payable and Salaries Payable accounts are mapped in System Settings, then try again.')]);
         exit;
     }
 
@@ -64,7 +64,7 @@ try {
         'description' => "Approved payroll record ID: $payroll_id"
     ]);
 
-    echo json_encode(['success' => true, 'message' => 'Payroll approved and GL accrual posted.']);
+    echo json_encode(['success' => true, 'message' => t('Payroll approved and GL accrual posted.')]);
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);

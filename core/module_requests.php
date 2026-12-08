@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/module_requests.php
  * -------------------------
@@ -220,8 +221,8 @@ if (!function_exists('decideModuleRequest')) {
         $st = $pdo->prepare("SELECT * FROM feature_upgrade_requests WHERE id = ?");
         $st->execute([$requestId]);
         $req = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$req) return ['ok' => false, 'error' => 'Request not found.', 'features_changed' => 0];
-        if ($req['status'] !== 'pending') return ['ok' => false, 'error' => 'This request has already been decided.', 'features_changed' => 0];
+        if (!$req) return ['ok' => false, 'error' => t('Request not found.'), 'features_changed' => 0];
+        if ($req['status'] !== 'pending') return ['ok' => false, 'error' => t('This request has already been decided.'), 'features_changed' => 0];
 
         $decisionNote = $decisionNote !== null ? trim($decisionNote) : null;
         if ($decisionNote !== null && mb_strlen($decisionNote) > 500) $decisionNote = mb_substr($decisionNote, 0, 500);
@@ -281,7 +282,7 @@ if (!function_exists('notifySuperadminsOfModuleRequest')) {
 
         $subject = "Module request: {$t['company_name']} wants {$label}";
         $body = "<p><strong>{$company}</strong> has requested the <strong>{$safeLabel}</strong> module.</p>"
-              . "<p>Review it in the Module Requests inbox in the platform admin panel.</p>";
+              . "<p>" . t('Review it in the Module Requests inbox in the platform admin panel.') . "</p>";
 
         $emails = getControlPdo()->query("SELECT email FROM superadmins")->fetchAll(PDO::FETCH_COLUMN);
         foreach ($emails as $email) {

@@ -23,17 +23,17 @@ if (!isAuthenticated()) {
 $mode = ($_POST['mode'] ?? 'post') === 'preview' ? 'preview' : 'post';
 if ($mode === 'post' && !canEdit('assets')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($mode === 'preview' && !canView('assets')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -48,7 +48,7 @@ if ($scope_type === 'all' && isset($_POST['asset_id']) && $_POST['asset_id'] !==
 }
 
 if ($fy_year < 2000 || $fy_year > 2100) {
-    echo json_encode(['success' => false, 'message' => 'Invalid financial year']);
+    echo json_encode(['success' => false, 'message' => t('Invalid financial year')]);
     exit;
 }
 
@@ -73,11 +73,11 @@ try {
     echo json_encode([
         'success' => true,
         'mode'    => 'post',
-        'message' => "Depreciation posted for FY {$fy_year}: {$summary['periods_written']} period(s) posted, {$summary['periods_skipped_posted']} already posted.",
+        'message' => strtr(t('Depreciation posted for FY {0}: {1} period(s) posted, {2} already posted.'), ['{0}' => $fy_year, '{1}' => $summary['periods_written'], '{2}' => $summary['periods_skipped_posted']]),
         'summary' => $summary,
     ]);
 } catch (Throwable $e) {
     error_log('run_depreciation error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Engine error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Engine error: {0}'), ['{0}' => $e->getMessage()])]);
 }

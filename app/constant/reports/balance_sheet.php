@@ -19,7 +19,7 @@ $as_of_date = $_GET['as_of_date'] ?? date('Y-m-d');
 // Presentation format: 'european' = horizontal/two-sided |
 // 'british' = vertical/report form (net current assets → capital employed) — now the default.
 $format = (($_GET['format'] ?? 'british') === 'european') ? 'european' : 'british';
-$company_name = get_setting('company_name') ?: 'Business Management System';
+$company_name = get_setting('company_name') ?: t('Business Management System');
 $company_logo = get_setting('company_logo');
 
 // 2026-09-11: Project + Warehouse filtering (security.md §23) — this report used
@@ -34,11 +34,11 @@ $warehouse_id = isset($_GET['warehouse_id']) && $_GET['warehouse_id'] !== '' ? (
 if (!projectsModuleActive()) $project_id = null;
 if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
-    die('Access denied: this project is not in your assigned scope.');
+    die(t('Access denied: this project is not in your assigned scope.'));
 }
 if ($warehouse_id !== null && !userCan('warehouse', $warehouse_id)) {
     http_response_code(403);
-    die('Access denied: this warehouse is not in your assigned scope.');
+    die(t('Access denied: this warehouse is not in your assigned scope.'));
 }
 $bs_je_scope = ($project_id !== null ? " AND je.project_id = " . (int)$project_id : scopeFilterSqlNullable('project', 'je'))
              . ($warehouse_id !== null ? " AND je.warehouse_id = " . (int)$warehouse_id : scopeFilterSqlNullable('warehouse', 'je'));
@@ -310,12 +310,12 @@ try {
                     <form method="GET" class="d-flex align-items-center gap-2 flex-wrap">
                         <input type="hidden" name="format" value="<?= $format ?>">
                         <div class="input-group input-group-sm report-date-picker">
-                            <span class="input-group-text bg-white border-end-0 text-muted">As Of</span>
+                            <span class="input-group-text bg-white border-end-0 text-muted"><?= t('As Of') ?></span>
                             <input type="date" name="as_of_date" class="form-control border-start-0 ps-0" value="<?= $as_of_date ?>" style="width: 150px;">
                         </div>
                         <?php if (!empty($bs_projects)): ?>
                         <select name="project_id" id="bs-project" class="form-select form-select-sm" style="width: 170px;" onchange="bsFilterWarehouses()">
-                            <option value="">All Projects</option>
+                            <option value=""><?= t('All Projects') ?></option>
                             <?php foreach ($bs_projects as $p): ?>
                             <option value="<?= (int)$p['project_id'] ?>" <?= $project_id === (int)$p['project_id'] ? 'selected' : '' ?>><?= caseFormat($p['project_name']) ?></option>
                             <?php endforeach; ?>
@@ -330,29 +330,29 @@ try {
                         </select>
                         <?php endif; ?>
                         <button type="submit" class="btn btn-primary px-3 fw-bold">
-                            <i class="bi bi-arrow-clockwise me-1"></i> Update
+                            <i class="bi bi-arrow-clockwise me-1"></i> <?= t('Update') ?>
                         </button>
                     </form>
                     <!-- Format toggle: European (horizontal) | British (vertical) -->
-                    <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="Balance sheet format">
+                    <div class="btn-group btn-group-sm shadow-sm" role="group" aria-label="<?= htmlspecialchars(t('Balance sheet format')) ?>">
                         <a href="?as_of_date=<?= urlencode($as_of_date) ?>&format=european"
                            class="btn <?= $format === 'european' ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold"
-                           title="Horizontal / two-sided (Assets | Liabilities & Equity)">
-                            <i class="bi bi-layout-split me-1"></i> European
+                           title="<?= htmlspecialchars(t('Horizontal / two-sided (Assets | Liabilities & Equity)')) ?>">
+                            <i class="bi bi-layout-split me-1"></i> <?= t('European') ?>
                         </a>
                         <a href="?as_of_date=<?= urlencode($as_of_date) ?>&format=british"
                            class="btn <?= $format === 'british' ? 'btn-primary' : 'btn-outline-primary' ?> fw-bold"
-                           title="Vertical / report form (Net current assets → Capital employed)">
-                            <i class="bi bi-list-columns-reverse me-1"></i> British
+                           title="<?= htmlspecialchars(t('Vertical / report form (Net current assets → Capital employed)')) ?>">
+                            <i class="bi bi-list-columns-reverse me-1"></i> <?= t('British') ?>
                         </a>
                     </div>
                 </div>
                 <div class="action-buttons d-flex gap-2">
                     <button class="btn btn-sm btn-light border text-dark fw-bold px-3 d-flex align-items-center gap-2" onclick="window.print()">
-                        <i class="bi bi-printer fs-6 text-primary"></i> <span>Print Report</span>
+                        <i class="bi bi-printer fs-6 text-primary"></i> <span><?= t('Print Report') ?></span>
                     </button>
                     <button class="btn btn-sm btn-dark fw-bold px-3 d-flex align-items-center gap-2" onclick="exportToPDF()">
-                        <i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span>Save PDF</span>
+                        <i class="bi bi-file-earmark-pdf fs-6 text-warning"></i> <span><?= t('Save PDF') ?></span>
                     </button>
                 </div>
             </div>
@@ -367,10 +367,9 @@ try {
         <div class="alert alert-danger border-0 py-2 px-3 mb-3 d-flex align-items-center d-print-none" style="font-size: 0.9rem;">
             <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
             <div>
-                <strong>BALANCE SHEET DOES NOT BALANCE.</strong>
-                Difference = <span class="font-monospace fw-bold"><?= number_format(abs($bs_difference), 2) ?></span>
-                (<?= $bs_difference > 0 ? 'Assets exceed Liab.+Equity' : 'Liab.+Equity exceed Assets' ?>).
-                Check the Trial Balance for posting errors before relying on this report.
+                <strong><?= t('BALANCE SHEET DOES NOT BALANCE.') ?></strong>
+                <?= t('Difference =') ?> <span class="font-monospace fw-bold"><?= number_format(abs($bs_difference), 2) ?></span>
+                (<?= $bs_difference > 0 ? t('Assets exceed Liab.+Equity') : t('Liab.+Equity exceed Assets') ?><?= t('). Check the Trial Balance for posting errors before relying on this report.') ?>
             </div>
         </div>
         <?php endif; ?>
@@ -379,9 +378,8 @@ try {
     <?php if (!empty($missing_classification ?? [])): ?>
     <div class="alert alert-warning border-0 py-2 px-3 mb-3 d-print-none" style="font-size: 0.85rem;">
         <i class="bi bi-info-circle-fill me-2"></i>
-        <strong><?= count($missing_classification) ?> account type(s) are unclassified.</strong>
-        Their accounts may be missing from this Balance Sheet — classify them via
-        Settings → Account Types.
+        <strong><?= count($missing_classification) ?> <?= t('account type(s) are unclassified.') ?></strong>
+        <?= t('Their accounts may be missing from this Balance Sheet — classify them via Settings → Account Types.') ?>
     </div>
     <?php endif; ?>
 
@@ -390,10 +388,10 @@ try {
     <!-- Professional Print Header -->
     <div class="print-header d-none d-print-block text-center mb-4">
         <div class="mt-3 text-center">
-            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">BALANCE SHEET REPORT</h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;">Snaphot of the financial position including assets, liabilities, and equity at a specific point in time.</p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">As of: <?= date('d M Y', strtotime($as_of_date)) ?></p>
-            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+            <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('BALANCE SHEET REPORT') ?></h2>
+            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= t('Snaphot of the financial position including assets, liabilities, and equity at a specific point in time.') ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('As of:') ?> <?= date('d M Y', strtotime($as_of_date)) ?></p>
+            <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('Generated At:') ?> <?= date('d M Y, h:i A') ?></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
     </div>
@@ -401,11 +399,11 @@ try {
         <!-- Screen Header -->
         <div class="text-center mb-5 pb-3 border-bottom-double d-print-none">
             <?php if ($company_logo): ?>
-                <img src="/<?= ltrim($company_logo, '/') ?>" alt="Logo" class="mb-3" style="max-height: 80px;">
+                <img src="/<?= ltrim($company_logo, '/') ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" class="mb-3" style="max-height: 80px;">
             <?php endif; ?>
             <h2 class="company-title mb-0"><?= htmlspecialchars((string)($company_name ?? '')) ?></h2>
-            <h1 class="report-type mb-1">BALANCE SHEET</h1>
-            <p class="report-date mb-0">As of <?= date('F d, Y', strtotime($as_of_date)) ?></p>
+            <h1 class="report-type mb-1"><?= t('BALANCE SHEET') ?></h1>
+            <p class="report-date mb-0"><?= t('As of') ?> <?= date('F d, Y', strtotime($as_of_date)) ?></p>
         </div>
 
         <?php if (isset($error_message)): ?>
@@ -443,14 +441,14 @@ try {
                         </tr>
                         <?php endforeach; ?>
                         <tr class="subtotal-row">
-                            <td>Total Non-Current Assets</td>
+                            <td><?= t('Total Non-Current Assets') ?></td>
                             <td class="text-end"><?= format_accounting($sections['assets']['total_non_current']) ?></td>
                         </tr>
                     </table>
                 </div>
                 <div class="total-box mt-auto">
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold h5 mb-0">TOTAL ASSETS</span>
+                        <span class="fw-bold h5 mb-0"><?= t('TOTAL ASSETS') ?></span>
                         <span class="fw-bold h5 mb-0 total-amount double-underline"><?= format_accounting($sections['assets']['total']) ?></span>
                     </div>
                 </div>
@@ -485,7 +483,7 @@ try {
                         </tr>
                         <?php endforeach; ?>
                         <tr class="subtotal-row">
-                            <td>Total Non-Current Liabilities</td>
+                            <td><?= t('Total Non-Current Liabilities') ?></td>
                             <td class="text-end"><?= format_accounting($sections['liabilities']['total_non_current']) ?></td>
                         </tr>
                     </table>
@@ -502,8 +500,8 @@ try {
                         <?php endforeach; ?>
                         <tr class="retained-earnings-row">
                             <td>
-                                <strong>Retained Earnings (Net Profit to Date)</strong>
-                                <br><small class="text-muted">computed from Revenue − COGS − Expenses up to <?= date('d M Y', strtotime($as_of_date)) ?></small>
+                                <strong><?= t('Retained Earnings (Net Profit to Date)') ?></strong>
+                                <br><small class="text-muted"><?= t('computed from Revenue − COGS − Expenses up to') ?> <?= date('d M Y', strtotime($as_of_date)) ?></small>
                             </td>
                             <td class="text-end fw-bold"><?= format_accounting($net_income) ?></td>
                         </tr>
@@ -515,7 +513,7 @@ try {
                 </div>
                 <div class="total-box mt-auto">
                     <div class="d-flex justify-content-between align-items-center">
-                        <span class="fw-bold h5 mb-0">TOTAL LIABILITIES &amp; EQUITY</span>
+                        <span class="fw-bold h5 mb-0"><?= t('TOTAL LIABILITIES & EQUITY') ?></span>
                         <span class="fw-bold h5 mb-0 total-amount double-underline"><?= format_accounting($sections['liabilities']['total'] + $sections['equity']['total']) ?></span>
                     </div>
                 </div>
@@ -540,7 +538,7 @@ try {
                 <colgroup><col><col style="width:140px;"><col style="width:160px;"></colgroup>
 
                 <!-- Fixed (Non-current) Assets -->
-                <tr><td colspan="3" class="brit-head">FIXED (NON-CURRENT) ASSETS</td></tr>
+                <tr><td colspan="3" class="brit-head"><?= t('FIXED (NON-CURRENT) ASSETS') ?></td></tr>
                 <?php foreach ($sections['assets']['non_current'] as $acc): ?>
                 <tr>
                     <td class="ps-3"><?= htmlspecialchars((string)($acc['account_name'] ?? '')) ?></td>
@@ -548,10 +546,10 @@ try {
                     <td></td>
                 </tr>
                 <?php endforeach; ?>
-                <tr class="brit-carry"><td class="fw-bold">Total Fixed Assets</td><td></td><td class="text-end fw-bold"><?= format_accounting($b_nonCurrentAssets) ?></td></tr>
+                <tr class="brit-carry"><td class="fw-bold"><?= t('Total Fixed Assets') ?></td><td></td><td class="text-end fw-bold"><?= format_accounting($b_nonCurrentAssets) ?></td></tr>
 
                 <!-- Current Assets -->
-                <tr><td colspan="3" class="brit-head pt-3">CURRENT ASSETS</td></tr>
+                <tr><td colspan="3" class="brit-head pt-3"><?= t('CURRENT ASSETS') ?></td></tr>
                 <?php foreach ($sections['assets']['current'] as $acc): ?>
                 <tr>
                     <td class="ps-3"><?= htmlspecialchars((string)($acc['account_name'] ?? '')) ?></td>
@@ -559,10 +557,10 @@ try {
                     <td></td>
                 </tr>
                 <?php endforeach; ?>
-                <tr><td class="ps-3 fst-italic">Total Current Assets</td><td class="text-end" style="border-top:1px solid #999;"><?= format_accounting($b_currentAssets) ?></td><td></td></tr>
+                <tr><td class="ps-3 fst-italic"><?= t('Total Current Assets') ?></td><td class="text-end" style="border-top:1px solid #999;"><?= format_accounting($b_currentAssets) ?></td><td></td></tr>
 
                 <!-- Less: Current Liabilities -->
-                <tr><td colspan="3" class="brit-head pt-2">LESS: CURRENT LIABILITIES</td></tr>
+                <tr><td colspan="3" class="brit-head pt-2"><?= t('LESS: CURRENT LIABILITIES') ?></td></tr>
                 <?php foreach ($sections['liabilities']['current'] as $acc): ?>
                 <tr>
                     <td class="ps-3"><?= htmlspecialchars((string)($acc['account_name'] ?? '')) ?></td>
@@ -570,17 +568,17 @@ try {
                     <td></td>
                 </tr>
                 <?php endforeach; ?>
-                <tr><td class="ps-3 fst-italic">Total Current Liabilities</td><td class="text-end" style="border-top:1px solid #999;">(<?= format_accounting($b_currentLiab) ?>)</td><td></td></tr>
+                <tr><td class="ps-3 fst-italic"><?= t('Total Current Liabilities') ?></td><td class="text-end" style="border-top:1px solid #999;">(<?= format_accounting($b_currentLiab) ?>)</td><td></td></tr>
 
                 <!-- Net Current Assets (working capital) -->
-                <tr class="brit-carry"><td class="fw-bold">NET CURRENT ASSETS (Working Capital)</td><td></td><td class="text-end fw-bold"><?= format_accounting($b_netCurrentAssets) ?></td></tr>
+                <tr class="brit-carry"><td class="fw-bold"><?= t('NET CURRENT ASSETS (Working Capital)') ?></td><td></td><td class="text-end fw-bold"><?= format_accounting($b_netCurrentAssets) ?></td></tr>
 
                 <!-- Total assets less current liabilities -->
-                <tr class="brit-subtotal"><td class="fw-bold">TOTAL ASSETS LESS CURRENT LIABILITIES</td><td></td><td class="text-end fw-bold"><?= format_accounting($b_totalAssetsLessCL) ?></td></tr>
+                <tr class="brit-subtotal"><td class="fw-bold"><?= t('TOTAL ASSETS LESS CURRENT LIABILITIES') ?></td><td></td><td class="text-end fw-bold"><?= format_accounting($b_totalAssetsLessCL) ?></td></tr>
 
                 <!-- Less: Non-current liabilities -->
                 <?php if (!empty($sections['liabilities']['non_current'])): ?>
-                <tr><td colspan="3" class="brit-head pt-2">LESS: NON-CURRENT LIABILITIES</td></tr>
+                <tr><td colspan="3" class="brit-head pt-2"><?= t('LESS: NON-CURRENT LIABILITIES') ?></td></tr>
                 <?php foreach ($sections['liabilities']['non_current'] as $acc): ?>
                 <tr>
                     <td class="ps-3"><?= htmlspecialchars((string)($acc['account_name'] ?? '')) ?></td>
@@ -588,14 +586,14 @@ try {
                     <td></td>
                 </tr>
                 <?php endforeach; ?>
-                <tr><td class="ps-3 fst-italic">Total Non-Current Liabilities</td><td></td><td class="text-end">(<?= format_accounting($b_nonCurrentLiab) ?>)</td></tr>
+                <tr><td class="ps-3 fst-italic"><?= t('Total Non-Current Liabilities') ?></td><td></td><td class="text-end">(<?= format_accounting($b_nonCurrentLiab) ?>)</td></tr>
                 <?php endif; ?>
 
                 <!-- Net Assets -->
-                <tr class="brit-total"><td class="fw-bold h6 mb-0">NET ASSETS</td><td></td><td class="text-end fw-bold h6 mb-0 double-underline"><?= format_accounting($b_netAssets) ?></td></tr>
+                <tr class="brit-total"><td class="fw-bold h6 mb-0"><?= t('NET ASSETS') ?></td><td></td><td class="text-end fw-bold h6 mb-0 double-underline"><?= format_accounting($b_netAssets) ?></td></tr>
 
                 <!-- Financed by -->
-                <tr><td colspan="3" class="brit-head pt-4">FINANCED BY — CAPITAL &amp; RESERVES</td></tr>
+                <tr><td colspan="3" class="brit-head pt-4"><?= t('FINANCED BY — CAPITAL & RESERVES') ?></td></tr>
                 <?php foreach ($sections['equity']['accounts'] as $acc): ?>
                 <tr>
                     <td class="ps-3"><?= htmlspecialchars((string)($acc['account_name'] ?? '')) ?></td>
@@ -604,16 +602,16 @@ try {
                 </tr>
                 <?php endforeach; ?>
                 <tr>
-                    <td class="ps-3">Retained Earnings (Net Profit to Date)</td>
+                    <td class="ps-3"><?= t('Retained Earnings (Net Profit to Date)') ?></td>
                     <td class="text-end"><?= format_accounting($net_income) ?></td>
                     <td></td>
                 </tr>
-                <tr class="brit-total"><td class="fw-bold h6 mb-0">CAPITAL EMPLOYED</td><td></td><td class="text-end fw-bold h6 mb-0 double-underline"><?= format_accounting($b_capitalEmployed) ?></td></tr>
+                <tr class="brit-total"><td class="fw-bold h6 mb-0"><?= t('CAPITAL EMPLOYED') ?></td><td></td><td class="text-end fw-bold h6 mb-0 double-underline"><?= format_accounting($b_capitalEmployed) ?></td></tr>
             </table>
 
             <p class="text-center text-muted mt-3 d-print-none" style="font-size:0.8rem;">
-                <i class="bi bi-info-circle me-1"></i>Net Assets must equal Capital Employed
-                <?= abs($b_netAssets - $b_capitalEmployed) < 0.01 ? '<span class="text-success fw-bold">✓ balanced</span>' : '<span class="text-danger fw-bold">— check Trial Balance</span>' ?>
+                <i class="bi bi-info-circle me-1"></i><?= t('Net Assets must equal Capital Employed') ?>
+                <?= abs($b_netAssets - $b_capitalEmployed) < 0.01 ? '<span class="text-success fw-bold">✓ balanced</span>' : '<span class="text-danger fw-bold">— ' . t('check Trial Balance') . '</span>' ?>
             </p>
         </div>
         <?php endif; ?>
@@ -621,16 +619,16 @@ try {
         <!-- Signature Lines — screen only; keeps the print report clean/smart (matches print-customers.php) -->
         <div class="signature-section mt-5 px-4 pt-5 d-print-none">
             <div class="row">
-                <div class="col-4 text-center"><div class="sig-line"></div><p class="small text-uppercase mt-2">Prepared By</p></div>
-                <div class="col-4 text-center"><div class="sig-line"></div><p class="small text-uppercase mt-2">Verified By</p></div>
-                <div class="col-4 text-center"><div class="sig-line"></div><p class="small text-uppercase mt-2">Approved By</p></div>
+                <div class="col-4 text-center"><div class="sig-line"></div><p class="small text-uppercase mt-2"><?= t('Prepared By') ?></p></div>
+                <div class="col-4 text-center"><div class="sig-line"></div><p class="small text-uppercase mt-2"><?= t('Verified By') ?></p></div>
+                <div class="col-4 text-center"><div class="sig-line"></div><p class="small text-uppercase mt-2"><?= t('Approved By') ?></p></div>
             </div>
         </div>
 
         <!-- Screen-only note — the shared print_footer_html.php below already shows
              "Printed by X on Y" on every printed page; this duplicated that. -->
         <div class="footer-note mt-5 text-center text-muted x-small d-print-none">
-            Printed on <?= date('d M Y, H:i') ?> | System ID: <?= session_id() ?>
+            <?= t('Printed on') ?> <?= date('d M Y, H:i') ?> | <?= t('System ID:') ?> <?= session_id() ?>
         </div>
     </div>
 </div>

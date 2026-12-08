@@ -11,7 +11,7 @@ header('Content-Type: application/json');
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -28,7 +28,7 @@ $can_process_payroll = canCreate('payroll');
 error_log("Process Payroll - Can process: " . ($can_process_payroll ? 'YES' : 'NO'));
 
 if (!$can_process_payroll) {
-    echo json_encode(['success' => false, 'message' => 'You do not have permission to process payroll.']);
+    echo json_encode(['success' => false, 'message' => t('You do not have permission to process payroll.')]);
     exit();
 }
 
@@ -190,7 +190,7 @@ try {
                 try { $accrualTxn = ensurePayrollAccrued($pdo, $payroll_id, (int)$_SESSION['user_id']); }
                 catch (Throwable $e) { error_log('payroll accrual: ' . $e->getMessage()); }
                 if (!$accrualTxn) {
-                    $errors[] = "Employee {$employee['first_name']} {$employee['last_name']}: GL accrual not posted — verify Salaries Expense, PAYE Payable, NSSF Payable and Salaries Payable account mapping in System Settings.";
+                    $errors[] = strtr(t('Employee {0} {1}: GL accrual not posted — verify Salaries Expense, PAYE Payable, NSSF Payable and Salaries Payable account mapping in System Settings.'), ['{0}' => $employee['first_name'], '{1}' => $employee['last_name']]);
                 }
             }
 
@@ -220,7 +220,7 @@ try {
         'errors' => $errors
     ];
 
-    $message = "Payroll processed successfully. $successful out of $total_processed employees processed.";
+    $message = strtr(t('Payroll processed successfully. {0} out of {1} employees processed.'), ['{0}' => $successful, '{1}' => $total_processed]);
     if ($failed > 0) {
         $message .= " $failed failed.";
     }
@@ -234,7 +234,7 @@ try {
 
     echo json_encode([
         'success' => $successful > 0,
-        'message' => $successful > 0 ? $message : ($failed > 0 ? "Processing failed for all selected employees. " . implode(", ", $errors) : "No employees were processed."),
+        'message' => $successful > 0 ? $message : ($failed > 0 ? "Processing failed for all selected employees. " . implode(", ", $errors) : t("No employees were processed.")),
         'summary' => $summary
     ]);
 

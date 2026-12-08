@@ -55,7 +55,7 @@ try {
     if (!$sale)                              { throw new Exception(t('Sale not found.')); }
     if ((int)$sale['is_return_sale'] === 1)  { throw new Exception(t('A return transaction cannot be voided.')); }
     if ($sale['sale_status'] === 'voided')   { throw new Exception(t('This sale is already voided.')); }
-    if ($sale['sale_status'] !== 'completed'){ throw new Exception(t('Only completed sales can be voided (status: ') . $sale['sale_status'] . ').'); }
+    if ($sale['sale_status'] !== 'completed'){ throw new Exception(strtr(t('Only completed sales can be voided (status: {0}).'), ['{0}' => $sale['sale_status']])); }
 
     $warehouse_id = $sale['warehouse_id'] !== null && $sale['warehouse_id'] !== '' ? (int)$sale['warehouse_id'] : null;
     $project_id   = $sale['project_id']   !== null && $sale['project_id']   !== '' ? (int)$sale['project_id']   : null;

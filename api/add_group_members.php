@@ -11,12 +11,12 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canEdit('customer_groups')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -24,18 +24,18 @@ csrf_check();
 $id  = (int)($_POST['group_id'] ?? 0);
 $ids = array_values(array_unique(array_filter(array_map('intval', (array)($_POST['customer_ids'] ?? [])))));
 if ($id <= 0 || !$ids) {
-    echo json_encode(['success' => false, 'message' => 'Select at least one customer to add']);
+    echo json_encode(['success' => false, 'message' => t('Select at least one customer to add')]);
     exit;
 }
 
 try {
     $g = customerGroupFind($pdo, $id);
     if (!$g) {
-        echo json_encode(['success' => false, 'message' => 'Group not found']);
+        echo json_encode(['success' => false, 'message' => t('Group not found')]);
         exit;
     }
     if ($g['group_type'] !== 'static') {
-        echo json_encode(['success' => false, 'message' => 'Members of a dynamic group follow its rule — use Refresh instead']);
+        echo json_encode(['success' => false, 'message' => t('Members of a dynamic group follow its rule — use Refresh instead')]);
         exit;
     }
 
@@ -54,9 +54,9 @@ try {
     }
 
     logActivity($pdo, $uid, "Added $added customer(s) to customer group #$id: {$g['group_name']}");
-    echo json_encode(['success' => true, 'message' => "$added customer(s) added to the group.", 'added' => $added]);
+    echo json_encode(['success' => true, 'message' => strtr(t('{0} customer(s) added to the group.'), ['{0}' => $added]), 'added' => $added]);
 } catch (PDOException $e) {
     error_log('add_group_members: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

@@ -18,24 +18,24 @@ if (!isset($_SESSION['user_id'])) {
 require_once '../core/permissions.php';
 if (!isAdmin()) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit();
 }
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     $user_id = isset($_POST['user_id']) ? intval($_POST['user_id']) : 0;
     $role_id = isset($_POST['role_id']) ? intval($_POST['role_id']) : 0;
 
     if ($user_id <= 0) {
-        throw new Exception('Invalid user ID');
+        throw new Exception(t('Invalid user ID'));
     }
 
     if ($role_id <= 0) {
-        throw new Exception('Invalid role ID');
+        throw new Exception(t('Invalid role ID'));
     }
 
     // Verify role exists
@@ -44,7 +44,7 @@ try {
     $role = $roleStmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$role) {
-        throw new Exception('Role not found');
+        throw new Exception(t('Role not found'));
     }
 
     // Get old role for audit
@@ -66,9 +66,9 @@ try {
             'new_values' => ['role' => $role['role_name']]
         ]);
 
-        echo json_encode(['success' => true, 'message' => 'Role assigned successfully']);
+        echo json_encode(['success' => true, 'message' => t('Role assigned successfully')]);
     } else {
-        throw new Exception('Failed to update role');
+        throw new Exception(t('Failed to update role'));
     }
 
 } catch (Exception $e) {

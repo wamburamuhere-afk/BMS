@@ -14,7 +14,7 @@ if (!isAuthenticated()) {
 }
 
 if (!canView('expenses')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -22,7 +22,7 @@ $payee_type = $_GET['payee_type'] ?? '';
 $payee_id   = intval($_GET['payee_id'] ?? 0);
 
 if (!$payee_id || !in_array($payee_type, ['supplier', 'sub_contractor'], true)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid parameters']);
+    echo json_encode(['success' => false, 'message' => t('Invalid parameters')]);
     exit;
 }
 
@@ -59,5 +59,5 @@ try {
     echo json_encode(['success' => true, 'data' => $data]);
 } catch (PDOException $e) {
     error_log('get_payee_invoices: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

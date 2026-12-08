@@ -8,19 +8,19 @@ require_once __DIR__ . '/../core/payroll_calc.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 // Same permission as processing: the preview shows computed salary data.
 if (!canCreate('payroll')) {
-    echo json_encode(['success' => false, 'message' => 'You do not have permission to preview payroll.']);
+    echo json_encode(['success' => false, 'message' => t('You do not have permission to preview payroll.')]);
     exit();
 }
 
 try {
     $payroll_period = trim($_POST['payroll_period'] ?? $_POST['period'] ?? '');
     if (!preg_match('/^\d{4}-\d{2}$/', $payroll_period)) {
-        echo json_encode(['success' => false, 'message' => 'Payroll period is required.']);
+        echo json_encode(['success' => false, 'message' => t('Payroll period is required.')]);
         exit();
     }
     $employee_ids = isset($_POST['employee_ids']) ? json_decode((string)$_POST['employee_ids'], true) : [];
@@ -116,11 +116,11 @@ try {
         'period'      => $payroll_period,
         'data'        => $rows,
         'totals'      => $totals,
-        'other_label' => count($otherNames) === 1 ? array_key_first($otherNames) : 'Other deductions',
+        'other_label' => count($otherNames) === 1 ? array_key_first($otherNames) : t('Other deductions'),
         'skipped'     => $skipped,
         'count'       => count($rows),
     ]);
 } catch (Exception $e) {
     error_log('Preview Payroll Error: ' . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'An error occurred while generating the preview.']);
+    echo json_encode(['success' => false, 'message' => t('An error occurred while generating the preview.')]);
 }

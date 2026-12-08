@@ -5,8 +5,8 @@ require_once __DIR__ . '/../../roots.php';
 global $pdo;
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canEdit('received_invoices')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('received_invoices')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 
 csrf_check();
 
@@ -19,18 +19,18 @@ $payment_method   = trim($_POST['payment_method']   ?? '');
 $reference_number = trim($_POST['reference_number'] ?? '');
 $notes            = trim($_POST['notes']             ?? '');
 
-if (!$id)             { echo json_encode(['success' => false, 'message' => 'Payment ID required']); exit; }
-if ($amount <= 0)     { echo json_encode(['success' => false, 'message' => 'Amount must be greater than zero']); exit; }
-if (!$payment_method) { echo json_encode(['success' => false, 'message' => 'Payment method is required']); exit; }
+if (!$id)             { echo json_encode(['success' => false, 'message' => t('Payment ID required')]); exit; }
+if ($amount <= 0)     { echo json_encode(['success' => false, 'message' => t('Amount must be greater than zero')]); exit; }
+if (!$payment_method) { echo json_encode(['success' => false, 'message' => t('Payment method is required')]); exit; }
 
 try {
     // Only pending payments can be edited
     $cur = $pdo->prepare("SELECT status, amount AS old_amount, purchase_order_id AS old_po FROM supplier_payments WHERE payment_id = ?");
     $cur->execute([$id]);
     $payment = $cur->fetch(PDO::FETCH_ASSOC);
-    if (!$payment) { echo json_encode(['success' => false, 'message' => 'Payment not found']); exit; }
+    if (!$payment) { echo json_encode(['success' => false, 'message' => t('Payment not found')]); exit; }
     if ($payment['status'] !== 'pending') {
-        echo json_encode(['success' => false, 'message' => 'Only pending payments can be edited']); exit;
+        echo json_encode(['success' => false, 'message' => t('Only pending payments can be edited')]); exit;
     }
 
     $pdo->beginTransaction();
@@ -64,11 +64,11 @@ try {
 
     $pdo->commit();
     logActivity($pdo, $_SESSION['user_id'], "Updated supplier payment #$id");
-    echo json_encode(['success' => true, 'message' => 'Payment updated successfully.']);
+    echo json_encode(['success' => true, 'message' => t('Payment updated successfully.')]);
 
 } catch (PDOException $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('update_project_payment: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

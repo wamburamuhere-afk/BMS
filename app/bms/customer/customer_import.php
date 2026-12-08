@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // Start the buffer
 ob_start();
 
@@ -401,7 +402,7 @@ $(document).ready(function() {
 
         // Show progress bar
         $('#progress-section').removeClass('d-none');
-        $('#submit-btn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Importing...');
+        $('#submit-btn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Importing...') ?>+'');
 
         // Get form data
         const formData = new FormData(this);
@@ -449,12 +450,12 @@ $(document).ready(function() {
                     }, 2000);
                 } else {
                     $('#form-message').html('<div class="alert alert-danger">' + response.message + '</div>');
-                    $('#submit-btn').prop('disabled', false).html('<i class="bi bi-upload"></i> Start Import');
+                    $('#submit-btn').prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Start Import') ?>+'');
                 }
             },
             error: function(xhr, status, error) {
-                $('#form-message').html('<div class="alert alert-danger">An error occurred during import. Please try again. (' + error + ')</div>');
-                $('#submit-btn').prop('disabled', false).html('<i class="bi bi-upload"></i> Start Import');
+                $('#form-message').html('<div class="alert alert-danger">'+<?= tj('An error occurred during import. Please try again. (') ?>+'' + error + ')</div>');
+                $('#submit-btn').prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Start Import') ?>+'');
             }
         });
     });
@@ -465,7 +466,7 @@ $(document).ready(function() {
         $('#progress-section').addClass('d-none');
         $('#import-progress').css('width', '0%').removeClass('bg-success');
         $('#form-message').html('');
-        $('#submit-btn').prop('disabled', false).html('<i class="bi bi-upload"></i> Start Import');
+        $('#submit-btn').prop('disabled', false).html('<i class="bi bi-upload"></i> '+<?= tj('Start Import') ?>+'');
     });
 });
 </script>

@@ -15,14 +15,14 @@ header('Content-Type: application/json');
 $out = function (array $b, int $code = 200) { http_response_code($code); echo json_encode($b); exit; };
 
 if (!isAuthenticated()) $out(['success' => false, 'message' => 'Unauthorized'], 401);
-if (!isPlatformVendorContext()) $out(['success' => false, 'message' => 'Not available here.'], 404);
-if (!canView('customers')) $out(['success' => false, 'message' => 'Permission denied'], 403);
+if (!isPlatformVendorContext()) $out(['success' => false, 'message' => t('Not available here.')], 404);
+if (!canView('customers')) $out(['success' => false, 'message' => t('Permission denied')], 403);
 
 $cid = (int)($_REQUEST['customer_id'] ?? 0);
 $st = $pdo->prepare("SELECT customer_id, customer_code, customer_name FROM customers WHERE customer_id = ? AND status <> 'deleted'");
 $st->execute([$cid]);
 $c = $st->fetch(PDO::FETCH_ASSOC);
-if (!$c) $out(['success' => false, 'message' => 'Customer not found'], 404);
+if (!$c) $out(['success' => false, 'message' => t('Customer not found')], 404);
 
 $list = function () use ($cid) {
     return array_map(fn($t) => ['id' => (int)$t['id'], 'subdomain' => $t['subdomain'], 'company_name' => $t['company_name'], 'status' => $t['status']],
@@ -39,10 +39,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
           'contracts' => $contracts, 'can_sign' => canCreate('documents')]);
 }
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => 'Method not allowed'], 405);
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => t('Method not allowed')], 405);
 csrf_check();
-if (!canEdit('customers')) $out(['success' => false, 'message' => 'Permission denied'], 403);
-if (!vlLinkReady()) $out(['success' => false, 'message' => 'The platform database has not been upgraded yet. Ask the administrator to run the platform setup.'], 503);
+if (!canEdit('customers')) $out(['success' => false, 'message' => t('Permission denied')], 403);
+if (!vlLinkReady()) $out(['success' => false, 'message' => t('The platform database has not been upgraded yet. Ask the administrator to run the platform setup.')], 503);
 
 $me  = (int)$_SESSION['user_id'];
 $who = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?: ('user #' . $me);
@@ -51,7 +51,7 @@ $action = (string)($_POST['action'] ?? '');
 if ($action === 'link') {
     $sub = vlNormalizeSubdomain((string)($_POST['subdomain'] ?? ''));
     $t = $sub !== '' ? vlFindTenant($sub) : null;
-    if (!$t) $out(['success' => false, 'message' => 'No company with that web address is registered on the platform. Check the spelling.'], 422);
+    if (!$t) $out(['success' => false, 'message' => t('No company with that web address is registered on the platform. Check the spelling.')], 422);
     $r = vlSetTenantCustomer((int)$t['id'], $cid, $who, $c['customer_code'] . ' — ' . $c['customer_name']);
     if (!$r['ok']) $out(['success' => false, 'message' => $r['error']], 409);
     logActivity($pdo, $me, 'Link platform company', "{$c['customer_code']} now pays for {$t['subdomain']}");
@@ -64,7 +64,7 @@ if ($action === 'link') {
 if ($action === 'unlink') {
     $tid = (int)($_POST['tenant_id'] ?? 0);
     $t = $tid > 0 ? vlFindTenant(null, $tid) : null;
-    if (!$t || (int)($t['vendor_customer_id'] ?? 0) !== $cid) $out(['success' => false, 'message' => 'That company is not linked to this customer.'], 404);
+    if (!$t || (int)($t['vendor_customer_id'] ?? 0) !== $cid) $out(['success' => false, 'message' => t('That company is not linked to this customer.')], 404);
     $r = vlSetTenantCustomer($tid, null, $who);
     if (!$r['ok']) $out(['success' => false, 'message' => $r['error']], 500);
     logActivity($pdo, $me, 'Unlink platform company', "{$c['customer_code']} no longer pays for {$t['subdomain']}");
@@ -73,4 +73,4 @@ if ($action === 'unlink') {
     $out(['success' => true, 'message' => t('Link removed.'), 'tenants' => $list()]);
 }
 
-$out(['success' => false, 'message' => 'Unknown action'], 422);
+$out(['success' => false, 'message' => t('Unknown action')], 422);

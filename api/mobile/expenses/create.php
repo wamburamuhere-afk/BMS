@@ -11,8 +11,8 @@ require_once __DIR__ . '/../../../core/pos_nav.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canCreate('expenses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canCreate('expenses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 
 $body = $_POST;
@@ -39,7 +39,7 @@ if ($client_uuid !== '') {
         $dupChk = $pdo->prepare("SELECT expense_id FROM expenses WHERE client_uuid = ? LIMIT 1");
         $dupChk->execute([$client_uuid]);
         if ($dup = $dupChk->fetch(PDO::FETCH_ASSOC)) {
-            echo json_encode(['success' => true, 'idempotent' => true, 'expense_id' => (int)$dup['expense_id'], 'message' => 'Expense already recorded.']);
+            echo json_encode(['success' => true, 'idempotent' => true, 'expense_id' => (int)$dup['expense_id'], 'message' => t('Expense already recorded.')]);
             exit;
         }
     } catch (PDOException $_idemp) { $client_uuid = ''; }
@@ -49,13 +49,13 @@ $description  = trim($body['description']  ?? '');
 $amount_raw   = $body['amount']           ?? '';
 $expense_date = trim($body['expense_date'] ?? '');
 
-if ($description === '')   { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Description is required']); exit; }
-if ($amount_raw  === '')   { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Amount is required']); exit; }
-if ($expense_date === '')  { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Expense date is required']); exit; }
-if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $expense_date)) { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Date must be YYYY-MM-DD']); exit; }
+if ($description === '')   { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Description is required')]); exit; }
+if ($amount_raw  === '')   { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Amount is required')]); exit; }
+if ($expense_date === '')  { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Expense date is required')]); exit; }
+if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $expense_date)) { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Date must be YYYY-MM-DD')]); exit; }
 
 $amount       = (float)$amount_raw;
-if ($amount <= 0) { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Amount must be greater than zero']); exit; }
+if ($amount <= 0) { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Amount must be greater than zero')]); exit; }
 
 $notes        = trim($body['notes']        ?? '');
 $warehouse_id = (int)($body['warehouse_id'] ?? 0) ?: null;
@@ -64,22 +64,22 @@ $paid_to_type = in_array($body['paid_to_type'] ?? '', ['supplier','staff'], true
 $paid_to_id   = $paid_to_type ? ((int)($body['paid_to_id'] ?? 0) ?: null) : null;
 
 // Scope gates
-if ($project_id   && !userCan('project',   $project_id))   { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Access denied: project not in your scope']); exit; }
-if ($warehouse_id && !userCan('warehouse', $warehouse_id)) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Access denied: warehouse not in your scope']); exit; }
+if ($project_id   && !userCan('project',   $project_id))   { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Access denied: project not in your scope')]); exit; }
+if ($warehouse_id && !userCan('warehouse', $warehouse_id)) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Access denied: warehouse not in your scope')]); exit; }
 
 try {
     // Simple POS auto-resolves expense account and paid-from account
     $expense_account_id = miscExpenseAccountId($pdo);
     if (!$expense_account_id) {
         http_response_code(500);
-        echo json_encode(['success'=>false,'message'=>'No expense account found — please create one in the Chart of Accounts']);
+        echo json_encode(['success'=>false,'message'=>t('No expense account found — please create one in the Chart of Accounts')]);
         exit;
     }
 
     $bank_account_id = defaultCashAccountId($pdo);
     if (!$bank_account_id) {
         http_response_code(500);
-        echo json_encode(['success'=>false,'message'=>'No cash/bank account configured — please set one up first']);
+        echo json_encode(['success'=>false,'message'=>t('No cash/bank account configured — please set one up first')]);
         exit;
     }
 
@@ -124,7 +124,7 @@ try {
         $project_id, 0, null, $warehouse_id
     );
     if (!$txnId) {
-        throw new RuntimeException('Ledger posting failed — check expense and cash accounts are active');
+        throw new RuntimeException(t('Ledger posting failed — check expense and cash accounts are active'));
     }
 
     $pdo->prepare("UPDATE expenses SET transaction_id = ? WHERE expense_id = ?")
@@ -152,11 +152,11 @@ try {
     echo json_encode([
         'success'    => true,
         'expense_id' => $expense_id,
-        'message'    => 'Expense recorded successfully',
+        'message'    => t('Expense recorded successfully'),
     ]);
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('mobile/expenses/create.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error: ' . $e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>strtr(t('Server error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -23,8 +23,8 @@ if (isset($_SESSION['user_lang'])) {
 }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('help')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canView('help')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $ctx  = helpRuntimeContext();
@@ -87,7 +87,7 @@ try {
         }
         default:
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => 'Unknown action']);
+            echo json_encode(['success' => false, 'message' => t('Unknown action')]);
     }
 } catch (Throwable $e) {
     error_log('support_help: ' . $e->getMessage());

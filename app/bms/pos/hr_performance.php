@@ -564,7 +564,7 @@ $('#matrix_designation').on('change', function () {
 $('#matrixForm').on('submit', function (e) {
     e.preventDefault();
     const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({ url: '<?= buildUrl('api/save_designation_targets.php') ?>', type: 'POST', data: new FormData(this), contentType: false, processData: false, dataType: 'json',
         success: r => r.success
             ? Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: r.message, timer: 1600, showConfirmButton: false })
@@ -649,7 +649,7 @@ function viewAppraisal(id) {
         const a = res.data;
         let rows = '', lastCat = null, catSum = {}, catCnt = {};
         res.items.forEach(it => {
-            if (it.category_name !== lastCat) { rows += `<tr class="table-light"><td colspan="3" class="fw-semibold small text-uppercase">${safeOutput(it.category_name || 'Uncategorised')}</td></tr>`; lastCat = it.category_name; }
+            if (it.category_name !== lastCat) { rows += `<tr class="table-light"><td colspan="3" class="fw-semibold small text-uppercase">${safeOutput(it.category_name || <?= tj('Uncategorised') ?>)}</td></tr>`; lastCat = it.category_name; }
             rows += `<tr><td>${safeOutput(it.indicator_name || ('#'+it.indicator_id))}${it.comment ? `<br><small class="text-muted">${safeOutput(it.comment)}</small>` : ''}</td>
                 <td>${it.expected_rating ? starsInline(it.expected_rating) : '<span class="text-muted small">—</span>'}</td>
                 <td>${starsInline(it.actual_rating, it.expected_rating ? Number(it.expected_rating) : null)}</td></tr>`;
@@ -671,7 +671,7 @@ function viewAppraisal(id) {
             <table class="table table-sm align-middle"><thead><tr><th><?= t('Indicator') ?></th><th><?= t('Expected') ?></th><th><?= t('Actual') ?></th></tr></thead><tbody>${rows}</tbody></table>
             ${a.remarks ? `<div><strong><?= htmlspecialchars(t('Remarks:')) ?></strong> ${safeOutput(a.remarks)}</div>` : ''}
             ${a.reject_reason ? `<div class="text-danger"><strong><?= htmlspecialchars(t('Reject reason:')) ?></strong> ${safeOutput(a.reject_reason)}</div>` : ''}
-            ${a.approved_by_name ? `<div class="small text-muted mt-1">${a.status==='rejected'?'Rejected':'Approved'} by ${safeOutput(a.approved_by_name)}</div>` : ''}
+            ${a.approved_by_name ? `<div class="small text-muted mt-1">${a.status==='rejected'?<?= tj('Rejected') ?>:<?= tj('Approved') ?>} by ${safeOutput(a.approved_by_name)}</div>` : ''}
             ${recommend}`);
         new bootstrap.Modal(document.getElementById('appraisalViewModal')).show();
     });
@@ -684,9 +684,9 @@ function printScorecard() {
 }
 
 function apAction(id, action) {
-    const labels = { submit:'Submit', approve:'Approve', reject:'Reject' };
+    const labels = { submit:<?= tj('Submit') ?>, approve:<?= tj('Approve') ?>, reject:<?= tj('Reject') ?> };
     const opts = { title: labels[action]+'?', icon: action==='approve'?'question':'warning', showCancelButton:true, confirmButtonColor: action==='reject'?'#dc3545':'#0d6efd', confirmButtonText:<?= tj('Yes') ?> };
-    if (action === 'reject') { opts.input='text'; opts.inputPlaceholder='Reason (required)'; opts.inputValidator = v => !v ? 'A reason is required' : undefined; }
+    if (action === 'reject') { opts.input='text'; opts.inputPlaceholder='Reason (required)'; opts.inputValidator = v => !v ? <?= tj('A reason is required') ?> : undefined; }
     Swal.fire(opts).then(res => {
         if (!res.isConfirmed) return;
         $.post('<?= buildUrl('api/change_appraisal_status.php') ?>', { appraisal_id:id, action, reject_reason:res.value||'', _csrf:HP_CSRF }, function (r) {
@@ -706,7 +706,7 @@ function recommend(type, empId, empName, cycleName, overall) {
         const $emp = $('#lc_employee');
         if ($emp.is('select')) { $emp.append(new Option(empName, empId, true, true)).trigger('change'); }
         $('#lc_type').val(type).trigger('change');
-        $('#lc_title').val(type === 'promotion' ? 'Promotion recommended after appraisal' : 'Award recommended after appraisal');
+        $('#lc_title').val(type === 'promotion' ? <?= tj('Promotion recommended after appraisal') ?> : <?= tj('Award recommended after appraisal') ?>);
         $('#lifecycleForm [name="description"]').val(`Following ${cycleName} — overall ${Number(overall).toFixed(2)}/5.`);
         if (type === 'award') $('#lc_award_type').val('Performance Award');
     });
@@ -815,7 +815,7 @@ function loadCyclesList() {
                 <td>${c.appraisal_count}</td><td>${c.status==='open'?'<span class="badge bg-success"><?= htmlspecialchars(t('Open')) ?></span>':'<span class="badge bg-secondary"><?= htmlspecialchars(t('Closed')) ?></span>'}</td>
                 <td class="text-end"><div class="btn-group btn-group-sm">
                     <button class="btn btn-outline-secondary" onclick="editCycle(${c.cycle_id})" title="<?= htmlspecialchars(t('Edit')) ?>"><i class="bi bi-pencil"></i></button>
-                    <button class="btn btn-outline-${c.status==='open'?'warning':'success'}" onclick="toggleCycle(${c.cycle_id},'${c.status==='open'?'close':'reopen'}')" title="${c.status==='open'?'Close':'Reopen'}"><i class="bi bi-${c.status==='open'?'lock':'unlock'}"></i></button>
+                    <button class="btn btn-outline-${c.status==='open'?'warning':'success'}" onclick="toggleCycle(${c.cycle_id},'${c.status==='open'?'close':'reopen'}')" title="${c.status==='open'?<?= tj('Close') ?>:<?= tj('Reopen') ?>}"><i class="bi bi-${c.status==='open'?'lock':'unlock'}"></i></button>
                     <button class="btn btn-outline-danger" onclick="deleteCycle(${c.cycle_id})" title="<?= htmlspecialchars(t('Delete')) ?>"><i class="bi bi-trash"></i></button>
                 </div></td></tr>`;
         });

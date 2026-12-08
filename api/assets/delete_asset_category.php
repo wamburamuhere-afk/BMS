@@ -27,19 +27,19 @@ if (!isAuthenticated()) {
 
 if (!canDelete('assets')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: you do not have permission to delete asset categories']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: you do not have permission to delete asset categories')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
 $category_id = isset($_POST['category_id']) && $_POST['category_id'] !== '' ? (int)$_POST['category_id'] : 0;
 if ($category_id < 1) {
-    echo json_encode(['success' => false, 'message' => 'Invalid category id']);
+    echo json_encode(['success' => false, 'message' => t('Invalid category id')]);
     exit;
 }
 
@@ -52,7 +52,7 @@ try {
     $cat = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$cat || $cat['status'] === 'deleted') {
-        echo json_encode(['success' => false, 'message' => 'Category not found']);
+        echo json_encode(['success' => false, 'message' => t('Category not found')]);
         exit;
     }
 
@@ -63,8 +63,7 @@ try {
     if ($count > 0) {
         echo json_encode([
             'success' => false,
-            'message' => "Cannot delete — {$count} asset" . ($count === 1 ? ' is' : 's are') .
-                         " still assigned to this category. Reassign them first.",
+            'message' => strtr(t('Cannot delete — {0} asset{1} still assigned to this category. Reassign them first.'), ['{0}' => $count, '{1}' => (($count===1?' is':'s are'))]),
         ]);
         exit;
     }
@@ -75,9 +74,9 @@ try {
     logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Delete asset category',
         "deleted asset category \"{$cat['category_name']}\" with id $category_id");
 
-    echo json_encode(['success' => true, 'message' => 'Category deleted.']);
+    echo json_encode(['success' => true, 'message' => t('Category deleted.')]);
 } catch (Throwable $e) {
     error_log('delete_asset_category error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

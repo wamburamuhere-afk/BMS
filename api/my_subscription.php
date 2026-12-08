@@ -26,10 +26,10 @@ $out = function (array $b, int $code = 200) { http_response_code($code); echo js
 
 if (!isAuthenticated()) $out(['success' => false, 'message' => 'Unauthorized'], 401);
 // A decision about the company's own subscription — the same hard admin gate as Available Modules.
-if (!isAdmin()) $out(['success' => false, 'message' => 'Permission denied'], 403);
+if (!isAdmin()) $out(['success' => false, 'message' => t('Permission denied')], 403);
 $tenantId = function_exists('bmsCurrentTenantId') ? bmsCurrentTenantId() : null;
 if (isset($_SESSION['user_lang']) && function_exists('loadLanguage')) loadLanguage($_SESSION['user_lang']);
-if ($tenantId === null) $out(['success' => false, 'message' => 'Not available on this installation.'], 404);
+if ($tenantId === null) $out(['success' => false, 'message' => t('Not available on this installation.')], 404);
 
 $action = (string)($_REQUEST['action'] ?? '');
 
@@ -135,7 +135,7 @@ if ($action === 'status') {
             . (controlColumnExists('tenants', 'trial_starts_at') ? ', trial_starts_at' : '') . " FROM tenants WHERE id = ?");
         $st->execute([$tenantId]);
         $t = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$t) $out(['success' => false, 'message' => 'Company not found.'], 404);
+        if (!$t) $out(['success' => false, 'message' => t('Company not found.')], 404);
         $pay = getControlPdo()->prepare("SELECT amount_tzs, duration_months, starts_at, ends_at, recorded_at" .
             (controlColumnExists('tenant_payments', 'source_ref') ? ", source, source_ref" : ", 'manual' AS source, NULL AS source_ref") .
             " FROM tenant_payments WHERE tenant_id = ? ORDER BY recorded_at DESC LIMIT 24");
@@ -152,7 +152,7 @@ if ($action === 'status') {
             'payments' => $payments]);
     } catch (Throwable $e) {
         error_log('my_subscription status: ' . $e->getMessage());
-        $out(['success' => false, 'message' => 'Could not load your subscription right now.'], 500);
+        $out(['success' => false, 'message' => t('Could not load your subscription right now.')], 500);
     }
 }
 
@@ -224,7 +224,7 @@ if ($action === 'contracts') {
 }
 
 if ($action === 'contract_sign') {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => 'Method not allowed'], 405);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => t('Method not allowed')], 405);
     csrf_check();
     $r = plCall($tenantId, 'contract_sign_link', ['contract_id' => (int)($_POST['contract_id'] ?? 0)], $GLOBALS['__pl_transport'] ?? null);
     if (!empty($r['success'])) logActivity($pdo, (int)$_SESSION['user_id'], 'Contract signing', 'Opened the BJP subscription contract for signing');
@@ -232,22 +232,22 @@ if ($action === 'contract_sign') {
 }
 
 if ($action === 'request') {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => 'Method not allowed'], 405);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => t('Method not allowed')], 405);
     csrf_check();
     $pid = (int)($_POST['product_id'] ?? 0);
     // A local term id, or a plan token "p12" (BJP checks it against Superadmin's plans).
     $rawTerm = trim((string)($_POST['term_id'] ?? ''));
     $tid = preg_match('/^p\d+$/', $rawTerm) ? $rawTerm : (int)$rawTerm;
-    if ($pid <= 0 || (is_int($tid) && $tid <= 0)) $out(['success' => false, 'message' => 'Choose a subscription period.'], 422);
+    if ($pid <= 0 || (is_int($tid) && $tid <= 0)) $out(['success' => false, 'message' => t('Choose a subscription period.')], 422);
     // Extras: {"a3-12": 2} — only well-formed tokens and whole numbers go on; BJP prices and checks them.
     $extras = [];
     $rawExtras = $_POST['extras'] ?? [];
     if (is_string($rawExtras)) $rawExtras = json_decode($rawExtras, true) ?: [];
     foreach (is_array($rawExtras) ? $rawExtras : [] as $tok => $qty) {
-        if (!preg_match('/^a\d+-\d+$/', (string)$tok) || !preg_match('/^\d{1,2}$/', (string)$qty)) $out(['success' => false, 'message' => 'Choose a whole number of extras (0 to 99).'], 422);
+        if (!preg_match('/^a\d+-\d+$/', (string)$tok) || !preg_match('/^\d{1,2}$/', (string)$qty)) $out(['success' => false, 'message' => t('Choose a whole number of extras (0 to 99).')], 422);
         if ((int)$qty > 0) $extras[(string)$tok] = (int)$qty;
     }
-    if ($extras && !is_string($tid)) $out(['success' => false, 'message' => 'Extras are sold only with a plan.'], 422);
+    if ($extras && !is_string($tid)) $out(['success' => false, 'message' => t('Extras are sold only with a plan.')], 422);
     $r = plCall($tenantId, 'request_quote', ['product_id' => $pid, 'term_id' => $tid] + ($extras ? ['extras' => $extras] : []), $GLOBALS['__pl_transport'] ?? null);
     if (!empty($r['success'])) {
         logActivity($pdo, (int)$_SESSION['user_id'], 'Subscription request', "Requested {$r['term_label']} — BJP request " . ($r['request_number'] ?? $r['quotation_number'] ?? '') . ' (waiting for BJP)');
@@ -266,10 +266,10 @@ function msTrialContext(int $tenantId): array
         . (controlColumnExists('tenants', 'trial_starts_at') ? ', trial_starts_at' : '') . " FROM tenants WHERE id = ?");
     $st->execute([$tenantId]);
     $t = $st->fetch(PDO::FETCH_ASSOC);
-    if (!$t) return ['ok' => false, 'message' => 'Company not found.'];
+    if (!$t) return ['ok' => false, 'message' => t('Company not found.')];
     $days = tenantDaysRemaining($t);
     if ((string)$t['status'] !== 'trial' || $days === null || $days < 0) {
-        return ['ok' => false, 'message' => 'Plans can be changed here only during the free trial. Contact BJP to change a paid plan.'];
+        return ['ok' => false, 'message' => t('Plans can be changed here only during the free trial. Contact BJP to change a paid plan.')];
     }
     $cur = !empty($t['plan']) ? getPlanByKey((string)$t['plan']) : null;
     $productKey = $cur && !empty($cur['product_key']) && $t['plan'] !== 'blank' ? (string)$cur['product_key'] : null;
@@ -312,12 +312,12 @@ if ($action === 'trial_plans') {
               ], $c['plans'])]);
     } catch (Throwable $e) {
         error_log('my_subscription trial_plans: ' . $e->getMessage());
-        $out(['success' => false, 'message' => 'Could not load the plans right now.'], 500);
+        $out(['success' => false, 'message' => t('Could not load the plans right now.')], 500);
     }
 }
 
 if ($action === 'trial_switch') {
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => 'Method not allowed'], 405);
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') $out(['success' => false, 'message' => t('Method not allowed')], 405);
     csrf_check();
     try {
         $key = trim((string)($_POST['plan_key'] ?? ''));
@@ -343,4 +343,4 @@ if ($action === 'trial_switch') {
     }
 }
 
-$out(['success' => false, 'message' => 'Unknown action'], 422);
+$out(['success' => false, 'message' => t('Unknown action')], 422);

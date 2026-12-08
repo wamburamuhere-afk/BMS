@@ -7,12 +7,12 @@ global $pdo;
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
 
     $project_id = isset($_GET['project_id']) && $_GET['project_id'] !== '' ? intval($_GET['project_id']) : null;
     if ($project_id !== null && !userCan('project', $project_id)) {
-        throw new Exception('Access denied: this project is not in your assigned scope.');
+        throw new Exception(t('Access denied: this project is not in your assigned scope.'));
     }
 
     // 1. Active NIP products — scoped to project when project_id is given

@@ -5,19 +5,19 @@ require_once __DIR__ . '/../core/permissions.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit;
 }
 
 if (!canDelete('customers')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $customerId = $_POST['customer_id'] ?? '';
 
 if (empty($customerId)) {
-    echo json_encode(['success' => false, 'message' => 'Customer ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Customer ID is required')]);
     exit;
 }
 
@@ -35,7 +35,7 @@ try {
     $customer = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$customer) {
-        echo json_encode(['success' => false, 'message' => 'Customer not found']);
+        echo json_encode(['success' => false, 'message' => t('Customer not found')]);
         exit;
     }
 
@@ -55,8 +55,8 @@ try {
     $stmt = $pdo->prepare("UPDATE customers SET status = 'deleted', updated_by = ? WHERE customer_id = ?");
     $stmt->execute([$_SESSION['user_id'], $customerId]);
     $message = $hasPosSales
-        ? 'Customer marked as deleted. Their POS sales history and any credit balance are preserved and still trackable.'
-        : 'Customer marked as deleted.';
+        ? t('Customer marked as deleted. Their POS sales history and any credit balance are preserved and still trackable.')
+        : t('Customer marked as deleted.');
 
     logActivity($pdo, $_SESSION['user_id'], "Delete customer", "deleted customer \"{$customer['customer_name']}\" with id $customerId");
 

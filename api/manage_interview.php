@@ -6,8 +6,8 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canEdit('recruitment')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('recruitment')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
@@ -40,14 +40,14 @@ try {
             $pdo->prepare("UPDATE candidate_interviews SET rating=?, feedback=?, status='done' WHERE interview_id=? AND status!='deleted'")
                 ->execute([$rating, ($feedback!==''?$feedback:null), $iid]);
             logActivity($pdo, $_SESSION['user_id'], 'Record interview', "interview #$iid recorded");
-            echo json_encode(['success' => true, 'message' => 'Interview feedback saved']);
+            echo json_encode(['success' => true, 'message' => t('Interview feedback saved')]);
             break;
         }
         case 'cancel': {
             $iid = intval($_POST['interview_id'] ?? 0);
             if (!$iid) throw new Exception(t('Interview id is required'));
             $pdo->prepare("UPDATE candidate_interviews SET status='cancelled' WHERE interview_id=?")->execute([$iid]);
-            echo json_encode(['success' => true, 'message' => 'Interview cancelled']);
+            echo json_encode(['success' => true, 'message' => t('Interview cancelled')]);
             break;
         }
         default:

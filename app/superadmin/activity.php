@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/activity.php — the full platform activity log.
  *
@@ -26,7 +27,7 @@ try {
     $log = tenantAdminLog(null, 500);
 } catch (Throwable $e) {
     error_log('superadmin activity: ' . $e->getMessage());
-    $error = 'The activity log could not be read.';
+    $error = t('The activity log could not be read.');
 }
 ?>
 <!DOCTYPE html>
@@ -36,7 +37,7 @@ try {
 <link rel="icon" type="image/png" href="<?= saUrl('assets/images/favicon.png') ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex,nofollow">
-<title>Activity Log | Platform Administration</title>
+<title><?= t('Activity Log | Platform Administration') ?></title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
 <link href="https://cdn.datatables.net/1.13.7/css/dataTables.bootstrap5.min.css" rel="stylesheet">
@@ -53,7 +54,7 @@ try {
 <div class="container-fluid p-3">
     <div class="d-flex align-items-center gap-2 mb-3">
         <a href="<?= saUrl('dashboard') ?>" class="btn btn-sm btn-outline-primary"><i class="bi bi-arrow-left"></i></a>
-        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history text-primary me-1"></i> Activity Log <span class="text-muted small fw-normal">— all platform operators</span></h5>
+        <h5 class="mb-0 fw-bold"><i class="bi bi-clock-history text-primary me-1"></i> <?= t('Activity Log') ?> <span class="text-muted small fw-normal">— <?= t('all platform operators') ?></span></h5>
     </div>
 
 <?php if ($error): ?>
@@ -61,26 +62,26 @@ try {
 <?php elseif (!$log): ?>
     <div class="text-center text-muted py-5">
         <i class="bi bi-activity fs-1 d-block mb-2"></i>
-        No activity recorded yet.
+        <?= t('No activity recorded yet.') ?>
     </div>
 <?php else: ?>
 
     <div class="card detail-card">
-        <div class="card-header"><i class="bi bi-list-ul text-primary me-1"></i> Last <?= count($log) ?> platform actions</div>
+        <div class="card-header"><i class="bi bi-list-ul text-primary me-1"></i> <?= t('Last') ?> <?= count($log) ?> <?= t('platform actions') ?></div>
         <div class="card-body">
             <div class="d-flex justify-content-end mb-2">
-                <input type="search" id="activityTblSearch" class="form-control form-control-sm w-auto" placeholder="Search…">
+                <input type="search" id="activityTblSearch" class="form-control form-control-sm w-auto" placeholder="<?= htmlspecialchars(t('Search…')) ?>">
             </div>
 
             <div class="table-responsive">
                 <table id="activityTable" class="table table-sm align-middle" style="width:100%">
                     <thead>
                         <tr>
-                            <th>Action</th>
-                            <th>Tenant</th>
-                            <th>Detail</th>
-                            <th>Actor</th>
-                            <th>When</th>
+                            <th><?= t('Action') ?></th>
+                            <th><?= t('Tenant') ?></th>
+                            <th><?= t('Detail') ?></th>
+                            <th><?= t('Actor') ?></th>
+                            <th><?= t('When') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -114,7 +115,7 @@ if (document.getElementById('activityTable')) {
         pageLength: 25,
         order: [[4, 'desc']],
         dom: 'rtip',
-        language: { emptyTable: 'No activity found.', zeroRecords: 'No matching activity.' }
+        language: { emptyTable: <?= tj('No activity found.') ?>, zeroRecords: <?= tj('No matching activity.') ?> }
     });
     $('#activityTblSearch').on('keyup', function () { activityTable.search(this.value).draw(); });
 }

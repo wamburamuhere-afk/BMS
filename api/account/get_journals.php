@@ -34,7 +34,7 @@ $order_sql = dtOrderSql($_GET, [
 ], 'je.entry_date DESC, je.entry_id DESC', 'je.entry_date ASC, je.entry_id ASC', 'je.entry_id');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['error' => 'Unauthorized']); exit; }
-if (!canView('journals')) { http_response_code(403); echo json_encode(['error' => 'Permission denied']); exit; }
+if (!canView('journals')) { http_response_code(403); echo json_encode(['error' => t('Permission denied')]); exit; }
 
 try {
     $draw   = (int)($_GET['draw'] ?? 1);
@@ -151,6 +151,6 @@ try {
 } catch (Throwable $e) {
     error_log('get_journals error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => 'Failed to load journals', 'data' => [], 'recordsTotal' => 0, 'recordsFiltered' => 0,
+    echo json_encode(['error' => t('Failed to load journals'), 'data' => [], 'recordsTotal' => 0, 'recordsFiltered' => 0,
                       'stats' => ['totalDebits' => 0, 'totalCredits' => 0, 'monthDebits' => 0, 'entryCount' => 0]]);
 }

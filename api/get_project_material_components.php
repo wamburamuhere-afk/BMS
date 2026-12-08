@@ -5,15 +5,15 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
 
     $project_id = intval($_GET['project_id'] ?? 0);
-    if (!$project_id) throw new Exception('Invalid project ID.');
+    if (!$project_id) throw new Exception(t('Invalid project ID.'));
 
     // A hand-crafted project_id can't read another project's material demand.
     if (!userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     $rows = $pdo->prepare("

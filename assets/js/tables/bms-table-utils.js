@@ -75,7 +75,7 @@
             icon: opts.icon || 'question',
             showCancelButton: true,
             confirmButtonColor: opts.color || '#0d6efd',
-            confirmButtonText: opts.confirmText || 'Yes, continue'
+            confirmButtonText: opts.confirmText || (window.bmsT ? bmsT('Yes, continue') : 'Yes, continue')
         }).then(function (r) {
             if (!r.isConfirmed) return;
             $.post(opts.url, opts.data, function (res) {
@@ -89,10 +89,10 @@
                     });
                     if (typeof opts.onDone === 'function') opts.onDone();
                 } else {
-                    window.Swal.fire('Error', (res && res.message) || 'Request failed.', 'error');
+                    window.Swal.fire(window.bmsT ? bmsT('Error') : 'Error', (res && res.message) || (window.bmsT ? bmsT('Request failed.') : 'Request failed.'), 'error');
                 }
             }, 'json').fail(function () {
-                window.Swal.fire('Error', 'Server error. Please try again.', 'error');
+                window.Swal.fire(window.bmsT ? bmsT('Error') : 'Error', window.bmsT ? bmsT('Server error. Please try again.') : 'Server error. Please try again.', 'error');
             });
         });
     };

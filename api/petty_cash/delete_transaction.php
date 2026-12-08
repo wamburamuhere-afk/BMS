@@ -20,14 +20,14 @@ if (!isAuthenticated()) {
 
 if (!canDelete('petty_cash')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete petty cash transactions']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete petty cash transactions')]);
     exit;
 }
 
 try {
     $id = (int)($_POST['id'] ?? 0);
     if (!$id) {
-        throw new Exception("Invalid transaction ID");
+        throw new Exception(t('Invalid transaction ID'));
     }
 
     // Snapshot the posting (type + ledger txn) + receipt BEFORE deleting, so the
@@ -36,7 +36,7 @@ try {
     $row->execute([$id]);
     $tx = $row->fetch(PDO::FETCH_ASSOC);
     if (!$tx) {
-        throw new Exception("Transaction not found.");
+        throw new Exception(t('Transaction not found.'));
     }
 
     // Reverse the ledger + delete the record in ONE transaction, so a failure leaves
@@ -81,7 +81,7 @@ try {
     // Phase 3b — petty cash deletions are high-sensitivity financial events.
     logActivity($pdo, $_SESSION['user_id'], "Deleted Petty Cash Transaction", "Transaction ID: $id (ledger reversed)");
 
-    echo json_encode(['success' => true, 'message' => 'Transaction deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Transaction deleted successfully')]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

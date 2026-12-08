@@ -7,19 +7,19 @@ require_once __DIR__ . '/../../core/expense_posting.php'; // reverseMaintenanceL
 global $pdo;
 
 if (!isAuthenticated()) {
-    echo json_encode(["success" => false, "message" => "Unauthorized access"]);
+    echo json_encode(["success" => false, "message" => t('Unauthorized access')]);
     exit;
 }
 
 if (!canDelete('maintenance')) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access Denied: you do not have permission to delete maintenance logs"]);
+    echo json_encode(["success" => false, "message" => t('Access Denied: you do not have permission to delete maintenance logs')]);
     exit;
 }
 
 $id = (int)($_POST['log_id'] ?? 0);
 if ($id <= 0) {
-    echo json_encode(["success" => false, "message" => "Invalid log ID"]);
+    echo json_encode(["success" => false, "message" => t('Invalid log ID')]);
     exit;
 }
 
@@ -28,7 +28,7 @@ try {
     $stmt->execute([$id]);
     $log = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$log) {
-        echo json_encode(["success" => false, "message" => "Log not found or already deleted"]);
+        echo json_encode(["success" => false, "message" => t('Log not found or already deleted')]);
         exit;
     }
 
@@ -50,7 +50,7 @@ try {
 
     logActivity($pdo, $userId, "Delete maintenance log", "deleted maintenance log with id $id");
 
-    echo json_encode(["success" => true, "message" => "Log deleted"]);
+    echo json_encode(["success" => true, "message" => t('Log deleted')]);
 } catch (Exception $e) {
     error_log("delete_maintenance_log: " . $e->getMessage());
     echo json_encode(["success" => false, "message" => $e->getMessage()]);

@@ -28,8 +28,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET' && ($_GET['action'] ?? '') === 'get_nex
     exit;
 }
 
-if (!canCreate('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canCreate('debit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $supplier_id        = intval($_POST['supplier_id'] ?? 0);
@@ -45,9 +45,9 @@ $items              = json_decode($_POST['items'] ?? '[]', true);
 require_once __DIR__ . '/../../core/project_scope.php';
 $project_id = ($project_id_in > 0 && userCan('project', $project_id_in)) ? $project_id_in : null;
 
-if ($supplier_id <= 0) { echo json_encode(['success' => false, 'message' => 'Supplier is required']); exit; }
-if (!$purchase_return_id) { echo json_encode(['success' => false, 'message' => 'An approved purchase return is required.']); exit; }
-if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => 'At least one line item is required']); exit; }
+if ($supplier_id <= 0) { echo json_encode(['success' => false, 'message' => t('Supplier is required')]); exit; }
+if (!$purchase_return_id) { echo json_encode(['success' => false, 'message' => t('An approved purchase return is required.')]); exit; }
+if (!is_array($items) || count($items) === 0) { echo json_encode(['success' => false, 'message' => t('At least one line item is required')]); exit; }
 
 try {
     $pdo->beginTransaction();
@@ -57,7 +57,7 @@ try {
                                WHERE purchase_return_id = ? AND status NOT IN ('deleted','rejected','cancelled') LIMIT 1");
         $dup->execute([$purchase_return_id]);
         if ($existing = $dup->fetchColumn()) {
-            throw new Exception("This purchase return already has debit note {$existing}.");
+            throw new Exception(strtr(t('This purchase return already has debit note {0}.'), ['{0}' => $existing]));
         }
     }
 
@@ -80,7 +80,7 @@ try {
         $subtotal += $base; $total_tax += $tax;
         $clean[] = ['pid'=>$pid,'desc'=>$desc,'qty'=>$qty,'price'=>$price,'rate'=>$rate,'tax'=>$tax,'total'=>$base+$tax];
     }
-    if (count($clean) === 0) { throw new Exception('No valid line items.'); }
+    if (count($clean) === 0) { throw new Exception(t('No valid line items.')); }
     $grand_total = $subtotal + $total_tax;
 
     $number = dn_next_number($pdo);
@@ -123,7 +123,7 @@ try {
         $att = saveNoteAttachments($pdo, 'debit_note_attachments', 'debit_note_id', $dn_id, 'debit_notes');
     } catch (Throwable $e) { error_log('debit note attachments: ' . $e->getMessage()); }
 
-    $msg = 'Debit note created successfully.';
+    $msg = t('Debit note created successfully.');
     if ($att['saved'] > 0) $msg .= " {$att['saved']} attachment(s) uploaded.";
 
     // Smart-notification: a new debit note needs attention. Fail-safe + kill-switched.
@@ -133,7 +133,7 @@ try {
         'entity_id'   => (int)$dn_id,
         'project_id'  => $project_id !== null ? (int)$project_id : null,
         'title'       => 'Debit note pending: ' . $number,
-        'message'     => 'A new debit note ' . $number . ' has been created and needs attention.',
+        'message'     => strtr(t('A new debit note {0} has been created and needs attention.'), ['{0}' => $number]),
         'action_url'  => 'debit_note_view?id=' . (int)$dn_id,
     ]);
 

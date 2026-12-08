@@ -11,7 +11,7 @@ $site = publicSiteInfo();
 if (!publicSiteIsPlatformRoot() || !$site['indexable']) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('Not found');
+    exit(t('Not found'));
 }
 
 header('Content-Type: application/xml; charset=utf-8');

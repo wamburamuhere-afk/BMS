@@ -63,8 +63,7 @@ try { $fc_ready = $pdo->query("SHOW COLUMNS FROM account_types LIKE 'category'")
 catch (Throwable $e) { $fc_ready = false; }
 if (!$fc_ready) {
     echo json_encode(['success' => false, 'message' =>
-        'Report unavailable: account-type classification not installed on this server. '
-      . 'Run migration 2026_05_27_account_types_classification.php (see /migrations/status.php).']);
+        t('Report unavailable: account-type classification not installed on this server. Run migration 2026_05_27_account_types_classification.php (see /migrations/status.php).')]);
     exit;
 }
 
@@ -90,7 +89,7 @@ if ($project_id !== null && !userCan('project', $project_id)) {
     http_response_code(403);
     echo json_encode([
         'success' => false,
-        'message' => 'Access denied: this project is not in your assigned scope.',
+        'message' => t('Access denied: this project is not in your assigned scope.'),
     ]);
     exit;
 }
@@ -389,5 +388,5 @@ try {
 } catch (Throwable $e) {
     error_log('Cash Flow API error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

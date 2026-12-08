@@ -12,13 +12,13 @@ if (!isAuthenticated()) {
 
 if (!canView('employee_lifecycle')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $event_id = intval($_GET['event_id'] ?? $_GET['id'] ?? 0);
 if (!$event_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid event ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid event ID')]);
     exit;
 }
 
@@ -55,7 +55,7 @@ try {
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$row) {
-        echo json_encode(['success' => false, 'message' => 'Event not found']);
+        echo json_encode(['success' => false, 'message' => t('Event not found')]);
         exit;
     }
 
@@ -64,5 +64,5 @@ try {
 } catch (Exception $e) {
     error_log("get_lifecycle_event error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

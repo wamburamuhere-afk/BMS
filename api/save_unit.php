@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canCreate('products')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to add product units']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to add product units')]);
     exit;
 }
 
@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $unit_code = trim($_POST['unit_code']);
     
     if (empty($unit_name) || empty($unit_code)) {
-        echo json_encode(['success' => false, 'message' => 'Both name and code are required']);
+        echo json_encode(['success' => false, 'message' => t('Both name and code are required')]);
         exit;
     }
     
@@ -30,14 +30,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         echo json_encode([
             'success' => true,
-            'message' => 'Unit added successfully',
+            'message' => t('Unit added successfully'),
             'unit' => ['unit_code' => $unit_code, 'unit_name' => $unit_name]
         ]);
     } catch (PDOException $e) {
         if ($e->getCode() == 23000) {
-            echo json_encode(['success' => false, 'message' => 'Unit code already exists']);
+            echo json_encode(['success' => false, 'message' => t('Unit code already exists')]);
         } else {
-            echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
         }
     }
 }

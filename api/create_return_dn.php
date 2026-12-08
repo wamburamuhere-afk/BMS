@@ -13,12 +13,12 @@ if (!isAuthenticated()) {
 }
 if (!canCreate('dn')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -28,7 +28,7 @@ global $pdo;
 
 $source_dn_id = intval($_POST['delivery_id'] ?? 0);
 if ($source_dn_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid DN ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid DN ID')]);
     exit;
 }
 
@@ -40,15 +40,15 @@ try {
     $source = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$source) {
-        echo json_encode(['success' => false, 'message' => 'Delivery Note not found']);
+        echo json_encode(['success' => false, 'message' => t('Delivery Note not found')]);
         exit;
     }
     if ($source['dn_type'] !== 'inbound') {
-        echo json_encode(['success' => false, 'message' => 'Returns can only be created from inbound DNs']);
+        echo json_encode(['success' => false, 'message' => t('Returns can only be created from inbound DNs')]);
         exit;
     }
     if ($source['status'] !== 'approved') {
-        echo json_encode(['success' => false, 'message' => 'DN must be approved before creating a return']);
+        echo json_encode(['success' => false, 'message' => t('DN must be approved before creating a return')]);
         exit;
     }
 
@@ -63,7 +63,7 @@ try {
     $return_items = $itemStmt->fetchAll(PDO::FETCH_ASSOC);
 
     if (empty($return_items)) {
-        echo json_encode(['success' => false, 'message' => 'No damaged or expired items found to return']);
+        echo json_encode(['success' => false, 'message' => t('No damaged or expired items found to return')]);
         exit;
     }
 
@@ -72,7 +72,7 @@ try {
     $delivery_number = nextCode($pdo, 'DN');
 
     $user_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-    $user_role = $_SESSION['user_role'] ?? 'Staff';
+    $user_role = $_SESSION['user_role'] ?? t('Staff');
     $source_ref = $source['dn_number'] ?: $source['delivery_number'];
 
     $pdo->beginTransaction();
@@ -130,7 +130,7 @@ try {
 
     echo json_encode([
         'success'     => true,
-        'message'     => "Return DN #{$delivery_number} created with " . count($return_items) . " item(s).",
+        'message'     => strtr(t('Return DN #{0} created with {1} item(s).'), ['{0}' => $delivery_number, '{1}' => count($return_items)]),
         'delivery_id' => $new_dn_id,
         'dn_number'   => $delivery_number,
     ]);
@@ -139,5 +139,5 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     error_log('create_return_dn error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error']);
+    echo json_encode(['success' => false, 'message' => t('Database error')]);
 }

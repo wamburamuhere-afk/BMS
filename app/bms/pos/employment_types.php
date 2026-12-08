@@ -168,7 +168,7 @@ $(function () {
     $('#etForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({ url:SAVE_URL, type:'POST', data:new FormData(this), contentType:false, processData:false, dataType:'json',
             success:function (res) {
                 if (res.success) {
@@ -196,9 +196,9 @@ $(function () {
 
     window.toggleStatus = function (id, newStatus) {
         const verb = newStatus === 'active' ? 'activate' : 'deactivate';
-        Swal.fire({ title: `${verb.charAt(0).toUpperCase()+verb.slice(1)} this employment type?`,
-            text: newStatus === 'inactive' ? "It will no longer be selectable on the Employee wizard." : 'It will become selectable again on the Employee wizard.',
-            icon:'warning', showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:`Yes, ${verb}` })
+        Swal.fire({ title: `${verb.charAt(0).toUpperCase()+verb.slice(1)} ${<?= tj('this employment type?') ?>}`,
+            text: newStatus === 'inactive' ? "It will no longer be selectable on the Employee wizard." : <?= tj('It will become selectable again on the Employee wizard.') ?>,
+            icon:'warning', showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:`${<?= tj('Yes,') ?>} ${verb}` })
         .then(r => { if (!r.isConfirmed) return;
             $.ajax({ url:STATUS_URL, type:'POST', dataType:'json', data:{ type_id:id, status:newStatus, _csrf:CSRF },
                 success:function(res){ if(res.success){ location.reload(); } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); } },
@@ -218,7 +218,7 @@ function renderCards() {
         html += `<div class="col-12"><div class="card border-0 shadow-sm">
             <div class="card-body p-3">
                 <div class="d-flex justify-content-between"><span class="fw-bold">${td.eq(0).text()}</span>${td.eq(3).html()}</div>
-                <div class="small text-muted">${td.eq(1).text()} · ${td.eq(2).text()} employee(s)</div>
+                <div class="small text-muted">${td.eq(1).text()} · ${td.eq(2).text()} ${<?= tj('employee(s)') ?>}</div>
             </div>
             <div class="card-footer bg-white border-top p-2">${td.eq(4).html()}</div>
         </div></div>`;

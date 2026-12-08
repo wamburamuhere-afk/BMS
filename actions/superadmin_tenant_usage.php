@@ -31,13 +31,13 @@ superadminSessionReady();
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed.']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed.')]);
     exit;
 }
 
 if (currentSuperadmin() === null) {
     http_response_code(401);
-    echo json_encode(['success' => false, 'message' => 'Your session has ended. Please sign in again.']);
+    echo json_encode(['success' => false, 'message' => t('Your session has ended. Please sign in again.')]);
     exit;
 }
 
@@ -46,7 +46,7 @@ csrf_check();
 $tenantId = (int)($_POST['tenant_id'] ?? 0);
 if ($tenantId <= 0) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'No tenant specified.']);
+    echo json_encode(['success' => false, 'message' => t('No tenant specified.')]);
     exit;
 }
 
@@ -54,7 +54,7 @@ $snapshot = tenantUsageSnapshotFor($tenantId);
 
 if ($snapshot === null) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Could not read current usage for this tenant right now.']);
+    echo json_encode(['success' => false, 'message' => t('Could not read current usage for this tenant right now.')]);
     exit;
 }
 

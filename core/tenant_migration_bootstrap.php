@@ -31,7 +31,7 @@
  * statement after that point would run against the wrong database.
  */
 
-if (PHP_SAPI !== 'cli') { http_response_code(403); exit('CLI only'); }
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit(t('CLI only')); }
 
 $__host = getenv('TENANT_MIGRATION_DB_HOST');
 $__name = getenv('TENANT_MIGRATION_DB_NAME');

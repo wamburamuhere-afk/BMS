@@ -13,21 +13,21 @@ header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 // Same gate as remit_statutory.php.
-if (!canEdit('payroll')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied: you cannot reverse a statutory remittance']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canEdit('payroll')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied: you cannot reverse a statutory remittance')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 if (function_exists('csrf_check')) csrf_check();
 
 global $pdo;
 $id = (int)($_POST['remittance_id'] ?? 0);
-if (!$id) { echo json_encode(['success' => false, 'message' => 'Remittance ID required']); exit; }
+if (!$id) { echo json_encode(['success' => false, 'message' => t('Remittance ID required')]); exit; }
 
 try {
     $stmt = $pdo->prepare("SELECT * FROM statutory_remittances WHERE remittance_id = ?");
     $stmt->execute([$id]);
     $rem = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$rem) { echo json_encode(['success' => false, 'message' => 'Remittance not found']); exit; }
-    if ($rem['status'] !== 'paid') { echo json_encode(['success' => false, 'message' => 'Only a remitted obligation can be reversed.']); exit; }
-    if (empty($rem['transaction_id'])) { echo json_encode(['success' => false, 'message' => 'No payment transaction is linked to this remittance.']); exit; }
+    if (!$rem) { echo json_encode(['success' => false, 'message' => t('Remittance not found')]); exit; }
+    if ($rem['status'] !== 'paid') { echo json_encode(['success' => false, 'message' => t('Only a remitted obligation can be reversed.')]); exit; }
+    if (empty($rem['transaction_id'])) { echo json_encode(['success' => false, 'message' => t('No payment transaction is linked to this remittance.')]); exit; }
 
     $txnId = (int)$rem['transaction_id'];
 
@@ -44,7 +44,7 @@ try {
 
     $rev = reverseOutflowContra($pdo, $txnId, (int)$_SESSION['user_id']);
     if (empty($rev['reversed'])) {
-        throw new Exception(t('Could not reverse the remittance ledger entry (') . ($rev['reason'] ?? 'unknown') . ').');
+        throw new Exception(strtr(t('Could not reverse the remittance ledger entry ({0}).'), ['{0}' => (($rev['reason']??'unknown'))]));
     }
 
     $pdo->prepare("
@@ -63,7 +63,7 @@ try {
         'description'   => "Reversed remittance {$label} = " . number_format((float)$rem['amount'], 2),
     ]);
 
-    echo json_encode(['success' => true, 'message' => "Remittance reversed. {$label} is pending again and can be re-remitted."]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Remittance reversed. {0} is pending again and can be re-remitted.'), ['{0}' => $label])]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     echo json_encode(['success' => false, 'message' => t('Error: ') . $e->getMessage()]);

@@ -391,7 +391,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
         data: {
             labels: <?= json_encode(array_column($trend_data, 'month_name')) ?>,
             datasets: [{
-                label: 'Application Volume',
+                label: <?= tj('Application Volume') ?>,
                 data: <?= json_encode(array_column($trend_data, 'count')) ?>,
                 borderColor: '#2563eb',
                 backgroundColor: 'rgba(37, 99, 235, 0.1)',
@@ -445,7 +445,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
         data: {
             labels: <?= json_encode(array_keys($status_data)) ?>,
             datasets: [{
-                label: 'Decision Count',
+                label: <?= tj('Decision Count') ?>,
                 data: <?= json_encode(array_values($status_data)) ?>,
                 backgroundColor: (context) => {
                     const label = context.chart.data.labels[context.dataIndex].toLowerCase();

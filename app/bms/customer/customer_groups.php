@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // scope-audit: skip — customer groups management; groups have no project_id; global org structure
 // Start the buffer
 ob_start();
@@ -357,7 +358,7 @@ const GROUP_URLS = {
     get:    <?= json_encode(buildUrl('api/get_customer_group.php')) ?>,
     del:    <?= json_encode(buildUrl('api/delete_customer_group.php')) ?>
 };
-const SUBMIT_LABEL = { create: '<i class="bi bi-check-circle"></i> Create Group', edit: '<i class="bi bi-check-circle"></i> Update Group' };
+const SUBMIT_LABEL = { create: '<i class="bi bi-check-circle"></i> '+<?= tj('Create Group') ?>+'', edit: '<i class="bi bi-check-circle"></i> '+<?= tj('Update Group') ?>+'' };
 
 $(document).ready(function() {
     $('#groupsTable').DataTable({
@@ -372,10 +373,10 @@ $(document).ready(function() {
         columnDefs: [$.extend({ targets: 0 }, BMSSerial.column()), { targets: -1, orderable: false }],
         dom: 'Bfrtip',
         buttons: [
-            { extend: 'copyHtml5', text: '<i class="bi bi-clipboard"></i> Copy', titleAttr: 'Copy to clipboard', exportOptions: { columns: ':not(:last-child)' } },
-            { extend: 'excelHtml5', text: '<i class="bi bi-file-excel"></i> Excel', titleAttr: 'Export to Excel', exportOptions: { columns: ':not(:last-child)' },
+            { extend: 'copyHtml5', text: '<i class="bi bi-clipboard"></i> '+<?= tj('Copy') ?>+'', titleAttr: <?= tj('Copy to clipboard') ?>, exportOptions: { columns: ':not(:last-child)' } },
+            { extend: 'excelHtml5', text: '<i class="bi bi-file-excel"></i> '+<?= tj('Excel') ?>+'', titleAttr: <?= tj('Export to Excel') ?>, exportOptions: { columns: ':not(:last-child)' },
               title: 'Customer_Groups_' + new Date().toISOString().slice(0,10) },
-            { extend: 'csvHtml5', text: '<i class="bi bi-file-text"></i> CSV', titleAttr: 'Export to CSV', exportOptions: { columns: ':not(:last-child)' },
+            { extend: 'csvHtml5', text: '<i class="bi bi-file-text"></i> CSV', titleAttr: <?= tj('Export to CSV') ?>, exportOptions: { columns: ':not(:last-child)' },
               title: 'Customer_Groups_' + new Date().toISOString().slice(0,10) }
         ]
     });
@@ -397,14 +398,14 @@ $(document).ready(function() {
         e.preventDefault();
         const editing = $('#group_id').val() !== '';
         const btn = $('#groupSubmitBtn');
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({
             url: editing ? GROUP_URLS.update : GROUP_URLS.create,
             type: 'POST',
             data: $(this).serialize(),
             dataType: 'json',
             success: function(response) {
-                const box = $('<div class="alert"></div>').text(response.message || (response.success ? 'Saved.' : 'Something went wrong.'));
+                const box = $('<div class="alert"></div>').text(response.message || (response.success ? <?= tj('Saved.') ?> : <?= tj('Something went wrong.') ?>));
                 $('#create-group-message').empty().append(box.addClass(response.success ? 'alert-success' : 'alert-danger'));
                 if (response.success) {
                     setTimeout(function() { location.href = <?= json_encode(getUrl('customers/groups')) ?>; }, 1200);
@@ -435,7 +436,7 @@ function resetGroupForm() {
     $('#create-group-message').html('');
     $('#dynamicRules').addClass('d-none');
     $('#color').next('.input-group-text').text($('#color').val());
-    $('#createGroupModalLabel').html('<i class="bi bi-plus-circle"></i> Create New Customer Group');
+    $('#createGroupModalLabel').html('<i class="bi bi-plus-circle"></i> '+<?= tj('Create New Customer Group') ?>+'');
     $('#groupSubmitBtn').prop('disabled', false).html(SUBMIT_LABEL.create);
 }
 
@@ -469,7 +470,7 @@ function editGroup(groupId) {
                 $('#rule_operator').val(g.rules.operator);
                 $('#rule_value').val(g.rules.value);
             }
-            $('#createGroupModalLabel').html('<i class="bi bi-pencil"></i> Edit Customer Group');
+            $('#createGroupModalLabel').html('<i class="bi bi-pencil"></i> '+<?= tj('Edit Customer Group') ?>+'');
             $('#groupSubmitBtn').html(SUBMIT_LABEL.edit);
             bootstrap.Modal.getOrCreateInstance(document.getElementById('createGroupModal')).show();
         },

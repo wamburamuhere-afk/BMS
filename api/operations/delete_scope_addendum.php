@@ -5,22 +5,22 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception('Invalid method');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception(t('Invalid method'));
 
     if (!canDelete('projects')) {
-        throw new Exception('Access Denied: you do not have permission to delete scope addenda');
+        throw new Exception(t('Access Denied: you do not have permission to delete scope addenda'));
     }
 
     $project_id = $_POST['project_id'] ?? null;
     $addendum_no = $_POST['addendum_no'] !== '' ? $_POST['addendum_no'] : null;
 
-    if (!$project_id) throw new Exception('Project ID is required');
+    if (!$project_id) throw new Exception(t('Project ID is required'));
 
     // Phase B (scope) — block deletes against projects not in user scope
     if (!userCan('project', (int)$project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     $pdo->beginTransaction();
@@ -48,7 +48,7 @@ try {
     // Phase 3c — scope addenda are contractual; deletion is significant.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Delete scope addendum", "deleted scope addendum (no " . ($addendum_no ?? '(null)') . ") for project id " . ($project_id ?? 'unknown'));
 
-    echo json_encode(['success' => true, 'message' => 'Addendum deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Addendum deleted successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

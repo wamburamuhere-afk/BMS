@@ -312,7 +312,7 @@ try {
             'entity_id'   => (int)$purchase_order_id,
             'project_id'  => $project_id !== null ? (int)$project_id : null,
             'title'       => 'Purchase order to approve: ' . ($order_number ?? ''),
-            'message'     => 'A new purchase order ' . ($order_number ?? '') . ' has been created and needs approval.',
+            'message'     => strtr(t('A new purchase order {0} has been created and needs approval.'), ['{0}' => (($order_number??''))]),
             'action_url'  => 'purchase_order_details?id=' . (int)$purchase_order_id,
         ]);
     }

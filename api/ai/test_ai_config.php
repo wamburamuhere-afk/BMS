@@ -15,9 +15,9 @@ csrf_check();
 
 if (!aiConfigured()) {
     $__aiMode = aiTenantAiMode();
-    $__msg = $__aiMode['source'] === 'platform' ? 'AI has not been switched on by your service provider yet.'
-           : ($__aiMode['source'] === 'off' ? 'AI is not included for your company. Please contact support.'
-           : 'Enable the assistant and set a model + API key first, then save before testing.');
+    $__msg = $__aiMode['source'] === 'platform' ? t('AI has not been switched on by your service provider yet.')
+           : ($__aiMode['source'] === 'off' ? t('AI is not included for your company. Please contact support.')
+           : t('Enable the assistant and set a model + API key first, then save before testing.'));
     echo json_encode(['success' => false, 'message' => $__msg]);
     exit;
 }
@@ -31,5 +31,5 @@ if ($res['ok']) {
     $reply = trim($res['text']);
     echo json_encode(['success' => true, 'message' => 'Provider responded successfully' . ($reply !== '' ? ' ("' . substr($reply, 0, 20) . '")' : '') . '.']);
 } else {
-    echo json_encode(['success' => false, 'message' => $res['error'] ?: 'The provider did not respond.']);
+    echo json_encode(['success' => false, 'message' => $res['error'] ?: t('The provider did not respond.')]);
 }

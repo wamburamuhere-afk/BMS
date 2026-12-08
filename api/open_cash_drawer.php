@@ -12,5 +12,5 @@ if (!isAuthenticated()) {
 // Simple success response as this usually involves local hardware triggers or just a log entry
 echo json_encode([
     'success' => true,
-    'message' => 'Cash drawer open command sent'
+    'message' => t('Cash drawer open command sent')
 ]);

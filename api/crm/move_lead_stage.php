@@ -8,11 +8,11 @@ if (!isAuthenticated()) {
 }
 if (!canEdit('crm_pipeline')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']); exit;
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit;
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit;
 }
 
 csrf_check();
@@ -22,7 +22,7 @@ $new_stage_id = intval($_POST['new_stage_id'] ?? 0);
 $lost_reason = trim($_POST['lost_reason']    ?? '');
 
 if (!$lead_id || !$new_stage_id) {
-    echo json_encode(['success' => false, 'message' => 'lead_id and new_stage_id are required']); exit;
+    echo json_encode(['success' => false, 'message' => t('lead_id and new_stage_id are required')]); exit;
 }
 
 require_once __DIR__ . '/recalculate_lead_score.php';
@@ -33,7 +33,7 @@ try {
     $stageStmt->execute([$new_stage_id]);
     $stage = $stageStmt->fetch(PDO::FETCH_ASSOC);
     if (!$stage) {
-        echo json_encode(['success' => false, 'message' => 'Invalid or inactive pipeline stage']); exit;
+        echo json_encode(['success' => false, 'message' => t('Invalid or inactive pipeline stage')]); exit;
     }
 
     // Validate lead — also get current stage for history
@@ -41,7 +41,7 @@ try {
     $leadStmt->execute([$lead_id]);
     $lead = $leadStmt->fetch(PDO::FETCH_ASSOC);
     if (!$lead) {
-        echo json_encode(['success' => false, 'message' => 'Lead not found']); exit;
+        echo json_encode(['success' => false, 'message' => t('Lead not found')]); exit;
     }
 
     $from_stage_id = $lead['pipeline_stage_id'];
@@ -88,7 +88,7 @@ try {
 
     echo json_encode([
         'success'    => true,
-        'message'    => "Lead moved to {$stage['stage_name']}",
+        'message'    => strtr(t('Lead moved to {0}'), ['{0}' => $stage['stage_name']]),
         'is_won'     => (bool)$stage['is_won'],
         'is_lost'    => (bool)$stage['is_lost'],
         'probability'=> $probability,
@@ -98,5 +98,5 @@ try {
 } catch (PDOException $e) {
     error_log('move_lead_stage error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

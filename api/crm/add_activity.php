@@ -4,14 +4,14 @@ require_once __DIR__ . '/recalculate_lead_score.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canCreate('crm_activities')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canCreate('crm_activities')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 csrf_check();
 
 $lead_id = intval($_POST['lead_id'] ?? 0);
 $subject = trim($_POST['subject'] ?? '');
-if (!$lead_id) { echo json_encode(['success'=>false,'message'=>'lead_id required']); exit; }
-if ($subject === '') { echo json_encode(['success'=>false,'message'=>'Subject is required']); exit; }
+if (!$lead_id) { echo json_encode(['success'=>false,'message'=>t('lead_id required')]); exit; }
+if ($subject === '') { echo json_encode(['success'=>false,'message'=>t('Subject is required')]); exit; }
 
 $allowed_types = ['call','email','meeting','note','task','site_visit'];
 $type = $_POST['activity_type'] ?? 'note';
@@ -33,7 +33,7 @@ try {
     $chk = $pdo->prepare("SELECT lead_code, first_name, last_name FROM crm_leads WHERE lead_id = ? AND status != 'deleted'");
     $chk->execute([$lead_id]);
     $lead = $chk->fetch(PDO::FETCH_ASSOC);
-    if (!$lead) { echo json_encode(['success'=>false,'message'=>'Lead not found']); exit; }
+    if (!$lead) { echo json_encode(['success'=>false,'message'=>t('Lead not found')]); exit; }
 
     // Activity insert + lead timestamp + score update commit together.
     $pdo->beginTransaction();
@@ -67,9 +67,9 @@ try {
     $full_name = trim($lead['first_name'].' '.$lead['last_name']);
     logActivity($pdo, $_SESSION['user_id'], "Logged $type on lead {$lead['lead_code']} ($full_name): $subject");
 
-    echo json_encode(['success'=>true,'message'=>'Activity logged.','activity_id'=>$aid,'score'=>$score]);
+    echo json_encode(['success'=>true,'message'=>t('Activity logged.'),'activity_id'=>$aid,'score'=>$score]);
 } catch (PDOException $e) {
     error_log('add_activity error: '.$e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Database error.']);
+    echo json_encode(['success'=>false,'message'=>t('Database error.')]);
 }

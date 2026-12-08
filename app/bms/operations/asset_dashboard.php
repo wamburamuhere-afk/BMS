@@ -65,7 +65,7 @@ foreach ($assets as $a) {
     }
 
     if (!$disposed) {
-        $cat = $a['category'] ?: 'Uncategorized';
+        $cat = $a['category'] ?: t('Uncategorized');
         $nbvByCategory[$cat] = ($nbvByCategory[$cat] ?? 0) + $nbv;
         $totalNbv += $nbv;
         $activeCount++;
@@ -188,12 +188,12 @@ $viewUrl = getUrl('asset_view');
                                     <?php if ($dateKey && !empty($it[$dateKey])): ?><span class="text-muted"><?= caseFormat($it[$dateKey]) ?></span><?php endif; ?>
                                 </li>
                                 <?php endforeach; ?>
-                                <?php if (count($list) > 5): ?><li class="list-group-item px-0 py-1 text-muted">…and <?= count($list)-5 ?> more</li><?php endif; ?>
+                                <?php if (count($list) > 5): ?><li class="list-group-item px-0 py-1 text-muted"><?= t('…and') ?> <?= count($list)-5 ?> more</li><?php endif; ?>
                             </ul>
                         </div>
                     <?php endforeach; ?>
                     <?php if (!$anyAlert): ?>
-                        <div class="text-success small"><i class="bi bi-check-circle me-1"></i> No alerts — everything looks healthy.</div>
+                        <div class="text-success small"><i class="bi bi-check-circle me-1"></i> <?= t('No alerts — everything looks healthy.') ?></div>
                     <?php endif; ?>
                 </div>
             </div>

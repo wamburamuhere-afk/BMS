@@ -10,18 +10,18 @@ if (!isAuthenticated()) {
 
 if (!canDelete('projects')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete inspection attachments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete inspection attachments')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
 $att_id = intval($_POST['id'] ?? 0);
 if (!$att_id) {
-    echo json_encode(['success' => false, 'message' => 'Attachment ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Attachment ID is required')]);
     exit();
 }
 
@@ -31,7 +31,7 @@ try {
     $att = $row->fetch(PDO::FETCH_ASSOC);
 
     if (!$att) {
-        echo json_encode(['success' => false, 'message' => 'Attachment not found']);
+        echo json_encode(['success' => false, 'message' => t('Attachment not found')]);
         exit();
     }
 
@@ -41,7 +41,7 @@ try {
     $insp_project_id = $proj->fetchColumn();
     if ($insp_project_id && function_exists('userCan') && !userCan('project', (int)$insp_project_id)) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
         exit();
     }
 
@@ -56,7 +56,7 @@ try {
     // Phase 3c — inspection attachment removal is an audit-trail event.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Deleted Inspection Attachment", "Attachment ID: $att_id, inspection: {$att['inspection_id']}, file: {$att['file_name']}");
 
-    echo json_encode(['success' => true, 'message' => 'Attachment deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Attachment deleted successfully')]);
 } catch (PDOException $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

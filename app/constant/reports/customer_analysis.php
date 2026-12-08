@@ -28,21 +28,21 @@ $currency  = get_setting('currency', 'TZS');
 <div class="container-fluid py-4">
     <!-- Print Header (title only — borders/footer come from i_e_print.md) -->
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">CUSTOMER ANALYSIS REPORT</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Period: <?= date('d M Y', strtotime($date_from)) ?> &ndash; <?= date('d M Y', strtotime($date_to)) ?></p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('CUSTOMER ANALYSIS REPORT') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Period:') ?> <?= date('d M Y', strtotime($date_from)) ?> &ndash; <?= date('d M Y', strtotime($date_to)) ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <!-- Screen header + actions -->
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-people me-2"></i>Customer Analysis</h2>
-            <p class="text-muted mb-0">Purchasing behaviour and revenue contribution</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-people me-2"></i><?= t('Customer Analysis') ?></h2>
+            <p class="text-muted mb-0"><?= t('Purchasing behaviour and revenue contribution') ?></p>
         </div>
         <div class="col-md-6 text-end">
             <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()">
-                <i class="bi bi-printer me-2"></i> Print
+                <i class="bi bi-printer me-2"></i> <?= t('Print') ?>
             </button>
         </div>
     </div>
@@ -58,7 +58,7 @@ $currency  = get_setting('currency', 'TZS');
                 <?php if (projectsModuleActive()): ?>
                 <div class="col-md-3"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Project') ?></label>
                     <select name="project_id" id="f-project" class="form-select" style="width:100%">
-                        <option value="">All My Projects</option>
+                        <option value=""><?= t('All My Projects') ?></option>
                         <?php foreach ($projects as $p): ?><option value="<?= (int)$p['project_id'] ?>"><?= caseFormat($p['project_name']) ?></option><?php endforeach; ?>
                     </select></div>
                 <?php endif; ?>
@@ -67,7 +67,7 @@ $currency  = get_setting('currency', 'TZS');
                         <option value=""><?= wLabel('All My Warehouses', 'All My Shops') ?></option>
                         <?php foreach ($warehouses as $w): ?><option value="<?= (int)$w['warehouse_id'] ?>"><?= caseFormat($w['warehouse_name']) ?></option><?php endforeach; ?>
                     </select></div>
-                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> Apply</button></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> <?= t('Apply') ?></button></div>
             </form>
         </div>
     </div>
@@ -78,7 +78,7 @@ $currency  = get_setting('currency', 'TZS');
             <div class="col-6 col-md-3">
                 <div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
                     <div class="card-body p-3 text-center">
-                        <p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                        <p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                         <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h4>
                     </div>
                 </div>
@@ -90,19 +90,19 @@ $currency  = get_setting('currency', 'TZS');
     <div class="row g-3 mb-4" id="chartRow">
         <div class="col-12 col-md-5">
             <div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart-line text-primary me-2"></i>Top Customers by Revenue</div>
+                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart-line text-primary me-2"></i><?= t('Top Customers by Revenue') ?></div>
                 <div class="card-body"><div style="height:230px;"><canvas id="chartTop"></canvas></div></div>
             </div>
         </div>
         <div class="col-12 col-md-3">
             <div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i>Revenue Concentration</div>
+                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i><?= t('Revenue Concentration') ?></div>
                 <div class="card-body"><div style="height:230px;"><canvas id="chartConc"></canvas></div></div>
             </div>
         </div>
         <div class="col-12 col-md-4">
             <div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-up text-primary me-2"></i>Monthly Revenue</div>
+                <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-up text-primary me-2"></i><?= t('Monthly Revenue') ?></div>
                 <div class="card-body"><div style="height:230px;"><canvas id="chartMonthly"></canvas></div></div>
             </div>
         </div>
@@ -110,7 +110,7 @@ $currency  = get_setting('currency', 'TZS');
 
     <!-- Detail table -->
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
-        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-lines-fill me-2"></i>Customers</h6></div>
+        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-person-lines-fill me-2"></i><?= t('Customers') ?></h6></div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 w-100" id="custTable">
@@ -166,7 +166,7 @@ $(function () {
     const table = $('#custTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[0, 'asc']],
         dom: 'rtip', columnDefs: [{ targets: [2, 3, 5], className: 'text-end' }],
-        language: { emptyTable: 'No customer data found.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('No customer data found.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
 
     let cTop, cConc, cMonthly;
@@ -178,7 +178,7 @@ $(function () {
 
         cTop = new Chart(document.getElementById('chartTop'), {
             type: 'bar',
-            data: { labels: charts.top_customers.map(r => r.name), datasets: [{ label: 'Revenue', data: charts.top_customers.map(r => +r.total), backgroundColor: BLUE }] },
+            data: { labels: charts.top_customers.map(r => r.name), datasets: [{ label: <?= tj('Revenue') ?>, data: charts.top_customers.map(r => +r.total), backgroundColor: BLUE }] },
             options: { ...baseOpts, indexAxis: 'y', plugins: { legend: { display: false } }, scales: { x: { ticks: { font: { size: 9 } } }, y: { ticks: { font: { size: 9 } } } } }
         });
         cConc = new Chart(document.getElementById('chartConc'), {
@@ -188,7 +188,7 @@ $(function () {
         });
         cMonthly = new Chart(document.getElementById('chartMonthly'), {
             type: 'line',
-            data: { labels: charts.monthly.map(r => r.label), datasets: [{ label: 'Revenue', data: charts.monthly.map(r => +r.value), borderColor: BLUE, backgroundColor: 'rgba(13,110,253,.12)', fill: true, tension: .3, pointRadius: 2 }] },
+            data: { labels: charts.monthly.map(r => r.label), datasets: [{ label: <?= tj('Revenue') ?>, data: charts.monthly.map(r => +r.value), borderColor: BLUE, backgroundColor: 'rgba(13,110,253,.12)', fill: true, tension: .3, pointRadius: 2 }] },
             options: { ...baseOpts, plugins: { legend: { display: false } }, scales: { y: { ticks: { font: { size: 9 } } }, x: { ticks: { font: { size: 9 } } } } }
         });
     }
@@ -197,7 +197,7 @@ $(function () {
         const params = { date_from: $('#f-from').val(), date_to: $('#f-to').val(), project_id: $('#f-project').val() || '', warehouse_id: $('#f-warehouse').val() || '' };
         $.getJSON(DATA_URL, params)
             .done(function (res) {
-                if (!res || !res.success) { Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Could not load the report.' }); return; }
+                if (!res || !res.success) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Could not load the report.') ?> }); return; }
                 $('#stat-customers').text(Number(res.summary.active_customers).toLocaleString());
                 $('#stat-revenue').text(fmt(res.summary.total_revenue));
                 $('#stat-avg').text(fmt(res.summary.avg_per_customer));
@@ -205,13 +205,13 @@ $(function () {
                 renderCharts(res.charts);
                 table.clear();
                 res.rows.forEach((r, i) => table.row.add([
-                    i + 1, r.customer_name ? caseFormatJs(r.customer_name) : 'Walk-in',
+                    i + 1, r.customer_name ? caseFormatJs(r.customer_name) : <?= tj('Walk-in') ?>,
                     Number(r.total_orders).toLocaleString(), fmt(r.avg_order),
                     r.last_order ? new Date(r.last_order).toLocaleDateString() : '—', fmt(r.total_spent)
                 ]));
                 table.draw();
             })
-            .fail(() => Swal.fire({ icon: 'error', title: 'Error', text: 'Server error loading the report.' }));
+            .fail(() => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error loading the report.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });

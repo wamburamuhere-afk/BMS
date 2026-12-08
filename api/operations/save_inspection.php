@@ -9,7 +9,7 @@ $inspection_id        = $_POST['inspection_id'] ?? null;
 
 if (!empty($inspection_id) ? !canEdit('projects') : !canCreate('projects')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to ' . (!empty($inspection_id) ? 'edit' : 'create') . ' inspections']);
+    echo json_encode(['success'=>false,'message'=>strtr(t('Access Denied: you do not have permission to {0} inspections'), ['{0}' => ((!empty($inspection_id)?'edit':'create'))])]);
     exit();
 }
 
@@ -19,7 +19,7 @@ $sub_milestone_id     = !empty($_POST['sub_milestone_id']) ? intval($_POST['sub_
 $inspected_scope      = isset($_POST['inspected_scope']) && $_POST['inspected_scope'] !== '' ? floatval($_POST['inspected_scope']) : null;
 $inspection_date      = trim($_POST['inspection_date'] ?? '');
 $inspection_time      = trim($_POST['inspection_time'] ?? '') ?: null;
-$inspection_type      = trim($_POST['inspection_type'] ?? 'Site');
+$inspection_type      = trim($_POST['inspection_type'] ?? t('Site'));
 $location_area        = trim($_POST['location_area'] ?? '');
 $result               = trim($_POST['result'] ?? '');
 $defects_found        = trim($_POST['defects_found'] ?? '');
@@ -28,7 +28,7 @@ $reinspection_required = isset($_POST['reinspection_required']) ? intval($_POST[
 $reinspection_date    = !empty($_POST['reinspection_date']) ? $_POST['reinspection_date'] : null;
 $signed_off_by        = trim($_POST['signed_off_by'] ?? '');
 $notes                = trim($_POST['notes'] ?? '');
-$status               = trim($_POST['status'] ?? 'Pending');
+$status               = trim($_POST['status'] ?? t('Pending'));
 
 // Inspectors array (new multiple-inspector format)
 $insp_names = isset($_POST['insp_name']) && is_array($_POST['insp_name']) ? $_POST['insp_name'] : [];
@@ -46,13 +46,13 @@ if (empty($insp_names) && !empty($_POST['inspector_name'])) {
 }
 
 if (!$project_id || !$inspection_date || !$inspector_name) {
-    echo json_encode(['success'=>false,'message'=>'Project, date and inspector name are required']); exit();
+    echo json_encode(['success'=>false,'message'=>t('Project, date and inspector name are required')]); exit();
 }
 
 // Phase B (scope) — block writes against projects not in user scope
 if (!userCan('project', (int)$project_id)) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access denied: this project is not in your scope.']); exit();
+    echo json_encode(['success'=>false,'message'=>t('Access denied: this project is not in your scope.')]); exit();
 }
 
 if ($reinspection_required && $result !== 'Fail' && $result !== 'Conditional Pass') {
@@ -88,7 +88,7 @@ try {
             }
         }
         logActivity($pdo, $_SESSION['user_id'], "Updated inspection {$inspection_id} on project {$project_id}");
-        echo json_encode(['success'=>true,'message'=>'Inspection updated successfully']);
+        echo json_encode(['success'=>true,'message'=>t('Inspection updated successfully')]);
 
     } else {
         // Insert new inspection — company-wide sequential number (BFS-INS-0001).
@@ -146,8 +146,8 @@ try {
         }
 
         logActivity($pdo, $_SESSION['user_id'], "Added inspection {$no} on project {$project_id}");
-        echo json_encode(['success'=>true,'message'=>'Inspection recorded successfully','inspection_no'=>$no]);
+        echo json_encode(['success'=>true,'message'=>t('Inspection recorded successfully'),'inspection_no'=>$no]);
     }
 } catch (PDOException $e) {
-    echo json_encode(['success'=>false,'message'=>'DB error: '.$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>strtr(t('DB error: {0}'), ['{0}' => $e->getMessage()])]);
 }

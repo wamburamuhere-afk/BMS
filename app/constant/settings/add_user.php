@@ -48,7 +48,7 @@ try {
     $stmt = $pdo->query("SELECT role_id, role_name FROM roles WHERE 1=1" . restaurantReadyRolesHideSql($pdo, 'roles') . " ORDER BY role_name");
     $roles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 } catch (PDOException $e) {
-    $errors['database'] = t('Error fetching roles:') . ' ' . $e->getMessage();
+    $errors['database'] = strtr(t('Error fetching roles: {0}'), ['{0}' => $e->getMessage()]);
 }
 
 // Initialize variables

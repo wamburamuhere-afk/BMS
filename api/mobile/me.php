@@ -31,7 +31,7 @@ try {
 
     if (!$user) {
         http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'User not found']);
+        echo json_encode(['success' => false, 'message' => t('User not found')]);
         exit;
     }
 
@@ -210,7 +210,7 @@ try {
         'allowed'       => $aiAllowed,                       // module on + this user may use it
         'ready'         => $aiReady,                         // … and a key is set: show the chat
         'limit_reached' => $aiReady && !empty(aiCapInfo()['exceeded']),
-        'name'          => function_exists('aiProductName') ? aiProductName() : 'Smart POS',
+        'name'          => function_exists('aiProductName') ? aiProductName() : t('Smart POS'),
     ];
 
     echo json_encode([
@@ -244,5 +244,5 @@ try {
 
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

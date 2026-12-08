@@ -13,7 +13,7 @@ autoEnforcePermission('projects');
 
 $inspection_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if (!$inspection_id) {
-    echo '<div class="container py-5 text-center"><p class="text-danger">Invalid inspection ID.</p></div>';
+    echo '<div class="container py-5 text-center"><p class="text-danger">' . t('Invalid inspection ID.') . '</p></div>';
     includeFooter();
     exit();
 }
@@ -30,7 +30,7 @@ $stmt->execute([$inspection_id]);
 $r = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$r) {
-    echo '<div class="container py-5 text-center"><p class="text-danger">Inspection not found.</p></div>';
+    echo '<div class="container py-5 text-center"><p class="text-danger">' . t('Inspection not found.') . '</p></div>';
     includeFooter();
     exit();
 }
@@ -40,7 +40,7 @@ $project_id = $r['project_id'];
 // Phase B (scope) — block inspections belonging to projects not in user scope
 if (!userCan('project', (int)$project_id)) {
     http_response_code(403);
-    echo '<div class="container py-5 text-center"><p class="text-danger">Access denied: this inspection belongs to a project not in your scope.</p></div>';
+    echo '<div class="container py-5 text-center"><p class="text-danger">' . t('Access denied: this inspection belongs to a project not in your scope.') . '</p></div>';
     includeFooter();
     exit();
 }
@@ -60,10 +60,10 @@ $attachments = $att_q->fetchAll(PDO::FETCH_ASSOC);
 
 $result_class = ['Pass' => 'success', 'Fail' => 'danger', 'Conditional Pass' => 'warning'];
 $status_class  = ['Pending' => 'warning', 'Completed' => 'success', 'Cancelled' => 'secondary', 'Open' => 'info', 'Closed' => 'dark', 'Pending Reinspection' => 'warning'];
-$res_badge  = '<span class="badge bg-' . ($result_class[$r['result']] ?? 'secondary') . '">' . htmlspecialchars($r['result'] ?: 'Pending') . '</span>';
+$res_badge  = '<span class="badge bg-' . ($result_class[$r['result']] ?? 'secondary') . '">' . htmlspecialchars($r['result'] ?: t('Pending')) . '</span>';
 $stat_badge = '<span class="badge bg-' . ($status_class[$r['status']] ?? 'secondary') . '">' . htmlspecialchars($r['status'] ?: '-') . '</span>';
 
-$company_name = getSetting('company_name') ?: 'BJP Technologies';
+$company_name = getSetting('company_name') ?: t('BJP Technologies');
 $company_logo = getSetting('company_logo') ?: '';
 $upload_base  = getUrl('uploads/inspections/' . $inspection_id . '/');
 ?>
@@ -89,7 +89,7 @@ $upload_base  = getUrl('uploads/inspections/' . $inspection_id . '/');
     <!-- Print header -->
     <div class="d-none d-print-block mb-4 text-center">
         <?php if ($company_logo): ?>
-        <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height:70px;width:auto;" class="mb-2">
+        <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:70px;width:auto;" class="mb-2">
         <?php endif; ?>
         <div class="fw-bold fs-5"><?= htmlspecialchars($company_name) ?></div>
         <div class="fw-bold mt-1"><?= htmlspecialchars($r['project_name']) ?></div>
@@ -314,7 +314,7 @@ function deleteAttachment(id, el) {
                 $('#attachmentsTable').DataTable().row(row).remove().draw();
                 Swal.fire({ icon: 'success', title: '<?= t('Deleted') ?>', timer: 1500, showConfirmButton: false });
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
             }
         }, 'json');
     });

@@ -22,19 +22,19 @@ function nipDuplicateName(PDO $pdo, string $name, ?int $warehouseId, int $exclud
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
     $user_id = $_SESSION['user_id'];
 
     if (!canCreate('products')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to create Services');
+        throw new Exception(t('Access Denied: you do not have permission to create Services'));
     }
 
     // Phase D — gate the target project if being assigned
     if (!empty($_POST['project_id']) && function_exists('userCan') && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        throw new Exception('Access denied: project not in your scope.');
+        throw new Exception(t('Access denied: project not in your scope.'));
     }
 
     // Auto-add project_id column if it does not exist yet
@@ -73,28 +73,28 @@ try {
     ];
 
     if (empty($product_data['product_name'])) {
-        throw new Exception('Product name is required');
+        throw new Exception(t('Product name is required'));
     }
     if ($product_data['selling_price'] < 0) {
-        throw new Exception('Selling price cannot be negative');
+        throw new Exception(t('Selling price cannot be negative'));
     }
     // Optional price-by-term (core/service_price_terms.php). Validated before the insert.
     $price_terms = sptParse($_POST['price_terms'] ?? null);
     if ($price_terms && !sptReady($pdo)) {
-        throw new Exception('Price terms are not available yet — the database update has not run. Save without terms or try again shortly.');
+        throw new Exception(t('Price terms are not available yet — the database update has not run. Save without terms or try again shortly.'));
     }
     // Optional plans (each with its own terms) — core/service_plans.php.
     $service_plans = spParse($_POST['service_plans'] ?? null);
 
     if (nipDuplicateName($pdo, $product_data['product_name'], $product_data['warehouse_id'])) {
-        throw new Exception('A service named "' . $product_data['product_name'] . '" already exists here. Use a different name or edit the existing one.');
+        throw new Exception(strtr(t('A service named "{0}" already exists here. Use a different name or edit the existing one.'), ['{0}' => $product_data['product_name']]));
     }
 
     // Check SKU
     if ($product_data['sku']) {
         $stmt = $pdo->prepare("SELECT product_id FROM products WHERE sku = ?");
         $stmt->execute([$product_data['sku']]);
-        if ($stmt->fetch()) throw new Exception("SKU already exists: " . $product_data['sku']);
+        if ($stmt->fetch()) throw new Exception(t('SKU already exists: ') . $product_data['sku']);
     }
 
     // Insert Product
@@ -145,7 +145,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Non-Inventory product created successfully!',
+        'message' => t('Non-Inventory product created successfully!'),
         'product_id' => $product_id,
         'item_code' => $item_code
     ]);
@@ -154,6 +154,6 @@ try {
     if ($pdo->inTransaction()) $pdo->rollBack();
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }

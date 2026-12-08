@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/tenant_admin.php
  * ---------------------
@@ -195,9 +196,9 @@ if (!function_exists('suspendTenant')) {
     function suspendTenant(int $id, string $reason = ''): array
     {
         $t = getTenant($id);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.'];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.')];
         if ($t['status'] === 'deleted') {
-            return ['ok' => false, 'error' => 'This tenant has been deleted and cannot be suspended.'];
+            return ['ok' => false, 'error' => t('This tenant has been deleted and cannot be suspended.')];
         }
         if ($t['status'] === 'suspended') {
             return ['ok' => true, 'error' => null];   // already there; not an error
@@ -220,11 +221,11 @@ if (!function_exists('activateTenant')) {
     function activateTenant(int $id): array
     {
         $t = getTenant($id);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.'];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.')];
         if ($t['status'] === 'deleted') {
             // Its database and MySQL user are gone; flipping a flag would produce
             // a tenant that resolves to nothing and fails at connection time.
-            return ['ok' => false, 'error' => 'This tenant has been deleted. Its database no longer exists, so it cannot be reactivated.'];
+            return ['ok' => false, 'error' => t('This tenant has been deleted. Its database no longer exists, so it cannot be reactivated.')];
         }
         if ($t['status'] === 'active') {
             return ['ok' => true, 'error' => null];
@@ -261,10 +262,10 @@ if (!function_exists('deleteTenant')) {
     function deleteTenant(int $id, string $typedName): array
     {
         $t = getTenant($id);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.'];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.')];
 
         if ($t['status'] === 'deleted') {
-            return ['ok' => false, 'error' => 'This tenant has already been deleted.'];
+            return ['ok' => false, 'error' => t('This tenant has already been deleted.')];
         }
 
         // Typed confirmation, matching the destructive-action pattern used
@@ -272,7 +273,7 @@ if (!function_exists('deleteTenant')) {
         // a near-miss should stop, not proceed.
         if (trim($typedName) !== trim((string)$t['company_name'])) {
             logTenantAdminAction($id, $t['subdomain'], 'delete_refused', 'confirmation text did not match');
-            return ['ok' => false, 'error' => 'The company name you typed does not match. Nothing was deleted.'];
+            return ['ok' => false, 'error' => t('The company name you typed does not match. Nothing was deleted.')];
         }
 
         // Names come from the tenant's OWN stored columns — never computed from
@@ -295,8 +296,7 @@ if (!function_exists('deleteTenant')) {
             logTenantAdminAction($id, $t['subdomain'], 'delete_partial', implode(' | ', $problems));
             error_log('Tenant delete left debris for ' . $t['subdomain'] . ': ' . implode(' | ', $problems));
             return ['ok' => false, 'error' =>
-                'The tenant was marked deleted, but some resources could not be removed and need '
-                . 'manual cleanup: ' . implode('; ', $problems)];
+                strtr(t('The tenant was marked deleted, but some resources could not be removed and need manual cleanup: {0}'), ['{0}' => (implode('; ',$problems))])];
         }
 
         logTenantAdminAction($id, $t['subdomain'], 'delete',
@@ -325,16 +325,16 @@ if (!function_exists('archiveTenant')) {
     function archiveTenant(int $id, string $typedName, string $reason = ''): array
     {
         $t = getTenant($id);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.'];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.')];
         if ($t['status'] === 'deleted') {
-            return ['ok' => false, 'error' => 'This tenant has been deleted. There is nothing left to archive.'];
+            return ['ok' => false, 'error' => t('This tenant has been deleted. There is nothing left to archive.')];
         }
         if ($t['status'] === 'archived') {
             return ['ok' => true, 'error' => null];   // already there; not an error
         }
         if (trim($typedName) !== trim((string)$t['company_name'])) {
             logTenantAdminAction($id, $t['subdomain'], 'archive_refused', 'confirmation text did not match');
-            return ['ok' => false, 'error' => 'The company name you typed does not match. Nothing was changed.'];
+            return ['ok' => false, 'error' => t('The company name you typed does not match. Nothing was changed.')];
         }
 
         getControlPdo()->prepare("
@@ -373,20 +373,19 @@ if (!function_exists('releaseTenantSubdomain')) {
     function releaseTenantSubdomain(int $id, string $typedName): array
     {
         $t = getTenant($id);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.', 'released' => null];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.'), 'released' => null];
 
         if (!in_array($t['status'], ['deleted', 'archived'], true)) {
             return ['ok' => false, 'released' => null, 'error' =>
-                'Only a closed or archived company\'s address can be released. '
-              . 'Delete or archive this tenant first.'];
+                t('Only a closed or archived company\'s address can be released. Delete or archive this tenant first.')];
         }
         if (strpos((string)$t['subdomain'], '~released~') !== false) {
-            return ['ok' => false, 'error' => 'This address has already been released.', 'released' => null];
+            return ['ok' => false, 'error' => t('This address has already been released.'), 'released' => null];
         }
         if (trim($typedName) !== trim((string)$t['company_name'])) {
             logTenantAdminAction($id, $t['subdomain'], 'release_subdomain_refused', 'confirmation text did not match');
             return ['ok' => false, 'released' => null,
-                    'error' => 'The company name you typed does not match. Nothing was changed.'];
+                    'error' => t('The company name you typed does not match. Nothing was changed.')];
         }
 
         $original = (string)$t['subdomain'];
@@ -398,7 +397,7 @@ if (!function_exists('releaseTenantSubdomain')) {
             getControlPdo()->prepare("UPDATE tenants SET subdomain = ? WHERE id = ?")->execute([$tomb, $id]);
         } catch (Throwable $e) {
             error_log('releaseTenantSubdomain(' . $id . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The address could not be released.', 'released' => null];
+            return ['ok' => false, 'error' => t('The address could not be released.'), 'released' => null];
         }
 
         logTenantAdminAction($id, $original, 'release_subdomain',
@@ -437,16 +436,15 @@ if (!function_exists('purgeTenant')) {
     function purgeTenant(int $id, string $typedName): array
     {
         $t = getTenant($id);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.'];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.')];
 
         if ($t['status'] !== 'deleted') {
             return ['ok' => false, 'error' =>
-                'Only a deleted tenant can be purged. Delete this tenant first — that is the step '
-              . 'that destroys its database, and it cannot be skipped.'];
+                t('Only a deleted tenant can be purged. Delete this tenant first — that is the step that destroys its database, and it cannot be skipped.')];
         }
         if (trim($typedName) !== trim((string)$t['company_name'])) {
             logTenantAdminAction($id, $t['subdomain'], 'purge_refused', 'confirmation text did not match');
-            return ['ok' => false, 'error' => 'The company name you typed does not match. Nothing was removed.'];
+            return ['ok' => false, 'error' => t('The company name you typed does not match. Nothing was removed.')];
         }
 
         // Written first: after the next statement there is no row to hang a
@@ -461,7 +459,7 @@ if (!function_exists('purgeTenant')) {
                 ->execute([$id]);
         } catch (Throwable $e) {
             error_log('purgeTenant(' . $id . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The registry row could not be removed.'];
+            return ['ok' => false, 'error' => t('The registry row could not be removed.')];
         }
 
         return ['ok' => true, 'error' => null];
@@ -517,10 +515,10 @@ if (!function_exists('tenantFeatureMatrix')) {
             $override  = $r['is_enabled'] === null ? null : ((int)$r['is_enabled'] === 1);
             $effective = $available && ($override ?? $default);
 
-            if (!$available)             { $reason = 'Removed platform-wide'; }
-            elseif ($override === true)  { $reason = 'Granted to this tenant'; }
-            elseif ($override === false) { $reason = 'Denied to this tenant'; }
-            else                         { $reason = $default ? 'On by default' : 'Off by default'; }
+            if (!$available)             { $reason = t('Removed platform-wide'); }
+            elseif ($override === true)  { $reason = t('Granted to this tenant'); }
+            elseif ($override === false) { $reason = t('Denied to this tenant'); }
+            else                         { $reason = $default ? t('On by default') : t('Off by default'); }
 
             $out[] = [
                 'key'             => (string)$r['feature_key'],
@@ -568,9 +566,9 @@ if (!function_exists('setTenantFeatures')) {
     function setTenantFeatures(int $tenantId, array $desired): array
     {
         $t = getTenant($tenantId);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.', 'changed' => 0];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.'), 'changed' => 0];
         if ($t['status'] === 'deleted') {
-            return ['ok' => false, 'error' => 'This tenant has been deleted.', 'changed' => 0];
+            return ['ok' => false, 'error' => t('This tenant has been deleted.'), 'changed' => 0];
         }
 
         $pdo     = getControlPdo();
@@ -602,10 +600,7 @@ if (!function_exists('setTenantFeatures')) {
                 $label = $registry[$key]['label'] ?? $key;
                 return [
                     'ok' => false,
-                    'error' => "Cannot disable $label — " . implode(', ', $names)
-                        . ' still ' . (count($names) === 1 ? 'depends' : 'depend') . ' on it. '
-                        . 'Disable ' . (count($names) === 1 ? 'it' : 'those') . ' first, or keep '
-                        . "$label on.",
+                    'error' => strtr(t('Cannot disable {0} — {1} still {2} on it. Disable {3} first, or keep {4} on.'), ['{0}' => $label, '{1}' => (implode(', ',$names)), '{2}' => ((count($names)===1?'depends':'depend')), '{3}' => ((count($names)===1?'it':'those')), '{4}' => $label]),
                     'changed' => 0,
                 ];
             }
@@ -722,7 +717,7 @@ if (!function_exists('setPlatformFeature')) {
         $st  = $pdo->prepare("SELECT feature_key, label, is_available, default_enabled FROM features WHERE feature_key = ?");
         $st->execute([$featureKey]);
         $row = $st->fetch();
-        if (!$row) return ['ok' => false, 'error' => 'No such feature.'];
+        if (!$row) return ['ok' => false, 'error' => t('No such feature.')];
 
         $newAvail   = $available      === null ? (int)$row['is_available']    : ($available ? 1 : 0);
         $newDefault = $defaultEnabled === null ? (int)$row['default_enabled'] : ($defaultEnabled ? 1 : 0);
@@ -736,7 +731,7 @@ if (!function_exists('setPlatformFeature')) {
 
         $bits = [];
         if ($newAvail !== (int)$row['is_available']) {
-            $bits[] = $newAvail ? 'restored platform-wide' : 'REMOVED platform-wide';
+            $bits[] = $newAvail ? 'restored platform-wide' : t('REMOVED platform-wide');
         }
         if ($newDefault !== (int)$row['default_enabled']) {
             $bits[] = 'new-tenant default ' . ($newDefault ? 'on' : 'off');
@@ -763,16 +758,16 @@ if (!function_exists('setTenantQuotas')) {
     function setTenantQuotas(int $tenantId, ?int $maxUsers, ?int $maxStorageMb): array
     {
         $t = getTenant($tenantId);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.', 'changed' => false];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.'), 'changed' => false];
         if ($t['status'] === 'deleted') {
-            return ['ok' => false, 'error' => 'This tenant has been deleted.', 'changed' => false];
+            return ['ok' => false, 'error' => t('This tenant has been deleted.'), 'changed' => false];
         }
 
         if ($maxUsers !== null && $maxUsers < 1) {
-            return ['ok' => false, 'error' => 'The user limit must be at least 1, or left blank for unlimited.', 'changed' => false];
+            return ['ok' => false, 'error' => t('The user limit must be at least 1, or left blank for unlimited.'), 'changed' => false];
         }
         if ($maxStorageMb !== null && $maxStorageMb < 1) {
-            return ['ok' => false, 'error' => 'The storage limit must be at least 1 MB, or left blank for unlimited.', 'changed' => false];
+            return ['ok' => false, 'error' => t('The storage limit must be at least 1 MB, or left blank for unlimited.'), 'changed' => false];
         }
 
         $before = $t['max_users'] === null ? 'unlimited' : (string)$t['max_users'];
@@ -911,7 +906,7 @@ if (!function_exists('createTenantAsOperator')) {
             // provisionTenant() is all-or-nothing: there is no orphaned database,
             // MySQL user or registry row to clean up here.
             logTenantAdminAction(null, $sub, 'create_failed', substr((string)$r['error'], 0, 500));
-            return $fail((string)($r['error'] ?? 'The company could not be created.'));
+            return $fail((string)($r['error'] ?? t('The company could not be created.')));
         }
 
         // Apply the chosen starting plan atomically, right here — not a
@@ -1282,10 +1277,10 @@ if (!function_exists('setTenantPosSimpleMode')) {
             $st = getControlPdo()->prepare("SELECT * FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $t = $st->fetch();
-            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => 'Tenant not found.'];
+            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
-            if ($pw === null) return ['ok' => false, 'error' => 'Could not decrypt tenant credentials.'];
+            if ($pw === null) return ['ok' => false, 'error' => t('Could not decrypt tenant credentials.')];
 
             $tPdo = new PDO(
                 'mysql:host=' . $t['db_host'] . ';dbname=' . $t['db_name'] . ';charset=utf8mb4',
@@ -1304,7 +1299,7 @@ if (!function_exists('setTenantPosSimpleMode')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantPosSimpleMode(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not update this tenant right now.'];
+            return ['ok' => false, 'error' => t('Could not update this tenant right now.')];
         }
     }
 }
@@ -1368,10 +1363,10 @@ if (!function_exists('setTenantAdvancedProduct')) {
             $st = getControlPdo()->prepare("SELECT * FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $t = $st->fetch();
-            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => 'Tenant not found.'];
+            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
-            if ($pw === null) return ['ok' => false, 'error' => 'Could not decrypt tenant credentials.'];
+            if ($pw === null) return ['ok' => false, 'error' => t('Could not decrypt tenant credentials.')];
 
             $tPdo = new PDO(
                 'mysql:host=' . $t['db_host'] . ';dbname=' . $t['db_name'] . ';charset=utf8mb4',
@@ -1390,7 +1385,7 @@ if (!function_exists('setTenantAdvancedProduct')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantAdvancedProduct(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not update this tenant right now.'];
+            return ['ok' => false, 'error' => t('Could not update this tenant right now.')];
         }
     }
 }
@@ -1446,10 +1441,10 @@ if (!function_exists('setTenantAdvancedCustomer')) {
             $st = getControlPdo()->prepare("SELECT * FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $t = $st->fetch();
-            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => 'Tenant not found.'];
+            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
-            if ($pw === null) return ['ok' => false, 'error' => 'Could not decrypt tenant credentials.'];
+            if ($pw === null) return ['ok' => false, 'error' => t('Could not decrypt tenant credentials.')];
 
             $tPdo = new PDO(
                 'mysql:host=' . $t['db_host'] . ';dbname=' . $t['db_name'] . ';charset=utf8mb4',
@@ -1468,7 +1463,7 @@ if (!function_exists('setTenantAdvancedCustomer')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantAdvancedCustomer(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not update this tenant right now.'];
+            return ['ok' => false, 'error' => t('Could not update this tenant right now.')];
         }
     }
 }
@@ -1514,10 +1509,10 @@ if (!function_exists('setTenantAdvancedSupplier')) {
             $st = getControlPdo()->prepare("SELECT * FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $t = $st->fetch();
-            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => 'Tenant not found.'];
+            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
-            if ($pw === null) return ['ok' => false, 'error' => 'Could not decrypt tenant credentials.'];
+            if ($pw === null) return ['ok' => false, 'error' => t('Could not decrypt tenant credentials.')];
 
             $tPdo = new PDO(
                 'mysql:host=' . $t['db_host'] . ';dbname=' . $t['db_name'] . ';charset=utf8mb4',
@@ -1536,7 +1531,7 @@ if (!function_exists('setTenantAdvancedSupplier')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantAdvancedSupplier(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not update this tenant right now.'];
+            return ['ok' => false, 'error' => t('Could not update this tenant right now.')];
         }
     }
 }
@@ -1593,10 +1588,10 @@ if (!function_exists('setTenantSupplierAccess')) {
             $st = getControlPdo()->prepare("SELECT * FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $t = $st->fetch();
-            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => 'Tenant not found.'];
+            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
-            if ($pw === null) return ['ok' => false, 'error' => 'Could not decrypt tenant credentials.'];
+            if ($pw === null) return ['ok' => false, 'error' => t('Could not decrypt tenant credentials.')];
 
             $tPdo = new PDO(
                 'mysql:host=' . $t['db_host'] . ';dbname=' . $t['db_name'] . ';charset=utf8mb4',
@@ -1615,7 +1610,7 @@ if (!function_exists('setTenantSupplierAccess')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantSupplierAccess(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not update this tenant right now.'];
+            return ['ok' => false, 'error' => t('Could not update this tenant right now.')];
         }
     }
 }
@@ -1718,10 +1713,10 @@ if (!function_exists('setTenantShopMode')) {
             $st = getControlPdo()->prepare("SELECT * FROM tenants WHERE id = ? LIMIT 1");
             $st->execute([$tenantId]);
             $t = $st->fetch();
-            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => 'Tenant not found.'];
+            if (!$t || $t['status'] === 'deleted') return ['ok' => false, 'error' => t('Tenant not found.')];
 
             $pw = decryptTenantSecret((string)$t['db_password_encrypted']);
-            if ($pw === null) return ['ok' => false, 'error' => 'Could not decrypt tenant credentials.'];
+            if ($pw === null) return ['ok' => false, 'error' => t('Could not decrypt tenant credentials.')];
 
             $tPdo = new PDO(
                 'mysql:host=' . $t['db_host'] . ';dbname=' . $t['db_name'] . ';charset=utf8mb4',
@@ -1737,7 +1732,7 @@ if (!function_exists('setTenantShopMode')) {
             return ['ok' => true, 'error' => null];
         } catch (Throwable $e) {
             error_log('setTenantShopMode(' . $tenantId . '): ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not update this tenant right now.'];
+            return ['ok' => false, 'error' => t('Could not update this tenant right now.')];
         }
     }
 }

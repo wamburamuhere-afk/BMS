@@ -183,7 +183,7 @@ $accent = getSetting('print_template_color_po_banded', '#1f7ae0');
     <div class="blue-header">
         <div class="company-side">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
         </div>

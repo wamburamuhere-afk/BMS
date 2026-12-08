@@ -1,5 +1,67 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): shared static JS strings
+- Files: header.php (window.BMS_T / bmsT()), assets/js/loading.js, assets/js/tables/bms-table-utils.js, assets/js/budget_actions.js, assets/js/bms-mobile-cards.js, assets/js/bms-sidebar.js, lang/sw.php
+- Static JS files cannot call PHP t(), so their user-visible messages now read from a small dictionary the header prints; English remains the fallback.
+
+## 2026-12-08 — i18n(sw): Area 13 — Remainder (header/nav, login/register/public pages, core validation, ajax, api JSON messages, exports, superadmin labels, reports)
+- Files: header.php, footer.php, landing/privacy/sign_document/public_*, core/*, ajax/*, api/* (about 450 files), app/constant/*, app/superadmin/*, lang/sw.php (+~1,250 keys)
+- Intentionally left in English: audit-log text, persisted defaults (country, status, descriptions, notification and ledger narrations), outbound emails and cron/migration/CLI output, ledger-posting and infrastructure exceptions, AI prompts, tender document templates.
+- Fixed: SQL fragments and an HTML class fragment that the automatic pass had wrapped in t() (operations exports, restaurant dashboard panel); aiButton default label no longer uses t() in a default parameter.
+
+## 2026-12-08 — i18n(sw): Area 12 — Business UI (Suppliers, POS/HR, product, stock, sales, invoice, customer, field reports, restaurant)
+- Files: app/bms/{Suppliers,pos,product,stock,sales,invoice,customer,field_reports,restaurant}/*, lang/sw.php (+~400 keys)
+- Audit-log descriptions (employees, attendance, payroll print, stock adjustments, brands, categories, LPO) and admin diagnostic/migration pages (system_status, payroll_migration, debug_payroll_data) intentionally stay English. Field report print footer now uses an English key instead of a hard-coded Swahili string.
+
+## 2026-12-08 — i18n(sw): Area 11 — Operations (projects, assets, maintenance, sub-contractors, IPC, planning, reports)
+- Files: app/bms/operations/*, api/operations/*, lang/sw.php (+~709 keys)
+- Asset JS activity-log text and stored document titles ("Project Plan", "Project Scope Document") stay English. CSV export headers and report status labels are translated at output.
+
+## 2026-12-08 — i18n(sw): Area 10 — Settings and profile (users, roles, assets, backup, login history, appearance)
+- Files: app/constant/settings/*, app/constant/profile/*, includes/settings_admin_nav.php, api/*setting*, api/*backup*, api/*user*, lang/sw.php (+~270 keys)
+- Role/user audit-log text stays English; profile success/error messages and backup/restore messages translated.
+
+## 2026-12-08 — i18n(sw): Area 9 — Tenders
+- Files: app/bms/tenders/*, api/*tender*, lang/sw.php (+~276 keys)
+- Currency token "Tshs" and "Tshs & USD" intentionally keep identical text because they are compared in code. Workflow audit messages stay English.
+
+## 2026-12-08 — i18n(sw): Area 8 — Communication (messages, notifications, campaigns, e-mail templates, leads, AI assistant)
+- Files: app/constant/communication/*, api/*message*, api/*notification*, api/*email*, api/*sms*, lang/sw.php (+~175 keys)
+- Hard-coded Swahili SweetAlert titles in e-mail templates/campaigns were converted to English keys so English users are not shown Swahili. Audit-log strings stay English.
+
+## 2026-12-08 — i18n(sw): Area 7 — Documents (library, workflows, templates, e-signature, compliance, customer docs)
+- Files: app/constant/document/*, api/document/*, api/*document*, lang/sw.php (+~520 keys)
+- Audit-log strings (logReportAction) and the stored signer fallback name stay in English; signature-request e-mail to the external signer is left as-is (recipient language unknown).
+
+## 2026-12-08 — i18n(sw): Area 6 — Reports (financial statements, aging, tax/WHT, analysis, audit trail)
+- Files: app/constant/reports/*, api/*report*, lang/sw.php (+~344 keys)
+- Stat-card labels, report titles/descriptions, section headings (trial balance, balance sheet, asset schedule), SweetAlert/JS text and API messages translated; label arrays now output through t().
+
+## 2026-12-08 — i18n(sw): Area 5 — GRN and Delivery Notes/Orders
+- Files: app/bms/grn/*, api/*grn*, api/*delivery*, api/*dn*, includes/tables/grn_table.php, lang/sw.php (+198 keys incl. warehouse/shop wording)
+- DN/DO create/edit/view pages, GRN screens, SweetAlert/JS text and API messages translated.
+
+## 2026-12-08 — i18n(sw): Server message pass for areas 1-4 (API/PHP messages) + Area 4 CRM
+- Files: ~280 files in app/constant/accounts, api/account, api/crm, app/bms/crm, api/purchase, api/debit_notes, app/superadmin, actions/superadmin_*, core/tenant_*, lang/sw.php (+~560 keys)
+- JSON/validation/permission/error messages built in PHP (out/fail/respond/Exception/die/$msg) are now wrapped in t() with {n} placeholders. Plural-suffix messages are hand-translated (placeholder omitted in Swahili).
+- Area 4 (CRM: leads, pipeline, campaigns, labels, activities, reports) UI/JS/print text translated.
+- Kept English on purpose: audit-log text and values stored in the database.
+
+## 2026-12-08 — i18n(sw): Area 3 — Purchase (orders, returns, debit notes, RFQ, NIP materials)
+- Files: app/bms/purchase/*, api/purchase/*, api/debit_notes/*, purchase/RFQ/DN/NIP/material-list API endpoints, lang/sw.php (+~200 keys on top of ~200 already translated)
+- UI labels, JS messages, print views and API validation/permission messages translated. Audit-log text (stored in DB) deliberately left in English.
+
+## 2026-12-08 — i18n(sw): Area 2 — Superadmin (platform administration) fully translated
+- Files: app/superadmin/*, actions/superadmin_*, core/superadmin_*, core/tenant_* (34+ files), core/i18n.php, core/i18n_boot.php, lang/sw.php (+~1,060 keys)
+- Labels, SweetAlert/JS messages, ternary/default texts, validation messages returned by core functions and server JSON messages are translated.
+- i18n_boot.php now also picks the language (session or bms_lang cookie) for standalone scripts such as the superadmin panel, and t() resolves it lazily once a session exists.
+- Intentionally left in English: audit-log descriptions stored in the database, and operator-only deploy/migration e-mails (core/tenant_migration_runner.php, new-registration alert to operators).
+
+## 2026-12-08 — i18n(sw): Area 1 — Accounts module fully translated
+- Files: app/constant/accounts/*, api/account/* (99 files), lang/sw.php (+949 keys), core/i18n_boot.php (new), roots.php
+- Every visible English string (labels, placeholders, titles, JS alerts, SweetAlert text, JS-built HTML, API messages) now goes through t()/te()/tj(); Swahili added to lang/sw.php.
+- core/i18n_boot.php guarantees t() exists in files loaded outside roots.php; roots.php now defines ROOT_DIR conditionally.
+
 ## 2026-12-03 — feat(plans): Smart BMS plans follow their own modules and show on pricing
 
 - **core/plans.php**: a Smart BMS plan now gives the modules ticked on it (Smart POS unchanged).

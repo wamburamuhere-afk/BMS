@@ -3,13 +3,13 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../roots.php';
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
 
     $id = $_POST['record_id'] ?? null;
 
     if (!empty($id) ? !canEdit('compliance') : !canCreate('compliance')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to ' . (!empty($id) ? 'edit' : 'create') . ' compliance records');
+        throw new Exception(strtr(t('Access Denied: you do not have permission to {0} compliance records'), ['{0}' => ((!empty($id)?'edit':'create'))]));
     }
 
     $title = $_POST['title'] ?? '';
@@ -20,7 +20,7 @@ try {
     $userId = $_SESSION['user_id'] ?? null;
 
     if (empty($title)) {
-        throw new Exception("Document title is required");
+        throw new Exception(t('Document title is required'));
     }
 
     $filePath = null;
@@ -62,14 +62,14 @@ try {
             $stmt = $pdo->prepare("UPDATE compliance_records SET title = ?, category = ?, ref_no = ?, expiry_date = ?, notes = ? WHERE id = ?");
             $stmt->execute([$title, $category, $refNo, $expiryDate ?: null, $notes, $id]);
         }
-        $msg = "Compliance record updated";
+        $msg = t('Compliance record updated');
         logActivity($pdo, $userId ?? 0, "Updated Compliance Record", "Title: $title (ID: $id)");
     } else {
         // Create
         $stmt = $pdo->prepare("INSERT INTO compliance_records (title, category, ref_no, expiry_date, file_path, notes, created_by) VALUES (?, ?, ?, ?, ?, ?, ?)");
         $stmt->execute([$title, $category, $refNo, $expiryDate ?: null, $filePath, $notes, $userId]);
         $newId = $pdo->lastInsertId();
-        $msg = "Compliance record saved";
+        $msg = t('Compliance record saved');
         logActivity($pdo, $userId ?? 0, "Created Compliance Record", "Title: $title (ID: $newId)");
     }
 

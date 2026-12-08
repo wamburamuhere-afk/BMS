@@ -86,7 +86,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $can_transfer) {
                     $current_qty = $stmt->fetchColumn() ?: 0;
                     
                     if ($current_qty < $qty) {
-                        throw new Exception("Insufficient stock for product ID $p_id in source warehouse.");
+                        throw new Exception(strtr(t('Insufficient stock for product ID {0} in source warehouse.'), ['{0}' => $p_id]));
                     }
                     
                     // 2. Insert transfer item
@@ -108,7 +108,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $can_transfer) {
             } catch (Exception $e) {
                 $pdo->rollBack();
                 logActivity($pdo, $_SESSION['user_id'], 'Failed Stock Transfer', "User failed to complete stock transfer from $from_wh to $to_wh: " . $e->getMessage());
-                $_SESSION['error'] = "Failed to transfer stock: " . $e->getMessage();
+                $_SESSION['error'] = t('Failed to transfer stock: ') . $e->getMessage();
             }
         }
         $redirect_url = getUrl('stock_transfers');
@@ -263,12 +263,12 @@ foreach ($transfers as $tr) {
             ?>
             <?php if(!empty($c_logo)): ?>
                 <div class="mb-3">
-                    <img src="<?= getUrl($c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                    <img src="<?= getUrl($c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                 </div>
             <?php endif; ?>
             <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;"><?= caseFormat($c_name) ?></h1>
-            <h2 style="font-weight: 700; color: #000; text-transform: uppercase; margin: 10px 0; font-size: 18pt;">STOCK TRANSFER REPORT</h2>
-            <div style="font-size: 12pt; color: #555;">Generated At: <?= date('d M Y, h:i A') ?></div>
+            <h2 style="font-weight: 700; color: #000; text-transform: uppercase; margin: 10px 0; font-size: 18pt;"><?= t('STOCK TRANSFER REPORT') ?></h2>
+            <div style="font-size: 12pt; color: #555;"><?= t('Generated At:') ?> <?= date('d M Y, h:i A') ?></div>
         </div>
     </div>
 
@@ -277,33 +277,33 @@ foreach ($transfers as $tr) {
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center gap-2">
                 <div>
-                    <h2 class="fw-bold mb-0 fs-5 fs-md-2"><i class="bi bi-truck text-primary"></i> Stock Transfers</h2>
+                    <h2 class="fw-bold mb-0 fs-5 fs-md-2"><i class="bi bi-truck text-primary"></i> <?= t('Stock Transfers') ?></h2>
                     <nav aria-label="breadcrumb">
                         <ol class="breadcrumb mb-0">
                             <?php if($project_id > 0): ?>
-                                <li class="breadcrumb-item"><a href="<?= getUrl('project_view') . '?id=' . $project_id . '#procurements' ?>" class="text-decoration-none text-muted" style="font-size: 0.7rem;">Project Details</a></li>
+                                <li class="breadcrumb-item"><a href="<?= getUrl('project_view') . '?id=' . $project_id . '#procurements' ?>" class="text-decoration-none text-muted" style="font-size: 0.7rem;"><?= t('Project Details') ?></a></li>
                             <?php else: ?>
-                                <li class="breadcrumb-item"><a href="<?= getUrl('warehouses') ?>" class="text-decoration-none text-muted" style="font-size: 0.7rem;">Stock Management</a></li>
+                                <li class="breadcrumb-item"><a href="<?= getUrl('warehouses') ?>" class="text-decoration-none text-muted" style="font-size: 0.7rem;"><?= t('Stock Management') ?></a></li>
                             <?php endif; ?>
-                            <li class="breadcrumb-item active fw-medium" style="font-size: 0.7rem;">Stock Transfers</li>
+                            <li class="breadcrumb-item active fw-medium" style="font-size: 0.7rem;"><?= t('Stock Transfers') ?></li>
                         </ol>
                     </nav>
                 </div>
                 <div class="d-flex align-items-center gap-2">
                     <?php if($project_id > 0): ?>
                         <a href="<?= getUrl('project_view') . '?id=' . $project_id . '#procurements' ?>" class="btn btn-sm btn-outline-secondary px-3 shadow-sm d-flex align-items-center" style="height: 38px;">
-                            <i class="bi bi-arrow-left me-2"></i> <span class="d-none d-md-inline">Back to Project</span>
+                            <i class="bi bi-arrow-left me-2"></i> <span class="d-none d-md-inline"><?= t('Back to Project') ?></span>
                         </a>
                     <?php endif; ?>
                     <div class="dropdown">
                         <button class="btn btn-sm btn-primary dropdown-toggle px-3 shadow-sm d-flex align-items-center" type="button" data-bs-toggle="dropdown" style="height: 38px;">
-                            <i class="bi bi-gear-fill me-md-2"></i> <span class="d-none d-md-inline">Manage Transfers</span><span class="d-inline d-md-none">Actions</span>
+                            <i class="bi bi-gear-fill me-md-2"></i> <span class="d-none d-md-inline"><?= t('Manage Transfers') ?></span><span class="d-inline d-md-none"><?= t('Actions') ?></span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 180px;">
                             <?php if ($can_transfer): ?>
                             <li>
                                 <a class="dropdown-item py-2" href="javascript:void(0)" data-bs-toggle="modal" data-bs-target="#newTransferModal" onclick="logReportAction('Viewed Create Transfer Modal', 'User opened the modal to create a new stock transfer')">
-                                    <i class="bi bi-plus-circle-fill text-primary me-2"></i> New Transfer
+                                    <i class="bi bi-plus-circle-fill text-primary me-2"></i> <?= t('New Transfer') ?>
                                 </a>
                             </li>
                             <?php endif; ?>
@@ -327,7 +327,7 @@ foreach ($transfers as $tr) {
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
                         <div>
                             <h3 class="fw-bold mb-0 fs-5 fs-md-3"><?= number_format($stats['total']) ?></h3>
-                            <p class="small mb-0 opacity-75 text-uppercase" style="font-size: 0.65rem;">Total</p>
+                            <p class="small mb-0 opacity-75 text-uppercase" style="font-size: 0.65rem;"><?= t('Total') ?></p>
                         </div>
                         <i class="bi bi-arrow-left-right opacity-50 fs-4 fs-md-2 d-none d-md-block"></i>
                     </div>
@@ -340,7 +340,7 @@ foreach ($transfers as $tr) {
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
                         <div>
                             <h3 class="fw-bold mb-0 fs-5 fs-md-3"><?= number_format($stats['completed']) ?></h3>
-                            <p class="small mb-0 opacity-75 text-uppercase" style="font-size: 0.65rem;">Completed</p>
+                            <p class="small mb-0 opacity-75 text-uppercase" style="font-size: 0.65rem;"><?= t('Completed') ?></p>
                         </div>
                         <i class="bi bi-check-all opacity-50 fs-4 fs-md-2 d-none d-md-block"></i>
                     </div>
@@ -353,7 +353,7 @@ foreach ($transfers as $tr) {
                     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
                         <div>
                             <h3 class="fw-bold mb-0 fs-5 fs-md-3"><?= number_format($stats['products']) ?></h3>
-                            <p class="small mb-0 opacity-75 text-uppercase" style="font-size: 0.65rem;">Products Moved</p>
+                            <p class="small mb-0 opacity-75 text-uppercase" style="font-size: 0.65rem;"><?= t('Products Moved') ?></p>
                         </div>
                         <i class="bi bi-box-seam opacity-50 fs-4 fs-md-2 d-none d-md-block"></i>
                     </div>
@@ -367,14 +367,14 @@ foreach ($transfers as $tr) {
         <div class="card-body p-3">
             <form method="GET" class="row g-2 align-items-end">
                 <div class="col-6 col-md-3">
-                    <label for="start_date" class="form-label small fw-bold text-muted mb-1" style="font-size: 0.7rem;">Start Date</label>
+                    <label for="start_date" class="form-label small fw-bold text-muted mb-1" style="font-size: 0.7rem;"><?= t('Start Date') ?></label>
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-white border-end-0"><i class="bi bi-calendar-event text-muted"></i></span>
                         <input type="date" name="start_date" id="start_date" class="form-control border-start-0 ps-0" value="<?= $start_date ?>">
                     </div>
                 </div>
                 <div class="col-6 col-md-3">
-                    <label for="end_date" class="form-label small fw-bold text-muted mb-1" style="font-size: 0.7rem;">End Date</label>
+                    <label for="end_date" class="form-label small fw-bold text-muted mb-1" style="font-size: 0.7rem;"><?= t('End Date') ?></label>
                     <div class="input-group input-group-sm">
                         <span class="input-group-text bg-white border-end-0"><i class="bi bi-calendar-check text-muted"></i></span>
                         <input type="date" name="end_date" id="end_date" class="form-control border-start-0 ps-0" value="<?= $end_date ?>">
@@ -396,7 +396,7 @@ foreach ($transfers as $tr) {
                 </div>
                 <div class="col-12 col-md-auto d-flex gap-2 ms-auto">
                     <button type="submit" class="btn btn-sm btn-primary flex-grow-1 px-4 shadow-sm" style="height: 38px;" onclick="logReportAction('Filtered Stock Transfers', 'User applied search filters to stock transfers history')">
-                        <i class="bi bi-funnel me-2"></i> Filter
+                        <i class="bi bi-funnel me-2"></i> <?= t('Filter') ?>
                     </button>
                     <?php if ($start_date || $end_date || $wh_filter > 0): ?>
                     <a href="<?= getUrl('stock_transfers') ?>" class="btn btn-sm btn-outline-secondary px-3 shadow-sm d-flex align-items-center justify-content-center" style="height: 38px;">
@@ -412,7 +412,7 @@ foreach ($transfers as $tr) {
         <script>
             $(document).ready(function() {
                 Swal.fire({
-                    title: 'Success!',
+                    title: <?= tj('Success!') ?>,
                     text: '<?= $_SESSION['success'] ?>',
                     icon: 'success',
                     confirmButtonColor: '#28a745',
@@ -427,7 +427,7 @@ foreach ($transfers as $tr) {
         <script>
             $(document).ready(function() {
                 Swal.fire({
-                    title: 'Error!',
+                    title: <?= tj('Error!') ?>,
                     text: '<?= $_SESSION['error'] ?>',
                     icon: 'error',
                     confirmButtonColor: '#28a745',
@@ -449,7 +449,7 @@ foreach ($transfers as $tr) {
                     </div>
                     
                     <div class="d-flex align-items-center bg-white px-3 py-1 border rounded-3 shadow-sm">
-                        <label for="pageLengthSelect" class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</label>
+                        <label for="pageLengthSelect" class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></label>
                         <select id="pageLengthSelect" class="form-select form-select-sm border-0 fw-bold p-0" style="width: 50px; box-shadow: none; background: transparent;" onchange="$('#transfersTable').DataTable().page.len(this.value).draw();">
                             <option value="10">10</option>
                             <option value="25" selected>25</option>
@@ -461,18 +461,18 @@ foreach ($transfers as $tr) {
 
                 <!-- Title (Centered/Right on Web, Left on Mobile) -->
                 <h5 class="mb-0 fw-bold ms-md-auto d-flex align-items-center order-first order-md-0">
-                    Transfer History <span class="badge bg-primary fs-small rounded-pill ms-2 d-none d-md-inline-block"><?= count($transfers) ?> records</span>
+                    <?= t('Transfer History') ?> <span class="badge bg-primary fs-small rounded-pill ms-2 d-none d-md-inline-block"><?= count($transfers) ?> records</span>
                 </h5>
 
                 <!-- Mobile Action Dropdown (Right Aligned on Mobile) -->
                 <div class="ms-auto d-md-none shadow-sm">
                     <div class="dropdown">
                         <button class="btn btn-sm btn-outline-primary dropdown-toggle px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false" style="height: 34px;">
-                            <i class="bi bi-lightning-charge me-1"></i> Action
+                            <i class="bi bi-lightning-charge me-1"></i> <?= t('Action') ?>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 180px;">
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="$('.buttons-print').click()"><i class="bi bi-printer text-primary me-2"></i> Print History</a></li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="$('.buttons-excel').click()"><i class="bi bi-file-earmark-excel text-success me-2"></i> Export Excel</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="$('.buttons-print').click()"><i class="bi bi-printer text-primary me-2"></i> <?= t('Print History') ?></a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="$('.buttons-excel').click()"><i class="bi bi-file-earmark-excel text-success me-2"></i> <?= t('Export Excel') ?></a></li>
                         </ul>
                     </div>
                 </div>
@@ -483,16 +483,16 @@ foreach ($transfers as $tr) {
                 <table class="table table-hover align-middle mb-0" id="transfersTable">
                     <thead class="table-light">
                         <tr>
-                            <th class="ps-3 text-center" style="width: 50px;">S/NO</th>
-                            <th>Transfer</th>
-                            <th>Date</th>
-                            <th class="d-none d-md-table-cell">From</th>
-                            <th>Target</th>
-                            <th class="text-center d-none d-md-table-cell">Items</th>
-                            <th class="text-center">Qty</th>
-                            <th class="d-none d-md-table-cell">Status</th>
-                            <th class="d-none d-lg-table-cell">Created By</th>
-                            <th class="text-end pe-3">Action</th>
+                            <th class="ps-3 text-center" style="width: 50px;"><?= t('S/NO') ?></th>
+                            <th><?= t('Transfer') ?></th>
+                            <th><?= t('Date') ?></th>
+                            <th class="d-none d-md-table-cell"><?= t('From') ?></th>
+                            <th><?= t('Target') ?></th>
+                            <th class="text-center d-none d-md-table-cell"><?= t('Items') ?></th>
+                            <th class="text-center"><?= t('Qty') ?></th>
+                            <th class="d-none d-md-table-cell"><?= t('Status') ?></th>
+                            <th class="d-none d-lg-table-cell"><?= t('Created By') ?></th>
+                            <th class="text-end pe-3"><?= t('Action') ?></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -505,7 +505,7 @@ foreach ($transfers as $tr) {
                             <td><span class="badge bg-light text-primary fw-normal"><?= htmlspecialchars($t['to_wh_name'] ?? '') ?></span></td>
                             <td class="text-center d-none d-md-table-cell"><span class="badge bg-secondary rounded-pill"><?= $t['item_count'] ?></span></td>
                             <td class="text-center fw-bold text-dark" style="font-size: 0.85rem;"><?= number_format($t['total_qty'], 1) ?></td>
-                            <td class="d-none d-md-table-cell"><span class="badge bg-success small">Done</span></td>
+                            <td class="d-none d-md-table-cell"><span class="badge bg-success small"><?= t('Done') ?></span></td>
                             <td class="d-none d-lg-table-cell small"><?= htmlspecialchars($t['username'] ?? '') ?></td>
                             <td class="text-end pe-3">
                                 <div class="btn-group">
@@ -515,12 +515,12 @@ foreach ($transfers as $tr) {
                                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
                                         <li>
                                             <a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewTransferItems(<?= $t['transfer_id'] ?>, '<?= $t['transfer_number'] ?>')">
-                                                <i class="bi bi-eye-fill text-primary me-2"></i> View Items
+                                                <i class="bi bi-eye-fill text-primary me-2"></i> <?= t('View Items') ?>
                                             </a>
                                         </li>
                                         <li>
                                             <a class="dropdown-item py-2" href="<?= getUrl('print_transfer.php?id=' . $t['transfer_id']) ?>" target="_blank" onclick="logReportAction('Printed Transfer Note', 'User printed transfer note for #<?= $t['transfer_number'] ?>')">
-                                                <i class="bi bi-printer-fill text-secondary me-2"></i> Print Note
+                                                <i class="bi bi-printer-fill text-secondary me-2"></i> <?= t('Print Note') ?>
                                             </a>
                                         </li>
                                     </ul>
@@ -540,18 +540,18 @@ foreach ($transfers as $tr) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-light">
-                <h5 class="modal-title fw-bold" id="viewItemsTitle">Transfer Details</h5>
+                <h5 class="modal-title fw-bold" id="viewItemsTitle"><?= t('Transfer Details') ?></h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body" id="viewItemsContent">
                 <div class="text-center py-4">
                     <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading...</span>
+                        <span class="visually-hidden"><?= t('Loading...') ?></span>
                     </div>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Close') ?></button>
             </div>
         </div>
     </div>
@@ -562,46 +562,46 @@ foreach ($transfers as $tr) {
     <div class="modal-dialog modal-lg">
         <form method="POST" class="modal-content" id="transferForm">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title fw-bold">Create New Stock Transfer</h5>
+                <h5 class="modal-title fw-bold"><?= t('Create New Stock Transfer') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body">
                 <div class="row g-2">
                     <div class="col-6 mb-3">
-                        <label for="from_wh" class="form-label small fw-bold text-muted">Source *</label>
+                        <label for="from_wh" class="form-label small fw-bold text-muted"><?= t('Source') ?> *</label>
                         <select name="from_warehouse_id" id="from_wh" class="form-select" required onchange="filterAvailableProducts()">
-                            <option value="">Select Source</option>
+                            <option value=""><?= t('Select Source') ?></option>
                             <?php foreach ($warehouses as $wh): ?>
                                 <option value="<?= $wh['warehouse_id'] ?>"><?= htmlspecialchars($wh['warehouse_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-6 mb-3">
-                        <label for="to_wh" class="form-label small fw-bold text-muted">Destination *</label>
+                        <label for="to_wh" class="form-label small fw-bold text-muted"><?= t('Destination') ?> *</label>
                         <select name="to_warehouse_id" id="to_wh" class="form-select" required>
-                            <option value="">Select Destination</option>
+                            <option value=""><?= t('Select Destination') ?></option>
                             <?php foreach ($warehouses as $wh): ?>
                                 <option value="<?= $wh['warehouse_id'] ?>"><?= htmlspecialchars($wh['warehouse_name']) ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="col-12 mb-3">
-                        <label for="transfer_date" class="form-label small fw-bold text-muted">Transfer Date *</label>
+                        <label for="transfer_date" class="form-label small fw-bold text-muted"><?= t('Transfer Date') ?> *</label>
                         <input type="date" name="transfer_date" id="transfer_date" class="form-control" required value="<?= date('Y-m-d') ?>">
                     </div>
                 </div>
 
                 <div class="card bg-light border-0 mb-3">
                     <div class="card-body">
-                        <h6 class="card-title">Select Products to Transfer</h6>
+                        <h6 class="card-title"><?= t('Select Products to Transfer') ?></h6>
                         <div class="table-responsive">
                             <table class="table table-sm align-middle" id="selectionTable">
                                 <thead class="table-light">
                                     <tr>
-                                        <th class="text-center" style="width: 50px;">S/NO</th>
-                                        <th>Product Details</th>
-                                        <th class="text-center" style="width: 100px;">Available</th>
-                                        <th class="text-center" style="width: 120px;">Quantity</th>
+                                        <th class="text-center" style="width: 50px;"><?= t('S/NO') ?></th>
+                                        <th><?= t('Product Details') ?></th>
+                                        <th class="text-center" style="width: 100px;"><?= t('Available') ?></th>
+                                        <th class="text-center" style="width: 120px;"><?= t('Quantity') ?></th>
                                     </tr>
                                 </thead>
                                 <tbody id="productSelectionBody">
@@ -613,13 +613,13 @@ foreach ($transfers as $tr) {
                 </div>
 
                 <div class="mb-0">
-                    <label for="transfer_notes" class="form-label small fw-bold text-muted">Notes (Optional)</label>
-                    <textarea name="notes" id="transfer_notes" class="form-control" rows="2" placeholder="Reason for transfer..."></textarea>
+                    <label for="transfer_notes" class="form-label small fw-bold text-muted"><?= t('Notes (Optional)') ?></label>
+                    <textarea name="notes" id="transfer_notes" class="form-control" rows="2" placeholder="<?= htmlspecialchars(t('Reason for transfer...')) ?>"></textarea>
                 </div>
             </div>
             <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                <button type="submit" name="create_transfer" class="btn btn-primary">Complete Transfer</button>
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                <button type="submit" name="create_transfer" class="btn btn-primary"><?= t('Complete Transfer') ?></button>
             </div>
         </form>
     </div>
@@ -651,7 +651,7 @@ function filterAvailableProducts() {
                 <td class="text-center text-muted fw-bold">${index + 1}</td>
                 <td>
                     <span class="fw-bold text-dark product-name-mobile">${p.product_name}</span>
-                    <small class="text-muted d-block" style="font-size: 0.65rem;">SKU: ${p.sku || '-'}</small>
+                    <small class="text-muted d-block" style="font-size: 0.65rem;">${<?= tj('SKU:') ?>} ${p.sku || '-'}</small>
                 </td>
                 <td class="text-center fw-bold text-info">${p.stock_quantity}</td>
                 <td>
@@ -665,7 +665,7 @@ function filterAvailableProducts() {
 
 function viewTransferItems(id, number) {
     logReportAction('Viewed Transfer Details', 'User viewed items for transfer #' + number);
-    $('#viewItemsTitle').text('Transfer Details: ' + number);
+    $('#viewItemsTitle').text(<?= tj('Transfer Details: ') ?> + number);
     $('#viewItemsContent').html('<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>');
     $('#viewItemsModal').modal('show');
 
@@ -677,7 +677,7 @@ function viewTransferItems(id, number) {
             $('#viewItemsContent').html(response);
         },
         error: function() {
-            $('#viewItemsContent').html('<div class="alert alert-danger">Error loading items</div>');
+            $('#viewItemsContent').html('<div class="alert alert-danger">'+<?= tj('Error loading items') ?>+'</div>');
         }
     });
 }
@@ -693,7 +693,7 @@ $(document).ready(function() {
             {
                 extend: 'print',
                 className: 'btn btn-sm btn-outline-secondary px-3 bg-white shadow-sm',
-                text: '<i class="bi bi-printer me-2"></i>Print History',
+                text: '<i class="bi bi-printer me-2"></i>'+<?= tj('Print History') ?>+'',
                 title: '',
                 customize: function ( win ) {
                     $(win.document.body).css('background', 'white');
@@ -710,8 +710,8 @@ $(document).ready(function() {
             {
                 extend: 'excel',
                 className: 'btn btn-sm btn-outline-secondary px-3 ms-2 bg-white shadow-sm',
-                text: '<i class="bi bi-file-earmark-excel me-2"></i>Export Excel',
-                title: 'Stock Transfer History',
+                text: '<i class="bi bi-file-earmark-excel me-2"></i>'+<?= tj('Export Excel') ?>+'',
+                title: <?= tj('Stock Transfer History') ?>,
                 exportOptions: { columns: [0, 1, 2, 3, 4, 5, 6, 8] }
             }
         ]

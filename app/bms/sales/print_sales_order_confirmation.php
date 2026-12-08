@@ -54,7 +54,7 @@ try {
 
     if (!$order) die(t("Order not found"));
 
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     logActivity($pdo, $_SESSION['user_id'], "Print Sales Order", "$user_name printed Sales Order #{$order['order_number']} (Confirmation template)");
 
     $stmtItems = $pdo->prepare("
@@ -319,7 +319,7 @@ $accent = getSetting('print_template_color_so_confirmation', '#c8981f');
         <?php if (floatval($order['discount_amount']) > 0): ?>
         <div class="totals-row"><span><?= htmlspecialchars(t('Discount:')) ?></span><span>-<?= $currency ?> <?= number_format($order['discount_amount'], 2) ?></span></div>
         <?php endif; ?>
-        <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= t('VAT (18%):') ?></span><span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span></div>
         <?php if (floatval($order['shipping_cost']) > 0): ?>
         <div class="totals-row"><span><?= htmlspecialchars(t('Shipping:')) ?></span><span><?= $currency ?> <?= number_format($order['shipping_cost'], 2) ?></span></div>
         <?php endif; ?>

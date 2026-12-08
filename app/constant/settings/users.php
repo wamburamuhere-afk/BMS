@@ -101,7 +101,7 @@ if (isset($_SESSION['user_id'])) {
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title" id="roleModalLabel"><?= t('Assign Role') ?></h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <form id="roleForm">
@@ -306,7 +306,7 @@ $(document).ready(function() {
             info: USERS_STRINGS.info,
             infoEmpty: USERS_STRINGS.infoEmpty,
             infoFiltered: USERS_STRINGS.infoFiltered,
-            search: "_INPUT_",
+            search: <?= tj('_INPUT_') ?>,
             searchPlaceholder: USERS_STRINGS.searchPlaceholder,
             lengthMenu: USERS_STRINGS.lengthMenu
         },

@@ -10,7 +10,7 @@ if (!isAuthenticated()) {
 
 if (!canCreate('cash_register')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to add cash register transactions']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to add cash register transactions')]);
     exit();
 }
 
@@ -22,7 +22,7 @@ try {
     $reference = trim($_POST['reference'] ?? '');
     
     if (!$shift_id || !$transaction_type || $amount <= 0) {
-        throw new Exception("Invalid input data");
+        throw new Exception(t('Invalid input data'));
     }
 
     // Verify shift is active
@@ -31,7 +31,7 @@ try {
     $shift = $shiftStmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$shift || $shift['status'] !== 'active') {
-        throw new Exception("Shift is not active");
+        throw new Exception(t('Shift is not active'));
     }
 
     // Insert transaction
@@ -53,7 +53,7 @@ try {
     // Phase 3b — cash-register movements are high-sensitivity financial events.
     logActivity($pdo, $_SESSION['user_id'], "Added Cash Register Transaction", "Shift ID: $shift_id, type: $transaction_type, amount: $amount");
 
-    echo json_encode(['success' => true, 'message' => 'Transaction added successfully']);
+    echo json_encode(['success' => true, 'message' => t('Transaction added successfully')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

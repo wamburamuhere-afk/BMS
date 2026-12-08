@@ -98,7 +98,7 @@ const AN_CAN_EDIT = <?= json_encode($can_edit) ?>, AN_CAN_DELETE = <?= json_enco
 let annTable = null, ANN = [];
 
 function annStatusBadge(s) { const m={draft:['#e9ecef','#495057'],published:['#198754','#fff'],archived:['#6c757d','#fff']}; const [bg,fg]=m[s]||['#e9ecef','#495057']; return `<span class="badge" style="background:${bg};color:${fg}">${s.charAt(0).toUpperCase()+s.slice(1)}</span>`; }
-function audLabel(r) { if (r.audience_type==='department') return 'Dept: '+safeOutput(r.department_name||'—'); if (r.audience_type==='project') return 'Project: '+safeOutput(r.project_name||'—'); return 'Everyone'; }
+function audLabel(r) { if (r.audience_type==='department') return <?= tj('Dept: ') ?>+safeOutput(r.department_name||'—'); if (r.audience_type==='project') return <?= tj('Project: ') ?>+safeOutput(r.project_name||'—'); return <?= tj('Everyone') ?>; }
 function annActions(r) {
     let items = `<li><button class="dropdown-item py-2" onclick="viewAnn(${r.announcement_id})"><i class="bi bi-eye text-primary me-2"></i><?= htmlspecialchars(t('View')) ?></button></li>`;
     if (AN_CAN_EDIT && r.status==='draft') items += `<li><button class="dropdown-item py-2" onclick="editAnn(${r.announcement_id})"><i class="bi bi-pencil text-primary me-2"></i><?= htmlspecialchars(t('Edit')) ?></button></li>`;
@@ -134,7 +134,7 @@ function viewAnn(id) { const r = ANN.find(x=>Number(x.announcement_id)===id); if
     new bootstrap.Modal(document.getElementById('annViewModal')).show();
 }
 function annAction(id, action) {
-    Swal.fire({ title: action==='publish'?'Publish this announcement?':'Archive it?', text: action==='publish'?'Recipients will be notified.':'', icon:'question', showCancelButton:true, confirmButtonText:<?= tj('Yes') ?> })
+    Swal.fire({ title: action==='publish'?<?= tj('Publish this announcement?') ?>:<?= tj('Archive it?') ?>, text: action==='publish'?<?= tj('Recipients will be notified.') ?>:'', icon:'question', showCancelButton:true, confirmButtonText:<?= tj('Yes') ?> })
         .then(r => { if (!r.isConfirmed) return;
             $.post('<?= buildUrl('api/manage_announcement.php') ?>', { action, announcement_id:id, _csrf:AN_CSRF }, function (res) {
                 if (res.success) { loadAnn(); Swal.fire({icon:'success',title:<?= tj('Done!') ?>,text:res.message,timer:2000,showConfirmButton:false}); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message});

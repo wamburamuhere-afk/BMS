@@ -38,7 +38,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         
         $success_msg = t('Tax settings updated successfully!');
     } catch (Exception $e) {
-        $error_msg = t('Error updating settings:') . ' ' . $e->getMessage();
+        $error_msg = strtr(t('Error updating settings: {0}'), ['{0}' => $e->getMessage()]);
     }
 }
 
@@ -65,14 +65,14 @@ $current_settings = [
             <?php if ($success_msg): ?>
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
                     <i class="bi bi-check-circle-fill me-2"></i><?= $success_msg ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
             <?php endif; ?>
 
             <?php if ($error_msg): ?>
                 <div class="alert alert-danger alert-dismissible fade show" role="alert">
                     <i class="bi bi-exclamation-triangle-fill me-2"></i><?= $error_msg ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
                 </div>
             <?php endif; ?>
         </div>

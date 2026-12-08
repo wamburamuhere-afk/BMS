@@ -17,19 +17,19 @@ $currency = get_setting('currency', 'TZS');
 
 <div class="container-fluid py-4">
     <div class="print-header d-none d-print-block text-center mb-2">
-        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;">FIXED ASSETS REGISTER</h2>
-        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Asset valuation &amp; depreciation summary</p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;">Generated: <?= date('d M Y, h:i A') ?></p>
+        <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('FIXED ASSETS REGISTER') ?></h2>
+        <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Asset valuation & depreciation summary') ?></p>
+        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated:') ?> <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
     <div class="row mb-4 align-items-center d-print-none">
         <div class="col-md-6">
-            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-pc-display me-2"></i>Asset Report</h2>
-            <p class="text-muted mb-0">Fixed asset register, valuation and depreciation</p>
+            <h2 class="fw-bold text-primary mb-0"><i class="bi bi-pc-display me-2"></i><?= t('Asset Report') ?></h2>
+            <p class="text-muted mb-0"><?= t('Fixed asset register, valuation and depreciation') ?></p>
         </div>
         <div class="col-md-6 text-end">
-            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> Print</button>
+            <button class="btn btn-primary shadow-sm px-4 fw-bold" onclick="window.print()"><i class="bi bi-printer me-2"></i> <?= t('Print') ?></button>
         </div>
     </div>
 
@@ -38,18 +38,18 @@ $currency = get_setting('currency', 'TZS');
             <form id="filterForm" class="row g-3 align-items-end">
                 <div class="col-md-5"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Category') ?></label>
                     <select name="category" id="f-category" class="form-select" style="width:100%">
-                        <option value="">All Categories</option>
+                        <option value=""><?= t('All Categories') ?></option>
                         <?php foreach ($categories as $cat): ?><option value="<?= safe_output($cat) ?>"><?= safe_output($cat) ?></option><?php endforeach; ?>
                     </select></div>
                 <div class="col-md-5"><label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Status') ?></label>
                     <select name="status" id="f-status" class="form-select" style="width:100%">
-                        <option value="">All Statuses</option>
-                        <option value="active">Active</option>
-                        <option value="maintenance">Maintenance</option>
-                        <option value="disposed">Disposed</option>
-                        <option value="written_off">Written Off</option>
+                        <option value=""><?= t('All Statuses') ?></option>
+                        <option value="active"><?= t('Active') ?></option>
+                        <option value="maintenance"><?= t('Maintenance') ?></option>
+                        <option value="disposed"><?= t('Disposed') ?></option>
+                        <option value="written_off"><?= t('Written Off') ?></option>
                     </select></div>
-                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> Apply</button></div>
+                <div class="col-md-2"><button type="submit" class="btn btn-primary w-100 fw-bold"><i class="bi bi-filter me-1"></i> <?= t('Apply') ?></button></div>
             </form>
         </div>
     </div>
@@ -57,25 +57,25 @@ $currency = get_setting('currency', 'TZS');
     <div class="row g-3 mb-4" id="summaryCards">
         <?php foreach ([['Total Assets','stat-count'],['Total Cost','stat-cost'],['Accum. Depreciation','stat-dep'],['Net Book Value','stat-nbv']] as $c): ?>
             <div class="col-6 col-md-3"><div class="card h-100" style="background:#e7f0ff;border:1px solid #b6ccfe;border-radius:12px;">
-                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= $c[0] ?></p>
+                <div class="card-body p-3 text-center"><p class="text-muted small text-uppercase fw-bold mb-1"><?= t($c[0]) ?></p>
                 <h4 class="fw-bold mb-0" id="<?= $c[1] ?>" style="color:#0d6efd;">—</h4></div></div></div>
         <?php endforeach; ?>
     </div>
 
     <div class="row g-3 mb-4" id="chartRow">
         <div class="col-12 col-md-5"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart text-primary me-2"></i>Cost by Category</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-bar-chart text-primary me-2"></i><?= t('Cost by Category') ?></div>
             <div class="card-body"><div style="height:230px;"><canvas id="chartCost"></canvas></div></div></div></div>
         <div class="col-12 col-md-4"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-down text-primary me-2"></i>Net Book Value by Category</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-graph-down text-primary me-2"></i><?= t('Net Book Value by Category') ?></div>
             <div class="card-body"><div style="height:230px;"><canvas id="chartNbv"></canvas></div></div></div></div>
         <div class="col-12 col-md-3"><div class="card border shadow-sm h-100" style="border-color:#b6ccfe!important;border-radius:12px;">
-            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i>By Status</div>
+            <div class="card-header bg-white fw-bold border-0"><i class="bi bi-pie-chart text-primary me-2"></i><?= t('By Status') ?></div>
             <div class="card-body"><div style="height:230px;"><canvas id="chartStatus"></canvas></div></div></div></div>
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
-        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-pc-display-horizontal me-2"></i>Asset Register</h6></div>
+        <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-pc-display-horizontal me-2"></i><?= t('Asset Register') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
             <table class="table table-hover align-middle mb-0 w-100" id="assetTable">
                 <thead class="table-light"><tr>
@@ -129,7 +129,7 @@ $(function () {
     const table = $('#assetTable').DataTable({
         responsive: false, scrollX: false, pageLength: 25, order: [[0, 'asc']],
         dom: 'rtip', columnDefs: [{ targets: [5, 6, 7], className: 'text-end' }, { targets: 8, className: 'text-center' }],
-        language: { emptyTable: 'No assets found.', zeroRecords: 'No matching records.' }
+        language: { emptyTable: <?= tj('No assets found.') ?>, zeroRecords: <?= tj('No matching records.') ?> }
     });
 
     let cCost, cNbv, cStatus;
@@ -139,7 +139,7 @@ $(function () {
         [cCost, cNbv, cStatus].forEach(c => c && c.destroy());
         const blues = ['#0d6efd', '#052c65', '#6ea8fe', '#cfe2ff', '#1e3a8a', '#9ec5fe'];
         cCost = new Chart(document.getElementById('chartCost'), {
-            type: 'bar', data: { labels: charts.cost_by_category.map(r=>r.label), datasets: [{ label:'Cost', data: charts.cost_by_category.map(r=>+r.value), backgroundColor: BLUE }] },
+            type: 'bar', data: { labels: charts.cost_by_category.map(r=>r.label), datasets: [{ label:<?= tj('Cost') ?>, data: charts.cost_by_category.map(r=>+r.value), backgroundColor: BLUE }] },
             options: { ...baseOpts, plugins:{legend:{display:false}}, scales:{y:{ticks:{font:{size:9}}},x:{ticks:{font:{size:9}}}} } });
         cNbv = new Chart(document.getElementById('chartNbv'), {
             type: 'bar', data: { labels: charts.nbv_by_category.map(r=>r.label), datasets: [{ label:'NBV', data: charts.nbv_by_category.map(r=>+r.value), backgroundColor: '#052c65' }] },
@@ -151,7 +151,7 @@ $(function () {
     function loadReport() {
         const params = { category: $('#f-category').val() || '', status: $('#f-status').val() || '' };
         $.getJSON(DATA_URL, params).done(function (res) {
-            if (!res || !res.success) { Swal.fire({ icon:'error', title:'Error', text:(res&&res.message)||'Could not load the report.' }); return; }
+            if (!res || !res.success) { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:(res&&res.message)||<?= tj('Could not load the report.') ?> }); return; }
             const s = res.summary;
             $('#stat-count').text(Number(s.asset_count).toLocaleString());
             $('#stat-cost').text(fmt(s.total_cost));
@@ -165,7 +165,7 @@ $(function () {
                 fmt(r.cost), fmt(r.accumulated_depreciation), fmt(r.nbv), badge(r.status)
             ]));
             table.draw();
-        }).fail(() => Swal.fire({ icon:'error', title:'Error', text:'Server error loading the report.' }));
+        }).fail(() => Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error loading the report.') ?> }));
     }
 
     $('#filterForm').on('submit', e => { e.preventDefault(); loadReport(); });
