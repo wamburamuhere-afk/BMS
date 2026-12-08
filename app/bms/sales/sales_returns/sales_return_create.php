@@ -62,7 +62,7 @@ if ($order_id) {
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
             <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Create Sales Return')) ?></h1>
-            <p class="text-muted mb-0">Process a refund or return for an existing order</p>
+            <p class="text-muted mb-0"><?= t('Process a refund or return for an existing order') ?></p>
         </div>
         <a href="<?= getUrl('sales_returns') ?>" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to Returns')) ?>
@@ -134,8 +134,8 @@ if ($order_id) {
                                     <td>
                                         <div class="fw-bold"><?= caseFormat($item['product_name']) ?></div>
                                         <div class="small text-muted">
-                                            SKU: <?= caseFormat($item['sku']) ?> |
-                                            Price: <?= number_format($item['unit_price'], 2) ?>
+                                            <?= t('SKU:') ?> <?= caseFormat($item['sku']) ?> |
+                                            <?= t('Price:') ?> <?= number_format($item['unit_price'], 2) ?>
                                         </div>
                                     </td>
                                     <td class="text-center">
@@ -154,7 +154,7 @@ if ($order_id) {
                                                 name="tax_rates[<?= $item['product_id'] ?>]"
                                                 data-product-id="<?= $item['product_id'] ?>">
                                             <option value="0"  <?= $default_rate === 0  ? 'selected' : '' ?>><?= htmlspecialchars(t('No Tax (0%)')) ?></option>
-                                            <option value="18" <?= $default_rate === 18 ? 'selected' : '' ?>>VAT 18%</option>
+                                            <option value="18" <?= $default_rate === 18 ? 'selected' : '' ?>><?= t('VAT 18%') ?></option>
                                         </select>
                                     </td>
                                     <td class="text-end fw-bold">
@@ -192,7 +192,7 @@ if ($order_id) {
                             <span class="fw-bold" id="subtotalRefund">0.00</span>
                         </div>
                         <div class="d-flex justify-content-between mb-2">
-                            <span>VAT (18%):</span>
+                            <span><?= t('VAT (18%):') ?></span>
                             <span class="fw-bold" id="vatTotal">0.00</span>
                         </div>
                         <div class="d-flex justify-content-between mb-3 border-top pt-2">
@@ -210,7 +210,7 @@ if ($order_id) {
     </form>
     <?php elseif ($order_id): ?>
         <div class="alert alert-warning">
-            <?= htmlspecialchars(t('Sales Order #')) ?><?= caseFormat($_GET['order_id']) ?> not found or not in 'Approved/Completed' status.
+            <?= htmlspecialchars(t('Sales Order #')) ?><?= caseFormat($_GET['order_id']) ?> <?= t('not found or not in \'Approved/Completed\' status.') ?>
         </div>
     <?php endif; ?>
 

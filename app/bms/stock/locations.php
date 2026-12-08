@@ -45,9 +45,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare($query);
                 $stmt->execute([$wh_id, $loc_name, $loc_code, $loc_type, $capacity, $status, $user_id]);
                 logActivity($pdo, $user_id, 'Created Storage Location', "User created a new location: $loc_name in Warehouse ID: $wh_id");
-                $_SESSION['success'] = "Location added successfully!";
+                $_SESSION['success'] = t('Location added successfully!');
             } catch (PDOException $e) {
-                $_SESSION['error'] = "Error: " . $e->getMessage();
+                $_SESSION['error'] = t('Error: ') . $e->getMessage();
             }
         } else {
             $_SESSION['error'] = isShopLabel() ? "Location name and Shop are required" : "Location name and Warehouse are required";
@@ -79,9 +79,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare($query);
             $stmt->execute([$wh_id, $loc_name, $loc_code, $loc_type, $capacity, $status, $user_id, $loc_id]);
             logActivity($pdo, $user_id, 'Updated Storage Location', "User updated location ID: $loc_id ($loc_name)");
-            $_SESSION['success'] = "Location updated successfully!";
+            $_SESSION['success'] = t('Location updated successfully!');
         } catch (PDOException $e) {
-            $_SESSION['error'] = "Error: " . $e->getMessage();
+            $_SESSION['error'] = t('Error: ') . $e->getMessage();
         }
         }
         $redirect_params = [];
@@ -100,14 +100,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $pdo->prepare("SELECT COUNT(*) FROM product_stocks WHERE location_id = ?");
             $stmt->execute([$loc_id]);
             if ($stmt->fetchColumn() > 0) {
-                $_SESSION['error'] = "Cannot delete location with existing stock.";
+                $_SESSION['error'] = t('Cannot delete location with existing stock.');
             } else {
                 $pdo->prepare("UPDATE locations SET status = 'deleted' WHERE location_id = ?")->execute([$loc_id]);
                 logActivity($pdo, $user_id, 'Deleted Storage Location', "User deleted location ID: $loc_id");
-                $_SESSION['success'] = "Location deleted successfully!";
+                $_SESSION['success'] = t('Location deleted successfully!');
             }
         } catch (PDOException $e) {
-            $_SESSION['error'] = "Error: " . $e->getMessage();
+            $_SESSION['error'] = t('Error: ') . $e->getMessage();
         }
         $redirect_params = [];
         if ($warehouse_id) $redirect_params[] = "warehouse_id=$warehouse_id";
@@ -681,7 +681,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         <form method="POST" id="locationForm" class="modal-content">
             <div class="modal-header bg-primary text-white">
                 <h5 class="modal-title" id="modalTitle"><?= t('Add Location') ?></h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <input type="hidden" name="location_id" id="loc_id">

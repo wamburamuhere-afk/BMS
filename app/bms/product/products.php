@@ -463,38 +463,38 @@ function get_quick_actions($product) {
     
     if ($can_edit_products) {
         $actions[] = '<a href="' . getUrl('product_edit') . '?id=' . $product['product_id'] . '" class="dropdown-item">
-                        <i class="bi bi-pencil"></i> Edit Product
+                        <i class="bi bi-pencil"></i> ' . t('Edit Product') . '
                       </a>';
     }
     
     if ($can_adjust_stock) {
         $actions[] = '<a href="#" class="dropdown-item" onclick="adjustStock(' . $product['product_id'] . ')">
-                        <i class="bi bi-box-arrow-in-down"></i> Adjust Stock
+                        <i class="bi bi-box-arrow-in-down"></i> ' . t('Adjust Stock') . '
                       </a>';
     }
     
     if ($can_edit_products) {
         $actions[] = '<a href="#" class="dropdown-item" onclick="duplicateProduct(' . $product['product_id'] . ')">
-                        <i class="bi bi-copy"></i> Duplicate Product
+                        <i class="bi bi-copy"></i> ' . t('Duplicate Product') . '
                       </a>';
     }
     
     if ($can_adjust_stock) {
         $actions[] = '<a href="stock_transfers.php?product=' . $product['product_id'] . '" class="dropdown-item">
-                        <i class="bi bi-arrow-left-right"></i> Transfer Stock
+                        <i class="bi bi-arrow-left-right"></i> ' . t('Transfer Stock') . '
                       </a>';
     }
     
     if ($can_edit_products) {
         $actions[] = '<a href="purchase_order_create.php?product=' . $product['product_id'] . '" class="dropdown-item">
-                        <i class="bi bi-truck"></i> Order More
+                        <i class="bi bi-truck"></i> ' . t('Order More') . '
                       </a>';
     }
     
     if ($can_delete_products && $product['status'] != 'active') {
         $actions[] = '<div class="dropdown-divider"></div>';
         $actions[] = '<a href="#" class="dropdown-item text-danger" onclick="deleteProduct(' . $product['product_id'] . ')">
-                        <i class="bi bi-trash"></i> Delete Product
+                        <i class="bi bi-trash"></i> ' . t('Delete Product') . '
                       </a>';
     }
     
@@ -836,7 +836,7 @@ function get_quick_actions($product) {
                     <table class="table table-striped table-hover align-middle mb-0" id="productsTable" style="width: 100% !important;">
                         <thead class="table-light">
                             <tr>
-                                <th class="px-2 px-md-3" width="5%">S/NO:</th>
+                                <th class="px-2 px-md-3" width="5%"><?= t('S/NO:') ?></th>
                                 <th width="30%"><?= t('Product') ?></th>
                                 <?php if (!$simpleProductForm): ?>
                                 <th width="12%">SKU</th>
@@ -1008,7 +1008,7 @@ function get_quick_actions($product) {
                 <div class="row align-items-center py-3 px-3 border-top g-0">
                     <div class="col-12">
                         <?php if ($total_pages > 1): ?>
-                        <nav aria-label="Product pagination">
+                        <nav aria-label="<?= htmlspecialchars(t('Product pagination')) ?>">
                             <ul class="pagination pagination-sm justify-content-end mb-0">
                                 <li class="page-item <?= $page <= 1 ? 'disabled' : '' ?>">
                                     <a class="page-link" href="<?= get_pagination_url(1) ?>">
@@ -1141,7 +1141,7 @@ function get_quick_actions($product) {
             <!-- Card View Pagination -->
             <div class="d-flex justify-content-center mt-4">
                 <?php if ($total_pages > 1): ?>
-                <nav aria-label="Product pagination">
+                <nav aria-label="<?= htmlspecialchars(t('Product pagination')) ?>">
                     <ul class="pagination pagination-sm shadow-sm">
                         <?php for ($i = max(1, $page - 2); $i <= min($total_pages, $page + 2); $i++): ?>
                         <li class="page-item <?= $page == $i ? 'active' : '' ?>">
@@ -2036,7 +2036,7 @@ function generate_barcode_local() {
                                     <div class="row">
                                         <div class="col-md-12 mb-3">
                                             <label class="form-label fw-bold"><?= t('Product Name') ?> <span class="text-danger">*</span></label>
-                                            <input type="text" class="form-control" name="product_name" required placeholder="e.g. iPhone 13 Pro">
+                                            <input type="text" class="form-control" name="product_name" required placeholder="<?= htmlspecialchars(t('e.g. iPhone 13 Pro')) ?>">
                                         </div>
                                         <?php if (!$simpleProductForm): ?>
                                         <div class="col-md-6 mb-3">
@@ -2193,7 +2193,7 @@ function generate_barcode_local() {
                                 <div class="col-md-4 mb-3">
                                     <label class="form-label fw-bold"><?= t('Measurement Unit') ?></label>
                                     <div class="input-group">
-                                        <input type="text" class="form-control" name="unit" id="modal_unit_input" list="unit_list" placeholder="e.g. pcs, kg, Box" onchange="updateModalUnit(this.value)">
+                                        <input type="text" class="form-control" name="unit" id="modal_unit_input" list="unit_list" placeholder="<?= htmlspecialchars(t('e.g. pcs, kg, Box')) ?>" onchange="updateModalUnit(this.value)">
                                         <datalist id="unit_list">
                                             <?php foreach ($units as $u): ?>
                                                 <option value="<?= $u['unit_code'] ?>"><?= $u['unit_name'] ?></option>

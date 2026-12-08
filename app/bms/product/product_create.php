@@ -219,13 +219,13 @@ function build_category_tree($categories, $parent_id = 0, $depth = 0) {
                                 <label for="unit" class="form-label fw-bold"><?= t('Unit of Measure') ?> <span class="text-danger">*</span></label>
                                 <div class="input-group">
                                     <input type="text" class="form-control bg-light border-0 py-2" name="unit" id="unit" list="unit_list"
-                                           placeholder="e.g. pcs, kg, Box" required value="pcs" onchange="updateUnitLabels()">
+                                           placeholder="<?= htmlspecialchars(t('e.g. pcs, kg, Box')) ?>" required value="pcs" onchange="updateUnitLabels()">
                                     <datalist id="unit_list">
                                         <?php foreach ($units as $u): ?>
                                             <option value="<?= htmlspecialchars($u['unit_code']) ?>"><?= htmlspecialchars($u['unit_name']) ?></option>
                                         <?php endforeach; ?>
                                     </datalist>
-                                    <button class="btn btn-outline-primary border-0 bg-light" type="button" onclick="showQuickAddUnit()" title="Add to Database">
+                                    <button class="btn btn-outline-primary border-0 bg-light" type="button" onclick="showQuickAddUnit()" title="<?= htmlspecialchars(t('Add to Database')) ?>">
                                         <i class="bi bi-plus-lg"></i>
                                     </button>
                                 </div>
@@ -764,7 +764,7 @@ function build_category_tree($categories, $parent_id = 0, $depth = 0) {
                 <h5 class="modal-title" id="barcodeScannerModalLabel">
                     <i class="bi bi-upc"></i> <?= t('Scan Barcode') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="text-center mb-3">
@@ -799,7 +799,7 @@ function build_category_tree($categories, $parent_id = 0, $depth = 0) {
                 <h5 class="modal-title" id="quickCategoryModalLabel">
                     <i class="bi bi-plus-circle"></i> <?= t('Quick Add Category') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">
@@ -830,7 +830,7 @@ function build_category_tree($categories, $parent_id = 0, $depth = 0) {
                 <h5 class="modal-title" id="quickBrandModalLabel">
                     <i class="bi bi-plus-circle"></i> <?= t('Quick Add Brand') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <div class="modal-body">
                 <div class="mb-3">

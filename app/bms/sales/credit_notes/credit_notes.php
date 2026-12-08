@@ -64,7 +64,7 @@ $jsRows = array_map(function ($r) {
         'id'       => (int)$r['credit_note_id'],
         'number'   => $r['credit_note_number'],
         'date'     => $r['credit_date'] ? date('d M Y', strtotime($r['credit_date'])) : '—',
-        'customer' => $r['customer_name'] ?: 'Walk-in Customer',
+        'customer' => $r['customer_name'] ?: t('Walk-in Customer'),
         'company'  => $r['company_name'] ?: '',
         'origin'   => $origin,
         'amount'   => (float)$r['grand_total'],
@@ -138,7 +138,7 @@ sort($filter_customers);
         <div class="col-6 col-md-3">
             <div class="card cn-stat-card text-center p-3 h-100">
                 <div class="stat-num" style="color:#052c65"><?= number_format($stat_value, 0) ?></div>
-                <div class="small text-muted"><?= htmlspecialchars(bmsCompanyCurrency()) ?> Value (<?= number_format($stat_paid) ?> paid)</div>
+                <div class="small text-muted"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= t('Value (') ?><?= number_format($stat_paid) ?> <?= t('paid)') ?></div>
             </div>
         </div>
     </div>

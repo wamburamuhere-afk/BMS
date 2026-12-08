@@ -9,10 +9,10 @@ if (!isAuthenticated()) {
 }
 
 // Phase 5d — print pages get a canView gate (admin auto-bypass)
-if (!canView('stock_adjustments')) die("Access Denied");
+if (!canView('stock_adjustments')) die(t('Access Denied'));
 
 if (!isset($_GET['id'])) {
-    die("Adjustment ID is required");
+    die(t('Adjustment ID is required'));
 }
 
 $adjustment_id = intval($_GET['id']);
@@ -38,7 +38,7 @@ try {
     $adjustment = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$adjustment) {
-        die("Adjustment not found");
+        die(t('Adjustment not found'));
     }
 
     // Fetch Company Settings
@@ -55,7 +55,7 @@ try {
     ];
 
 } catch (PDOException $e) {
-    die("Database error: " . $e->getMessage());
+    die(strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()]));
 }
 ?>
 <!DOCTYPE html>
@@ -63,7 +63,7 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Stock Adjustment #<?= $adjustment['movement_id'] ?></title>
+    <title><?= t('Stock Adjustment #') ?><?= $adjustment['movement_id'] ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <?php require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
     <style>
@@ -82,17 +82,17 @@ try {
     <div class="row header mb-5 pb-3 border-bottom border-primary">
         <div class="col-6 text-start">
             <?php if ($company['logo']): ?>
-                <img src="<?= htmlspecialchars('../../../' . $company['logo']) ?>" alt="Logo" style="max-height: 80px; width: auto;" class="mb-3">
+                <img src="<?= htmlspecialchars('../../../' . $company['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;" class="mb-3">
             <?php endif; ?>
             <h2 class="fw-bold mb-1" style="color: #0d6efd; text-transform: uppercase;"><?= $company['name'] ?></h2>
             <div class="small text-muted">
                 <?php if(!empty($company['postal_address'])): ?>
-                    <span>P.O. Box <?= htmlspecialchars($company['postal_address']) ?></span><br>
+                    <span><?= t('P.O. Box') ?> <?= htmlspecialchars($company['postal_address']) ?></span><br>
                 <?php endif; ?>
                 <?php if(!empty($company['address'])): ?>
                     <span><?= htmlspecialchars($company['address']) ?></span><br>
                 <?php endif; ?>
-                <span>Phone: <?= htmlspecialchars($company['phone']) ?></span><br>
+                <span><?= t('Phone:') ?> <?= htmlspecialchars($company['phone']) ?></span><br>
                 <?php 
                 $web_email = [];
                 if (!empty($company['website'])) $web_email[] = "Web: " . htmlspecialchars($company['website']);
@@ -107,9 +107,9 @@ try {
             </div>
         </div>
         <div class="col-6 text-end">
-            <h1 class="fw-bold text-uppercase" style="color: #64748b;">Stock Adjustment</h1>
-            <p class="mb-1 text-muted"><strong>Ref:</strong> #<?= $adjustment['movement_id'] ?></p>
-            <p class="mb-1 text-muted"><strong>Date:</strong> <?= date('d M Y, h:i A', strtotime($adjustment['created_at'])) ?></p>
+            <h1 class="fw-bold text-uppercase" style="color: #64748b;"><?= t('Stock Adjustment') ?></h1>
+            <p class="mb-1 text-muted"><strong><?= t('Ref:') ?></strong> #<?= $adjustment['movement_id'] ?></p>
+            <p class="mb-1 text-muted"><strong><?= t('Date:') ?></strong> <?= date('d M Y, h:i A', strtotime($adjustment['created_at'])) ?></p>
         </div>
     </div>
 
@@ -160,7 +160,7 @@ try {
         </table>
     </div>
 
-    <button onclick="window.print()" class="no-print" style="margin-top: 20px; padding: 10px 20px; cursor: pointer;">Print</button>
+    <button onclick="window.print()" class="no-print" style="margin-top: 20px; padding: 10px 20px; cursor: pointer;"><?= t('Print') ?></button>
 
     <?php require_once ROOT_DIR . '/includes/print_footer_html.php'; ?>
 </body>

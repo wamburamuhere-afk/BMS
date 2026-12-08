@@ -41,7 +41,7 @@ $mappings = $pdo->query("
 if (!function_exists('jm_render_account_select')) {
     function jm_render_account_select(string $name, ?int $selected_id, array $grouped_accounts, int $row_id): string {
         $out = '<select name="' . htmlspecialchars($name) . '" class="form-select form-select-sm jm-account-select" data-row-id="' . (int)$row_id . '">';
-        $out .= '<option value="">— select account —</option>';
+        $out .= '<option value="">— ' . t('select account') . ' —</option>';
         $type_labels = [
             'asset'     => 'Assets',
             'liability' => 'Liabilities',
@@ -76,7 +76,7 @@ $total_count  = count($mappings);
             <i class="bi bi-diagram-3 me-2"></i> <?= htmlspecialchars(t('Journal Mappings — Auto-posting Configuration')) ?>
         </h5>
         <span class="badge bg-<?= $active_count === 0 ? 'secondary' : ($active_count === $total_count ? 'success' : 'info') ?>">
-            <?= $active_count ?> / <?= $total_count ?> events active
+            <?= $active_count ?> / <?= $total_count ?> <?= t('events active') ?>
         </span>
     </div>
 
@@ -100,7 +100,7 @@ $total_count  = count($mappings);
                     <thead class="bg-light text-uppercase small fw-bold text-muted">
                         <tr>
                             <th class="ps-4" style="width:22%;"><?= htmlspecialchars(t('Event')) ?></th>
-                            <th style="width:26%;">Debit (Dr)</th>
+                            <th style="width:26%;"><?= t('Debit (Dr)') ?></th>
                             <th style="width:26%;"><?= htmlspecialchars(t('Credit (Cr)')) ?></th>
                             <th class="text-center" style="width:8%;"><?= htmlspecialchars(t('Active')) ?></th>
                             <th class="pe-4" style="width:18%;"><?= htmlspecialchars(t('Notes')) ?></th>
@@ -194,7 +194,7 @@ $(document).ready(function () {
     $('#jm-save-btn').on('click', function () {
         const $btn = $(this);
         const original = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Saving…');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>'+<?= tj('Saving…') ?>+'');
 
         const formData = $('#jm-form').serialize();
 
@@ -209,7 +209,7 @@ $(document).ready(function () {
             if (resp.success) {
                 $fb.html(
                     '<div class="alert alert-success py-2 mb-0">' +
-                    '<i class="bi bi-check-circle me-1"></i>' + (resp.message || 'Saved.') +
+                    '<i class="bi bi-check-circle me-1"></i>' + (resp.message || <?= tj('Saved.') ?>) +
                     '</div>'
                 );
                 if (typeof logReportAction === 'function') {
@@ -229,7 +229,7 @@ $(document).ready(function () {
         }).fail(function (xhr) {
             $('#jm-feedback').html(
                 '<div class="alert alert-danger py-2 mb-0">' +
-                '<i class="bi bi-x-circle me-1"></i>Server error (HTTP ' + xhr.status + ')' +
+                '<i class="bi bi-x-circle me-1"></i>'+<?= tj('Server error (HTTP') ?>+' ' + xhr.status + ')' +
                 '</div>'
             );
         }).always(function () {

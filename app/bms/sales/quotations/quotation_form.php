@@ -101,7 +101,7 @@ if ($enable_projects) {
 }
 
 $payment_terms = [
-    'cod'     => 'Cash on Delivery',
+    'cod'     => t('Cash on Delivery'),
     '7_days'  => '7 Days',
     '15_days' => '15 Days',
     '30_days' => '30 Days',
@@ -130,7 +130,7 @@ foreach ($payment_terms as $pt_value => $pt_label) {
 $show_dropdown  = !($quotation && !$terms_found && !empty($saved_payment_terms));
 $show_text_wrap = ($quotation && !$terms_found && !empty($saved_payment_terms));
 
-$page_title = $is_edit ? ('Edit Quotation #' . $quotation['order_number']) : 'Create Quotation';
+$page_title = $is_edit ? (t('Edit Quotation #') . $quotation['order_number']) : t('Create Quotation');
 includeHeader();
 ?>
 
@@ -248,7 +248,7 @@ includeHeader();
                         $sp = $spStmt->fetch(PDO::FETCH_ASSOC);
                         $sp_label = $sp
                             ? trim($sp['username'] . (trim($sp['full_name']) !== '' ? ' (' . trim($sp['full_name']) . ')' : ''))
-                            : 'Unknown';
+                            : t('Unknown');
                     ?>
                     <div class="<?= $enable_projects ? 'col-md-4' : 'col-md-6' ?> mb-3">
                         <label for="salesperson_display" class="form-label"><?= htmlspecialchars(t('Salesperson')) ?></label>
@@ -427,7 +427,7 @@ includeHeader();
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>VAT (18%):</span>
+                                    <span><?= t('VAT (18%):') ?></span>
                                     <span id="tax-total">0.00</span>
                                     <span class="currency-symbol"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 </div>
@@ -781,13 +781,13 @@ function toggleServiceOrderMode() {
         $('#warehouse_id').prop('required', false).val('');
         $('.price-col-header').text(<?= tj('Amount') ?>);
         $('#addItemBtnText').text(<?= tj('Add Service') ?>);
-        $('#totalSummaryLabel').html('Total Amount: <span id="totalAmountSummary">0.00</span> <span class="currency-symbol">' + $('#currency').val() + '</span>');
+        $('#totalSummaryLabel').html(''+<?= tj('Total Amount:') ?>+' <span id="totalAmountSummary">0.00</span> <span class="currency-symbol">' + $('#currency').val() + '</span>');
     } else {
         $('#warehouse_container').show();
         $('#warehouse_id').prop('required', true);
         $('.price-col-header').text(<?= tj('Unit Price') ?>);
         $('#addItemBtnText').text(<?= tj('Add Item') ?>);
-        $('#totalSummaryLabel').html('Total Quantity: <span id="totalQuantity">0.000</span>');
+        $('#totalSummaryLabel').html(''+<?= tj('Total Quantity:') ?>+' <span id="totalQuantity">0.000</span>');
     }
     toggleProductInputs($('#warehouse_id').val() || (isService ? 'SERVICE' : ''));
 }
@@ -796,7 +796,7 @@ function toggleProductInputs(warehouseId) {
     const isService = $('#is_service_order').is(':checked');
     const isEnabled = (warehouseId && warehouseId !== "") || isService;
     $('.item-name').prop('disabled', !isEnabled);
-    $('.item-name').attr('placeholder', isEnabled ? 'Type to search product/service...' : <?= json_encode(wLabel('Select warehouse first...', 'Select shop first...')) ?>);
+    $('.item-name').attr('placeholder', isEnabled ? <?= tj('Type to search product/service...') ?> : <?= json_encode(wLabel('Select warehouse first...', 'Select shop first...')) ?>);
 }
 
 let searchTimer;

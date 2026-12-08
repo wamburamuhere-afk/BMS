@@ -30,7 +30,7 @@ if ($warehouse_id <= 0) {
 require_once __DIR__ . '/../../../core/warehouse_scope.php';
 if (!userCan('warehouse', $warehouse_id)) {
     if (!headers_sent()) http_response_code(403);
-    die(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+    die(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
 }
 
 // "Batches" tab (2026-09-17 request) — Simple POS only; a normal tenant
@@ -189,7 +189,7 @@ $recent_movements = $stmt_recent->fetchAll(PDO::FETCH_ASSOC);
                             <?php if ($rsOnline && $can_edit_warehouse): ?><li><button type="button" class="dropdown-item py-2 rounded" onclick="openShareShop(<?= (int)$warehouse_id ?>)"><i class="bi bi-share text-primary me-2"></i><?= htmlspecialchars(t('Share shop')) ?></button></li><?php endif; ?>
                             <li><hr class="dropdown-divider"></li>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="window.print()"><i class="bi bi-printer text-primary me-2"></i><?= htmlspecialchars(t('Print')) ?></button></li>
-                            <li><button type="button" class="dropdown-item py-2 rounded" onclick="exportTable()"><i class="bi bi-file-earmark-spreadsheet text-success me-2"></i>Excel</button></li>
+                            <li><button type="button" class="dropdown-item py-2 rounded" onclick="exportTable()"><i class="bi bi-file-earmark-spreadsheet text-success me-2"></i><?= t('Excel') ?></button></li>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="copyTable()"><i class="bi bi-clipboard text-info me-2"></i><?= htmlspecialchars(t('Copy')) ?></button></li>
                         </ul>
                     </div>
@@ -475,7 +475,7 @@ $recent_movements = $stmt_recent->fetchAll(PDO::FETCH_ASSOC);
                                 </button>
                                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportTable()" style="background: #fff; color: #444;">
-                                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> Excel
+                                    <i class="bi bi-file-earmark-spreadsheet text-success me-1"></i> <?= t('Excel') ?>
                                 </button>
                                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="window.print()" style="background: #fff; color: #444;">

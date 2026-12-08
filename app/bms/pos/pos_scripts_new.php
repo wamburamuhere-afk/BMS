@@ -2151,7 +2151,7 @@ function shareReceiptViaWhatsApp(text) {
         title: PT.shareViaWhatsApp,
         input: 'text',
         inputLabel: PT.whatsappNumberLabel,
-        inputPlaceholder: '2557XXXXXXXX',
+        inputPlaceholder: <?= tj('2557XXXXXXXX') ?>,
         showCancelButton: true,
         confirmButtonText: PT.shareViaWhatsApp,
         cancelButtonText: PT.cancel
@@ -2574,7 +2574,7 @@ function sendCurrentOrderToKitchen(leaveAfter) {
     // loaded again (get_held_sales.php always returns only the newest one).
     // This does not affect stock, cash, or the GL — purely a tidiness gap.
     const holdData = {
-        reference: 'Table ' + currentTableLabel,
+        reference: <?= tj('Table ') ?> + currentTableLabel,
         customer_id: $('#customerSelect').val() || null,
         items: cart,
         subtotal: cart.reduce((sum, item) => sum + (item.price * item.quantity), 0),

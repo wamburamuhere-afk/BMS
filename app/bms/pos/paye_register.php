@@ -60,7 +60,7 @@ $statusBadge = function ($s) {
     <!-- Print header -->
     <div class="d-none d-print-block text-center mb-2">
         <h4 style="margin:0;text-transform:uppercase;"><?= t('PAYE Register') ?></h4>
-        <div class="small text-muted"><?= htmlspecialchars(t('Period:')) ?> <?= caseFormat($rangeLabel) ?> · Generated <?= date('d M Y') ?></div>
+        <div class="small text-muted"><?= htmlspecialchars(t('Period:')) ?> <?= caseFormat($rangeLabel) ?> · <?= t('Generated') ?> <?= date('d M Y') ?></div>
     </div>
 
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-4 d-print-none">
@@ -137,7 +137,7 @@ $statusBadge = function ($s) {
     </div>
 
     <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3 border-bottom d-print-none"><h5 class="mb-0 fw-bold">PAYE by Employee — <?= caseFormat($rangeLabel) ?></h5></div>
+        <div class="card-header bg-white py-3 border-bottom d-print-none"><h5 class="mb-0 fw-bold"><?= t('PAYE by Employee') ?> — <?= caseFormat($rangeLabel) ?></h5></div>
         <div class="card-body">
             <div class="table-responsive">
                 <table id="payeTable" class="table table-hover align-middle" style="width:100%">

@@ -44,7 +44,7 @@ $selected_status = $_GET['status'] ?? '';
     <div class="d-none d-print-block text-center mb-1" id="printHeader" style="margin-top: -20px !important;">
        
         <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 2px 0; font-size: 12pt; letter-spacing: 1px;"><?= htmlspecialchars(t('PAYROLL REGISTRY REPORT')) ?></h2>
-        <p style="color: #6c757d; margin: 0; font-size: 8pt;"><?= htmlspecialchars(t('Period:')) ?> <?= date('F Y', strtotime($period . '-01')) ?> | Generated on: <?= date('F j, Y, g:i a') ?></p>
+        <p style="color: #6c757d; margin: 0; font-size: 8pt;"><?= htmlspecialchars(t('Period:')) ?> <?= date('F Y', strtotime($period . '-01')) ?> | <?= t('Generated on:') ?> <?= date('F j, Y, g:i a') ?></p>
         <div style="border-bottom: 2px solid #0d6efd; margin-top: 5px; margin-bottom: 10px;"></div>
     </div>
 
@@ -229,7 +229,7 @@ $selected_status = $_GET['status'] ?? '';
                 </button>
                 <div style="width: 1px; background: #eee; height: 24px; margin-top: 6px;"></div>
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="exportToExcel()" style="background: #fff; color: #444;">
-                    <i class="bi bi-file-earmark-excel text-success me-1"></i> <span class="d-none d-sm-inline">Excel</span>
+                    <i class="bi bi-file-earmark-excel text-success me-1"></i> <span class="d-none d-sm-inline"><?= t('Excel') ?></span>
                 </button>
             </div>
             
@@ -680,7 +680,7 @@ function ppCard(label, value, sub, style) {
 }
 function ppDetail(e) {
     const earn = [`<?= htmlspecialchars(t('Basic salary')) ?> ${ppN(e.basic_salary)}`];
-    if (e.absence && e.absence.present_days !== undefined) earn.push(`<span class="text-muted">paid for ${e.absence.present_days} of 22 days (full basic ${ppN(e.absence.full_basic)})</span>`);
+    if (e.absence && e.absence.present_days !== undefined) earn.push(`<span class="text-muted">${<?= tj('paid for {0} of 22 days (full basic {1})') ?>.replace('{0}', () => (e.absence.present_days)).replace('{1}', () => (ppN(e.absence.full_basic)))}</span>`);
     (e.allowance_lines || []).forEach(l => earn.push(`${ppEsc(l.name)} ${ppN(l.amount)}`));
     if (!(e.allowance_lines || []).length) earn.push('Allowances: none');
     earn.push(`<b><?= htmlspecialchars(t('Gross')) ?> ${ppN(e.gross_salary)}</b>`);
@@ -759,7 +759,7 @@ function previewAndCalculatePayroll() {
                 <td><?= htmlspecialchars(t('TOTAL')) ?> (${t.count})</td><td>${ppN(t.basic)}</td><td>${ppN(t.allowances)}</td><td>${ppN(t.gross)}</td>
                 <td class="pp-ded">${ppN(t.nssf_employee)}</td><td class="pp-ded">${ppN(t.paye)}</td><td class="pp-ded">${ppN(t.other)}</td>
                 <td class="pp-net">${ppN(t.net)}</td><td>${ppN(t.nssf_employer)}</td><td>${ppN(t.employer_cost)}</td></tr>`);
-            $('#previewNote').text(`All amounts in ${PP_CUR}. Click an employee to see how their pay was worked out. SDL is charged on the company's total gross for the month (${ppN(t.sdl_rate)}% when ${t.sdl_min} or more staff are paid), so it is in the totals, not per person.`);
+            $('#previewNote').text(`${<?= tj('All amounts in {0}. Click an employee to see how their pay was worked out. SDL is charged on the company\'s total gross for the month ({1}% when {2} or more staff are paid), so it is in the totals, not per person.') ?>.replace('{0}', () => (PP_CUR)).replace('{1}', () => (ppN(t.sdl_rate))).replace('{2}', () => (t.sdl_min))}`);
         },
         error: function() {
             body.html('<tr><td colspan="10" class="text-center py-3 text-danger"><?= htmlspecialchars(t('The preview could not be calculated. Please try again.')) ?></td></tr>');
@@ -777,7 +777,7 @@ $(document).on('click', '#previewBody .pp-toggle', function () {
 $('#form_process_payroll').on('submit', function(e) {
     e.preventDefault();
     const btn = $(this).find('button[type="submit"]');
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>Wait...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span>'+<?= tj('Wait...') ?>+'');
     
     $.ajax({
         url: APP_URL + '/api/process_payroll',
@@ -798,7 +798,7 @@ $('#form_process_payroll').on('submit', function(e) {
             } else {
                 Swal.fire(<?= tj('Error') ?>, res.message, 'error');
             }
-            btn.prop('disabled', false).html('<i class="bi bi-check2-circle me-2"></i>Execute Final Processing');
+            btn.prop('disabled', false).html('<i class="bi bi-check2-circle me-2"></i>'+<?= tj('Execute Final Processing') ?>+'');
         }
     });
 });

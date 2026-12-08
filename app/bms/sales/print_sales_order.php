@@ -56,9 +56,9 @@ try {
     if (!$order) die(t("Order not found"));
 
     // Log Activity
-    $type_label = ($order['is_quote'] == 1) ? 'Quotation' : 'Sales Order';
+    $type_label = ($order['is_quote'] == 1) ? t('Quotation') : t('Sales Order');
     $action = "Print $type_label";
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     $description = "$user_name printed $type_label #{$order['order_number']}";
     logActivity($pdo, $_SESSION['user_id'], $action, $description);
 
@@ -82,7 +82,7 @@ try {
 $is_quote    = ($order['is_quote'] ?? 0) == 1;
 $doc_title   = $is_quote ? 'QUOTATION' : 'SALES ORDER';
 $doc_label   = $is_quote ? 'Quote #:' : 'SO #:';
-$date_label  = $is_quote ? 'Quote Date:' : 'Order Date:';
+$date_label  = $is_quote ? t('Quote Date:') : t('Order Date:');
 $currency    = $order['currency'] ?? bmsCompanyCurrency();
 
 // ── Three-approval workflow data for signature row + DRAFT watermark ──
@@ -499,7 +499,7 @@ try {
             </div>
             <?php endif; ?>
             <div class="totals-row">
-                <span>VAT (18%):</span>
+                <span><?= t('VAT (18%):') ?></span>
                 <span><?= $currency ?> <?= number_format($order['tax_amount'], 2) ?></span>
             </div>
             <?php if (floatval($order['shipping_cost']) > 0): ?>

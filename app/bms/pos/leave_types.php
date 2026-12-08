@@ -363,7 +363,7 @@ $(document).ready(function () {
 function submitForm(form, url, onSuccess) {
     const btn = $(form).find('[type="submit"]');
     const orig = btn.html();
-    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> '+<?= tj('Saving...') ?>+'');
     $.ajax({
         url: url,
         type: 'POST',
@@ -406,7 +406,7 @@ function editType(id) {
         const used = parseInt(d.usage_count, 10) || 0;
         if (used > 0) {
             $('#edit_usage_note')
-                .text(`${used} leave record(s) already use this type. Changing the payment treatment will not alter those records — each leave keeps the paid/unpaid status it was approved under.`)
+                .text(`${used} ${<?= tj('leave record(s) already use this type. Changing the payment treatment will not alter those records — each leave keeps the paid/unpaid status it was approved under.') ?>}`)
                 .removeClass('d-none');
         }
         new bootstrap.Modal(document.getElementById('editTypeModal')).show();
@@ -457,7 +457,7 @@ function renderCards(rows) {
                 <div class="card-body p-3">
                     <div class="fw-bold">${row[1]}</div>
                     <div class="small text-muted mt-1">
-                        Max ${row[2]} days/year &middot; up to ${row[3]} consecutive &middot; ${row[4]} day(s) notice
+                        ${<?= tj('Max {0} days/year · up to {1} consecutive · {2} day(s) notice') ?>.replace('{0}', () => (row[2])).replace('{1}', () => (row[3])).replace('{2}', () => (row[4]))}
                     </div>
                     <div class="mt-2">${row[5]} ${row[7]}</div>
                 </div>

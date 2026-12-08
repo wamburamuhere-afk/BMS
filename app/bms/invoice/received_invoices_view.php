@@ -10,7 +10,7 @@ $can_delete = canDelete('received_invoices');
 
 $id = intval($_GET['id'] ?? 0);
 if (!$id) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Invalid invoice ID.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Invalid invoice ID.') . "</div></div>";
     includeFooter();
     exit;
 }
@@ -58,7 +58,7 @@ try {
 }
 
 if (!$inv) {
-    echo "<div class='container mt-5'><div class='alert alert-danger'>Invoice not found or has been deleted.</div></div>";
+    echo "<div class='container mt-5'><div class='alert alert-danger'>" . t('Invoice not found or has been deleted.') . "</div></div>";
     includeFooter();
     exit;
 }
@@ -184,8 +184,7 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
         <i class="bi bi-exclamation-triangle-fill fs-5"></i>
         <div>
             <strong><?= htmlspecialchars(t('Overdue:')) ?></strong> <?= htmlspecialchars(t('Payment was due on')) ?> <strong><?= date('d M Y', strtotime($inv['due_date'])) ?></strong>
-            — <?= $days_overdue ?> day<?= $days_overdue !== 1 ? 's' : '' ?> ago.
-            Approve and pay this invoice to clear the outstanding payable.
+            — <?= $days_overdue ?> day<?= $days_overdue !== 1 ? 's' : '' ?> <?= t('ago. Approve and pay this invoice to clear the outstanding payable.') ?>
         </div>
     </div>
     <?php endif; ?>
@@ -219,7 +218,7 @@ $paid_pct     = $inv_total > 0 ? min(100, round($amount_paid / $inv_total * 100)
                     <div class="small mt-1 text-muted">
                         <?= htmlspecialchars(t('Paid:')) ?> <strong><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_paid, 2) ?></strong>
                         <?php if ($amount_due > 0): ?>
-                        &nbsp;&bull;&nbsp; Due: <strong class="text-danger"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_due, 2) ?></strong>
+                        &nbsp;&bull;&nbsp; <?= t('Due:') ?> <strong class="text-danger"><?= htmlspecialchars(bmsCompanyCurrency()) ?> <?= number_format($amount_due, 2) ?></strong>
                         <?php endif; ?>
                     </div>
                 </div>

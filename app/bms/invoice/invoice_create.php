@@ -226,7 +226,7 @@ $payment_terms = [
     '30_days' => '30 Days',
     '60_days' => '60 Days',
     '90_days' => '90 Days',
-    'cod' => 'Cash on Delivery'
+    'cod' => t('Cash on Delivery')
 ];
 
 // Get currency options
@@ -301,7 +301,7 @@ function generate_invoice_number() {
             <?= htmlspecialchars(t('Pre-filling from')) ?> <strong><?= htmlspecialchars(t('Sales Order')) ?> <?= caseFormat($order['order_number']) ?></strong>
             &mdash; <?= caseFormat($order['customer_name'] ?? '') ?>
             <?php if (!empty($order_items)): ?>
-            &mdash; <span class="badge bg-primary"><?= count($order_items) ?> item(s) loaded</span>
+            &mdash; <span class="badge bg-primary"><?= count($order_items) ?> <?= t('item(s) loaded') ?></span>
             <?php else: ?>
             &mdash; <span class="badge bg-warning text-dark"><?= htmlspecialchars(t('All items already invoiced')) ?></span>
             <?php endif; ?>
@@ -319,7 +319,7 @@ function generate_invoice_number() {
             <?= htmlspecialchars(t('Pre-filling from')) ?> <strong><?= htmlspecialchars(t('Delivery Note')) ?> <?= caseFormat($delivery['delivery_number']) ?></strong>
             &mdash; <?= caseFormat($customer['customer_name'] ?? '') ?>
             <?php if (!empty($delivery_items_prefill)): ?>
-            &mdash; <span class="badge bg-primary"><?= count($delivery_items_prefill) ?> item(s) loaded</span>
+            &mdash; <span class="badge bg-primary"><?= count($delivery_items_prefill) ?> <?= t('item(s) loaded') ?></span>
             <?php else: ?>
             &mdash; <span class="badge bg-warning text-dark"><?= htmlspecialchars(t('No items on this delivery note')) ?></span>
             <?php endif; ?>
@@ -505,7 +505,7 @@ function generate_invoice_number() {
                                     <span id="discount-total" class="fw-bold text-danger">0.00</span>
                                 </div>
                                 <div class="d-flex justify-content-between mb-2">
-                                    <span>VAT:</span>
+                                    <span><?= t('VAT:') ?></span>
                                     <span id="tax-total" class="fw-bold">0.00</span>
                                 </div>
                                 <hr>
@@ -801,7 +801,7 @@ function saveInvoice(status) {
         }
     }, 'json').fail(function(xhr) {
         console.error('[invoice_create] save_invoice.php failed', xhr.status, xhr.responseText);
-        Swal.fire(<?= tj('Error') ?>, 'Request failed (' + xhr.status + '). Please try again.', 'error');
+        Swal.fire(<?= tj('Error') ?>, <?= tj('Request failed (') ?> + xhr.status + '). Please try again.', 'error');
     });
 }
 

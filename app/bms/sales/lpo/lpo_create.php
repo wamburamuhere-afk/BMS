@@ -420,7 +420,7 @@ function initSelect2Fields() {
     $('.select2-static').each(function() {
         const $el = $(this);
         if ($el.data('select2')) return;
-        $el.select2({ theme: 'bootstrap-5', placeholder: $el.find('option:first').text() || 'Select...', allowClear: true, width: '100%' });
+        $el.select2({ theme: 'bootstrap-5', placeholder: $el.find('option:first').text() || <?= tj('Select...') ?>, allowClear: true, width: '100%' });
     });
 }
 
@@ -441,8 +441,8 @@ $(document).ready(function() {
     });
 
     if (isEdit) {
-        $('h2').html('<i class="bi bi-pencil-square text-primary"></i> Edit Customer LPO');
-        $('button[type="submit"]').html('<i class="bi bi-save me-2"></i> Update LPO');
+        $('h2').html('<i class="bi bi-pencil-square text-primary"></i> '+<?= tj('Edit Customer LPO') ?>+'');
+        $('button[type="submit"]').html('<i class="bi bi-save me-2"></i> '+<?= tj('Update LPO') ?>+'');
     }
 
     fetchProducts().then(() => {
@@ -697,7 +697,7 @@ function saveLpo() {
     formData.append('_csrf', CSRF_TOKEN);
     formData.append('items', JSON.stringify(items));
 
-    Swal.fire({ title: isEdit ? 'Updating LPO...' : 'Saving LPO...', allowOutsideClick: false, didOpen: () => Swal.showLoading() });
+    Swal.fire({ title: isEdit ? <?= tj('Updating LPO...') ?> : <?= tj('Saving LPO...') ?>, allowOutsideClick: false, didOpen: () => Swal.showLoading() });
 
     $.ajax({
         url: '<?= buildUrl('api/customer/save_lpo.php') ?>',
@@ -708,8 +708,8 @@ function saveLpo() {
                 logReportAction(action, action + ': ' + (response.lpo_number || ''));
                 Swal.fire({
                     icon: 'success',
-                    title: isEdit ? 'LPO Updated!' : 'LPO Created!',
-                    text: isEdit ? 'The LPO has been successfully updated.' : 'The LPO has been successfully created.',
+                    title: isEdit ? <?= tj('LPO Updated!') ?> : <?= tj('LPO Created!') ?>,
+                    text: isEdit ? <?= tj('The LPO has been successfully updated.') ?> : <?= tj('The LPO has been successfully created.') ?>,
                     confirmButtonColor: '#28a745', timer: 2500
                 }).then(() => { window.location.href = '<?= htmlspecialchars($back_url) ?>'; });
             } else {

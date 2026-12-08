@@ -99,7 +99,7 @@ class POSModel {
             error_log("Get products error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to retrieve products',
+                'message' => t('Failed to retrieve products'),
                 'data' => []
             ];
         }
@@ -134,14 +134,14 @@ class POSModel {
             
             return [
                 'success' => false,
-                'message' => 'Product not found'
+                'message' => t('Product not found')
             ];
             
         } catch (PDOException $e) {
             error_log("Get product error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to retrieve product'
+                'message' => t('Failed to retrieve product')
             ];
         }
     }
@@ -168,7 +168,7 @@ class POSModel {
             error_log("Get categories error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to retrieve categories',
+                'message' => t('Failed to retrieve categories'),
                 'data' => []
             ];
         }
@@ -248,7 +248,7 @@ class POSModel {
             
             return [
                 'success' => true,
-                'message' => 'Sale processed successfully',
+                'message' => t('Sale processed successfully'),
                 'data' => ['sale_id' => $saleId]
             ];
             
@@ -257,7 +257,7 @@ class POSModel {
             error_log("Process sale error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to process sale: ' . $e->getMessage()
+                'message' => strtr(t('Failed to process sale: {0}'), ['{0}' => $e->getMessage()])
             ];
         }
     }
@@ -289,7 +289,7 @@ class POSModel {
             
             return [
                 'success' => true,
-                'message' => 'Sale held successfully',
+                'message' => t('Sale held successfully'),
                 'data' => ['hold_id' => $this->pdo->lastInsertId()]
             ];
             
@@ -297,7 +297,7 @@ class POSModel {
             error_log("Hold sale error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to hold sale'
+                'message' => t('Failed to hold sale')
             ];
         }
     }
@@ -341,7 +341,7 @@ class POSModel {
             error_log("Get held sales error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to retrieve held sales',
+                'message' => t('Failed to retrieve held sales'),
                 'data' => []
             ];
         }
@@ -413,7 +413,7 @@ class POSModel {
             if (!$shift) {
                 return [
                     'success' => false,
-                    'message' => 'Shift not found or not active'
+                    'message' => t('Shift not found or not active')
                 ];
             }
             
@@ -426,7 +426,7 @@ class POSModel {
             error_log("Get shift data error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to retrieve shift data'
+                'message' => t('Failed to retrieve shift data')
             ];
         }
     }
@@ -473,7 +473,7 @@ class POSModel {
             
             return [
                 'success' => true,
-                'message' => 'Shift ended successfully'
+                'message' => t('Shift ended successfully')
             ];
             
         } catch (Exception $e) {
@@ -481,7 +481,7 @@ class POSModel {
             error_log("End shift error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to end shift: ' . $e->getMessage()
+                'message' => strtr(t('Failed to end shift: {0}'), ['{0}' => $e->getMessage()])
             ];
         }
     }
@@ -510,14 +510,14 @@ class POSModel {
             
             return [
                 'success' => false,
-                'message' => 'Product not found'
+                'message' => t('Product not found')
             ];
             
         } catch (PDOException $e) {
             error_log("Check stock error: " . $e->getMessage());
             return [
                 'success' => false,
-                'message' => 'Failed to check stock'
+                'message' => t('Failed to check stock')
             ];
         }
     }

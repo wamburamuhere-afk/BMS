@@ -71,7 +71,7 @@ $current_user_name = trim(($current_user_row['first_name'] ?? '') . ' ' . ($curr
                     <input type="radio" class="btn-check" name="meeting_type" id="mt_type_person" value="in_person" checked>
                     <label class="btn btn-outline-primary btn-sm" for="mt_type_person"><i class="bi bi-geo-alt me-1"></i><?= htmlspecialchars(t('In-Person')) ?></label>
                     <input type="radio" class="btn-check" name="meeting_type" id="mt_type_zoom" value="zoom" <?= $zoom_enabled ? '' : 'disabled' ?>>
-                    <label class="btn btn-outline-primary btn-sm" for="mt_type_zoom" <?= $zoom_enabled ? '' : 'title="' . htmlspecialchars(t('Ask an administrator to enable Zoom in Settings → Zoom Integration')) . '"' ?>><i class="bi bi-camera-video me-1"></i>Zoom</label>
+                    <label class="btn btn-outline-primary btn-sm" for="mt_type_zoom" <?= $zoom_enabled ? '' : 'title="' . htmlspecialchars(t('Ask an administrator to enable Zoom in Settings → Zoom Integration')) . '"' ?>><i class="bi bi-camera-video me-1"></i><?= t('Zoom') ?></label>
                 </div>
                 <?php if (!$zoom_enabled): ?><div class="form-text text-warning"><i class="bi bi-info-circle"></i> <?= htmlspecialchars(t('Zoom is not enabled — ask an administrator to configure it in Settings → Zoom Integration.')) ?></div><?php endif; ?>
             </div>
@@ -85,7 +85,7 @@ $current_user_name = trim(($current_user_row['first_name'] ?? '') . ' ' . ($curr
                 <div class="row">
                     <div class="col-md-6 mb-3">
                         <label class="form-label"><?= t('Organizer') ?></label>
-                        <div class="form-control-plaintext fw-bold py-1" id="mt_host_display"><i class="bi bi-person-check text-primary me-1"></i><?= caseFormat($current_user_name) ?> (you)</div>
+                        <div class="form-control-plaintext fw-bold py-1" id="mt_host_display"><i class="bi bi-person-check text-primary me-1"></i><?= caseFormat($current_user_name) ?> <?= t('(you)') ?></div>
                         <input type="hidden" id="mt_host" value="<?= (int)($_SESSION['user_id'] ?? 0) ?>">
                         <div class="form-text">The BMS record shows whoever creates it as organizer. On Zoom, every meeting is hosted under the one shared company Zoom account (Settings -> <?= htmlspecialchars(t('Zoom Integration) — no personal Zoom login needed.')) ?></div>
                     </div>
@@ -139,7 +139,7 @@ let mtTable=null, MT_ROWS=[], MT_CUR=null;
 function mtBadge(s){ const m={scheduled:['#0d6efd','#fff'],completed:['#198754','#fff'],cancelled:['#6c757d','#fff']}; const [bg,fg]=m[s]||['#e9ecef','#495057']; return `<span class="badge" style="background:${bg};color:${fg}">${s.charAt(0).toUpperCase()+s.slice(1)}</span>`; }
 function mtLocationCell(r){
     if (r.meeting_type==='zoom'){
-        let b = '<span class="badge bg-primary-subtle text-primary border"><i class="bi bi-camera-video"></i> Zoom</span>';
+        let b = '<span class="badge bg-primary-subtle text-primary border"><i class="bi bi-camera-video"></i> '+<?= tj('Zoom') ?>+'</span>';
         if (r.zoom_sync_status==='failed') b += ' <span class="badge bg-danger-subtle text-danger border"><?= htmlspecialchars(t('Sync failed')) ?></span>';
         return b;
     }
@@ -216,7 +216,7 @@ function viewMeeting(id){
         }
         $('#meetingViewBody').html(`
             <div class="fs-5 fw-bold">${safeOutput(m.title)}</div>
-            <div class="small text-muted mb-2">${safeOutput(m.meeting_date)} ${m.start_time?safeOutput(m.start_time.substring(0,5)):''} · ${m.meeting_type==='zoom'?'Zoom':safeOutput(m.venue||'—')} · ${mtBadge(m.status)}</div>
+            <div class="small text-muted mb-2">${safeOutput(m.meeting_date)} ${m.start_time?safeOutput(m.start_time.substring(0,5)):''} · ${m.meeting_type==='zoom'?<?= tj('Zoom') ?>:safeOutput(m.venue||'—')} · ${mtBadge(m.status)}</div>
             ${zoomBlock}
             ${m.agenda?`<div class="mb-2"><strong><?= htmlspecialchars(t('Agenda:')) ?></strong> ${safeOutput(m.agenda)}</div>`:''}
             ${m.minutes?`<div class="mb-2"><strong><?= htmlspecialchars(t('Minutes:')) ?></strong><div style="white-space:pre-wrap">${safeOutput(m.minutes)}</div></div>`:''}
@@ -244,7 +244,7 @@ window.completeMeeting=function(id){
     });
 };
 function meetingAction(id, action){
-    Swal.fire({ title: action==='cancel'?'Cancel meeting?':'Delete meeting?', text: action==='cancel'?'Attendees will be notified.':'', icon:'warning', showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:<?= tj('Yes') ?> }).then(r=>{
+    Swal.fire({ title: action==='cancel'?<?= tj('Cancel meeting?') ?>:<?= tj('Delete meeting?') ?>, text: action==='cancel'?<?= tj('Attendees will be notified.') ?>:'', icon:'warning', showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:<?= tj('Yes') ?> }).then(r=>{
         if (!r.isConfirmed) return;
         $.post('<?= buildUrl('api/manage_meeting.php') ?>', { action, meeting_id:id, _csrf:MT_CSRF }, function(res){ if (res.success){ loadMeetings(); } else Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); }, 'json');
     });
@@ -286,7 +286,7 @@ function attendeeSelect2(){
 function mtSetHostDisplay(hostUserId){
     const isMe = !hostUserId || Number(hostUserId) === MT_USER_ID;
     const host = MT_ZOOM_HOSTS.find(h => h.user_id === Number(hostUserId));
-    const label = isMe ? `${safeOutput(MT_CURRENT_USER_NAME)} (you)` : safeOutput(host ? host.name : 'Unknown user');
+    const label = isMe ? `${safeOutput(MT_CURRENT_USER_NAME)} (you)` : safeOutput(host ? host.name : <?= tj('Unknown user') ?>);
     $('#mt_host_display').html(`<i class="bi bi-person-check text-primary me-1"></i>${label}`);
     $('#mt_host').val(hostUserId || MT_USER_ID);
 }

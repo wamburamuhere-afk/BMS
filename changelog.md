@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 12 — Business UI (Suppliers, POS/HR, product, stock, sales, invoice, customer, field reports, restaurant)
+- Files: app/bms/{Suppliers,pos,product,stock,sales,invoice,customer,field_reports,restaurant}/*, lang/sw.php (+~400 keys)
+- Audit-log descriptions (employees, attendance, payroll print, stock adjustments, brands, categories, LPO) and admin diagnostic/migration pages (system_status, payroll_migration, debug_payroll_data) intentionally stay English. Field report print footer now uses an English key instead of a hard-coded Swahili string.
+
 ## 2026-12-08 — i18n(sw): Area 11 — Operations (projects, assets, maintenance, sub-contractors, IPC, planning, reports)
 - Files: app/bms/operations/*, api/operations/*, lang/sw.php (+~709 keys)
 - Asset JS activity-log text and stored document titles ("Project Plan", "Project Scope Document") stay English. CSV export headers and report status labels are translated at output.

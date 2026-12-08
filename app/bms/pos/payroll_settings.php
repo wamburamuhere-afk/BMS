@@ -142,7 +142,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     <tr>
                                         <td><?= caseFormat($bracket['bracket_name']) ?></td>
                                         <td><?= format_currency($bracket['min_income']) ?></td>
-                                        <td><?= $bracket['max_income'] ? format_currency($bracket['max_income']) : '<span class="badge bg-secondary">No Limit</span>' ?></td>
+                                        <td><?= $bracket['max_income'] ? format_currency($bracket['max_income']) : '<span class="badge bg-secondary">' . t('No Limit') . '</span>' ?></td>
                                         <td><strong><?= number_format($bracket['tax_rate'], 2) ?>%</strong></td>
                                         <td><?= caseFormat($bracket['country']) ?></td>
                                         <td><?= date('d M Y', strtotime($bracket['effective_from'])) ?></td>

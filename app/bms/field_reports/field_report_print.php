@@ -52,8 +52,8 @@ $comp = [
     'email'   => getSetting('company_email', ''),
     'logo'    => getSetting('company_logo', ''),
 ];
-$printedBy   = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?: ($_SESSION['username'] ?? 'System');
-$printedRole = $_SESSION['user_role'] ?? $_SESSION['role'] ?? 'User';
+$printedBy   = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?: ($_SESSION['username'] ?? t('System'));
+$printedRole = $_SESSION['user_role'] ?? $_SESSION['role'] ?? t('User');
 $printedAt   = frDateLabel(date('Y-m-d'), $lang) . ' ' . ($lang === 'sw' ? 'saa' : 'at') . ' ' . date('H:i');
 $q = fn(array $over) => '?' . http_build_query(array_merge(
     ['date_from' => $from, 'date_to' => $to, 'user_id' => $userId ?? '', 'lang' => $lang], $over));
@@ -134,7 +134,7 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
     <button type="button" data-frs="email">&#9993; <?= $e(t('Send by email')) ?></button>
     <a href="<?= $e(getUrl('api/field_reports/export.php') . $q([])) ?>">&#11015; <?= $e(t('Download Excel')) ?></a>
     <?php /* Already in the user's language; this is only for a client who needs the other one. */ ?>
-    <a class="lang-alt" href="<?= $e($q(['lang' => $lang === 'sw' ? 'en' : 'sw'])) ?>"><?= $lang === 'sw' ? 'English' : 'Kiswahili' ?></a>
+    <a class="lang-alt" href="<?= $e($q(['lang' => $lang === 'sw' ? 'en' : 'sw'])) ?>"><?= $lang === 'sw' ? t('English') : t('Kiswahili') ?></a>
     <?php /* Opened in a new tab → close it; opened any other way → back to the visits page. */ ?>
     <button type="button" onclick="if (window.opener) { window.close(); } else { location.href = '<?= $e(getUrl('field_reports')) ?>'; }"><?= $e(t('Close')) ?></button>
 </div>
@@ -192,11 +192,11 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 <div class="footer-spacer"></div>
 <div class="print-footer">
     <?php if ($lang === 'sw'): ?>
-    <p>Ripoti hii imechapishwa na <strong><?= $e(caseFormat($printedBy)) ?></strong> &mdash; <strong><?= $e(ucfirst($printedRole)) ?></strong> <?= $e($printedAt) ?></p>
+    <p><?= t('This report was printed by') ?> <strong><?= $e(caseFormat($printedBy)) ?></strong> &mdash; <strong><?= $e(ucfirst($printedRole)) ?></strong> <?= $e($printedAt) ?></p>
     <?php else: ?>
-    <p>This document was Printed by <strong><?= $e(caseFormat($printedBy)) ?></strong> &mdash; <strong><?= $e(ucfirst($printedRole)) ?></strong> on <?= $e($printedAt) ?></p>
+    <p><?= t('This document was Printed by') ?> <strong><?= $e(caseFormat($printedBy)) ?></strong> &mdash; <strong><?= $e(ucfirst($printedRole)) ?></strong> on <?= $e($printedAt) ?></p>
     <?php endif; ?>
-    <p class="brand">Powered By BJP Technologies &copy; <?= date('Y') ?>, All Rights Reserved</p>
+    <p class="brand"><?= t('Powered By BJP Technologies') ?> &copy; <?= date('Y') ?><?= t(', All Rights Reserved') ?></p>
 </div>
 <?php require_once ROOT_DIR . '/includes/field_reports/report_share.php'; frRenderShareKit(); ?>
 <script>

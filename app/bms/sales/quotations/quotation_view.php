@@ -99,7 +99,7 @@ if ($is_converted) {
 // Allow re-conversion only if the linked SO no longer exists or was cancelled.
 $can_reconvert = $is_converted && ($linked_so === null || $linked_so['status'] === 'cancelled');
 
-$creator_label  = trim($quote['creator_name']  ?? '') ?: ($quote['creator_username']  ?? 'Unknown');
+$creator_label  = trim($quote['creator_name']  ?? '') ?: ($quote['creator_username']  ?? t('Unknown'));
 $reviewer_label = trim($quote['reviewer_name'] ?? '') ?: ($quote['reviewer_username'] ?? '');
 $approver_label = trim($quote['approver_name'] ?? '') ?: ($quote['approver_username'] ?? '');
 
@@ -171,9 +171,9 @@ includeHeader();
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
                     <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('noir'); return false;">Noir</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('meadow'); return false;">Meadow</a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('terra'); return false;">Terra</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('noir'); return false;"><?= t('Noir') ?></a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('meadow'); return false;"><?= t('Meadow') ?></a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printQuotationDoc('terra'); return false;"><?= t('Terra') ?></a></li>
                 </ul>
             </div>
         </div>
@@ -185,7 +185,7 @@ includeHeader();
         <div>
             <strong><?= htmlspecialchars(t('Current Status:')) ?></strong> <?= ucfirst($status) ?>
             <?php if ($is_converted): ?>
-                &mdash; converted to a Sales Order
+                &mdash; <?= t('converted to a Sales Order') ?>
             <?php endif; ?>
         </div>
     </div>
@@ -263,7 +263,7 @@ includeHeader();
                                     <td class="ps-4">
                                         <div class="fw-bold"><?= caseFormat($item['product_name']) ?></div><?php if (!empty($item['description'])): ?><div class="small text-muted"><?= htmlspecialchars($item['description']) ?></div><?php endif; ?>
                                         <?php if ($item['sku']): ?>
-                                            <small class="text-muted">SKU: <?= caseFormat($item['sku']) ?></small>
+                                            <small class="text-muted"><?= t('SKU:') ?> <?= caseFormat($item['sku']) ?></small>
                                         <?php endif; ?>
                                     </td>
                                     <td class="text-center">
@@ -290,7 +290,7 @@ includeHeader();
                                 </tr>
                                 <?php endif; ?>
                                 <tr>
-                                    <td colspan="4" class="text-end text-muted">VAT (18%):</td>
+                                    <td colspan="4" class="text-end text-muted"><?= t('VAT (18%):') ?></td>
                                     <td class="text-end pe-4 font-monospace"><?= number_format($total_tax, 2) ?></td>
                                 </tr>
                                 <tr>
@@ -369,15 +369,15 @@ includeHeader();
                         $v_valid_ts = strtotime($quote['quote_valid_until']);
                         $v_days     = (int)(($v_valid_ts - $v_today_ts) / 86400);
                         if ($status === 'cancelled') {
-                            $validity_badge = '<span class="badge bg-secondary">Declined</span>';
+                            $validity_badge = '<span class="badge bg-secondary">' . t('Declined') . '</span>';
                         } elseif ($status === 'approved') {
                             $validity_badge = '<span class="badge bg-success">' . date('M d, Y', $v_valid_ts) . '</span>';
                         } elseif ($v_days < 0) {
-                            $validity_badge = '<span class="badge bg-danger">Expired ' . abs($v_days) . 'd ago</span>';
+                            $validity_badge = '<span class="badge bg-danger">' . t('Expired') . ' ' . abs($v_days) . 'd ago</span>';
                         } elseif ($v_days === 0) {
-                            $validity_badge = '<span class="badge bg-warning text-dark">Expires today</span>';
+                            $validity_badge = '<span class="badge bg-warning text-dark">' . t('Expires today') . '</span>';
                         } elseif ($v_days <= 7) {
-                            $validity_badge = '<span class="badge bg-warning text-dark">Expires in ' . $v_days . 'd</span>';
+                            $validity_badge = '<span class="badge bg-warning text-dark">' . t('Expires in') . ' ' . $v_days . 'd</span>';
                         } else {
                             $validity_badge = '<span class="badge bg-success">' . $v_days . ' days remaining</span>';
                         }

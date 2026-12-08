@@ -378,7 +378,7 @@ require_once 'header.php';
                     </div>
                     <div>
                         <div class="info-label"><?= htmlspecialchars(t('Total Days')) ?></div>
-                        <h4 class="mb-0 fw-bold"><?= $leave['total_days'] ?> Days</h4>
+                        <h4 class="mb-0 fw-bold"><?= $leave['total_days'] ?> <?= t('Days') ?></h4>
                     </div>
                 </div>
                 <div class="stat-mini-card">
@@ -437,7 +437,7 @@ require_once 'header.php';
                             } else {
                                 $isPaid = (int)$paid === 1;
                                 echo '<span class="badge" style="background:' . ($isPaid ? '#0d6efd' : '#6c757d') . ';color:#fff;">'
-                                   . ($isPaid ? 'Paid Leave' : 'Unpaid Leave') . '</span>';
+                                   . ($isPaid ? t('Paid Leave') : t('Unpaid Leave')) . '</span>';
                             }
                             ?>
                         </div>
@@ -447,9 +447,9 @@ require_once 'header.php';
                         <div class="info-value">
                             <?php
                             switch ($leave['half_day'] ?? 'none') {
-                                case 'first_half':  echo 'First Half'; break;
-                                case 'second_half': echo 'Second Half'; break;
-                                default: echo '<span class="text-muted">No</span>';
+                                case 'first_half':  echo t('First Half'); break;
+                                case 'second_half': echo t('Second Half'); break;
+                                default: echo '<span class="text-muted">' . t('No') . '</span>';
                             }
                             ?>
                         </div>
@@ -596,12 +596,12 @@ function handleAction(action, id) {
         showCancelButton: true,
         confirmButtonColor: confirmBtnColor,
         cancelButtonColor: '#64748b',
-        confirmButtonText: `Yes, ${action} it!`,
+        confirmButtonText: `${<?= tj('Yes, {0} it!') ?>.replace('{0}', () => (action))}`,
         input: (action === 'reject' || action === 'cancel') ? 'textarea' : null,
         inputPlaceholder: <?= tj('Enter reason/notes here...') ?>,
         inputValidator: (value) => {
             if ((action === 'reject' || action === 'cancel') && !value) {
-                return 'You must provide a reason!';
+                return <?= tj('You must provide a reason!') ?>;
             }
         }
     }).then((result) => {

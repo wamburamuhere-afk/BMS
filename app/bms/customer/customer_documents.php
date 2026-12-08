@@ -60,9 +60,9 @@ if ($customer_id > 0) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_FILES['document_file'])) {
     $response = handleCustomerDocumentUpload($pdo, $customer_id, $_POST, $_FILES);
     if ($response['success']) {
-        echo '<script>alert("Document uploaded successfully!");</script>';
+        echo '<script>alert("'.addslashes(t('Document uploaded successfully!')).'");</script>';
     } else {
-        echo '<script>alert("Error: ' . $response['message'] . '");</script>';
+        echo '<script>alert("' . addslashes(t('Error:')) . ' ' . $response['message'] . '");</script>';
     }
 }
 
@@ -71,9 +71,9 @@ if ($action === 'delete' && isset($_GET['doc_id'])) {
     $doc_id = (int)$_GET['doc_id'];
     $response = deleteCustomerDocument($pdo, $doc_id);
     if ($response['success']) {
-        echo '<script>alert("Document deleted successfully!");</script>';
+        echo '<script>alert("'.addslashes(t('Document deleted successfully!')).'");</script>';
     } else {
-        echo '<script>alert("Error: ' . $response['message'] . '");</script>';
+        echo '<script>alert("' . addslashes(t('Error:')) . ' ' . $response['message'] . '");</script>';
     }
 }
 
@@ -244,7 +244,7 @@ function handleCustomerDocumentUpload($pdo, $customer_id, $post_data, $files) {
             $_SESSION['user_id']
         ]);
 
-        return ['success' => true, 'message' => 'Document uploaded successfully'];
+        return ['success' => true, 'message' => t('Document uploaded successfully')];
 
     } catch (Exception $e) {
         return ['success' => false, 'message' => $e->getMessage()];
@@ -279,7 +279,7 @@ function deleteCustomerDocument($pdo, $doc_id) {
                 "deleted customer document with id {$doc_id}");
         }
 
-        return ['success' => true, 'message' => 'Document deleted successfully'];
+        return ['success' => true, 'message' => t('Document deleted successfully')];
 
     } catch (Exception $e) {
         return ['success' => false, 'message' => $e->getMessage()];
@@ -530,7 +530,7 @@ function checkExpiredDocuments($pdo, $customer_id) {
                                                     <span class="text-muted">-</span>
                                                 <?php endif; ?>
                                             </td>
-                                            <td><?= htmlspecialchars($doc['uploaded_by_name'] ?? 'System') ?></td>
+                                            <td><?= htmlspecialchars($doc['uploaded_by_name'] ?? t('System')) ?></td>
                                             <td><?= date('M j, Y H:i', strtotime($doc['uploaded_at'])) ?></td>
                                             <td>
                                                 <?php if ($doc['tags']): ?>
@@ -657,7 +657,7 @@ $(document).ready(function() {
             lengthMenu: <?= tj('Show _MENU_ documents per page') ?>,
             info: <?= tj('Showing _START_ to _END_ of _TOTAL_ documents') ?>,
             infoEmpty: <?= tj('No documents available') ?>,
-            infoFiltered: "(filtered from _MAX_ total documents)"
+            infoFiltered: <?= tj('(filtered from _MAX_ total documents)') ?>
         }
     });
 });

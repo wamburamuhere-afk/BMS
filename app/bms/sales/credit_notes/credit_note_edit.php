@@ -11,7 +11,7 @@ includeHeader();
 global $pdo;
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($id <= 0) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Invalid ID</div></div>'; includeFooter(); exit; }
+if ($id <= 0) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Invalid ID') . '</div></div>'; includeFooter(); exit; }
 
 $stmt = $pdo->prepare("
     SELECT cn.*, c.customer_name, c.company_name, sr.return_number
@@ -22,9 +22,9 @@ $stmt = $pdo->prepare("
 ");
 $stmt->execute([$id]);
 $cn = $stmt->fetch(PDO::FETCH_ASSOC);
-if (!$cn) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Credit note not found</div></div>'; includeFooter(); exit; }
+if (!$cn) { echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Credit note not found') . '</div></div>'; includeFooter(); exit; }
 if ($cn['status'] !== 'pending') {
-    echo '<div class="container-fluid mt-4"><div class="alert alert-warning">Only a <strong>pending</strong> credit note can be edited. This one is <strong>' . htmlspecialchars(ucfirst($cn['status'])) . '</strong>.</div><a href="' . getUrl('credit_note_view') . '?id=' . $id . '" class="btn btn-primary">View</a></div>';
+    echo '<div class="container-fluid mt-4"><div class="alert alert-warning">' . t('Only a') . ' <strong>pending</strong> ' . t('credit note can be edited. This one is') . ' <strong>' . htmlspecialchars(ucfirst($cn['status'])) . '</strong>.</div><a href="' . getUrl('credit_note_view') . '?id=' . $id . '" class="btn btn-primary">View</a></div>';
     includeFooter(); exit;
 }
 
@@ -155,7 +155,7 @@ $cust_label = $cn['customer_name'] . (!empty($cn['company_name']) ? ' — ' . $c
                     <div class="card-header bg-primary text-white py-2"><i class="bi bi-calculator me-1"></i> <?= htmlspecialchars(t('Summary')) ?></div>
                     <div class="card-body">
                         <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= htmlspecialchars(t('Subtotal')) ?></span><span class="fw-semibold" id="sumSubtotal">0.00</span></div>
-                        <div class="d-flex justify-content-between mb-2"><span class="text-muted">VAT (18%)</span><span class="fw-semibold" id="sumVat">0.00</span></div>
+                        <div class="d-flex justify-content-between mb-2"><span class="text-muted"><?= t('VAT (18%)') ?></span><span class="fw-semibold" id="sumVat">0.00</span></div>
                         <hr>
                         <div class="d-flex justify-content-between mb-3"><span class="h6 mb-0"><?= htmlspecialchars(t('Total Credit')) ?></span><span class="h5 fw-bold text-primary mb-0" id="sumTotal">0.00</span></div>
                         <button type="submit" class="btn btn-primary w-100 py-2"><i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save Changes')) ?></button>
@@ -263,7 +263,7 @@ $(document).ready(function(){
         fd.set('notes', $('#f_notes').val());
         fd.set('items', JSON.stringify(rows));
         const btn=$(this).find('[type="submit"]'); const orig=btn.html();
-        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled',true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({ url:CN_API_UPDATE, type:'POST', data:fd, processData:false, contentType:false, dataType:'json',
             success:function(res){
                 if(res.success){ Swal.fire({icon:'success',title:<?= tj('Saved!') ?>,text:res.message,timer:1500,showConfirmButton:false})

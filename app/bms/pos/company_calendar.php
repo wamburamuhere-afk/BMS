@@ -107,7 +107,7 @@ $weekdays = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5
                             <td class="ps-3 fw-semibold"><?= caseFormat($h['holiday_name']) ?></td>
                             <td><?= date('d M Y', strtotime($h['holiday_date'])) ?></td>
                             <td><span class="text-capitalize"><?= caseFormat($h['holiday_type'], 'national') ?></span></td>
-                            <td class="text-center"><?= (int)$h['recurring'] === 1 ? '<i class="bi bi-arrow-repeat text-info" title="Repeats every year"></i>' : '<span class="text-muted">—</span>' ?></td>
+                            <td class="text-center"><?= (int)$h['recurring'] === 1 ? '<i class="bi bi-arrow-repeat text-info" title="' . htmlspecialchars(t('Repeats every year')) . '"></i>' : '<span class="text-muted">—</span>' ?></td>
                             <td><?= caseFormat(trim(($h['region'] ? $h['region'] . ', ' : '') . $h['country']), '—') ?></td>
                             <td class="text-center"><span class="badge-status" style="background:<?= $h['status'] === 'active' ? '#198754' : '#6c757d' ?>;color:#fff;"><?= strtoupper($h['status']) ?></span></td>
                             <td class="text-end pe-3">
@@ -232,7 +232,7 @@ $(function () {
     $('#workingDaysForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({ url:WD_SAVE_URL, type:'POST', data:$(this).serialize(), dataType:'json',
             success:function (res) {
                 if (res.success) { $('#wd-saved-msg').removeClass('d-none').delay(2000).fadeOut(); }
@@ -246,7 +246,7 @@ $(function () {
     $('#holForm').on('submit', function (e) {
         e.preventDefault();
         const btn = $(this).find('[type="submit"]'); const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.ajax({ url:SAVE_URL, type:'POST', data:new FormData(this), contentType:false, processData:false, dataType:'json',
             success:function (res) {
                 if (res.success) {
@@ -273,7 +273,7 @@ $(function () {
         $('#f-date').val(h.holiday_date);
         $('#f-type').val(h.holiday_type || 'national').trigger('change');
         $('#f-recurring').prop('checked', String(h.recurring) === '1');
-        $('#f-country').val(h.country || 'Tanzania');
+        $('#f-country').val(h.country || <?= tj('Tanzania') ?>);
         $('#f-region').val(h.region || '');
         $('#f-desc').val(h.description || '');
         $('#modalTitle').text(<?= tj('Edit Holiday') ?>);
@@ -282,9 +282,9 @@ $(function () {
 
     window.toggleStatus = function (id, newStatus) {
         const verb = newStatus === 'active' ? 'activate' : 'deactivate';
-        Swal.fire({ title: `${verb.charAt(0).toUpperCase()+verb.slice(1)} this holiday?`,
-            text: newStatus === 'inactive' ? "It will no longer be excluded from working-day leave counts." : 'It will be excluded from working-day leave counts again.',
-            icon:'warning', showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:`Yes, ${verb}` })
+        Swal.fire({ title: `${verb.charAt(0).toUpperCase()+verb.slice(1)} ${<?= tj('this holiday?') ?>}`,
+            text: newStatus === 'inactive' ? "It will no longer be excluded from working-day leave counts." : <?= tj('It will be excluded from working-day leave counts again.') ?>,
+            icon:'warning', showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:`${<?= tj('Yes,') ?>} ${verb}` })
         .then(r => { if (!r.isConfirmed) return;
             $.ajax({ url:STATUS_URL, type:'POST', dataType:'json', data:{ holiday_id:id, status:newStatus, _csrf:CSRF },
                 success:function(res){ if(res.success){ location.reload(); } else { Swal.fire({icon:'error',title:<?= tj('Error') ?>,text:res.message}); } },

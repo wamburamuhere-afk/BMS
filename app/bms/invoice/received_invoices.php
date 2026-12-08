@@ -373,7 +373,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                                             <td class="text-end fw-semibold" id="ri-subtotal">0.00</td><td></td>
                                         </tr>
                                         <tr>
-                                            <td colspan="5" class="text-end">VAT (18%)</td>
+                                            <td colspan="5" class="text-end"><?= t('VAT (18%)') ?></td>
                                             <td class="text-end" id="ri-tax-total">0.00</td><td></td>
                                         </tr>
                                         <tr class="table-primary">
@@ -690,9 +690,9 @@ $(document).ready(function () {
                 Swal.fire({
                     icon: 'error',
                     title: <?= tj('Exceeds PO Amount') ?>,
-                    html: 'This invoice (<strong>' + formatTZS(amt) + '</strong>) plus previous invoices ' +
-                          '(<strong>' + formatTZS(_poSummaryCache.invoiced_total) + '</strong>) totals ' +
-                          '<strong>' + formatTZS(after) + '</strong>, which is over the PO Total of ' +
+                    html: ''+<?= tj('This invoice (') ?>+'<strong>' + formatTZS(amt) + '</strong>'+<?= tj(') plus previous invoices') ?>+' ' +
+                          '(<strong>' + formatTZS(_poSummaryCache.invoiced_total) + '</strong>'+<?= tj(') totals') ?>+' ' +
+                          '<strong>' + formatTZS(after) + '</strong>'+<?= tj(', which is over the PO Total of') ?>+' ' +
                           '<strong>' + formatTZS(total) + '</strong>.<br><br>' +
                           'Return the invoice to the supplier so they can issue a corrected amount.',
                     confirmButtonText: <?= tj('OK') ?>
@@ -703,7 +703,7 @@ $(document).ready(function () {
 
         const btn = $('#saveBtn');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
         const fd = new FormData(this);
         // A disabled (locked) project select is excluded from FormData — inject
@@ -790,7 +790,7 @@ $(document).ready(function () {
         e.preventDefault();
         const btn  = $('#payBtn');
         const orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         $.post(RI_API + '?action=record_payment', {
             invoice_id:         $('#pay-id').val(),
             payment_amount:     $('#pay-amount-input').val(),
@@ -910,8 +910,8 @@ function clearFilters() {
 
 function openAddModal() {
     $('#modalHeader').removeClass('bg-warning').addClass('bg-primary');
-    $('#modalTitle').html('<i class="bi bi-inbox me-2"></i>Record Bill');
-    $('#saveBtn').html('<i class="bi bi-check-circle me-1"></i> Save Invoice').removeClass('btn-warning').addClass('btn-primary');
+    $('#modalTitle').html('<i class="bi bi-inbox me-2"></i>'+<?= tj('Record Bill') ?>+'');
+    $('#saveBtn').html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Invoice') ?>+'').removeClass('btn-warning').addClass('btn-primary');
     new bootstrap.Modal(document.getElementById('invoiceModal')).show();
 }
 
@@ -984,8 +984,8 @@ function editRow(id) {
             }
         });
         $('#modalHeader').addClass('bg-primary');
-        $('#modalTitle').html('<i class="bi bi-pencil me-2"></i>Edit Bill');
-        $('#saveBtn').html('<i class="bi bi-check-circle me-1"></i> Update Invoice').removeClass('btn-primary').addClass('btn-warning');
+        $('#modalTitle').html('<i class="bi bi-pencil me-2"></i>'+<?= tj('Edit Bill') ?>+'');
+        $('#saveBtn').html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Update Invoice') ?>+'').removeClass('btn-primary').addClass('btn-warning');
         new bootstrap.Modal(document.getElementById('invoiceModal')).show();
     });
 }
@@ -1139,14 +1139,14 @@ function setTypeMode(type) {
     $('#sc-project-wrap').removeClass('d-none');
 
     if (type === 'supplier') {
-        $('#who-label').html('Supplier <span class="text-danger">*</span>');
+        $('#who-label').html(''+<?= tj('Supplier') ?>+' <span class="text-danger">*</span>');
         $('.supplier-only').removeClass('d-none');     // PO Reference
         $('#project-label').html('Project <small class="text-muted fw-normal"><?= htmlspecialchars(t('(optional)')) ?></small>');
         $('#f-project').removeAttr('required');
     } else {
-        $('#who-label').html('Sub-Contractor <span class="text-danger">*</span>');
+        $('#who-label').html(''+<?= tj('Sub-Contractor') ?>+' <span class="text-danger">*</span>');
         $('.supplier-only').addClass('d-none');         // no PO for sub-contractors
-        $('#project-label').html('Project <span class="text-danger">*</span>');
+        $('#project-label').html(''+<?= tj('Project') ?>+' <span class="text-danger">*</span>');
         $('#f-project').attr('required', true);
         hidePoSummary();
     }
@@ -1212,7 +1212,7 @@ function loadPartyList(type, cb) {
     const action = type === 'supplier' ? 'get_suppliers' : 'get_sub_contractors';
     $.getJSON(RI_API, { action: action }, function (res) {
         const $sel = $('#f-supplier');
-        $sel.empty().append('<option value="">— Select ' + (type === 'supplier' ? 'Supplier' : 'Sub-Contractor') + ' —</option>');
+        $sel.empty().append('<option value="">— '+<?= tj('Select') ?>+' ' + (type === 'supplier' ? <?= tj('Supplier') ?> : 'Sub-Contractor') + ' —</option>');
         (res.data || []).forEach(function (item) {
             $sel.append($('<option>').val(item.id).text(item.text));
         });
@@ -1384,9 +1384,9 @@ function recalcPoAfter() {
         $st.removeClass().addClass('badge bg-danger').text(<?= tj('Exceeds PO') ?>);
         $war.removeClass('d-none')
             .html('<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>' +
-                  '<strong>This invoice exceeds the PO by ' + formatTZS(over) + '.</strong> ' +
+                  '<strong>'+<?= tj('This invoice exceeds the PO by') ?>+' ' + formatTZS(over) + '.</strong> ' +
                   'Return it to the supplier to issue a corrected amount.');
-        $fb.removeClass('d-none').addClass('text-danger').text('Amount exceeds PO remaining capacity by ' + formatTZS(over));
+        $fb.removeClass('d-none').addClass('text-danger').text(<?= tj('Amount exceeds PO remaining capacity by ') ?> + formatTZS(over));
     } else if (after === total) {
         $st.removeClass().addClass('badge bg-success').text(<?= tj('Fully Billed') ?>);
     } else if (after > total * 0.9) {
@@ -1484,22 +1484,22 @@ function actionButtons(row) {
 }
 
 function statusBadge(s) {
-    const labels = { pending: 'Pending', reviewed: 'Reviewed', approved: 'Approved',
-                     partial: 'Partial', paid: 'Paid', draft: 'Pending', submitted: 'Reviewed' };
+    const labels = { pending: <?= tj('Pending') ?>, reviewed: <?= tj('Reviewed') ?>, approved: <?= tj('Approved') ?>,
+                     partial: <?= tj('Partial') ?>, paid: <?= tj('Paid') ?>, draft: <?= tj('Pending') ?>, submitted: <?= tj('Reviewed') ?> };
     const map    = { pending: 'badge-draft', reviewed: 'badge-submitted', approved: 'badge-approved',
                      partial: 'badge-partial', paid: 'badge-paid', draft: 'badge-draft', submitted: 'badge-submitted' };
     return `<span class="badge ${map[s] || 'bg-secondary'}">${labels[s] || s}</span>`;
 }
 
 function changeStatus(id, newStatus, ref) {
-    const labels = { reviewed: 'Mark Reviewed', approved: 'Approve' };
+    const labels = { reviewed: <?= tj('Mark Reviewed') ?>, approved: <?= tj('Approve') ?> };
     Swal.fire({
         title: labels[newStatus] + '?',
         text: <?= tj('Invoice:') ?> + ' ' + ref,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
-        confirmButtonText: 'Yes, ' + labels[newStatus]
+        confirmButtonText: <?= tj('Yes, ') ?> + labels[newStatus]
     }).then(function (r) {
         if (!r.isConfirmed) return;
         $.post(RI_API + '?action=change_status', { id: id, new_status: newStatus, _csrf: CSRF_TOKEN },

@@ -88,7 +88,7 @@ if (empty($_SESSION['scope']['is_admin'])) {
     $gate->execute([intval($supplier_id)]);
     if (!$gate->fetchColumn()) {
         if (!headers_sent()) http_response_code(403);
-        die('Access denied: this supplier is not in your project scope.');
+        die(t('Access denied: this supplier is not in your project scope.'));
     }
 }
 
@@ -108,7 +108,7 @@ $stmt->execute([$supplier_id]);
 $supplier = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$supplier) {
-    echo "<div class='alert alert-danger'>Supplier not found</div>";
+    echo "<div class='alert alert-danger'>" . t('Supplier not found') . "</div>";
     include("footer.php");
     exit();
 }
@@ -255,9 +255,9 @@ global $company_name, $company_logo;
 <div class="container-fluid mt-2 mt-md-4 px-2 px-md-4 mb-5">
     <?php if ($proj_ctx_id > 0): ?>
     <div class="alert alert-info d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-3 d-print-none">
-        <span class="small mb-0"><i class="bi bi-diagram-3 me-1"></i>Viewing within project: <strong><?= caseFormat($proj_ctx_name) ?></strong></span>
+        <span class="small mb-0"><i class="bi bi-diagram-3 me-1"></i><?= t('Viewing within project:') ?> <strong><?= caseFormat($proj_ctx_name) ?></strong></span>
         <a href="<?= htmlspecialchars($proj_ctx_return) ?>" class="btn btn-outline-primary btn-sm text-nowrap">
-            <i class="bi bi-arrow-left me-1"></i> Back to Project
+            <i class="bi bi-arrow-left me-1"></i> <?= t('Back to Project') ?>
         </a>
     </div>
     <?php endif; ?>
@@ -362,7 +362,7 @@ global $company_name, $company_logo;
             <div class="card custom-stat-card h-100">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 auto-resize"><?= $total_orders ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;">Total Orders</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;"><?= t('Total Orders') ?></p>
                 </div>
             </div>
         </div>
@@ -370,7 +370,7 @@ global $company_name, $company_logo;
             <div class="card custom-stat-card h-100">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 auto-resize text-nowrap"><?= format_currency($total_spent) ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;">Total Spent</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;"><?= t('Total Spent') ?></p>
                 </div>
             </div>
         </div>
@@ -378,7 +378,7 @@ global $company_name, $company_logo;
             <div class="card custom-stat-card h-100">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 auto-resize"><?= count($pending_orders) ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;">Pending Orders</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;"><?= t('Pending Orders') ?></p>
                 </div>
             </div>
         </div>
@@ -386,7 +386,7 @@ global $company_name, $company_logo;
             <div class="card custom-stat-card h-100">
                 <div class="card-body d-flex flex-column justify-content-center align-items-center text-center py-3">
                     <h4 class="mb-1 auto-resize text-nowrap"><?= format_currency($pending_amount) ?></h4>
-                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;">Pending Amount</p>
+                    <p class="mb-0 text-muted small text-uppercase fw-bold" style="font-size: 0.75rem;"><?= t('Pending Amount') ?></p>
                 </div>
             </div>
         </div>
@@ -467,26 +467,26 @@ global $company_name, $company_logo;
                 </style>
                 <div class="card-header bg-white border-bottom-0 pt-3 pb-1">
                     <h6 class="mb-0 fw-bold text-primary small text-uppercase" style="letter-spacing: 0.5px;">
-                        <i class="bi bi-image me-1"></i> Supplier Logo
+                        <i class="bi bi-image me-1"></i> <?= t('Supplier Logo') ?>
                     </h6>
                 </div>
                 <div class="card-body p-3">
                     <div class="logo-box rounded-3">
                         <img src="<?= getUrl($supplier['logo_path']) ?>" 
                              class="logo-img" 
-                             alt="Supplier Logo">
+                             alt="<?= htmlspecialchars(t('Supplier Logo')) ?>">
                     </div>
                 </div>
             </div>
             <?php endif; ?>
             <div class="card">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle"></i> Basic Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-info-circle"></i> <?= t('Basic Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm">
                         <tr>
-                            <td><strong>Status:</strong></td>
+                            <td><strong><?= t('Status:') ?></strong></td>
                             <td>
                                 <span class="badge bg-<?= get_status_badge($supplier['status']) ?>">
                                     <?= t(ucfirst($supplier['status'])) ?>
@@ -495,76 +495,76 @@ global $company_name, $company_logo;
                         </tr>
                         <?php if (!empty($supplier['company_name'])): ?>
                         <tr>
-                            <td><strong>Company Name:</strong></td>
+                            <td><strong><?= t('Company Name:') ?></strong></td>
                             <td><?= caseFormat($supplier['company_name']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['acronym'])): ?>
                         <tr>
-                            <td><strong>Acronym:</strong></td>
+                            <td><strong><?= t('Acronym:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['acronym']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['supplier_type'])): ?>
                         <tr>
-                            <td><strong>Supplier Type:</strong></td>
+                            <td><strong><?= t('Supplier Type:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['supplier_type']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['year'])): ?>
                         <tr>
-                            <td><strong>Year:</strong></td>
+                            <td><strong><?= t('Year:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['year']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['category_name'])): ?>
                         <tr>
-                            <td><strong>Category:</strong></td>
+                            <td><strong><?= t('Category:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['category_name']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['contact_person'])): ?>
                         <tr>
-                            <td><strong>Contact Person:</strong></td>
+                            <td><strong><?= t('Contact Person:') ?></strong></td>
                             <td><?= caseFormat($supplier['contact_person']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['contact_title'])): ?>
                         <tr>
-                            <td><strong>Contact Title:</strong></td>
+                            <td><strong><?= t('Contact Title:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['contact_title']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['tax_id'])): ?>
                         <tr>
-                            <td><strong>Tax ID:</strong></td>
+                            <td><strong><?= t('Tax ID:') ?></strong></td>
                             <td><code><?= htmlspecialchars($supplier['tax_id']) ?></code></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['vat_number'])): ?>
                         <tr>
-                            <td><strong>VAT Number:</strong></td>
+                            <td><strong><?= t('VAT Number:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['vat_number']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['payment_terms'])): ?>
                         <tr>
-                            <td><strong>Payment Terms:</strong></td>
+                            <td><strong><?= t('Payment Terms:') ?></strong></td>
                             <td><?= ucfirst(str_replace('_', ' ', $supplier['payment_terms'])) ?></td>
                         </tr>
                         <?php endif; ?>
                         <tr>
-                            <td><strong>Credit Limit:</strong></td>
+                            <td><strong><?= t('Credit Limit:') ?></strong></td>
                             <td><span class="text-primary fw-bold"><?= format_currency($supplier['credit_limit'] ?? 0) ?></span></td>
                         </tr>
                         <?php if (!empty($supplier['currency'])): ?>
                         <tr>
-                            <td><strong>Currency:</strong></td>
+                            <td><strong><?= t('Currency:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['currency']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <tr>
-                            <td><strong>Created:</strong></td>
+                            <td><strong><?= t('Created:') ?></strong></td>
                             <td>
                                 <?= htmlspecialchars($supplier['created_by_name']) ?>
                                 <br>
@@ -580,13 +580,13 @@ global $company_name, $company_logo;
         <div class="col-md-4 mb-3">
             <div class="card">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-telephone"></i> Contact Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-telephone"></i> <?= t('Contact Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <table class="table table-sm">
                         <?php if (!empty($supplier['company_email'])): ?>
                         <tr>
-                            <td><strong>Company Email:</strong></td>
+                            <td><strong><?= t('Company Email:') ?></strong></td>
                             <td>
                                 <a href="mailto:<?= htmlspecialchars($supplier['company_email']) ?>">
                                     <?= htmlspecialchars($supplier['company_email']) ?>
@@ -596,7 +596,7 @@ global $company_name, $company_logo;
                         <?php endif; ?>
                         <?php if (!empty($supplier['email'])): ?>
                         <tr>
-                            <td><strong>Contact Email:</strong></td>
+                            <td><strong><?= t('Contact Email:') ?></strong></td>
                             <td>
                                 <a href="mailto:<?= htmlspecialchars($supplier['email']) ?>">
                                     <?= htmlspecialchars($supplier['email']) ?>
@@ -606,7 +606,7 @@ global $company_name, $company_logo;
                         <?php endif; ?>
                         <?php if (!empty($supplier['phone'])): ?>
                         <tr>
-                            <td><strong>Phone:</strong></td>
+                            <td><strong><?= t('Phone:') ?></strong></td>
                             <td>
                                 <a href="tel:<?= htmlspecialchars($supplier['phone']) ?>">
                                     <?= htmlspecialchars($supplier['phone']) ?>
@@ -616,7 +616,7 @@ global $company_name, $company_logo;
                         <?php endif; ?>
                         <?php if (!empty($supplier['mobile'])): ?>
                         <tr>
-                            <td><strong>Mobile:</strong></td>
+                            <td><strong><?= t('Mobile:') ?></strong></td>
                             <td>
                                 <a href="tel:<?= htmlspecialchars($supplier['mobile']) ?>">
                                     <?= htmlspecialchars($supplier['mobile']) ?>
@@ -626,13 +626,13 @@ global $company_name, $company_logo;
                         <?php endif; ?>
                         <?php if (!empty($supplier['fax'])): ?>
                         <tr>
-                            <td><strong>Fax:</strong></td>
+                            <td><strong><?= t('Fax:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['fax']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['website'])): ?>
                         <tr>
-                            <td><strong>Website:</strong></td>
+                            <td><strong><?= t('Website:') ?></strong></td>
                             <td>
                                 <a href="<?= htmlspecialchars($supplier['website']) ?>" target="_blank">
                                     <?= htmlspecialchars($supplier['website']) ?>
@@ -649,54 +649,54 @@ global $company_name, $company_logo;
         <div class="col-md-4 mb-3">
             <div class="card">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt"></i> Address Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-geo-alt"></i> <?= t('Address Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <?php if (!empty($supplier['address'])): ?>
-                    <p class="mb-2"><strong>Address:</strong><br>
+                    <p class="mb-2"><strong><?= t('Address:') ?></strong><br>
                     <?= nl2br(caseFormat($supplier['address'])) ?></p>
                     <?php endif; ?>
                     
                     <table class="table table-sm mb-0">
                         <?php if (!empty($supplier['country'])): ?>
                         <tr>
-                            <td style="width: 40%;"><strong>Country:</strong></td>
+                            <td style="width: 40%;"><strong><?= t('Country:') ?></strong></td>
                             <td><?= caseFormat($supplier['country']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['state'])): ?>
                         <tr>
-                            <td><strong>Region:</strong></td>
+                            <td><strong><?= t('Region:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['state']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['ward'])): ?>
                         <tr>
-                            <td><strong>Ward:</strong></td>
+                            <td><strong><?= t('Ward:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['ward']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['village'])): ?>
                         <tr>
-                            <td><strong>Street/Village:</strong></td>
+                            <td><strong><?= t('Street/Village:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['village']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['city'])): ?>
                         <tr>
-                            <td><strong>City:</strong></td>
+                            <td><strong><?= t('City:') ?></strong></td>
                             <td><?= caseFormat($supplier['city']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['postal_code'])): ?>
                         <tr>
-                            <td><strong>Zip Code:</strong></td>
+                            <td><strong><?= t('Zip Code:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['postal_code']) ?></td>
                         </tr>
                         <?php endif; ?>
                         <?php if (!empty($supplier['postal_address'])): ?>
                         <tr>
-                            <td><strong>Postal Address:</strong></td>
+                            <td><strong><?= t('Postal Address:') ?></strong></td>
                             <td><?= htmlspecialchars($supplier['postal_address']) ?></td>
                         </tr>
                         <?php endif; ?>
@@ -712,25 +712,25 @@ global $company_name, $company_logo;
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-bank"></i> Bank Information</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-bank"></i> <?= t('Bank Information') ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="row">
                         <?php if (!empty($supplier['bank_name'])): ?>
                         <div class="col-6 col-md-4 mb-2 mb-md-0">
-                            <p class="mb-0 text-muted small fw-bold">Bank Name</p>
+                            <p class="mb-0 text-muted small fw-bold"><?= t('Bank Name') ?></p>
                             <p class="mb-0"><?= caseFormat($supplier['bank_name']) ?></p>
                         </div>
                         <?php endif; ?>
                         <?php if (!empty($supplier['bank_account'])): ?>
                         <div class="col-6 col-md-4 mb-2 mb-md-0">
-                            <p class="mb-0 text-muted small fw-bold">Account Number</p>
+                            <p class="mb-0 text-muted small fw-bold"><?= t('Account Number') ?></p>
                             <p class="mb-0"><code><?= htmlspecialchars($supplier['bank_account']) ?></code></p>
                         </div>
                         <?php endif; ?>
                         <?php if (!empty($supplier['bank_address'])): ?>
                         <div class="col-12 col-md-4">
-                            <p class="mb-0 text-muted small fw-bold">Bank Address</p>
+                            <p class="mb-0 text-muted small fw-bold"><?= t('Bank Address') ?></p>
                             <p class="mb-0"><?= nl2br(htmlspecialchars($supplier['bank_address'])) ?></p>
                         </div>
                         <?php endif; ?>
@@ -747,7 +747,7 @@ global $company_name, $company_logo;
         <div class="col-12">
             <div class="card">
                 <div class="card-header bg-light border-bottom">
-                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-chat-text"></i> Description</h6>
+                    <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-chat-text"></i> <?= t('Description') ?></h6>
                 </div>
                 <div class="card-body">
                     <?= nl2br(caseFormat($supplier['description'])) ?>
@@ -928,13 +928,13 @@ global $company_name, $company_logo;
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white py-3 d-flex align-items-center flex-wrap gap-2">
                             <h6 class="mb-0 fw-bold text-dark">
-                                <i class="bi bi-box-seam text-primary me-2"></i> Goods Received (GRN)
+                                <i class="bi bi-box-seam text-primary me-2"></i> <?= t('Goods Received (GRN)') ?>
                                 <span class="badge bg-primary ms-1" id="sup-grn-count">0</span>
                             </h6>
                             <div class="d-flex gap-2 ms-auto">
                                 <?php if (canCreate('grn')): ?>
                                 <a href="<?= getUrl('grn_create') ?>?supplier=<?= $supplier_id ?>" class="btn btn-primary btn-sm shadow-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> New GRN
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('New GRN') ?>
                                 </a>
                                 <?php endif; ?>
                                 <a href="<?= getUrl('grn') ?>?supplier=<?= $supplier_id ?>" class="btn btn-outline-primary btn-sm shadow-sm">
@@ -969,13 +969,13 @@ global $company_name, $company_logo;
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white py-3 d-flex align-items-center flex-wrap gap-2">
                             <h6 class="mb-0 fw-bold text-dark">
-                                <i class="bi bi-arrow-return-left text-primary me-2"></i> Purchase Returns
+                                <i class="bi bi-arrow-return-left text-primary me-2"></i> <?= t('Purchase Returns') ?>
                                 <span class="badge bg-primary ms-1" id="sup-returns-count">0</span>
                             </h6>
                             <div class="d-flex gap-2 ms-auto">
                                 <?php if (canCreate('purchase_returns')): ?>
                                 <a href="<?= getUrl('purchase_returns') ?>?supplier=<?= $supplier_id ?>&add=1" class="btn btn-primary btn-sm shadow-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> New Return
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('New Return') ?>
                                 </a>
                                 <?php endif; ?>
                                 <a href="<?= getUrl('purchase_returns') ?>?supplier=<?= $supplier_id ?>" class="btn btn-outline-primary btn-sm shadow-sm">
@@ -1011,13 +1011,13 @@ global $company_name, $company_logo;
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white py-3 d-flex align-items-center flex-wrap gap-2">
                             <h6 class="mb-0 fw-bold text-dark">
-                                <i class="bi bi-truck text-primary me-2"></i> Delivery Notes <span class="text-muted small fw-normal">(Inbound)</span>
+                                <i class="bi bi-truck text-primary me-2"></i> <?= t('Delivery Notes') ?> <span class="text-muted small fw-normal"><?= t('(Inbound)') ?></span>
                                 <span class="badge bg-primary ms-1" id="sup-dn-count">0</span>
                             </h6>
                             <div class="d-flex gap-2 ms-auto">
                                 <?php if (canCreate('grn')): ?>
                                 <a href="<?= getUrl('dn_create') ?>?supplier=<?= $supplier_id ?>" class="btn btn-primary btn-sm shadow-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> Record DN
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Record DN') ?>
                                 </a>
                                 <?php endif; ?>
                                 <a href="<?= getUrl('delivery_notes') ?>?supplier=<?= $supplier_id ?>" class="btn btn-outline-primary btn-sm shadow-sm">
@@ -1053,13 +1053,13 @@ global $company_name, $company_logo;
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white py-3 d-flex align-items-center flex-wrap gap-2">
                             <h6 class="mb-0 fw-bold text-dark">
-                                <i class="bi bi-file-earmark-text text-primary me-2"></i> RFQs / Supplier Quotes
+                                <i class="bi bi-file-earmark-text text-primary me-2"></i> <?= t('RFQs / Supplier Quotes') ?>
                                 <span class="badge bg-primary ms-1" id="sup-rfq-count">0</span>
                             </h6>
                             <div class="d-flex gap-2 ms-auto">
                                 <?php if (canCreate('rfq')): ?>
                                 <a href="<?= getUrl('rfq_create') ?>?supplier=<?= $supplier_id ?>" class="btn btn-primary btn-sm shadow-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> Create RFQ
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('Create RFQ') ?>
                                 </a>
                                 <?php endif; ?>
                                 <a href="<?= getUrl('rfq') ?>?supplier=<?= $supplier_id ?>" class="btn btn-outline-primary btn-sm shadow-sm">
@@ -1094,13 +1094,13 @@ global $company_name, $company_logo;
                     <div class="card border-0 shadow-sm">
                         <div class="card-header bg-white py-3 d-flex align-items-center flex-wrap gap-2">
                             <h6 class="mb-0 fw-bold text-dark">
-                                <i class="bi bi-receipt-cutoff text-primary me-2"></i> Debit Notes
+                                <i class="bi bi-receipt-cutoff text-primary me-2"></i> <?= t('Debit Notes') ?>
                                 <span class="badge bg-primary ms-1" id="sup-debitnotes-count">0</span>
                             </h6>
                             <div class="d-flex gap-2 ms-auto">
                                 <?php if (canCreate('debit_notes')): ?>
                                 <a href="<?= getUrl('debit_note_create') ?>?supplier=<?= $supplier_id ?>" class="btn btn-primary btn-sm shadow-sm">
-                                    <i class="bi bi-plus-circle me-1"></i> New Debit Note
+                                    <i class="bi bi-plus-circle me-1"></i> <?= t('New Debit Note') ?>
                                 </a>
                                 <?php endif; ?>
                                 <a href="<?= getUrl('debit_notes') ?>" class="btn btn-outline-primary btn-sm shadow-sm">
@@ -1177,10 +1177,10 @@ global $company_name, $company_logo;
                 <div class="col-12">
                     <div class="card border-0 shadow-sm<?= empty($supplier_projects) ? ' d-print-none' : '' ?>">
                         <div class="card-header bg-white py-3 d-flex align-items-center">
-                            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-diagram-3 text-primary me-2"></i> Projects Involved <span class="badge bg-primary ms-1"><?= $total_supplier_projects ?></span></h6>
+                            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-diagram-3 text-primary me-2"></i> <?= t('Projects Involved') ?> <span class="badge bg-primary ms-1"><?= $total_supplier_projects ?></span></h6>
                             <?php if ($can_edit): ?>
-                            <button class="btn btn-sm btn-primary shadow-sm ms-auto" onclick="openAssignProjectModal()" title="Assign to a project">
-                                <i class="bi bi-plus-circle me-1"></i> Assign Project
+                            <button class="btn btn-sm btn-primary shadow-sm ms-auto" onclick="openAssignProjectModal()" title="<?= htmlspecialchars(t('Assign to a project')) ?>">
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Assign Project') ?>
                             </button>
                             <?php endif; ?>
                         </div>
@@ -1207,7 +1207,7 @@ global $company_name, $company_logo;
                                                     <?= htmlspecialchars($proj['project_name']) ?>
                                                 </a>
                                                 <?php if (!empty($proj['is_primary'])): ?>
-                                                    <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" title="Linked when this supplier was created">Primary</span>
+                                                    <span class="badge bg-info-subtle text-info border border-info-subtle ms-1" title="<?= htmlspecialchars(t('Linked when this supplier was created')) ?>"><?= t('Primary') ?></span>
                                                 <?php endif; ?>
                                             </td>
                                             <td><?= format_currency($proj['contract_sum'] ?? 0) ?></td>
@@ -1216,7 +1216,7 @@ global $company_name, $company_logo;
                                                 <?php $aname = trim($proj['assigned_by_name'] ?? ''); $arole = ucwords($proj['assigned_by_role'] ?? ''); ?>
                                                 <?= $aname ? htmlspecialchars($aname) : '—' ?>
                                                 <?php if ($arole): ?><br><small class="text-muted"><?= htmlspecialchars($arole) ?></small><?php endif; ?>
-                                                <?php if (!empty($proj['is_primary'])): ?><br><small class="text-muted fst-italic">at registration</small><?php endif; ?>
+                                                <?php if (!empty($proj['is_primary'])): ?><br><small class="text-muted fst-italic"><?= t('at registration') ?></small><?php endif; ?>
                                             </td>
                                             <td><span class="badge bg-<?= get_status_badge($proj['status']) ?>"><?= ucfirst($proj['status']) ?></span></td>
                                             <td class="text-end">
@@ -1227,14 +1227,14 @@ global $company_name, $company_logo;
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded" href="<?= getUrl('project_view') ?>?id=<?= $proj['project_id'] ?>&supplier_id=<?= $supplier_id ?>">
-                                                                <i class="bi bi-eye text-info me-2"></i> View Project
+                                                                <i class="bi bi-eye text-info me-2"></i> <?= t('View Project') ?>
                                                             </a>
                                                         </li>
                                                         <?php if ($can_edit && empty($proj['is_primary'])): ?>
                                                         <li><hr class="dropdown-divider"></li>
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded text-danger" href="#" onclick="removeFromProject(<?= $proj['project_id'] ?>, '<?= htmlspecialchars(addslashes($proj['project_name'])) ?>'); return false;">
-                                                                <i class="bi bi-x-circle text-danger me-2"></i> Remove from Project
+                                                                <i class="bi bi-x-circle text-danger me-2"></i> <?= t('Remove from Project') ?>
                                                             </a>
                                                         </li>
                                                         <?php endif; ?>
@@ -1262,12 +1262,12 @@ global $company_name, $company_logo;
                         <div class="card-header bg-white py-3 d-flex align-items-center">
                             <h6 class="mb-0 fw-bold text-dark">
                                 <i class="bi bi-inbox text-success me-2"></i>
-                                Bills
+                                <?= t('Bills') ?>
                                 <span class="badge bg-success ms-1" id="ri-count-badge"><?= $received_invoices_count ?></span>
                             </h6>
                             <?php if (canCreate('received_invoices')): ?>
                             <button class="btn btn-sm btn-outline-success shadow-sm ms-auto" onclick="openRiModal()">
-                                <i class="bi bi-plus-circle me-1"></i> Record Invoice
+                                <i class="bi bi-plus-circle me-1"></i> <?= t('Record Invoice') ?>
                             </button>
                             <?php endif; ?>
                         </div>
@@ -1303,7 +1303,7 @@ global $company_name, $company_logo;
                         <div class="card-header bg-light border-bottom">
                             <div class="d-flex justify-content-between align-items-center gap-2">
                                 <h6 class="mb-0 fw-bold text-primary">
-                                    <i class="bi bi-cart"></i> Recent Purchase Orders
+                                    <i class="bi bi-cart"></i> <?= t('Recent Purchase Orders') ?>
                                     <span class="badge bg-primary ms-1"><?= count($purchase_orders) ?></span>
                                 </h6>
                                 <div class="d-flex gap-2">
@@ -1311,7 +1311,7 @@ global $company_name, $company_logo;
                                     <!-- purchase_order_create.php reads ?supplier, not ?supplier_id —
                                          with the old name the supplier never pre-selected. -->
                                     <a href="<?= getUrl('purchase_order_create') ?>?supplier=<?= $supplier_id ?>" class="btn btn-primary btn-sm shadow-sm">
-                                        <i class="bi bi-plus-circle me-1"></i> Create PO
+                                        <i class="bi bi-plus-circle me-1"></i> <?= t('Create PO') ?>
                                     </a>
                                     <?php endif; ?>
                                     <?php if (canCreate('received_invoices')): ?>
@@ -1365,13 +1365,13 @@ global $company_name, $company_logo;
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded" href="<?= getUrl('purchase_order_details') ?>?id=<?= $order['purchase_order_id'] ?>">
-                                                                <i class="bi bi-eye text-info me-2"></i> View
+                                                                <i class="bi bi-eye text-info me-2"></i> <?= t('View') ?>
                                                             </a>
                                                         </li>
                                                         <li><hr class="dropdown-divider"></li>
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deletePO(<?= $order['purchase_order_id'] ?>, '<?= htmlspecialchars(addslashes($order['order_number'])) ?>'); return false;">
-                                                                <i class="bi bi-trash text-danger me-2"></i> Delete
+                                                                <i class="bi bi-trash text-danger me-2"></i> <?= t('Delete') ?>
                                                             </a>
                                                         </li>
                                                     </ul>
@@ -1400,12 +1400,12 @@ global $company_name, $company_logo;
                         <div class="card-header bg-light border-bottom">
                             <div class="d-flex justify-content-between align-items-center gap-2">
                                 <h6 class="mb-0 fw-bold text-primary">
-                                    <i class="bi bi-cash"></i> Recent Payments
+                                    <i class="bi bi-cash"></i> <?= t('Recent Payments') ?>
                                     <span class="badge bg-primary ms-1"><?= count($payments) ?></span>
                                 </h6>
                                 <div class="d-flex gap-2">
                                     <a href="<?= getUrl('suppliers/payments') ?>?id=<?= $supplier_id ?>&create=1" class="btn btn-primary btn-sm shadow-sm">
-                                        <i class="bi bi-plus-circle me-1"></i> Add Payment
+                                        <i class="bi bi-plus-circle me-1"></i> <?= t('Add Payment') ?>
                                     </a>
                                     <a href="<?= getUrl('suppliers/payments') ?>?id=<?= $supplier_id ?>" class="btn btn-outline-primary btn-sm shadow-sm">
                                         <?= t('View All') ?>
@@ -1447,13 +1447,13 @@ global $company_name, $company_logo;
                                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded" href="<?= getUrl('suppliers/payments') ?>?id=<?= $supplier_id ?>&payment=<?= $payment['payment_id'] ?>">
-                                                                <i class="bi bi-eye text-info me-2"></i> View
+                                                                <i class="bi bi-eye text-info me-2"></i> <?= t('View') ?>
                                                             </a>
                                                         </li>
                                                         <li><hr class="dropdown-divider"></li>
                                                         <li>
                                                             <a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deletePayment(<?= $payment['payment_id'] ?>, '<?= htmlspecialchars(addslashes($payment['reference_number'] ?? '')) ?>'); return false;">
-                                                                <i class="bi bi-trash text-danger me-2"></i> Delete
+                                                                <i class="bi bi-trash text-danger me-2"></i> <?= t('Delete') ?>
                                                             </a>
                                                         </li>
                                                     </ul>
@@ -1580,7 +1580,7 @@ $(document).ready(function() {
         responsive: false,
         order: [[0, 'asc']],
         columnDefs: [{ orderable: false, targets: -1 }, $.extend({ targets: 0 }, BMSSerial.column())],
-        language: { emptyTable: 'No projects found for this supplier.', zeroRecords: 'No matching projects found.' }
+        language: { emptyTable: <?= tj('No projects found for this supplier.') ?>, zeroRecords: <?= tj('No matching projects found.') ?> }
     });
 
     // Fix DataTable column widths when switching tabs
@@ -1595,7 +1595,7 @@ $(document).ready(function() {
         responsive: false,
         order: [[0, 'asc']],
         columnDefs: [{ orderable: false, targets: -1 }, $.extend({ targets: 0 }, BMSSerial.column())],
-        language: { emptyTable: 'No purchase orders found.', zeroRecords: 'No matching purchase orders found.' }
+        language: { emptyTable: <?= tj('No purchase orders found.') ?>, zeroRecords: <?= tj('No matching purchase orders found.') ?> }
     });
 
     $('#supplierPaymentsTable').DataTable({
@@ -1603,7 +1603,7 @@ $(document).ready(function() {
         responsive: false,
         order: [[0, 'asc']],
         columnDefs: [{ orderable: false, targets: -1 }, $.extend({ targets: 0 }, BMSSerial.column())],
-        language: { emptyTable: 'No payment history found.', zeroRecords: 'No matching payments found.' }
+        language: { emptyTable: <?= tj('No payment history found.') ?>, zeroRecords: <?= tj('No matching payments found.') ?> }
     });
 
     $('#supplierAuditTable').DataTable({
@@ -1611,7 +1611,7 @@ $(document).ready(function() {
         responsive: false,
         order: [[1, 'desc']],
         columnDefs: [$.extend({ targets: 0 }, BMSSerial.column())],
-        language: { emptyTable: 'No audit entries recorded for this supplier yet.', zeroRecords: 'No matching audit entries.' }
+        language: { emptyTable: <?= tj('No audit entries recorded for this supplier yet.') ?>, zeroRecords: <?= tj('No matching audit entries.') ?> }
     });
 });
 
@@ -1622,20 +1622,20 @@ function editSupplier(supplierId) {
 
 function deletePO(poId, poNumber) {
     Swal.fire({
-        title: 'Delete Purchase Order?',
-        text: 'Delete PO "' + poNumber + '"? This cannot be undone.',
+        title: <?= tj('Delete Purchase Order?') ?>,
+        text: <?= tj('Delete PO "') ?> + poNumber + '"? This cannot be undone.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (r.isConfirmed) {
             $.post(APP_URL + '/api/delete_purchase_order.php', { id: poId }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -1644,20 +1644,20 @@ function deletePO(poId, poNumber) {
 
 function deletePayment(paymentId, voucherNo) {
     Swal.fire({
-        title: 'Delete Payment?',
-        text: 'Delete payment "' + (voucherNo || '#' + paymentId) + '"? This cannot be undone.',
+        title: <?= tj('Delete Payment?') ?>,
+        text: <?= tj('Delete payment "') ?> + (voucherNo || '#' + paymentId) + '"? This cannot be undone.',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Delete'
+        confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (r.isConfirmed) {
             $.post(APP_URL + '/api/delete_supplier_payment.php', { payment_id: paymentId }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -1672,7 +1672,7 @@ $('#supplierAssignProjectModal').on('shown.bs.modal', function () {
         sel.select2({
             theme: 'bootstrap-5',
             dropdownParent: $('#supplierAssignProjectModal'),
-            placeholder: 'Search project by name...',
+            placeholder: <?= tj('Search project by name...') ?>,
             allowClear: true,
             width: '100%'
         });
@@ -1687,38 +1687,38 @@ function openAssignProjectModal() {
 $(document).on('submit', '#supplierAssignProjectForm', function(e) {
     e.preventDefault();
     const projectId = $('#supplierAssignProjectSelect').val();
-    if (!projectId) { Swal.fire('Warning', 'Please select a project.', 'warning'); return; }
+    if (!projectId) { Swal.fire(<?= tj('Warning') ?>, <?= tj('Please select a project.') ?>, 'warning'); return; }
     $.post(APP_URL + '/api/assign_sc_to_project.php', {
         action: 'assign', supplier_id: supplierId, project_id: projectId, entity_type: 'supplier'
     }, function(res) {
         if (res.success) {
             $('#supplierAssignProjectModal').modal('hide');
-            Swal.fire({ icon: 'success', title: 'Assigned!', text: res.message, timer: 1500, showConfirmButton: false })
+            Swal.fire({ icon: 'success', title: <?= tj('Assigned!') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                 .then(() => location.reload());
         } else {
-            Swal.fire('Error', res.message, 'error');
+            Swal.fire(<?= tj('Error') ?>, res.message, 'error');
         }
     }, 'json');
 });
 
 function removeFromProject(projectId, projectName) {
     Swal.fire({
-        title: 'Remove from Project?',
-        text: 'Remove this supplier from "' + projectName + '"?',
+        title: <?= tj('Remove from Project?') ?>,
+        text: <?= tj('Remove this supplier from "') ?> + projectName + '"?',
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
-        confirmButtonText: 'Yes, Remove'
+        confirmButtonText: <?= tj('Yes, Remove') ?>
     }).then(r => {
         if (r.isConfirmed) {
             $.post(APP_URL + '/api/assign_sc_to_project.php', {
                 action: 'unassign', supplier_id: supplierId, project_id: projectId, entity_type: 'supplier'
             }, function(res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Removed!', text: res.message, timer: 1500, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Removed!') ?>, text: res.message, timer: 1500, showConfirmButton: false })
                         .then(() => location.reload());
                 } else {
-                    Swal.fire('Error', res.message, 'error');
+                    Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                 }
             }, 'json');
         }
@@ -2045,23 +2045,23 @@ window.addEventListener('resize', resizeTextToFit);
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-lg" style="border-radius:12px;">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-diagram-3 me-2"></i> Assign Supplier to Project</h5>
+                <h5 class="modal-title"><i class="bi bi-diagram-3 me-2"></i> <?= t('Assign Supplier to Project') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="supplierAssignProjectForm">
                 <div class="modal-body p-4">
                     <label class="form-label fw-bold"><?= t('Select Project') ?></label>
                     <select class="form-select select2-static" id="supplierAssignProjectSelect" required>
-                        <option value="">-- Choose a project --</option>
+                        <option value="">-- <?= t('Choose a project') ?> --</option>
                         <?php foreach ($all_projects as $proj): ?>
                         <option value="<?= $proj['project_id'] ?>"><?= htmlspecialchars($proj['project_name']) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <div class="form-text text-muted mt-1">Projects already assigned will be ignored.</div>
+                    <div class="form-text text-muted mt-1"><?= t('Projects already assigned will be ignored.') ?></div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> Assign</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Assign') ?></button>
                 </div>
             </form>
         </div>
@@ -2074,7 +2074,7 @@ window.addEventListener('resize', resizeTextToFit);
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header bg-primary text-white" id="riModalHeader">
-                <h5 class="modal-title" id="riModalTitle"><i class="bi bi-inbox me-2"></i>Record Bill</h5>
+                <h5 class="modal-title" id="riModalTitle"><i class="bi bi-inbox me-2"></i><?= t('Record Bill') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="riForm" enctype="multipart/form-data" autocomplete="off">
@@ -2086,23 +2086,23 @@ window.addEventListener('resize', resizeTextToFit);
                     <div id="ri-msg" class="mb-2"></div>
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Invoice Reference No. <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Invoice Reference No.') ?> <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <input type="text" class="form-control" name="invoice_ref" id="ri-ref" placeholder="<?= t('Auto-generating...') ?>" required>
-                                <button type="button" class="btn btn-outline-secondary" id="ri-btn-refresh" onclick="generateRiRef()" title="Regenerate reference"><i class="bi bi-arrow-clockwise"></i></button>
+                                <button type="button" class="btn btn-outline-secondary" id="ri-btn-refresh" onclick="generateRiRef()" title="<?= htmlspecialchars(t('Regenerate reference')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
                             </div>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-bold"><?= t('PO Reference') ?></label>
                             <select name="po_id" id="ri-po" class="form-select select2-static">
-                                <option value="">— Select PO (optional) —</option>
+                                <option value="">— <?= t('Select PO (optional)') ?> —</option>
                             </select>
                         </div>
                         <?php if (projectsModuleActive()): ?>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Project <small class="fw-normal text-muted">(optional)</small></label>
+                            <label class="form-label fw-bold"><?= t('Project') ?> <small class="fw-normal text-muted"><?= t('(optional)') ?></small></label>
                             <select name="project_id" id="ri-project" class="form-select select2-static">
-                                <option value="">— Select Project —</option>
+                                <option value="">— <?= t('Select Project') ?> —</option>
                             </select>
                         </div>
                         <?php endif; ?>
@@ -2111,24 +2111,24 @@ window.addEventListener('resize', resizeTextToFit);
                         <div class="col-12 d-none" id="ri-po-summary-wrap">
                             <div class="border rounded p-3" style="background:#f8fafc;">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <span class="fw-bold text-primary"><i class="bi bi-clipboard-data me-1"></i>PO Summary</span>
+                                    <span class="fw-bold text-primary"><i class="bi bi-clipboard-data me-1"></i><?= t('PO Summary') ?></span>
                                     <span class="badge" id="ri-po-sum-status">—</span>
                                 </div>
                                 <div class="row g-2 small">
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">PO Total</div>
+                                        <div class="text-muted"><?= t('PO Total') ?></div>
                                         <div class="fw-bold" id="ri-po-sum-total">—</div>
                                     </div>
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">Previously Invoiced</div>
+                                        <div class="text-muted"><?= t('Previously Invoiced') ?></div>
                                         <div class="fw-bold" id="ri-po-sum-invoiced">—</div>
                                     </div>
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">Remaining Capacity</div>
+                                        <div class="text-muted"><?= t('Remaining Capacity') ?></div>
                                         <div class="fw-bold text-success" id="ri-po-sum-remaining">—</div>
                                     </div>
                                     <div class="col-md-3 col-6">
-                                        <div class="text-muted">After This Invoice</div>
+                                        <div class="text-muted"><?= t('After This Invoice') ?></div>
                                         <div class="fw-bold" id="ri-po-sum-after">—</div>
                                     </div>
                                 </div>
@@ -2136,19 +2136,19 @@ window.addEventListener('resize', resizeTextToFit);
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Date Raised <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Date Raised') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date_raised" id="ri-raised" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Date Recorded <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Date Recorded') ?> <span class="text-danger">*</span></label>
                             <input type="date" class="form-control" name="date_recorded" id="ri-recorded" value="<?= date('Y-m-d') ?>" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
+                            <label class="form-label fw-bold"><?= t('Amount (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
                             <input type="number" class="form-control" name="amount" id="ri-amount" min="1" step="0.01" placeholder="0.00" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold">Attachment <small class="fw-normal text-muted">(PDF/Image, max 5 MB)</small></label>
+                            <label class="form-label fw-bold"><?= t('Attachment') ?> <small class="fw-normal text-muted"><?= t('(PDF/Image, max 5 MB)') ?></small></label>
                             <input type="file" class="form-control" name="attachment" id="ri-attachment" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png">
                             <small id="ri-current-file" class="text-muted d-none"></small>
                         </div>
@@ -2159,9 +2159,9 @@ window.addEventListener('resize', resizeTextToFit);
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary" id="ri-save-btn">
-                        <i class="bi bi-check-circle me-1"></i> Save Invoice
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Invoice') ?>
                     </button>
                 </div>
             </form>
@@ -2187,7 +2187,7 @@ $(document).ready(function () {
     $('#riModal').on('shown.bs.modal', function () {
         ['#ri-po', '#ri-project'].forEach(function (id) {
             if (!$(id).hasClass('select2-hidden-accessible')) {
-                $(id).select2({ theme: 'bootstrap-5', dropdownParent: $('#riModal'), placeholder: 'Select...', allowClear: true, width: '100%' });
+                $(id).select2({ theme: 'bootstrap-5', dropdownParent: $('#riModal'), placeholder: <?= tj('Select...') ?>, allowClear: true, width: '100%' });
             }
         });
         if (!$('#ri-po option[value!=""]').length) { loadRiPOs(); }
@@ -2202,15 +2202,15 @@ $(document).ready(function () {
         $('#ri-id').val('');
         $('#ri-msg, #ri-current-file').addClass('d-none').html('');
         $('#riModalHeader').removeClass('bg-warning text-dark').addClass('bg-primary text-white');
-        $('#riModalTitle').html('<i class="bi bi-inbox me-2"></i>Record Bill');
+        $('#riModalTitle').html('<i class="bi bi-inbox me-2"></i>'+<?= tj('Record Bill') ?>+'');
         $('#ri-save-btn').removeClass('btn-warning').addClass('btn-primary')
-            .html('<i class="bi bi-check-circle me-1"></i> Save Invoice');
+            .html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Invoice') ?>+'');
         $('#ri-btn-refresh').removeClass('d-none');
         ['#ri-po', '#ri-project'].forEach(function (id) {
             if ($(id).hasClass('select2-hidden-accessible')) $(id).select2('destroy');
         });
-        $('#ri-po').empty().append('<option value="">— Select PO (optional) —</option>');
-        $('#ri-project').empty().append('<option value="">— Select Project —</option>');
+        $('#ri-po').empty().append('<option value="">— '+<?= tj('Select PO (optional)') ?>+' —</option>');
+        $('#ri-project').empty().append('<option value="">— '+<?= tj('Select Project') ?>+' —</option>');
         hideRiPoSummary();
     });
 
@@ -2230,10 +2230,10 @@ $(document).ready(function () {
             if (after > total) {
                 Swal.fire({
                     icon: 'error',
-                    title: 'Exceeds PO Amount',
-                    html: 'This invoice (<strong>' + formatRiTZS(amt) + '</strong>) plus previous invoices ' +
-                          '(<strong>' + formatRiTZS(_riPoSummaryCache.invoiced_total) + '</strong>) totals ' +
-                          '<strong>' + formatRiTZS(after) + '</strong>, which is over the PO Total of ' +
+                    title: <?= tj('Exceeds PO Amount') ?>,
+                    html: ''+<?= tj('This invoice (') ?>+'<strong>' + formatRiTZS(amt) + '</strong>'+<?= tj(') plus previous invoices') ?>+' ' +
+                          '(<strong>' + formatRiTZS(_riPoSummaryCache.invoiced_total) + '</strong>'+<?= tj(') totals') ?>+' ' +
+                          '<strong>' + formatRiTZS(after) + '</strong>'+<?= tj(', which is over the PO Total of') ?>+' ' +
                           '<strong>' + formatRiTZS(total) + '</strong>.<br><br>' +
                           'Return the invoice to the supplier so they can issue a corrected amount.',
                     confirmButtonText: 'OK'
@@ -2243,18 +2243,18 @@ $(document).ready(function () {
         }
 
         const btn = $('#ri-save-btn'), orig = btn.html();
-        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
+        btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
         const action = $('#ri-id').val() ? 'update' : 'create';
         $.ajax({
             url: RI_API_URL + '?action=' + action, type: 'POST',
             data: new FormData(this), contentType: false, processData: false, dataType: 'json',
             success: function (res) {
                 if (res.success) {
-                    Swal.fire({ icon: 'success', title: 'Saved!', text: res.message, timer: 2000, showConfirmButton: false })
+                    Swal.fire({ icon: 'success', title: <?= tj('Saved!') ?>, text: res.message, timer: 2000, showConfirmButton: false })
                         .then(() => { bootstrap.Modal.getInstance($('#riModal')[0]).hide(); loadReceivedInvoices(); });
-                } else { Swal.fire({ icon: 'error', title: 'Error', text: res.message }); }
+                } else { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message }); }
             },
-            error: function () { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); },
+            error: function () { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); },
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
@@ -2310,17 +2310,17 @@ function recalcRiPoAfter() {
 
     if (after > total) {
         const over = after - total;
-        $st.removeClass().addClass('badge bg-danger').text('Exceeds PO');
+        $st.removeClass().addClass('badge bg-danger').text(<?= tj('Exceeds PO') ?>);
         $war.removeClass('d-none')
             .html('<i class="bi bi-exclamation-triangle-fill text-danger me-1"></i>' +
-                  '<strong>This invoice exceeds the PO by ' + formatRiTZS(over) + '.</strong> ' +
+                  '<strong>'+<?= tj('This invoice exceeds the PO by') ?>+' ' + formatRiTZS(over) + '.</strong> ' +
                   'Return it to the supplier to issue a corrected amount.');
     } else if (after === total) {
-        $st.removeClass().addClass('badge bg-success').text('Fully Billed');
+        $st.removeClass().addClass('badge bg-success').text(<?= tj('Fully Billed') ?>);
     } else if (after > total * 0.9) {
-        $st.removeClass().addClass('badge bg-warning text-dark').text('Near Cap');
+        $st.removeClass().addClass('badge bg-warning text-dark').text(<?= tj('Near Cap') ?>);
     } else {
-        $st.removeClass().addClass('badge bg-primary').text('Within Capacity');
+        $st.removeClass().addClass('badge bg-primary').text(<?= tj('Within Capacity') ?>);
     }
 }
 
@@ -2340,7 +2340,7 @@ function initRiTable() {
             }},
             { data: null, orderable: false, className: 'text-end', render: (d, t, row) => riActions(row) }
         ],
-        language: { emptyTable: 'No received invoices found for this supplier.' }
+        language: { emptyTable: <?= tj('No received invoices found for this supplier.') ?> }
     });
 }
 
@@ -2353,24 +2353,24 @@ function loadReceivedInvoices() {
 }
 
 function riActions(row) {
-    let items = `<li><a class="dropdown-item py-2 rounded" href="#" onclick="riViewDetails(${row.id});return false;"><i class="bi bi-eye text-info me-2"></i> View Details</a></li>`;
+    let items = `<li><a class="dropdown-item py-2 rounded" href="#" onclick="riViewDetails(${row.id});return false;"><i class="bi bi-eye text-info me-2"></i> ${<?= tj('View Details') ?>}</a></li>`;
     if (RI_CAN_EDIT_SD || RI_CAN_DEL_SD) items += '<li><hr class="dropdown-divider"></li>';
-    if (RI_CAN_EDIT_SD) items += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="riEditRow(${row.id});return false;"><i class="bi bi-pencil text-primary me-2"></i> Edit</a></li>`;
-    if (RI_CAN_DEL_SD)  items += `<li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="riDeleteRow(${row.id},'${safeOutput(row.invoice_ref)}');return false;"><i class="bi bi-trash text-danger me-2"></i> Delete</a></li>`;
+    if (RI_CAN_EDIT_SD) items += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="riEditRow(${row.id});return false;"><i class="bi bi-pencil text-primary me-2"></i> ${<?= tj('Edit') ?>}</a></li>`;
+    if (RI_CAN_DEL_SD)  items += `<li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="riDeleteRow(${row.id},'${safeOutput(row.invoice_ref)}');return false;"><i class="bi bi-trash text-danger me-2"></i> ${<?= tj('Delete') ?>}</a></li>`;
     return `<div class="dropdown"><button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm px-2" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear-fill"></i></button><ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">${items}</ul></div>`;
 }
 
 function riViewDetails(id) {
     $.getJSON(RI_API_URL, { action: 'get', id: id }, function (res) {
-        if (!res.success) { Swal.fire('Error', 'Could not load invoice.', 'error'); return; }
+        if (!res.success) { Swal.fire(<?= tj('Error') ?>, <?= tj('Could not load invoice.') ?>, 'error'); return; }
         const d = res.data;
         const statusColors = { draft:'bg-secondary', submitted:'bg-warning text-dark', approved:'bg-success', paid:'bg-dark' };
         const badge = `<span class="badge ${statusColors[d.status]||'bg-secondary'} text-uppercase">${safeOutput(d.status)}</span>`;
         const attachment = d.attachment
-            ? `<a href="${APP_URL}/${safeOutput(d.attachment)}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-arrow-down me-1"></i> Download Attachment</a>`
-            : '<span class="text-muted fst-italic">No attachment</span>';
+            ? `<a href="${APP_URL}/${safeOutput(d.attachment)}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="bi bi-file-earmark-arrow-down me-1"></i> ${<?= tj('Download Attachment') ?>}</a>`
+            : '<span class="text-muted fst-italic">'+<?= tj('No attachment') ?>+'</span>';
         Swal.fire({
-            title: 'Invoice — ' + safeOutput(d.invoice_ref),
+            title: <?= tj('Invoice — ') ?> + safeOutput(d.invoice_ref),
             html: `
                 <div class="text-start">
                     <div class="row g-2 mb-3">
@@ -2385,7 +2385,7 @@ function riViewDetails(id) {
                     <p class="text-muted small mb-1">Attachment</p>${attachment}
                 </div>`,
             width: 520,
-            confirmButtonText: 'Close',
+            confirmButtonText: <?= tj('Close') ?>,
             confirmButtonColor: '#6c757d'
         });
     });
@@ -2404,7 +2404,7 @@ function generateRiRef() {
 function loadRiProjects(selectedId) {
     $.getJSON(RI_API_URL, { action: 'get_projects', supplier_id: RI_SUPPLIER_ID, type: 'supplier' }, function (res) {
         const $sel = $('#ri-project');
-        $sel.empty().append('<option value="">— Select Project —</option>');
+        $sel.empty().append('<option value="">— '+<?= tj('Select Project') ?>+' —</option>');
         (res.data || []).forEach(function (item) {
             $sel.append($('<option>').val(item.id).text(item.text));
         });
@@ -2414,7 +2414,7 @@ function loadRiProjects(selectedId) {
 
 function riEditRow(id) {
     $.getJSON(RI_API_URL, { action: 'get', id: id }, function (res) {
-        if (!res.success) { Swal.fire('Error', 'Could not load invoice.', 'error'); return; }
+        if (!res.success) { Swal.fire(<?= tj('Error') ?>, <?= tj('Could not load invoice.') ?>, 'error'); return; }
         const d = res.data;
         $('#ri-id').val(d.id);
         $('#ri-ref').val(d.invoice_ref);
@@ -2422,30 +2422,30 @@ function riEditRow(id) {
         $('#ri-recorded').val(d.date_recorded);
         $('#ri-amount').val(d.amount);
         $('#ri-notes').val(d.notes);
-        if (d.attachment) { $('#ri-current-file').removeClass('d-none').text('Current: ' + d.attachment.split('/').pop()); }
+        if (d.attachment) { $('#ri-current-file').removeClass('d-none').text(<?= tj('Current: ') ?> + d.attachment.split('/').pop()); }
         loadRiPOs(d.po_id);
         loadRiProjects(d.project_id || null);
         $('#ri-btn-refresh').addClass('d-none');
         $('#riModalHeader').removeClass('bg-primary text-white').addClass('bg-warning text-dark');
-        $('#riModalTitle').html('<i class="bi bi-pencil me-2"></i>Edit Bill');
+        $('#riModalTitle').html('<i class="bi bi-pencil me-2"></i>'+<?= tj('Edit Bill') ?>+'');
         $('#ri-save-btn').removeClass('btn-primary').addClass('btn-warning')
-            .html('<i class="bi bi-check-circle me-1"></i> Update Invoice');
+            .html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Update Invoice') ?>+'');
         new bootstrap.Modal(document.getElementById('riModal')).show();
     });
 }
 
 function riDeleteRow(id, ref) {
     Swal.fire({
-        title: 'Delete Invoice?', text: 'Invoice "' + ref + '" will be deleted.',
+        title: <?= tj('Delete Invoice?') ?>, text: <?= tj('Invoice "') ?> + ref + '" will be deleted.',
         icon: 'warning', showCancelButton: true,
-        confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, Delete'
+        confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(RI_API_URL + '?action=delete', { id: id, _csrf: CSRF_TOKEN }, function (res) {
             if (res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted!', text: res.message, timer: 1800, showConfirmButton: false })
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted!') ?>, text: res.message, timer: 1800, showConfirmButton: false })
                     .then(() => loadReceivedInvoices());
-            } else { Swal.fire('Error', res.message, 'error'); }
+            } else { Swal.fire(<?= tj('Error') ?>, res.message, 'error'); }
         }, 'json');
     });
 }
@@ -2454,9 +2454,9 @@ function loadRiPOs(selectedId) {
     $.getJSON(RI_API_URL, { action: 'get_pos', supplier_id: RI_SUPPLIER_ID }, function (res) {
         const $sel = $('#ri-po');
         if ($sel.hasClass('select2-hidden-accessible')) $sel.select2('destroy');
-        $sel.empty().append('<option value="">— Select PO (optional) —</option>');
+        $sel.empty().append('<option value="">— '+<?= tj('Select PO (optional)') ?>+' —</option>');
         (res.data || []).forEach(item => $sel.append($('<option>').val(item.id).text(item.text)));
-        $sel.select2({ theme: 'bootstrap-5', dropdownParent: $('#riModal'), placeholder: 'Select PO...', allowClear: true, width: '100%' });
+        $sel.select2({ theme: 'bootstrap-5', dropdownParent: $('#riModal'), placeholder: <?= tj('Select PO...') ?>, allowClear: true, width: '100%' });
         if (selectedId) $sel.val(selectedId).trigger('change.select2');
     });
 }

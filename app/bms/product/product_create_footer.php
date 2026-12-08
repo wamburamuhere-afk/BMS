@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // product_create_footer.php
 ?>
 <script>
@@ -226,7 +227,7 @@ function showQuickAddUnit() {
                 if (!res.success) throw new Error(res.message);
                 return res;
             }).catch(error => {
-                Swal.showValidationMessage(`Request failed: ${error}`);
+                Swal.showValidationMessage(`${<?= tj('Request failed:') ?>} ${error}`);
             });
         },
         allowOutsideClick: () => !Swal.isLoading()

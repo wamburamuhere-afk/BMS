@@ -10,7 +10,7 @@ includeHeader();
 $return_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 
 if ($return_id <= 0) {
-    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Invalid Return ID</div></div>';
+    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Invalid Return ID') . '</div></div>';
     includeFooter();
     exit;
 }
@@ -50,7 +50,7 @@ $stmt->execute([$return_id]);
 $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$return) {
-    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Return not found</div></div>';
+    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Return not found') . '</div></div>';
     includeFooter();
     exit;
 }
@@ -60,14 +60,14 @@ if (!$return) {
 // project_id of their own, so this is the only scope check available here.
 if (!empty($return['resolved_warehouse_id']) && !userCan('warehouse', (int)$return['resolved_warehouse_id'])) {
     if (!headers_sent()) http_response_code(403);
-    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">Access denied: this warehouse is not in your assigned scope.</div></div>';
+    echo '<div class="container-fluid mt-4"><div class="alert alert-danger">' . t('Access denied: this warehouse is not in your assigned scope.') . '</div></div>';
     includeFooter();
     exit;
 }
 
 // Log Activity
 require_once __DIR__ . '/../../../../helpers.php';
-$user_name = $_SESSION['username'] ?? 'User';
+$user_name = $_SESSION['username'] ?? t('User');
 logActivity($pdo, $_SESSION['user_id'], 'View Sales Return', "$user_name viewed Sales Return #{$return['return_number']}");
 
 // Fetch items
@@ -159,9 +159,9 @@ $can_create_cn = canCreate('credit_notes');
                 <ul class="dropdown-menu dropdown-menu-end">
                     <li><h6 class="dropdown-header"><?= htmlspecialchars(t('Print Template')) ?></h6></li>
                     <li><a class="dropdown-item" href="#" onclick="printReturn('standard'); return false;"><i class="bi bi-check2 me-2"></i><?= htmlspecialchars(t('Standard (default)')) ?></a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printReturn('intake'); return false;">Intake</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printReturn('intake'); return false;"><?= t('Intake') ?></a></li>
                     <li><a class="dropdown-item" href="#" onclick="printReturn('register'); return false;"><?= htmlspecialchars(t('Register')) ?></a></li>
-                    <li><a class="dropdown-item" href="#" onclick="printReturn('meridian'); return false;">Meridian</a></li>
+                    <li><a class="dropdown-item" href="#" onclick="printReturn('meridian'); return false;"><?= t('Meridian') ?></a></li>
                 </ul>
             </div>
             
@@ -195,7 +195,7 @@ $can_create_cn = canCreate('credit_notes');
                                 <tr>
                                     <td class="ps-4">
                                         <div class="fw-bold"><?= caseFormat($item['product_name']) ?></div>
-                                        <div class="small text-muted">SKU: <?= caseFormat($item['sku']) ?></div>
+                                        <div class="small text-muted"><?= t('SKU:') ?> <?= caseFormat($item['sku']) ?></div>
                                     </td>
                                     <td class="text-center"><?= format_number($item['quantity'], 2) ?></td>
                                     <td class="text-end"><?= number_format($item['unit_price'], 2) ?></td>
@@ -211,7 +211,7 @@ $can_create_cn = canCreate('credit_notes');
                                     </td>
                                 </tr>
                                 <tr>
-                                    <td colspan="3" class="text-end text-muted">VAT (18%):</td>
+                                    <td colspan="3" class="text-end text-muted"><?= t('VAT (18%):') ?></td>
                                     <td class="text-end pe-4 font-monospace">
                                         <?= number_format($return['total_tax'], 2) ?>
                                     </td>

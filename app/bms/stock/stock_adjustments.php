@@ -120,7 +120,7 @@ if ($enable_projects) {
 $c_name     = getSetting('company_name', 'BMS');
 $c_logo     = getSetting('company_logo', '');
 $print_user = ucwords(trim(($_SESSION['first_name']??'').' '.($_SESSION['last_name']??'')));
-$print_role = ucwords($_SESSION['user_role'] ?? 'Staff');
+$print_role = ucwords($_SESSION['user_role'] ?? t('Staff'));
 $print_date = date('d M, Y \a\t h:i A');
 
 $adjustment_types = [
@@ -193,7 +193,7 @@ function get_pagination_url($page) {
     <!-- ===== PRINT FOOTER ===== -->
     <div class="print-footer d-none d-print-block">
         <p class="mb-1" style="font-size:8pt;">
-            This document was Printed by
+            <?= t('This document was Printed by') ?>
             <strong><?= caseFormat($print_user) ?> - <?= caseFormat($print_role) ?></strong>
             on <strong><?= $print_date ?></strong>
         </p>

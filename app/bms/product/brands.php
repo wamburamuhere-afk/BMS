@@ -25,15 +25,15 @@ try {
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-shield-check"></i> Product Brands</h2>
-                    <p class="text-muted mb-0">Manage product brands and manufacturers</p>
+                    <h2><i class="bi bi-shield-check"></i> <?= t('Product Brands') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Manage product brands and manufacturers') ?></p>
                 </div>
                 <div class="d-flex gap-2">
                     <button type="button" class="btn btn-primary" onclick="openAddModal()">
-                        <i class="bi bi-plus-circle"></i> New Brand
+                        <i class="bi bi-plus-circle"></i> <?= t('New Brand') ?>
                     </button>
                     <a href="<?= getUrl('products') ?>" class="btn btn-primary">
-                        <i class="bi bi-box"></i> Back to Products
+                        <i class="bi bi-box"></i> <?= t('Back to Products') ?>
                     </a>
                 </div>
             </div>
@@ -45,17 +45,17 @@ try {
         <div class="col-md-8">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-light border-bottom">
-                    <h5 class="mb-0 text-dark"><i class="bi bi-list-ul"></i> Brand List</h5>
+                    <h5 class="mb-0 text-dark"><i class="bi bi-list-ul"></i> <?= t('Brand List') ?></h5>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table id="brandsTable" class="table table-hover align-middle w-100">
                             <thead class="bg-light">
                                 <tr>
-                                    <th>Brand Name</th>
-                                    <th>Website/Link</th>
-                                    <th>Status</th>
-                                    <th class="text-end">Actions</th>
+                                    <th><?= t('Brand Name') ?></th>
+                                    <th><?= t('Website/Link') ?></th>
+                                    <th><?= t('Status') ?></th>
+                                    <th class="text-end"><?= t('Actions') ?></th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -76,13 +76,13 @@ try {
                                                 <ul class="dropdown-menu dropdown-menu-end shadow">
                                                     <li>
                                                         <a class="dropdown-item" href="javascript:void(0)" onclick="editBrand(<?= htmlspecialchars(json_encode($brand)) ?>)">
-                                                            <i class="bi bi-pencil text-info me-2"></i> Edit Brand
+                                                            <i class="bi bi-pencil text-info me-2"></i> <?= t('Edit Brand') ?>
                                                         </a>
                                                     </li>
                                                     <li><hr class="dropdown-divider"></li>
                                                     <li>
                                                         <a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteBrand(<?= $brand['brand_id'] ?>)">
-                                                            <i class="bi bi-trash me-2"></i> Delete Brand
+                                                            <i class="bi bi-trash me-2"></i> <?= t('Delete Brand') ?>
                                                         </a>
                                                     </li>
                                                 </ul>
@@ -101,10 +101,10 @@ try {
         <div class="col-md-4">
             <div class="card border-0 shadow-sm">
                 <div class="card-header bg-light border-bottom">
-                    <h5 class="mb-0 text-dark"><i class="bi bi-info-circle"></i> About Brands</h5>
+                    <h5 class="mb-0 text-dark"><i class="bi bi-info-circle"></i> <?= t('About Brands') ?></h5>
                 </div>
                 <div class="card-body">
-                    <p class="text-muted small">Brands help categorize products by their manufacturer or trademark. This makes it easier for customers to find specific products and for you to track performance by brand.</p>
+                    <p class="text-muted small"><?= t('Brands help categorize products by their manufacturer or trademark. This makes it easier for customers to find specific products and for you to track performance by brand.') ?></p>
                 </div>
             </div>
         </div>
@@ -116,35 +116,35 @@ try {
     <div class="modal-dialog">
         <div class="modal-content border-0 shadow">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title" id="modalTitle">New Brand</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title" id="modalTitle"><?= t('New Brand') ?></h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="brandForm">
                 <div class="modal-body">
                     <input type="hidden" id="brand_id" name="brand_id">
                     <div class="mb-3">
-                        <label class="form-label">Brand Name <span class="text-danger">*</span></label>
+                        <label class="form-label"><?= t('Brand Name') ?> <span class="text-danger">*</span></label>
                         <input type="text" class="form-control" name="brand_name" id="modal_brand_name" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Website (Optional)</label>
+                        <label class="form-label"><?= t('Website (Optional)') ?></label>
                         <input type="url" class="form-control" name="website" id="modal_website" placeholder="https://example.com">
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Description</label>
+                        <label class="form-label"><?= t('Description') ?></label>
                         <textarea class="form-control" name="description" id="modal_description" rows="2"></textarea>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Status</label>
+                        <label class="form-label"><?= t('Status') ?></label>
                         <select class="form-select" name="status" id="modal_status">
-                            <option value="active">Active</option>
-                            <option value="inactive">Inactive</option>
+                            <option value="active"><?= t('Active') ?></option>
+                            <option value="inactive"><?= t('Inactive') ?></option>
                         </select>
                     </div>
                 </div>
                 <div class="modal-footer bg-light">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Brand</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><?= t('Save Brand') ?></button>
                 </div>
             </form>
         </div>
@@ -163,7 +163,7 @@ $(document).ready(function() {
             pageLength: 25,
             order: [[0, 'asc']],
             columnDefs: [{ orderable: false, targets: -1 }],
-            language: { emptyTable: 'No brands found.', zeroRecords: 'No matching brands.' }
+            language: { emptyTable: <?= tj('No brands found.') ?>, zeroRecords: <?= tj('No matching brands.') ?> }
         });
     }
 });
@@ -172,13 +172,13 @@ function openAddModal() {
     logReportAction('Viewed Create Brand Modal', 'User opened the modal to create a new brand');
     $('#brandForm')[0].reset();
     $('#brand_id').val('');
-    $('#modalTitle').text('New Brand');
+    $('#modalTitle').text(<?= tj('New Brand') ?>);
     $('#brandModal').modal('show');
 }
 
 function editBrand(brand) {
     logReportAction('Viewed Edit Brand Modal', 'User opened the modal to edit brand: ' + brand.brand_name);
-    $('#modalTitle').text('Edit Brand');
+    $('#modalTitle').text(<?= tj('Edit Brand') ?>);
     $('#brand_id').val(brand.brand_id);
     $('#modal_brand_name').val(brand.brand_name);
     $('#modal_website').val(brand.website || '');
@@ -202,9 +202,9 @@ $('#brandForm').on('submit', function(e) {
                 const action = brandId ? 'Updated Product Brand' : 'Created Product Brand';
                 const description = brandId ? 'User updated brand: ' + $('#modal_brand_name').val() : 'User created a new brand: ' + $('#modal_brand_name').val();
                 logReportAction(action, description);
-                Swal.fire('Success', 'Brand saved successfully', 'success').then(() => location.reload());
+                Swal.fire(<?= tj('Success') ?>, <?= tj('Brand saved successfully') ?>, 'success').then(() => location.reload());
             } else {
-                Swal.fire('Error', res.message || 'Failed to save', 'error');
+                Swal.fire(<?= tj('Error') ?>, res.message || <?= tj('Failed to save') ?>, 'error');
             }
         }
     });
@@ -212,12 +212,12 @@ $('#brandForm').on('submit', function(e) {
 
 function deleteBrand(id) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "Delete this brand? Products associated with it might need updates.",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('Delete this brand? Products associated with it might need updates.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
@@ -228,9 +228,9 @@ function deleteBrand(id) {
                 success: function(res) {
                     if (res.success) {
                         logReportAction('Deleted Product Brand', 'User deleted brand ID: ' + id);
-                        Swal.fire('Deleted!', 'Brand has been deleted.', 'success').then(() => location.reload());
+                        Swal.fire(<?= tj('Deleted!') ?>, <?= tj('Brand has been deleted.') ?>, 'success').then(() => location.reload());
                     } else {
-                        Swal.fire('Error', res.message, 'error');
+                        Swal.fire(<?= tj('Error') ?>, res.message, 'error');
                     }
                 }
             });

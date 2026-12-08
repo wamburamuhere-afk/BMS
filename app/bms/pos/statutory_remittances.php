@@ -108,13 +108,13 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
     <div class="row g-3 mb-4">
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3" style="background:#e7f0ff;border:1px solid #b6ccfe !important;">
-                <div class="fs-5 fw-bold text-primary">TSh <?= number_format($sum_pending, 0) ?></div>
+                <div class="fs-5 fw-bold text-primary"><?= t('TSh') ?> <?= number_format($sum_pending, 0) ?></div>
                 <div class="small text-muted"><?= htmlspecialchars(t('Pending total')) ?></div>
             </div>
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
-                <div class="fs-5 fw-bold text-danger">TSh <?= number_format($sum_overdue, 0) ?></div>
+                <div class="fs-5 fw-bold text-danger"><?= t('TSh') ?> <?= number_format($sum_overdue, 0) ?></div>
                 <div class="small text-muted"><?= htmlspecialchars(t('Overdue (')) ?><?= $count_overdue ?>)</div>
             </div>
         </div>
@@ -126,7 +126,7 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
         </div>
         <div class="col-6 col-md-3">
             <div class="card border-0 shadow-sm text-center p-3">
-                <div class="fs-5 fw-bold" style="color:#052c65;">TSh <?= number_format($sum_paid, 0) ?></div>
+                <div class="fs-5 fw-bold" style="color:#052c65;"><?= t('TSh') ?> <?= number_format($sum_paid, 0) ?></div>
                 <div class="small text-muted"><?= htmlspecialchars(t('Remitted to date')) ?></div>
             </div>
         </div>
@@ -181,7 +181,7 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
                                     <td class="ps-3"><?= $sn++ ?></td>
                                     <td class="fw-semibold"><?= caseFormat(date('M Y', strtotime($r['period'] . '-01'))) ?></td>
                                     <td><?= caseFormat($labels[$r['tax_type']] ?? strtoupper($r['tax_type'])) ?></td>
-                                    <td class="text-end fw-bold">TSh <?= number_format($amount, 0) ?></td>
+                                    <td class="text-end fw-bold"><?= t('TSh') ?> <?= number_format($amount, 0) ?></td>
                                     <td>
                                         <?= $due ? caseFormat($due->format('d M Y')) : '—' ?>
                                         <?php if (!$isPaid && $due): ?>
@@ -215,7 +215,7 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
 
                 <!-- Tab 2: Summary by Tax -->
                 <div class="tab-pane fade" id="tab-summary" role="tabpanel">
-                    <p class="small text-muted mb-2">PAYE / NSSF / SDL — <?= caseFormat(date('M Y', strtotime($f_from.'-01'))) ?> to <?= caseFormat(date('M Y', strtotime($f_to.'-01'))) ?></p>
+                    <p class="small text-muted mb-2"><?= t('PAYE / NSSF / SDL') ?> — <?= caseFormat(date('M Y', strtotime($f_from.'-01'))) ?> to <?= caseFormat(date('M Y', strtotime($f_to.'-01'))) ?></p>
                     <div class="table-responsive">
                         <table class="table table-hover align-middle mb-0">
                             <thead class="table-light">
@@ -232,9 +232,9 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
                                 <tr>
                                     <td class="ps-3"><?= $sn++ ?></td>
                                     <td><?= caseFormat($labels[$t]) ?></td>
-                                    <td class="text-end">TSh <?= number_format($tot,0) ?></td>
-                                    <td class="text-end" style="color:#052c65;">TSh <?= number_format($pd,0) ?></td>
-                                    <td class="text-end pe-3 fw-bold <?= ($tot-$pd)>0?'text-danger':'' ?>">TSh <?= number_format($tot-$pd,0) ?></td>
+                                    <td class="text-end"><?= t('TSh') ?> <?= number_format($tot,0) ?></td>
+                                    <td class="text-end" style="color:#052c65;"><?= t('TSh') ?> <?= number_format($pd,0) ?></td>
+                                    <td class="text-end pe-3 fw-bold <?= ($tot-$pd)>0?'text-danger':'' ?>"><?= t('TSh') ?> <?= number_format($tot-$pd,0) ?></td>
                                 </tr>
                             <?php endforeach; ?>
                             </tbody>
@@ -269,7 +269,7 @@ function remit(id, label, amount) {
     (window.PR_CASH_ACCOUNTS || []).forEach(a => opts[a.id] = a.text);
     Swal.fire({
         title: <?= tj('Remit') ?> + ' ' + label,
-        html: 'Amount: <b>TSh ' + Number(amount).toLocaleString() + '</b>',
+        html: ''+<?= tj('Amount:') ?>+' <b>'+<?= tj('TSh') ?>+' ' + Number(amount).toLocaleString() + '</b>',
         input: 'select',
         inputOptions: opts,
         inputPlaceholder: <?= tj('Paid From account…') ?>,
@@ -277,7 +277,7 @@ function remit(id, label, amount) {
         showCancelButton: true,
         confirmButtonText: <?= tj('Remit') ?>,
         confirmButtonColor: '#0d6efd',
-        inputValidator: v => (!v ? 'Please choose the Paid From account.' : undefined)
+        inputValidator: v => (!v ? <?= tj('Please choose the Paid From account.') ?> : undefined)
     }).then(r => {
         if (!r.isConfirmed) return;
         $.post(APP_URL + '/api/remit_statutory', { remittance_id: id, paid_from_account_id: r.value }, res => {

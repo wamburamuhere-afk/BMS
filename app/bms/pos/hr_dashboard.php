@@ -183,7 +183,7 @@ $action_single = ['promotion' => 'Promotion', 'demotion' => 'Demotion', 'transfe
 $decisions = [];
 foreach ($overdue_probation as $r) {
     $decisions[] = ['rank' => 0, 'sort' => -(int)$r['days_late'], 'who' => $r, 'url' => $empEdit($r['employee_id']), 'btn' => 'Decide',
-        'text' => 'Probation ended ' . date('d M Y', strtotime($r['probation_end_date'])) . ' · ' . (int)$r['days_late'] . ' days without a decision', 'late' => true];
+        'text' => strtr(t('Probation ended {0} · {1} days without a decision'), ['{0}' => (date('d M Y',strtotime($r['probation_end_date']))), '{1}' => (int)$r['days_late']]), 'late' => true];
 }
 foreach ($probation_no_date as $r) {
     $decisions[] = ['rank' => 1, 'sort' => 0, 'who' => $r, 'url' => $empEdit($r['employee_id']), 'btn' => 'Set date',
@@ -192,7 +192,7 @@ foreach ($probation_no_date as $r) {
 foreach ($leaves_started as $r) {
     $waited = (int)((strtotime($today) - strtotime($r['start_date'])) / 86400);
     $decisions[] = ['rank' => 2, 'sort' => strtotime($r['start_date']), 'who' => $r, 'url' => $url('leave_details', ['id' => (int)$r['leave_id']]), 'btn' => 'Review',
-        'text' => 'Leave ' . date('d M Y', strtotime($r['start_date'])) . ' → ' . date('d M Y', strtotime($r['end_date'])) . ' · start date passed ' . $waited . ' days ago', 'late' => true];
+        'text' => strtr(t('Leave {0} → {1} · start date passed {2} days ago'), ['{0}' => (date('d M Y',strtotime($r['start_date']))), '{1}' => (date('d M Y',strtotime($r['end_date']))), '{2}' => $waited]), 'late' => true];
 }
 foreach ($leaves_upcoming as $r) {
     $inDays = (int)((strtotime($r['start_date']) - strtotime($today)) / 86400);
@@ -201,15 +201,15 @@ foreach ($leaves_upcoming as $r) {
 }
 foreach ($pending_actions as $r) {
     $decisions[] = ['rank' => 3, 'sort' => strtotime($r['event_date']), 'who' => $r, 'url' => $actionsPendingUrl, 'btn' => 'Approve',
-        'text' => ($action_single[$r['event_type']] ?? caseFormat($r['event_type'])) . ' waiting approval' . (trim((string)$r['title']) !== '' ? ' · ' . $r['title'] : ''), 'late' => false];
+        'text' => strtr(t('{0} waiting approval{1}'), ['{0}' => (($action_single[$r['event_type']]??caseFormat($r['event_type']))), '{1}' => ((trim((string)$r['title'])!==''?' · '.$r['title']:''))]), 'late' => false];
 }
 foreach ($ending_probation as $r) {
     $decisions[] = ['rank' => 4, 'sort' => (int)$r['days_left'], 'who' => $r, 'url' => $empEdit($r['employee_id']), 'btn' => 'Decide',
-        'text' => 'Probation ends ' . date('d M Y', strtotime($r['probation_end_date'])) . ' · in ' . (int)$r['days_left'] . ' days', 'late' => false];
+        'text' => strtr(t('Probation ends {0} · in {1} days'), ['{0}' => (date('d M Y',strtotime($r['probation_end_date']))), '{1}' => (int)$r['days_left']]), 'late' => false];
 }
 foreach ($expiring_contracts as $r) {
     $decisions[] = ['rank' => 4, 'sort' => (int)$r['days_left'], 'who' => $r, 'url' => $contractsUrl, 'btn' => 'Renew',
-        'text' => caseFormat($r['contract_type'], 'Contract') . ' contract ends ' . date('d M Y', strtotime($r['end_date'])) . ' · in ' . (int)$r['days_left'] . ' days', 'late' => false];
+        'text' => strtr(t('{0} contract ends {1} · in {2} days'), ['{0}' => (caseFormat($r['contract_type'],'Contract')), '{1}' => (date('d M Y',strtotime($r['end_date']))), '{2}' => (int)$r['days_left']]), 'late' => false];
 }
 usort($decisions, fn($a, $b) => [$a['rank'], $a['sort']] <=> [$b['rank'], $b['sort']]);
 $kpi_overdue = count($overdue_probation) + count($probation_no_date) + count($leaves_started);
@@ -381,7 +381,7 @@ $ico = [
       <div class="mut sm"><?= date('l, j F Y') ?></div>
     </div>
     <div style="display:flex;gap:8px;flex-wrap:wrap">
-      <?php if ($canEditEmp && isset($GLOBALS['routes']['employees'])): ?><a class="btn2" href="<?= $h($url('employees', ['action' => 'new'])) ?>"><?= $ico['plus'] ?>Add Employee</a><?php endif; ?>
+      <?php if ($canEditEmp && isset($GLOBALS['routes']['employees'])): ?><a class="btn2" href="<?= $h($url('employees', ['action' => 'new'])) ?>"><?= $ico['plus'] ?><?= t('Add Employee') ?></a><?php endif; ?>
       <?php if ($canRecordAction): ?><a class="btn2" href="<?= $h($url('hr_actions', ['action' => 'new'])) ?>"><?= htmlspecialchars(t('Record HR Action')) ?></a><?php endif; ?>
       <?php if ($canRunPayroll): ?><a class="btn2" href="<?= $h($url('payroll', ['action' => 'process'])) ?>"><?= htmlspecialchars(t('Run Payroll')) ?></a><?php endif; ?>
       <?php if ($can('leaves')): ?><a class="btn2 pr" href="<?= $h($leavePendingAll) ?>"><?= htmlspecialchars(t('Review Leave')) ?><?php if ($pending_leaves): ?> <span class="pill" style="background:#fff;color:#0d6efd"><?= count($pending_leaves) ?></span><?php endif; ?></a><?php endif; ?>
@@ -427,7 +427,7 @@ $ico = [
       <div class="ft">
         <?php if ($leaves_started): ?><a href="<?= $h($leaveStartedUrl) ?>"><?= count($leaves_started) ?> leave</a><?php endif; ?>
         <?php if ($overdue_probation): ?><a href="<?= $h($url('employees', ['probation' => 'overdue'])) ?>"><?= count($overdue_probation) ?> probation</a><?php endif; ?>
-        <?php if ($probation_no_date): ?><a href="<?= $h($url('employees', ['probation' => 'nodate'])) ?>"><?= count($probation_no_date) ?> no end date</a><?php endif; ?>
+        <?php if ($probation_no_date): ?><a href="<?= $h($url('employees', ['probation' => 'nodate'])) ?>"><?= count($probation_no_date) ?> <?= t('no end date') ?></a><?php endif; ?>
         <?php if (!$kpi_overdue): ?><span class="mut"><?= htmlspecialchars(t('Nothing overdue')) ?></span><?php endif; ?>
       </div>
     </div>
@@ -541,7 +541,7 @@ $ico = [
       </div>
       <?php endif; ?>
       <div class="mut sm" style="margin-top:10px">
-        <?php if (!$nonZero): ?><?= htmlspecialchars(t('No HR actions approved this year.')) ?><?php elseif ($zero): ?>No <?= $h(strtolower(implode(', ', array_map(fn($t) => $action_plural[$t], $zero)))) ?> this year.<?php endif; ?>
+        <?php if (!$nonZero): ?><?= htmlspecialchars(t('No HR actions approved this year.')) ?><?php elseif ($zero): ?><?= t('No') ?> <?= $h(strtolower(implode(', ', array_map(fn($t) => $action_plural[$t], $zero)))) ?> <?= t('this year.') ?><?php endif; ?>
       </div>
       <div class="foot" style="margin-top:12px">
         <a href="<?= $h($actionsPendingUrl) ?>"><?= htmlspecialchars(t('Waiting approval:')) ?> <b><?= count($pending_actions) ?></b></a>
@@ -560,7 +560,7 @@ $ico = [
         <a class="it" href="<?= $h($empUrl($b['employee_id'])) ?>" style="color:#212529"><span class="av"><?= $h($initials($b)) ?></span><span class="grow"><b><?= $h($name($b)) ?></b><span class="mut sm"><?= htmlspecialchars(t('Birthday')) ?> <?= $b['days'] === 0 ? 'today' : date('d M', $b['next']) . ' · in ' . $b['days'] . ' day' . ($b['days'] === 1 ? '' : 's') ?></span></span></a>
         <?php endforeach; ?>
         <?php foreach ($anniversaries as $a): ?>
-        <a class="it" href="<?= $h($empUrl($a['employee_id'])) ?>" style="color:#212529"><span class="av"><?= $h($initials($a)) ?></span><span class="grow"><b><?= $h($name($a)) ?></b><span class="mut sm"><?= (int)$a['years'] ?> year<?= (int)$a['years'] === 1 ? '' : 's' ?> with us on <?= date('d M', strtotime($a['hire_date'])) ?></span></span></a>
+        <a class="it" href="<?= $h($empUrl($a['employee_id'])) ?>" style="color:#212529"><span class="av"><?= $h($initials($a)) ?></span><span class="grow"><b><?= $h($name($a)) ?></b><span class="mut sm"><?= (int)$a['years'] ?> year<?= (int)$a['years'] === 1 ? '' : 's' ?> <?= t('with us on') ?> <?= date('d M', strtotime($a['hire_date'])) ?></span></span></a>
         <?php endforeach; ?>
       </div>
       <?php endif; ?>
@@ -625,14 +625,14 @@ $ico = [
         data: {
             labels: labels,
             datasets: [{
-                label: 'Salary cost',
+                label: <?= tj('Salary cost') ?>,
                 data: <?= json_encode($evp_cost) ?>,
                 yAxisID: 'yMoney',
                 borderColor: '#052c65', backgroundColor: 'rgba(5,44,101,0.06)', borderDash: [6, 4],
                 fill: true, tension: 0.3, borderWidth: 2.5,
                 pointRadius: 3, pointHoverRadius: 6, pointBackgroundColor: '#fff', pointBorderColor: '#052c65', pointBorderWidth: 2,
             }, {
-                label: 'Headcount',
+                label: <?= tj('Headcount') ?>,
                 data: <?= json_encode($evp_headcount) ?>,
                 yAxisID: 'yCount',
                 borderColor: '#0d6efd', backgroundColor: 'rgba(13,110,253,0.08)',

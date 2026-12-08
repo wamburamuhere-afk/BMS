@@ -379,7 +379,7 @@ function loadPayrollDetails() {
         $('#deductions_list').html(deductHtml);
 
         // Audit
-        $('#creator_name').text(p.creator_name || 'System');
+        $('#creator_name').text(p.creator_name || <?= tj('System') ?>);
         $('#created_at').text(p.created_at);
         
         if (p.approved_by) {
@@ -404,7 +404,7 @@ function loadPayrollDetails() {
         if (p.payment_status === 'pending') {
             btns += `<button class="btn btn-clean-blue" onclick="approveRecord(${p.payroll_id})"><?= htmlspecialchars(t('Approve Record')) ?></button>`;
         } else if (['approved', 'processing', 'partial'].includes(p.payment_status)) {
-            const btnLabel = p.payment_status === 'partial' ? 'Pay Remaining / Partial' : 'Mark as Paid';
+            const btnLabel = p.payment_status === 'partial' ? <?= tj('Pay Remaining / Partial') ?> : <?= tj('Mark as Paid') ?>;
             btns += `<button class="btn btn-clean-blue" onclick="markPaid(${p.payroll_id}, ${parseFloat(p.net_salary||0)}, ${parseFloat(p.amount_paid||0)})">${btnLabel}</button>`;
         }
         $('#action_buttons').html(btns);

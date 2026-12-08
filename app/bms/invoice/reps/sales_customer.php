@@ -54,7 +54,7 @@ try {
     // Aggregate by Customer
     $customer_data = [];
     foreach ($results as $row) {
-        $name = $row['customer_name'] ?: 'Guest / Walk-in';
+        $name = $row['customer_name'] ?: t('Guest / Walk-in');
         if (!isset($customer_data[$name])) {
             $customer_data[$name] = [
                 'name' => $name,
