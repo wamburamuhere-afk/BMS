@@ -111,7 +111,7 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>DEBIT NOTE #<?= htmlspecialchars($dn['debit_note_number']) ?></title>
+    <title><?= t('DEBIT NOTE #') ?><?= htmlspecialchars($dn['debit_note_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -174,8 +174,8 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin-bottom:20px; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= t('Print') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= t('Close') ?></button>
     </div>
 
 
@@ -184,14 +184,14 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
     <div class="blue-header">
         <div class="company-side">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
         </div>
         <div class="meta">
-            <p style="font-size:15px; font-weight:800;">DEBIT NOTE</p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($dn['debit_date'])) ?></p>
-            <p><strong>Debit Note #:</strong> <?= htmlspecialchars($dn['debit_note_number']) ?></p>
+            <p style="font-size:15px; font-weight:800;"><?= t('DEBIT NOTE') ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($dn['debit_date'])) ?></p>
+            <p><strong><?= t('Debit Note #:') ?></strong> <?= htmlspecialchars($dn['debit_note_number']) ?></p>
         </div>
     </div>
 
@@ -214,10 +214,10 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
     <!-- DEBIT TO + INFO -->
     <div class="two-col">
         <div class="band">
-            <div class="band-title">Debit To</div>
+            <div class="band-title"><?= t('Debit To') ?></div>
             <p><strong><?= htmlspecialchars($dn['supplier_name']) ?></strong></p>
             <?php if (!empty($dn['company_name'])): ?><p><?= htmlspecialchars($dn['company_name']) ?></p><?php endif; ?>
-            <?php if (!empty($dn['s_postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($dn['s_postal_address']) ?></p><?php endif; ?>
+            <?php if (!empty($dn['s_postal_address'])): ?><p><?= t('P.O. Box') ?> <?= htmlspecialchars($dn['s_postal_address']) ?></p><?php endif; ?>
             <?php if (!empty($dn['s_address'])): ?><p><?= htmlspecialchars($dn['s_address']) ?></p><?php endif; ?>
             <?php if (!empty($dn['s_phone'])): ?><p><?= htmlspecialchars($dn['s_phone']) ?></p><?php endif; ?>
             <?php if (!empty($dn['s_email'])): ?><p><?= htmlspecialchars($dn['s_email']) ?></p><?php endif; ?>
@@ -228,25 +228,25 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
             if ($stv): ?><p><?= implode(' | ', $stv) ?></p><?php endif; ?>
         </div>
         <div class="band">
-            <div class="band-title">Status</div>
+            <div class="band-title"><?= t('Status') ?></div>
             <p><strong><?= strtoupper($dn['status']) ?></strong></p>
-            <?php if (!empty($dn['return_number'])): ?><p>Ref Return: <?= htmlspecialchars($dn['return_number']) ?></p><?php endif; ?>
-            <?php if (!empty($dn['warehouse_name'])): ?><p>Returned From: <?= htmlspecialchars($dn['warehouse_name']) ?></p><?php endif; ?>
+            <?php if (!empty($dn['return_number'])): ?><p><?= t('Ref Return:') ?> <?= htmlspecialchars($dn['return_number']) ?></p><?php endif; ?>
+            <?php if (!empty($dn['warehouse_name'])): ?><p><?= t('Returned From:') ?> <?= htmlspecialchars($dn['warehouse_name']) ?></p><?php endif; ?>
         </div>
     </div>
 
     <!-- META STRIP (real fields only) -->
     <div class="meta-strip">
         <div class="band">
-            <div class="band-title">Prepared By</div>
-            <p><?= htmlspecialchars($creator_name ?: 'System') ?></p>
+            <div class="band-title"><?= t('Prepared By') ?></div>
+            <p><?= htmlspecialchars($creator_name ?: t('System')) ?></p>
         </div>
         <div class="band">
-            <div class="band-title">Currency</div>
+            <div class="band-title"><?= t('Currency') ?></div>
             <p><?= htmlspecialchars($currency) ?></p>
         </div>
         <div class="band">
-            <div class="band-title">Reason</div>
+            <div class="band-title"><?= t('Reason') ?></div>
             <p><?= !empty($dn['reason']) ? htmlspecialchars($dn['reason']) : '—' ?></p>
         </div>
     </div>
@@ -255,13 +255,13 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th>Item / Description</th>
-                <th class="text-right" style="width:70px;">Qty</th>
-                <th class="text-right" style="width:100px;">Unit Price</th>
+                <th class="text-center" style="width:38px;"><?= t('S/NO') ?></th>
+                <th class="text-center" style="width:100px;"><?= t('Product Code') ?></th>
+                <th><?= t('Item / Description') ?></th>
+                <th class="text-right" style="width:70px;"><?= t('Qty') ?></th>
+                <th class="text-right" style="width:100px;"><?= t('Unit Price') ?></th>
                 <th class="text-center" style="width:60px;">VAT</th>
-                <th class="text-right" style="width:110px;">Total (<?= $currency ?>)</th>
+                <th class="text-right" style="width:110px;"><?= t('Total (') ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -269,7 +269,7 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($it['sku']) ? htmlspecialchars($it['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($it['description'] ?? 'Item') ?></td>
+                <td><?= htmlspecialchars($it['description'] ?? t('Item')) ?></td>
                 <td class="text-right"><?= rtrim(rtrim(number_format($it['quantity'], 2), '0'), '.') ?></td>
                 <td class="text-right"><?= number_format($it['unit_price'], 2) ?></td>
                 <td class="text-center"><?= ((float)$it['tax_rate'] == 18) ? '18%' : '—' ?></td>
@@ -281,15 +281,15 @@ $accent = getSetting('print_template_color_dbn_banded', '#1f7ae0');
 
     <!-- TOTALS -->
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($dn['subtotal_amount'], 2) ?></span></div>
-        <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($dn['total_tax'], 2) ?></span></div>
-        <div class="totals-row grand-total"><span>TOTAL DEBIT:</span><span><?= $currency ?> <?= number_format($dn['grand_total'], 2) ?></span></div>
+        <div class="totals-row"><span><?= t('Subtotal:') ?></span><span><?= $currency ?> <?= number_format($dn['subtotal_amount'], 2) ?></span></div>
+        <div class="totals-row"><span><?= t('VAT (18%):') ?></span><span><?= $currency ?> <?= number_format($dn['total_tax'], 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= t('TOTAL DEBIT:') ?></span><span><?= $currency ?> <?= number_format($dn['grand_total'], 2) ?></span></div>
     </div>
 
     <!-- NOTES -->
     <div class="notes-section">
         <?php if (!empty($dn['notes'])): ?>
-        <div><strong>Notes</strong><p><?= nl2br(htmlspecialchars($dn['notes'])) ?></p></div>
+        <div><strong><?= t('Notes') ?></strong><p><?= nl2br(htmlspecialchars($dn['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

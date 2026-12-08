@@ -57,7 +57,7 @@ try {
     $pdo->commit();
 
     require_once __DIR__ . '/../../helpers.php';
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     logActivity($pdo, $_SESSION['user_id'], 'Reverse Debit Note Payment',
         "$user_name reversed the settlement for Debit Note #{$dn['debit_note_number']} (" . bmsCompanyCurrency() . " " . number_format((float)$dn['grand_total'], 2) . ")");
     if (function_exists('logAudit')) {

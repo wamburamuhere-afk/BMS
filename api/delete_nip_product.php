@@ -4,16 +4,16 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized access');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized access'));
     $user_id    = intval($_SESSION['user_id']);
 
     if (!canDelete('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to delete NIP products');
+        throw new Exception(t('Access Denied: you do not have permission to delete NIP products'));
     }
 
     $product_id = intval($_POST['product_id'] ?? 0);
-    if (!$product_id) throw new Exception('Product ID is required.');
+    if (!$product_id) throw new Exception(t('Product ID is required.'));
 
     // Phase D — project-scope gate
     if (function_exists('assertScopeForRecord')) {
@@ -23,7 +23,7 @@ try {
     $stmt = $pdo->prepare("SELECT product_id, product_name FROM products WHERE product_id = ? AND is_service = 1");
     $stmt->execute([$product_id]);
     $prod = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$prod) throw new Exception('NIP product not found.');
+    if (!$prod) throw new Exception(t('NIP product not found.'));
 
     $pdo->beginTransaction();
     $pdo->prepare("DELETE FROM product_assembly_components WHERE parent_product_id = ?")->execute([$product_id]);

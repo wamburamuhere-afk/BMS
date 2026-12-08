@@ -80,7 +80,7 @@ try {
         $subtotal += $base; $total_tax += $tax;
         $clean[] = ['pid'=>$pid,'desc'=>$desc,'qty'=>$qty,'price'=>$price,'rate'=>$rate,'tax'=>$tax,'total'=>$base+$tax];
     }
-    if (count($clean) === 0) { throw new Exception('No valid line items.'); }
+    if (count($clean) === 0) { throw new Exception(t('No valid line items.')); }
     $grand_total = $subtotal + $total_tax;
 
     $number = dn_next_number($pdo);
@@ -109,7 +109,7 @@ try {
     }
 
     require_once __DIR__ . '/../../helpers.php';
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     logActivity($pdo, $_SESSION['user_id'], 'Create Debit Note',
         "$user_name created Debit Note #$number (Total: " . number_format($grand_total, 2) . ")");
 
@@ -123,7 +123,7 @@ try {
         $att = saveNoteAttachments($pdo, 'debit_note_attachments', 'debit_note_id', $dn_id, 'debit_notes');
     } catch (Throwable $e) { error_log('debit note attachments: ' . $e->getMessage()); }
 
-    $msg = 'Debit note created successfully.';
+    $msg = t('Debit note created successfully.');
     if ($att['saved'] > 0) $msg .= " {$att['saved']} attachment(s) uploaded.";
 
     // Smart-notification: a new debit note needs attention. Fail-safe + kill-switched.

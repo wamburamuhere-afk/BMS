@@ -4,23 +4,23 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized access');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized access'));
     $user_id    = $_SESSION['user_id'];
 
     if (!canEdit('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to edit project NIP products');
+        throw new Exception(t('Access Denied: you do not have permission to edit project NIP products'));
     }
 
     $product_id = intval($_POST['product_id'] ?? 0);
     $project_id = intval($_POST['project_id'] ?? 0);
-    if (!$product_id) throw new Exception('Missing Product ID');
-    if (!$project_id) throw new Exception('Missing project_id');
+    if (!$product_id) throw new Exception(t('Missing Product ID'));
+    if (!$project_id) throw new Exception(t('Missing project_id'));
 
     // Phase D — project-scope gate
     if (function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: project not in your scope.');
+        throw new Exception(t('Access denied: project not in your scope.'));
     }
     if (function_exists('assertScopeForRecord')) {
         assertScopeForRecord('products', 'product_id', $product_id);
@@ -34,7 +34,7 @@ try {
     $curWarehouseId = $curWh->fetchColumn();
     if (!empty($curWarehouseId) && function_exists('userCan') && !userCan('warehouse', (int)$curWarehouseId)) {
         http_response_code(403);
-        throw new Exception('Access denied: this product is not in your warehouse scope.');
+        throw new Exception(t('Access denied: this product is not in your warehouse scope.'));
     }
 
     $pdo->beginTransaction();
@@ -76,7 +76,7 @@ try {
         'product_id'        => $product_id,
     ]);
 
-    if (empty(trim($_POST['product_name'] ?? ''))) throw new Exception('Product name is required');
+    if (empty(trim($_POST['product_name'] ?? ''))) throw new Exception(t('Product name is required'));
 
     $pdo->prepare("DELETE FROM product_assembly_components WHERE parent_product_id = ?")->execute([$product_id]);
 

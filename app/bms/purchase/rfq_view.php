@@ -83,7 +83,7 @@ $badge = $statusMap[$status] ?? ['class' => 'secondary', 'label' => ucfirst($sta
     <!-- PRINT HEADER -->
     <div class="d-none d-print-block text-center mb-4">
         <?php if(!empty($c_logo)): ?>
-        <div class="mb-2"><img src="<?= htmlspecialchars('../../../'.$c_logo) ?>" alt="Logo" style="max-height:80px;"></div>
+        <div class="mb-2"><img src="<?= htmlspecialchars('../../../'.$c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height:80px;"></div>
         <?php endif; ?>
         <h1 style="color:#0d6efd;font-weight:800;text-transform:uppercase;font-size:22pt;margin:0;"><?= caseFormat($c_name) ?></h1>
         <p class="small text-uppercase mb-1"><?php $we=[];if(!empty($c_web))$we[]='Web: '.caseFormat($c_web);if(!empty($c_email))$we[]='Email: '.caseFormat($c_email);echo implode(' | ',$we); ?></p>
@@ -95,7 +95,7 @@ $badge = $statusMap[$status] ?? ['class' => 'secondary', 'label' => ucfirst($sta
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 20px;"></div>
     </div>
     <div class="d-none d-print-block" style="position:fixed;bottom:0;left:0;right:0;border-top:1px solid #dee2e6;padding:5px 0;text-align:center;">
-        <small style="color:#666;font-size:8pt;"><?= caseFormat($c_name) ?> &mdash; RFQ #<?= caseFormat($rfq['rfq_number']) ?> &mdash; <?= t('Printed:') ?> <?= date('d M Y, h:i A') ?></small>
+        <small style="color:#666;font-size:8pt;"><?= caseFormat($c_name) ?> &mdash; <?= t('RFQ #') ?><?= caseFormat($rfq['rfq_number']) ?> &mdash; <?= t('Printed:') ?> <?= date('d M Y, h:i A') ?></small>
     </div>
 
     <!-- Breadcrumb -->

@@ -137,29 +137,29 @@ $nip_for_form = $pdo->query("
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>">Dashboard</a></li>
-            <li class="breadcrumb-item"><a href="<?= getUrl('purchases') ?>">Procurement</a></li>
-            <li class="breadcrumb-item active">Materials</li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('dashboard') ?>"><?= t('Dashboard') ?></a></li>
+            <li class="breadcrumb-item"><a href="<?= getUrl('purchases') ?>"><?= t('Procurement') ?></a></li>
+            <li class="breadcrumb-item active"><?= t('Materials') ?></li>
         </ol>
     </nav>
 
     <!-- Print Header -->
     <div class="d-none d-print-block text-center mb-4">
         
-        <h4 class="fw-bold text-dark text-uppercase">Materials List</h4>
-        <p class="text-muted small">Date: <?= date('d M, Y') ?></p>
+        <h4 class="fw-bold text-dark text-uppercase"><?= t('Materials List') ?></h4>
+        <p class="text-muted small"><?= t('Date:') ?> <?= date('d M, Y') ?></p>
         <hr>
     </div>
 
     <!-- Page Header -->
     <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
         <div>
-            <h2 class="fw-bold mb-1"><i class="bi bi-boxes text-primary me-2"></i>Materials</h2>
-            <p class="text-muted mb-0 small">Manage material lists for Non-Inventory Products</p>
+            <h2 class="fw-bold mb-1"><i class="bi bi-boxes text-primary me-2"></i><?= t('Materials') ?></h2>
+            <p class="text-muted mb-0 small"><?= t('Manage material lists for Non-Inventory Products') ?></p>
         </div>
         <?php if ($can_create): ?>
         <button class="btn btn-primary px-4 shadow-sm" data-bs-toggle="modal" data-bs-target="#addMaterialListModal">
-            <i class="bi bi-plus-circle me-1"></i> Add Materials
+            <i class="bi bi-plus-circle me-1"></i> <?= t('Add Materials') ?>
         </button>
         <?php endif; ?>
     </div>
@@ -169,7 +169,7 @@ $nip_for_form = $pdo->query("
         <div class="col-6 col-md-4">
             <div class="card nip-stat-card p-3">
                 <div class="d-flex justify-content-between align-items-center">
-                    <div><h4 class="mb-0"><?= $stat_total_lists ?></h4><p class="mb-0 small">Material Lists</p></div>
+                    <div><h4 class="mb-0"><?= $stat_total_lists ?></h4><p class="mb-0 small"><?= t('Material Lists') ?></p></div>
                     <i class="bi bi-list-ul fs-1 opacity-40"></i>
                 </div>
             </div>
@@ -177,7 +177,7 @@ $nip_for_form = $pdo->query("
         <div class="col-6 col-md-4">
             <div class="card nip-stat-card p-3">
                 <div class="d-flex justify-content-between align-items-center">
-                    <div><h4 class="mb-0"><?= $stat_total_nips ?></h4><p class="mb-0 small">NIPs Used</p></div>
+                    <div><h4 class="mb-0"><?= $stat_total_nips ?></h4><p class="mb-0 small"><?= t('NIPs Used') ?></p></div>
                     <i class="bi bi-boxes fs-1 opacity-40"></i>
                 </div>
             </div>
@@ -185,7 +185,7 @@ $nip_for_form = $pdo->query("
         <div class="col-6 col-md-4">
             <div class="card nip-stat-card p-3">
                 <div class="d-flex justify-content-between align-items-center">
-                    <div><h4 class="mb-0"><?= $stat_total_comps ?></h4><p class="mb-0 small">Components</p></div>
+                    <div><h4 class="mb-0"><?= $stat_total_comps ?></h4><p class="mb-0 small"><?= t('Components') ?></p></div>
                     <i class="bi bi-box-seam fs-1 opacity-40"></i>
                 </div>
             </div>
@@ -198,12 +198,12 @@ $nip_for_form = $pdo->query("
             <div class="row g-2 align-items-center">
                 <div class="col-md-<?= projectsModuleActive() ? 5 : 9 ?>">
                     <input type="text" class="form-control form-control-sm" id="mlSearch"
-                        placeholder="Search list name or number…">
+                        placeholder="<?= htmlspecialchars(t('Search list name or number…')) ?>">
                 </div>
                 <?php if (projectsModuleActive()): ?>
                 <div class="col-md-4">
                     <select class="form-select form-select-sm" id="mlFilterProject">
-                        <option value="">All Projects</option>
+                        <option value=""><?= t('All Projects') ?></option>
                         <?php foreach ($projects_list as $pr): ?>
                         <option value="<?= $pr['project_id'] ?>"><?= htmlspecialchars($pr['project_name']) ?></option>
                         <?php endforeach; ?>
@@ -220,34 +220,34 @@ $nip_for_form = $pdo->query("
     <!-- Export / Print / Show bar -->
     <div class="d-flex gap-2 mb-3 d-print-none">
         <button onclick="window.print()" style="background:#fff;border:1px solid #dee2e6;border-radius:3px;font-size:.78rem;padding:.22rem .55rem;cursor:pointer;">
-            <i class="bi bi-printer me-1"></i>Print
+            <i class="bi bi-printer me-1"></i><?= t('Print') ?>
         </button>
         <select id="mlPerPage" style="background:#fff;border:1px solid #dee2e6;border-radius:3px;font-size:.78rem;padding:.22rem .4rem;cursor:pointer;">
-            <option value="5">Show 5</option>
-            <option value="10">Show 10</option>
-            <option value="25" selected>Show 25</option>
-            <option value="50">Show 50</option>
-            <option value="100">Show 100</option>
-            <option value="-1">Show All</option>
+            <option value="5"><?= t('Show 5') ?></option>
+            <option value="10"><?= t('Show 10') ?></option>
+            <option value="25" selected><?= t('Show 25') ?></option>
+            <option value="50"><?= t('Show 50') ?></option>
+            <option value="100"><?= t('Show 100') ?></option>
+            <option value="-1"><?= t('Show All') ?></option>
         </select>
     </div>
 
     <!-- Main Table -->
     <div class="card shadow-sm border-0">
         <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center d-print-none">
-            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-list-ul me-2 text-primary"></i>Materials Records</h6>
+            <h6 class="mb-0 fw-bold text-dark"><i class="bi bi-list-ul me-2 text-primary"></i><?= t('Materials Records') ?></h6>
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0" id="mlMainTable">
                     <thead>
                         <tr>
-                            <th class="text-center ps-3" style="width:5%">S/NO</th>
-                            <th style="width:30%">Materials List Name</th>
-                            <th class="text-center" style="width:14%">Materials List No</th>
-                            <th class="text-center" style="width:16%">Project</th>
+                            <th class="text-center ps-3" style="width:5%"><?= t('S/NO') ?></th>
+                            <th style="width:30%"><?= t('Materials List Name') ?></th>
+                            <th class="text-center" style="width:14%"><?= t('Materials List No') ?></th>
+                            <th class="text-center" style="width:16%"><?= t('Project') ?></th>
                             <th class="text-center" style="width:16%"><?= wLabel('Warehouse', 'Shop') ?></th>
-                            <th class="text-center d-print-none" style="width:19%">Actions</th>
+                            <th class="text-center d-print-none" style="width:19%"><?= t('Actions') ?></th>
                         </tr>
                     </thead>
                     <tbody id="mlTableBody">
@@ -276,7 +276,7 @@ $nip_for_form = $pdo->query("
                                     <li>
                                         <a class="dropdown-item py-2"
                                            href="<?= getUrl('view_material_list') ?>?id=<?= $row['id'] ?>">
-                                            <i class="bi bi-eye text-primary me-2"></i> View
+                                            <i class="bi bi-eye text-primary me-2"></i> <?= t('View') ?>
                                         </a>
                                     </li>
                                     <?php if ($can_edit): ?>
@@ -284,7 +284,7 @@ $nip_for_form = $pdo->query("
                                     <li>
                                         <a class="dropdown-item py-2" href="javascript:void(0)"
                                            onclick="mlOpenEdit(<?= $row['id'] ?>, '<?= addslashes(htmlspecialchars($row['name'])) ?>')">
-                                            <i class="bi bi-pencil text-primary me-2"></i> Edit
+                                            <i class="bi bi-pencil text-primary me-2"></i> <?= t('Edit') ?>
                                         </a>
                                     </li>
                                     <?php endif; ?>
@@ -293,7 +293,7 @@ $nip_for_form = $pdo->query("
                                     <li>
                                         <a class="dropdown-item py-2 text-danger" href="javascript:void(0)"
                                            onclick="mlDelete(<?= $row['id'] ?>, '<?= addslashes(htmlspecialchars($row['name'])) ?>')">
-                                            <i class="bi bi-trash me-2"></i> Delete
+                                            <i class="bi bi-trash me-2"></i> <?= t('Delete') ?>
                                         </a>
                                     </li>
                                     <?php endif; ?>
@@ -305,7 +305,7 @@ $nip_for_form = $pdo->query("
                     <?php if (empty($lists_data)): ?>
                     <tr><td colspan="6" class="text-center py-5 text-muted">
                         <i class="bi bi-list-ul" style="font-size:3rem;opacity:.25;"></i>
-                        <p class="mt-3">No material lists yet. Click <strong>Add Materials</strong> to create one.</p>
+                        <p class="mt-3"><?= t('No material lists yet. Click') ?> <strong><?= t('Add Materials') ?></strong> <?= t('to create one.') ?></p>
                     </td></tr>
                     <?php endif; ?>
                     </tbody>
@@ -317,10 +317,10 @@ $nip_for_form = $pdo->query("
     <!-- Print footer — hidden on screen, shown only when printing -->
     <div class="print-footer d-none">
         <p style="margin:0 0 1px;color:#888;font-size:8px;">
-            Printed by <strong style="color:#212529;"><?= htmlspecialchars(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''))) ?></strong>
+            <?= t('Printed by') ?> <strong style="color:#212529;"><?= htmlspecialchars(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''))) ?></strong>
             on <strong style="color:#212529;"><?= date('d M, Y \a\t H:i') ?></strong>
         </p>
-        <p style="margin:0;font-weight:bold;color:#0d6efd;font-size:8px;">Powered By BJP Technologies &copy; <?= date('Y') ?>, All Rights Reserved</p>
+        <p style="margin:0;font-weight:bold;color:#0d6efd;font-size:8px;"><?= t('Powered By BJP Technologies') ?> &copy; <?= date('Y') ?><?= t(', All Rights Reserved') ?></p>
     </div>
 </div>
 
@@ -331,7 +331,7 @@ $nip_for_form = $pdo->query("
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white py-3" style="background:#0d6efd;">
-                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i>CREATE MATERIALS</h5>
+                <h5 class="modal-title fw-bold"><i class="bi bi-plus-circle me-2"></i><?= t('CREATE MATERIALS') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="addMaterialListForm" method="post" style="display:flex;flex-direction:column;overflow:hidden;flex:1 1 auto;min-height:0;">
@@ -340,26 +340,26 @@ $nip_for_form = $pdo->query("
 
                     <!-- Name -->
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Material List Name <span class="text-danger">*</span></label>
+                        <label class="form-label fw-bold small"><?= t('Material List Name') ?> <span class="text-danger">*</span></label>
                         <textarea class="form-control" name="name" id="mlAddName" rows="2" required
-                            placeholder="e.g. Foundation Materials for Block A"
+                            placeholder="<?= htmlspecialchars(t('e.g. Foundation Materials for Block A')) ?>"
                             style="resize:vertical;"></textarea>
                     </div>
 
                     <!-- List No (read-only) -->
                     <div class="mb-3">
-                        <label class="form-label fw-bold small">Materials List No</label>
+                        <label class="form-label fw-bold small"><?= t('Materials List No') ?></label>
                         <input type="text" class="form-control bg-light text-muted" id="mlAddListNo"
-                               value="" readonly placeholder="Auto-generated on save">
+                               value="" readonly placeholder="<?= htmlspecialchars(t('Auto-generated on save')) ?>">
                     </div>
 
                     <!-- Project + Warehouse (same row) -->
                     <div class="row g-3 mb-4">
                         <?php if (projectsModuleActive()): ?>
                         <div class="col-md-6">
-                            <label class="form-label fw-bold small">Select Project <span class="text-muted fw-normal">(optional)</span></label>
+                            <label class="form-label fw-bold small"><?= t('Select Project') ?> <span class="text-muted fw-normal"><?= t('(optional)') ?></span></label>
                             <select class="form-select" name="project_id" id="mlAddProjectId" onchange="mlAddProjectChanged()">
-                                <option value="">No Project (General)</option>
+                                <option value=""><?= t('No Project (General)') ?></option>
                                 <?php foreach ($projects_list as $pr): ?>
                                 <option value="<?= $pr['project_id'] ?>"><?= htmlspecialchars($pr['project_name']) ?></option>
                                 <?php endforeach; ?>
@@ -376,14 +376,14 @@ $nip_for_form = $pdo->query("
                     </div>
 
                     <!-- NIP rows -->
-                    <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i>Non-Inventory Products</h6>
+                    <h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i><?= t('Non-Inventory Products') ?></h6>
                     <div class="table-responsive rounded-3 border" style="overflow-x:auto;overflow-y:visible;">
                         <table class="table table-hover align-middle mb-0" id="mlAddTable">
                             <thead class="text-white text-center" style="background:#0d6efd;">
                                 <tr class="small">
-                                    <th style="width:50px;">S/NO</th>
-                                    <th class="text-start ps-3">Non-Inventory Product</th>
-                                    <th style="width:20%;">Quantity</th>
+                                    <th style="width:50px;"><?= t('S/NO') ?></th>
+                                    <th class="text-start ps-3"><?= t('Non-Inventory Product') ?></th>
+                                    <th style="width:20%;"><?= t('Quantity') ?></th>
                                     <th style="width:50px;"></th>
                                 </tr>
                             </thead>
@@ -392,7 +392,7 @@ $nip_for_form = $pdo->query("
                                 <tr>
                                     <td colspan="4" class="ps-3 py-3">
                                         <button type="button" class="btn btn-sm btn-outline-primary fw-bold px-3 shadow-sm" onclick="mlAddRow('add')">
-                                            <i class="bi bi-plus-circle me-1"></i> Add NIP
+                                            <i class="bi bi-plus-circle me-1"></i> <?= t('Add NIP') ?>
                                         </button>
                                     </td>
                                 </tr>
@@ -401,9 +401,9 @@ $nip_for_form = $pdo->query("
                     </div>
                 </div>
                 <div class="modal-footer bg-white border-top d-flex justify-content-between">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" id="mlAddSaveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Save Materials
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Materials') ?>
                     </button>
                 </div>
             </form>
@@ -418,7 +418,7 @@ $nip_for_form = $pdo->query("
     <div class="modal-dialog modal-xl modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header text-white py-3" style="background:#0d6efd;">
-                <h5 class="modal-title fw-bold" id="mlEditTitle"><i class="bi bi-pencil me-2"></i>EDIT MATERIALS</h5>
+                <h5 class="modal-title fw-bold" id="mlEditTitle"><i class="bi bi-pencil me-2"></i><?= t('EDIT MATERIALS') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <form id="editMaterialListForm" method="post" style="display:flex;flex-direction:column;overflow:hidden;flex:1 1 auto;min-height:0;">
@@ -426,9 +426,9 @@ $nip_for_form = $pdo->query("
                     <div class="text-center py-5"><div class="spinner-border text-primary"></div></div>
                 </div>
                 <div class="modal-footer bg-white border-top d-flex justify-content-between">
-                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light border" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                     <button type="submit" class="btn btn-primary px-4 fw-bold shadow-sm" id="mlEditSaveBtn">
-                        <i class="bi bi-check-circle me-1"></i> Save Changes
+                        <i class="bi bi-check-circle me-1"></i> <?= t('Save Changes') ?>
                     </button>
                 </div>
             </form>
@@ -481,7 +481,7 @@ function mlGetNips(warehouseId, projId) {
 }
 
 function mlBuildNipOptions(selectedId, warehouseId, projId) {
-    var html = '<option value="">— Select NIP Product —</option>';
+    var html = '<option value="">— '+<?= tj('Select NIP Product') ?>+' —</option>';
     mlGetNips(warehouseId, projId).forEach(function(n) {
         var sel = String(n.product_id) === String(selectedId) ? 'selected' : '';
         html += '<option value="' + n.product_id + '" ' + sel + '>' + n.product_name.replace(/[<>"]/g, function(c) { return {'<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }) + '</option>';
@@ -528,7 +528,7 @@ function mlAddRow(mode, product_id, quantity) {
         + '<td class="ps-3"><select name="nips[' + idx + '][product_id]" class="form-select form-select-sm ml-nip-select-' + mode + '">'
         + mlBuildNipOptions(product_id || '', whId, projId) + '</select></td>'
         + '<td><input type="number" name="nips[' + idx + '][quantity]" class="form-control form-control-sm text-end fw-bold"'
-        + ' min="0.001" step="any" value="' + (quantity || 1) + '" required placeholder="Qty"></td>'
+        + ' min="0.001" step="any" value="' + (quantity || 1) + '" required placeholder="' + <?= tj('Qty') ?> + '"></td>'
         + '<td class="text-center"><button type="button" class="btn btn-sm btn-outline-danger py-0 px-1"'
         + ' onclick="$(\'#ml-' + mode + '-row-' + idx + '\').remove(); mlRenumber(\'' + mode + '\');"><i class="bi bi-trash"></i></button></td>'
         + '</tr>';
@@ -544,7 +544,7 @@ function mlRenumber(mode) {
 // ── Edit modal ────────────────────────────────────────────────────────────────
 function mlOpenEdit(id, name) {
     mlEditRowIdx = 0;
-    $('#mlEditTitle').html('<i class="bi bi-pencil me-2"></i>EDIT: ' + name);
+    $('#mlEditTitle').html('<i class="bi bi-pencil me-2"></i>'+<?= tj('EDIT:') ?>+' ' + name);
     $('#mlEditBody').html('<div class="text-center py-5"><div class="spinner-border text-primary"></div></div>');
     new bootstrap.Modal(document.getElementById('editMaterialListModal')).show();
 
@@ -554,58 +554,58 @@ function mlOpenEdit(id, name) {
         var projId = parseInt(l.project_id)   || 0;
         var whId   = parseInt(l.warehouse_id) || 0;
 
-        var projOpts = '<option value="">No Project (General)</option>';
+        var projOpts = '<option value="">'+<?= tj('No Project (General)') ?>+'</option>';
         ALL_PROJECTS.forEach(function(pr) {
             projOpts += '<option value="' + pr.project_id + '"' + (parseInt(pr.project_id) === projId ? ' selected' : '') + '>' + pr.project_name + '</option>';
         });
 
         var projFieldHtml = NIP_PROJECTS_ACTIVE
-            ? ('<div class="col-md-6"><label class="form-label fw-bold small">Select Project <span class="text-muted fw-normal">(optional)</span></label>'
+            ? ('<div class="col-md-6"><label class="form-label fw-bold small">'+<?= tj('Select Project') ?>+' <span class="text-muted fw-normal">'+<?= tj('(optional)') ?>+'</span></label>'
                + '<select class="form-select" name="project_id" id="mlEditProjectId" onchange="mlEditProjectChanged()">' + projOpts + '</select></div>')
             : '';
         var bodyHtml = '<div id="mlEditMsg" class="mb-3"></div>'
             + '<input type="hidden" name="id" value="' + l.id + '">'
-            + '<div class="mb-3"><label class="form-label fw-bold small">Material List Name <span class="text-danger">*</span></label>'
+            + '<div class="mb-3"><label class="form-label fw-bold small">'+<?= tj('Material List Name') ?>+' <span class="text-danger">*</span></label>'
             + '<textarea class="form-control" name="name" id="mlEditName" rows="2" required style="resize:vertical;">' + l.name.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</textarea></div>'
-            + '<div class="mb-3"><label class="form-label fw-bold small">Materials List No</label>'
+            + '<div class="mb-3"><label class="form-label fw-bold small">'+<?= tj('Materials List No') ?>+'</label>'
             + '<input type="text" class="form-control bg-light text-muted" value="' + l.list_no + '" readonly></div>'
             + '<div class="row g-3 mb-4">'
             + projFieldHtml
             + '<div class="col-md-' + (NIP_PROJECTS_ACTIVE ? 6 : 12) + '"><label class="form-label fw-bold small">' + <?= json_encode(wLabel('Select Warehouse', 'Select Shop')) ?> + '</label>'
             + '<select class="form-select" name="warehouse_id" id="mlEditWarehouseId" onchange="mlEditWarehouseChanged()">'
             + mlBuildWarehouseOptions(whId, projId) + '</select></div></div>'
-            + '<h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i>Non-Inventory Products</h6>'
+            + '<h6 class="fw-bold small text-uppercase text-muted mb-2"><i class="bi bi-list-ul me-1"></i>'+<?= tj('Non-Inventory Products') ?>+'</h6>'
             + '<div class="table-responsive rounded-3 border"><table class="table table-hover align-middle mb-0">'
             + '<thead class="text-white text-center" style="background:#0d6efd;"><tr class="small">'
-            + '<th style="width:50px;">S/NO</th><th class="text-start ps-3">Non-Inventory Product</th>'
-            + '<th style="width:20%;">Quantity</th><th style="width:50px;"></th></tr></thead>'
+            + '<th style="width:50px;">'+<?= tj('S/NO') ?>+'</th><th class="text-start ps-3">'+<?= tj('Non-Inventory Product') ?>+'</th>'
+            + '<th style="width:20%;">'+<?= tj('Quantity') ?>+'</th><th style="width:50px;"></th></tr></thead>'
             + '<tbody id="mlEditTbody"></tbody>'
             + '<tfoot class="bg-light"><tr><td colspan="4" class="ps-3 py-3">'
             + '<button type="button" class="btn btn-sm btn-outline-primary fw-bold px-3 shadow-sm" onclick="mlAddRow(\'edit\')">'
-            + '<i class="bi bi-plus-circle me-1"></i> Add NIP</button></td></tr></tfoot></table></div>';
+            + '<i class="bi bi-plus-circle me-1"></i> '+<?= tj('Add NIP') ?>+'</button></td></tr></tfoot></table></div>';
 
         $('#mlEditBody').html(bodyHtml);
         (l.nips || []).forEach(function(n) { mlAddRow('edit', n.nip_product_id, n.quantity); });
         if (!l.nips || l.nips.length === 0) mlAddRow('edit');
-    }).fail(function() { $('#mlEditBody').html('<div class="alert alert-danger">Failed to load. Try again.</div>'); });
+    }).fail(function() { $('#mlEditBody').html('<div class="alert alert-danger">'+<?= tj('Failed to load. Try again.') ?>+'</div>'); });
 }
 
 // ── Delete ────────────────────────────────────────────────────────────────────
 function mlDelete(id, name) {
     Swal.fire({
-        title: 'Delete Material List?',
-        html: '<p>Delete <strong>' + name + '</strong>?</p><p class="text-danger small fw-bold">All NIP assignments will be removed. This cannot be undone.</p>',
-        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: 'Yes, Delete'
+        title: <?= tj('Delete Material List?') ?>,
+        html: '<p>'+<?= tj('Delete') ?>+' <strong>' + name + '</strong>?</p><p class="text-danger small fw-bold">'+<?= tj('All NIP assignments will be removed. This cannot be undone.') ?>+'</p>',
+        icon: 'warning', showCancelButton: true, confirmButtonColor: '#dc3545', confirmButtonText: <?= tj('Yes, Delete') ?>
     }).then(function(r) {
         if (!r.isConfirmed) return;
         $.post(NIP_URL + '/api/delete_material_list.php', { id: id }, function(res) {
             if (res && res.success) {
-                Swal.fire({ icon: 'success', title: 'Deleted', text: res.message, timer: 1800, showConfirmButton: false });
+                Swal.fire({ icon: 'success', title: <?= tj('Deleted') ?>, text: res.message, timer: 1800, showConfirmButton: false });
                 setTimeout(function() { location.reload(); }, 1900);
             } else {
-                Swal.fire({ icon: 'error', title: 'Error', text: (res && res.message) || 'Server error.' });
+                Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: (res && res.message) || <?= tj('Server error.') ?> });
             }
-        }, 'json').fail(function() { Swal.fire({ icon: 'error', title: 'Error', text: 'Server error.' }); });
+        }, 'json').fail(function() { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Server error.') ?> }); });
     });
 }
 
@@ -622,7 +622,7 @@ $(function() {
 
     // DataTables init — skip when only the empty-state colspan row is present
     if ($('#mlMainTable tbody tr td[colspan]').length > 0) {
-        $('#mlCountLabel').text('0 lists');
+        $('#mlCountLabel').text(<?= tj('0 lists') ?>);
     } else {
     mlTable = $('#mlMainTable').DataTable({
         pageLength: 25,
@@ -630,7 +630,7 @@ $(function() {
         dom: 'rtip',
         order: [[0,'asc']],
         columnDefs: [{ orderable: false, targets: 5 }, $.extend({ targets: 0 }, BMSSerial.column())],
-        language: { paginate: { previous: 'Prev', next: 'Next' }, info: 'Showing _START_–_END_ of _TOTAL_' },
+        language: { paginate: { previous: <?= tj('Prev') ?>, next: <?= tj('Next') ?> }, info: <?= tj('Showing _START_–_END_ of _TOTAL_') ?> },
         drawCallback: function() {
             var info = this.api().page.info();
             $('#mlCountLabel').text(info.recordsDisplay + ' lists');
@@ -664,25 +664,25 @@ $(function() {
     $('#addMaterialListForm').on('submit', function(e) {
         e.preventDefault();
         var name = $('#mlAddName').val().trim();
-        if (!name) { $('#mlAddMsg').html('<div class="alert alert-danger py-2">Material List Name is required.</div>'); return; }
+        if (!name) { $('#mlAddMsg').html('<div class="alert alert-danger py-2">'+<?= tj('Material List Name is required.') ?>+'</div>'); return; }
         var hasNip = false;
         $('#mlAddTbody .ml-nip-select-add').each(function() { if ($(this).val()) hasNip = true; });
-        if (!hasNip) { $('#mlAddMsg').html('<div class="alert alert-danger py-2">Select at least one Non-Inventory Product.</div>'); return; }
-        var $btn = $('#mlAddSaveBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Saving…');
+        if (!hasNip) { $('#mlAddMsg').html('<div class="alert alert-danger py-2">'+<?= tj('Select at least one Non-Inventory Product.') ?>+'</div>'); return; }
+        var $btn = $('#mlAddSaveBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>'+<?= tj('Saving…') ?>+'');
         fetch(NIP_URL + '/api/create_material_list.php', { method: 'POST', body: new FormData(this) })
             .then(function(r) { return r.json(); })
             .then(function(res) {
-                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Materials');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Materials') ?>+'');
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('addMaterialListModal')).hide();
-                    Swal.fire({ icon: 'success', title: 'Created!', text: res.message, timer: 2000, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Created!') ?>, text: res.message, timer: 2000, showConfirmButton: false });
                     setTimeout(function() { location.reload(); }, 2100);
                 } else {
                     $('#mlAddMsg').html('<div class="alert alert-danger py-2">' + res.message + '</div>');
                 }
             }).catch(function() {
-                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Materials');
-                $('#mlAddMsg').html('<div class="alert alert-danger py-2">Server error. Try again.</div>');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Materials') ?>+'');
+                $('#mlAddMsg').html('<div class="alert alert-danger py-2">'+<?= tj('Server error. Try again.') ?>+'</div>');
             });
     });
 
@@ -690,25 +690,25 @@ $(function() {
     $('#editMaterialListForm').on('submit', function(e) {
         e.preventDefault();
         var name = $('#mlEditName').val().trim();
-        if (!name) { $('#mlEditMsg').html('<div class="alert alert-danger py-2">Material List Name is required.</div>'); return; }
+        if (!name) { $('#mlEditMsg').html('<div class="alert alert-danger py-2">'+<?= tj('Material List Name is required.') ?>+'</div>'); return; }
         var hasNip = false;
         $('#mlEditTbody .ml-nip-select-edit').each(function() { if ($(this).val()) hasNip = true; });
-        if (!hasNip) { $('#mlEditMsg').html('<div class="alert alert-danger py-2">Select at least one Non-Inventory Product.</div>'); return; }
-        var $btn = $('#mlEditSaveBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Saving…');
+        if (!hasNip) { $('#mlEditMsg').html('<div class="alert alert-danger py-2">'+<?= tj('Select at least one Non-Inventory Product.') ?>+'</div>'); return; }
+        var $btn = $('#mlEditSaveBtn').prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>'+<?= tj('Saving…') ?>+'');
         fetch(NIP_URL + '/api/update_material_list.php', { method: 'POST', body: new FormData(this) })
             .then(function(r) { return r.json(); })
             .then(function(res) {
-                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Changes');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Changes') ?>+'');
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('editMaterialListModal')).hide();
-                    Swal.fire({ icon: 'success', title: 'Updated!', text: res.message, timer: 2000, showConfirmButton: false });
+                    Swal.fire({ icon: 'success', title: <?= tj('Updated!') ?>, text: res.message, timer: 2000, showConfirmButton: false });
                     setTimeout(function() { location.reload(); }, 2100);
                 } else {
                     $('#mlEditMsg').html('<div class="alert alert-danger py-2">' + res.message + '</div>');
                 }
             }).catch(function() {
-                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> Save Changes');
-                $('#mlEditMsg').html('<div class="alert alert-danger py-2">Server error. Try again.</div>');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Changes') ?>+'');
+                $('#mlEditMsg').html('<div class="alert alert-danger py-2">'+<?= tj('Server error. Try again.') ?>+'</div>');
             });
     });
 });

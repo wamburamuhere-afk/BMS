@@ -20,7 +20,7 @@ if (!canReview('dn')) {
 try {
     global $pdo;
     $delivery_id = isset($_POST['delivery_id']) ? intval($_POST['delivery_id']) : 0;
-    if (!$delivery_id) throw new Exception("Invalid Delivery Note ID");
+    if (!$delivery_id) throw new Exception(t('Invalid Delivery Note ID'));
 
     // Phase E — project-scope gate
     if (function_exists('assertScopeForRecord')) {
@@ -32,7 +32,7 @@ try {
     $stmt = $pdo->prepare("SELECT delivery_number, status FROM deliveries WHERE delivery_id = ? FOR UPDATE");
     $stmt->execute([$delivery_id]);
     $dn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) throw new Exception("Delivery Note not found");
+    if (!$dn) throw new Exception(t('Delivery Note not found'));
 
     assertReviewable($dn['status']);
 

@@ -37,19 +37,19 @@ try {
     $order_id         = intval($_POST['order_id'] ?? 0) ?: null;
     $user_id          = $_SESSION['user_id'];
 
-    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? 'Shop is required.' : 'Warehouse is required.');
+    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? t('Shop is required.') : t('Warehouse is required.'));
 
     // Phase C — when project_id is supplied, it must be in user scope.
     if ($project_id && !userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
-    $party_label = $party_type === 'subcontractor' ? 'Sub-contractor' : ($party_type === 'customer' ? 'Customer' : 'Supplier');
+    $party_label = $party_type === 'subcontractor' ? t('Sub-contractor') : ($party_type === 'customer' ? t('Customer') : t('Supplier'));
     if ($party_id <= 0) {
         throw new Exception($party_label . ' is required.');
     }
-    if (empty($items)) throw new Exception('At least one item is required.');
+    if (empty($items)) throw new Exception(t('At least one item is required.'));
 
     // A customer-party outbound DN may optionally reference an approved/
     // partially-fulfilled LPO and/or an approved/processing/shipped Sales
@@ -61,24 +61,24 @@ try {
             $lpoChk = $pdo->prepare("SELECT customer_id, status FROM customer_lpos WHERE lpo_id = ? AND status != 'deleted'");
             $lpoChk->execute([$customer_lpo_id]);
             $lpoRow = $lpoChk->fetch(PDO::FETCH_ASSOC);
-            if (!$lpoRow) throw new Exception('Linked LPO not found.');
+            if (!$lpoRow) throw new Exception(t('Linked LPO not found.'));
             if (!in_array($lpoRow['status'], ['approved', 'partially_fulfilled'], true)) {
-                throw new Exception('The linked LPO must be approved or partially fulfilled.');
+                throw new Exception(t('The linked LPO must be approved or partially fulfilled.'));
             }
             if ((int)$lpoRow['customer_id'] !== $party_id) {
-                throw new Exception('Customer does not match the linked LPO.');
+                throw new Exception(t('Customer does not match the linked LPO.'));
             }
         }
         if ($order_id) {
             $soChk = $pdo->prepare("SELECT customer_id, status FROM sales_orders WHERE sales_order_id = ?");
             $soChk->execute([$order_id]);
             $soRow = $soChk->fetch(PDO::FETCH_ASSOC);
-            if (!$soRow) throw new Exception('Linked Sales Order not found.');
+            if (!$soRow) throw new Exception(t('Linked Sales Order not found.'));
             if (!in_array($soRow['status'], ['approved', 'processing', 'shipped'], true)) {
-                throw new Exception('The linked Sales Order must be approved, processing, or shipped.');
+                throw new Exception(t('The linked Sales Order must be approved, processing, or shipped.'));
             }
             if ((int)$soRow['customer_id'] !== $party_id) {
-                throw new Exception('Customer does not match the linked Sales Order.');
+                throw new Exception(t('Customer does not match the linked Sales Order.'));
             }
         }
     }
@@ -91,7 +91,7 @@ try {
 
     // Record DN (inbound): the number on the supplier's physical note is mandatory.
     if ($dn_type === 'inbound' && $manual_dn === '') {
-        throw new Exception("Please enter the supplier's Delivery Note number.");
+        throw new Exception(t('Please enter the supplier\'s Delivery Note number.'));
     }
 
     // Validate the counterparty against the correct table
@@ -104,16 +104,16 @@ try {
     }
     $chk->execute([$party_id]);
     if (!$chk->fetch()) {
-        throw new Exception('Invalid or inactive ' . strtolower($party_label) . '.');
+        throw new Exception(t('Invalid or inactive ') . strtolower($party_label) . '.');
     }
 
     // Validate warehouse
     $wh = $pdo->prepare("SELECT warehouse_id FROM warehouses WHERE warehouse_id = ? AND status = 'active'");
     $wh->execute([$warehouse_id]);
-    if (!$wh->fetch()) throw new Exception('Invalid or inactive warehouse.');
+    if (!$wh->fetch()) throw new Exception(t('Invalid or inactive warehouse.'));
     if (!userCan('warehouse', $warehouse_id)) {
         http_response_code(403);
-        throw new Exception(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     // Validate items — block non-inventory services
@@ -121,8 +121,8 @@ try {
     foreach ($items as &$item) {
         $item['product_id'] = intval($item['product_id']);
         $item['quantity']   = floatval($item['quantity']);
-        if ($item['product_id'] <= 0) throw new Exception('Invalid product in items.');
-        if ($item['quantity'] <= 0)   throw new Exception('Quantity must be greater than 0.');
+        if ($item['product_id'] <= 0) throw new Exception(t('Invalid product in items.'));
+        if ($item['quantity'] <= 0)   throw new Exception(t('Quantity must be greater than 0.'));
 
         $prod = $pdo->prepare("SELECT is_service, track_inventory, unit, product_name FROM products WHERE product_id = ?");
         $prod->execute([$item['product_id']]);
@@ -137,9 +137,9 @@ try {
         // belong to the linked Sales Order (defense against a tampered request).
         $item['order_item_id'] = !empty($item['order_item_id']) ? intval($item['order_item_id']) : null;
         if ($item['order_item_id']) {
-            if (!$soItemChk) throw new Exception('order_item_id supplied without a linked Sales Order.');
+            if (!$soItemChk) throw new Exception(t('order_item_id supplied without a linked Sales Order.'));
             $soItemChk->execute([$item['order_item_id'], $order_id]);
-            if (!$soItemChk->fetch()) throw new Exception('One of the items does not belong to the linked Sales Order.');
+            if (!$soItemChk->fetch()) throw new Exception(t('One of the items does not belong to the linked Sales Order.'));
         }
     }
     unset($item);
@@ -150,10 +150,10 @@ try {
     // otherwise the reference-document attachment stays optional.
     $att_pairs = dn_collect_attachment_pairs();
     if ($dn_type === 'inbound' && count($att_pairs) === 0) {
-        throw new Exception("Please attach at least one scan of the supplier's Delivery Note.");
+        throw new Exception(t('Please attach at least one scan of the supplier\'s Delivery Note.'));
     }
     if ($dn_type === 'outbound' && !$project_id && count($att_pairs) === 0) {
-        throw new Exception('This Delivery Note has no Project, so at least one reference-document attachment is required.');
+        throw new Exception(t('This Delivery Note has no Project, so at least one reference-document attachment is required.'));
     }
 
     // Internal reference number — company-prefixed sequential (BFS-DN-0001).
@@ -165,7 +165,7 @@ try {
     $pdo->beginTransaction();
 
     $user_name = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
-    $user_role = $_SESSION['user_role'] ?? 'Staff';
+    $user_role = $_SESSION['user_role'] ?? t('Staff');
 
     $supplier_id      = ($party_type === 'supplier')      ? $party_id : null;
     $subcontractor_id = ($party_type === 'subcontractor') ? $party_id : null;

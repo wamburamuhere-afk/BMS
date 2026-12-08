@@ -45,7 +45,7 @@ try {
         $subtotal += $base; $total_tax += $tax;
         $clean[] = ['pid'=>$pid,'desc'=>$desc,'qty'=>$qty,'price'=>$price,'rate'=>$rate,'tax'=>$tax,'total'=>$base+$tax];
     }
-    if (count($clean) === 0) { throw new Exception('No valid line items.'); }
+    if (count($clean) === 0) { throw new Exception(t('No valid line items.')); }
     $grand_total = $subtotal + $total_tax;
 
     $pdo->prepare("
@@ -66,7 +66,7 @@ try {
     }
 
     require_once __DIR__ . '/../../helpers.php';
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     logActivity($pdo, $_SESSION['user_id'], 'Update Debit Note',
         "$user_name updated Debit Note #{$dn['debit_note_number']} (Total: " . number_format($grand_total, 2) . ")");
 
@@ -80,7 +80,7 @@ try {
         $att = saveNoteAttachments($pdo, 'debit_note_attachments', 'debit_note_id', $id, 'debit_notes');
     } catch (Throwable $e) { error_log('debit note attachments (update): ' . $e->getMessage()); }
 
-    $msg = 'Debit note updated successfully.';
+    $msg = t('Debit note updated successfully.');
     if ($att['saved'] > 0) $msg .= " {$att['saved']} attachment(s) uploaded.";
     echo json_encode(['success' => true, 'message' => $msg, 'attachment_errors' => $att['errors']]);
 } catch (Exception $e) {

@@ -166,20 +166,20 @@ try {
         // Actions call back into assets/js/tables/bms-purchase-returns-table.js,
         // which resolves the owning table from the clicked element — so this one
         // block of HTML drives the module page and the supplier-details tab alike.
-        $actions .= '<li><a class="dropdown-item" href="#" onclick="return BMSReturnsTable.act(this,\'view\',' . $row['purchase_return_id'] . ')"><i class="bi bi-eye"></i> View Details</a></li>';
+        $actions .= '<li><a class="dropdown-item" href="#" onclick="return BMSReturnsTable.act(this,\'view\',' . $row['purchase_return_id'] . ')"><i class="bi bi-eye"></i> ' . t('View Details') . '</a></li>';
 
         // Print, with a chevron toggle revealing the alternate templates (hidden by
         // default) — the plain "Print" link still opens the default template directly.
         $rid = $row['purchase_return_id'];
         $actions .= '<li>';
         $actions .= '<div class="d-flex align-items-center dropdown-item py-0 pe-1">';
-        $actions .= '<a class="flex-grow-1 py-2 text-decoration-none text-dark" href="' . getUrl('print_purchase_return') . '?id=' . $rid . '" target="_blank"><i class="bi bi-printer"></i> Print</a>';
-        $actions .= '<button type="button" class="btn btn-sm border-0 p-1 text-muted" title="Choose a different template" onclick="event.stopPropagation(); event.preventDefault(); $(\'#retTplSub' . $rid . '\').toggleClass(\'d-none\'); $(this).find(\'i\').toggleClass(\'bi-chevron-down bi-chevron-up\');"><i class="bi bi-chevron-down"></i></button>';
+        $actions .= '<a class="flex-grow-1 py-2 text-decoration-none text-dark" href="' . getUrl('print_purchase_return') . '?id=' . $rid . '" target="_blank"><i class="bi bi-printer"></i> ' . t('Print') . '</a>';
+        $actions .= '<button type="button" class="btn btn-sm border-0 p-1 text-muted" title="' . htmlspecialchars(t('Choose a different template'), ENT_QUOTES, 'UTF-8') . '" onclick="event.stopPropagation(); event.preventDefault(); $(\'#retTplSub' . $rid . '\').toggleClass(\'d-none\'); $(this).find(\'i\').toggleClass(\'bi-chevron-down bi-chevron-up\');"><i class="bi bi-chevron-down"></i></button>';
         $actions .= '</div>';
         $actions .= '<ul class="list-unstyled ms-4 mb-1 d-none" id="retTplSub' . $rid . '">';
-        $actions .= '<li><a class="dropdown-item py-1 small text-muted" href="' . getUrl('print_purchase_return_navy') . '?id=' . $rid . '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>Navy Template</a></li>';
-        $actions .= '<li><a class="dropdown-item py-1 small text-muted" href="' . getUrl('print_purchase_return_corporate') . '?id=' . $rid . '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>Corporate Template</a></li>';
-        $actions .= '<li><a class="dropdown-item py-1 small text-muted" href="' . getUrl('print_purchase_return_banded') . '?id=' . $rid . '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>Banded Template</a></li>';
+        $actions .= '<li><a class="dropdown-item py-1 small text-muted" href="' . getUrl('print_purchase_return_navy') . '?id=' . $rid . '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>' . t('Navy Template') . '</a></li>';
+        $actions .= '<li><a class="dropdown-item py-1 small text-muted" href="' . getUrl('print_purchase_return_corporate') . '?id=' . $rid . '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>' . t('Corporate Template') . '</a></li>';
+        $actions .= '<li><a class="dropdown-item py-1 small text-muted" href="' . getUrl('print_purchase_return_banded') . '?id=' . $rid . '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>' . t('Banded Template') . '</a></li>';
         $actions .= '</ul>';
         $actions .= '</li>';
 
@@ -188,32 +188,32 @@ try {
         // workflow_signatures row + reviewed_by/approved_by stamps are captured.
         if ($row['status'] == 'pending') {
             if (canCreate('purchase_returns')) {
-                $actions .= '<li><a class="dropdown-item" href="#" onclick="return BMSReturnsTable.act(this,\'edit\',' . $row['purchase_return_id'] . ')"><i class="bi bi-pencil"></i> Edit Return</a></li>';
+                $actions .= '<li><a class="dropdown-item" href="#" onclick="return BMSReturnsTable.act(this,\'edit\',' . $row['purchase_return_id'] . ')"><i class="bi bi-pencil"></i> ' . t('Edit Return') . '</a></li>';
             }
             if (canReview('purchase_returns')) {
-                $actions .= '<li><a class="dropdown-item text-warning" href="#" onclick="return BMSReturnsTable.act(this,\'review\',' . $row['purchase_return_id'] . ')"><i class="bi bi-send-check"></i> Send for Review</a></li>';
+                $actions .= '<li><a class="dropdown-item text-warning" href="#" onclick="return BMSReturnsTable.act(this,\'review\',' . $row['purchase_return_id'] . ')"><i class="bi bi-send-check"></i> ' . t('Send for Review') . '</a></li>';
             }
         }
 
         if ($row['status'] == 'reviewed' && canApprove('purchase_returns')) {
-            $actions .= '<li><a class="dropdown-item text-success" href="#" onclick="return BMSReturnsTable.act(this,\'approve\',' . $row['purchase_return_id'] . ')"><i class="bi bi-check-circle"></i> Approve</a></li>';
+            $actions .= '<li><a class="dropdown-item text-success" href="#" onclick="return BMSReturnsTable.act(this,\'approve\',' . $row['purchase_return_id'] . ')"><i class="bi bi-check-circle"></i> ' . t('Approve') . '</a></li>';
         }
 
         if ($row['status'] == 'approved' && canCreate('purchase_returns')) {
-            $actions .= '<li><a class="dropdown-item text-success" href="#" onclick="return BMSReturnsTable.act(this,\'status\',' . $row['purchase_return_id'] . ',\'completed\')"><i class="bi bi-check2-all"></i> Mark as Completed</a></li>';
+            $actions .= '<li><a class="dropdown-item text-success" href="#" onclick="return BMSReturnsTable.act(this,\'status\',' . $row['purchase_return_id'] . ',\'completed\')"><i class="bi bi-check2-all"></i> ' . t('Mark as Completed') . '</a></li>';
         }
 
         if (in_array($row['status'], ['pending', 'reviewed', 'approved']) && canCreate('purchase_returns')) {
-            $actions .= '<li><a class="dropdown-item text-warning" href="#" onclick="return BMSReturnsTable.act(this,\'status\',' . $row['purchase_return_id'] . ',\'cancelled\')"><i class="bi bi-x-octagon"></i> Cancel</a></li>';
+            $actions .= '<li><a class="dropdown-item text-warning" href="#" onclick="return BMSReturnsTable.act(this,\'status\',' . $row['purchase_return_id'] . ',\'cancelled\')"><i class="bi bi-x-octagon"></i> ' . t('Cancel') . '</a></li>';
         }
 
         if ($row['status'] == 'pending' && canCreate('purchase_returns')) {
-            $actions .= '<li><a class="dropdown-item text-danger" href="#" onclick="return BMSReturnsTable.act(this,\'status\',' . $row['purchase_return_id'] . ',\'rejected\')"><i class="bi bi-x-circle"></i> Reject</a></li>';
+            $actions .= '<li><a class="dropdown-item text-danger" href="#" onclick="return BMSReturnsTable.act(this,\'status\',' . $row['purchase_return_id'] . ',\'rejected\')"><i class="bi bi-x-circle"></i> ' . t('Reject') . '</a></li>';
         }
         
         if (hasPermission('delete_purchase_returns')) {
              $actions .= '<li><hr class="dropdown-divider"></li>';
-             $actions .= '<li><a class="dropdown-item text-danger" href="#" onclick="return BMSReturnsTable.act(this,\'delete\',' . $row['purchase_return_id'] . ')"><i class="bi bi-trash"></i> Delete</a></li>';
+             $actions .= '<li><a class="dropdown-item text-danger" href="#" onclick="return BMSReturnsTable.act(this,\'delete\',' . $row['purchase_return_id'] . ')"><i class="bi bi-trash"></i> ' . t('Delete') . '</a></li>';
         }
 
         $actions .= '</ul></div>';

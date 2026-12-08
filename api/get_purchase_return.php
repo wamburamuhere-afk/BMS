@@ -45,7 +45,7 @@ try {
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$return) {
-        throw new Exception("Return not found");
+        throw new Exception(t('Return not found'));
     }
 
     // Fetch Items with product names if available

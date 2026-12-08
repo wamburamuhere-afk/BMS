@@ -5,23 +5,23 @@ global $pdo;
 
 try {
     if (!isset($_SESSION['user_id'])) {
-        throw new Exception('Unauthorized access');
+        throw new Exception(t('Unauthorized access'));
     }
     $user_id      = intval($_SESSION['user_id']);
 
     if (!canDelete('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to delete NIP components');
+        throw new Exception(t('Access Denied: you do not have permission to delete NIP components'));
     }
 
     $component_id = intval($_POST['component_id'] ?? 0);
-    if (!$component_id) throw new Exception('Component ID is required.');
+    if (!$component_id) throw new Exception(t('Component ID is required.'));
 
     // Fetch the component to get the parent product ID
     $stmt = $pdo->prepare("SELECT id, parent_product_id FROM product_assembly_components WHERE id = ?");
     $stmt->execute([$component_id]);
     $comp = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$comp) throw new Exception('Component not found.');
+    if (!$comp) throw new Exception(t('Component not found.'));
 
     $parent_id = intval($comp['parent_product_id']);
 

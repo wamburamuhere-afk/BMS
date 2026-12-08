@@ -13,7 +13,7 @@ if (!canDelete('dn')) {
 try {
     $delivery_id = intval($_POST['delivery_id'] ?? 0);
     $user_id     = $_SESSION['user_id'];
-    if ($delivery_id <= 0) throw new Exception('Invalid DN ID.');
+    if ($delivery_id <= 0) throw new Exception(t('Invalid DN ID.'));
 
     // Phase C — block deletes against DNs on projects not in user scope
     assertScopeForRecord('deliveries', 'delivery_id', $delivery_id);
@@ -21,9 +21,9 @@ try {
     $dn = $pdo->prepare("SELECT * FROM deliveries WHERE delivery_id = ?");
     $dn->execute([$delivery_id]);
     $dn = $dn->fetch(PDO::FETCH_ASSOC);
-    if (!$dn) throw new Exception('Delivery Note not found.');
+    if (!$dn) throw new Exception(t('Delivery Note not found.'));
     if (!isAdmin() && !in_array($dn['status'], ['draft','pending','cancelled'])) {
-        throw new Exception('Only draft, pending, or cancelled DNs can be deleted.');
+        throw new Exception(t('Only draft, pending, or cancelled DNs can be deleted.'));
     }
 
     $pdo->beginTransaction();

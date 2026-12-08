@@ -19,7 +19,7 @@ try {
     $returnId = $_POST['return_id'] ?? 0;
     
     if (!$returnId) {
-        throw new Exception("Invalid ID");
+        throw new Exception(t('Invalid ID'));
     }
 
     // Phase E — project-scope gate
@@ -33,7 +33,7 @@ try {
     $status = $stmt->fetchColumn();
 
     if (!in_array($status, ['pending', 'rejected', 'cancelled'])) {
-        throw new Exception("Cannot delete an approved or completed return");
+        throw new Exception(t('Cannot delete an approved or completed return'));
     }
 
     $pdo->beginTransaction();

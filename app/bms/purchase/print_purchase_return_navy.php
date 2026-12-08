@@ -98,7 +98,7 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Purchase Return #<?= htmlspecialchars($return['return_number']) ?></title>
+    <title><?= t('Purchase Return #') ?><?= htmlspecialchars($return['return_number']) ?></title>
     <style>
         :root { --accent: <?= htmlspecialchars($accent) ?>; }
         * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -176,8 +176,8 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
 <body onload="bmsAutoFitPrint()">
 
     <div class="no-print" style="margin:20px 0; display:flex; gap:8px;">
-        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;">Print</button>
-        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;">Close</button>
+        <button onclick="window.print()" style="padding:6px 16px; cursor:pointer;"><?= t('Print') ?></button>
+        <button onclick="window.close()" style="padding:6px 16px; cursor:pointer;"><?= t('Close') ?></button>
     </div>
 
 
@@ -186,13 +186,13 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
     <div class="navy-header">
         <div class="company-side">
             <?php if (!empty($comp['logo'])): ?>
-            <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+            <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
             <?php endif; ?>
             <div>
                 <h1><?= htmlspecialchars($comp['name']) ?></h1>
                 <?php if (!empty($comp['address'])): ?><p><?= htmlspecialchars($comp['address']) ?></p><?php endif; ?>
-                <?php if (!empty($comp['postal_address'])): ?><p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
-                <?php if (!empty($comp['phone'])): ?><p>Phone: <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
+                <?php if (!empty($comp['postal_address'])): ?><p><?= t('P.O. Box') ?> <?= htmlspecialchars($comp['postal_address']) ?></p><?php endif; ?>
+                <?php if (!empty($comp['phone'])): ?><p><?= t('Phone:') ?> <?= htmlspecialchars($comp['phone']) ?></p><?php endif; ?>
                 <?php
                 $we = [];
                 if (!empty($comp['website'])) $we[] = 'Web: ' . htmlspecialchars($comp['website']);
@@ -206,17 +206,17 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
             </div>
         </div>
         <div class="ret-side">
-            <h2>PURCHASE RETURN</h2>
-            <p><strong>Return #:</strong> <?= htmlspecialchars($return['return_number']) ?></p>
-            <p><strong>Date:</strong> <?= date('d M Y', strtotime($return['return_date'])) ?></p>
-            <p><strong>Status:</strong> <?= strtoupper($return['status']) ?></p>
+            <h2><?= t('PURCHASE RETURN') ?></h2>
+            <p><strong><?= t('Return #:') ?></strong> <?= htmlspecialchars($return['return_number']) ?></p>
+            <p><strong><?= t('Date:') ?></strong> <?= date('d M Y', strtotime($return['return_date'])) ?></p>
+            <p><strong><?= t('Status:') ?></strong> <?= strtoupper($return['status']) ?></p>
         </div>
     </div>
 
     <!-- VENDOR + RETURN INFO -->
     <div class="details-grid">
         <div class="box">
-            <h3>Vendor</h3>
+            <h3><?= t('Vendor') ?></h3>
             <p><strong><?= htmlspecialchars($return['supplier_name']) ?></strong></p>
             <?php if (!empty($return['supplier_company'])): ?><p><?= htmlspecialchars($return['supplier_company']) ?></p><?php endif; ?>
             <?php if (!empty($return['s_postal_address'])): ?><p><?= htmlspecialchars($return['s_postal_address']) ?></p><?php endif; ?>
@@ -230,11 +230,11 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
             if ($s_tv): ?><p><?= implode(' | ', $s_tv) ?></p><?php endif; ?>
         </div>
         <div class="box">
-            <h3>Return Information</h3>
-            <p><strong>Reason:</strong> <?= htmlspecialchars(ucwords(str_replace('_', ' ', $return['reason'] ?? 'N/A'))) ?></p>
-            <?php if (!empty($return['grn_ref_number'])): ?><p><strong>Related GRN:</strong> <?= htmlspecialchars($return['grn_ref_number']) ?></p><?php endif; ?>
+            <h3><?= t('Return Information') ?></h3>
+            <p><strong><?= t('Reason:') ?></strong> <?= htmlspecialchars(ucwords(str_replace('_', ' ', $return['reason'] ?? 'N/A'))) ?></p>
+            <?php if (!empty($return['grn_ref_number'])): ?><p><strong><?= t('Related GRN:') ?></strong> <?= htmlspecialchars($return['grn_ref_number']) ?></p><?php endif; ?>
             <?php if (!empty($return['warehouse_name'])): ?><p><strong><?= wLabel('Warehouse:', 'Shop:') ?></strong> <?= htmlspecialchars($return['warehouse_name']) ?></p><?php endif; ?>
-            <p><strong>Created By:</strong> <?= htmlspecialchars($return['created_by_name'] ?? 'N/A') ?></p>
+            <p><strong><?= t('Created By:') ?></strong> <?= htmlspecialchars($return['created_by_name'] ?? 'N/A') ?></p>
         </div>
     </div>
 
@@ -242,12 +242,12 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
     <table>
         <thead>
             <tr>
-                <th class="text-center" style="width:38px;">S/NO</th>
-                <th class="text-center" style="width:100px;">Product Code</th>
-                <th>Item / Description</th>
-                <th class="text-right" style="width:80px;">Qty</th>
-                <th class="text-right" style="width:105px;">Unit Price</th>
-                <th class="text-right" style="width:115px;">Total (<?= $currency ?>)</th>
+                <th class="text-center" style="width:38px;"><?= t('S/NO') ?></th>
+                <th class="text-center" style="width:100px;"><?= t('Product Code') ?></th>
+                <th><?= t('Item / Description') ?></th>
+                <th class="text-right" style="width:80px;"><?= t('Qty') ?></th>
+                <th class="text-right" style="width:105px;"><?= t('Unit Price') ?></th>
+                <th class="text-right" style="width:115px;"><?= t('Total (') ?><?= $currency ?>)</th>
             </tr>
         </thead>
         <tbody>
@@ -264,7 +264,7 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
             <tr>
                 <td class="text-center"><?= $i + 1 ?></td>
                 <td class="text-center"><?= !empty($item['sku']) ? htmlspecialchars($item['sku']) : '—' ?></td>
-                <td><?= htmlspecialchars($item['product_name'] ?? 'Unknown Product') ?></td>
+                <td><?= htmlspecialchars($item['product_name'] ?? t('Unknown Product')) ?></td>
                 <td class="text-right"><?= floatval($item['quantity']) ?><?= $unit ?></td>
                 <td class="text-right"><?= number_format($item['unit_price'], 2) ?></td>
                 <td class="text-right fw-bold"><?= number_format($lineTotal, 2) ?></td>
@@ -275,18 +275,18 @@ $accent = getSetting('print_template_color_pret_navy', '#0f1f3d');
 
     <!-- TOTALS -->
     <div class="totals">
-        <div class="totals-row"><span>Subtotal:</span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
-        <div class="totals-row"><span>VAT (18%):</span><span><?= $currency ?> <?= number_format($totalTax, 2) ?></span></div>
-        <div class="totals-row grand-total"><span>TOTAL RETURN VALUE:</span><span><?= $currency ?> <?= number_format($subtotal + $totalTax, 2) ?></span></div>
+        <div class="totals-row"><span><?= t('Subtotal:') ?></span><span><?= $currency ?> <?= number_format($subtotal, 2) ?></span></div>
+        <div class="totals-row"><span><?= t('VAT (18%):') ?></span><span><?= $currency ?> <?= number_format($totalTax, 2) ?></span></div>
+        <div class="totals-row grand-total"><span><?= t('TOTAL RETURN VALUE:') ?></span><span><?= $currency ?> <?= number_format($subtotal + $totalTax, 2) ?></span></div>
     </div>
 
     <!-- NOTES -->
     <div class="notes-section">
         <?php if (!empty($return['reason_details'])): ?>
-        <div><strong>Reason Details:</strong><p><?= nl2br(htmlspecialchars($return['reason_details'])) ?></p></div>
+        <div><strong><?= t('Reason Details:') ?></strong><p><?= nl2br(htmlspecialchars($return['reason_details'])) ?></p></div>
         <?php endif; ?>
         <?php if (!empty($return['notes'])): ?>
-        <div><strong>Additional Notes:</strong><p><?= nl2br(htmlspecialchars($return['notes'])) ?></p></div>
+        <div><strong><?= t('Additional Notes:') ?></strong><p><?= nl2br(htmlspecialchars($return['notes'])) ?></p></div>
         <?php endif; ?>
     </div>
 

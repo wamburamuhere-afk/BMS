@@ -15,14 +15,14 @@ if (!canApprove('debit_notes')) { http_response_code(403); echo json_encode(['su
 try {
     global $pdo;
     $id = intval($_POST['debit_note_id'] ?? $_POST['id'] ?? 0);
-    if (!$id) throw new Exception('Missing debit note ID');
+    if (!$id) throw new Exception(t('Missing debit note ID'));
 
     $stmt = $pdo->prepare("SELECT debit_note_number, status FROM debit_notes WHERE debit_note_id = ?");
     $stmt->execute([$id]);
     $row = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$row) throw new Exception('Debit note not found');
+    if (!$row) throw new Exception(t('Debit note not found'));
     if ($row['status'] !== 'reviewed') {
-        throw new Exception('Only a reviewed debit note can be approved (current: ' . ucfirst($row['status']) . ').');
+        throw new Exception(t('Only a reviewed debit note can be approved (current: ') . ucfirst($row['status']) . ').');
     }
 
     $actor = workflowActorSnapshot();

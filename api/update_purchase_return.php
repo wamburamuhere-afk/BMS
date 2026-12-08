@@ -32,11 +32,11 @@ try {
     $status = $stmt->fetchColumn();
     
     if (!$status) {
-        throw new Exception("Return record not found");
+        throw new Exception(t('Return record not found'));
     }
     
     if ($status != 'pending') {
-        throw new Exception("Cannot edit a return that is not pending");
+        throw new Exception(t('Cannot edit a return that is not pending'));
     }
 
     // Update main record fields
@@ -51,7 +51,7 @@ try {
     $userId = $_SESSION['user_id'] ?? 0;
 
     if (empty($supplierId) || empty($returnDate) || empty($items)) {
-        throw new Exception("Please fill in all required fields and add at least one item.");
+        throw new Exception(t('Please fill in all required fields and add at least one item.'));
     }
 
     // Calculate totals with per-item VAT (BMS standard: 0% or 18%)
@@ -78,12 +78,12 @@ try {
         if (!is_dir($uploadDir)) mkdir($uploadDir, 0755, true);
         $allowed = ['pdf','jpg','jpeg','png'];
         $ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, $allowed)) throw new Exception('Invalid file type. Only PDF, JPG, PNG allowed.');
-        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception('File too large. Max 10MB.');
+        if (!in_array($ext, $allowed)) throw new Exception(t('Invalid file type. Only PDF, JPG, PNG allowed.'));
+        if ($_FILES['attachment']['size'] > 10 * 1024 * 1024) throw new Exception(t('File too large. Max 10MB.'));
         $filename = 'RET_' . time() . '_' . uniqid() . '.' . $ext;
         assertUploadWithinQuota($pdo, (int)$_FILES['attachment']['size']);
         if (!move_uploaded_file($_FILES['attachment']['tmp_name'], $uploadDir . $filename)) {
-            throw new Exception('Failed to upload attachment.');
+            throw new Exception(t('Failed to upload attachment.'));
         }
         $attachmentPath = 'uploads/procurement/purchase_returns/' . $filename;
     }

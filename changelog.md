@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 3 — Purchase (orders, returns, debit notes, RFQ, NIP materials)
+- Files: app/bms/purchase/*, api/purchase/*, api/debit_notes/*, purchase/RFQ/DN/NIP/material-list API endpoints, lang/sw.php (+~200 keys on top of ~200 already translated)
+- UI labels, JS messages, print views and API validation/permission messages translated. Audit-log text (stored in DB) deliberately left in English.
+
 ## 2026-12-08 — i18n(sw): Area 2 — Superadmin (platform administration) fully translated
 - Files: app/superadmin/*, actions/superadmin_*, core/superadmin_*, core/tenant_* (34+ files), core/i18n.php, core/i18n_boot.php, lang/sw.php (+~1,060 keys)
 - Labels, SweetAlert/JS messages, ternary/default texts, validation messages returned by core functions and server JSON messages are translated.

@@ -21,7 +21,7 @@ try {
     $allowed_statuses = ['pending', 'approved', 'rejected', 'completed', 'cancelled'];
 
     if (!$returnId || !in_array($status, $allowed_statuses)) {
-        throw new Exception("Invalid parameters");
+        throw new Exception(t('Invalid parameters'));
     }
 
     // Returns three-approval slice: pending->reviewed and reviewed->approved
@@ -30,7 +30,7 @@ try {
     // so the workflow_signatures row is captured. This endpoint stays usable
     // for post-approval transitions and stock-reversal scenarios.
     if (in_array($status, ['reviewed', 'approved'], true)) {
-        throw new Exception("Use the canonical Review/Approve buttons on the return view to perform this transition.");
+        throw new Exception(t('Use the canonical Review/Approve buttons on the return view to perform this transition.'));
     }
 
     // Phase C — block status changes against returns on projects not in user scope
@@ -44,7 +44,7 @@ try {
     $return = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$return) {
-        throw new Exception("Return record not found");
+        throw new Exception(t('Return record not found'));
     }
 
     $userId = $_SESSION['user_id'] ?? 0;

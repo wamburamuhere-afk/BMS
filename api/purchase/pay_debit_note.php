@@ -83,7 +83,7 @@ try {
     $pdo->commit();
 
     require_once __DIR__ . '/../../helpers.php';
-    $user_name = $_SESSION['username'] ?? 'User';
+    $user_name = $_SESSION['username'] ?? t('User');
     logActivity($pdo, $_SESSION['user_id'], 'Settle Debit Note',
         "$user_name recorded refund for Debit Note #{$dn['debit_note_number']} (" . bmsCompanyCurrency() . " " . number_format($amount, 2) . ")");
     if (function_exists('logAudit')) {
