@@ -35,7 +35,7 @@ if (ob_get_level() === 0) ob_start();
 global $pdo, $pdo_accounts;
 
 // Define root directory
-define('ROOT_DIR', __DIR__);
+defined('ROOT_DIR') || define('ROOT_DIR', __DIR__);
 
 // ============================================================================
 // MODULE DIRECTORY DEFINITIONS
