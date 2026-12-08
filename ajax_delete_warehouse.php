@@ -9,12 +9,12 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 if (!isAdmin() && !canDelete('warehouses')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Method Not Allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method Not Allowed')]);
     exit();
 }
 
@@ -23,12 +23,12 @@ $csrf_token   = $_POST['csrf_token'] ?? '';
 $confirmed    = !empty($_POST['confirmed']);
 
 if ($csrf_token !== $_SESSION['csrf_token']) {
-    echo json_encode(['success' => false, 'message' => 'Invalid CSRF token']);
+    echo json_encode(['success' => false, 'message' => t('Invalid CSRF token')]);
     exit();
 }
 
 if ($warehouse_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid Warehouse ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid Warehouse ID')]);
     exit();
 }
 
@@ -43,7 +43,7 @@ $del_project_stmt->execute([$warehouse_id]);
 $del_current_project = $del_project_stmt->fetchColumn();
 if ($del_current_project !== false && $del_current_project !== null
     && !userCan('project', (int)$del_current_project)) {
-    echo json_encode(['success' => false, 'message' => 'Access denied: this warehouse belongs to a project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this warehouse belongs to a project not in your scope.')]);
     exit();
 }
 
@@ -97,8 +97,8 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Deleted Warehouse', "Warehouse ID $warehouse_id deleted (cascade: $productCount products, $locationCount locations; movement history preserved).");
 
-    echo json_encode(['success' => true, 'message' => 'Warehouse deleted successfully.']);
+    echo json_encode(['success' => true, 'message' => t('Warehouse deleted successfully.')]);
 
 } catch (Throwable $e) {
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

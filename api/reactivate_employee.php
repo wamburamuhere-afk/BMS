@@ -7,20 +7,20 @@ require_once __DIR__ . '/../core/employee_status.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Same authorization boundary as inactivating.
 if (!canDelete('employees')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to reactivate employees']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to reactivate employees')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit();
 }
 
@@ -64,7 +64,7 @@ try {
 
     $pdo->commit();
 
-    $message = 'Employee reactivated successfully.';
+    $message = t('Employee reactivated successfully.');
     if (!$result['has_live_contract']) {
         $message .= ' Note: this employee has no active or draft contract on file — '
                    . 'create one before running attendance, leave, or payroll for them.';

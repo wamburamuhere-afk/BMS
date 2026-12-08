@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * api/mobile/register_status.php
  *
@@ -22,7 +23,7 @@ require_once __DIR__ . '/../../core/tenant_crypto.php';
 $jobId = trim($_GET['job_id'] ?? '');
 if ($jobId === '' || !preg_match('/^[0-9a-f]{64}$/', $jobId)) {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Invalid job_id.']);
+    echo json_encode(['success' => false, 'message' => t('Invalid job_id.')]);
     exit;
 }
 
@@ -33,7 +34,7 @@ $job = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$job) {
     http_response_code(404);
-    echo json_encode(['success' => false, 'message' => 'Registration job not found.']);
+    echo json_encode(['success' => false, 'message' => t('Registration job not found.')]);
     exit;
 }
 
@@ -60,7 +61,7 @@ switch ($job['status']) {
         echo json_encode([
             'success'    => true,
             'status'     => 'provisioning',
-            'message'    => 'Your BMS account is being set up. Please wait about 1 minute.',
+            'message'    => t('Your BMS account is being set up. Please wait about 1 minute.'),
             'username'   => $job['owner_phone'],
             'subdomain'  => $job['subdomain'],
             'tenant_url' => $job['tenant_url'],
@@ -74,7 +75,7 @@ switch ($job['status']) {
         echo json_encode([
             'success' => false,
             'status'  => 'failed',
-            'message' => 'Account setup failed. Please try registering again or contact support.',
+            'message' => t('Account setup failed. Please try registering again or contact support.'),
         ]);
         break;
 
@@ -82,14 +83,14 @@ switch ($job['status']) {
         http_response_code(200);
         $payload = regStatusBuildReadyPayload($cpdo, $job) + ['plan' => $planInfo, 'pending_approval' => $pendingApproval];
         if ($pendingApproval) {
-            $payload['message'] = 'Your Smart BMS account is built and is waiting for approval. We will email you when it is approved.';
+            $payload['message'] = t('Your Smart BMS account is built and is waiting for approval. We will email you when it is approved.');
         }
         echo json_encode($payload);
         break;
 
     default:
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Unknown job status.']);
+        echo json_encode(['success' => false, 'message' => t('Unknown job status.')]);
 }
 exit;
 
@@ -105,10 +106,10 @@ function regStatusBuildReadyPayload(PDO $cpdo, array $job): array
         'username'   => $job['owner_phone'],
         'subdomain'  => $job['subdomain'],
         'tenant_url' => $job['tenant_url'],
-        'note'       => trim((string)($job['owner_username'] ?? '')) !== '' ? 'Use your username to log in.' : 'Use your phone number as your username.',
+        'note'       => trim((string)($job['owner_username'] ?? '')) !== '' ? t('Use your username to log in.') : t('Use your phone number as your username.'),
         'message'    => $job['token']
-            ? 'Your BMS account is ready! You are now logged in.'
-            : 'Your account is ready. Please log in with your phone number and password.',
+            ? t('Your BMS account is ready! You are now logged in.')
+            : t('Your account is ready. Please log in with your phone number and password.'),
     ];
 
     if (!$job['token'] || !$job['tenant_id']) {

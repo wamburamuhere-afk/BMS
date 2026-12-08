@@ -10,7 +10,7 @@ if (!isAuthenticated()) {
 
 if (!canCreate('cash_register')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to open cash register shifts']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to open cash register shifts')]);
     exit();
 }
 
@@ -24,7 +24,7 @@ try {
     $checkStmt->execute([$user_id]);
     
     if ($checkStmt->rowCount() > 0) {
-        echo json_encode(['success' => false, 'message' => 'You already have an active shift']);
+        echo json_encode(['success' => false, 'message' => t('You already have an active shift')]);
         exit();
     }
     

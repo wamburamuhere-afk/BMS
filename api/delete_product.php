@@ -10,19 +10,19 @@ ini_set('display_errors', 0);
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!isAdmin() && !canDelete('products')) {
-    echo json_encode(['success' => false, 'message' => 'You do not have permission to delete products']);
+    echo json_encode(['success' => false, 'message' => t('You do not have permission to delete products')]);
     exit();
 }
 
 $product_id = intval($_POST['product_id'] ?? 0);
 
 if (!$product_id) {
-    echo json_encode(['success' => false, 'message' => 'Invalid product ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid product ID')]);
     exit();
 }
 
@@ -44,7 +44,7 @@ try {
 
     if (!$product) {
         $pdo->rollBack();
-        echo json_encode(['success' => false, 'message' => 'Product not found']);
+        echo json_encode(['success' => false, 'message' => t('Product not found')]);
         exit();
     }
 
@@ -53,7 +53,7 @@ try {
     // same project (global/unwarehoused products pass through, as above).
     if (!empty($product['warehouse_id']) && function_exists('userCan') && !userCan('warehouse', (int)$product['warehouse_id'])) {
         $pdo->rollBack();
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this product is not in your shop scope.' : 'Access denied: this product is not in your warehouse scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this product is not in your shop scope.') : t('Access denied: this product is not in your warehouse scope.')]);
         exit();
     }
 
@@ -64,7 +64,7 @@ try {
         $pdo->rollBack();
         echo json_encode([
             'success'  => false,
-            'message'  => 'Cannot delete: this product has existing sales orders. Consider deactivating it instead.'
+            'message'  => t('Cannot delete: this product has existing sales orders. Consider deactivating it instead.')
         ]);
         exit();
     }
@@ -76,7 +76,7 @@ try {
         $pdo->rollBack();
         echo json_encode([
             'success'  => false,
-            'message'  => 'Cannot delete: this product has existing purchase orders. Consider deactivating it instead.'
+            'message'  => t('Cannot delete: this product has existing purchase orders. Consider deactivating it instead.')
         ]);
         exit();
     }
@@ -100,7 +100,7 @@ try {
             $pdo->rollBack();
             echo json_encode([
                 'success' => false,
-                'message' => "Cannot delete: '{$product['product_name']}' appears on $used existing $label. Set it to Inactive instead so past sales stay in the reports."
+                'message' => strtr(t('Cannot delete: \'{0}\' appears on {1} existing {2}. Set it to Inactive instead so past sales stay in the reports.'), ['{0}' => $product['product_name'], '{1}' => $used, '{2}' => $label])
             ]);
             exit();
         }
@@ -123,10 +123,10 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Delete product', "deleted product \"{$product['product_name']}\" with id $product_id (SKU {$product['sku']})");
 
-    echo json_encode(['success' => true, 'message' => "Product '{$product['product_name']}' deleted successfully"]);
+    echo json_encode(['success' => true, 'message' => strtr(t('Product \'{0}\' deleted successfully'), ['{0}' => $product['product_name']])]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

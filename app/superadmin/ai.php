@@ -22,10 +22,10 @@ $companies = $tab === 'companies' ? aiPlatformCompanies(['q' => $fQ, 'mode' => $
 $usage     = $tab === 'usage' ? aiPlatformUsageSummary() : [];
 $modeLabels = ['auto' => 'Auto', 'platform' => 'BJP key', 'own' => 'Own key', 'off' => 'Off'];
 $modeHelp = [
-    'auto'     => 'Their own key if they have one, otherwise the BJP key.',
-    'platform' => 'Always the BJP key, with the monthly limit.',
-    'own'      => 'Only their own key (set in their AI Settings).',
-    'off'      => 'No AI for this company.',
+    'auto'     => t('Their own key if they have one, otherwise the BJP key.'),
+    'platform' => t('Always the BJP key, with the monthly limit.'),
+    'own'      => t('Only their own key (set in their AI Settings).'),
+    'off'      => t('No AI for this company.'),
 ];
 
 $s = aiPlatformSettings();

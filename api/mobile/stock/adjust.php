@@ -9,8 +9,8 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!isAdmin() && !canEdit('products')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!isAdmin() && !canEdit('products')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 mobileJsonBody();
 
@@ -35,7 +35,7 @@ if ($reason === '')     $fail(422, 'reason is required');
 if ($warehouse_id <= 0) {
     require_once __DIR__ . '/../../../core/warehouse_scope.php';
     $scoped = array_values(array_filter(warehousesForSelect($pdo), fn($w) => userCan('warehouse', (int)$w['warehouse_id'])));
-    if (count($scoped) !== 1) $fail(422, count($scoped) ? 'warehouse_id is required (you have more than one shop)' : 'No shop is assigned to your account');
+    if (count($scoped) !== 1) $fail(422, count($scoped) ? 'warehouse_id is required (you have more than one shop)' : t('No shop is assigned to your account'));
     $warehouse_id = (int)$scoped[0]['warehouse_id'];
 }
 if (!userCan('warehouse', $warehouse_id)) $fail(403, 'Access denied: this shop is not in your scope');

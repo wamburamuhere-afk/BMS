@@ -11,11 +11,11 @@ require_once __DIR__ . '/../../core/project_scope.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('credit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('credit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 global $pdo;
 $return_id = intval($_GET['sales_return_id'] ?? 0);
-if ($return_id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid return ID']); exit; }
+if ($return_id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid return ID')]); exit; }
 
 try {
     $stmt = $pdo->prepare("
@@ -30,21 +30,21 @@ try {
     $stmt->execute([$return_id]);
     $sr = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$sr) { echo json_encode(['success' => false, 'message' => 'Sales return not found']); exit; }
+    if (!$sr) { echo json_encode(['success' => false, 'message' => t('Sales return not found')]); exit; }
     if ($sr['status'] !== 'approved') {
-        echo json_encode(['success' => false, 'message' => 'Only an approved sales return can be credited.']); exit;
+        echo json_encode(['success' => false, 'message' => t('Only an approved sales return can be credited.')]); exit;
     }
     // Project-scope guard (data confidentiality §23)
     if (!empty($sr['project_id']) && !userCan('project', (int)$sr['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'This return belongs to a project not in your scope.']); exit;
+        echo json_encode(['success' => false, 'message' => t('This return belongs to a project not in your scope.')]); exit;
     }
     // Guard against double-crediting
     $dup = $pdo->prepare("SELECT credit_note_number FROM credit_notes
                            WHERE sales_return_id = ? AND status NOT IN ('deleted','rejected','cancelled') LIMIT 1");
     $dup->execute([$return_id]);
     if ($existing = $dup->fetchColumn()) {
-        echo json_encode(['success' => false, 'message' => "This return already has credit note {$existing}."]); exit;
+        echo json_encode(['success' => false, 'message' => strtr(t('This return already has credit note {0}.'), ['{0}' => $existing])]); exit;
     }
 
     $stmtI = $pdo->prepare("
@@ -79,5 +79,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_credit_note_source error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

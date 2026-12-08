@@ -15,7 +15,7 @@ $listOnly = ($_GET['list'] ?? '') === '1';
 if ($listOnly) {
     if (!canView('leaves') && !canView('leave_types')) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied')]);
         exit;
     }
     $rows = $pdo->query("
@@ -31,13 +31,13 @@ if ($listOnly) {
 
 if (!canView('leave_types')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $type_id = intval($_GET['id'] ?? 0);
 if ($type_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid ID')]);
     exit;
 }
 
@@ -46,7 +46,7 @@ $st->execute([$type_id]);
 $row = $st->fetch(PDO::FETCH_ASSOC);
 
 if (!$row) {
-    echo json_encode(['success' => false, 'message' => 'Leave type not found']);
+    echo json_encode(['success' => false, 'message' => t('Leave type not found')]);
     exit;
 }
 

@@ -20,7 +20,7 @@ try {
     $description = $_POST['description'] ?? '';
 
     if (empty($action)) {
-        throw new Exception('Action is required');
+        throw new Exception(t('Action is required'));
     }
 
     require_once HELPERS_FILE;

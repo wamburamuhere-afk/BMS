@@ -20,7 +20,7 @@ $msgs = $t ? supportRequestMessages($id, true) : [];
 $co = $t ? supportTenantContext((int)$t['tenant_id']) : [];
 $agents = supportAgents();
 $canned = supportCannedList(true);
-$statuses = ['open' => 'Open', 'in_progress' => 'In progress', 'waiting_on_customer' => 'Waiting on company', 'resolved' => 'Resolved', 'closed' => 'Closed'];
+$statuses = ['open' => 'Open', 'in_progress' => 'In progress', 'waiting_on_customer' => t('Waiting on company'), 'resolved' => 'Resolved', 'closed' => 'Closed'];
 $pageLabel = '';
 if ($t && $t['page_key']) {
     $cat = helpNavCatalog()[$t['page_key']] ?? null;

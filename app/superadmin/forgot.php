@@ -58,7 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                        'text' => t('That is a lot of attempts in a row. Please wait a few minutes and try again.')];
         } else {
             $screen = 'sent';
-            $notice = ['type' => 'success', 'title' => 'Check your email',
+            $notice = ['type' => 'success', 'title' => t('Check your email'),
                        'text' => t('If an operator account exists for that address, instructions are on their way to it.')];
         }
     }

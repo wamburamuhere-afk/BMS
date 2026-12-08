@@ -12,12 +12,12 @@ if (!isAuthenticated()) {
 
 if (!canDelete('sales_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete sales returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete sales returns')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -25,7 +25,7 @@ global $pdo;
 $return_id = intval($_POST['return_id'] ?? 0);
 
 if ($return_id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid ID')]);
     exit;
 }
 
@@ -42,8 +42,8 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], 'Delete sales return', "deleted sales return #$return_num with id $return_id");
 
-    echo json_encode(['success' => true, 'message' => 'Return deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Return deleted successfully')]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

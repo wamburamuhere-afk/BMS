@@ -15,14 +15,14 @@ if (!isAuthenticated()) {
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $rowId = (int) ($_SESSION['session_row_id'] ?? 0);
 if ($rowId <= 0) {
-    echo json_encode(['success' => false, 'message' => 'No active session to attach a location to']);
+    echo json_encode(['success' => false, 'message' => t('No active session to attach a location to')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ $lng = isset($_POST['lng']) ? (float) $_POST['lng'] : null;
 $acc = isset($_POST['accuracy']) && is_numeric($_POST['accuracy']) ? (int) round((float) $_POST['accuracy']) : null;
 
 if ($lat === null || $lng === null) {
-    echo json_encode(['success' => false, 'message' => 'lat/lng required']);
+    echo json_encode(['success' => false, 'message' => t('lat/lng required')]);
     exit;
 }
 

@@ -33,4 +33,4 @@ logAudit($pdo, $_SESSION['user_id'], 'delete_user', [
     'description' => "Deleted user '{$username}' (ID: $user_id) via mobile",
     'old_values'  => ['username' => $username], 'new_values' => null,
 ]);
-echo json_encode(['success' => true, 'message' => 'User deleted successfully']);
+echo json_encode(['success' => true, 'message' => t('User deleted successfully')]);

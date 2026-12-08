@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * Print-page signature row — Created By / Reviewed By / Approved By.
  * ------------------------------------------------------------------
@@ -106,7 +107,7 @@ $_renderSigCol = function(string $label, string $name, string $role,
         }
         echo '<div class="sig-img-wrap">';
         echo '<img src="' . htmlspecialchars($sigUrl) . '" alt="e-signature">';
-        echo '<span class="sig-protocol">Digitally signed</span>';
+        echo '<span class="sig-protocol">' . t('Digitally signed') . '</span>';
         if ($ts) {
             echo '<span class="sig-timestamp">' . htmlspecialchars($ts) . '</span>';
         }

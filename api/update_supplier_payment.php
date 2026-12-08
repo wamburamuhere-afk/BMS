@@ -12,13 +12,13 @@ if (!isAuthenticated()) {
 }
 
 if (!canEdit('supplier_payments')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -36,11 +36,11 @@ $wht_in_form = array_key_exists('wht_rate_id', $_POST);
 $wht_rate_id = !empty($_POST['wht_rate_id']) ? (int)$_POST['wht_rate_id'] : null;
 
 if (!$payment_id || !$supplier_id || empty($payment_date) || $amount <= 0 || empty($payment_method)) {
-    echo json_encode(['success' => false, 'message' => 'Please fill in all required fields']);
+    echo json_encode(['success' => false, 'message' => t('Please fill in all required fields')]);
     exit;
 }
 if (empty($paid_from_account_id)) {
-    echo json_encode(['success' => false, 'message' => 'Please choose the account the payment was made from (Paid From)']);
+    echo json_encode(['success' => false, 'message' => t('Please choose the account the payment was made from (Paid From)')]);
     exit;
 }
 
@@ -55,7 +55,7 @@ try {
     $old = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$old) {
-        echo json_encode(['success' => false, 'message' => 'Payment not found']);
+        echo json_encode(['success' => false, 'message' => t('Payment not found')]);
         exit;
     }
 
@@ -68,11 +68,11 @@ try {
     $wht_amt  = $wht_rate > 0 ? computeWht((float)$amount, $wht_rate) : 0.0;
     $wht_acc  = $wht_amt > 0 ? whtPayableAccountId($pdo) : null;
     if ($wht_amt > 0 && !$wht_acc) {
-        echo json_encode(['success' => false, 'message' => 'WHT was selected but no WHT Payable account is configured.']);
+        echo json_encode(['success' => false, 'message' => t('WHT was selected but no WHT Payable account is configured.')]);
         exit;
     }
     if ($wht_amt > 0 && $wht_amt >= (float)$amount) {
-        echo json_encode(['success' => false, 'message' => 'Withholding tax cannot meet or exceed the payment amount.']);
+        echo json_encode(['success' => false, 'message' => t('Withholding tax cannot meet or exceed the payment amount.')]);
         exit;
     }
 
@@ -109,7 +109,7 @@ try {
         $wht_amt, $wht_acc
     );
     if (!$new_txn) {
-        throw new Exception('Ledger posting failed — check the Paid-From account and that Accounts Payable is configured. Nothing was saved.');
+        throw new Exception(t('Ledger posting failed — check the Paid-From account and that Accounts Payable is configured. Nothing was saved.'));
     }
 
     // Update payment record (WHT re-synced: NULL when none applies now)
@@ -149,7 +149,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Updated supplier payment #{$old['payment_number']} — {$currency} {$amount}");
 
-    echo json_encode(['success' => true, 'message' => 'Payment updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Payment updated successfully')]);
 
 } catch (Throwable $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

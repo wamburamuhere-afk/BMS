@@ -5,7 +5,7 @@ require_once __DIR__ . '/../roots.php';
 $district_id = isset($_GET['district_id']) ? intval($_GET['district_id']) : 0;
 
 if (!$district_id) {
-    echo json_encode(['success' => false, 'message' => 'District ID is required']);
+    echo json_encode(['success' => false, 'message' => t('District ID is required')]);
     exit;
 }
 

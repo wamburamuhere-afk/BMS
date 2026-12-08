@@ -280,7 +280,7 @@ $currency = $p['currency'] ?: get_setting('currency', 'TZS');
             <p><strong><?= t('Reference:') ?></strong> <?= htmlspecialchars($p['reference_number']) ?></p>
             <?php endif; ?>
             <hr style="margin:8px 0;border:none;border-top:1px solid #dee2e6;">
-            <p><strong><?= t('Received By:') ?></strong> <?= htmlspecialchars($p['received_by_name'] ?? 'Staff') ?></p>
+            <p><strong><?= t('Received By:') ?></strong> <?= htmlspecialchars($p['received_by_name'] ?? t('Staff')) ?></p>
             <?php if (!empty($p['notes'])): ?>
             <p><strong><?= t('Notes:') ?></strong> <?= htmlspecialchars($p['notes']) ?></p>
             <?php endif; ?>

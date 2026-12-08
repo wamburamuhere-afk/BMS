@@ -17,7 +17,7 @@ if (!isAuthenticated()) {
 
 if (!canView('org_chart')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
@@ -37,5 +37,5 @@ try {
 } catch (Exception $e) {
     error_log("get_org_chart error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

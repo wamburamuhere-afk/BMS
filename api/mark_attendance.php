@@ -8,19 +8,19 @@ header('Content-Type: application/json');
 
 // Check authentication
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canCreate('attendance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to mark attendance']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to mark attendance')]);
     exit();
 }
 
 // Check request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -117,7 +117,7 @@ try {
         
         echo json_encode([
             'success' => true,
-            'message' => 'Attendance updated successfully'
+            'message' => t('Attendance updated successfully')
         ]);
     } else {
         // Insert new record
@@ -160,7 +160,7 @@ try {
 
         echo json_encode([
             'success' => true,
-            'message' => 'Attendance marked successfully'
+            'message' => t('Attendance marked successfully')
         ]);
     }
     

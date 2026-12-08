@@ -940,7 +940,7 @@ function get_system_alerts($pdo, $user_id) {
                     'reference' => $current_period,
                     'period'    => date('F Y'),
                     'days_left' => (int)date('t') - (int)date('d'),
-                    'message'   => 'Payroll not yet processed for ' . date('F Y'),
+                    'message'   => strtr(t('Payroll not yet processed for {0}'), ['{0}' => date('F Y')]),
                 ];
             }
         } catch (PDOException $e) {}

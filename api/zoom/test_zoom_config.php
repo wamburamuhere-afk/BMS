@@ -27,5 +27,5 @@ $res = zoomGetAccessToken();
 if ($res['success']) {
     echo json_encode(['success' => true, 'message' => 'Connected to Zoom successfully.']);
 } else {
-    echo json_encode(['success' => false, 'message' => $res['message'] ?: 'Zoom did not respond.']);
+    echo json_encode(['success' => false, 'message' => $res['message'] ?: t('Zoom did not respond.')]);
 }

@@ -8,16 +8,16 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 try {
     $warehouse_id = intval($_GET['warehouse_id'] ?? 0);
     $project_id   = intval($_GET['project_id']   ?? 0);
-    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? 'Shop ID required.' : 'Warehouse ID required.');
+    if ($warehouse_id <= 0) throw new Exception(isShopLabel() ? t('Shop ID required.') : t('Warehouse ID required.'));
     if (!userCan('warehouse', $warehouse_id)) {
-        throw new Exception(isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.');
+        throw new Exception(isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.'));
     }
 
     // Validate warehouse belongs to project
     if ($project_id > 0) {
         $wh = $pdo->prepare("SELECT warehouse_id FROM warehouses WHERE warehouse_id = ? AND project_id = ?");
         $wh->execute([$warehouse_id, $project_id]);
-        if (!$wh->fetch()) throw new Exception('Warehouse does not belong to this project.');
+        if (!$wh->fetch()) throw new Exception(t('Warehouse does not belong to this project.'));
     }
 
     $stmt = $pdo->prepare("

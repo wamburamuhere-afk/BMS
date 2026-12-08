@@ -57,7 +57,7 @@ function bk_badge(string $state): string
         'failed'         => ['#dc3545', '#fff', 'Failed'],
         'overdue'        => ['#dc3545', '#fff', 'Overdue'],
         'never'          => ['#dc3545', '#fff', 'Never backed up'],
-        'not_configured' => ['#6c757d', '#fff', 'Not configured'],
+        'not_configured' => ['#6c757d', '#fff', t('Not configured')],
     ][$state] ?? ['#6c757d', '#fff', ucfirst($state)];
     return '<span class="badge" style="background:' . $bg . ';color:' . $fg . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>';
 }

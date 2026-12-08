@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/online_customer.php — the customer behind an online order (retail_online_shop_plan.md,
  * decision 5). Used only when STAFF accept an order, never when a buyer sends one, so spam
@@ -93,7 +94,7 @@ if (!function_exists('ocFindOrCreate')) {
             foreach (ocCandidatesByPhone($pdo, ocNormalisePhone($phone)) as $c) {
                 if ((int)$c['customer_id'] === $linkTo) return ['customer_id' => $linkTo, 'created' => false, 'customer_name' => (string)$c['customer_name']];
             }
-            throw new RuntimeException('That customer does not use this phone number.');
+            throw new RuntimeException(t('That customer does not use this phone number.'));
         }
         $hit = ocFindExact($pdo, $name, $phone);
         if ($hit) return ['customer_id' => (int)$hit['customer_id'], 'created' => false, 'customer_name' => (string)$hit['customer_name']];

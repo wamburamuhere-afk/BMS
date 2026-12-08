@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 13 — Remainder (header/nav, login/register/public pages, core validation, ajax, api JSON messages, exports, superadmin labels, reports)
+- Files: header.php, footer.php, landing/privacy/sign_document/public_*, core/*, ajax/*, api/* (about 450 files), app/constant/*, app/superadmin/*, lang/sw.php (+~1,250 keys)
+- Intentionally left in English: audit-log text, persisted defaults (country, status, descriptions, notification and ledger narrations), outbound emails and cron/migration/CLI output, ledger-posting and infrastructure exceptions, AI prompts, tender document templates.
+- Fixed: SQL fragments and an HTML class fragment that the automatic pass had wrapped in t() (operations exports, restaurant dashboard panel); aiButton default label no longer uses t() in a default parameter.
+
 ## 2026-12-08 — i18n(sw): Area 12 — Business UI (Suppliers, POS/HR, product, stock, sales, invoice, customer, field reports, restaurant)
 - Files: app/bms/{Suppliers,pos,product,stock,sales,invoice,customer,field_reports,restaurant}/*, lang/sw.php (+~400 keys)
 - Audit-log descriptions (employees, attendance, payroll print, stock adjustments, brands, categories, LPO) and admin diagnostic/migration pages (system_status, payroll_migration, debug_payroll_data) intentionally stay English. Field report print footer now uses an English key instead of a hard-coded Swahili string.

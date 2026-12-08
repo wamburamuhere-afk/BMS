@@ -12,12 +12,12 @@ if (!isAuthenticated()) {
 
 if (!canEdit('sales_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change sales return status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change sales return status')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -26,7 +26,7 @@ $return_id = intval($_POST['return_id'] ?? 0);
 $status = $_POST['status'] ?? '';
 
 if ($return_id <= 0 || empty($status)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid parameters']);
+    echo json_encode(['success' => false, 'message' => t('Invalid parameters')]);
     exit;
 }
 
@@ -37,7 +37,7 @@ $valid_statuses = ['pending', 'approved', 'rejected', 'completed', 'cancelled', 
 if (!in_array($status, $valid_statuses, true)) {
     echo json_encode([
         'success' => false,
-        'message' => 'Invalid status. Allowed: ' . implode(', ', $valid_statuses)
+        'message' => strtr(t('Invalid status. Allowed: {0}'), ['{0}' => (implode(', ',$valid_statuses))])
     ]);
     exit;
 }
@@ -50,7 +50,7 @@ if (!in_array($status, $valid_statuses, true)) {
 if (in_array($status, ['reviewed', 'approved'], true)) {
     echo json_encode([
         'success' => false,
-        'message' => 'Use the canonical Review/Approve buttons on the return view to perform this transition.'
+        'message' => t('Use the canonical Review/Approve buttons on the return view to perform this transition.')
     ]);
     exit;
 }
@@ -64,7 +64,7 @@ if ($status === 'refunded') {
                                  WHERE sales_return_id = ? AND status NOT IN ('deleted','rejected','cancelled') LIMIT 1");
         $cnChk->execute([$return_id]);
         if ($cnNo = $cnChk->fetchColumn()) {
-            echo json_encode(['success' => false, 'message' => "This return is credited by note $cnNo — record the refund from that credit note instead."]);
+            echo json_encode(['success' => false, 'message' => strtr(t('This return is credited by note {0} — record the refund from that credit note instead.'), ['{0}' => $cnNo])]);
             exit;
         }
     } catch (Throwable $e) { /* credit_notes table absent on older servers — allow legacy behaviour */ }
@@ -83,8 +83,8 @@ try {
     
     logActivity($pdo, $_SESSION['user_id'], 'Update Sales Return Status', "$user_name updated Sales Return #$return_num status to " . ucfirst($status));
 
-    echo json_encode(['success' => true, 'message' => 'Status updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Status updated successfully')]);
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

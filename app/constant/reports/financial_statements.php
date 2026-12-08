@@ -7,13 +7,13 @@ if (function_exists('autoEnforcePermission')) autoEnforcePermission('financial_r
 
 // financial_statements.php — Links to all sub-reports
 $reports = [
-    ['icon'=>'bi-cash-stack','title'=>'Cash Flow Statement','desc'=>'Operating, investing and financing activities','url'=>'cash_flow','color'=>'primary'],
-    ['icon'=>'bi-building','title'=>'Balance Sheet','desc'=>'Assets, liabilities and equity position','url'=>'balance_sheet','color'=>'success'],
-    ['icon'=>'bi-calculator','title'=>'Trial Balance','desc'=>'Verification that debits equal credits','url'=>'trial_balance','color'=>'info'],
-    ['icon'=>'bi-graph-up','title'=>'Income Statement','desc'=>'Revenue, expenses and net profit','url'=>'income_statement','color'=>'warning'],
+    ['icon'=>'bi-cash-stack','title'=>'Cash Flow Statement','desc'=>t('Operating, investing and financing activities'),'url'=>'cash_flow','color'=>'primary'],
+    ['icon'=>'bi-building','title'=>'Balance Sheet','desc'=>t('Assets, liabilities and equity position'),'url'=>'balance_sheet','color'=>'success'],
+    ['icon'=>'bi-calculator','title'=>'Trial Balance','desc'=>t('Verification that debits equal credits'),'url'=>'trial_balance','color'=>'info'],
+    ['icon'=>'bi-graph-up','title'=>'Income Statement','desc'=>t('Revenue, expenses and net profit'),'url'=>'income_statement','color'=>'warning'],
     ['icon'=>'bi-journal-text','title'=>'General Ledger','desc'=>'Detailed account transaction history','url'=>'ledger_report','color'=>'secondary'],
-    ['icon'=>'bi-receipt','title'=>'Tax Report','desc'=>'VAT and tax collection summary','url'=>'tax_report','color'=>'danger'],
-    ['icon'=>'bi-heart-pulse','title'=>'Books Health Check','desc'=>'Read-only ledger integrity — do the books balance & reconcile?','url'=>'books_health','color'=>'dark'],
+    ['icon'=>'bi-receipt','title'=>'Tax Report','desc'=>t('VAT and tax collection summary'),'url'=>'tax_report','color'=>'danger'],
+    ['icon'=>'bi-heart-pulse','title'=>'Books Health Check','desc'=>t('Read-only ledger integrity — do the books balance & reconcile?'),'url'=>'books_health','color'=>'dark'],
 ];
 ?>
 <div class="container-fluid py-4">

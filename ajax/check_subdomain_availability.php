@@ -44,7 +44,7 @@ try {
 } catch (Throwable $e) {
     error_log('check_subdomain_availability: ' . $e->getMessage());
     echo json_encode(['success' => false, 'available' => false,
-                      'message' => 'Could not check availability. Please try again.']);
+                      'message' => t('Could not check availability. Please try again.')]);
     exit;
 }
 
@@ -54,5 +54,5 @@ echo json_encode([
     'available' => $free,
     'message'   => $free
         ? ($sub . ($base ? '.' . $base : '') . ' is available')
-        : 'That subdomain is already taken.',
+        : t('That subdomain is already taken.'),
 ]);

@@ -7,8 +7,8 @@ require_once __DIR__ . '/../../../core/code_generator.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canCreate('suppliers')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canCreate('suppliers')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 
 $body = $_POST;
@@ -33,7 +33,7 @@ if ($hasClientUuid) {
             $dupChk = $pdo->prepare("SELECT supplier_id, supplier_code, supplier_name FROM suppliers WHERE client_uuid = ? LIMIT 1");
             $dupChk->execute([$client_uuid]);
             if ($dup = $dupChk->fetch(PDO::FETCH_ASSOC)) {
-                echo json_encode(['success' => true, 'idempotent' => true, 'supplier_id' => (int)$dup['supplier_id'], 'supplier_code' => $dup['supplier_code'], 'supplier_name' => $dup['supplier_name'], 'message' => 'Supplier already exists.']);
+                echo json_encode(['success' => true, 'idempotent' => true, 'supplier_id' => (int)$dup['supplier_id'], 'supplier_code' => $dup['supplier_code'], 'supplier_name' => $dup['supplier_name'], 'message' => t('Supplier already exists.')]);
                 exit;
             }
         } catch (PDOException $_idemp) { $client_uuid = ''; }
@@ -41,8 +41,8 @@ if ($hasClientUuid) {
 }
 
 $supplier_name = trim($body['supplier_name'] ?? '');
-if ($supplier_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Supplier name is required']); exit; }
-if (mb_strlen($supplier_name) > 191) { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Supplier name too long (max 191 characters)']); exit; }
+if ($supplier_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Supplier name is required')]); exit; }
+if (mb_strlen($supplier_name) > 191) { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Supplier name too long (max 191 characters)')]); exit; }
 
 $contact_person  = trim($body['contact_person']  ?? '');
 $phone           = trim($body['phone']           ?? '');
@@ -116,10 +116,10 @@ try {
         'supplier_id'   => $supplier_id,
         'supplier_code' => $supplier_code,
         'supplier_name' => $supplier_name,
-        'message'       => 'Supplier created successfully',
+        'message'       => t('Supplier created successfully'),
     ]);
 } catch (Throwable $e) {
     error_log('mobile/suppliers/create.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error']);
+    echo json_encode(['success'=>false,'message'=>t('Server error')]);
 }

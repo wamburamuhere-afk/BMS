@@ -276,7 +276,7 @@ if (!function_exists('assertScopeForRecordHtml')) {
         if ($project_id === false || $project_id === null || $project_id === '') return;
         if (!userCan('project', (int)$project_id)) {
             if (!headers_sent()) http_response_code(403);
-            die('Access denied: this record belongs to a project not in your scope.');
+            die(t('Access denied: this record belongs to a project not in your scope.'));
         }
     }
 }
@@ -325,7 +325,7 @@ if (!function_exists('assertScopeForRecord')) {
             }
             echo json_encode([
                 'success' => false,
-                'message' => 'Access denied: this record belongs to a project not in your scope.',
+                'message' => t('Access denied: this record belongs to a project not in your scope.'),
             ]);
             exit;
         }
@@ -400,7 +400,7 @@ if (!function_exists('assertScopeForEmployee')) {
             }
             echo json_encode([
                 'success' => false,
-                'message' => "Access denied: this employee belongs to a project not in your scope.",
+                'message' => t('Access denied: this employee belongs to a project not in your scope.'),
             ]);
             exit;
         }
@@ -442,7 +442,7 @@ if (!function_exists('assertScopeForEmployeeRecord')) {
             }
             echo json_encode([
                 'success' => false,
-                'message' => 'Access denied: this record belongs to a project not in your scope.',
+                'message' => t('Access denied: this record belongs to a project not in your scope.'),
             ]);
             exit;
         }

@@ -11,7 +11,7 @@ ini_set('display_errors', 0);
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -19,7 +19,7 @@ if (!isset($_SESSION['user_id'])) {
 $required = ['product_id', 'warehouse_id', 'quantity', 'movement_type'];
 foreach ($required as $field) {
     if (!isset($_POST[$field]) || $_POST[$field] === '') {
-        echo json_encode(['success' => false, 'message' => "Missing required field: $field"]);
+        echo json_encode(['success' => false, 'message' => strtr(t('Missing required field: {0}'), ['{0}' => $field])]);
         exit();
     }
 }
@@ -29,7 +29,7 @@ $user_role = $_SESSION['user_role'] ?? '';
 
 // Check permission using system standard functions
 if (!isAdmin() && !canEdit('products')) {
-    echo json_encode(['success' => false, 'message' => 'Insufficient permissions']);
+    echo json_encode(['success' => false, 'message' => t('Insufficient permissions')]);
     exit();
 }
 
@@ -43,7 +43,7 @@ if (function_exists('assertScopeForRecord')) {
 // lists in-scope warehouses, but this endpoint must not trust that client-side
 // narrowing against a hand-crafted request.
 if (function_exists('userCan') && !userCan('warehouse', (int)$_POST['warehouse_id'])) {
-    echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.')]);
     exit();
 }
 
@@ -52,7 +52,7 @@ if (function_exists('userCan') && !userCan('warehouse', (int)$_POST['warehouse_i
 // could still name one outside the caller's scope. Only when a project was
 // actually chosen (project_id is optional on this form).
 if (!empty($_POST['project_id']) && function_exists('userCan') && !userCan('project', (int)$_POST['project_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     exit();
 }
 
@@ -65,7 +65,7 @@ try {
     $product = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$product) {
-        throw new Exception('Product not found');
+        throw new Exception(t('Product not found'));
     }
     
     // Get current stock
@@ -195,7 +195,7 @@ try {
     
     echo json_encode([
         'success' => true,
-        'message' => 'Stock adjustment recorded successfully',
+        'message' => t('Stock adjustment recorded successfully'),
         'reference_number' => $reference_number
     ]);
     
@@ -206,7 +206,7 @@ try {
     
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }
 ?>

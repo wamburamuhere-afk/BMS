@@ -9,19 +9,19 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canDelete('categories')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
 
 $id = (int)($_POST['category_id'] ?? 0);
 if ($id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid category']);
+    echo json_encode(['success' => false, 'message' => t('Invalid category')]);
     exit;
 }
 
@@ -30,7 +30,7 @@ try {
     $st->execute([$id]);
     $name = $st->fetchColumn();
     if ($name === false) {
-        echo json_encode(['success' => false, 'message' => 'Category not found']);
+        echo json_encode(['success' => false, 'message' => t('Category not found')]);
         exit;
     }
 
@@ -38,7 +38,7 @@ try {
     $used->execute([$id]);
     $n = (int)$used->fetchColumn();
     if ($n > 0) {
-        echo json_encode(['success' => false, 'message' => "This category is used by $n supplier(s). Deactivate it instead."]);
+        echo json_encode(['success' => false, 'message' => strtr(t('This category is used by {0} supplier(s). Deactivate it instead.'), ['{0}' => $n])]);
         exit;
     }
 
@@ -46,10 +46,10 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Deleted supplier category: $name");
 
-    echo json_encode(['success' => true, 'message' => 'Category deleted.']);
+    echo json_encode(['success' => true, 'message' => t('Category deleted.')]);
 
 } catch (PDOException $e) {
     error_log("delete_supplier_category: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

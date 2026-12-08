@@ -12,12 +12,12 @@ if (!isAuthenticated()) {
 
 if (!canCreate('sales_returns')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create sales returns']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create sales returns')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ $items = $_POST['items'] ?? [];
 $tax_rates = $_POST['tax_rates'] ?? []; // BMS VAT standard {0, 18} per item
 
 if ($order_id <= 0 || empty($items)) {
-    echo json_encode(['success' => false, 'message' => 'Invalid order or no items selected']);
+    echo json_encode(['success' => false, 'message' => t('Invalid order or no items selected')]);
     exit;
 }
 
@@ -96,7 +96,7 @@ try {
     }
 
     if (empty($return_items_data)) {
-        throw new Exception("No valid items to return");
+        throw new Exception(t('No valid items to return'));
     }
 
     // 2. Insert Return Header
@@ -168,10 +168,10 @@ try {
         'action_url'  => 'sales_return_view?id=' . (int)$return_id,
     ]);
 
-    echo json_encode(['success' => true, 'message' => 'Return created successfully', 'return_id' => $return_id]);
+    echo json_encode(['success' => true, 'message' => t('Return created successfully'), 'return_id' => $return_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }
 ?>

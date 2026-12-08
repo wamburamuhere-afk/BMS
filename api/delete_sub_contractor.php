@@ -6,14 +6,14 @@ global $pdo;
 // Check if user is logged in
 if (!isAuthenticated()) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permission dynamically
 if (!canDelete('suppliers')) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to delete sub-contractors']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to delete sub-contractors')]);
     exit();
 }
 
@@ -22,7 +22,7 @@ $supplier_id = $_POST['supplier_id'] ?? null;
 
 if (!$supplier_id) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Sub-Contractor ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Sub-Contractor ID is required')]);
     exit();
 }
 
@@ -40,7 +40,7 @@ try {
     logActivity($pdo, $_SESSION['user_id'], "Delete sub-contractor", "deleted sub-contractor with id $supplier_id");
     
     header('Content-Type: application/json');
-    echo json_encode(['success' => true, 'message' => 'Sub-Contractor deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Sub-Contractor deleted successfully')]);
 } catch (PDOException $e) {
     header('Content-Type: application/json');
     echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);

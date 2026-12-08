@@ -11,10 +11,10 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 if (!canEdit('trainings')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to upload certificates']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to upload certificates')]);
     exit;
 }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $file_rel = null;
@@ -86,7 +86,7 @@ try {
     ]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Certificate uploaded']);
+    echo json_encode(['success' => true, 'message' => t('Certificate uploaded')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

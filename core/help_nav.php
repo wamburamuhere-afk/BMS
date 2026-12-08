@@ -34,7 +34,7 @@ if (!function_exists('helpNavMenu')) {
         $any  = fn(string ...$k) => array_reduce($k, fn($ok, $x) => $ok || $can($x), false);
 
         $m = [];
-        $m[] = ['type' => 'group', 'label' => $simple ? 'My Business' : 'Core',
+        $m[] = ['type' => 'group', 'label' => $simple ? t('My Business') : t('Core'),
             'gate' => $any('dashboard', 'customers', 'suppliers', 'products'),
             'items' => [
                 ['dashboard', 'dashboard', 'Dashboard', false],
@@ -360,7 +360,7 @@ if (!function_exists('helpNavCatalog')) {
                     if (isset($out[$it[0]])) continue;
                     $lbl = $it[2];
                     $out[$it[0]] = [
-                        'group' => $e['type'] === 'direct' ? 'Direct links' : $g,
+                        'group' => $e['type'] === 'direct' ? t('Direct links') : $g,
                         'label' => is_array($lbl) ? $lbl[0] : $lbl,
                         'shop_label' => is_array($lbl) ? $lbl[1] : null,
                     ];
@@ -447,7 +447,7 @@ if (!function_exists('helpPreviewContext')) {
             'can' => fn(string $k) => $moduleOk($k) && ($admin || in_array($k, $staffPages, true)),
             'feature' => fn(string $f) => in_array($f, $features, true),
             't' => fn(string $s) => $s,
-            'product' => $pos ? 'Smart POS' : 'Smart BMS',
+            'product' => $pos ? t('Smart POS') : t('Smart BMS'),
         ];
     }
 }

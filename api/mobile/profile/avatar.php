@@ -9,7 +9,7 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 mobileJsonBody();
 
@@ -24,7 +24,7 @@ $oldAvatar = (string)($st->fetchColumn() ?: '');
 if (!empty($_POST['remove']) && $_POST['remove'] !== 'false') {
     $pdo->prepare("UPDATE users SET avatar = NULL, updated_at = NOW() WHERE user_id = ?")->execute([$uid]);
     if ($oldAvatar !== '' && is_file($dir . '/' . basename($oldAvatar))) @unlink($dir . '/' . basename($oldAvatar));
-    echo json_encode(['success' => true, 'message' => 'Photo removed', 'avatar_url' => '']);
+    echo json_encode(['success' => true, 'message' => t('Photo removed'), 'avatar_url' => '']);
     exit;
 }
 
@@ -43,4 +43,4 @@ if ($oldAvatar !== '' && is_file($dir . '/' . basename($oldAvatar))) @unlink($di
 
 $pdo->prepare("UPDATE users SET avatar = ?, updated_at = NOW() WHERE user_id = ?")->execute([$name, $uid]);
 logActivity($pdo, $uid, 'Updated profile avatar (mobile)');
-echo json_encode(['success' => true, 'message' => 'Avatar updated successfully', 'avatar_url' => 'uploads/avatars/' . $name]);
+echo json_encode(['success' => true, 'message' => t('Avatar updated successfully'), 'avatar_url' => 'uploads/avatars/' . $name]);

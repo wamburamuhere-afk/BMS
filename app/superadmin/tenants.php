@@ -23,7 +23,7 @@ try {
     $tenants = listTenants();
 } catch (Throwable $e) {
     error_log('superadmin tenants: ' . $e->getMessage());
-    $dbError = 'The tenant registry could not be read.';
+    $dbError = t('The tenant registry could not be read.');
 }
 
 // Build distinct filter option lists from the loaded data

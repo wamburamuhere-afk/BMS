@@ -18,11 +18,11 @@ $can_delete = canDelete('compliance');
 
 // Categories for Compliance
 $compliance_categories = [
-    'KYC' => 'Know Your Customer documents (IDs, Photos)',
-    'Regulatory' => 'Government and Licensing documents',
-    'Tax' => 'Tax clearance and related filings',
-    'Legal' => 'Contracts, Legal notices, and Agreements',
-    'Audit' => 'Internal and External Audit reports',
+    'KYC' => t('Know Your Customer documents (IDs, Photos)'),
+    'Regulatory' => t('Government and Licensing documents'),
+    'Tax' => t('Tax clearance and related filings'),
+    'Legal' => t('Contracts, Legal notices, and Agreements'),
+    'Audit' => t('Internal and External Audit reports'),
     'Other' => 'Miscellaneous compliance documents'
 ];
 

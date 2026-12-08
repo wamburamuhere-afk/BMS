@@ -13,7 +13,7 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canEdit('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit payroll records']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit payroll records')]);
     exit();
 }
 
@@ -131,7 +131,7 @@ try {
         'description' => "Updated payroll record ID: $payroll_id. New Net: " . number_format($net_salary, 2)
     ]);
 
-    echo json_encode(['success' => true, 'message' => 'Payroll record updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Payroll record updated successfully')]);
 
 } catch (Throwable $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

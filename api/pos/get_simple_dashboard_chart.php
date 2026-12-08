@@ -127,5 +127,5 @@ try {
 
 } catch (Exception $e) {
     error_log("Simple Dashboard Chart API Error: " . $e->getMessage());
-    echo json_encode(['success' => false, 'error' => 'Server error']);
+    echo json_encode(['success' => false, 'error' => t('Server error')]);
 }

@@ -5,23 +5,23 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canEdit('suppliers')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canEdit('suppliers')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 
 $body = $_POST;
 if (empty($body)) { $raw = file_get_contents('php://input'); if ($raw) { $body = json_decode($raw, true) ?: []; } }
 
 $supplier_id = (int)($body['supplier_id'] ?? 0);
-if ($supplier_id <= 0) { http_response_code(400); echo json_encode(['success'=>false,'message'=>'Invalid supplier ID']); exit; }
+if ($supplier_id <= 0) { http_response_code(400); echo json_encode(['success'=>false,'message'=>t('Invalid supplier ID')]); exit; }
 
 $supplier_name = trim($body['supplier_name'] ?? '');
-if ($supplier_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>'Supplier name is required']); exit; }
+if ($supplier_name === '') { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('Supplier name is required')]); exit; }
 
 try {
     $check = $pdo->prepare("SELECT supplier_name FROM suppliers WHERE supplier_id = ? AND status != 'deleted'");
     $check->execute([$supplier_id]);
-    if (!$check->fetchColumn()) { http_response_code(404); echo json_encode(['success'=>false,'message'=>'Supplier not found']); exit; }
+    if (!$check->fetchColumn()) { http_response_code(404); echo json_encode(['success'=>false,'message'=>t('Supplier not found')]); exit; }
 
     $contact_person = trim($body['contact_person'] ?? '');
     $phone          = trim($body['phone']          ?? '');
@@ -53,9 +53,9 @@ try {
         'activity_type' => 'supplier', 'entity_type' => 'supplier', 'entity_id' => $supplier_id,
         'description'   => 'Edited from mobile',
     ]);
-    echo json_encode(['success'=>true,'message'=>'Supplier updated successfully']);
+    echo json_encode(['success'=>true,'message'=>t('Supplier updated successfully')]);
 } catch (Throwable $e) {
     error_log('mobile/suppliers/update.php: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success'=>false,'message'=>'Server error']);
+    echo json_encode(['success'=>false,'message'=>t('Server error')]);
 }

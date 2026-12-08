@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/plans.php
  * ----------------
@@ -128,13 +129,13 @@ if (!function_exists('planInputError')) {
     function planInputError(string $name, ?int $maxUsers, ?int $maxStorageMb): ?string
     {
         if ($name === '' || mb_strlen($name) > 100) {
-            return 'Enter a plan name (up to 100 characters).';
+            return t('Enter a plan name (up to 100 characters).');
         }
         if ($maxUsers !== null && $maxUsers < 1) {
-            return 'Max users must be at least 1, or left blank for unlimited.';
+            return t('Max users must be at least 1, or left blank for unlimited.');
         }
         if ($maxStorageMb !== null && $maxStorageMb < 1) {
-            return 'Max storage must be at least 1 MB, or left blank for unlimited.';
+            return t('Max storage must be at least 1 MB, or left blank for unlimited.');
         }
         return null;
     }
@@ -191,11 +192,11 @@ if (!function_exists('updatePlatformProduct')) {
     function updatePlatformProduct(string $productKey, array $in): array
     {
         $prod = getPlatformProduct($productKey);
-        if (!$prod) return ['ok' => false, 'error' => 'No such product.'];
+        if (!$prod) return ['ok' => false, 'error' => t('No such product.')];
         $name = trim((string)($in['name'] ?? ''));
         $desc = trim((string)($in['description'] ?? ''));
-        if ($name === '' || mb_strlen($name) > 100) return ['ok' => false, 'error' => 'Product name is required (100 characters at most).'];
-        if (mb_strlen($desc) > 255) return ['ok' => false, 'error' => 'Description is 255 characters at most.'];
+        if ($name === '' || mb_strlen($name) > 100) return ['ok' => false, 'error' => t('Product name is required (100 characters at most).')];
+        if (mb_strlen($desc) > 255) return ['ok' => false, 'error' => t('Description is 255 characters at most.')];
         $sort = max(0, min(9999, (int)($in['sort_order'] ?? $prod['sort_order'])));
         $show = !empty($in['show_on_registration']) ? 1 : 0;
         $act  = !empty($in['is_active']) ? 1 : 0;
@@ -862,7 +863,7 @@ if (!function_exists('createPlan')) {
         } catch (Throwable $e) {
             if ($ownTx && $pdo->inTransaction()) $pdo->rollBack();
             error_log('createPlan: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The plan could not be saved.', 'id' => null];
+            return ['ok' => false, 'error' => t('The plan could not be saved.'), 'id' => null];
         }
 
         logTenantAdminAction(null, null, 'plan_create', $name . ' (' . count($features) . ' features'
@@ -876,7 +877,7 @@ if (!function_exists('updatePlan')) {
     function updatePlan(int $id, array $in): array
     {
         $plan = getPlan($id);
-        if (!$plan) return ['ok' => false, 'error' => 'No such plan.'];
+        if (!$plan) return ['ok' => false, 'error' => t('No such plan.')];
 
         $name        = trim((string)($in['name'] ?? ''));
         $description = trim((string)($in['description'] ?? ''));
@@ -923,7 +924,7 @@ if (!function_exists('updatePlan')) {
         } catch (Throwable $e) {
             if ($ownTx && $pdo->inTransaction()) $pdo->rollBack();
             error_log('updatePlan: ' . $e->getMessage());
-            return ['ok' => false, 'error' => 'The plan could not be saved.'];
+            return ['ok' => false, 'error' => t('The plan could not be saved.')];
         }
 
         $priceNote = '';
@@ -946,7 +947,7 @@ if (!function_exists('setPlanActive')) {
     function setPlanActive(int $id, bool $active): array
     {
         $plan = getPlan($id);
-        if (!$plan) return ['ok' => false, 'error' => 'No such plan.'];
+        if (!$plan) return ['ok' => false, 'error' => t('No such plan.')];
         getControlPdo()->prepare("UPDATE plans SET is_active = ? WHERE id = ?")->execute([$active ? 1 : 0, $id]);
         logTenantAdminAction(null, null, $active ? 'plan_activate' : 'plan_deactivate', $plan['name']);
         return ['ok' => true, 'error' => null];
@@ -967,15 +968,15 @@ if (!function_exists('applyPlanToTenant')) {
     function applyPlanToTenant(int $tenantId, int $planId): array
     {
         $plan = getPlan($planId);
-        if (!$plan) return ['ok' => false, 'error' => 'No such plan.', 'features_changed' => 0, 'quotas_changed' => false];
+        if (!$plan) return ['ok' => false, 'error' => t('No such plan.'), 'features_changed' => 0, 'quotas_changed' => false];
         if (!$plan['is_active']) {
-            return ['ok' => false, 'error' => 'This plan is retired and can no longer be applied.', 'features_changed' => 0, 'quotas_changed' => false];
+            return ['ok' => false, 'error' => t('This plan is retired and can no longer be applied.'), 'features_changed' => 0, 'quotas_changed' => false];
         }
 
         $t = getTenant($tenantId);
-        if (!$t) return ['ok' => false, 'error' => 'Tenant not found.', 'features_changed' => 0, 'quotas_changed' => false];
+        if (!$t) return ['ok' => false, 'error' => t('Tenant not found.'), 'features_changed' => 0, 'quotas_changed' => false];
         if ($t['status'] === 'deleted') {
-            return ['ok' => false, 'error' => 'This tenant has been deleted.', 'features_changed' => 0, 'quotas_changed' => false];
+            return ['ok' => false, 'error' => t('This tenant has been deleted.'), 'features_changed' => 0, 'quotas_changed' => false];
         }
 
         // The product decides the rest (platformProductProfile()); applied here
@@ -1084,7 +1085,7 @@ if (!function_exists('planApplyPaid')) {
                                      . " FROM tenants WHERE id = ? LIMIT 1");
         $st->execute([$tenantId]);
         $t = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$t) { $res['error'] = 'Tenant not found.'; return $res; }
+        if (!$t) { $res['error'] = t('Tenant not found.'); return $res; }
         $sub = (string)$t['subdomain'];
         $current = (string)($t['plan'] ?? '');
 
@@ -1105,9 +1106,9 @@ if (!function_exists('planApplyPaid')) {
             return ['ok' => true, 'error' => null, 'action' => 'applied', 'grant_start' => $today];
         }
 
-        if (!(int)$new['is_active']) { $res['error'] = 'This plan is retired and can no longer be applied.'; return $res; }
+        if (!(int)$new['is_active']) { $res['error'] = t('This plan is retired and can no longer be applied.'); return $res; }
         if (!$hasSched) {
-            $res['error'] = 'The control database has not been upgraded for scheduled plan changes (run scripts/setup_control_db.php).';
+            $res['error'] = t('The control database has not been upgraded for scheduled plan changes (run scripts/setup_control_db.php).');
             return $res;
         }
         // Paying the same lower plan twice must not push the change further out.
@@ -1180,7 +1181,7 @@ if (!function_exists('planApplyDueScheduled')) {
                     $t = $lk->fetch(PDO::FETCH_ASSOC);
                     if (!$t || $t['scheduled_plan_key'] === null || $t['scheduled_plan_at'] > date('Y-m-d')) { $c->commit(); continue; }
                     $plan = getPlanByKey((string)$t['scheduled_plan_key']);
-                    $a = $plan ? applyPlanToTenant($id, (int)$plan['id']) : ['ok' => false, 'error' => 'plan no longer exists'];
+                    $a = $plan ? applyPlanToTenant($id, (int)$plan['id']) : ['ok' => false, 'error' => t('plan no longer exists')];
                     planClearSchedule($id);
                     tenantLifecycleLog($id, (string)$t['subdomain'], $a['ok'] ? 'plan_downgrade_applied' : 'plan_downgrade_failed',
                         $a['ok'] ? "{$t['plan']} → {$t['scheduled_plan_key']} (scheduled for {$t['scheduled_plan_at']})"

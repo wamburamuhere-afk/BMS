@@ -116,7 +116,7 @@ $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 // Prepare CSV Data
 $csv_data = [];
-$csv_data[] = ['ID', 'Employee', 'Department', 'Type', 'Start Date', 'End Date', 'Days', 'Reason', 'Status', 'Applied On'];
+$csv_data[] = ['ID', 'Employee', 'Department', 'Type', t('Start Date'), t('End Date'), 'Days', 'Reason', 'Status', t('Applied On')];
 
 foreach ($results as $row) {
     $csv_data[] = [

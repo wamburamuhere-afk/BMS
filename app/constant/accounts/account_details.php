@@ -761,7 +761,7 @@ $period_entry_count = count($transactions);
             <div class="card border-0 shadow-sm mb-4" id="glLedgerSection"
                  <?= ($is_ap_control && count($apSubLedger) > 0) || ($is_ar_control && count($arSubLedger) > 0) ? 'style="display:none"' : '' ?>>
                 <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center flex-wrap gap-2 d-print-none">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text text-primary me-1"></i> <?= ($is_ap_control || $is_ar_control) ? t('Full GL Ledger') : (count($children) > 0 ? "This account's own ledger" : t('Ledger')) ?></h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-journal-text text-primary me-1"></i> <?= ($is_ap_control || $is_ar_control) ? t('Full GL Ledger') : (count($children) > 0 ? t("This account's own ledger") : t('Ledger')) ?></h6>
                     <div class="d-flex align-items-center gap-2">
                         <div class="btn-group btn-group-sm" role="group" aria-label="<?= htmlspecialchars(t('Filter by side')) ?>">
                             <input type="radio" class="btn-check" name="ledgerSide" id="side_all" value="" checked onchange="applyLedgerSide(this.value)">

@@ -17,7 +17,7 @@ require_once __DIR__ . '/../roots.php';
 if (!isset($_SESSION['user_id'])) {
     error_log("get_employees API: Unauthorized - No user_id in session");
     echo json_encode([
-        'error' => 'Unauthorized access',
+        'error' => t('Unauthorized access'),
         'data' => [],
         'recordsTotal' => 0,
         'recordsFiltered' => 0
@@ -26,7 +26,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 if (!canView('employees')) {
     echo json_encode([
-        'error' => 'Access Denied',
+        'error' => t('Access Denied'),
         'data' => [],
         'recordsTotal' => 0,
         'recordsFiltered' => 0
@@ -257,7 +257,7 @@ try {
             caseFormat($emp['first_name'] . ' ' . $emp['last_name']),
             !empty($emp['department_name']) ? caseFormat($emp['department_name']) : '-',
             !empty($emp['designation_name']) ? caseFormat($emp['designation_name']) : '-',
-            !empty($emp['project_name']) ? caseFormat($emp['project_name']) : 'General',
+            !empty($emp['project_name']) ? caseFormat($emp['project_name']) : t('General'),
             $statusHtml,
             $emp['total_attendance'],
             $emp['total_leaves'],
@@ -277,7 +277,7 @@ try {
 } catch (Exception $e) {
     http_response_code(500);
     echo json_encode([
-        'error' => 'Database error: ' . $e->getMessage()
+        'error' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }
 ?>

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // pages/login.php
 require_once __DIR__ . '/includes/config.php';
 require_once __DIR__ . '/helpers.php';
@@ -47,9 +48,9 @@ $tr = $pageLang === 'sw' ? [
     'modal_continue'    => 'Endelea Kujisajili',
     'lang_label'        => 'Lugha',
     'modal_tagline'     => 'Simamia Duka Lako kwa Urahisi na Ufanisi',
-    'modal_desc'        => '<strong>Smart POS</strong> ni mfumo wetu wa kisasa wa kusimamia mauzo ya duka lako. Fuatilia bidhaa, mauzo, na hali ya duka lako lote mahali pamoja — haraka, rahisi, na salama. Jiunga leo na maelfu ya wafanyabiashara wanaotumia mfumo huu kukua kila siku!',
+    'modal_desc'        => '<strong>' . t('Smart POS') . '</strong> ' . t('ni mfumo wetu wa kisasa wa kusimamia mauzo ya duka lako. Fuatilia bidhaa, mauzo, na hali ya duka lako lote mahali pamoja — haraka, rahisi, na salama. Jiunga leo na maelfu ya wafanyabiashara wanaotumia mfumo huu kukua kila siku!') . '',
     'modal_trial_title' => 'Siku 14 Bure — Bila Malipo!',
-    'modal_trial_body'  => 'Unapojisajili, utakuwa na siku <strong>14 za majaribio bure</strong>. Baada ya hapo, chagua mpango unaokufaa ili kuendelea kutumia mfumo.',
+    'modal_trial_body'  => '' . t('Unapojisajili, utakuwa na siku') . ' <strong>' . t('14 za majaribio bure') . '</strong>' . t('. Baada ya hapo, chagua mpango unaokufaa ili kuendelea kutumia mfumo.') . '',
     'modal_plans'       => 'MIPANGO YA BEI',
     'pm_soon_title'     => 'Bei zinaandaliwa',
     'pm_soon_body'      => 'Mipango yetu ya bei inasasishwa. Unaweza kujisajili sasa na kuanza majaribio ya bure — tutakujulisha bei pindi zikiwa tayari.',
@@ -94,9 +95,9 @@ $tr = $pageLang === 'sw' ? [
     'modal_continue'    => 'Continue to Register',
     'lang_label'        => 'Language',
     'modal_tagline'     => 'Manage Your Shop with Ease and Efficiency',
-    'modal_desc'        => '<strong>Smart POS</strong> is our modern system for managing your shop\'s sales. Track products, sales, and your shop\'s status all in one place — fast, easy, and secure. Join thousands of business owners growing with this system every day!',
+    'modal_desc'        => '<strong>' . t('Smart POS') . '</strong> is our modern system for managing your shop\'s sales. Track products, sales, and your shop\'s status all in one place — fast, easy, and secure. Join thousands of business owners growing with this system every day!',
     'modal_trial_title' => '14 Days Free — No Payment Required!',
-    'modal_trial_body'  => 'When you register, you get <strong>14 free trial days</strong>. After that, choose the plan that suits you to keep using the system.',
+    'modal_trial_body'  => '' . t('When you register, you get') . ' <strong>' . t('14 free trial days') . '</strong>' . t('. After that, choose the plan that suits you to keep using the system.') . '',
     'modal_plans'       => 'PRICING PLANS',
     'pm_soon_title'     => 'Pricing is being prepared',
     'pm_soon_body'      => 'Our plans are being updated. You can register now and start your free trial — we will share pricing as soon as it is ready.',
@@ -272,11 +273,11 @@ $registerUrlWithLang = $registerUrl . (str_contains($registerUrl, '?') ? '&' : '
             </button>
             <div class="lang-menu" id="langMenu">
                 <a href="?lang=en" class="<?= $pageLang === 'en' ? 'active' : '' ?>">
-                    <span>🇬🇧</span> English
+                    <span>🇬🇧</span> <?= t('English') ?>
                     <?= $pageLang === 'en' ? '<i class="fas fa-check ms-auto" style="font-size:.7rem;color:#3498db;"></i>' : '' ?>
                 </a>
                 <a href="?lang=sw" class="<?= $pageLang === 'sw' ? 'active' : '' ?>">
-                    <span>🇹🇿</span> Kiswahili
+                    <span>🇹🇿</span> <?= t('Kiswahili') ?>
                     <?= $pageLang === 'sw' ? '<i class="fas fa-check ms-auto" style="font-size:.7rem;color:#3498db;"></i>' : '' ?>
                 </a>
             </div>
@@ -359,7 +360,7 @@ $registerUrlWithLang = $registerUrl . (str_contains($registerUrl, '?') ? '&' : '
                 <div class="fw-semibold mb-1"><?= htmlspecialchars($tr['help_contact']) ?></div>
                 <?php if (($__sup['support_email'] ?? '') !== ''): ?><div><i class="fas fa-envelope me-1"></i><a href="mailto:<?= htmlspecialchars($__sup['support_email']) ?>"><?= htmlspecialchars($__sup['support_email']) ?></a></div><?php endif; ?>
                 <?php if (($__sup['support_phone'] ?? '') !== ''): ?><div><i class="fas fa-phone me-1"></i><a href="tel:<?= htmlspecialchars($__supTel($__sup['support_phone'])) ?>"><?= htmlspecialchars($__sup['support_phone']) ?></a></div><?php endif; ?>
-                <?php if (($__sup['support_whatsapp'] ?? '') !== ''): ?><div><i class="fab fa-whatsapp me-1"></i><a href="https://wa.me/<?= htmlspecialchars(ltrim($__supTel($__sup['support_whatsapp']), '+')) ?>" target="_blank" rel="noopener">WhatsApp</a></div><?php endif; ?>
+                <?php if (($__sup['support_whatsapp'] ?? '') !== ''): ?><div><i class="fab fa-whatsapp me-1"></i><a href="https://wa.me/<?= htmlspecialchars(ltrim($__supTel($__sup['support_whatsapp']), '+')) ?>" target="_blank" rel="noopener"><?= t('WhatsApp') ?></a></div><?php endif; ?>
                 <?php if (($__sup['support_hours'] ?? '') !== ''): ?><div class="text-muted mt-1"><?= htmlspecialchars($__sup['support_hours']) ?></div><?php endif; ?>
                 <?php endif; ?>
             </div>
@@ -440,7 +441,7 @@ $(document).ready(function() {
                 }
             },
             error: function() {
-                Swal.fire('Error', '<?= addslashes($tr['server_error']) ?>', 'error');
+                Swal.fire(<?= tj('Error') ?>, '<?= addslashes($tr['server_error']) ?>', 'error');
                 $btn.html('<?= addslashes($tr['login_btn']) ?>');
                 $btn.prop('disabled', false);
             }

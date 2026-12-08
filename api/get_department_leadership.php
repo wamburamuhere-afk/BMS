@@ -11,17 +11,17 @@ if (ob_get_length()) ob_clean();
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 if (!canView('employee_lifecycle')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied')]);
     exit();
 }
 
 $department_id = isset($_GET['department_id']) ? (int)$_GET['department_id'] : 0;
 if (!$department_id) {
-    echo json_encode(['success' => false, 'message' => 'Department ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Department ID is required')]);
     exit();
 }
 
@@ -31,7 +31,7 @@ try {
     $stmt->execute([$department_id]);
     $dept = $stmt->fetch(PDO::FETCH_ASSOC);
     if (!$dept) {
-        echo json_encode(['success' => false, 'message' => 'Department not found']);
+        echo json_encode(['success' => false, 'message' => t('Department not found')]);
         exit();
     }
 
@@ -53,5 +53,5 @@ try {
     ]);
 } catch (Exception $e) {
     error_log("get_department_leadership: " . $e->getMessage());
-    echo json_encode(['success' => false, 'message' => 'Database error occurred']);
+    echo json_encode(['success' => false, 'message' => t('Database error occurred')]);
 }

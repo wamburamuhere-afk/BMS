@@ -4,13 +4,13 @@ header('Content-Type: application/json');
 require_once __DIR__ . '/../roots.php';
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canCreate('categories')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create categories']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create categories')]);
     exit();
 }
 
@@ -20,14 +20,14 @@ try {
     $type = $_POST['type'] ?? 'product';
     
     if (empty($category_name)) {
-        throw new Exception('Category name is required');
+        throw new Exception(t('Category name is required'));
     }
     
     // Check for duplicate category
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM categories WHERE category_name = ? AND type = ?");
     $stmt->execute([$category_name, $type]);
     if ($stmt->fetchColumn() > 0) {
-        throw new Exception('Category already exists');
+        throw new Exception(t('Category already exists'));
     }
     
     // Generate category code
@@ -46,7 +46,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Category created successfully',
+        'message' => t('Category created successfully'),
         'category_id' => $category_id,
         'category_name' => $category_name
     ]);
@@ -54,6 +54,6 @@ try {
 } catch (Exception $e) {
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }

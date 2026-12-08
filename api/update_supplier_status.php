@@ -6,13 +6,13 @@ header('Content-Type: application/json');
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permissions - Admin, Manager, Purchasing can update suppliers
 if (!isAdmin() && !canEdit('suppliers')) {
-    echo json_encode(['success' => false, 'message' => 'Insufficient permissions']);
+    echo json_encode(['success' => false, 'message' => t('Insufficient permissions')]);
     exit();
 }
 
@@ -23,7 +23,7 @@ $status = $_POST['status'] ?? '';
 // Validate required fields
 if (empty($supplier_id) || empty($status)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier ID and status are required']);
+    echo json_encode(['success' => false, 'message' => t('Supplier ID and status are required')]);
     exit();
 }
 
@@ -31,7 +31,7 @@ if (empty($supplier_id) || empty($status)) {
 $valid_statuses = ['active', 'inactive', 'suspended', 'blacklisted'];
 if (!in_array($status, $valid_statuses)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Invalid status']);
+    echo json_encode(['success' => false, 'message' => t('Invalid status')]);
     exit();
 }
 
@@ -42,7 +42,7 @@ $supplier = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$supplier) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier not found']);
+    echo json_encode(['success' => false, 'message' => t('Supplier not found')]);
     exit();
 }
 
@@ -59,7 +59,7 @@ if (in_array($status, ['inactive', 'suspended', 'blacklisted']) && $supplier['st
     
     if ($pending_orders > 0) {
         header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'message' => 'Cannot deactivate supplier with pending orders']);
+        echo json_encode(['success' => false, 'message' => t('Cannot deactivate supplier with pending orders')]);
         exit();
     }
 }
@@ -88,10 +88,10 @@ try {
     header('Content-Type: application/json');
     echo json_encode([
         'success' => true, 
-        'message' => "Supplier status updated to $status"
+        'message' => strtr(t('Supplier status updated to {0}'), ['{0}' => $status])
     ]);
     
 } catch (PDOException $e) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

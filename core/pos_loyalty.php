@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/pos_loyalty.php
  * ---------------------
@@ -98,14 +99,14 @@ if (!function_exists('redeemLoyaltyPoints')) {
     {
         $out = ['points' => 0, 'discount' => 0.0, 'error' => null];
         if ($pointsRequested <= 0) return $out;
-        if (!$customerId) { $out['error'] = 'Points can only be redeemed against a registered customer, not a walk-in sale.'; return $out; }
+        if (!$customerId) { $out['error'] = t('Points can only be redeemed against a registered customer, not a walk-in sale.'); return $out; }
 
         $cfg = $cfg ?? loyaltySettings();
-        if (!$cfg['enabled']) { $out['error'] = 'Loyalty points are not enabled.'; return $out; }
+        if (!$cfg['enabled']) { $out['error'] = t('Loyalty points are not enabled.'); return $out; }
 
         $balance = (int)$pdo->query("SELECT loyalty_points_balance FROM customers WHERE customer_id = " . (int)$customerId . " FOR UPDATE")->fetchColumn();
         $points = min($pointsRequested, $balance);
-        if ($points <= 0) { $out['error'] = 'This customer has no loyalty points to redeem.'; return $out; }
+        if ($points <= 0) { $out['error'] = t('This customer has no loyalty points to redeem.'); return $out; }
 
         $discount = round($points * $cfg['redeem_value'], 2);
 

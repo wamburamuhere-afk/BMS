@@ -9,21 +9,21 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if (!canEdit('expenses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if (!canEdit('expenses')) { http_response_code(403); echo json_encode(['success'=>false,'message'=>t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 mobileJsonBody();
 
 $expense_id = (int)($_POST['expense_id'] ?? 0);
-if ($expense_id <= 0) { http_response_code(400); echo json_encode(['success'=>false,'message'=>'Invalid expense ID']); exit; }
+if ($expense_id <= 0) { http_response_code(400); echo json_encode(['success'=>false,'message'=>t('Invalid expense ID')]); exit; }
 
 $st = $pdo->prepare("SELECT status FROM expenses WHERE expense_id = ?");
 $st->execute([$expense_id]);
 $status = $st->fetchColumn();
-if ($status === false) { http_response_code(404); echo json_encode(['success'=>false,'message'=>'Expense not found']); exit; }
-if ($status === 'rejected') { echo json_encode(['success'=>true,'idempotent'=>true,'message'=>'Expense is already voided']); exit; }
+if ($status === false) { http_response_code(404); echo json_encode(['success'=>false,'message'=>t('Expense not found')]); exit; }
+if ($status === 'rejected') { echo json_encode(['success'=>true,'idempotent'=>true,'message'=>t('Expense is already voided')]); exit; }
 if (!in_array($status, ['paid', 'approved', 'reviewed', 'pending'], true)) {
-    http_response_code(409); echo json_encode(['success'=>false,'message'=>"Cannot void an expense with status '$status'"]); exit;
+    http_response_code(409); echo json_encode(['success'=>false,'message'=>strtr(t('Cannot void an expense with status \'{0}\''), ['{0}' => $status])]); exit;
 }
 
 $_POST = ['expense_id' => $expense_id, 'status' => 'rejected'];

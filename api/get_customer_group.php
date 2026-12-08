@@ -11,20 +11,20 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canView('customer_groups')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 $id = (int)($_GET['id'] ?? 0);
 if ($id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid group']);
+    echo json_encode(['success' => false, 'message' => t('Invalid group')]);
     exit;
 }
 
 try {
     $g = customerGroupFind($pdo, $id);
     if (!$g) {
-        echo json_encode(['success' => false, 'message' => 'Group not found']);
+        echo json_encode(['success' => false, 'message' => t('Group not found')]);
         exit;
     }
     $rules = $g['rules'] ? json_decode($g['rules'], true) : null;
@@ -40,5 +40,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_customer_group: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

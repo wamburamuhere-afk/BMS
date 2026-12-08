@@ -183,7 +183,7 @@ if (($sale['printer_connection_type'] ?? 'browser') === 'network' && !empty($sal
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Receipt #<?= $sale['receipt_number'] ?></title>
+    <title><?= t('Receipt #') ?><?= $sale['receipt_number'] ?></title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body {

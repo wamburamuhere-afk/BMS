@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * includes/retail/online_shop_share.php — the "Share shop" window (retail_online_shop_plan.md Phase 3).
  * Smart POS retail shops: switches (online, ordering, pickup, delivery, wholesale, payment numbers),
@@ -108,7 +109,7 @@ rfKitAssets();
                                         <button class="btn btn-primary" type="button" id="ssCopy"><i class="bi bi-clipboard me-1"></i><?= t('Copy') ?></button>
                                     </div>
                                     <div class="d-flex flex-wrap gap-2 mt-2">
-                                        <a class="btn btn-sm btn-outline-primary" id="ssWhatsapp" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a>
+                                        <a class="btn btn-sm btn-outline-primary" id="ssWhatsapp" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp me-1"></i><?= t('WhatsApp') ?></a>
                                         <a class="btn btn-sm btn-outline-primary" id="ssOpen" target="_blank" rel="noopener noreferrer"><i class="bi bi-box-arrow-up-right me-1"></i><?= t('Open') ?></a>
                                         <button class="btn btn-sm btn-outline-primary" type="button" id="ssDownload"><i class="bi bi-download me-1"></i><?= t('Download QR') ?></button>
                                     </div>

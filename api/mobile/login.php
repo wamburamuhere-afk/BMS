@@ -17,7 +17,7 @@ require_once __DIR__ . '/../../roots.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -31,7 +31,7 @@ $device_name = trim($_POST['device_name'] ?? 'Unknown device');
 
 if ($phone === '' || $password === '') {
     http_response_code(422);
-    echo json_encode(['success' => false, 'message' => 'Username and password are required']);
+    echo json_encode(['success' => false, 'message' => t('Username and password are required')]);
     exit;
 }
 
@@ -59,7 +59,7 @@ try {
                 echo json_encode([
                     'success' => false,
                     'status'  => 'provisioning',
-                    'message' => 'Your account is still being set up. Please try logging in again in about 1 minute.',
+                    'message' => t('Your account is still being set up. Please try logging in again in about 1 minute.'),
                 ]);
                 exit;
             }
@@ -67,19 +67,19 @@ try {
             // Control DB unavailable — fall through to the normal 401
         }
         http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Invalid username or password']);
+        echo json_encode(['success' => false, 'message' => t('Invalid username or password')]);
         exit;
     }
 
     if (!password_verify($password, $user['password'])) {
         http_response_code(401);
-        echo json_encode(['success' => false, 'message' => 'Invalid username or password']);
+        echo json_encode(['success' => false, 'message' => t('Invalid username or password')]);
         exit;
     }
 
     if ((int)($user['is_active'] ?? 1) !== 1) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'This account has been deactivated. Please contact an administrator.']);
+        echo json_encode(['success' => false, 'message' => t('This account has been deactivated. Please contact an administrator.')]);
         exit;
     }
 
@@ -134,5 +134,5 @@ try {
 
 } catch (Exception $e) {
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error']);
+    echo json_encode(['success' => false, 'message' => t('Server error')]);
 }

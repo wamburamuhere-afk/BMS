@@ -11,11 +11,11 @@ require_once __DIR__ . '/../../core/ai_insights.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('ai_assistant')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'No access to the AI Assistant']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canView('ai_assistant')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('No access to the AI Assistant')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
-if (!aiConfigured()) { echo json_encode(['success' => false, 'message' => 'AI is not configured.']); exit; }
-if (aiRateLimited()) { echo json_encode(['success' => false, 'message' => 'Please wait a moment before generating another summary.']); exit; }
+if (!aiConfigured()) { echo json_encode(['success' => false, 'message' => t('AI is not configured.')]); exit; }
+if (aiRateLimited()) { echo json_encode(['success' => false, 'message' => t('Please wait a moment before generating another summary.')]); exit; }
 
 // Collect KPIs (each is a curated read-only insight; never raw rows).
 $kpi = [
@@ -46,7 +46,7 @@ $res = aiComplete([
     ['role' => 'user',   'content' => "Figures (JSON):\n" . json_encode($kpi)],
 ], ['feature' => 'summary', 'max_tokens' => 600, 'temperature' => 0.3]);
 
-if (!$res['ok']) { echo json_encode(['success' => false, 'message' => $res['error'] ?: 'Could not generate the summary.']); exit; }
+if (!$res['ok']) { echo json_encode(['success' => false, 'message' => $res['error'] ?: t('Could not generate the summary.')]); exit; }
 
 logActivity($pdo, $_SESSION['user_id'] ?? 0, "Generated AI monthly summary ($month)");
 echo json_encode(['success' => true, 'month' => $month, 'summary' => trim($res['text'])]);

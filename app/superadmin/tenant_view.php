@@ -202,7 +202,7 @@ function svBadge(string $status): string
 if ($hasContext ?? false):
     $bannerIcon  = 'bi-bell-fill';
     $bannerClass = 'alert-warning';
-    $bannerTitle = 'Action Required';
+    $bannerTitle = t('Action Required');
     $bannerBody  = '';
     $contextKey  = $fromCat ?: $notifType;
     switch ($contextKey) {
@@ -211,13 +211,13 @@ if ($hasContext ?? false):
             $bannerIcon  = 'bi-hourglass-split';
             $bannerClass = 'alert-warning';
             $bannerTitle = 'Trial grace period active';
-            $bannerBody  = 'This tenant\'s free trial has ended. A ' . tenantGraceDaysFor($tenant) . '-day grace period is in progress. Review the Billing tab to record a payment or take action.';
+            $bannerBody  = 'This tenant\'s free trial has ended. A ' . tenantGraceDaysFor($tenant) . t('-day grace period is in progress. Review the Billing tab to record a payment or take action.');
             break;
         case 'subscription_grace_started':
             $bannerIcon  = 'bi-hourglass';
             $bannerClass = 'alert-warning';
             $bannerTitle = 'Subscription grace period active';
-            $bannerBody  = 'This tenant\'s subscription has expired. A ' . tenantGraceDaysFor($tenant) . '-day grace period is in progress. Review the Billing tab to record a payment or contact the tenant.';
+            $bannerBody  = 'This tenant\'s subscription has expired. A ' . tenantGraceDaysFor($tenant) . t('-day grace period is in progress. Review the Billing tab to record a payment or contact the tenant.');
             break;
         case 'trial_expired':
             $bannerIcon  = 'bi-hourglass-bottom';
@@ -236,13 +236,13 @@ if ($hasContext ?? false):
         case 'first_sale':
             $bannerIcon  = 'bi-stars';
             $bannerClass = 'alert-success';
-            $bannerTitle = ['first_login' => 'First sign-in', 'first_product' => 'First product added', 'first_sale' => 'First sale made'][$notifType];
-            $bannerBody  = 'This company is getting started. The Users and Activity tabs show who is using it.';
+            $bannerTitle = ['first_login' => t('First sign-in'), 'first_product' => 'First product added', 'first_sale' => 'First sale made'][$notifType];
+            $bannerBody  = t('This company is getting started. The Users and Activity tabs show who is using it.');
             break;
         case 'inactive':
             $bannerIcon  = 'bi-moon';
             $bannerClass = 'alert-secondary';
-            $bannerTitle = 'No recent activity';
+            $bannerTitle = t('No recent activity');
             $bannerBody  = 'Nobody from this company has used the web or the app for a while. Consider reaching out.';
             break;
         case 'billing_overdue':
@@ -250,13 +250,13 @@ if ($hasContext ?? false):
             $bannerIcon  = 'bi-receipt';
             $bannerClass = 'alert-info';
             $bannerTitle = 'Billing attention needed';
-            $bannerBody  = 'Review the Billing tab below for the outstanding subscription details.';
+            $bannerBody  = t('Review the Billing tab below for the outstanding subscription details.');
             break;
         default:
             $bannerIcon  = 'bi-bell-fill';
             $bannerClass = 'alert-warning';
-            $bannerTitle = 'Attention required';
-            $bannerBody  = 'You were directed here because this tenant requires your attention.';
+            $bannerTitle = t('Attention required');
+            $bannerBody  = t('You were directed here because this tenant requires your attention.');
     }
 ?>
     <div class="alert <?= $bannerClass ?> d-flex align-items-start gap-2 py-2 px-3 mb-3 rounded-3 border-0 shadow-sm" role="alert">
@@ -547,7 +547,7 @@ if ($hasContext ?? false):
                                 <?= safe_output($exp['text'], '') ?>
                                 <br><small class="text-muted"><?= date('d M Y', strtotime($ends)) ?>
                                     · grace <?= (int)tenantGraceDaysFor($tenant) ?> day<?= tenantGraceDaysFor($tenant) === 1 ? '' : 's' ?>
-                                    <?= ($tenant['grace_days'] ?? null) !== null ? '(set for this tenant)' : '(platform default)' ?>
+                                    <?= ($tenant['grace_days'] ?? null) !== null ? t('(set for this tenant)') : '(platform default)' ?>
                                 </small>
                             <?php endif; ?>
                         </div>
@@ -648,7 +648,7 @@ if ($hasContext ?? false):
                 <div class="card-header"><i class="bi bi-box-seam text-primary me-1"></i> <?= t('Plan') ?></div>
                 <div class="card-body">
                     <p class="small mb-3">
-                        <?= t('Current:') ?> <strong><?= $currentPlan ? safe_output($currentPlan['name'], '') : safe_output($tenant['plan'] ?? '', 'No plan assigned') ?></strong>
+                        <?= t('Current:') ?> <strong><?= $currentPlan ? safe_output($currentPlan['name'], '') : safe_output($tenant['plan'] ?? '', t('No plan assigned')) ?></strong>
                         <?php if (!empty($tenant['plan']) && !$currentPlan): ?>
                             <span class="text-muted">(<?= safe_output($tenant['plan'], '') ?> — <?= t('no longer exists or was set outside a plan)') ?></span>
                         <?php endif; ?>
@@ -916,7 +916,7 @@ if ($hasContext ?? false):
                         <div class="alert alert-danger small mb-0">
                             <strong><?= t('Last failure:') ?></strong> <code><?= safe_output($migrationHealth['last_failure']['migration_name'], '') ?></code>
                             on <?= safe_output($migrationHealth['last_failure']['created_at'], '') ?><br>
-                            <?= safe_output($migrationHealth['last_failure']['message'] ?? '', 'No detail recorded.') ?>
+                            <?= safe_output($migrationHealth['last_failure']['message'] ?? '', t('No detail recorded.')) ?>
                         </div>
                         <?php elseif (!empty($migrationHealth['last_resolved'])): ?>
                         <p class="text-muted small mb-0">
@@ -1318,7 +1318,7 @@ $__hint   = $__ends === null
     : t('Their ') . $__clock . ' runs to ' . date('d M Y', strtotime($__ends))
       . ($__left !== null && $__left < 0
             ? ' (' . abs($__left) . ' day' . (abs($__left) === 1 ? '' : 's') . ' ago). Days are added from today.'
-            : '. Days are added to that date.');
+            : t('. Days are added to that date.'));
 ?>
 const EXPIRY_HINT        = <?= json_encode($__hint, JSON_UNESCAPED_UNICODE) ?>;
 const PLATFORM_GRACE_DAYS = <?= (int)tenantDefaultGraceDays() ?>;

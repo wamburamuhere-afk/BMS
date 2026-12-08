@@ -6,7 +6,7 @@ require_once __DIR__ . '/../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('recruitment')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('recruitment')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 try {
     $candidate_id = intval($_GET['candidate_id'] ?? 0);
@@ -14,7 +14,7 @@ try {
         $stmt = $pdo->prepare("SELECT c.*, o.job_title FROM candidates c JOIN job_openings o ON o.opening_id=c.opening_id WHERE c.candidate_id=? AND c.status!='deleted'");
         $stmt->execute([$candidate_id]);
         $c = $stmt->fetch(PDO::FETCH_ASSOC);
-        if (!$c) { echo json_encode(['success' => false, 'message' => 'Candidate not found']); exit; }
+        if (!$c) { echo json_encode(['success' => false, 'message' => t('Candidate not found')]); exit; }
         $iv = $pdo->prepare("SELECT * FROM candidate_interviews WHERE candidate_id=? AND status!='deleted' ORDER BY interview_date DESC, interview_id DESC");
         $iv->execute([$candidate_id]);
         echo json_encode(['success' => true, 'data' => $c, 'interviews' => $iv->fetchAll(PDO::FETCH_ASSOC)]);
@@ -39,5 +39,5 @@ try {
 } catch (Exception $e) {
     error_log("get_candidates error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

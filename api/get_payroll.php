@@ -9,7 +9,7 @@ if (!isset($_SESSION['user_id'])) {
     exit();
 }
 if (!canView('payroll')) {
-    echo json_encode(['success' => false, 'message' => 'Access Denied']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied')]);
     exit();
 }
 
@@ -42,7 +42,7 @@ try {
     if ($payroll) {
         echo json_encode(['success' => true, 'data' => $payroll]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Payroll record not found']);
+        echo json_encode(['success' => false, 'message' => t('Payroll record not found')]);
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

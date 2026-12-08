@@ -8,13 +8,13 @@ require_once __DIR__ . '/../core/bank_register.php';     // recordBankTransactio
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to change payroll status']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to change payroll status')]);
     exit();
 }
 
@@ -26,12 +26,12 @@ $paid_amount_input = isset($_POST['paid_amount']) && (float)$_POST['paid_amount'
     ? round((float)$_POST['paid_amount'], 2) : 0.0;
 
 if (!$payroll_id || !$status) {
-    echo json_encode(['success' => false, 'message' => 'Payroll ID and status required']);
+    echo json_encode(['success' => false, 'message' => t('Payroll ID and status required')]);
     exit();
 }
 // Paying requires a source account (no one-click pay without the payment form).
 if ($status === 'paid' && empty($paid_from_account_id)) {
-    echo json_encode(['success' => false, 'message' => 'Please choose the account the salary is paid from (Paid From)']);
+    echo json_encode(['success' => false, 'message' => t('Please choose the account the salary is paid from (Paid From)')]);
     exit();
 }
 
@@ -72,7 +72,7 @@ try {
         $remaining = round($net - $alreadyPd, 2);
         if ($remaining <= 0) {
             $pdo->rollBack();
-            echo json_encode(['success' => false, 'message' => 'This payroll record is already fully paid.']);
+            echo json_encode(['success' => false, 'message' => t('This payroll record is already fully paid.')]);
             exit();
         }
         $thisPayment = ($paid_amount_input > 0) ? min($paid_amount_input, $remaining) : $remaining;
@@ -163,7 +163,7 @@ try {
 
     // The cash settlement (postPayrollPayment) is guaranteed posted above or the whole
     // transaction rolled back, so there is no "marked paid but no ledger entry" case.
-    $msg = 'Status updated successfully.';
+    $msg = t('Status updated successfully.');
     if ($funds_warn) $msg .= ' ' . $funds_warn;
     $response = ['success' => true, 'message' => $msg, 'funds_warning' => $funds_warn];
     if (!empty($post_result['posted'])) {

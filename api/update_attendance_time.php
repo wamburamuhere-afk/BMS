@@ -7,19 +7,19 @@ header('Content-Type: application/json');
 
 // Check authentication
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('attendance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit attendance time']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit attendance time')]);
     exit();
 }
 
 // Check request method
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -84,7 +84,7 @@ try {
             'description' => "Updated $field time to '$value' for employee ID $employee_id on $attendance_date"
         ]);
 
-        echo json_encode(['success' => true, 'message' => 'Time updated successfully']);
+        echo json_encode(['success' => true, 'message' => t('Time updated successfully')]);
     } else {
         // Create new record
         $insert_stmt = $pdo->prepare("
@@ -103,7 +103,7 @@ try {
             'new_values' => [$column => $value, 'status' => 'present']
         ]);
 
-        echo json_encode(['success' => true, 'message' => 'Attendance created successfully']);
+        echo json_encode(['success' => true, 'message' => t('Attendance created successfully')]);
     }
     
 } catch (Exception $e) {

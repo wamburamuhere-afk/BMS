@@ -38,5 +38,5 @@ try {
 } catch (PDOException $e) {
     error_log('get_login_history_stats: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

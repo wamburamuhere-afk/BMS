@@ -6,13 +6,13 @@ require_once __DIR__ . '/../helpers.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $action = trim($_POST['action'] ?? '');
 $need = ($action === 'add') ? 'create' : (($action === 'delete') ? 'delete' : 'edit');
 $ok = $need === 'create' ? canCreate('recruitment') : ($need === 'delete' ? canDelete('recruitment') : canEdit('recruitment'));
-if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+if (!$ok) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
 
 try {
     switch ($action) {
@@ -41,7 +41,7 @@ try {
                 $pdo->prepare("UPDATE job_openings SET job_title=?, designation_id=?, department_id=?, description=?, requirements=?, openings_count=?, close_date=?, updated_by=? WHERE opening_id=? AND status!='deleted'")
                     ->execute([$title, $desig, $dept, ($desc!==''?$desc:null), ($req!==''?$req:null), $count, ($close!==''?$close:null), $_SESSION['user_id'], $id]);
                 logActivity($pdo, $_SESSION['user_id'], 'Update opening', "opening #$id");
-                echo json_encode(['success' => true, 'message' => 'Opening updated']);
+                echo json_encode(['success' => true, 'message' => t('Opening updated')]);
             }
             break;
         }
@@ -59,7 +59,7 @@ try {
             $id = intval($_POST['opening_id'] ?? 0);
             if (!$id) throw new Exception(t('Opening id is required'));
             $pdo->prepare("UPDATE job_openings SET status='deleted', updated_by=? WHERE opening_id=?")->execute([$_SESSION['user_id'], $id]);
-            echo json_encode(['success' => true, 'message' => 'Opening deleted']);
+            echo json_encode(['success' => true, 'message' => t('Opening deleted')]);
             break;
         }
         default:

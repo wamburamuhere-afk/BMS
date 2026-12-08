@@ -11,7 +11,7 @@ if (!isAuthenticated()) {
 
 try {
     $po_id = intval($_GET['id'] ?? 0);
-    if ($po_id <= 0) throw new Exception('Invalid PO ID');
+    if ($po_id <= 0) throw new Exception(t('Invalid PO ID'));
 
     global $pdo;
     
@@ -20,7 +20,7 @@ try {
     $stmt->execute([$po_id]);
     $po = $stmt->fetch(PDO::FETCH_ASSOC);
 
-    if (!$po) throw new Exception('Purchase Order not found');
+    if (!$po) throw new Exception(t('Purchase Order not found'));
 
     // Fetch PO Items with remaining quantity calculation
     // We sum up all quantities delivered in any DN linked to this PO

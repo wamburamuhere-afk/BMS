@@ -10,13 +10,13 @@ require_once __DIR__ . '/../core/employee_extra_documents.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canCreate('employees')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to add employees']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to add employees')]);
     exit();
 }
 
@@ -25,21 +25,21 @@ try {
     $required = ['first_name', 'last_name', 'email', 'phone', 'employee_number', 'department_id', 'designation_id'];
     foreach ($required as $field) {
         if (empty($_POST[$field])) {
-            throw new Exception("Field $field is required");
+            throw new Exception(strtr(t('Field {0} is required'), ['{0}' => $field]));
         }
     }
 
     // Phase D — gate: can only add employee to a project in scope
     if (!empty($_POST['project_id']) && function_exists('userCan') && !userCan('project', (int)$_POST['project_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Access denied: project not in your scope.']);
+        echo json_encode(['success' => false, 'message' => t('Access denied: project not in your scope.')]);
         exit();
     }
 
     // Same gate for the optional warehouse assignment.
     if (!empty($_POST['warehouse_id']) && function_exists('userCan') && !userCan('warehouse', (int)$_POST['warehouse_id'])) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: shop not in your scope.') : 'Access denied: warehouse not in your scope.']);
+        echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: shop not in your scope.') : t('Access denied: warehouse not in your scope.')]);
         exit();
     }
 
@@ -97,7 +97,7 @@ try {
         $photo_mime = $finfo->file($_FILES['photo_file']['tmp_name']);
         $allowed_photo_mime = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
         if (!in_array($photo_mime, $allowed_photo_mime, true)) {
-            throw new Exception(t("That file is not a valid image (detected type: ") . htmlspecialchars($photo_mime ?: 'unknown') . ").");
+            throw new Exception(strtr(t('That file is not a valid image (detected type: {0}).'), ['{0}' => (htmlspecialchars($photo_mime?:'unknown'))]));
         }
         if ($_FILES['photo_file']['size'] > 2 * 1024 * 1024) {
             throw new Exception(t("Profile photo must be under 2MB."));
@@ -164,7 +164,7 @@ try {
                 }
             } else if ($is_mandatory) {
                 // Not uploaded and it's mandatory
-                $label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? 'ID Copy' : 'Certificates'));
+                $label = ($key == 'cv' ? 'CV/Resume' : ($key == 'id' ? t('ID Copy') : t('Certificates')));
                 throw new Exception(t("Document is compulsory: Please upload ") . $label);
             }
         }

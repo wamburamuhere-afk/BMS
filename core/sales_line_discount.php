@@ -53,7 +53,7 @@ if (!function_exists('salesLineMath')) {
 
         $line_subtotal = $qty * $price;
         if ($value < 0) {
-            throw new InvalidArgumentException("The discount on $name cannot be negative.");
+            throw new InvalidArgumentException(strtr(t('The discount on {0} cannot be negative.'), ['{0}' => $name]));
         }
         if ($type === 'amount') {
             $line_discount = round($value, 2);

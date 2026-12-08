@@ -5,7 +5,7 @@ require_once __DIR__ . '/../roots.php';
 $country_id = isset($_GET['country_id']) ? intval($_GET['country_id']) : 0;
 
 if (!$country_id) {
-    echo json_encode(['success' => false, 'message' => 'Country ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Country ID is required')]);
     exit;
 }
 

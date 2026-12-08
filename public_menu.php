@@ -109,7 +109,7 @@ $logoPath    = (string)get_setting('company_logo', '');
 $logoUrl     = $logoPath !== '' ? getUrl($logoPath) : '';
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 $otherLang = $lang === 'sw' ? 'en' : 'sw';
-$otherLangLabel = $lang === 'sw' ? 'English' : 'Kiswahili';
+$otherLangLabel = $lang === 'sw' ? t('English') : t('Kiswahili');
 $selfPath = (string)parse_url((string)($_SERVER['REQUEST_URI'] ?? '/'), PHP_URL_PATH);
 $langUrl  = $selfPath . '?lang=' . $otherLang;
 
@@ -371,7 +371,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
     </div>
     <div class="tb-actions">
       <?php if ($ctx && $waNumber !== ''): ?>
-      <a class="tb-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" title="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+      <a class="tb-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer" aria-label="<?= htmlspecialchars(t('WhatsApp')) ?>" title="<?= htmlspecialchars(t('WhatsApp')) ?>"><i class="bi bi-whatsapp"></i></a>
       <?php endif; ?>
       <?php if ($ctx && $phone !== ''): ?>
       <a class="tb-btn" href="tel:<?= $e($telHref) ?>" aria-label="<?= $e(t('Call the restaurant')) ?>" title="<?= $e(t('Call the restaurant')) ?>"><i class="bi bi-telephone"></i></a>
@@ -390,10 +390,10 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
         </button>
         <div class="lang-menu-x" id="omLangMenu" role="menu">
           <a href="<?= $e($selfPath . '?lang=en') ?>" class="<?= $lang === 'en' ? 'active' : '' ?>" rel="nofollow" role="menuitem">
-            🇬🇧 English<?php if ($lang === 'en'): ?> <i class="bi bi-check2 lang-chk"></i><?php endif; ?>
+            <?= t('🇬🇧 English') ?><?php if ($lang === 'en'): ?> <i class="bi bi-check2 lang-chk"></i><?php endif; ?>
           </a>
           <a href="<?= $e($selfPath . '?lang=sw') ?>" class="<?= $lang === 'sw' ? 'active' : '' ?>" rel="nofollow" role="menuitem">
-            🇹🇿 Kiswahili<?php if ($lang === 'sw'): ?> <i class="bi bi-check2 lang-chk"></i><?php endif; ?>
+            <?= t('🇹🇿 Kiswahili') ?><?php if ($lang === 'sw'): ?> <i class="bi bi-check2 lang-chk"></i><?php endif; ?>
           </a>
         </div>
       </div>
@@ -539,7 +539,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
         <?php if ($phone !== ''): ?>
           <p><?= $e($ctx['table'] ? sprintf(t('Ask your waiter, or call %s'), $phone) : sprintf(t('Phone: %s'), $phone)) ?></p>
           <div class="sf-btns">
-            <?php if ($waNumber !== ''): ?><a class="sf-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i>WhatsApp</a><?php endif; ?>
+            <?php if ($waNumber !== ''): ?><a class="sf-btn wa" href="https://wa.me/<?= $e($waNumber) ?>" target="_blank" rel="noopener noreferrer"><i class="bi bi-whatsapp"></i><?= t('WhatsApp') ?></a><?php endif; ?>
             <a class="sf-btn" href="tel:<?= $e($telHref) ?>"><i class="bi bi-telephone"></i><?= $e(t('Call')) ?></a>
           </div>
         <?php else: ?>
@@ -564,7 +564,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
     </div>
     <div class="sf-base">
       <span><?= $e(t('Online menu by')) ?> <b><?= $e($companyName) ?></b></span>
-      <span>Powered by BJP Technologies © <?= date('Y') ?>, All Rights Reserved.</span>
+      <span><?= t('Powered by BJP Technologies ©') ?> <?= date('Y') ?><?= t(', All Rights Reserved.') ?></span>
     </div>
   </div>
 </footer>
@@ -599,7 +599,7 @@ label.lb{font-size:.85rem;font-weight:600;margin:14px 0 6px;display:block}
     <?php endif; ?>
     <label class="lb" for="csNote"><?= $e(t('Note for the kitchen (optional)')) ?></label>
     <input class="fld" id="csNote" maxlength="<?= RO_MAX_NOTE ?>" placeholder="<?= $e(t('e.g. less salt')) ?>">
-    <div class="hp" aria-hidden="true"><label>Website <input id="csWebsite" tabindex="-1" autocomplete="off"></label></div>
+    <div class="hp" aria-hidden="true"><label><?= t('Website') ?> <input id="csWebsite" tabindex="-1" autocomplete="off"></label></div>
     <p class="hint mt-3 mb-0"><?= $e($ctx['table'] ? t('Staff will confirm your order, then bring it to your table. You pay the waiter.') : t('Staff will confirm your order. Pay when you pick it up.')) ?></p>
     <div class="err d-none" id="csErr"></div>
   </div>

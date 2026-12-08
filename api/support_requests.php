@@ -16,14 +16,14 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('help')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canView('help')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 $u  = supportCurrentUser();
 $id = ctype_digit((string)($_POST['id'] ?? '')) ? (int)$_POST['id'] : 0;
 $out = function (int $code, array $body): void { http_response_code($code); echo json_encode($body); exit; };
-$fail = fn(array $r) => $out(422, ['success' => false, 'message' => t($r['error'] ?? 'Something went wrong.'), 'errors' => $r['errors'] ?? null]);
+$fail = fn(array $r) => $out(422, ['success' => false, 'message' => t($r['error'] ?? t('Something went wrong.')), 'errors' => $r['errors'] ?? null]);
 
 try {
     switch ((string)($_POST['action'] ?? '')) {
@@ -84,7 +84,7 @@ try {
             supportRespondThenRun(['success' => true, 'ref' => $r['ref'], 'message' => t('Forwarded to the support team.')], fn() => supportOnForwarded($id));
         }
         default:
-            $out(400, ['success' => false, 'message' => 'Unknown action']);
+            $out(400, ['success' => false, 'message' => t('Unknown action')]);
     }
 } catch (Throwable $e) {
     error_log('support_requests: ' . $e->getMessage());

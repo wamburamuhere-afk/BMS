@@ -5,13 +5,13 @@ require_once __DIR__ . '/../core/financial_reports.php';   // glCashAccountIds()
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'error' => 'Not authenticated']);
+    echo json_encode(['success' => false, 'error' => t('Not authenticated')]);
     exit;
 }
 
 // Role gate — must match the dashboard Performance Overview card gate
 if (!hasReportsAccess() && !canView('invoices') && !canView('sales_report')) {
-    echo json_encode(['success' => false, 'error' => 'Access denied']);
+    echo json_encode(['success' => false, 'error' => t('Access denied')]);
     exit;
 }
 
@@ -163,6 +163,6 @@ try {
 
 } catch (Exception $e) {
     error_log("Performance API Error: " . $e->getMessage());
-    echo json_encode(['success' => false, 'error' => 'Server error']);
+    echo json_encode(['success' => false, 'error' => t('Server error')]);
 }
 ?>

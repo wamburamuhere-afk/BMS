@@ -15,7 +15,7 @@ $r = resolveTenantFromRequest();
 if (in_array($r['status'] ?? '', ['found', 'unknown'], true)) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('Not found');
+    exit(t('Not found'));
 }
 
 $sw = (($_COOKIE['bms_lang'] ?? '') === 'sw');

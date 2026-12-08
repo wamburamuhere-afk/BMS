@@ -107,7 +107,7 @@ if ($catalog) {
 }
 $productProfileText = [
     'bms_shop' => 'Point of Sale + Warehouses, Simple Mode on (locked), Shop wording, Supplier Access on — the self-registration setup.',
-    'bms_full' => 'Each plan has the modules you tick; Simple Mode and Shop wording off.',
+    'bms_full' => t('Each plan has the modules you tick; Simple Mode and Shop wording off.'),
 ];
 // Plans grouped under their product (internal plans last).
 $planGroups = [];

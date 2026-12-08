@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/landing_content.php — data, wording and search-engine details for the public website (landing.php).
  *
@@ -56,7 +57,7 @@ if (!function_exists('landingCopy')) {
                 ['Kila jukumu, kazi yake', 'Wafanyakazi wanaona wanachohitaji tu. Mhudumu wa meza haoni pesa.'],
                 ['Taarifa zako ni zako', 'Kila kampuni ina database yake binafsi, na nakala inahifadhiwa kila siku.'],
             ],
-            'band_title' => 'Uko tayari kuanza?', 'band_sub' => $days > 0 ? sprintf('Siku %d bure — hakuna malipo leo.', $days) : 'Hakuna malipo leo.',
+            'band_title' => 'Uko tayari kuanza?', 'band_sub' => $days > 0 ? sprintf('Siku %d bure — hakuna malipo leo.', $days) : t('Hakuna malipo leo.'),
             'band_sub_closed' => 'Ongea nasi tukufungulie akaunti.',
             // product pages (shared)
             'what_you_get' => 'Unachopata', 'first_steps' => 'Hatua zako za kwanza baada ya kuingia', 'signup_h' => 'Jisajili kwa hatua 4 fupi',
@@ -110,7 +111,7 @@ if (!function_exists('landingCopy')) {
             ],
             'bms_steps' => ['Mpango', 'Kampuni yako', 'Akaunti ya admin', 'BJP inakagua na kufungua akaunti yako'],
             // pricing
-            'price_title' => 'Bei wazi. Hakuna mshangao.', 'price_sub' => $days > 0 ? sprintf('Kila mpango unaanza na siku %d bure. Badilisha mpango wakati wowote.', $days) : 'Badilisha mpango wakati wowote.',
+            'price_title' => 'Bei wazi. Hakuna mshangao.', 'price_sub' => $days > 0 ? sprintf('Kila mpango unaanza na siku %d bure. Badilisha mpango wakati wowote.', $days) : t('Badilisha mpango wakati wowote.'),
             'no_prices' => 'Bei zinaandaliwa', 'no_prices_sub' => 'Ongea nasi tukueleze bei.',
             'billing' => 'Muda wa malipo', 'popular' => 'Maarufu zaidi', 'per_month' => 'kwa mwezi', 'not_term' => 'Haupo kwa muda huu',
             'after_trial' => $days > 0 ? sprintf('baada ya siku %d bure', $days) : 'kwa kipindi', 'compare' => 'Linganisha mipango', 'feature' => 'Kipengele',
@@ -162,7 +163,7 @@ if (!function_exists('landingCopy')) {
                 ['Each role sees its own work', 'Staff see only what they need. A waiter never sees the money.'],
                 ['Your data is yours', 'Every company has its own private database, backed up every day.'],
             ],
-            'band_title' => 'Ready to start?', 'band_sub' => $days > 0 ? sprintf('%d days free — no payment today.', $days) : 'No payment today.',
+            'band_title' => 'Ready to start?', 'band_sub' => $days > 0 ? sprintf('%d days free — no payment today.', $days) : t('No payment today.'),
             'band_sub_closed' => 'Talk to us and we will open your account.',
             // product pages (shared)
             'what_you_get' => 'What you get', 'first_steps' => 'Your first steps after signing in', 'signup_h' => 'Sign up in 4 short steps',
@@ -216,7 +217,7 @@ if (!function_exists('landingCopy')) {
             ],
             'bms_steps' => ['Plan', 'Your company', 'Admin account', 'BJP reviews and opens your account'],
             // pricing
-            'price_title' => 'Clear prices. No surprises.', 'price_sub' => $days > 0 ? sprintf('Every plan starts with %d days free. Change plan any time.', $days) : 'Change plan any time.',
+            'price_title' => 'Clear prices. No surprises.', 'price_sub' => $days > 0 ? sprintf('Every plan starts with %d days free. Change plan any time.', $days) : t('Change plan any time.'),
             'no_prices' => 'Prices are being prepared', 'no_prices_sub' => 'Talk to us and we will share our prices.',
             'billing' => 'Billing period', 'popular' => 'Most popular', 'per_month' => 'a month', 'not_term' => 'Not offered for this length',
             'after_trial' => $days > 0 ? sprintf('after your %d free days', $days) : 'per period', 'compare' => 'Compare plans', 'feature' => 'Feature',
@@ -247,8 +248,8 @@ if (!function_exists('landingFaqs')) {
     {
         $d = max(0, $trialDays);
         $payToday = $sw
-            ? ($d > 0 ? sprintf('Hapana. Kila mpango unaanza na siku %d bure. Unalipa tu ukiamua kuendelea.', $d) : 'Hapana. Unalipa tu ukiamua kuendelea.')
-            : ($d > 0 ? sprintf('No. Every plan starts with %d days free. You pay only if you decide to continue.', $d) : 'No. You pay only if you decide to continue.');
+            ? ($d > 0 ? sprintf('Hapana. Kila mpango unaanza na siku %d bure. Unalipa tu ukiamua kuendelea.', $d) : t('Hapana. Unalipa tu ukiamua kuendelea.'))
+            : ($d > 0 ? sprintf('No. Every plan starts with %d days free. You pay only if you decide to continue.', $d) : t('No. You pay only if you decide to continue.'));
         return $sw ? [
             'cats' => ['general' => 'Jumla', 'billing' => 'Bei na malipo', 'data' => 'Taarifa na usalama', 'restaurant' => 'Mgahawa'],
             'faqs' => [
@@ -292,9 +293,9 @@ if (!function_exists('landingRequestPlan')) {
         if (!$r) return null;
         return [
             'name'    => (string)$r['name'],
-            'tagline' => $sw ? 'Imepangwa kulingana na biashara yako' : 'Tailored to your business',
-            'price'   => $sw ? 'Bei kwa maelewano' : 'Price on request',
-            'button'  => $sw ? 'Wasiliana nasi' : 'Contact us',
+            'tagline' => $sw ? t('Imepangwa kulingana na biashara yako') : t('Tailored to your business'),
+            'price'   => $sw ? t('Bei kwa maelewano') : t('Price on request'),
+            'button'  => $sw ? t('Wasiliana nasi') : t('Contact us'),
             'feats'   => $sw ? ['Watumiaji mnavyokubaliana', 'Moduli kulingana na mahitaji yako', 'Mahitaji maalum na miunganisho']
                              : ['Users as agreed', 'Modules to fit your needs', 'Custom requirements and integrations'],
         ];
@@ -331,15 +332,15 @@ if (!function_exists('landingProducts')) {
                 $prices = [];
                 foreach ($p['prices'] as $pr) {
                     $m = (int)$pr['months'];
-                    $label = $sw ? ($m % 12 === 0 ? 'Mwaka ' . ($m / 12) : ($m === 1 ? 'Mwezi 1' : 'Miezi ' . $m)) : (string)$pr['term_label'];
+                    $label = $sw ? ($m % 12 === 0 ? t('Mwaka ') . ($m / 12) : ($m === 1 ? t('Mwezi 1') : t('Miezi ') . $m)) : (string)$pr['term_label'];
                     $prices[$pr['term_key']] = ['label' => $label, 'months' => $m, 'price' => (int)$pr['price_tzs'], 'per_month' => (int)$pr['per_month']];
                     $terms[$pr['term_key']] = ['label' => $label, 'months' => $m];
                     if (!empty($pr['is_default']) && $default === null) $default = $pr['term_key'];
                 }
                 // Smart BMS plans differ by users and modules, so the card has to say both.
                 if ($prod['product_key'] === 'bms_full') {
-                    $users = $p['max_users'] === null ? ($sw ? 'Watumiaji bila kikomo' : 'Unlimited users')
-                           : sprintf($sw ? 'Watumiaji %s' : '%s users', number_format((int)$p['max_users']));
+                    $users = $p['max_users'] === null ? ($sw ? t('Watumiaji bila kikomo') : t('Unlimited users'))
+                           : sprintf($sw ? t('Watumiaji %s') : '%s users', number_format((int)$p['max_users']));
                     array_unshift($feats, $users);
                     foreach ($p['modules'] as $mod) { $feats[] = $mod; $items[$mod][$pi] = '✓'; }
                 }
@@ -436,7 +437,7 @@ if (!function_exists('landingJsonLd')) {
         if (isset($appPages[$path])) {
             $pk = $appPages[$path];
             $desc = $path === 'smart-pos/restaurant' ? bmsRestaurantCopy($sw)['sub'] : bmsProductCopy($sw)[$pk]['sub'];
-            $app = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => $pk === 'bms_shop' ? 'Smart POS' : 'Smart BMS',
+            $app = ['@context' => 'https://schema.org', '@type' => 'SoftwareApplication', 'name' => $pk === 'bms_shop' ? t('Smart POS') : t('Smart BMS'),
                     'applicationCategory' => 'BusinessApplication', 'operatingSystem' => 'Web', 'url' => $abs($path, $lang),
                     'description' => $desc, 'publisher' => ['@type' => 'Organization', 'name' => $site['legal_name']]];
             $prices = [];

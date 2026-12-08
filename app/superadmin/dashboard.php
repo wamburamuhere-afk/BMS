@@ -177,7 +177,7 @@ try {
     }
     if ($items) {
         $attention['migrations'] = [
-            'title' => 'Tenants with a failing migration',
+            'title' => t('Tenants with a failing migration'),
             'icon'  => 'bi-exclamation-octagon',
             'color' => 'danger',
             'items' => $items,
@@ -198,7 +198,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['provisioning'] = [
-            'title' => 'Provisioning attempts that failed (30d)',
+            'title' => t('Provisioning attempts that failed (30d)'),
             'icon'  => 'bi-x-octagon',
             'color' => 'danger',
             'items' => $rows,
@@ -223,7 +223,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['in_grace'] = [
-            'title' => 'Tenants in grace period — awaiting payment or extension',
+            'title' => t('Tenants in grace period — awaiting payment or extension'),
             'icon'  => 'bi-hourglass-split',
             'color' => 'warning',
             'items' => $rows,
@@ -270,7 +270,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['trial_urgent'] = [
-            'title' => 'Trials expiring in ≤ 3 days',
+            'title' => t('Trials expiring in ≤ 3 days'),
             'icon'  => 'bi-clock-history',
             'color' => 'danger',
             'items' => $rows,
@@ -293,7 +293,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['trial_warning'] = [
-            'title' => 'Trials expiring in 4–7 days',
+            'title' => t('Trials expiring in 4–7 days'),
             'icon'  => 'bi-hourglass-split',
             'color' => 'warning',
             'items' => $rows,
@@ -314,7 +314,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['long_suspended'] = [
-            'title' => 'Suspended 14+ days — reactivate or close out',
+            'title' => t('Suspended 14+ days — reactivate or close out'),
             'icon'  => 'bi-pause-circle',
             'color' => 'secondary',
             'items' => $rows,
@@ -335,7 +335,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['delete_debris'] = [
-            'title' => 'Deletions that left manual cleanup behind',
+            'title' => t('Deletions that left manual cleanup behind'),
             'icon'  => 'bi-exclamation-triangle',
             'color' => 'danger',
             'items' => $rows,
@@ -379,7 +379,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['billing_overdue'] = [
-            'title' => 'Tenants with overdue payment',
+            'title' => t('Tenants with overdue payment'),
             'icon'  => 'bi-exclamation-circle',
             'color' => 'danger',
             'items' => $rows,
@@ -402,7 +402,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['billing_due_soon'] = [
-            'title' => 'Billing due in ≤7 days',
+            'title' => t('Billing due in ≤7 days'),
             'icon'  => 'bi-calendar2-event',
             'color' => 'warning',
             'items' => $rows,
@@ -426,7 +426,7 @@ try {
     ")->fetchAll();
     if ($rows) {
         $attention['bridge_alerts'] = [
-            'title' => 'Paid BJP invoices waiting for a decision',
+            'title' => t('Paid BJP invoices waiting for a decision'),
             'icon'  => 'bi-receipt-cutoff',
             'color' => 'warning',
             'items' => $rows,

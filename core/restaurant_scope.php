@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/restaurant_scope.php
  *
@@ -261,7 +262,7 @@ if (!function_exists('restaurantPrepAreaId')) {
             $id = (int)$st->fetchColumn();
             return $id > 0 ? $id : null;
         }
-        $name = $area === 'bar' ? 'Bar' : ($area === 'kitchen' ? 'Kitchen' : null);
+        $name = $area === 'bar' ? 'Bar' : ($area === 'kitchen' ? t('Kitchen') : null);
         if ($name === null) return null;
         $st = $pdo->prepare("SELECT station_id FROM kitchen_stations WHERE warehouse_id = ? AND name = ? AND status = 'active' LIMIT 1");
         $st->execute([$warehouseId, $name]);

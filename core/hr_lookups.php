@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/hr_lookups.php
  * -------------------
@@ -112,7 +113,7 @@ if (!function_exists('resolveEmployeeDeptDesignation')) {
         if (($post['department_id'] ?? '') === 'other') {
             $newId = findOrCreateDepartment($pdo, $post['department_other'] ?? '', $userId);
             if ($newId === null) {
-                throw new Exception('Please type the new department name.');
+                throw new Exception(t('Please type the new department name.'));
             }
             $post['department_id'] = $newId;
         }
@@ -122,7 +123,7 @@ if (!function_exists('resolveEmployeeDeptDesignation')) {
                 ? (int)$post['department_id'] : null;
             $newId = findOrCreateDesignation($pdo, $post['designation_other'] ?? '', $deptId, $userId);
             if ($newId === null) {
-                throw new Exception('Please type the new designation name.');
+                throw new Exception(t('Please type the new designation name.'));
             }
             $post['designation_id'] = $newId;
         }
@@ -130,7 +131,7 @@ if (!function_exists('resolveEmployeeDeptDesignation')) {
         if (($post['employment_type_id'] ?? '') === 'other') {
             $newId = findOrCreateEmploymentType($pdo, $post['employment_type_other'] ?? '', $userId);
             if ($newId === null) {
-                throw new Exception('Please type the new employment type.');
+                throw new Exception(t('Please type the new employment type.'));
             }
             $post['employment_type_id'] = $newId;
         }

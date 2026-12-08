@@ -25,7 +25,7 @@ require_once __DIR__ . '/../../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canCreate('meetings') && !canEdit('meetings')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canCreate('meetings') && !canEdit('meetings')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 try {
     $rows = $pdo->query("
@@ -57,5 +57,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_attendee_roles: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Could not load roles.']);
+    echo json_encode(['success' => false, 'message' => t('Could not load roles.')]);
 }

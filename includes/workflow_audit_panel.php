@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * View-page audit-trail panel — shows Created / Reviewed / Approved by + when.
  * --------------------------------------------------------------------------
@@ -49,7 +50,7 @@ $_show_approved   = ($_wf_status === '') || !in_array($_wf_status, ['pending', '
 ?>
 <div class="wf-audit-panel">
     <div class="wf-cell">
-        <div class="wf-label">Created By</div>
+        <div class="wf-label"><?= t('Created By') ?></div>
         <?php if (!empty($wf['created_by_name'])): ?>
             <div class="wf-name"><?= safe_output($wf['created_by_name'], '') ?></div>
             <?php if (!empty($wf['created_by_role'])): ?>
@@ -65,7 +66,7 @@ $_show_approved   = ($_wf_status === '') || !in_array($_wf_status, ['pending', '
 
     <?php if ($_show_reviewed): ?>
     <div class="wf-cell">
-        <div class="wf-label">Reviewed By</div>
+        <div class="wf-label"><?= t('Reviewed By') ?></div>
         <?php if (!empty($wf['reviewed_by_name'])): ?>
             <div class="wf-name"><?= safe_output($wf['reviewed_by_name'], '') ?></div>
             <?php if (!empty($wf['reviewed_by_role'])): ?>
@@ -75,14 +76,14 @@ $_show_approved   = ($_wf_status === '') || !in_array($_wf_status, ['pending', '
                 <div class="wf-when"><?= $fmt($wf['reviewed_at']) ?></div>
             <?php endif; ?>
         <?php else: ?>
-            <div class="wf-empty">Pending review</div>
+            <div class="wf-empty"><?= t('Pending review') ?></div>
         <?php endif; ?>
     </div>
     <?php endif; ?>
 
     <?php if ($_show_approved): ?>
     <div class="wf-cell">
-        <div class="wf-label">Approved By</div>
+        <div class="wf-label"><?= t('Approved By') ?></div>
         <?php if (!empty($wf['approved_by_name'])): ?>
             <div class="wf-name"><?= safe_output($wf['approved_by_name'], '') ?></div>
             <?php if (!empty($wf['approved_by_role'])): ?>
@@ -92,7 +93,7 @@ $_show_approved   = ($_wf_status === '') || !in_array($_wf_status, ['pending', '
                 <div class="wf-when"><?= $fmt($wf['approved_at']) ?></div>
             <?php endif; ?>
         <?php else: ?>
-            <div class="wf-empty">Pending approval</div>
+            <div class="wf-empty"><?= t('Pending approval') ?></div>
         <?php endif; ?>
     </div>
     <?php endif; ?>

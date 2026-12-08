@@ -38,7 +38,7 @@ $r = resolveTenantFromRequest();
 if (in_array($r['status'] ?? '', ['found', 'unknown'], true)) {
     http_response_code(404);
     header('Content-Type: text/plain; charset=utf-8');
-    exit('Not found');
+    exit(t('Not found'));
 }
 
 $closed    = selfRegistrationClosedReason();
@@ -81,7 +81,7 @@ $T = $sw ? [
     'shops_unl'      => 'Maduka bila kikomo',
     'storage_gb'     => 'GB %s za kuhifadhi',
     'storage_unl'    => 'Uhifadhi bila kikomo',
-    'pay_today'      => 'Unalipa <strong>0 TZS leo</strong>. Baada ya siku %d, endelea na <strong>%s</strong> kwa %s — ukiridhika tu.',
+    'pay_today'      => '' . t('Unalipa') . ' <strong>' . t('0 TZS leo') . '</strong>' . t('. Baada ya siku %d, endelea na') . ' <strong>%s</strong> ' . t('kwa %s — ukiridhika tu.') . '',
     'back'           => '← Rudi',
     'continue_with'  => 'Endelea na %s →',
     'continue'       => 'Endelea →',
@@ -121,7 +121,7 @@ $T = $sw ? [
     'chk_letter'     => 'Herufi',
     'chk_num'        => 'Namba',
     'chk_match'      => 'Password zinafanana',
-    'terms'          => 'Nakubali <u>Masharti ya Huduma</u> na <u>Sera ya Faragha</u>',
+    'terms'          => '' . t('Nakubali') . ' <u>' . t('Masharti ya Huduma') . '</u> na <u>' . t('Sera ya Faragha') . '</u>',
     'create'         => 'Fungua akaunti yangu',
     'err_generic'    => 'Usajili umeshindikana. Tafadhali jaribu tena.',
     'err_fix'        => 'Tafadhali rekebisha sehemu %d zilizowekwa alama nyekundu hapa chini.',
@@ -219,7 +219,7 @@ $T = $sw ? [
     'shops_unl'      => 'Unlimited shops',
     'storage_gb'     => '%s GB storage',
     'storage_unl'    => 'Unlimited storage',
-    'pay_today'      => 'You pay <strong>0 TZS today</strong>. After %d days, continue on <strong>%s</strong> for %s — only if you are happy.',
+    'pay_today'      => '' . t('You pay') . ' <strong>' . t('0 TZS today') . '</strong>' . t('. After %d days, continue on') . ' <strong>%s</strong> ' . t('for %s — only if you are happy.') . '',
     'back'           => '← Back',
     'continue_with'  => 'Continue with %s →',
     'continue'       => 'Continue →',
@@ -259,7 +259,7 @@ $T = $sw ? [
     'chk_letter'     => 'A letter',
     'chk_num'        => 'A number',
     'chk_match'      => 'Passwords match',
-    'terms'          => 'I agree to the <u>Terms of Service</u> and <u>Privacy Policy</u>',
+    'terms'          => '' . t('I agree to the') . ' <u>' . t('Terms of Service') . '</u> and <u>' . t('Privacy Policy') . '</u>',
     'create'         => 'Create my account',
     'err_generic'    => 'Registration failed. Please try again.',
     'err_fix'        => 'Please fix the %d field(s) marked in red below.',
@@ -354,7 +354,7 @@ if (!$closed) {
                 foreach ($p['prices'] as $pr) {
                     $m = (int)$pr['months'];
                     $label = $sw
-                        ? ($m % 12 === 0 ? 'Mwaka ' . ($m / 12) : ($m === 1 ? 'Mwezi 1' : 'Miezi ' . $m))
+                        ? ($m % 12 === 0 ? t('Mwaka ') . ($m / 12) : ($m === 1 ? t('Mwezi 1') : t('Miezi ') . $m))
                         : $pr['term_label'];
                     $prices[$pr['term_key']] = ['label' => $label, 'months' => $m, 'price' => (int)$pr['price_tzs'],
                                                 'per_month' => (int)$pr['per_month'], 'default' => (bool)$pr['is_default']];
@@ -632,7 +632,7 @@ $icons = [
             <div id="asideList"></div>
             <div class="etc d-none-i" id="asideEtc"><?= htmlspecialchars($T['etc']) ?></div>
         </div>
-        <div class="aside-foot">© <?= date('Y') ?> BJP Technologies (T) Ltd</div>
+        <div class="aside-foot">© <?= date('Y') ?> <?= t('BJP Technologies (T) Ltd') ?></div>
     </aside>
 
     <div class="mobhead" id="mobhead">
@@ -687,7 +687,7 @@ $icons = [
             <input type="hidden" name="plan_key" id="f_plan">
             <input type="hidden" name="plan_term" id="f_term">
             <div class="hp-field" aria-hidden="true">
-                <label for="website">Website</label>
+                <label for="website"><?= t('Website') ?></label>
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
             </div>
 
@@ -742,7 +742,7 @@ $icons = [
                                 <option value="<?= htmlspecialchars($__ctry) ?>"<?= $__ctry === 'Tanzania' ? ' selected' : '' ?>><?= htmlspecialchars($__ctry) ?></option>
                                 <?php endforeach; ?>
                                 <?php // Any other country → the company starts on USD (core/currency.php). ?>
-                                <option value="<?= BMS_OTHER_COUNTRY ?>"><?= $sw ? 'Nchi nyingine (USD)' : 'Other country (USD)' ?></option>
+                                <option value="<?= BMS_OTHER_COUNTRY ?>"><?= $sw ? t('Nchi nyingine (USD)') : t('Other country (USD)') ?></option>
                             </select>
                         </div>
                         <div class="col-md-6">
@@ -979,7 +979,7 @@ $icons = [
         const generic = S.screen === 'product' || !prod();
         const c = copy();
         const icon = S.screen === 'product' ? ICONS.gen : (ICONS[c.icon] || ICONS.gen);
-        const name = S.screen === 'product' ? 'BJP Technologies' : (prod() ? prod().name : 'Smart POS');
+        const name = S.screen === 'product' ? <?= tj('BJP Technologies') ?> : (prod() ? prod().name : <?= tj('Smart POS') ?>);
         $('#brandIco, #mBrandIco').html(icon);
         $('#brandName, #mBrandName').text(name);
         const done = S.screen === 'done';
@@ -1343,7 +1343,7 @@ $icons = [
     // ── Submit ───────────────────────────────────────────────────────────────
     let cTimer = null;
     function startCreating() {
-        const name = prod() ? prod().name : 'Smart POS';
+        const name = prod() ? prod().name : <?= tj('Smart POS') ?>;
         $('#creatingHead').text(fill(T.creating_h, name));
         const labels = [T.c1, fill(T.c2, name), T.c3, T.c4];
         let i = 0;
@@ -1409,7 +1409,7 @@ $icons = [
             setTimeout(() => show('pending'), 500);
             return;
         }
-        const name = prod() ? prod().name : 'Smart POS';
+        const name = prod() ? prod().name : <?= tj('Smart POS') ?>;
         $('#doneHead').text(fill(T.ready_h, name));
         $('#doneSub').text($('#company_name').val().trim() + ' · ' + fill(T.trial_until, TRIAL_END));
         $('#doneAddr').text(addr);

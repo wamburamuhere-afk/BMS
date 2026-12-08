@@ -8,12 +8,12 @@ header('Content-Type: application/json');
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canEdit('suppliers')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit();
 }
 
@@ -100,7 +100,7 @@ if ($project_id === '') $project_id = null;
 // Validate required fields
 if (empty($supplier_id) || empty($supplier_name)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier ID and name are required']);
+    echo json_encode(['success' => false, 'message' => t('Supplier ID and name are required')]);
     exit();
 }
 
@@ -112,7 +112,7 @@ if (function_exists('assertScopeForRecord')) {
 if (!empty($project_id) && function_exists('userCan') && !userCan('project', (int)$project_id)) {
     header('Content-Type: application/json');
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: target project not in your scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: target project not in your scope.')]);
     exit();
 }
 
@@ -123,21 +123,21 @@ $existing_supplier = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$existing_supplier) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier not found']);
+    echo json_encode(['success' => false, 'message' => t('Supplier not found')]);
     exit();
 }
 
 // Validate email if provided
 if (!empty($email) && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Invalid email address']);
+    echo json_encode(['success' => false, 'message' => t('Invalid email address')]);
     exit();
 }
 
 // Validate URL if provided
 if (!empty($website) && !filter_var($website, FILTER_VALIDATE_URL)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Invalid website URL']);
+    echo json_encode(['success' => false, 'message' => t('Invalid website URL')]);
     exit();
 }
 
@@ -146,7 +146,7 @@ $check_stmt = $pdo->prepare("SELECT supplier_id FROM suppliers WHERE supplier_id
 $check_stmt->execute([$supplier_id, $supplier_name]);
 if ($check_stmt->fetch()) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier name already exists']);
+    echo json_encode(['success' => false, 'message' => t('Supplier name already exists')]);
     exit();
 }
 
@@ -156,7 +156,7 @@ if (!empty($category_id)) {
     $category_stmt->execute([$category_id]);
     if (!$category_stmt->fetch()) {
         header('Content-Type: application/json');
-        echo json_encode(['success' => false, 'message' => 'Invalid category']);
+        echo json_encode(['success' => false, 'message' => t('Invalid category')]);
         exit();
     }
 }
@@ -295,10 +295,10 @@ try {
     header('Content-Type: application/json');
     echo json_encode([
         'success' => true, 
-        'message' => 'Supplier updated successfully'
+        'message' => t('Supplier updated successfully')
     ]);
     
 } catch (PDOException $e) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

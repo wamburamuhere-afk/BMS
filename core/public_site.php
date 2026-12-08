@@ -72,13 +72,13 @@ if (!function_exists('publicSiteValidate')) {
         $legal = trim((string)($in['platform_legal_name'] ?? ''));
         $addr  = trim((string)($in['platform_address'] ?? ''));
         $url   = rtrim(trim((string)($in['platform_public_url'] ?? '')), '/');
-        if (mb_strlen($legal) > 191) return ['ok' => false, 'error' => 'Company legal name: up to 191 characters.', 'values' => []];
-        if (mb_strlen($addr) > 255)  return ['ok' => false, 'error' => 'Company address: up to 255 characters.', 'values' => []];
+        if (mb_strlen($legal) > 191) return ['ok' => false, 'error' => t('Company legal name: up to 191 characters.'), 'values' => []];
+        if (mb_strlen($addr) > 255)  return ['ok' => false, 'error' => t('Company address: up to 255 characters.'), 'values' => []];
         if ($url !== '') {
             $p = parse_url($url);
             if (!$p || !in_array(strtolower($p['scheme'] ?? ''), ['http', 'https'], true) || empty($p['host'])
                 || isset($p['query']) || isset($p['fragment']) || (isset($p['path']) && $p['path'] !== '' && $p['path'] !== '/')) {
-                return ['ok' => false, 'error' => 'Main public website: enter just the address, e.g. https://bms.example.co.tz', 'values' => []];
+                return ['ok' => false, 'error' => t('Main public website: enter just the address, e.g. https://bms.example.co.tz'), 'values' => []];
             }
             $url = strtolower($p['scheme']) . '://' . strtolower($p['host']) . (isset($p['port']) ? ':' . (int)$p['port'] : '');
         }

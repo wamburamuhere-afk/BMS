@@ -12,7 +12,7 @@ if (!isAuthenticated()) {
 
 $project_id = $_GET['project_id'] ?? null;
 if (!$project_id) {
-    echo json_encode(['success' => false, 'message' => 'Project ID required']);
+    echo json_encode(['success' => false, 'message' => t('Project ID required')]);
     exit();
 }
 

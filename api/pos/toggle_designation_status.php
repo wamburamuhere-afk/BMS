@@ -12,9 +12,9 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
-if (!canDelete('designations')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied']); exit; }
+if (!canDelete('designations')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied')]); exit; }
 
 try {
     $id     = (int)($_POST['designation_id'] ?? 0);
@@ -27,13 +27,13 @@ try {
         $chk->execute([$id]);
         $inUse = (int)$chk->fetchColumn();
         if ($inUse > 0) {
-            throw new Exception("Cannot deactivate: $inUse active employee(s) still hold this designation. Reassign them first.");
+            throw new Exception(strtr(t('Cannot deactivate: {0} active employee(s) still hold this designation. Reassign them first.'), ['{0}' => $inUse]));
         }
     }
 
     $pdo->prepare("UPDATE designations SET status = ?, updated_at = NOW() WHERE designation_id = ?")->execute([$status, $id]);
     logActivity($pdo, $_SESSION['user_id'], "Designation $status", "designation id $id set to $status");
-    echo json_encode(['success' => true, 'message' => 'Status updated.']);
+    echo json_encode(['success' => true, 'message' => t('Status updated.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

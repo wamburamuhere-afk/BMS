@@ -113,7 +113,7 @@ $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
 $csv_data = [];
 
 if ($view_mode == 'day') {
-    $csv_data[] = ['Employee ID', 'First Name', 'Last Name', 'Department', 'Check In', 'Check Out', 'Hours', 'Status', 'Notes'];
+    $csv_data[] = ['Employee ID', t('First Name'), t('Last Name'), 'Department', t('Check In'), 'Check Out', 'Hours', 'Status', 'Notes'];
     foreach ($results as $row) {
         $csv_data[] = [
             $row['employee_number'],
@@ -128,7 +128,7 @@ if ($view_mode == 'day') {
         ];
     }
 } else {
-    $csv_data[] = ['Employee ID', 'First Name', 'Last Name', 'Department', 'Total Hours', 'Present Days', 'Late Days', 'Absent Days'];
+    $csv_data[] = ['Employee ID', t('First Name'), t('Last Name'), 'Department', t('Total Hours'), 'Present Days', 'Late Days', 'Absent Days'];
     foreach ($results as $row) {
         $csv_data[] = [
             $row['employee_number'],

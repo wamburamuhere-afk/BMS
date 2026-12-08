@@ -48,7 +48,7 @@ $tenantsForFilter = $tab === 'inbox' ? getControlPdo()->query("SELECT DISTINCT t
 $products = $tab === 'inbox' ? getControlPdo()->query('SELECT product_key, name FROM platform_products ORDER BY sort_order')->fetchAll(PDO::FETCH_KEY_PAIR) : [];
 $canned = $tab === 'replies' ? supportCannedList(false) : [];
 $reqStatus = function (string $st) use ($h): string {
-    $map = ['open' => ['#cfe2ff', '#084298', 'Open'], 'in_progress' => ['#bfdbfe', '#1e3a8a', 'In progress'], 'waiting_on_customer' => ['#e9ecef', '#495057', 'Waiting on company'],
+    $map = ['open' => ['#cfe2ff', '#084298', 'Open'], 'in_progress' => ['#bfdbfe', '#1e3a8a', 'In progress'], 'waiting_on_customer' => ['#e9ecef', '#495057', t('Waiting on company')],
             'resolved' => ['#052c65', '#fff', 'Resolved'], 'closed' => ['#6c757d', '#fff', 'Closed']];
     [$bg, $fg, $lbl] = $map[$st] ?? ['#e9ecef', '#495057', $st];
     return '<span class="badge rounded-pill" style="background:' . $bg . ';color:' . $fg . '">' . $h($lbl) . '</span>';
@@ -106,7 +106,7 @@ $statusBadge = function (string $st) use ($h): string {
 
     <ul class="nav nav-tabs mb-3">
         <?php $needs = supportInboxNeedsReplyCount();
-        foreach (['inbox' => ['bi-inbox', 'Inbox'], 'articles' => ['bi-journal-text', 'Articles'], 'categories' => ['bi-tags', 'Categories'], 'replies' => ['bi-chat-square-text', 'Saved replies'], 'notices' => ['bi-megaphone', 'Notices'], 'settings' => ['bi-sliders', 'Settings']] as $k => [$ic, $lbl]): ?>
+        foreach (['inbox' => ['bi-inbox', 'Inbox'], 'articles' => ['bi-journal-text', 'Articles'], 'categories' => ['bi-tags', 'Categories'], 'replies' => ['bi-chat-square-text', t('Saved replies')], 'notices' => ['bi-megaphone', 'Notices'], 'settings' => ['bi-sliders', 'Settings']] as $k => [$ic, $lbl]): ?>
         <li class="nav-item"><a class="nav-link<?= $tab === $k ? ' active' : '' ?>" href="<?= $h(saUrl('support?tab=' . $k)) ?>"><i class="bi <?= $ic ?> me-1"></i><?= $lbl ?><?php if ($k === 'inbox' && $needs > 0): ?> <span class="badge rounded-pill bg-danger"><?= $needs ?></span><?php endif; ?></a></li>
         <?php endforeach; ?>
     </ul>
@@ -123,7 +123,7 @@ $statusBadge = function (string $st) use ($h): string {
         <input type="hidden" name="tab" value="inbox">
         <div class="col-12 col-md-3"><input type="search" class="form-control" name="iq" value="<?= $h($iQ) ?>" placeholder="<?= htmlspecialchars(t('Ref, subject or company')) ?>" aria-label="<?= htmlspecialchars(t('Search requests')) ?>"></div>
         <div class="col-6 col-md-2"><select class="form-select" name="view" aria-label="<?= htmlspecialchars(t('Show')) ?>">
-            <?php foreach (['needs_reply' => 'Needs a reply', 'open' => 'Open / in progress', 'waiting' => 'Waiting on company', 'resolved' => 'Resolved', 'closed' => 'Closed', 'all' => 'All'] as $k => $l): ?>
+            <?php foreach (['needs_reply' => 'Needs a reply', 'open' => 'Open / in progress', 'waiting' => t('Waiting on company'), 'resolved' => 'Resolved', 'closed' => 'Closed', 'all' => 'All'] as $k => $l): ?>
             <option value="<?= $k ?>"<?= $iView === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
         <div class="col-6 col-md-2"><select class="form-select select2-static" name="tenant" aria-label="<?= htmlspecialchars(t('Company')) ?>"><option value=""><?= t('All companies') ?></option>
             <?php foreach ($tenantsForFilter as $tn): ?><option value="<?= (int)$tn['id'] ?>"<?= $iTenant === (string)$tn['id'] ? ' selected' : '' ?>><?= $h($tn['company_name']) ?></option><?php endforeach; ?></select></div>

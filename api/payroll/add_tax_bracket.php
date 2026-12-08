@@ -12,7 +12,7 @@ if (!isAuthenticated()) {
 // role-string check so future non-admin roles can be delegated via user_roles.php.
 if (!canCreate('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied: you do not have permission to add tax brackets']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied: you do not have permission to add tax brackets')]);
     exit;
 }
 

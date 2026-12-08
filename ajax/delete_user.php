@@ -27,22 +27,22 @@ if (!isAuthenticated()) {
 
 // Must be an administrator.
 if (!isAdmin()) {
-    delete_user_respond(['success' => false, 'message' => 'Permission denied'], 403);
+    delete_user_respond(['success' => false, 'message' => t('Permission denied')], 403);
 }
 
 try {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-        throw new Exception('Invalid request method');
+        throw new Exception(t('Invalid request method'));
     }
 
     $user_id = isset($_POST['user_id']) ? intval($_POST['user_id']) : 0;
     if ($user_id <= 0) {
-        throw new Exception('Invalid user ID');
+        throw new Exception(t('Invalid user ID'));
     }
 
     // Prevent deleting own account.
     if ($user_id == ($_SESSION['user_id'] ?? 0)) {
-        throw new Exception('You cannot delete your own account');
+        throw new Exception(t('You cannot delete your own account'));
     }
 
     global $pdo;
@@ -52,7 +52,7 @@ try {
     $userStmt->execute([$user_id]);
     $username = $userStmt->fetchColumn();
     if ($username === false) {
-        throw new Exception('User not found');
+        throw new Exception(t('User not found'));
     }
 
     // Delete the user.
@@ -67,7 +67,7 @@ try {
         'new_values'  => null,
     ]);
 
-    delete_user_respond(['success' => true, 'message' => 'User deleted successfully']);
+    delete_user_respond(['success' => true, 'message' => t('User deleted successfully')]);
 
 } catch (Throwable $e) {
     // Throwable (not just Exception) so a fatal Error still returns JSON.

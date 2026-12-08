@@ -5,7 +5,7 @@ header('Content-Type: application/json');
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -14,7 +14,7 @@ if (!isset($_SESSION['user_id'])) {
 // via user_roles.php instead of code.
 if (!canEdit('payroll')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'You do not have permission to process payroll']);
+    echo json_encode(['success' => false, 'message' => t('You do not have permission to process payroll')]);
     exit();
 }
 
@@ -140,7 +140,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => "Successfully updated $updated_count records"
+        'message' => strtr(t('Successfully updated {0} records'), ['{0}' => $updated_count])
     ]);
     
 } catch (Exception $e) {

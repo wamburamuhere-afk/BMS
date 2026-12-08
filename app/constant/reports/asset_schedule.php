@@ -49,8 +49,8 @@ $costLines = [
 ];
 $depLines = [
     [t('At') . ' ' . $openLabel,               'dep_opening',  false, false],
-    ['Charges for the Year',           'dep_charge',   false, false],
-    ['Less Acc Depr on Disposal',      'dep_disposal', true,  false],
+    [t('Charges for the Year'),           'dep_charge',   false, false],
+    [t('Less Acc Depr on Disposal'),      'dep_disposal', true,  false],
     [t('At') . ' ' . $closeLabel,              'dep_closing',  false, true ],
 ];
 ?>

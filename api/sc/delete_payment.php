@@ -11,18 +11,18 @@ if (!isAuthenticated()) {
 
 if (!canDelete('supplier_payments')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to delete sub-contractor payments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to delete sub-contractor payments')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
 $id = intval($_POST['id'] ?? 0);
 if (!$id) {
-    echo json_encode(['success' => false, 'message' => 'Payment ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Payment ID is required')]);
     exit();
 }
 
@@ -34,7 +34,7 @@ try {
     $row->execute([$id]);
     $rec = $row->fetch(PDO::FETCH_ASSOC);
     if (!$rec) {
-        echo json_encode(['success' => false, 'message' => 'Payment not found']);
+        echo json_encode(['success' => false, 'message' => t('Payment not found')]);
         exit();
     }
     if (!empty($rec['transaction_id'])) {
@@ -44,7 +44,7 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Delete sub-contractor payment", "deleted sub-contractor payment with id $id");
 
-    echo json_encode(['success' => true, 'message' => 'Payment deleted successfully']);
+    echo json_encode(['success' => true, 'message' => t('Payment deleted successfully')]);
 } catch (PDOException $e) {
     echo json_encode(['success' => false, 'message' => t('Database error: ') . $e->getMessage()]);
 }

@@ -10,7 +10,7 @@ global $pdo;
 
 // Check if user is logged in and has permission
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
@@ -18,7 +18,7 @@ $user_id = $_SESSION['user_id'];
 
 // Check permission
 if (!isAdmin() && !canEdit('products')) {
-    echo json_encode(['success' => false, 'message' => 'Insufficient permissions']);
+    echo json_encode(['success' => false, 'message' => t('Insufficient permissions')]);
     exit();
 }
 
@@ -33,7 +33,7 @@ if (isset($_FILES['product_image']) && in_array($_FILES['product_image']['error'
 }
 
 if (!isset($_POST['product_id']) || empty($_POST['product_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Product ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Product ID is required')]);
     exit();
 }
 
@@ -77,7 +77,7 @@ try {
         $file_type = mime_content_type($_FILES['product_image']['tmp_name']);
         
         if (!in_array($file_type, $allowed_types)) {
-            throw new Exception('Invalid file type. Only JPG, PNG, GIF, and WebP images are allowed.');
+            throw new Exception(t('Invalid file type. Only JPG, PNG, GIF, and WebP images are allowed.'));
         }
         
         // Validate file size (max 2MB)
@@ -198,7 +198,7 @@ try {
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE LOWER(TRIM(product_name)) = LOWER(TRIM(?)) AND product_id != ?");
         $stmt->execute([$product_data['product_name'], $product_id]);
         if ($stmt->fetchColumn() > 0) {
-            throw new Exception('A product named "' . $product_data['product_name'] . '" already exists. Please use a different name.');
+            throw new Exception(strtr(t('A product named "{0}" already exists. Please use a different name.'), ['{0}' => $product_data['product_name']]));
         }
     }
 
@@ -209,7 +209,7 @@ try {
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE (sku = ? OR product_code = ?) AND product_id != ?");
         $stmt->execute([$product_data['sku'], $product_data['sku'], $product_id]);
         if ($stmt->fetchColumn() > 0) {
-            throw new Exception('SKU already exists on another product.');
+            throw new Exception(t('SKU already exists on another product.'));
         }
     }
     
@@ -218,7 +218,7 @@ try {
         $stmt = $pdo->prepare("SELECT COUNT(*) FROM products WHERE barcode = ? AND product_id != ?");
         $stmt->execute([$product_data['barcode'], $product_id]);
         if ($stmt->fetchColumn() > 0) {
-            throw new Exception('Barcode already exists on another product.');
+            throw new Exception(t('Barcode already exists on another product.'));
         }
     }
     
@@ -249,7 +249,7 @@ try {
         $allowedShopIds = array_map('intval', array_column(warehousesForSelect($pdo), 'warehouse_id'));
         foreach (array_keys($_POST['stock']) as $requestedShopId) {
             if (!in_array((int)$requestedShopId, $allowedShopIds, true)) {
-                throw new Exception('You do not have access to one of the selected shops.');
+                throw new Exception(t('You do not have access to one of the selected shops.'));
             }
         }
         foreach ($_POST['stock'] as $warehouse_id => $new_quantity) {
@@ -319,7 +319,7 @@ try {
     
     echo json_encode([
         'success' => true,
-        'message' => 'Product updated successfully!',
+        'message' => t('Product updated successfully!'),
         'product_id' => $product_id
     ]);
     
@@ -336,6 +336,6 @@ try {
     
     echo json_encode([
         'success' => false,
-        'message' => 'Error: ' . $e->getMessage()
+        'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])
     ]);
 }

@@ -9,12 +9,12 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canEdit('categories')) {
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 csrf_check();
@@ -24,11 +24,11 @@ $name        = trim($_POST['category_name'] ?? '');
 $description = trim($_POST['description'] ?? '');
 $status      = ($_POST['status'] ?? 'active') === 'inactive' ? 'inactive' : 'active';
 if ($id <= 0 || $name === '') {
-    echo json_encode(['success' => false, 'message' => 'Category and name are required']);
+    echo json_encode(['success' => false, 'message' => t('Category and name are required')]);
     exit;
 }
 if (mb_strlen($name) > 255) {
-    echo json_encode(['success' => false, 'message' => 'Category name is too long']);
+    echo json_encode(['success' => false, 'message' => t('Category name is too long')]);
     exit;
 }
 
@@ -37,14 +37,14 @@ try {
     $st->execute([$id]);
     $old = $st->fetchColumn();
     if ($old === false) {
-        echo json_encode(['success' => false, 'message' => 'Category not found']);
+        echo json_encode(['success' => false, 'message' => t('Category not found')]);
         exit;
     }
 
     $dup = $pdo->prepare("SELECT COUNT(*) FROM supplier_categories WHERE LOWER(category_name) = LOWER(?) AND category_id != ?");
     $dup->execute([$name, $id]);
     if ((int)$dup->fetchColumn() > 0) {
-        echo json_encode(['success' => false, 'message' => 'A category with this name already exists']);
+        echo json_encode(['success' => false, 'message' => t('A category with this name already exists')]);
         exit;
     }
 
@@ -53,10 +53,10 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Updated supplier category #$id: $old" . ($old !== $name ? " → $name" : ''));
 
-    echo json_encode(['success' => true, 'message' => 'Category updated successfully.']);
+    echo json_encode(['success' => true, 'message' => t('Category updated successfully.')]);
 
 } catch (PDOException $e) {
     error_log("update_supplier_category: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

@@ -15,13 +15,13 @@ if (!isAuthenticated()) {
 
 if (!canEdit('hr_performance')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to manage indicators']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to manage indicators')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -60,7 +60,7 @@ try {
             $pdo->prepare("UPDATE performance_indicator_categories SET category_name=? WHERE category_id=? AND status!='deleted'")
                 ->execute([$name, $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Rename indicator category', "renamed category #$id to '$name'");
-            echo json_encode(['success' => true, 'message' => 'Category renamed']);
+            echo json_encode(['success' => true, 'message' => t('Category renamed')]);
             break;
         }
         case 'delete_category': {
@@ -68,10 +68,10 @@ try {
             if (!$id) throw new Exception(t('Category id is required'));
             // Block if it still has active indicators
             $cnt = (int)$pdo->query("SELECT COUNT(*) FROM performance_indicators WHERE category_id = $id AND status = 'active'")->fetchColumn();
-            if ($cnt > 0) throw new Exception("Remove or move its $cnt active indicator(s) first");
+            if ($cnt > 0) throw new Exception(strtr(t('Remove or move its {0} active indicator(s) first'), ['{0}' => $cnt]));
             $pdo->prepare("UPDATE performance_indicator_categories SET status='deleted' WHERE category_id=?")->execute([$id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete indicator category', "deleted category #$id");
-            echo json_encode(['success' => true, 'message' => 'Category deleted']);
+            echo json_encode(['success' => true, 'message' => t('Category deleted')]);
             break;
         }
 
@@ -101,7 +101,7 @@ try {
             $pdo->prepare("UPDATE performance_indicators SET category_id=?, indicator_name=?, description=? WHERE indicator_id=? AND status!='deleted'")
                 ->execute([$cat, $name, ($desc !== '' ? $desc : null), $id]);
             logActivity($pdo, $_SESSION['user_id'], 'Update indicator', "updated indicator #$id");
-            echo json_encode(['success' => true, 'message' => 'Indicator updated']);
+            echo json_encode(['success' => true, 'message' => t('Indicator updated')]);
             break;
         }
         case 'delete_indicator': {
@@ -112,7 +112,7 @@ try {
             // Also drop any designation targets that referenced it (targets are not history)
             $pdo->prepare("DELETE FROM designation_indicator_targets WHERE indicator_id=?")->execute([$id]);
             logActivity($pdo, $_SESSION['user_id'], 'Delete indicator', "soft-deleted indicator #$id");
-            echo json_encode(['success' => true, 'message' => 'Indicator removed']);
+            echo json_encode(['success' => true, 'message' => t('Indicator removed')]);
             break;
         }
 

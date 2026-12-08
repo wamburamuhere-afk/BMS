@@ -13,7 +13,7 @@ if (!isAuthenticated()) {
     exit;
 }
 if (!canView('products')) {
-    echo json_encode(['draw' => 0, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => 'Permission denied']);
+    echo json_encode(['draw' => 0, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => t('Permission denied')]);
     exit;
 }
 
@@ -121,5 +121,5 @@ try {
 } catch (PDOException $ex) {
     error_log('get_stock_movements: ' . $ex->getMessage());
     http_response_code(500);
-    echo json_encode(['draw' => $draw, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => 'Database error.']);
+    echo json_encode(['draw' => $draw, 'recordsTotal' => 0, 'recordsFiltered' => 0, 'data' => [], 'error' => t('Database error.')]);
 }

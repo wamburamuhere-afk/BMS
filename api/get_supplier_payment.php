@@ -6,14 +6,14 @@ global $pdo;
 
 // Check if user is logged in
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 $payment_id = $_GET['id'] ?? '';
 
 if (empty($payment_id)) {
-    echo json_encode(['success' => false, 'message' => 'Payment ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Payment ID is required')]);
     exit();
 }
 
@@ -32,8 +32,8 @@ try {
     if ($payment) {
         echo json_encode(['success' => true, 'data' => $payment]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'Payment not found']);
+        echo json_encode(['success' => false, 'message' => t('Payment not found')]);
     }
 } catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])]);
 }

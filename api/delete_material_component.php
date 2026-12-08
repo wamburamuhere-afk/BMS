@@ -4,15 +4,15 @@ require_once __DIR__ . '/../roots.php';
 global $pdo;
 
 try {
-    if (!isset($_SESSION['user_id'])) throw new Exception('Unauthorized');
+    if (!isset($_SESSION['user_id'])) throw new Exception(t('Unauthorized'));
 
     if (!canDelete('nip_materials')) {
         http_response_code(403);
-        throw new Exception('Access Denied: you do not have permission to delete material components');
+        throw new Exception(t('Access Denied: you do not have permission to delete material components'));
     }
 
     $component_id = intval($_POST['component_product_id'] ?? 0);
-    if (!$component_id) throw new Exception('Invalid component.');
+    if (!$component_id) throw new Exception(t('Invalid component.'));
 
     // Phase E — project-scope gate on the component product
     if (function_exists('assertScopeForRecord')) {
@@ -32,7 +32,7 @@ try {
     require_once __DIR__ . '/../helpers.php';
     logActivity($pdo, $_SESSION['user_id'], "Removed material component #$component_id from all BOMs");
 
-    echo json_encode(['success' => true, 'message' => 'Component removed from all material specifications.']);
+    echo json_encode(['success' => true, 'message' => t('Component removed from all material specifications.')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

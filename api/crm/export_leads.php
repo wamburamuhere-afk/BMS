@@ -20,9 +20,9 @@ $output = fopen('php://output', 'w');
 fprintf($output, chr(0xEF) . chr(0xBB) . chr(0xBF));
 
 fputcsv($output, [
-    'Lead Code', 'First Name', 'Last Name', 'Company', 'Email', 'Phone', 'Mobile',
+    'Lead Code', t('First Name'), t('Last Name'), 'Company', 'Email', 'Phone', 'Mobile',
     'City', 'Country', 'Source', 'Stage', 'Lead Value', 'Probability (%)',
-    'Expected Close', 'Assigned To', 'Status', 'Converted', 'Created By', 'Created At'
+    'Expected Close', t('Assigned To'), 'Status', 'Converted', t('Created By'), t('Created At')
 ]);
 
 try {

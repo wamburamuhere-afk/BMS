@@ -231,13 +231,13 @@ if (!function_exists('aiPlatformSave')) {
         $removeKey = !empty($in['remove_key']) && (string)$in['remove_key'] === '1';
         if ($newKey !== '') {
             if (strlen($newKey) < 8 || strlen($newKey) > 512 || preg_match('/[\s\x00-\x1f\x7f]/', $newKey)) {
-                $errors['api_key'] = 'The API key is not valid.';
+                $errors['api_key'] = t('The API key is not valid.');
             } elseif (!aiAppSecretOnDisk()) {
-                $errors['api_key'] = 'The server encryption secret file (includes/ai_app_secret.php) is missing or not writable. Fix that first, then save the key.';
+                $errors['api_key'] = t('The server encryption secret file (includes/ai_app_secret.php) is missing or not writable. Fix that first, then save the key.');
             }
         }
         if ($removeKey && $clean['ai_platform_enabled'] === '1') {
-            $errors['api_key'] = 'Disable AI before removing the key.';
+            $errors['api_key'] = t('Disable AI before removing the key.');
         }
         if ($errors) return ['ok' => false, 'errors' => $errors, 'key_changed' => false];
 
@@ -281,19 +281,19 @@ if (!function_exists('aiSetTenantPolicy')) {
     /** Superadmin: set a tenant's key source and cap ('' = platform default, '0' = unlimited). */
     function aiSetTenantPolicy(int $tenantId, string $mode, ?string $cap, ?int $by = null): array
     {
-        if (!in_array($mode, ['auto', 'platform', 'own', 'off'], true)) return ['ok' => false, 'error' => 'Choose a valid key source.'];
+        if (!in_array($mode, ['auto', 'platform', 'own', 'off'], true)) return ['ok' => false, 'error' => t('Choose a valid key source.')];
         $cap = trim((string)$cap);
         if ($cap !== '' && (!is_numeric($cap) || (float)$cap < 0 || (float)$cap > 100000)) {
-            return ['ok' => false, 'error' => 'Monthly limit must be a number from 0 to 100000, or empty for the default.'];
+            return ['ok' => false, 'error' => t('Monthly limit must be a number from 0 to 100000, or empty for the default.')];
         }
         // A positive limit below one cent would round to 0 (= no limit) — refuse it.
         if ($cap !== '' && (float)$cap > 0 && round((float)$cap, 2) <= 0) {
-            return ['ok' => false, 'error' => 'Monthly limit must be at least 0.01, or 0 for no limit.'];
+            return ['ok' => false, 'error' => t('Monthly limit must be at least 0.01, or 0 for no limit.')];
         }
         $c = getControlPdo();
         $st = $c->prepare("SELECT 1 FROM tenants WHERE id = ? AND status <> 'deleted'");
         $st->execute([$tenantId]);
-        if (!$st->fetchColumn()) return ['ok' => false, 'error' => 'Company not found.'];
+        if (!$st->fetchColumn()) return ['ok' => false, 'error' => t('Company not found.')];
         $c->prepare("INSERT INTO tenant_ai_policy (tenant_id, mode, monthly_cap, updated_by) VALUES (?,?,?,?)
                      ON DUPLICATE KEY UPDATE mode = VALUES(mode), monthly_cap = VALUES(monthly_cap), updated_by = VALUES(updated_by)")
           ->execute([$tenantId, $mode, $cap === '' ? null : round((float)$cap, 2), $by]);

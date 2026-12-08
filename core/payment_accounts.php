@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * Company payment accounts (bank + mobile money) printed on quotations,
  * invoices and vouchers. Stored in system_settings:
@@ -158,26 +159,26 @@ function renderPaymentAccountsBlock(array $pa, string $headTag = 'strong'): stri
         . '</style>';
 
     if ($main !== '') {
-        $html .= '<p class="pa-holder">Account Name: <span class="pa-no">' . $e($main) . '</span></p>';
+        $html .= '<p class="pa-holder">' . t('Account Name:') . ' <span class="pa-no">' . $e($main) . '</span></p>';
     }
     if ($p['bank']) {
         $html .= '<div class="bank-section"><' . $headTag . '>Bank Transfer</' . $headTag . '>';
         foreach ($p['bank'] as $a) {
-            $html .= $line($a, $a['swift'] !== '' ? ' <span class="pa-sub">SWIFT: ' . $e($a['swift']) . '</span>' : '');
+            $html .= $line($a, $a['swift'] !== '' ? ' <span class="pa-sub">' . t('SWIFT:') . ' ' . $e($a['swift']) . '</span>' : '');
         }
         $html .= '</div>';
     }
     if ($p['mobile']) {
         $html .= '<div class="bank-section"><' . $headTag . '>Mobile Money</' . $headTag . '>';
         foreach ($p['mobile'] as $a) {
-            $ref = ($a['ref'] !== '' && $a['ref'] !== $a['number']) ? ' <span class="pa-sub">Acc: ' . $e($a['ref']) . '</span>' : '';
+            $ref = ($a['ref'] !== '' && $a['ref'] !== $a['number']) ? ' <span class="pa-sub">' . t('Acc:') . ' ' . $e($a['ref']) . '</span>' : '';
             $html .= $line($a, $ref);
         }
         $html .= '</div>';
     }
     if ($p['cheque'] !== '') {
         $html .= '<div class="bank-section"><' . $headTag . '>Cheque</' . $headTag . '>'
-               . '<p class="pa-line"><span>Payable to:</span> <span>' . $e($p['cheque']) . '</span></p></div>';
+               . '<p class="pa-line"><span>' . t('Payable to:') . '</span> <span>' . $e($p['cheque']) . '</span></p></div>';
     }
     return $html;
 }

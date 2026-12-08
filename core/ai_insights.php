@@ -376,7 +376,7 @@ if (!function_exists('aiInsightRegistry')) {
                         // menus, so never use it for a Simple Mode (Smart POS) shop.
                         if (!empty($ctx['simple'])) return ['note' => 'No help article matches this question.'];
                     }
-                    if (!function_exists('aiSearchHelp')) return ['error' => 'Help guide not available.'];
+                    if (!function_exists('aiSearchHelp')) return ['error' => t('Help guide not available.')];
                     $hits = aiSearchHelp($q, 4);
                     if (!$hits) return ['note' => 'No matching help section found in the user guide.'];
                     return ['help_sections' => array_map(fn($h) => ['topic' => $h['title'], 'content' => $h['text']], $hits)];
@@ -455,14 +455,14 @@ if (!function_exists('aiRunInsight')) {
     {
         global $pdo;
         $reg = aiInsightRegistry();
-        if (!isset($reg[$name])) return ['ok' => false, 'error' => "Unknown insight: $name"];
-        if (!aiInsightAllowed($name)) return ['ok' => false, 'error' => 'That information is not available to your role.'];
+        if (!isset($reg[$name])) return ['ok' => false, 'error' => strtr(t('Unknown insight: {0}'), ['{0}' => $name])];
+        if (!aiInsightAllowed($name)) return ['ok' => false, 'error' => t('That information is not available to your role.')];
         try {
             $data = $reg[$name]['run']($args, $pdo);
             return ['ok' => true, 'data' => $data];
         } catch (Throwable $e) {
             error_log("aiRunInsight[$name]: " . $e->getMessage());
-            return ['ok' => false, 'error' => 'Could not compute that insight.'];
+            return ['ok' => false, 'error' => t('Could not compute that insight.')];
         }
     }
 }

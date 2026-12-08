@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/role_permission_ui.php — what the Roles & Permissions matrix shows,
  * and how saving it treats rows it did not show.
@@ -230,14 +231,14 @@ if (!function_exists('rolePermissionTabName')) {
             return 'Restaurant';
         }
         if (array_intersect(featureForPageKey($pageKey), ['pos', 'pos_advanced'])) {
-            return 'Point of Sale';
+            return t('Point of Sale');
         }
         // The one activity-history box sits with the reports, where admins look
         // for it (it replaces the retired "Audit Report" row there).
         if ($pageKey === 'audit_logs') {
             return 'Reports';
         }
-        return ($moduleName === null || $moduleName === '') ? 'Other' : $moduleName;
+        return ($moduleName === null || $moduleName === '') ? t('Other') : $moduleName;
     }
 }
 

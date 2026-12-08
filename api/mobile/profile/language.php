@@ -7,7 +7,7 @@ require_once __DIR__ . '/../../../core/mobile_auth.php';
 mobileBearerAuth();
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success'=>false,'message'=>t('Method not allowed')]); exit; }
 if (empty($_SERVER['HTTP_AUTHORIZATION'])) csrf_check();
 mobileJsonBody();
 
@@ -21,7 +21,7 @@ if (function_exists('orgLanguage') && ($orgLang = orgLanguage()) !== null) {
 }
 
 $lang = (string)($_POST['language'] ?? $_POST['lang'] ?? '');
-if (!in_array($lang, ['en', 'sw'], true)) { http_response_code(422); echo json_encode(['success'=>false,'message'=>"language must be 'en' or 'sw'"]); exit; }
+if (!in_array($lang, ['en', 'sw'], true)) { http_response_code(422); echo json_encode(['success'=>false,'message'=>t('language must be \'en\' or \'sw\'')]); exit; }
 
 require_once __DIR__ . '/../../../helpers.php';
 save_setting('user_language_' . (int)$_SESSION['user_id'], $lang);

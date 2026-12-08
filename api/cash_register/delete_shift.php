@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../roots.php';
 header('Content-Type: application/json');
 
 if (!isAuthenticated() || (!isAdmin() && !canDelete('cash_register'))) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized. Admin access required.']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized. Admin access required.')]);
     exit();
 }
 
@@ -46,7 +46,7 @@ try {
 
     echo json_encode([
         'success' => true,
-        'message' => 'Shift and associated transactions deleted successfully'
+        'message' => t('Shift and associated transactions deleted successfully')
     ]);
 
 } catch (Exception $e) {

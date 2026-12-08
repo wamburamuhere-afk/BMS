@@ -25,7 +25,7 @@ try {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, ['Return Number', 'Date', 'Supplier', 'PO Number', 'Items Count', 'Total Value', 'Reason', 'Status', 'Notes']);
+    fputcsv($output, [t('Return Number'), 'Date', 'Supplier', 'PO Number', 'Items Count', t('Total Value'), 'Reason', 'Status', 'Notes']);
 
     // Build query with filters
     $query = "

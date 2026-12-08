@@ -39,7 +39,7 @@ if (in_array($action, $help, true) || in_array($action, $requests, true)) {
     if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
         header('Content-Type: application/json; charset=utf-8');
         http_response_code(405);
-        echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+        echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
         exit;
     }
     $_POST['action'] = $action;
@@ -51,7 +51,7 @@ if (in_array($action, $help, true) || in_array($action, $requests, true)) {
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('help'))   { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('help'))   { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 // ── One request + its conversation (app/constant/settings/help.php, request view) ──
 if ($action === 'view') {
@@ -99,4 +99,4 @@ if ($action === 'view') {
 }
 
 http_response_code(400);
-echo json_encode(['success' => false, 'message' => 'Unknown action']);
+echo json_encode(['success' => false, 'message' => t('Unknown action')]);

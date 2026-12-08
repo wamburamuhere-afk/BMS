@@ -19,13 +19,13 @@ if (isset($_SESSION['user_lang'])) {
 }
 
 if (!isAuthenticated()) { http_response_code(401); echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if (!canView('pos'))    { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+if (!canView('pos'))    { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
 
 global $pdo;
 
 $shiftId = (int)($_GET['shift_id'] ?? 0);
 $userId  = (int)($_SESSION['user_id'] ?? 0);
-if ($shiftId <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid shift.']); exit; }
+if ($shiftId <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid shift.')]); exit; }
 
 try {
     $stmt = $pdo->prepare("
@@ -36,12 +36,12 @@ try {
     ");
     $stmt->execute([$shiftId]);
     $shift = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$shift) { echo json_encode(['success' => false, 'message' => 'Shift not found.']); exit; }
+    if (!$shift) { echo json_encode(['success' => false, 'message' => t('Shift not found.')]); exit; }
 
     // Non-admins can only view their own shifts
     if (!isAdmin() && (int)$shift['user_id'] !== $userId) {
         http_response_code(403);
-        echo json_encode(['success' => false, 'message' => 'Permission denied.']);
+        echo json_encode(['success' => false, 'message' => t('Permission denied.')]);
         exit;
     }
 
@@ -136,5 +136,5 @@ try {
 } catch (Throwable $e) {
     error_log('get_z_report: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Server error.']);
+    echo json_encode(['success' => false, 'message' => t('Server error.')]);
 }

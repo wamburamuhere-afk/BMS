@@ -12,13 +12,13 @@ if (!isAuthenticated()) {
 
 if (!canView('employee_lifecycle')) {
     http_response_code(403);
-    exit('Access denied');
+    exit(t('Access denied'));
 }
 
 $event_id = intval($_GET['event_id'] ?? $_GET['id'] ?? 0);
 if (!$event_id) {
     http_response_code(400);
-    exit('Invalid event ID');
+    exit(t('Invalid event ID'));
 }
 
 // Project-scope gate (JSON body on failure is fine — the link opens in a new tab)
@@ -33,7 +33,7 @@ $row = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$row || empty($row['attachment_path'])) {
     http_response_code(404);
-    exit('Attachment not found');
+    exit(t('Attachment not found'));
 }
 
 // Containment check — the stored path must resolve inside uploads/lifecycle/
@@ -41,7 +41,7 @@ $base = realpath(__DIR__ . '/../uploads/lifecycle');
 $file = realpath(__DIR__ . '/../' . $row['attachment_path']);
 if ($base === false || $file === false || strpos($file, $base) !== 0 || !is_file($file)) {
     http_response_code(404);
-    exit('Attachment file missing');
+    exit(t('Attachment file missing'));
 }
 
 $finfo = new finfo(FILEINFO_MIME_TYPE);

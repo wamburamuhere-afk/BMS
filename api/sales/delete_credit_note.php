@@ -14,13 +14,13 @@ if (!isAuthenticated()) {
 
 if (!canDelete('credit_notes')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Permission denied']);
+    echo json_encode(['success' => false, 'message' => t('Permission denied')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method not allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method not allowed')]);
     exit;
 }
 
@@ -29,7 +29,7 @@ csrf_check();
 global $pdo;
 $id = intval($_POST['credit_note_id'] ?? 0);
 if ($id <= 0) {
-    echo json_encode(['success' => false, 'message' => 'Invalid credit note ID']);
+    echo json_encode(['success' => false, 'message' => t('Invalid credit note ID')]);
     exit;
 }
 
@@ -39,11 +39,11 @@ try {
     $cn = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$cn || $cn['status'] === 'deleted') {
-        echo json_encode(['success' => false, 'message' => 'Credit note not found']);
+        echo json_encode(['success' => false, 'message' => t('Credit note not found')]);
         exit;
     }
     if ($cn['status'] === 'paid') {
-        echo json_encode(['success' => false, 'message' => 'A paid credit note cannot be deleted. Reverse the payment first.']);
+        echo json_encode(['success' => false, 'message' => t('A paid credit note cannot be deleted. Reverse the payment first.')]);
         exit;
     }
 
@@ -55,9 +55,9 @@ try {
     logActivity($pdo, $_SESSION['user_id'], 'Delete credit note',
         "deleted credit note #{$cn['credit_note_number']} with id $id");
 
-    echo json_encode(['success' => true, 'message' => 'Credit note deleted successfully.']);
+    echo json_encode(['success' => true, 'message' => t('Credit note deleted successfully.')]);
 } catch (PDOException $e) {
     error_log('delete_credit_note error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

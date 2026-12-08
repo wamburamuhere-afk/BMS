@@ -9,7 +9,7 @@ try {
     $page       = max(1, intval($_GET['page'] ?? 1));
     $per_page   = max(5, min(100, intval($_GET['per_page'] ?? 10)));
 
-    if (!$product_id) throw new Exception('Invalid product ID.');
+    if (!$product_id) throw new Exception(t('Invalid product ID.'));
 
     $countStmt = $pdo->prepare("SELECT COUNT(*) FROM product_assembly_components WHERE parent_product_id = ?");
     $countStmt->execute([$product_id]);

@@ -9,9 +9,9 @@ global $pdo;
 header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
-if (!canEdit('company_calendar')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Access Denied: you cannot manage the company calendar']); exit; }
+if (!canEdit('company_calendar')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Access Denied: you cannot manage the company calendar')]); exit; }
 
 try {
     $days = $_POST['working_days'] ?? [];
@@ -25,7 +25,7 @@ try {
 
     save_setting('company_working_days', implode(',', $days));
     logActivity($pdo, $_SESSION['user_id'], "Updated company working days", implode(',', $days));
-    echo json_encode(['success' => true, 'message' => 'Working days saved.']);
+    echo json_encode(['success' => true, 'message' => t('Working days saved.')]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

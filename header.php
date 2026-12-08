@@ -208,7 +208,7 @@ if (function_exists('logActivity') && !empty($_SESSION['user_id'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo isset($page_title) ? $page_title : 'Business Management System'; ?></title>
+    <title><?php echo isset($page_title) ? $page_title : t('Business Management System'); ?></title>
 
     <link rel="icon" type="image/png" href="<?= getUrl('assets/images/favicon.png') ?>">
     <link rel="apple-touch-icon" href="<?= getUrl('assets/images/favicon.png') ?>">
@@ -977,7 +977,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                 <!-- Logo + company name (desktop) -->
                 <a class="d-flex align-items-center text-white text-decoration-none me-3" href="<?= getUrl('dashboard') ?>">
                     <?php $logo = get_setting('company_logo'); if ($logo): ?>
-                        <img src="<?= getUrl($logo) ?>" alt="Logo" class="main-logo me-2">
+                        <img src="<?= getUrl($logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" class="main-logo me-2">
                     <?php else: ?>
                         <i class="bi bi-currency-exchange me-2 fs-5"></i>
                     <?php endif; ?>
@@ -1004,7 +1004,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                     <span class="opacity-25 d-none d-md-inline">|</span>
                     <div class="text-white-50 small location-text" style="font-size:0.85rem;">
                         <i class="bi bi-geo-alt-fill text-warning me-1"></i>
-                        <?= htmlspecialchars($company_location ?: 'Tanzania') ?>
+                        <?= htmlspecialchars($company_location ?: t('Tanzania')) ?>
                     </div>
                 </div>
 
@@ -1105,7 +1105,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                 </script>
                 <?php endif; ?>
                 <?php if (!posSimpleModeEnabled()) helpPanelButton('mobile', 'ms-auto me-2 d-lg-none'); ?>
-                <button class="navbar-toggler<?= posSimpleModeEnabled() ? ' ms-auto' : '' ?>" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+                <button class="navbar-toggler<?= posSimpleModeEnabled() ? ' ms-auto' : '' ?>" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="<?= htmlspecialchars(t('Toggle navigation')) ?>">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <?php if (posSimpleModeEnabled()): ?>
@@ -1116,7 +1116,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                     <?php if ($__bms_org_lang === null): ?>
                     <button type="button" class="btn btn-outline-light"
                         onclick="event.stopPropagation();bmsToggleLang();"
-                        title="<?= $__bms_lang_pref === 'sw' ? 'Switch to English' : 'Badilisha lugha kuwa Kiswahili' ?>"
+                        title="<?= $__bms_lang_pref === 'sw' ? t('Switch to English') : t('Badilisha lugha kuwa Kiswahili') ?>"
                         style="font-size:0.65rem;padding:1px 7px;border-radius:14px;font-weight:700;letter-spacing:0.3px;line-height:1.4;">
                         <i class="bi bi-globe2 me-1"></i><?= strtoupper($__bms_lang_pref) ?>
                     </button>
@@ -1150,7 +1150,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                     <div class="bms-sb-search">
                         <i class="bi bi-search" aria-hidden="true"></i>
                         <input type="search" class="bms-sb-q" placeholder="<?= htmlspecialchars(t('Search menu…')) ?>" aria-label="<?= htmlspecialchars(t('Search menu')) ?>" autocomplete="off">
-                        <kbd class="bms-sb-kbd">Ctrl K</kbd>
+                        <kbd class="bms-sb-kbd"><?= t('Ctrl K') ?></kbd>
                     </div>
                     <div class="bms-sb-results" hidden></div>
                     <?php endif; ?>
@@ -1921,7 +1921,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                         <!-- Language toggle pill — switches between EN and SW instantly -->
                         <?php if ($__bms_org_lang === null): ?>
                         <li class="nav-item me-1">
-                            <button class="btn btn-sm btn-outline-light" onclick="bmsToggleLang()" title="<?= $__bms_lang_pref === 'sw' ? 'Switch to English' : 'Badilisha lugha kuwa Kiswahili' ?>" style="font-size:0.75rem;padding:2px 10px;border-radius:20px;font-weight:700;letter-spacing:0.5px;line-height:1.6;">
+                            <button class="btn btn-sm btn-outline-light" onclick="bmsToggleLang()" title="<?= $__bms_lang_pref === 'sw' ? t('Switch to English') : t('Badilisha lugha kuwa Kiswahili') ?>" style="font-size:0.75rem;padding:2px 10px;border-radius:20px;font-weight:700;letter-spacing:0.5px;line-height:1.6;">
                                 <i class="bi bi-globe2 me-1"></i><?= strtoupper($__bms_lang_pref) ?>
                             </button>
                         </li>
@@ -2133,7 +2133,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
     <div class="offcanvas offcanvas-bottom bms-sheet d-lg-none d-print-none" tabindex="-1" id="bmsReportsSheet" aria-labelledby="bmsReportsSheetLabel">
         <div class="offcanvas-header pb-0">
             <h6 class="offcanvas-title fw-bold" id="bmsReportsSheetLabel"><?= t('Business Reports') ?></h6>
-            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
         </div>
         <div class="offcanvas-body pt-1">
             <div class="list-group list-group-flush">
@@ -2422,27 +2422,27 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
             <?php if (($__gw['type'] ?? '') === 'trial'): ?>
                 <i class="bi bi-hourglass-split flex-shrink-0"></i>
                 <span>
-                    <strong>Your free trial has ended.</strong>
+                    <strong><?= t('Your free trial has ended.') ?></strong>
                     <?php if (($__gw['days_left'] ?? 0) > 0): ?>
-                        You have <strong><?= (int)$__gw['days_left'] ?> day<?= $__gw['days_left'] == 1 ? '' : 's' ?></strong> remaining in your grace period.
+                        <?= t('You have') ?> <strong><?= (int)$__gw['days_left'] ?> day<?= $__gw['days_left'] == 1 ? '' : 's' ?></strong> <?= t('remaining in your grace period.') ?>
                     <?php else: ?>
-                        Your grace period expires today.
+                        <?= t('Your grace period expires today.') ?>
                     <?php endif; ?>
-                    Please contact your service provider to continue.
+                    <?= t('Please contact your service provider to continue.') ?>
                 </span>
             <?php else: ?>
                 <i class="bi bi-credit-card flex-shrink-0"></i>
                 <span>
-                    <strong>Your subscription has expired.</strong>
+                    <strong><?= t('Your subscription has expired.') ?></strong>
                     <?php if (($__gw['days_left'] ?? 0) > 0): ?>
-                        You have <strong><?= (int)$__gw['days_left'] ?> day<?= $__gw['days_left'] == 1 ? '' : 's' ?></strong> remaining in your grace period.
+                        <?= t('You have') ?> <strong><?= (int)$__gw['days_left'] ?> day<?= $__gw['days_left'] == 1 ? '' : 's' ?></strong> <?= t('remaining in your grace period.') ?>
                     <?php else: ?>
-                        Your grace period expires today.
+                        <?= t('Your grace period expires today.') ?>
                     <?php endif; ?>
-                    Please contact your service provider to renew.
+                    <?= t('Please contact your service provider to renew.') ?>
                 </span>
             <?php endif; ?>
-            <button type="button" class="btn-close ms-auto" aria-label="Close" onclick="bmsBannerDismiss(this)"></button>
+            <button type="button" class="btn-close ms-auto" aria-label="<?= htmlspecialchars(t('Close')) ?>" onclick="bmsBannerDismiss(this)"></button>
         </div>
     </div>
     <script>bmsBannerHideIfDismissed(document.currentScript.previousElementSibling);</script>
@@ -2464,16 +2464,16 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
             <i class="bi bi-<?= ($__ew['type'] ?? '') === 'trial' ? 'hourglass-split' : 'calendar-event' ?> flex-shrink-0"></i>
             <span>
                 <?php if (($__ew['type'] ?? '') === 'trial'): ?>
-                    <strong>Your free trial ends <?= $__when ?>.</strong>
+                    <strong><?= t('Your free trial ends') ?> <?= $__when ?>.</strong>
                 <?php else: ?>
-                    <strong>Your subscription ends <?= $__when ?>.</strong>
+                    <strong><?= t('Your subscription ends') ?> <?= $__when ?>.</strong>
                 <?php endif; ?>
                 <?php if (!empty($__ew['ends_at'])): ?>
                     <span class="text-muted">(<?= date('d M Y', strtotime((string)$__ew['ends_at'])) ?>)</span>
                 <?php endif; ?>
-                Contact your service provider to continue without interruption.
+                <?= t('Contact your service provider to continue without interruption.') ?>
             </span>
-            <button type="button" class="btn-close ms-auto" aria-label="Close" onclick="bmsBannerDismiss(this)"></button>
+            <button type="button" class="btn-close ms-auto" aria-label="<?= htmlspecialchars(t('Close')) ?>" onclick="bmsBannerDismiss(this)"></button>
         </div>
     </div>
     <script>bmsBannerHideIfDismissed(document.currentScript.previousElementSibling);</script>

@@ -15,21 +15,21 @@ header('Content-Type: application/json');
 
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 // Reversing a payment is at least as sensitive as recording one — same gate as pay_credit_note.php.
-if (!canApprove('credit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => 'Method not allowed']); exit; }
+if (!canApprove('credit_notes')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo json_encode(['success' => false, 'message' => t('Method not allowed')]); exit; }
 csrf_check();
 
 global $pdo;
 $id = intval($_POST['credit_note_id'] ?? 0);
-if ($id <= 0) { echo json_encode(['success' => false, 'message' => 'Invalid credit note ID']); exit; }
+if ($id <= 0) { echo json_encode(['success' => false, 'message' => t('Invalid credit note ID')]); exit; }
 
 try {
     $stmt = $pdo->prepare("SELECT * FROM credit_notes WHERE credit_note_id = ?");
     $stmt->execute([$id]);
     $cn = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$cn) { echo json_encode(['success' => false, 'message' => 'Credit note not found']); exit; }
-    if ($cn['status'] !== 'paid') { echo json_encode(['success' => false, 'message' => 'Only a refunded credit note can have its payment reversed.']); exit; }
-    if (empty($cn['payment_transaction_id'])) { echo json_encode(['success' => false, 'message' => 'No payment transaction is linked to this credit note.']); exit; }
+    if (!$cn) { echo json_encode(['success' => false, 'message' => t('Credit note not found')]); exit; }
+    if ($cn['status'] !== 'paid') { echo json_encode(['success' => false, 'message' => t('Only a refunded credit note can have its payment reversed.')]); exit; }
+    if (empty($cn['payment_transaction_id'])) { echo json_encode(['success' => false, 'message' => t('No payment transaction is linked to this credit note.')]); exit; }
 
     $txnId = (int)$cn['payment_transaction_id'];
 
@@ -44,7 +44,7 @@ try {
 
     $rev = reverseOutflowContra($pdo, $txnId, (int)$_SESSION['user_id']);
     if (empty($rev['reversed'])) {
-        throw new Exception(t('Could not reverse the refund ledger entry (') . ($rev['reason'] ?? 'unknown') . ').');
+        throw new Exception(strtr(t('Could not reverse the refund ledger entry ({0}).'), ['{0}' => (($rev['reason']??'unknown'))]));
     }
 
     // Reverse the inventory/COGS restock leg too, if one was posted (a service /
@@ -73,7 +73,7 @@ try {
         ]);
     }
 
-    echo json_encode(['success' => true, 'message' => 'Refund reversed. The credit note is approved again and can be re-refunded if needed.']);
+    echo json_encode(['success' => true, 'message' => t('Refund reversed. The credit note is approved again and can be re-refunded if needed.')]);
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();
     error_log('reverse_credit_note_payment error: ' . $e->getMessage());

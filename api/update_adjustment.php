@@ -12,13 +12,13 @@ if (!isset($_SESSION['user_id'])) {
 
 if (!canEdit('stock_adjustments')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to edit stock adjustments']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to edit stock adjustments')]);
     exit;
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
-    echo json_encode(['success' => false, 'message' => 'Method Not Allowed']);
+    echo json_encode(['success' => false, 'message' => t('Method Not Allowed')]);
     exit;
 }
 
@@ -33,7 +33,7 @@ $reason = trim($_POST['reason'] ?? '');
 $notes = trim($_POST['notes'] ?? '');
 
 if (!$movement_id || !$product_id || !$warehouse_id || !$movement_type || $quantity <= 0 || empty($reason)) {
-    echo json_encode(['success' => false, 'message' => 'Missing required fields']);
+    echo json_encode(['success' => false, 'message' => t('Missing required fields')]);
     exit;
 }
 
@@ -46,11 +46,11 @@ if (function_exists('assertScopeForRecord')) {
 // the dropdown already only lists in-scope warehouses/projects, but a
 // hand-crafted request could still name one outside the caller's scope.
 if (function_exists('userCan') && !userCan('warehouse', $warehouse_id)) {
-    echo json_encode(['success' => false, 'message' => isShopLabel() ? 'Access denied: this shop is not in your assigned scope.' : 'Access denied: this warehouse is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => isShopLabel() ? t('Access denied: this shop is not in your assigned scope.') : t('Access denied: this warehouse is not in your assigned scope.')]);
     exit;
 }
 if ($project_id && function_exists('userCan') && !userCan('project', $project_id)) {
-    echo json_encode(['success' => false, 'message' => 'Access denied: this project is not in your assigned scope.']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: this project is not in your assigned scope.')]);
     exit;
 }
 
@@ -63,7 +63,7 @@ try {
     $old_adj = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$old_adj) {
-        throw new Exception("Adjustment not found");
+        throw new Exception(t('Adjustment not found'));
     }
 
     // 1. Reverse the old stock movement
@@ -99,13 +99,13 @@ try {
     // Revert old, apply new
     // We must handle warehouse change too!
     if ($old_adj['warehouse_id'] != $warehouse_id || $old_adj['product_id'] != $product_id) {
-        throw new Exception("Changing product or warehouse is not supported directly. Please delete and recreate.");
+        throw new Exception(t('Changing product or warehouse is not supported directly. Please delete and recreate.'));
     }
 
     $final_stock = $current_qty - $old_change + $new_change;
 
     if ($final_stock < 0) {
-        throw new Exception("Adjustment would result in negative stock.");
+        throw new Exception(t('Adjustment would result in negative stock.'));
     }
 
     // Update product_stocks
@@ -170,7 +170,7 @@ try {
     logAudit($pdo, $_SESSION['user_id'], 'update_adjustment', ['description' => "Updated adjustment #$movement_id"]);
 
     $pdo->commit();
-    echo json_encode(['success' => true, 'message' => 'Adjustment updated successfully']);
+    echo json_encode(['success' => true, 'message' => t('Adjustment updated successfully')]);
 
 } catch (Exception $e) {
     $pdo->rollBack();

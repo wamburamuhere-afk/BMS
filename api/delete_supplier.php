@@ -6,14 +6,14 @@ global $pdo;
 // Check if user is logged in
 if (!isAuthenticated()) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 // Check permission dynamically
 if (!canDelete('suppliers')) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Access Denied: You do not have permission to delete suppliers']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: You do not have permission to delete suppliers')]);
     exit();
 }
 
@@ -22,7 +22,7 @@ $supplier_id = $_POST['supplier_id'] ?? '';
 
 if (empty($supplier_id)) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier ID is required']);
+    echo json_encode(['success' => false, 'message' => t('Supplier ID is required')]);
     exit();
 }
 
@@ -38,7 +38,7 @@ $supplier = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$supplier) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Supplier not found']);
+    echo json_encode(['success' => false, 'message' => t('Supplier not found')]);
     exit();
 }
 
@@ -76,11 +76,11 @@ try {
     echo json_encode([
         'success' => true,
         'message' => ($hasOrders || $hasPayments)
-            ? 'Supplier marked as deleted. Their purchase orders and payment history are preserved and still trackable.'
-            : 'Supplier marked as deleted.'
+            ? t('Supplier marked as deleted. Their purchase orders and payment history are preserved and still trackable.')
+            : t('Supplier marked as deleted.')
     ]);
 
 } catch (PDOException $e) {
     header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Database error: ' . $e->getMessage()]);
+    echo json_encode(['success' => false, 'message' => strtr(t('Database error: {0}'), ['{0}' => $e->getMessage()])]);
 }

@@ -14,18 +14,18 @@ header('Content-Type: application/json');
 global $pdo;
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canCreate('leaves')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to apply for leave']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to apply for leave')]);
     exit();
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -35,7 +35,7 @@ try {
     $required_fields = ['employee_id', 'leave_type_id', 'start_date', 'end_date', 'reason'];
     foreach ($required_fields as $field) {
         if (empty($_POST[$field])) {
-            throw new Exception("Field '$field' is required.");
+            throw new Exception(strtr(t('Field \'{0}\' is required.'), ['{0}' => $field]));
         }
     }
 
@@ -79,7 +79,7 @@ try {
 
     if ((int)$type['requires_document'] === 1
         && (!isset($_FILES['document']) || $_FILES['document']['error'] !== UPLOAD_ERR_OK)) {
-        throw new Exception("{$type['type_name']} requires a supporting document.");
+        throw new Exception(strtr(t('{0} requires a supporting document.'), ['{0}' => $type['type_name']]));
     }
 
     // Generate reference number: LEV-Year-RandomString

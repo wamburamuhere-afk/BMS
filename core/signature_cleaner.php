@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * core/signature_cleaner.php — turn an uploaded signature photo/scan into a
  * clean ink-only PNG: the paper (grey, cream, shadows, smudges) becomes
@@ -34,10 +35,10 @@ if (!function_exists('sigCleanSignature')) {
     function sigCleanSignature(string $src, string $dest, ?string &$error = null): bool
     {
         $error = null;
-        if (!sigCleanerSupported()) { $error = 'Image processing (GD) is not available on this server.'; return false; }
+        if (!sigCleanerSupported()) { $error = t('Image processing (GD) is not available on this server.'); return false; }
         $raw = @file_get_contents($src);
         $img = $raw !== false ? @imagecreatefromstring($raw) : false;
-        if (!$img) { $error = 'The file is not a readable PNG or JPEG image.'; return false; }
+        if (!$img) { $error = t('The file is not a readable PNG or JPEG image.'); return false; }
 
         // Phone photos: honour EXIF orientation so the signature is upright.
         if (function_exists('exif_read_data') && substr($raw, 0, 2) === "\xFF\xD8") {
@@ -86,7 +87,7 @@ if (!function_exists('sigCleanSignature')) {
         }
         $all = []; foreach ($bg as $r) foreach ($r as $v) $all[] = $v;
         sort($all);
-        if ($all[(int)(count($all) / 2)] < 90) { $error = 'The background is too dark. Sign on white or light paper and take the photo in good light.'; return false; }
+        if ($all[(int)(count($all) / 2)] < 90) { $error = t('The background is too dark. Sign on white or light paper and take the photo in good light.'); return false; }
 
         // Smooth paper-level map: the block grid upscaled by GD (bilinear), so the
         // paper level follows shadows and uneven light across the photo.
@@ -111,8 +112,8 @@ if (!function_exists('sigCleanSignature')) {
         }
         unset($L); imagedestroy($map);
 
-        if ($ink < 40) { $error = 'No signature was found in the image. Sign clearly with a dark pen and try again.'; return false; }
-        if ($ink / $N > 0.22) { $error = 'This image does not look like a signature (too much of it is dark or coloured). Upload only the signature on plain paper.'; return false; }
+        if ($ink < 40) { $error = t('No signature was found in the image. Sign clearly with a dark pen and try again.'); return false; }
+        if ($ink / $N > 0.22) { $error = t('This image does not look like a signature (too much of it is dark or coloured). Upload only the signature on plain paper.'); return false; }
 
         // Drop isolated specks (paper texture, dust): a pixel needs 2+ marked neighbours.
         $keep = $A;
@@ -180,14 +181,14 @@ if (!function_exists('sigCleanSignature')) {
                + (int)($opaque > $ow * $oh * 0.13);                     // dense, page-like content
         if ($signs >= 2) {
             imagedestroy($out);
-            $error = 'This image does not look like a signature (it has pictures or several colours). Upload only the signature on plain paper.';
+            $error = t('This image does not look like a signature (it has pictures or several colours). Upload only the signature on plain paper.');
             return false;
         }
 
         $tmp = $dest . '.tmp' . bin2hex(random_bytes(3));
         $ok = imagepng($out, $tmp, 9);
         imagedestroy($out);
-        if (!$ok || !@rename($tmp, $dest)) { @unlink($tmp); $error = 'Could not save the cleaned signature.'; return false; }
+        if (!$ok || !@rename($tmp, $dest)) { @unlink($tmp); $error = t('Could not save the cleaned signature.'); return false; }
         return true;
     }
 }
