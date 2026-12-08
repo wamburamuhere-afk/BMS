@@ -298,7 +298,7 @@ check(!str_contains($print, '.box p { margin: 5px 0;'),
 // VAT row — labelled "VAT (18%)" (BMS standard rate is 18%; mixed-rate
 // edge case accepted: when a quotation mixes rates, the label still says
 // 18% but the figure is the correct sum of all rates).
-check(str_contains($print, '<span>VAT (18%):</span>'),
+check(str_contains($print, "<span><?= t('VAT (18%):') ?></span>"),
     'print_quotation.php: totals box shows the VAT row with the 18% rate label',
     'print_quotation.php: VAT row missing or doesn\'t show the (18%) standard rate');
 check(str_contains($print, 'VAT (18%)'),
