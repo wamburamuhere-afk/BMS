@@ -13,12 +13,12 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
         <div class="col-12">
             <div class="d-flex justify-content-between align-items-center">
                 <div>
-                    <h2><i class="bi bi-megaphone"></i> Campaign Management</h2>
-                    <p class="text-muted mb-0">Track and optimize your marketing outreach activities</p>
+                    <h2><i class="bi bi-megaphone"></i> <?= t('Campaign Management') ?></h2>
+                    <p class="text-muted mb-0"><?= t('Track and optimize your marketing outreach activities') ?></p>
                 </div>
                 <div>
                     <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#createCampaignModal">
-                        <i class="bi bi-plus-lg"></i> Create Campaign
+                        <i class="bi bi-plus-lg"></i> <?= t('Create Campaign') ?>
                     </button>
                 </div>
             </div>
@@ -33,7 +33,7 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-total">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Total Campaigns</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Total Campaigns') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-layers" style="font-size: 2rem;"></i>
@@ -49,7 +49,7 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-active">0</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Active Now</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Active Now') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-activity" style="font-size: 2rem;"></i>
@@ -65,7 +65,7 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-budget">0.00</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Total Budget</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Total Budget') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-cash-coin" style="font-size: 2rem;"></i>
@@ -81,7 +81,7 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
                     <div class="d-flex justify-content-between">
                         <div>
                             <h4 class="mb-0" id="stat-spent">0.00</h4>
-                            <p class="mb-0 small uppercase font-weight-bold">Total Spent</p>
+                            <p class="mb-0 small uppercase font-weight-bold"><?= t('Total Spent') ?></p>
                         </div>
                         <div class="align-self-center">
                             <i class="bi bi-pie-chart" style="font-size: 2rem;"></i>
@@ -97,21 +97,21 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
         <div class="col-lg-9">
             <div class="card shadow-sm mb-4">
                 <div class="card-header custom-table-header bg-light d-flex justify-content-between align-items-center py-3">
-                    <h5 class="mb-0"><i class="bi bi-list-task"></i> Campaign List</h5>
+                    <h5 class="mb-0"><i class="bi bi-list-task"></i> <?= t('Campaign List') ?></h5>
                 </div>
                 <div class="card-body">
                     <div class="table-responsive">
                         <table id="campaignTable" class="table table-hover align-middle" style="width:100%">
                             <thead class="bg-light text-muted small uppercase">
                                 <tr>
-                                    <th>S/NO</th>
-                                    <th>Campaign Name</th>
-                                    <th>Type</th>
-                                    <th>Budget</th>
-                                    <th>Spent</th>
-                                    <th>Timeline</th>
-                                    <th>Status</th>
-                                    <th class="text-end">Actions</th>
+                                    <th><?= t('S/NO') ?></th>
+                                    <th><?= t('Campaign Name') ?></th>
+                                    <th><?= t('Type') ?></th>
+                                    <th><?= t('Budget') ?></th>
+                                    <th><?= t('Spent') ?></th>
+                                    <th><?= t('Timeline') ?></th>
+                                    <th><?= t('Status') ?></th>
+                                    <th class="text-end"><?= t('Actions') ?></th>
                                 </tr>
                             </thead>
                             <tbody class="small">
@@ -127,29 +127,29 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
         <div class="col-lg-3">
             <div class="card shadow-sm mb-4">
                 <div class="card-header bg-light py-3">
-                    <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> Filters</h6>
+                    <h6 class="mb-0 fw-bold"><i class="bi bi-funnel"></i> <?= t('Filters') ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Channel Type</label>
+                        <label class="form-label small text-muted"><?= t('Channel Type') ?></label>
                         <select class="form-select form-select-sm" id="filter_type">
-                            <option value="">All Types</option>
+                            <option value=""><?= t('All Types') ?></option>
                             <?php foreach ($types as $type): ?>
                                 <option value="<?= $type ?>"><?= $type ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label small text-muted">Status</label>
+                        <label class="form-label small text-muted"><?= t('Status') ?></label>
                         <select class="form-select form-select-sm" id="filter_status">
-                            <option value="">All Status</option>
+                            <option value=""><?= t('All Status') ?></option>
                             <?php foreach ($statuses as $status): ?>
                                 <option value="<?= $status ?>"><?= $status ?></option>
                             <?php endforeach; ?>
                         </select>
                     </div>
                     <div class="d-grid">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="reloadTable()">Apply</button>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="reloadTable()"><?= t('Apply') ?></button>
                     </div>
                 </div>
             </div>
@@ -162,19 +162,19 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Create New Campaign</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><?= t('Create New Campaign') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="campaignForm">
                 <input type="hidden" name="campaign_id" id="campaign_id">
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Campaign Name</label>
+                            <label class="form-label"><?= t('Campaign Name') ?></label>
                             <input type="text" name="campaign_name" class="form-control" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Type</label>
+                            <label class="form-label"><?= t('Type') ?></label>
                             <select name="type" class="form-select">
                                 <?php foreach ($types as $type): ?>
                                     <option value="<?= $type ?>"><?= $type ?></option>
@@ -182,23 +182,23 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
                             </select>
                         </div>
                         <div class="col-12">
-                            <label class="form-label">Target Audience</label>
+                            <label class="form-label"><?= t('Target Audience') ?></label>
                             <textarea name="target_audience" class="form-control" rows="2"></textarea>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Start Date</label>
+                            <label class="form-label"><?= t('Start Date') ?></label>
                             <input type="date" name="start_date" class="form-control" required>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">End Date</label>
+                            <label class="form-label"><?= t('End Date') ?></label>
                             <input type="date" name="end_date" class="form-control">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Budget</label>
+                            <label class="form-label"><?= t('Budget') ?></label>
                             <input type="number" name="budget" class="form-control" step="0.01" value="0.00">
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Status</label>
+                            <label class="form-label"><?= t('Status') ?></label>
                             <select name="status" class="form-select">
                                 <?php foreach ($statuses as $status): ?>
                                     <option value="<?= $status ?>"><?= $status ?></option>
@@ -208,8 +208,8 @@ $statuses = ['Planned', 'Active', 'Completed', 'Cancelled', 'Paused'];
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create Campaign</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><?= t('Create Campaign') ?></button>
                 </div>
             </form>
         </div>
@@ -264,7 +264,7 @@ $(document).ready(function() {
             },
             { 
                 data: 'campaign_name',
-                render: (data, t, row) => `<strong>${data}</strong><br><small class="text-muted">${row.target_audience || 'Broad Target'}</small>`
+                render: (data, t, row) => `<strong>${data}</strong><br><small class="text-muted">${row.target_audience || <?= tj('Broad Target') ?>}</small>`
             },
             {
                 data: 'type',
@@ -289,7 +289,7 @@ $(document).ready(function() {
             },
             {
                 data: 'start_date',
-                render: (data, t, row) => `<small>${data} to<br>${row.end_date || 'Ongoing'}</small>`
+                render: (data, t, row) => `<small>${data} to<br>${row.end_date || <?= tj('Ongoing') ?>}</small>`
             },
             {
                 data: 'status',
@@ -310,10 +310,10 @@ $(document).ready(function() {
                             <i class="bi bi-gear"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow-sm border-0">
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="editCampaign(${row.campaign_id})"><i class="bi bi-pencil me-2"></i> Edit Campaign</a></li>
-                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewCampaign(${row.campaign_id})"><i class="bi bi-search me-2"></i> View Details</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="editCampaign(${row.campaign_id})"><i class="bi bi-pencil me-2"></i> ${<?= tj('Edit Campaign') ?>}</a></li>
+                            <li><a class="dropdown-item" href="javascript:void(0)" onclick="viewCampaign(${row.campaign_id})"><i class="bi bi-search me-2"></i> ${<?= tj('View Details') ?>}</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteCampaign(${row.campaign_id})"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                            <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteCampaign(${row.campaign_id})"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>
                         </ul>
                     </div>`
             }
@@ -345,8 +345,8 @@ function editCampaign(id) {
     $('[name="status"]').val(rowData.status);
     
     // Update labels
-    $('#createCampaignModal .modal-title').text('Edit Campaign');
-    $('#createCampaignModal button[type="submit"]').text('Update Campaign');
+    $('#createCampaignModal .modal-title').text(<?= tj('Edit Campaign') ?>);
+    $('#createCampaignModal button[type="submit"]').text(<?= tj('Update Campaign') ?>);
     
     // Show modal
     const modalEl = document.getElementById('createCampaignModal');
@@ -365,10 +365,10 @@ function viewCampaign(id) {
             title: row.campaign_name,
             html: `
                 <div class="text-start">
-                    <p><strong>Target:</strong> ${row.target_audience}</p>
-                    <p><strong>Budget:</strong> ${row.budget}</p>
-                    <p><strong>Spent:</strong> ${row.spent}</p>
-                    <p><strong>Status:</strong> ${row.status}</p>
+                    <p><strong>${<?= tj('Target:') ?>}</strong> ${row.target_audience}</p>
+                    <p><strong>${<?= tj('Budget:') ?>}</strong> ${row.budget}</p>
+                    <p><strong>${<?= tj('Spent:') ?>}</strong> ${row.spent}</p>
+                    <p><strong>${<?= tj('Status:') ?>}</strong> ${row.status}</p>
                 </div>
             `,
             icon: 'info',
@@ -380,13 +380,13 @@ function viewCampaign(id) {
 
 function deleteCampaign(id) {
     Swal.fire({
-        title: 'Are you sure?',
-        text: "You want to delete this campaign?",
+        title: <?= tj('Are you sure?') ?>,
+        text: <?= tj('You want to delete this campaign?') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#d33',
         cancelButtonColor: '#3085d6',
-        confirmButtonText: 'Yes, delete it!'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post('/api/delete_campaign.php', { campaign_id: id }, function(res) {
@@ -394,7 +394,7 @@ function deleteCampaign(id) {
                     logReportAction('Deleted Campaign', 'User successfully deleted campaign ID: ' + id);
                     reloadTable();
                     Swal.fire({
-                        title: 'Imefutwa!',
+                        title: <?= tj('Deleted!') ?>,
                         text: res.message,
                         icon: 'success',
                         timer: 3000,
@@ -404,7 +404,7 @@ function deleteCampaign(id) {
                     });
                 } else {
                     Swal.fire({
-                        title: 'Hitilafu!',
+                        title: <?= tj('Error!') ?>,
                         text: res.message,
                         icon: 'error',
                         confirmButtonText: 'OK',
@@ -420,17 +420,17 @@ function deleteCampaign(id) {
 $('#createCampaignModal').on('hidden.bs.modal', function () {
     $('#campaignForm')[0].reset();
     $('#campaign_id').val('');
-    $('#createCampaignModal .modal-title').text('Create New Campaign');
-    $('#createCampaignModal button[type="submit"]').text('Create Campaign');
+    $('#createCampaignModal .modal-title').text(<?= tj('Create New Campaign') ?>);
+    $('#createCampaignModal button[type="submit"]').text(<?= tj('Create Campaign') ?>);
 });
 
 $('#campaignForm').on('submit', function(e) {
     e.preventDefault();
     const submitBtn = $(this).find('button[type="submit"]');
-    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span> Processing...');
+    submitBtn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-2"></span> '+<?= tj('Processing...') ?>+'');
 
     $.post('/api/save_campaign.php', $(this).serialize(), function(res) {
-        submitBtn.prop('disabled', false).text($('#campaign_id').val() ? 'Update Campaign' : 'Create Campaign');
+        submitBtn.prop('disabled', false).text($('#campaign_id').val() ? <?= tj('Update Campaign') ?> : <?= tj('Create Campaign') ?>);
         
         if (res.success) {
             const isEdit = $('#campaign_id').val();
@@ -443,7 +443,7 @@ $('#campaignForm').on('submit', function(e) {
             $('#campaignForm')[0].reset();
             reloadTable();
             Swal.fire({
-                title: 'Mafanikio!',
+                title: <?= tj('Success!') ?>,
                 text: res.message,
                 icon: 'success',
                 timer: 3000,
@@ -453,7 +453,7 @@ $('#campaignForm').on('submit', function(e) {
             });
         } else {
             Swal.fire({
-                title: 'Hitilafu!',
+                title: <?= tj('Error!') ?>,
                 text: res.message,
                 icon: 'error',
                 confirmButtonText: 'OK',
@@ -461,8 +461,8 @@ $('#campaignForm').on('submit', function(e) {
             });
         }
     }).fail(function() {
-        submitBtn.prop('disabled', false).text($('#campaign_id').val() ? 'Update Campaign' : 'Create Campaign');
-        Swal.fire('Hitilafu!', 'Server connection failed. Please try again.', 'error');
+        submitBtn.prop('disabled', false).text($('#campaign_id').val() ? <?= tj('Update Campaign') ?> : <?= tj('Create Campaign') ?>);
+        Swal.fire(<?= tj('Error!') ?>, <?= tj('Server connection failed. Please try again.') ?>, 'error');
     });
 });
 </script>

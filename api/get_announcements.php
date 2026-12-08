@@ -19,7 +19,7 @@ $uid  = (int)$_SESSION['user_id'];
 
 try {
     if ($mode === 'manage') {
-        if (!canView('announcements')) { http_response_code(403); echo json_encode(['success' => false, 'message' => 'Permission denied']); exit; }
+        if (!canView('announcements')) { http_response_code(403); echo json_encode(['success' => false, 'message' => t('Permission denied')]); exit; }
         $status = trim($_GET['status'] ?? '');
         $where = ["a.status != 'deleted'"]; $params = [];
         if ($status !== '') { $where[] = "a.status = ?"; $params[] = $status; }
@@ -83,5 +83,5 @@ try {
 } catch (Exception $e) {
     error_log("get_announcements error: " . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['success' => false, 'message' => 'Database error.']);
+    echo json_encode(['success' => false, 'message' => t('Database error.')]);
 }

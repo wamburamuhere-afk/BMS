@@ -21,7 +21,7 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success' => false, 'message' => 'Unauthorized']); exit; }
 if (!(isAdmin() || canView('notification_rules'))) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access denied: admin only']);
+    echo json_encode(['success' => false, 'message' => t('Access denied: admin only')]);
     exit;
 }
 
@@ -51,9 +51,9 @@ try {
         $rulesByEvent = [];
         foreach ($ruleRows as $r) {
             $tt = $r['target_type'];
-            $label = $tt === 'permission' ? 'Everyone with access'
-                   : ($tt === 'record_owner' ? 'The person who recorded it'
-                   : ($tt === 'admins' ? 'All admins'
+            $label = $tt === 'permission' ? t('Everyone with access')
+                   : ($tt === 'record_owner' ? t('The person who recorded it')
+                   : ($tt === 'admins' ? t('All admins')
                    : ($tt === 'role' ? ('Role: ' . ($roleMap[(int)$r['target_id']] ?? ('#' . $r['target_id'])))
                    : ('User: ' . ($userMap[(int)$r['target_id']] ?? ('#' . $r['target_id']))))));
             $chans = [];
@@ -89,7 +89,7 @@ try {
     // ── PREVIEW ─────────────────────────────────────────────────────────
     if ($action === 'preview') {
         $eventKey = trim($_GET['event_key'] ?? '');
-        if ($eventKey === '') { echo json_encode(['success' => false, 'message' => 'event_key required']); exit; }
+        if ($eventKey === '') { echo json_encode(['success' => false, 'message' => t('event_key required')]); exit; }
         $list = previewRecipients($pdo, $eventKey);
         // "The person who recorded it" differs for every record, so it cannot be listed
         // here — the screen says it is added on top of the people shown.
@@ -107,16 +107,16 @@ try {
         $cEmail = !empty($_POST['channel_email']) ? 1 : 0;
         $cInapp = !empty($_POST['channel_inapp']) ? 1 : 0;
 
-        if ($eventKey === '') throw new Exception('event_key is required');
+        if ($eventKey === '') throw new Exception(t('event_key is required'));
         // record_owner / admins are worked out when the event fires — they take no id.
-        if (!in_array($tt, ['permission', 'role', 'user', 'record_owner', 'admins'], true)) throw new Exception('Invalid target type');
-        if (($tt === 'role' || $tt === 'user') && !$tid) throw new Exception('Pick a ' . $tt);
+        if (!in_array($tt, ['permission', 'role', 'user', 'record_owner', 'admins'], true)) throw new Exception(t('Invalid target type'));
+        if (($tt === 'role' || $tt === 'user') && !$tid) throw new Exception(t('Pick a ') . $tt);
         if (!in_array($tt, ['role', 'user'], true)) $tid = null;
-        if (!$cEmail && !$cInapp) throw new Exception('Select at least one channel');
+        if (!$cEmail && !$cInapp) throw new Exception(t('Select at least one channel'));
 
         $ok = $pdo->prepare("SELECT 1 FROM notification_events WHERE event_key = ?");
         $ok->execute([$eventKey]);
-        if (!$ok->fetchColumn()) throw new Exception('Unknown event');
+        if (!$ok->fetchColumn()) throw new Exception(t('Unknown event'));
 
         $pdo->prepare("INSERT INTO notification_rules
                         (event_key, target_type, target_id, channel_email, channel_inapp, created_by)
@@ -124,17 +124,17 @@ try {
             ->execute([$eventKey, $tt, $tid, $cEmail, $cInapp, $_SESSION['user_id'] ?? null]);
 
         logActivity($pdo, $_SESSION['user_id'] ?? 0, "Notification rule added for $eventKey ($tt)");
-        echo json_encode(['success' => true, 'message' => 'Rule added']);
+        echo json_encode(['success' => true, 'message' => t('Rule added')]);
         exit;
     }
 
     // ── DELETE rule ─────────────────────────────────────────────────────
     if ($action === 'delete') {
         $id = (int)($_POST['id'] ?? 0);
-        if ($id <= 0) throw new Exception('Invalid rule id');
+        if ($id <= 0) throw new Exception(t('Invalid rule id'));
         $pdo->prepare("DELETE FROM notification_rules WHERE id = ?")->execute([$id]);
         logActivity($pdo, $_SESSION['user_id'] ?? 0, "Notification rule #$id removed");
-        echo json_encode(['success' => true, 'message' => 'Rule removed']);
+        echo json_encode(['success' => true, 'message' => t('Rule removed')]);
         exit;
     }
 
@@ -142,7 +142,7 @@ try {
     if ($action === 'toggle_event') {
         $eventKey = trim($_POST['event_key'] ?? '');
         $active = !empty($_POST['is_active']) ? 1 : 0;
-        if ($eventKey === '') throw new Exception('event_key required');
+        if ($eventKey === '') throw new Exception(t('event_key required'));
         $pdo->prepare("UPDATE notification_events SET is_active = ? WHERE event_key = ?")->execute([$active, $eventKey]);
         echo json_encode(['success' => true, 'message' => 'Event ' . ($active ? 'enabled' : 'disabled')]);
         exit;
@@ -151,17 +151,17 @@ try {
     // ── SET global toggle ───────────────────────────────────────────────
     if ($action === 'set_global') {
         $key = $_POST['key'] ?? '';
-        if (!in_array($key, ['notif_master_enabled', 'enable_email_notifications', 'notif_digest_enabled'], true)) throw new Exception('Invalid setting');
+        if (!in_array($key, ['notif_master_enabled', 'enable_email_notifications', 'notif_digest_enabled'], true)) throw new Exception(t('Invalid setting'));
         $val = !empty($_POST['value']) ? '1' : '0';
         save_setting($key, $val);
-        echo json_encode(['success' => true, 'message' => 'Setting updated']);
+        echo json_encode(['success' => true, 'message' => t('Setting updated')]);
         exit;
     }
 
     // ── TEST SEND (sample to the current admin) ─────────────────────────
     if ($action === 'test_send') {
         $eventKey = trim($_POST['event_key'] ?? '');
-        if ($eventKey === '') throw new Exception('event_key required');
+        if ($eventKey === '') throw new Exception(t('event_key required'));
 
         $to = trim((string)($_SESSION['email'] ?? ''));
         if ($to === '') {
@@ -169,25 +169,25 @@ try {
             $st->execute([$_SESSION['user_id'] ?? 0]);
             $to = trim((string)$st->fetchColumn());
         }
-        if ($to === '') throw new Exception('Your account has no email address to send the test to.');
+        if ($to === '') throw new Exception(t('Your account has no email address to send the test to.'));
 
         $recips = previewRecipients($pdo, $eventKey);
         $names = array_slice(array_map(fn($r) => $r['name'], $recips), 0, 10);
-        $body = '<p>This is a <strong>test</strong> of the notification event <code>' . htmlspecialchars($eventKey) . '</code>.</p>'
-              . '<p>In production this event would be delivered to <strong>' . count($recips) . '</strong> recipient(s): '
+        $body = '<p>' . t('This is a') . ' <strong>test</strong> ' . t('of the notification event') . ' <code>' . htmlspecialchars($eventKey) . '</code>.</p>'
+              . '<p>' . t('In production this event would be delivered to') . ' <strong>' . count($recips) . '</strong> recipient(s): '
               . htmlspecialchars(implode(', ', $names) . (count($recips) > 10 ? '…' : '')) . '</p>';
 
         require_once __DIR__ . '/../../core/mailer.php';
         $ok = sendEmail($to, 'BMS Notification Test — ' . $eventKey, $body, ['wrap' => true]);
         if ($ok) {
-            echo json_encode(['success' => true, 'message' => "Test email sent to $to. It would reach " . count($recips) . " recipient(s) in production."]);
+            echo json_encode(['success' => true, 'message' => strtr(t('Test email sent to {0}. It would reach {1} recipient(s) in production.'), ['{0}' => $to, '{1}' => count($recips)])]);
         } else {
-            echo json_encode(['success' => false, 'message' => 'Send failed: ' . mailer_last_error()]);
+            echo json_encode(['success' => false, 'message' => strtr(t('Send failed: {0}'), ['{0}' => mailer_last_error()])]);
         }
         exit;
     }
 
-    echo json_encode(['success' => false, 'message' => 'Unknown action']);
+    echo json_encode(['success' => false, 'message' => t('Unknown action')]);
 } catch (Throwable $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);
 }

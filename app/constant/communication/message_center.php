@@ -28,15 +28,15 @@ if ($_POST) {
             
             // Validate required fields
             if (empty($recipient_ids)) {
-                throw new Exception("Please select at least one recipient");
+                throw new Exception(t('Please select at least one recipient'));
             }
             
             if (empty($subject)) {
-                throw new Exception("Subject is required");
+                throw new Exception(t('Subject is required'));
             }
             
             if (empty($message)) {
-                throw new Exception("Message content is required");
+                throw new Exception(t('Message content is required'));
             }
             
             // Start transaction
@@ -75,7 +75,7 @@ if ($_POST) {
                 'entity_id' => $message_id
             ]);
 
-            $success_messages[] = "Message sent successfully";
+            $success_messages[] = t('Message sent successfully');
             
         } catch (Exception $e) {
             $pdo->rollBack();
@@ -113,7 +113,7 @@ if ($_POST) {
                 'entity_id' => $message_id
             ]);
 
-            $success_messages[] = "Message deleted successfully";
+            $success_messages[] = t('Message deleted successfully');
             
         } catch (Exception $e) {
             $error_messages[] = "Error deleting message: " . $e->getMessage();
@@ -315,8 +315,8 @@ if ($message_id) {
     <!-- Page Header -->
     <div class="row mb-4">
         <div class="col-12">
-            <h2><i class="bi bi-chat-dots"></i> Message Center</h2>
-            <p class="text-muted">Internal communication and messaging system</p>
+            <h2><i class="bi bi-chat-dots"></i> <?= t('Message Center') ?></h2>
+            <p class="text-muted"><?= t('Internal communication and messaging system') ?></p>
         </div>
     </div>
 
@@ -327,7 +327,7 @@ if ($message_id) {
             <?php if (!empty($success_messages)): ?>
                 Swal.fire({
                     icon: 'success',
-                    title: 'Success!',
+                    title: <?= tj('Success!') ?>,
                     text: '<?= addslashes(implode("\n", $success_messages)) ?>',
                     timer: 4000,
                     showConfirmButton: true,
@@ -339,7 +339,7 @@ if ($message_id) {
             <?php if (!empty($error_messages)): ?>
                 Swal.fire({
                     icon: 'error',
-                    title: 'Error!',
+                    title: <?= tj('Error!') ?>,
                     text: '<?= addslashes(implode("\n", $error_messages)) ?>',
                     showConfirmButton: true,
                     confirmButtonText: 'OK',
@@ -357,7 +357,7 @@ if ($message_id) {
             <div class="card shadow mb-4">
                 <div class="card-body text-center">
                     <button class="btn btn-primary w-100" data-bs-toggle="modal" data-bs-target="#composeModal">
-                        <i class="bi bi-pencil-square"></i> Compose Message
+                        <i class="bi bi-pencil-square"></i> <?= t('Compose Message') ?>
                     </button>
                 </div>
             </div>
@@ -365,22 +365,22 @@ if ($message_id) {
             <!-- Folders -->
             <div class="card shadow mb-4">
                 <div class="card-header">
-                    <h6 class="mb-0"><i class="bi bi-folder"></i> Folders</h6>
+                    <h6 class="mb-0"><i class="bi bi-folder"></i> <?= t('Folders') ?></h6>
                 </div>
                 <div class="card-body p-0">
                     <div class="list-group list-group-flush">
                         <a href="?folder=inbox" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center <?= $folder == 'inbox' ? 'active' : '' ?>">
-                            <span><i class="bi bi-inbox"></i> Inbox</span>
+                            <span><i class="bi bi-inbox"></i> <?= t('Inbox') ?></span>
                             <?php if ($message_stats['unread_count'] > 0): ?>
                                 <span class="badge bg-danger rounded-pill"><?= $message_stats['unread_count'] ?></span>
                             <?php endif; ?>
                         </a>
                         <a href="?folder=sent" class="list-group-item list-group-item-action <?= $folder == 'sent' ? 'active' : '' ?>">
-                            <i class="bi bi-send"></i> Sent Messages
+                            <i class="bi bi-send"></i> <?= t('Sent Messages') ?>
                             <span class="badge bg-secondary float-end"><?= $message_stats['sent_count'] ?? 0 ?></span>
                         </a>
                         <a href="?folder=archived" class="list-group-item list-group-item-action <?= $folder == 'archived' ? 'active' : '' ?>">
-                            <i class="bi bi-archive"></i> Archived
+                            <i class="bi bi-archive"></i> <?= t('Archived') ?>
                             <span class="badge bg-secondary float-end"><?= $message_stats['archived_count'] ?? 0 ?></span>
                         </a>
                     </div>
@@ -390,18 +390,18 @@ if ($message_id) {
             <!-- Quick Actions -->
             <div class="card shadow">
                 <div class="card-header">
-                    <h6 class="mb-0"><i class="bi bi-lightning"></i> Quick Actions</h6>
+                    <h6 class="mb-0"><i class="bi bi-lightning"></i> <?= t('Quick Actions') ?></h6>
                 </div>
                 <div class="card-body">
                     <div class="d-grid gap-2">
                         <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#composeModal">
-                            <i class="bi bi-plus-circle"></i> New Message
+                            <i class="bi bi-plus-circle"></i> <?= t('New Message') ?>
                         </button>
                         <button class="btn btn-outline-secondary btn-sm" id="refreshMessages">
-                            <i class="bi bi-arrow-clockwise"></i> Refresh
+                            <i class="bi bi-arrow-clockwise"></i> <?= t('Refresh') ?>
                         </button>
                         <button class="btn btn-outline-info btn-sm" data-bs-toggle="modal" data-bs-target="#searchModal">
-                            <i class="bi bi-search"></i> Search Messages
+                            <i class="bi bi-search"></i> <?= t('Search Messages') ?>
                         </button>
                     </div>
                 </div>
@@ -417,10 +417,10 @@ if ($message_id) {
                         <h5 class="mb-0"><?= htmlspecialchars($current_message['subject']) ?></h5>
                         <div class="btn-group">
                             <a href="?folder=<?= $folder ?>" class="btn btn-outline-secondary btn-sm">
-                                <i class="bi bi-arrow-left"></i> Back
+                                <i class="bi bi-arrow-left"></i> <?= t('Back') ?>
                             </a>
                             <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#replyModal">
-                                <i class="bi bi-reply"></i> Reply
+                                <i class="bi bi-reply"></i> <?= t('Reply') ?>
                             </button>
                         </div>
                     </div>
@@ -429,12 +429,12 @@ if ($message_id) {
                         <div class="message-header border-bottom pb-3 mb-3">
                             <div class="row">
                                 <div class="col-md-8">
-                                    <strong>From:</strong> <?= htmlspecialchars($current_message['sender_name']) ?>
+                                    <strong><?= t('From:') ?></strong> <?= htmlspecialchars($current_message['sender_name']) ?>
                                     <?php if ($current_message['sender_department']): ?>
                                         <small class="text-muted">(<?= htmlspecialchars($current_message['sender_department']) ?>)</small>
                                     <?php endif; ?>
                                     <br>
-                                    <strong>To:</strong> 
+                                    <strong><?= t('To:') ?></strong> 
                                     <?php if ($current_message['sender_id'] == $user_id): ?>
                                         <!-- Show recipients for sent messages -->
                                         <?php
@@ -449,7 +449,7 @@ if ($message_id) {
                                         echo htmlspecialchars(implode(', ', $recipients));
                                         ?>
                                     <?php else: ?>
-                                        Me
+                                        <?= t('Me') ?>
                                     <?php endif; ?>
                                 </div>
                                 <div class="col-md-4 text-end">
@@ -458,7 +458,7 @@ if ($message_id) {
                                     </small>
                                     <br>
                                     <span class="badge bg-<?= getPriorityBadgeColor($current_message['priority']) ?>">
-                                        <?= ucfirst($current_message['priority']) ?> Priority
+                                        <?= ucfirst($current_message['priority']) ?> <?= t('Priority') ?>
                                     </span>
                                 </div>
                             </div>
@@ -473,13 +473,13 @@ if ($message_id) {
                             <form method="POST" class="d-inline">
                                 <input type="hidden" name="message_id" value="<?= $current_message['message_id'] ?>">
                                 <button type="submit" name="archive_message" class="btn btn-outline-warning btn-sm">
-                                    <i class="bi bi-archive"></i> Archive
+                                    <i class="bi bi-archive"></i> <?= t('Archive') ?>
                                 </button>
                             </form>
                             <form method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this message?')">
                                 <input type="hidden" name="message_id" value="<?= $current_message['message_id'] ?>">
                                 <button type="submit" name="delete_message" class="btn btn-outline-danger btn-sm">
-                                    <i class="bi bi-trash"></i> Delete
+                                    <i class="bi bi-trash"></i> <?= t('Delete') ?>
                                 </button>
                             </form>
                         </div>
@@ -489,7 +489,7 @@ if ($message_id) {
                 <!-- Replies -->
                 <?php if (!empty($replies)): ?>
                     <div class="mt-4">
-                        <h6 class="mb-3">Replies (<?= count($replies) ?>)</h6>
+                        <h6 class="mb-3"><?= t('Replies (') ?><?= count($replies) ?>)</h6>
                         <?php foreach ($replies as $reply): ?>
                             <div class="card mb-3">
                                 <div class="card-body">
@@ -521,7 +521,7 @@ if ($message_id) {
                         </h5>
                         <div class="btn-group">
                             <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#composeModal">
-                                <i class="bi bi-pencil-square"></i> Compose
+                                <i class="bi bi-pencil-square"></i> <?= t('Compose') ?>
                             </button>
                         </div>
                     </div>
@@ -558,13 +558,13 @@ if ($message_id) {
                                                 <div class="d-flex align-items-center small mb-2">
                                                     <?php if ($folder == 'sent'): ?>
                                                         <i class="bi bi-person-circle text-primary me-2"></i>
-                                                        <span class="text-muted me-1">To:</span> 
+                                                        <span class="text-muted me-1"><?= t('To:') ?></span> 
                                                         <span class="text-dark"><?= htmlspecialchars($message['recipient_names']) ?></span>
                                                     <?php else: ?>
                                                         <i class="bi bi-person-circle text-secondary me-2"></i>
-                                                        <span class="text-muted me-1">From:</span> 
+                                                        <span class="text-muted me-1"><?= t('From:') ?></span> 
                                                         <span class="text-dark"><?= htmlspecialchars($message['sender_name']) ?></span>
-                                                        <span class="text-muted ms-2">(<?= htmlspecialchars($message['sender_department'] ?: 'System') ?>)</span>
+                                                        <span class="text-muted ms-2">(<?= htmlspecialchars($message['sender_department'] ?: t('System')) ?>)</span>
                                                     <?php endif; ?>
                                                 </div>
 
@@ -594,7 +594,7 @@ if ($message_id) {
                                                 <div class="btn-group opacity-75">
                                                     <form method="POST" class="d-inline" onsubmit="return confirm('Delete this message?')">
                                                         <input type="hidden" name="message_id" value="<?= $message['message_id'] ?>">
-                                                        <button type="submit" name="delete_message" class="btn btn-link btn-sm text-danger p-0" title="Delete">
+                                                        <button type="submit" name="delete_message" class="btn btn-link btn-sm text-danger p-0" title="<?= htmlspecialchars(t('Delete')) ?>">
                                                             <i class="bi bi-trash fs-5"></i>
                                                         </button>
                                                     </form>
@@ -607,18 +607,18 @@ if ($message_id) {
                         <?php else: ?>
                             <div class="text-center py-5">
                                 <i class="bi bi-envelope-open text-muted fa-4x mb-3"></i>
-                                <h5 class="text-muted">No messages found</h5>
+                                <h5 class="text-muted"><?= t('No messages found') ?></h5>
                                 <p class="text-muted">
                                     <?php if ($folder == 'inbox'): ?>
-                                        Your inbox is empty. Send a message to get started!
+                                        <?= t('Your inbox is empty. Send a message to get started!') ?>
                                     <?php elseif ($folder == 'sent'): ?>
-                                        You haven't sent any messages yet.
+                                        <?= t('You haven\'t sent any messages yet.') ?>
                                     <?php else: ?>
-                                        No archived messages.
+                                        <?= t('No archived messages.') ?>
                                     <?php endif; ?>
                                 </p>
                                 <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#composeModal">
-                                    <i class="bi bi-pencil-square"></i> Compose First Message
+                                    <i class="bi bi-pencil-square"></i> <?= t('Compose First Message') ?>
                                 </button>
                             </div>
                         <?php endif; ?>
@@ -634,46 +634,46 @@ if ($message_id) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Compose New Message</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><?= t('Compose New Message') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form method="POST">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="recipient_ids" class="form-label">Recipients *</label>
+                        <label for="recipient_ids" class="form-label"><?= t('Recipients') ?> *</label>
                         <select class="form-control" id="recipient_ids" name="recipient_ids[]" multiple required>
                             <?php foreach ($all_users as $user): ?>
                                 <option value="<?= $user['user_id'] ?>">
                                     <?= htmlspecialchars($user['first_name'] . ' ' . $user['last_name']) ?> 
-                                    (<?= htmlspecialchars($user['department_name'] ?? 'No Department') ?>)
+                                    (<?= htmlspecialchars($user['department_name'] ?? t('No Department')) ?>)
                                 </option>
                             <?php endforeach; ?>
                         </select>
-                        <div class="form-text">Hold Ctrl/Cmd to select multiple recipients</div>
+                        <div class="form-text"><?= t('Hold Ctrl/Cmd to select multiple recipients') ?></div>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="subject" class="form-label">Subject *</label>
+                        <label for="subject" class="form-label"><?= t('Subject') ?> *</label>
                         <input type="text" class="form-control" id="subject" name="subject" required>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="priority" class="form-label">Priority</label>
+                        <label for="priority" class="form-label"><?= t('Priority') ?></label>
                         <select class="form-control" id="priority" name="priority">
-                            <option value="low">Low</option>
-                            <option value="normal" selected>Normal</option>
-                            <option value="high">High</option>
+                            <option value="low"><?= t('Low') ?></option>
+                            <option value="normal" selected><?= t('Normal') ?></option>
+                            <option value="high"><?= t('High') ?></option>
                         </select>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="message" class="form-label">Message *</label>
+                        <label for="message" class="form-label"><?= t('Message') ?> *</label>
                         <textarea class="form-control" id="message" name="message" rows="8" required></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" name="send_message" class="btn btn-primary">Send Message</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" name="send_message" class="btn btn-primary"><?= t('Send Message') ?></button>
                 </div>
             </form>
         </div>
@@ -686,32 +686,32 @@ if ($message_id) {
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Reply to Message</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><?= t('Reply to Message') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form method="POST">
                 <input type="hidden" name="parent_id" value="<?= $current_message['message_id'] ?>">
                 <input type="hidden" name="recipient_ids[]" value="<?= $current_message['sender_id'] ?>">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="reply_subject" class="form-label">Subject</label>
+                        <label for="reply_subject" class="form-label"><?= t('Subject') ?></label>
                         <input type="text" class="form-control" id="reply_subject" name="subject" 
                                value="RE: <?= htmlspecialchars($current_message['subject']) ?>" readonly>
                     </div>
                     
                     <div class="mb-3">
-                        <label class="form-label">Recipients</label>
+                        <label class="form-label"><?= t('Recipients') ?></label>
                         <input type="text" class="form-control" value="<?= htmlspecialchars($current_message['sender_name']) ?>" readonly>
                     </div>
                     
                     <div class="mb-3">
-                        <label for="reply_message" class="form-label">Message *</label>
+                        <label for="reply_message" class="form-label"><?= t('Message') ?> *</label>
                         <textarea class="form-control" id="reply_message" name="message" rows="8" required></textarea>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" name="send_message" class="btn btn-primary">Send Reply</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" name="send_message" class="btn btn-primary"><?= t('Send Reply') ?></button>
                 </div>
             </form>
         </div>
@@ -724,28 +724,28 @@ if ($message_id) {
     <div class="modal-dialog">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Search Messages</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <h5 class="modal-title"><?= t('Search Messages') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form method="GET">
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label for="search_query" class="form-label">Search Query</label>
-                        <input type="text" class="form-control" id="search_query" name="q" placeholder="Enter keywords...">
+                        <label for="search_query" class="form-label"><?= t('Search Query') ?></label>
+                        <input type="text" class="form-control" id="search_query" name="q" placeholder="<?= htmlspecialchars(t('Enter keywords...')) ?>">
                     </div>
                     <div class="mb-3">
-                        <label for="search_folder" class="form-label">Search In</label>
+                        <label for="search_folder" class="form-label"><?= t('Search In') ?></label>
                         <select class="form-control" id="search_folder" name="folder">
-                            <option value="all">All Folders</option>
-                            <option value="inbox">Inbox</option>
-                            <option value="sent">Sent</option>
-                            <option value="archived">Archived</option>
+                            <option value="all"><?= t('All Folders') ?></option>
+                            <option value="inbox"><?= t('Inbox') ?></option>
+                            <option value="sent"><?= t('Sent') ?></option>
+                            <option value="archived"><?= t('Archived') ?></option>
                         </select>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Search</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
+                    <button type="submit" class="btn btn-primary"><?= t('Search') ?></button>
                 </div>
             </form>
         </div>
@@ -825,7 +825,7 @@ $(document).ready(function() {
     // Select2 for recipient selection
     if ($.fn.select2) {
         $('#recipient_ids').select2({
-            placeholder: 'Search recipients here...',
+            placeholder: <?= tj('Search recipients here...') ?>,
             width: '100%',
             allowClear: true,
             dropdownParent: $('#composeModal')
@@ -846,7 +846,7 @@ $(document).ready(function() {
             recipients: $('#recipient_ids').val()
         };
         localStorage.setItem('messageDraft', JSON.stringify(draft));
-        showToast('info', 'Draft saved automatically');
+        showToast('info', <?= tj('Draft saved automatically') ?>);
     }
 
     // Load draft if exists
@@ -883,7 +883,7 @@ $(document).ready(function() {
     // Toast notification function
     function showToast(type, message) {
         Swal.fire({
-            title: type === 'success' ? 'Success!' : (type === 'error' ? 'Error!' : 'Information'),
+            title: type === 'success' ? <?= tj('Success!') ?> : (type === 'error' ? <?= tj('Error!') ?> : <?= tj('Information') ?>),
             text: message,
             icon: type === 'info' ? 'info' : (type === 'danger' ? 'error' : type),
             timer: 3000,

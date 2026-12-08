@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 8 — Communication (messages, notifications, campaigns, e-mail templates, leads, AI assistant)
+- Files: app/constant/communication/*, api/*message*, api/*notification*, api/*email*, api/*sms*, lang/sw.php (+~175 keys)
+- Hard-coded Swahili SweetAlert titles in e-mail templates/campaigns were converted to English keys so English users are not shown Swahili. Audit-log strings stay English.
+
 ## 2026-12-08 — i18n(sw): Area 7 — Documents (library, workflows, templates, e-signature, compliance, customer docs)
 - Files: app/constant/document/*, api/document/*, api/*document*, lang/sw.php (+~520 keys)
 - Audit-log strings (logReportAction) and the stored signer fallback name stay in English; signature-request e-mail to the external signer is left as-is (recipient language unknown).

@@ -6,7 +6,7 @@ require_once __DIR__ . '/../roots.php';
 try {
     $userId = $_SESSION['user_id'] ?? 0;
     if (!$userId) {
-        throw new Exception("Not authenticated");
+        throw new Exception(t('Not authenticated'));
     }
 
     $draw = intval($_GET['draw'] ?? 1);
