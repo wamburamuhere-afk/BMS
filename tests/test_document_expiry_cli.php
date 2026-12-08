@@ -123,7 +123,7 @@ section('6. Library display — column, badge, filter, stat');
 // ─────────────────────────────────────────────────────────────────────────────
 want($lib, 'function getExpiryBadge', 'Library has the getExpiryBadge() helper',
      'Library missing getExpiryBadge() helper');
-want($lib, '<th>Expiry</th>', 'Library table has the Expiry column',
+want($lib, "<th><?= t('Expiry') ?></th>", 'Library table has the Expiry column',
      'Library table missing the Expiry column header');
 want($lib, 'expiryFilter', 'Library has the Expiry Status filter',
      'Library missing the expiryFilter dropdown');
