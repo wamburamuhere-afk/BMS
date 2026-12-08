@@ -6,7 +6,7 @@ header('Content-Type: application/json');
 if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unauthorized']); exit(); }
 
 $so_id = intval($_GET['so_id'] ?? 0);
-if (!$so_id) { echo json_encode(['success'=>false,'message'=>'Sales Order ID required']); exit(); }
+if (!$so_id) { echo json_encode(['success'=>false,'message'=>t('Sales Order ID required')]); exit(); }
 
 try {
     $stmt = $pdo->prepare("
@@ -19,5 +19,5 @@ try {
     $items = $stmt->fetchAll(PDO::FETCH_ASSOC);
     echo json_encode(['success'=>true,'items'=>$items]);
 } catch (PDOException $e) {
-    echo json_encode(['success'=>false,'message'=>'DB error: '.$e->getMessage()]);
+    echo json_encode(['success'=>false,'message'=>strtr(t('DB error: {0}'), ['{0}' => $e->getMessage()])]);
 }

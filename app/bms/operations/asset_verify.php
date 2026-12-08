@@ -48,9 +48,9 @@ let html5Qr = null, scanning = false;
 
 function renderResult(res) {
     const $r = $('#result');
-    if (!res.success) { $r.html(`<div class="alert alert-danger">${res.message || 'Error'}</div>`); return; }
+    if (!res.success) { $r.html(`<div class="alert alert-danger">${res.message || <?= tj('Error') ?>}</div>`); return; }
     if (!res.found) {
-        $r.html(`<div class="alert alert-warning shadow-sm"><i class="bi bi-exclamation-triangle me-1"></i> <strong>Not registered.</strong> ${res.message}</div>`);
+        $r.html(`<div class="alert alert-warning shadow-sm"><i class="bi bi-exclamation-triangle me-1"></i> <strong>${<?= tj('Not registered.') ?>}</strong> ${res.message}</div>`);
         return;
     }
     const a = res.asset;
@@ -61,11 +61,11 @@ function renderResult(res) {
                     <div>
                         <h5 class="fw-bold mb-1"><i class="bi bi-check-circle text-success me-1"></i> ${a.asset_name}</h5>
                         <div class="text-muted"><span class="badge bg-dark-subtle text-dark border me-1">${a.asset_code}</span> ${a.category || ''}</div>
-                        <div class="small mt-1">Status: <strong>${a.status}</strong> · Location: ${a.location || '—'} · Condition: ${a.condition || '—'}</div>
+                        <div class="small mt-1">${<?= tj('Status:') ?>} <strong>${a.status}</strong> · ${<?= tj('Location: {0} · Condition:') ?>.replace('{0}', () => (a.location || '—'))} ${a.condition || '—'}</div>
                     </div>
-                    <a href="${VIEW_URL}?id=${a.asset_id}" class="btn btn-primary btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i> Open</a>
+                    <a href="${VIEW_URL}?id=${a.asset_id}" class="btn btn-primary btn-sm"><i class="bi bi-box-arrow-up-right me-1"></i> ${<?= tj('Open') ?>}</a>
                 </div>
-                <div class="small text-success mt-2"><i class="bi bi-clipboard-check me-1"></i> Presence confirmed and logged.</div>
+                <div class="small text-success mt-2"><i class="bi bi-clipboard-check me-1"></i> ${<?= tj('Presence confirmed and logged.') ?>}</div>
             </div>
         </div>`);
 }
@@ -74,7 +74,7 @@ function verifyCode() {
     const code = $('#codeInput').val().trim();
     if (!code) return;
     $.getJSON('<?= buildUrl('api/assets/verify_asset.php') ?>', { code: code }, renderResult)
-     .fail(() => $('#result').html('<div class="alert alert-danger">Lookup failed.</div>'));
+     .fail(() => $('#result').html('<div class="alert alert-danger">'+<?= tj('Lookup failed.') ?>+'</div>'));
 }
 
 $('#codeInput').on('keypress', e => { if (e.which === 13) verifyCode(); });
@@ -82,7 +82,7 @@ $('#codeInput').on('keypress', e => { if (e.which === 13) verifyCode(); });
 function toggleScanner() {
     if (scanning) {
         if (html5Qr) html5Qr.stop().then(() => { $('#reader').hide(); });
-        scanning = false; $('#scanToggle').html('<i class="bi bi-camera-video me-1"></i> Scan with camera');
+        scanning = false; $('#scanToggle').html('<i class="bi bi-camera-video me-1"></i> '+<?= tj('Scan with camera') ?>+'');
         return;
     }
     $('#reader').show();
@@ -91,12 +91,12 @@ function toggleScanner() {
         (decoded) => {
             $('#codeInput').val(decoded);
             html5Qr.stop().then(() => { $('#reader').hide(); });
-            scanning = false; $('#scanToggle').html('<i class="bi bi-camera-video me-1"></i> Scan with camera');
+            scanning = false; $('#scanToggle').html('<i class="bi bi-camera-video me-1"></i> '+<?= tj('Scan with camera') ?>+'');
             verifyCode();
         },
         () => {}
-    ).then(() => { scanning = true; $('#scanToggle').html('<i class="bi bi-stop-circle me-1"></i> Stop camera'); })
-     .catch(() => { $('#reader').hide(); $('#result').html('<div class="alert alert-warning">Camera unavailable — type the code instead.</div>'); });
+    ).then(() => { scanning = true; $('#scanToggle').html('<i class="bi bi-stop-circle me-1"></i> '+<?= tj('Stop camera') ?>+''); })
+     .catch(() => { $('#reader').hide(); $('#result').html('<div class="alert alert-warning">'+<?= tj('Camera unavailable — type the code instead.') ?>+'</div>'); });
 }
 </script>
 

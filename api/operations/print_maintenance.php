@@ -4,7 +4,7 @@ require_once __DIR__ . '/../../roots.php';
 
 // Enforce basic authentication
 if (!isset($_SESSION['user_id'])) {
-    die("Access Denied: Please log in to view this document.");
+    die(t('Access Denied: Please log in to view this document.'));
 }
 
 // Standard Header (Includes Global Print Header with Logo & Blue Company Name)
@@ -41,7 +41,7 @@ try {
     $logs = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()]));
 }
 
 // Calculate Statistics
@@ -58,21 +58,21 @@ foreach($logs as $l) {
     
     <!-- Page-Specific Black Heading (Visible only on Print) -->
     <h3 class="text-center fw-bold d-none d-print-block mb-3" style="color: #000; text-transform: uppercase;">
-        Maintenance Logs Report
+        <?= t('Maintenance Logs Report') ?>
     </h3>
 
     <!-- Screen-Only Controls -->
     <div class="d-print-none mb-4 d-flex justify-content-between align-items-center bg-light p-3 rounded border">
         <div>
-            <h4 class="mb-0">Print Preview: Maintenance Logs</h4>
-            <p class="text-muted small mb-0">Review the report below before printing.</p>
+            <h4 class="mb-0"><?= t('Print Preview: Maintenance Logs') ?></h4>
+            <p class="text-muted small mb-0"><?= t('Review the report below before printing.') ?></p>
         </div>
         <div>
             <button class="btn btn-secondary me-2" onclick="window.close()">
-                <i class="bi bi-arrow-left"></i> Back to Logs
+                <i class="bi bi-arrow-left"></i> <?= t('Back to Logs') ?>
             </button>
             <button class="btn btn-primary px-4" onclick="window.print()">
-                <i class="bi bi-printer"></i> Print Now
+                <i class="bi bi-printer"></i> <?= t('Print Now') ?>
             </button>
         </div>
     </div>
@@ -81,25 +81,25 @@ foreach($logs as $l) {
     <div class="row g-2 mb-4">
         <div class="col-3">
             <div class="border p-2 text-center rounded">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">Pending</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('Pending') ?></small>
                 <span class="fw-bold fs-5"><?= $pending ?></span>
             </div>
         </div>
         <div class="col-3">
             <div class="border p-2 text-center rounded">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">In Progress</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('In Progress') ?></small>
                 <span class="fw-bold fs-5"><?= $in_progress ?></span>
             </div>
         </div>
         <div class="col-3">
             <div class="border p-2 text-center rounded">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">Completed</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('Completed') ?></small>
                 <span class="fw-bold fs-5"><?= $completed ?></span>
             </div>
         </div>
         <div class="col-3">
             <div class="border p-2 text-center rounded">
-                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;">Total Costs</small>
+                <small class="text-muted text-uppercase d-block" style="font-size: 7pt; font-weight: 700;"><?= t('Total Costs') ?></small>
                 <span class="fw-bold fs-5"><?= number_format($total_cost_m, 2) ?></span>
             </div>
         </div>
@@ -110,12 +110,12 @@ foreach($logs as $l) {
         <thead class="table-light text-uppercase small fw-bold">
             <tr>
                 <th class="text-center" style="width: 50px;">S/N</th>
-                <th>Asset Details</th>
-                <th>Date</th>
-                <th>Type</th>
-                <th>Performed By</th>
-                <th class="text-end">Cost (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
-                <th class="text-center">Status</th>
+                <th><?= t('Asset Details') ?></th>
+                <th><?= t('Date') ?></th>
+                <th><?= t('Type') ?></th>
+                <th><?= t('Performed By') ?></th>
+                <th class="text-end"><?= t('Cost (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
+                <th class="text-center"><?= t('Status') ?></th>
             </tr>
         </thead>
         <tbody>
@@ -139,7 +139,7 @@ foreach($logs as $l) {
         </tbody>
         <tfoot class="table-light fw-bold">
             <tr>
-                <td colspan="5" class="text-end text-uppercase">Aggregate Maintenance Costs:</td>
+                <td colspan="5" class="text-end text-uppercase"><?= t('Aggregate Maintenance Costs:') ?></td>
                 <td class="text-end"><?= number_format($total_cost_m, 2) ?></td>
                 <td></td>
             </tr>

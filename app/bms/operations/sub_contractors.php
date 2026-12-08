@@ -552,7 +552,7 @@ function sc_status_label($status) {
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="acronym" class="form-label"><?= t('Acronym') ?></label>
-                                    <input type="text" class="form-control" id="acronym" name="acronym" placeholder="e.g. TANESCO, TRA">
+                                    <input type="text" class="form-control" id="acronym" name="acronym" placeholder="<?= htmlspecialchars(t('e.g. TANESCO, TRA')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="logo" class="form-label"><?= t('Company Logo') ?></label>
@@ -643,23 +643,23 @@ function sc_status_label($status) {
                             <div class="row">
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="country" class="form-label"><?= t('Country') ?></label>
-                                    <input type="text" class="form-control" id="country" name="country" placeholder="e.g. Tanzania">
+                                    <input type="text" class="form-control" id="country" name="country" placeholder="<?= htmlspecialchars(t('e.g. Tanzania')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="state" class="form-label"><?= t('Region') ?></label>
-                                    <input type="text" class="form-control" id="state" name="state" placeholder="e.g. Dar es Salaam">
+                                    <input type="text" class="form-control" id="state" name="state" placeholder="<?= htmlspecialchars(t('e.g. Dar es Salaam')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="city" class="form-label"><?= t('District') ?></label>
-                                    <input type="text" class="form-control" id="city" name="city" placeholder="e.g. Ilala">
+                                    <input type="text" class="form-control" id="city" name="city" placeholder="<?= htmlspecialchars(t('e.g. Ilala')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="ward" class="form-label"><?= t('Ward') ?></label>
-                                    <input type="text" class="form-control" id="ward" name="ward" placeholder="e.g. Kariakoo">
+                                    <input type="text" class="form-control" id="ward" name="ward" placeholder="<?= htmlspecialchars(t('e.g. Kariakoo')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="village" class="form-label"><?= t('Street/Village') ?></label>
-                                    <input type="text" class="form-control" id="village" name="village" placeholder="e.g. Mtaa wa Kariakoo">
+                                    <input type="text" class="form-control" id="village" name="village" placeholder="<?= htmlspecialchars(t('e.g. Mtaa wa Kariakoo')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="postal_code" class="form-label"><?= t('Zip Code') ?></label>
@@ -667,11 +667,11 @@ function sc_status_label($status) {
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label for="address" class="form-label"><?= t('Physical Address') ?></label>
-                                    <textarea class="form-control" id="address" name="address" rows="2" placeholder="e.g. Ilala - Dar-es-salaam"></textarea>
+                                    <textarea class="form-control" id="address" name="address" rows="2" placeholder="<?= htmlspecialchars(t('e.g. Ilala - Dar-es-salaam')) ?>"></textarea>
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label for="postal_address" class="form-label"><?= t('Postal Address') ?></label>
-                                    <input type="text" class="form-control" id="postal_address" name="postal_address" placeholder="e.g. p.o. box 120, mbezi">
+                                    <input type="text" class="form-control" id="postal_address" name="postal_address" placeholder="<?= htmlspecialchars(t('e.g. p.o. box 120, mbezi')) ?>">
                                 </div>
                             </div>
                         </div>
@@ -790,13 +790,13 @@ function sc_status_label($status) {
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_acronym" class="form-label"><?= t('Acronym') ?></label>
-                                    <input type="text" class="form-control" id="edit_acronym" name="acronym" placeholder="e.g. TANESCO, TRA">
+                                    <input type="text" class="form-control" id="edit_acronym" name="acronym" placeholder="<?= htmlspecialchars(t('e.g. TANESCO, TRA')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_logo" class="form-label"><?= t('Company Logo') ?></label>
                                     <input type="file" class="form-control" id="edit_logo" name="logo" accept="image/*">
                                     <div id="sc_logo_container" class="mt-2" style="display:none;">
-                                        <img id="edit_sc_logo_preview" src="" alt="Logo" class="img-thumbnail" style="height:50px;">
+                                        <img id="edit_sc_logo_preview" src="" alt="<?= htmlspecialchars(t('Logo')) ?>" class="img-thumbnail" style="height:50px;">
                                         <button type="button" class="btn btn-sm btn-danger ms-2" onclick="$('#edit_sc_logo_preview').attr('src',''); $('#sc_logo_container').hide(); $('#sc_remove_logo').val('1');"><i class="bi bi-trash"></i></button>
                                         <input type="hidden" id="sc_remove_logo" name="remove_logo" value="0">
                                     </div>
@@ -887,23 +887,23 @@ function sc_status_label($status) {
                             <div class="row">
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_country" class="form-label"><?= t('Country') ?></label>
-                                    <input type="text" class="form-control" id="edit_country" name="country" placeholder="e.g. Tanzania">
+                                    <input type="text" class="form-control" id="edit_country" name="country" placeholder="<?= htmlspecialchars(t('e.g. Tanzania')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_state" class="form-label"><?= t('Region') ?></label>
-                                    <input type="text" class="form-control" id="edit_state" name="state" placeholder="e.g. Dar es Salaam">
+                                    <input type="text" class="form-control" id="edit_state" name="state" placeholder="<?= htmlspecialchars(t('e.g. Dar es Salaam')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_city" class="form-label"><?= t('District') ?></label>
-                                    <input type="text" class="form-control" id="edit_city" name="city" placeholder="e.g. Ilala">
+                                    <input type="text" class="form-control" id="edit_city" name="city" placeholder="<?= htmlspecialchars(t('e.g. Ilala')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_ward" class="form-label"><?= t('Ward') ?></label>
-                                    <input type="text" class="form-control" id="edit_ward" name="ward" placeholder="e.g. Kariakoo">
+                                    <input type="text" class="form-control" id="edit_ward" name="ward" placeholder="<?= htmlspecialchars(t('e.g. Kariakoo')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_village" class="form-label"><?= t('Street/Village') ?></label>
-                                    <input type="text" class="form-control" id="edit_village" name="village" placeholder="e.g. Mtaa wa Kariakoo">
+                                    <input type="text" class="form-control" id="edit_village" name="village" placeholder="<?= htmlspecialchars(t('e.g. Mtaa wa Kariakoo')) ?>">
                                 </div>
                                 <div class="col-6 col-md-6 mb-3">
                                     <label for="edit_postal_code" class="form-label"><?= t('Zip Code') ?></label>
@@ -911,11 +911,11 @@ function sc_status_label($status) {
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label for="edit_address" class="form-label"><?= t('Physical Address') ?></label>
-                                    <textarea class="form-control" id="edit_address" name="address" rows="2" placeholder="e.g. Ilala - Dar-es-salaam"></textarea>
+                                    <textarea class="form-control" id="edit_address" name="address" rows="2" placeholder="<?= htmlspecialchars(t('e.g. Ilala - Dar-es-salaam')) ?>"></textarea>
                                 </div>
                                 <div class="col-12 mb-3">
                                     <label for="edit_postal_address" class="form-label"><?= t('Postal Address') ?></label>
-                                    <input type="text" class="form-control" id="edit_postal_address" name="postal_address" placeholder="e.g. p.o. box 120, mbezi">
+                                    <input type="text" class="form-control" id="edit_postal_address" name="postal_address" placeholder="<?= htmlspecialchars(t('e.g. p.o. box 120, mbezi')) ?>">
                                 </div>
                             </div>
                         </div>
@@ -1126,7 +1126,7 @@ $(document).ready(function() {
     $('#addSubContractorModal').on('hidden.bs.modal', function() {
         $('#addSubContractorForm')[0].reset();
         resetOtherFields('#addSubContractorModal');
-        addLocationCascade.setValues({ country: 'Tanzania' }); // back to defaults
+        addLocationCascade.setValues({ country: <?= tj('Tanzania') ?> }); // back to defaults
     });
 
     $('#editSCModal').on('hidden.bs.modal', function() {
@@ -1279,7 +1279,7 @@ function editSC(id) {
             // Address — location cascade prefill (unmatched legacy values are
             // kept as extra options instead of being wiped).
             editLocationCascade.setValues({
-                country:  d.country || 'Tanzania',
+                country:  d.country || <?= tj('Tanzania') ?>,
                 region:   d.state || '',
                 district: d.city || '',
                 ward:     d.ward || '',

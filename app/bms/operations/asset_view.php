@@ -38,7 +38,7 @@ $asset = $stmt->fetch(PDO::FETCH_ASSOC);
 includeHeader();
 
 if (!$asset) {
-    echo '<div class="container-fluid py-5"><div class="alert alert-warning">Asset not found. <a href="' . getUrl('assets') . '">Back to register</a></div></div>';
+    echo '<div class="container-fluid py-5"><div class="alert alert-warning">' . t('Asset not found.') . ' <a href="' . getUrl('assets') . '">' . t('Back to register') . '</a></div></div>';
     includeFooter();
     ob_end_flush();
     return;
@@ -141,7 +141,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
     <?php if ($disposal): ?>
     <div class="card border-0 shadow-sm mb-4 border-start border-danger border-4">
         <div class="card-body">
-            <h6 class="fw-bold text-danger mb-3"><i class="bi bi-box-arrow-right me-1"></i> <?= t('Disposed') ?> (<?= ucfirst(str_replace('_',' ',$disposal['method'])) ?>) on <?= caseFormat($disposal['disposal_date']) ?></h6>
+            <h6 class="fw-bold text-danger mb-3"><i class="bi bi-box-arrow-right me-1"></i> <?= t('Disposed') ?> (<?= ucfirst(str_replace('_',' ',$disposal['method'])) ?><?= t(') on') ?> <?= caseFormat($disposal['disposal_date']) ?></h6>
             <div class="row g-3 text-center">
                 <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Original Cost') ?></div><div class="fw-bold"><?= tzs($disposal['original_cost']) ?></div></div>
                 <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Accum Dep (Book)') ?></div><div class="fw-bold"><?= tzs($disposal['accum_dep_book_at_disposal']) ?></div></div>
@@ -151,7 +151,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                 <div class="col-6 col-md-2"><div class="small text-muted"><?= t('Accum Dep (Tax)') ?></div><div class="fw-bold"><?= tzs($disposal['accum_dep_tax_at_disposal']) ?></div></div>
             </div>
             <?php if ($disposal['notes']): ?><div class="small text-muted mt-2"><i class="bi bi-sticky me-1"></i><?= caseFormat($disposal['notes']) ?></div><?php endif; ?>
-            <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i> Gain/loss is recognised in the P&amp;L and is <strong>not</strong> part of the PPE movement schedule.</div>
+            <div class="small text-muted mt-2"><i class="bi bi-info-circle me-1"></i> <?= t('Gain/loss is recognised in the P&L and is') ?> <strong>not</strong> <?= t('part of the PPE movement schedule.') ?></div>
         </div>
     </div>
     <?php endif; ?>
@@ -187,7 +187,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                     <div id="qrcode" class="d-inline-block mb-2"></div>
                     <div class="small text-muted mb-3"><?= caseFormat($asset['asset_code']) ?></div>
                     <?php if ($asset['photo_path']): ?>
-                        <img src="<?= getUrl($asset['photo_path']) ?>" alt="Asset photo" class="img-fluid rounded border">
+                        <img src="<?= getUrl($asset['photo_path']) ?>" alt="<?= htmlspecialchars(t('Asset photo')) ?>" class="img-fluid rounded border">
                     <?php else: ?>
                         <div class="text-muted small"><i class="bi bi-image me-1"></i> <?= t('No photo uploaded') ?></div>
                     <?php endif; ?>
@@ -207,30 +207,30 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                         </div>
                         <div class="card-body">
                             <?php if (!$a): ?>
-                                <div class="text-muted small">No <?= $area ?> area configured<?= $asset['is_depreciable'] === '0' ? ' (non-depreciable category).' : '.' ?></div>
+                                <div class="text-muted small"><?= t('No') ?> <?= $area ?> <?= t('area configured') ?><?= $asset['is_depreciable'] === '0' ? ' (non-depreciable category).' : '.' ?></div>
                             <?php else: ?>
                                 <table class="table table-sm mb-2">
-                                    <tr><th class="text-muted">Method</th><td><?= $a['method'] === 'straight_line' ? 'Straight Line' : ($a['method'] === 'reducing_balance' ? 'Reducing Balance' : '—') ?></td></tr>
+                                    <tr><th class="text-muted"><?= t('Method') ?></th><td><?= $a['method'] === 'straight_line' ? t('Straight Line') : ($a['method'] === 'reducing_balance' ? t('Reducing Balance') : '—') ?></td></tr>
                                     <?php if ($a['method'] === 'straight_line'): ?>
-                                    <tr><th class="text-muted">Useful Life</th><td><?= $a['useful_life'] ? (int)$a['useful_life'] . ' yrs' : '—' ?></td></tr>
+                                    <tr><th class="text-muted"><?= t('Useful Life') ?></th><td><?= $a['useful_life'] ? (int)$a['useful_life'] . ' yrs' : '—' ?></td></tr>
                                     <?php else: ?>
-                                    <tr><th class="text-muted">Rate</th><td><?= $a['rate'] !== null ? rtrim(rtrim((string)$a['rate'],'0'),'.') . '%' : '—' ?></td></tr>
+                                    <tr><th class="text-muted"><?= t('Rate') ?></th><td><?= $a['rate'] !== null ? rtrim(rtrim((string)$a['rate'],'0'),'.') . '%' : '—' ?></td></tr>
                                     <?php endif; ?>
-                                    <tr><th class="text-muted">Salvage</th><td><?= tzs($a['salvage_value']) ?></td></tr>
-                                    <tr><th class="text-muted">Start</th><td><?= caseFormat($a['start_date'], '—') ?></td></tr>
+                                    <tr><th class="text-muted"><?= t('Salvage') ?></th><td><?= tzs($a['salvage_value']) ?></td></tr>
+                                    <tr><th class="text-muted"><?= t('Start') ?></th><td><?= caseFormat($a['start_date'], '—') ?></td></tr>
                                     <?php if ((float)$a['opening_accum_bf'] > 0): ?>
-                                    <tr><th class="text-muted">Opening b/f</th><td><?= tzs($a['opening_accum_bf']) ?></td></tr>
+                                    <tr><th class="text-muted"><?= t('Opening b/f') ?></th><td><?= tzs($a['opening_accum_bf']) ?></td></tr>
                                     <?php endif; ?>
                                 </table>
                                 <div class="bg-light rounded p-2">
-                                    <div class="d-flex justify-content-between small"><span class="text-muted">Accumulated (today):</span> <span class="fw-semibold"><?= tzs($lc['accumulated']) ?></span></div>
-                                    <div class="d-flex justify-content-between"><span class="text-muted"><?= $area === 'book' ? 'Net Book Value' : 'Written-Down Value' ?>:</span> <span class="fw-bold text-<?= $area === 'book' ? 'primary' : 'success' ?>"><?= tzs($lc['nbv']) ?></span></div>
+                                    <div class="d-flex justify-content-between small"><span class="text-muted"><?= t('Accumulated (today):') ?></span> <span class="fw-semibold"><?= tzs($lc['accumulated']) ?></span></div>
+                                    <div class="d-flex justify-content-between"><span class="text-muted"><?= $area === 'book' ? t('Net Book Value') : t('Written-Down Value') ?>:</span> <span class="fw-bold text-<?= $area === 'book' ? 'primary' : 'success' ?>"><?= tzs($lc['nbv']) ?></span></div>
                                 </div>
                                 <?php if ($entries[$area]): ?>
                                 <details class="mt-2">
-                                    <summary class="small text-muted" style="cursor:pointer">Posted schedule (<?= count($entries[$area]) ?> period<?= count($entries[$area]) > 1 ? 's' : '' ?>)</summary>
+                                    <summary class="small text-muted" style="cursor:pointer"><?= t('Posted schedule (') ?><?= count($entries[$area]) ?> period<?= count($entries[$area]) > 1 ? 's' : '' ?>)</summary>
                                     <table class="table table-sm table-bordered mt-2 mb-0 small">
-                                        <thead class="table-light"><tr><th>Period End</th><th class="text-end">Charge</th><th class="text-end">Accum.</th><th class="text-end">Closing NBV</th></tr></thead>
+                                        <thead class="table-light"><tr><th><?= t('Period End') ?></th><th class="text-end"><?= t('Charge') ?></th><th class="text-end"><?= t('Accum.') ?></th><th class="text-end"><?= t('Closing NBV') ?></th></tr></thead>
                                         <tbody>
                                         <?php foreach ($entries[$area] as $e): ?>
                                             <tr><td><?= caseFormat($e['period_end']) ?></td><td class="text-end"><?= number_format($e['charge'],0) ?></td><td class="text-end"><?= number_format($e['accumulated'],0) ?></td><td class="text-end"><?= number_format($e['closing_nbv'],0) ?></td></tr>
@@ -333,7 +333,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                         <div class="col-12" id="qmExpenseAccountBlock">
                             <label class="form-label fw-semibold"><?= t('Expense Account') ?> <span class="text-danger">*</span></label>
                             <select class="form-select select2-static" name="expense_account_id" id="qmExpenseAccountSelect">
-                                <option value="">— Select account (required when there's a cost) —</option>
+                                <option value="">— <?= t('Select account (required when there\'s a cost)') ?> —</option>
                                 <?php
                                 require_once __DIR__ . '/../../../core/payment_source.php';
                                 foreach (expenseAccounts($pdo) as $acc):
@@ -341,7 +341,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                                 <option value="<?= $acc['account_id'] ?>"><?= caseFormat($acc['account_code']) ?> — <?= caseFormat($acc['account_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <div class="form-text small text-muted">Posts Dr Expense / Cr Accrued Expenses immediately. Mark it Paid later from the main Maintenance page.</div>
+                            <div class="form-text small text-muted"><?= t('Posts Dr Expense / Cr Accrued Expenses immediately. Mark it Paid later from the main Maintenance page.') ?></div>
                         </div>
                     </div>
                 </div>
@@ -361,7 +361,7 @@ function tzs($v) { return number_format((float)$v, 2) . ' ' . bmsCompanyCurrency
                 <div class="modal-body">
                     <input type="hidden" name="_csrf" value="<?= csrf_token() ?>">
                     <input type="hidden" name="asset_id" value="<?= (int)$asset_id ?>">
-                    <div class="alert alert-light small">Accumulated depreciation is snapshotted as at the disposal date; gain/(loss) = proceeds − NBV at disposal.</div>
+                    <div class="alert alert-light small"><?= t('Accumulated depreciation is snapshotted as at the disposal date; gain/(loss) = proceeds − NBV at disposal.') ?></div>
                     <div class="row g-3">
                         <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Disposal Date') ?> <span class="text-danger">*</span></label><input type="date" name="disposal_date" class="form-control" value="<?= date('Y-m-d') ?>" required></div>
                         <div class="col-md-6"><label class="form-label fw-semibold"><?= t('Method') ?> <span class="text-danger">*</span></label>
@@ -392,7 +392,7 @@ $(document).ready(function() {
             text: <?= json_encode($asset['qr_code'] ?: $asset['asset_code']) ?>,
             width: 140, height: 140
         });
-    } catch (e) { $('#qrcode').html('<span class="text-muted small">QR unavailable offline</span>'); }
+    } catch (e) { $('#qrcode').html('<span class="text-muted small">'+<?= tj('QR unavailable offline') ?>+'</span>'); }
 
     function submitAsset(formSel, url, btnText) {
         $(formSel).on('submit', function(e) {
@@ -404,14 +404,14 @@ $(document).ready(function() {
                 url: url, type: 'POST', dataType: 'json', data: $(this).serialize(),
                 success: function(res) {
                     if (res.success) {
-                        Swal.fire({ icon:'success', title:'Done', text:res.message, timer:1600, showConfirmButton:false })
+                        Swal.fire({ icon:'success', title:<?= tj('Done') ?>, text:res.message, timer:1600, showConfirmButton:false })
                             .then(() => location.reload());
                     } else {
-                        Swal.fire({ icon:'error', title:'Error', text:res.message || 'Failed' });
+                        Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:res.message || <?= tj('Failed') ?> });
                         btn.prop('disabled', false).html(orig);
                     }
                 },
-                error: function() { Swal.fire({ icon:'error', title:'Error', text:'Server error.' }); btn.prop('disabled', false).html(orig); }
+                error: function() { Swal.fire({ icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Server error.') ?> }); btn.prop('disabled', false).html(orig); }
             });
         });
     }

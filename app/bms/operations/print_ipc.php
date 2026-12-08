@@ -8,10 +8,10 @@ require_once __DIR__ . '/../../../core/workflow.php';
 if (!isAuthenticated()) die("Unauthorized");
 
 // Phase 5b — print pages get a canView gate (admin auto-bypass)
-if (!canView('projects')) die("Access Denied");
+if (!canView('projects')) die(t('Access Denied'));
 
 $ipc_id = isset($_GET['id']) ? intval($_GET['id']) : 0;
-if ($ipc_id <= 0) die("Invalid IPC ID");
+if ($ipc_id <= 0) die(t('Invalid IPC ID'));
 
 global $pdo;
 
@@ -40,15 +40,15 @@ try {
     ");
     $stmt->execute([$ipc_id]);
     $ipc = $stmt->fetch(PDO::FETCH_ASSOC);
-    if (!$ipc) die("IPC not found");
+    if (!$ipc) die(t('IPC not found'));
 
     // Phase B (scope) — block IPC print for projects not in user scope
     if (!userCan('project', (int)$ipc['project_id'])) {
         http_response_code(403);
-        die('Access denied: this IPC belongs to a project not in your scope.');
+        die(t('Access denied: this IPC belongs to a project not in your scope.'));
     }
 } catch (PDOException $e) {
-    die("Database Error: " . $e->getMessage());
+    die(strtr(t('Database Error: {0}'), ['{0}' => $e->getMessage()]));
 }
 
 // Company settings
@@ -79,7 +79,7 @@ $net_payable = floatval($ipc['net_payable'] ?? 0);
 $fmt = fn($n) => bmsCompanyCurrency() . ' ' . number_format(floatval($n), 2);
 
 $wf_sigs      = getWorkflowSignatures($pdo, 'ipc', $ipc_id);
-$ipc_creator  = trim(($ipc['creator_first']  ?? '') . ' ' . ($ipc['creator_last']  ?? '')) ?: 'System';
+$ipc_creator  = trim(($ipc['creator_first']  ?? '') . ' ' . ($ipc['creator_last']  ?? '')) ?: t('System');
 $ipc_reviewer = trim(($ipc['reviewer_first'] ?? '') . ' ' . ($ipc['reviewer_last'] ?? ''));
 $ipc_approver = trim(($ipc['approver_first'] ?? '') . ' ' . ($ipc['approver_last'] ?? ''));
 $wf = [
@@ -283,17 +283,17 @@ $wf = [
             <h1><?= htmlspecialchars($comp['name']) ?></h1>
             <div class="company-addr-row">
                 <?php if (!empty($comp['logo'])): ?>
-                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="Logo">
+                <img src="<?= htmlspecialchars('../../../' . $comp['logo']) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>">
                 <?php endif; ?>
                 <div class="company-addr-info">
                     <?php if (!empty($comp['address'])): ?>
                     <p><?= htmlspecialchars($comp['address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['postal_address'])): ?>
-                    <p>P.O. Box <?= htmlspecialchars($comp['postal_address']) ?></p>
+                    <p><?= t('P.O. Box') ?> <?= htmlspecialchars($comp['postal_address']) ?></p>
                     <?php endif; ?>
                     <?php if (!empty($comp['phone'])): ?>
-                    <p>Phone: <?= htmlspecialchars($comp['phone']) ?></p>
+                    <p><?= t('Phone:') ?> <?= htmlspecialchars($comp['phone']) ?></p>
                     <?php endif; ?>
                     <?php
                     $we = [];
@@ -333,7 +333,7 @@ $wf = [
             <p><?= htmlspecialchars($ipc['company_name']) ?></p>
             <?php endif; ?>
             <?php if (!empty($ipc['c_postal_address'])): ?>
-            <p>P.O. Box <?= htmlspecialchars($ipc['c_postal_address']) ?></p>
+            <p><?= t('P.O. Box') ?> <?= htmlspecialchars($ipc['c_postal_address']) ?></p>
             <?php endif; ?>
             <?php if (!empty($ipc['c_address'])): ?>
             <p><?= htmlspecialchars($ipc['c_address']) ?></p>
@@ -364,7 +364,7 @@ $wf = [
             <?php if (!empty($ipc['invoice_number'])): ?>
             <p><strong><?= t('Invoice:') ?></strong> <?= htmlspecialchars($ipc['invoice_number']) ?></p>
             <?php endif; ?>
-            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars(trim(($ipc['creator_first'] ?? '') . ' ' . ($ipc['creator_last'] ?? '')) ?: 'System') ?></p>
+            <p><strong><?= t('Prepared By:') ?></strong> <?= htmlspecialchars(trim(($ipc['creator_first'] ?? '') . ' ' . ($ipc['creator_last'] ?? '')) ?: t('System')) ?></p>
         </div>
     </div>
 

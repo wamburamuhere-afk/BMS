@@ -35,7 +35,7 @@ try {
     $output = fopen('php://output', 'w');
     
     // Header
-    fputcsv($output, ['Asset Code', 'Asset Name', 'Category', 'Location', 'Purchase Date', 'Cost', 'Status', 'Description']);
+    fputcsv($output, [t('Asset Code'), t('Asset Name'), t('Category'), t('Location'), t('Purchase Date'), t('Cost'), t('Status'), t('Description')]);
     
     foreach ($assets as $asset) {
         fputcsv($output, $asset);
@@ -45,5 +45,5 @@ try {
     exit;
 
 } catch (Exception $e) {
-    echo "Error: " . $e->getMessage();
+    echo t('Error: ') . $e->getMessage();
 }

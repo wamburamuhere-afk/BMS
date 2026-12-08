@@ -13,7 +13,7 @@ $year       = isset($_GET['year'])  && $_GET['year']  !== 'all' ? intval($_GET['
 $month      = isset($_GET['month']) && $_GET['month'] !== 'all' ? intval($_GET['month']) : null;
 $type       = $_GET['type'] ?? 'all'; // 'all', 'inventory', 'non_inventory'
 
-if (!$project_id) { echo json_encode(['success'=>false,'message'=>'Project ID required']); exit; }
+if (!$project_id) { echo json_encode(['success'=>false,'message'=>t('Project ID required')]); exit; }
 assertScopeForRecord('projects', 'project_id', $project_id);
 
 try {

@@ -5,13 +5,13 @@ require_once __DIR__ . '/../../roots.php';
 global $pdo;
 
 if (!isAuthenticated()) {
-    echo json_encode(["success" => false, "message" => "Unauthorized access"]);
+    echo json_encode(["success" => false, "message" => t('Unauthorized access')]);
     exit;
 }
 
 if (!canEdit('projects')) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access Denied: you do not have permission to update staff project assignment"]);
+    echo json_encode(["success" => false, "message" => t('Access Denied: you do not have permission to update staff project assignment')]);
     exit;
 }
 
@@ -20,7 +20,7 @@ $project_id = $_POST['project_id'] ?? null; // Can be null (or empty string) to 
 $user_id = $_SESSION['user_id'] ?? 0;
 
 if (!$employee_id) {
-    echo json_encode(["success" => false, "message" => "Missing employee ID"]);
+    echo json_encode(["success" => false, "message" => t('Missing employee ID')]);
     exit;
 }
 
@@ -33,7 +33,7 @@ if (function_exists('assertScopeForRecord')) {
 }
 if (!empty($db_project_id) && function_exists('userCan') && !userCan('project', (int)$db_project_id)) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Access denied: target project not in your scope."]);
+    echo json_encode(["success" => false, "message" => t('Access denied: target project not in your scope.')]);
     exit;
 }
 
@@ -58,7 +58,7 @@ try {
         ]);
     }
 
-    echo json_encode(["success" => true, "message" => "Assignment updated successfully"]);
+    echo json_encode(["success" => true, "message" => t('Assignment updated successfully')]);
 } catch (Exception $e) {
     echo json_encode(["success" => false, "message" => $e->getMessage()]);
 }

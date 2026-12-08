@@ -5,11 +5,11 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception('Invalid method');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception(t('Invalid method'));
 
     if (!canCreate('projects') && !canEdit('projects')) {
-        throw new Exception('Access Denied: you do not have permission to save project scopes');
+        throw new Exception(t('Access Denied: you do not have permission to save project scopes'));
     }
 
     $project_id = $_POST['project_id'] ?? null;
@@ -17,12 +17,12 @@ try {
     $addendum_no = $_POST['addendum_no'] ?? null;
     $items = json_decode($_POST['items'] ?? '[]', true);
 
-    if (!$project_id) throw new Exception('Project ID is required');
+    if (!$project_id) throw new Exception(t('Project ID is required'));
 
     // Phase B (scope) — block writes against projects not in user scope
     if (!userCan('project', (int)$project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     $pdo->beginTransaction();
@@ -57,7 +57,7 @@ try {
     // Phase 3c — scopes define billable items; baseline for IPCs.
     logActivity($pdo, $_SESSION['user_id'] ?? 0, "Saved Project Scopes", "Project ID: " . ($project_id ?? 'unknown'));
 
-    echo json_encode(['success' => true, 'message' => 'Scope saved successfully']);
+    echo json_encode(['success' => true, 'message' => t('Scope saved successfully')]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

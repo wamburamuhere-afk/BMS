@@ -7,13 +7,13 @@ require_once __DIR__ . '/../../helpers.php';
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['user_id'])) {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized access']);
+    echo json_encode(['success' => false, 'message' => t('Unauthorized access')]);
     exit();
 }
 
 if (!canCreate('projects')) {
     http_response_code(403);
-    echo json_encode(['success' => false, 'message' => 'Access Denied: you do not have permission to create project staff']);
+    echo json_encode(['success' => false, 'message' => t('Access Denied: you do not have permission to create project staff')]);
     exit();
 }
 
@@ -21,7 +21,7 @@ try {
     $required = ['first_name', 'last_name', 'email', 'phone', 'employee_number', 'department_id', 'designation_id', 'project_id'];
     foreach ($required as $field) {
         if (empty($_POST[$field])) {
-            throw new Exception("Field '$field' is required");
+            throw new Exception(strtr(t('Field \'{0}\' is required'), ['{0}' => $field]));
         }
     }
 
@@ -32,20 +32,20 @@ try {
     $chk = $pdo->prepare("SELECT project_id FROM projects WHERE project_id = ?");
     $chk->execute([$project_id]);
     if (!$chk->fetch()) {
-        throw new Exception("Project not found");
+        throw new Exception(t('Project not found'));
     }
 
     // Phase E — project-scope gate
     if (function_exists('userCan') && !userCan('project', $project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: project not in your scope.');
+        throw new Exception(t('Access denied: project not in your scope.'));
     }
 
     // Check uniqueness
     $dup = $pdo->prepare("SELECT COUNT(*) FROM employees WHERE employee_code = ? OR employee_number = ? OR email = ?");
     $dup->execute([$employee_code, trim($_POST['employee_number']), trim($_POST['email'])]);
     if ($dup->fetchColumn() > 0) {
-        throw new Exception("Employee number or email already exists. Please use unique values.");
+        throw new Exception(t('Employee number or email already exists. Please use unique values.'));
     }
 
     // Benefits checkboxes
@@ -107,7 +107,7 @@ try {
         trim($_POST['state'] ?? ''),
         trim($_POST['ward'] ?? ''),
         trim($_POST['village'] ?? ''),
-        trim($_POST['country'] ?? 'Tanzania'),
+        trim($_POST['country'] ?? t('Tanzania')),
         !empty($_POST['hire_date']) ? $_POST['hire_date'] : date('Y-m-d'),
         !empty($_POST['probation_end_date']) ? $_POST['probation_end_date'] : null,
         !empty($_POST['contract_end_date']) ? $_POST['contract_end_date'] : null,
@@ -155,7 +155,7 @@ try {
 
     echo json_encode([
         'success'     => true,
-        'message'     => 'Staff member created and assigned to project successfully.',
+        'message'     => t('Staff member created and assigned to project successfully.'),
         'employee_id' => $employee_id
     ]);
 

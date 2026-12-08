@@ -11,7 +11,7 @@ try {
     // assigned to the requested project. Admin bypasses inside userCan().
     if (!userCan('project', (int)$id)) {
         http_response_code(403);
-        echo json_encode(["success" => false, "message" => "Access denied: this project is not in your scope"]);
+        echo json_encode(["success" => false, "message" => t('Access denied: this project is not in your scope')]);
         exit;
     }
 
@@ -26,7 +26,7 @@ try {
     $project = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$project) {
-        echo json_encode(["success" => false, "message" => "Project not found"]);
+        echo json_encode(["success" => false, "message" => t('Project not found')]);
         exit;
     }
     

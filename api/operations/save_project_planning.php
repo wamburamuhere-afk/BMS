@@ -5,23 +5,23 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
-    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception('Invalid method');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
+    if ($_SERVER['REQUEST_METHOD'] !== 'POST') throw new Exception(t('Invalid method'));
 
     if (!canCreate('projects') && !canEdit('projects')) {
-        throw new Exception('Access Denied: you do not have permission to save project planning');
+        throw new Exception(t('Access Denied: you do not have permission to save project planning'));
     }
 
     $project_id = $_POST['project_id'] ?? null;
     $title = $_POST['title'] ?? 'Project Plan';
     $tasks = json_decode($_POST['tasks'] ?? '[]', true);
 
-    if (!$project_id) throw new Exception('Project ID is required');
+    if (!$project_id) throw new Exception(t('Project ID is required'));
 
     // Phase B (scope) — block writes against projects not in user scope
     if (!userCan('project', (int)$project_id)) {
         http_response_code(403);
-        throw new Exception('Access denied: this project is not in your scope.');
+        throw new Exception(t('Access denied: this project is not in your scope.'));
     }
 
     $pdo->beginTransaction();
@@ -77,7 +77,7 @@ try {
     // Phase 3c — project planning sets the baseline schedule.
     logActivity($pdo, $_SESSION['user_id'], "Saved Project Planning", "Report ID: $report_id");
 
-    echo json_encode(['success' => true, 'message' => 'Planning saved successfully', 'report_id' => $report_id]);
+    echo json_encode(['success' => true, 'message' => t('Planning saved successfully'), 'report_id' => $report_id]);
 
 } catch (Exception $e) {
     if ($pdo->inTransaction()) $pdo->rollBack();

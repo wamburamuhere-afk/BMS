@@ -16,14 +16,14 @@ if (!isAuthenticated()) {
 }
 if (!canView('assets')) {
     http_response_code(403);
-    echo json_encode(["success" => false, "message" => "Permission denied"]);
+    echo json_encode(["success" => false, "message" => t('Permission denied')]);
     exit;
 }
 
 $id = $_GET['id'] ?? null;
 
 if (!$id) {
-    echo json_encode(["success" => false, "message" => "Asset ID is required"]);
+    echo json_encode(["success" => false, "message" => t('Asset ID is required')]);
     exit;
 }
 
@@ -33,7 +33,7 @@ try {
     $asset = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$asset) {
-        echo json_encode(["success" => false, "message" => "Asset not found"]);
+        echo json_encode(["success" => false, "message" => t('Asset not found')]);
         exit;
     }
 

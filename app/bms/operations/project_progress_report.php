@@ -8,7 +8,7 @@ if (!isAuthenticated()) {
 }
 
 // Phase 5b — project progress reports gated by projects view
-if (!canView('projects')) die("Access Denied");
+if (!canView('projects')) die(t('Access Denied'));
 
 // Ensure user info is in session for print footer
 if (isset($_SESSION['user_id']) && (!isset($_SESSION['first_name']) || empty($_SESSION['first_name']) || !isset($_SESSION['username']))) {
@@ -25,13 +25,13 @@ if (isset($_SESSION['user_id']) && (!isset($_SESSION['first_name']) || empty($_S
 
 $id = isset($_GET['id']) ? intval($_GET['id']) : 0;
 if (!$id) {
-    die("Error: Project ID is required.");
+    die(t('Error: Project ID is required.'));
 }
 
 // Phase B (scope) — block progress report for projects not in user scope
 if (!userCan('project', $id)) {
     http_response_code(403);
-    die('Access denied: this project is not in your scope.');
+    die(t('Access denied: this project is not in your scope.'));
 }
 
 global $pdo;
@@ -43,7 +43,7 @@ try {
     $project = $stmt->fetch(PDO::FETCH_ASSOC);
     
     if (!$project) {
-        die("Error: Project not found.");
+        die(t('Error: Project not found.'));
     }
 
     // 2. Fetch Financials for Progress Calculation
@@ -131,7 +131,7 @@ try {
     $company_logo = getSetting('company_logo', '');
     
 } catch (Exception $e) {
-    die("Error: " . $e->getMessage());
+    die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()]));
 }
 
 function getProgressColor($p) {
@@ -144,7 +144,7 @@ function getProgressColor($p) {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Progress Report - <?= htmlspecialchars($project['project_name']) ?></title>
+    <title><?= t('Progress Report') ?> - <?= htmlspecialchars($project['project_name']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
     <style>
@@ -216,14 +216,14 @@ function getProgressColor($p) {
 
 <div class="report-page">
     <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-        <button onclick="window.close()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-circle"></i> Close</button>
-        <button onclick="window.print()" class="btn btn-primary px-4 shadow-sm"><i class="bi bi-printer me-2"></i> Print Report</button>
+        <button onclick="window.close()" class="btn btn-outline-secondary btn-sm"><i class="bi bi-x-circle"></i> <?= t('Close') ?></button>
+        <button onclick="window.print()" class="btn btn-primary px-4 shadow-sm"><i class="bi bi-printer me-2"></i> <?= t('Print Report') ?></button>
     </div>
 
     <div class="header-section text-center mb-5">
         <?php if(!empty($company_logo)): ?>
             <div class="mb-3">
-                <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                <img src="<?= getUrl($company_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
             </div>
         <?php endif; ?>
         <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h1>
@@ -233,7 +233,7 @@ function getProgressColor($p) {
         <div class="d-flex justify-content-center gap-4 mt-3">
             <div class="text-start">
                 <div class="fw-bold text-dark"><?= htmlspecialchars($project['project_name'] ?? '') ?></div>
-                <div class="small text-muted">Project ID: #<?= $project['project_id'] ?></div>
+                <div class="small text-muted"><?= t('Project ID: #') ?><?= $project['project_id'] ?></div>
             </div>
             <div class="text-end border-start ps-4">
                 <div class="small text-muted text-uppercase fw-bold"><?= t('Generated') ?></div>
@@ -244,7 +244,7 @@ function getProgressColor($p) {
 
     <!-- Status Banner -->
     <div class="status-banner bg-<?= $status_color ?> text-white text-uppercase">
-        <?= t('CURRENT STATUS:') ?> <?= $status_label ?>
+        <?= t('CURRENT STATUS:') ?> <?= t($status_label) ?>
     </div>
 
     <div class="row align-items-center mb-5">
@@ -264,9 +264,8 @@ function getProgressColor($p) {
             <div class="ps-md-4">
                 <h6 class="fw-bold mb-3"><?= t('Completion Metrics Analysis') ?></h6>
                 <p class="text-muted small mb-4">
-                    The overall progress is calculated based on a weighted average of financial invoicing (40%), 
-                    timeline elapsed (30%), and budget utilization (30%). 
-                    <?= $project['progress_percent'] > 0 ? "<strong>Note:</strong> A manual progress override of " . $project['progress_percent'] . "% has been applied." : "" ?>
+                    <?= t('The overall progress is calculated based on a weighted average of financial invoicing (40%), timeline elapsed (30%), and budget utilization (30%).') ?> 
+                    <?= $project['progress_percent'] > 0 ? "<strong>" . t('Note:') . "</strong> " . t('A manual progress override of') . " " . $project['progress_percent'] . "% " . t('has been applied.') : "" ?>
                 </p>
                 
                 <div class="mb-3">
@@ -332,18 +331,17 @@ function getProgressColor($p) {
     <div class="section-title"><i class="bi bi-card-text"></i> <?= t('EXECUTIVE SUMMARY') ?></div>
     <div class="p-4 bg-light rounded-3 mb-4">
         <h6 class="fw-bold small mb-2 text-uppercase"><?= t('Description / Scope') ?></h6>
-        <p class="small text-muted mb-4"><?= nl2br(htmlspecialchars($project['description'] ?: 'No description provided.')) ?></p>
+        <p class="small text-muted mb-4"><?= nl2br(htmlspecialchars($project['description'] ?: t('No description provided.'))) ?></p>
         
         <h6 class="fw-bold small mb-2 text-uppercase"><?= t('Progress Assessment') ?></h6>
         <p class="small text-dark mb-0">
-            As of <?= date('d/m/Y') ?>, the project is <strong><?= $status_label ?></strong>. 
-            The team has achieved a <strong><?= round($display_progress) ?>%</strong> completion rate. 
+            <?= t('As of') ?> <?= date('d/m/Y') ?><?= t(', the project is') ?> <strong><?= t($status_label) ?></strong><?= t('. The team has achieved a') ?> <strong><?= round($display_progress) ?>%</strong> <?= t('completion rate.') ?> 
             <?php if ($status_label == 'BEHIND SCHEDULE'): ?>
-                Urgent attention is needed to address the gap between elapsed time (<?= round($timeline_progress) ?>%) and delivery progress (<?= round($display_progress) ?>%).
+                <?= t('Urgent attention is needed to address the gap between elapsed time (') ?><?= round($timeline_progress) ?><?= t('%) and delivery progress (') ?><?= round($display_progress) ?>%).
             <?php elseif ($status_label == 'OVERDUE'): ?>
-                The project has passed its deadline of <?= date('d/m/Y', strtotime($project['deadline'])) ?> and requires immediate finalization.
+                <?= t('The project has passed its deadline of') ?> <?= date('d/m/Y', strtotime($project['deadline'])) ?> <?= t('and requires immediate finalization.') ?>
             <?php else: ?>
-                The project's burn rate and delivery speed are within acceptable parameters for the set deadline.
+                <?= t('The project\'s burn rate and delivery speed are within acceptable parameters for the set deadline.') ?>
             <?php endif; ?>
         </p>
     </div>
@@ -353,7 +351,7 @@ function getProgressColor($p) {
             <div class="col-6">
                 <div class="border-bottom pb-4" style="width: 200px;"></div>
                 <div class="small fw-bold mt-2"><?= t('PROJECT MANAGER') ?></div>
-                <div class="small text-muted"><?= htmlspecialchars($project['project_manager'] ?: 'Not Assigned') ?></div>
+                <div class="small text-muted"><?= htmlspecialchars($project['project_manager'] ?: t('Not Assigned')) ?></div>
             </div>
             <div class="col-6 text-end">
                 <div class="border-bottom pb-4 ms-auto" style="width: 200px;"></div>
@@ -363,9 +361,9 @@ function getProgressColor($p) {
         </div>
         
         <div class="fixed-print-footer d-none d-print-block">
-            This report was <strong>Printed</strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? 'Staff' ?></span> 
+            <?= t('This report was') ?> <strong><?= t('Printed') ?></strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? t('Staff') ?></span> 
             on <span class="text-dark fw-bold"><?= date('d M, Y \a\t H:i:s') ?></span>
-            <div class="mt-1 fw-bold text-primary">Powered By BJP Technologies</div>
+            <div class="mt-1 fw-bold text-primary"><?= t('Powered By BJP Technologies') ?></div>
         </div>
     </div>
 

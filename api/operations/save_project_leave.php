@@ -12,7 +12,7 @@ if (!isset($_SESSION['user_id'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    echo json_encode(['success' => false, 'message' => 'Invalid request method']);
+    echo json_encode(['success' => false, 'message' => t('Invalid request method')]);
     exit();
 }
 
@@ -90,7 +90,7 @@ try {
         // Phase 3c — leave changes affect attendance + payroll.
         logActivity($pdo, $_SESSION['user_id'], "Updated Project Leave", "Leave ID: $leave_id, employee: $employee_id, status: $status");
 
-        echo json_encode(['success' => true, 'message' => 'Leave updated successfully']);
+        echo json_encode(['success' => true, 'message' => t('Leave updated successfully')]);
     } else {
         // Carry the leave_types FK alongside the legacy ENUM, or the row shows "—"
         // on the leaves list and the detail page.
@@ -107,7 +107,7 @@ try {
         // Phase 3c — leave applications create new obligations on the schedule.
         logActivity($pdo, $_SESSION['user_id'], "Applied Project Leave", "Leave ID: $leave_id, employee: $employee_id, type: $leave_type, days: $total_days");
 
-        echo json_encode(['success' => true, 'message' => 'Leave applied successfully']);
+        echo json_encode(['success' => true, 'message' => t('Leave applied successfully')]);
     }
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'message' => $e->getMessage()]);

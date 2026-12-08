@@ -7,12 +7,12 @@ if (!isAuthenticated()) { echo json_encode(['success'=>false,'message'=>'Unautho
 
 if (!canCreate('invoices')) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access Denied: you do not have permission to create invoices from IPC']);
+    echo json_encode(['success'=>false,'message'=>t('Access Denied: you do not have permission to create invoices from IPC')]);
     exit();
 }
 
 $ipc_id = $_POST['ipc_id'] ?? null;
-if (!$ipc_id) { echo json_encode(['success'=>false,'message'=>'IPC ID required']); exit(); }
+if (!$ipc_id) { echo json_encode(['success'=>false,'message'=>t('IPC ID required')]); exit(); }
 
 // Fetch IPC with project data
 $stmt = $pdo->prepare("
@@ -24,14 +24,14 @@ $stmt = $pdo->prepare("
 $stmt->execute([$ipc_id]);
 $ipc = $stmt->fetch(PDO::FETCH_ASSOC);
 
-if (!$ipc) { echo json_encode(['success'=>false,'message'=>'IPC not found']); exit(); }
-if ($ipc['invoice_id']) { echo json_encode(['success'=>false,'message'=>'An invoice already exists for this IPC']); exit(); }
-if ($ipc['status'] !== 'Approved') { echo json_encode(['success'=>false,'message'=>'Only Approved IPCs can generate an invoice']); exit(); }
+if (!$ipc) { echo json_encode(['success'=>false,'message'=>t('IPC not found')]); exit(); }
+if ($ipc['invoice_id']) { echo json_encode(['success'=>false,'message'=>t('An invoice already exists for this IPC')]); exit(); }
+if ($ipc['status'] !== 'Approved') { echo json_encode(['success'=>false,'message'=>t('Only Approved IPCs can generate an invoice')]); exit(); }
 
 // Phase E — project-scope gate
 if (!empty($ipc['project_id']) && function_exists('userCan') && !userCan('project', (int)$ipc['project_id'])) {
     http_response_code(403);
-    echo json_encode(['success'=>false,'message'=>'Access denied: project not in your scope.']);
+    echo json_encode(['success'=>false,'message'=>t('Access denied: project not in your scope.')]);
     exit();
 }
 
@@ -81,7 +81,7 @@ try {
     }
 
     logActivity($pdo, $_SESSION['user_id'], "Created invoice {$invoice_number} from IPC {$ipc['ipc_number']}");
-    echo json_encode(['success'=>true,'message'=>"Invoice {$invoice_number} created successfully",'invoice_id'=>$invoice_id,'invoice_number'=>$invoice_number]);
+    echo json_encode(['success'=>true,'message'=>strtr(t('Invoice {0} created successfully'), ['{0}' => $invoice_number]),'invoice_id'=>$invoice_id,'invoice_number'=>$invoice_number]);
 } catch (Throwable $e) {
     echo json_encode(['success'=>false,'message'=>t('DB error: ').$e->getMessage()]);
 }

@@ -5,12 +5,12 @@ global $pdo;
 header('Content-Type: application/json');
 
 try {
-    if (!isAuthenticated()) throw new Exception('Unauthorized');
+    if (!isAuthenticated()) throw new Exception(t('Unauthorized'));
 
     $project_id = $_GET['project_id'] ?? null;
     $report_id = $_GET['report_id'] ?? null;
 
-    if (!$project_id) throw new Exception('Project ID is required');
+    if (!$project_id) throw new Exception(t('Project ID is required'));
     assertScopeForRecord('projects', 'project_id', intval($project_id));
 
     if (!$report_id) {
@@ -35,7 +35,7 @@ try {
         
         echo json_encode(['success' => true, 'report' => $report, 'tasks' => $tasks]);
     } else {
-        echo json_encode(['success' => false, 'message' => 'No planning found for this project', 'no_plan' => true]);
+        echo json_encode(['success' => false, 'message' => t('No planning found for this project'), 'no_plan' => true]);
     }
 
 } catch (Exception $e) {

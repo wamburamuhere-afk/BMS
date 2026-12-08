@@ -70,7 +70,7 @@ try {
     }
     unset($p);
 
-} catch (Exception $e) { die("Error: " . $e->getMessage()); }
+} catch (Exception $e) { die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])); }
 
 // Fetch company settings
 $c_name = getSetting('company_name', 'BMS');
@@ -94,7 +94,7 @@ $stat_avg_progress = $total_projects > 0 ? round($stat_progress / $total_project
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Projects Report - <?= date('Y-m-d') ?></title>
+    <title><?= t('Projects Report') ?> - <?= date('Y-m-d') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
     <style> 
         @media print { .no-print { display: none; } } 
@@ -110,15 +110,15 @@ $stat_avg_progress = $total_projects > 0 ? round($stat_progress / $total_project
         <div class="print-header text-center mb-4">
             <?php if(!empty($c_logo)): ?>
                 <div class="mb-3 text-center">
-                    <img src="<?= htmlspecialchars('../../' . $c_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
+                    <img src="<?= htmlspecialchars('../../' . $c_logo) ?>" alt="<?= htmlspecialchars(t('Logo')) ?>" style="max-height: 80px; width: auto;">
                 </div>
             <?php endif; ?>
             <h1 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0; font-size: 24pt;" class="text-center"><?= safe_output($c_name) ?></h1>
             
             <div class="mt-3 text-center">
-                <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;">BUSINESS PROJECTS REPORT</h2>
+                <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= t('BUSINESS PROJECTS REPORT') ?></h2>
                 
-                <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;">Generated At: <?= date('d M Y, h:i A') ?></p>
+                <p style="color: #444; margin: 5px 0 0; font-size: 9pt; font-weight: 600; text-transform: uppercase;"><?= t('Generated At:') ?> <?= date('d M Y, h:i A') ?></p>
             </div>
             <div style="border-bottom: 3px solid #0d6efd; margin-top: 15px; margin-bottom: 25px;"></div>
         </div>
@@ -127,19 +127,19 @@ $stat_avg_progress = $total_projects > 0 ? round($stat_progress / $total_project
         <div class="mb-4">
             <div style="display: flex !important; flex-direction: row !important; gap: 10px !important; align-items: stretch !important;">
                 <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Active Projects</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= t('Active Projects') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 16pt;"><?= $stat_active ?></h3>
                 </div>
                 <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Planning / Hold</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= t('Planning / Hold') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 16pt;"><?= $stat_hold ?></h3>
                 </div>
                 <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Total Budget</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= t('Total Budget') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 14pt;"><?= number_format($stat_budget, 2) ?> <small style="font-size: 0.6em;"><?= htmlspecialchars(bmsCompanyCurrency()) ?></small></h3>
                 </div>
                 <div style="flex: 1; border: 1px solid #dee2e6; padding: 12px; text-align: center; display: flex; flex-direction: column; justify-content: center; min-height: 70px;">
-                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;">Avg. Progress</p>
+                    <p style="color: #666; font-size: 8pt; text-transform: uppercase; margin-bottom: 5px; font-weight: 600;"><?= t('Avg. Progress') ?></p>
                     <h3 style="color: #000; font-weight: 800; margin: 0; font-size: 16pt;"><?= $stat_avg_progress ?>%</h3>
                 </div>
             </div>
@@ -148,13 +148,13 @@ $stat_avg_progress = $total_projects > 0 ? round($stat_progress / $total_project
         <table class="table table-bordered align-middle" style="color: #000 !important; font-size: 9.5pt; border: 1px solid #000 !important;">
             <thead class="table-light">
                 <tr style="border-bottom: 2px solid #000 !important;">
-                    <th style="width: 40px; text-align: center; border: 1px solid #000 !important;">S/NO</th>
-                    <th style="border: 1px solid #000 !important;" class="text-uppercase small">Project Name</th>
-                    <th style="border: 1px solid #000 !important;" class="text-uppercase small">Manager</th>
-                    <th style="border: 1px solid #000 !important;" class="text-uppercase small">Timeline</th>
-                    <th style="border: 1px solid #000 !important; text-align: right;" class="text-uppercase small">Budget (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
-                    <th style="border: 1px solid #000 !important; text-align: center;" class="text-uppercase small">Progress</th>
-                    <th style="border: 1px solid #000 !important;" class="text-uppercase small">Status</th>
+                    <th style="width: 40px; text-align: center; border: 1px solid #000 !important;"><?= t('S/NO') ?></th>
+                    <th style="border: 1px solid #000 !important;" class="text-uppercase small"><?= t('Project Name') ?></th>
+                    <th style="border: 1px solid #000 !important;" class="text-uppercase small"><?= t('Manager') ?></th>
+                    <th style="border: 1px solid #000 !important;" class="text-uppercase small"><?= t('Timeline') ?></th>
+                    <th style="border: 1px solid #000 !important; text-align: right;" class="text-uppercase small"><?= t('Budget (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>
+                    <th style="border: 1px solid #000 !important; text-align: center;" class="text-uppercase small"><?= t('Progress') ?></th>
+                    <th style="border: 1px solid #000 !important;" class="text-uppercase small"><?= t('Status') ?></th>
                 </tr>
             </thead>
             <tbody>
@@ -169,8 +169,8 @@ $stat_avg_progress = $total_projects > 0 ? round($stat_progress / $total_project
                     <td style="border: 1px solid #000 !important;"><strong><?= htmlspecialchars($p['project_name']) ?></strong></td>
                     <td style="border: 1px solid #000 !important;"><?= htmlspecialchars($p['project_manager'] ?: 'N/A') ?></td>
                     <td style="border: 1px solid #000 !important; font-size: 0.85em;">
-                        <span class="text-muted">Start:</span> <?= $p['start_date'] ?><br>
-                        <span class="text-muted">End:</span> <?= $p['deadline'] ?: 'Ongoing' ?>
+                        <span class="text-muted"><?= t('Start:') ?></span> <?= $p['start_date'] ?><br>
+                        <span class="text-muted"><?= t('End:') ?></span> <?= $p['deadline'] ?: t('Ongoing') ?>
                     </td>
                     <td style="border: 1px solid #000 !important; text-align: right; font-weight: bold;"><?= number_format($p['budget'], 2) ?></td>
                     <td style="border: 1px solid #000 !important; text-align: center; font-weight: bold;">
@@ -182,7 +182,7 @@ $stat_avg_progress = $total_projects > 0 ? round($stat_progress / $total_project
             </tbody>
             <tfoot class="table-light">
                 <tr class="fw-bold">
-                    <td colspan="4" style="text-align: right; border: 1px solid #000 !important;">AGGREGATE TOTAL BUDGET:</td>
+                    <td colspan="4" style="text-align: right; border: 1px solid #000 !important;"><?= t('AGGREGATE TOTAL BUDGET:') ?></td>
                     <td style="text-align: right; border: 1px solid #000 !important; font-size: 1.1em;"><?= number_format($total_budget, 2) ?> <?= htmlspecialchars(bmsCompanyCurrency()) ?></td>
                     <td colspan="2" style="border: 1px solid #000 !important;"></td>
                 </tr>
@@ -191,10 +191,10 @@ $stat_avg_progress = $total_projects > 0 ? round($stat_progress / $total_project
         
         <div class="mt-4 no-print text-center">
             <button class="btn btn-primary shadow-sm px-4" onclick="window.print()">
-                <i class="bi bi-printer me-1"></i> Print Again
+                <i class="bi bi-printer me-1"></i> <?= t('Print Again') ?>
             </button>
             <button class="btn btn-outline-secondary px-4 ms-2" onclick="window.history.back()">
-                <i class="bi bi-arrow-left me-1"></i> Back to Projects
+                <i class="bi bi-arrow-left me-1"></i> <?= t('Back to Projects') ?>
             </button>
         </div>
     </div>

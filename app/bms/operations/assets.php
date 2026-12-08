@@ -27,7 +27,7 @@ $asset_parents = $pdo->query("SELECT asset_id, asset_code, asset_name FROM asset
 // own (original) custodian, and resolve the current user's own label.
 $current_user_id    = (int)($_SESSION['user_id'] ?? 0);
 $asset_user_labels  = [];
-$current_user_label = $_SESSION['username'] ?? 'Current User';
+$current_user_label = $_SESSION['username'] ?? t('Current User');
 foreach ($asset_users as $u) {
     $label = trim($u['full_name']) !== '' ? $u['full_name'] . ' (' . $u['username'] . ')' : $u['username'];
     $asset_user_labels[(int)$u['user_id']] = $label;
@@ -197,7 +197,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
             <?php endif; ?>
 
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
-                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> Show:</span>
+                <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#assetsTable').DataTable().page.len(this.value).draw();">
                     <option value="10">10</option>
                     <option value="25" selected>25</option>
@@ -260,7 +260,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                 <h5 class="modal-title" id="assetModalLabel">
                     <i class="bi bi-plus-circle me-2"></i><?= t('Add / Record Asset') ?>
                 </h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
             </div>
             <form id="assetForm">
                 <input type="hidden" name="asset_id" id="asset_id">
@@ -273,16 +273,16 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Asset Name') ?> <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="asset_name" required placeholder="e.g. MacBook Pro M3">
+                            <input type="text" class="form-control" name="asset_name" required placeholder="<?= htmlspecialchars(t('e.g. MacBook Pro M3')) ?>">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Make / Manufacturer') ?></label>
-                            <input type="text" class="form-control" name="make" id="make" placeholder="e.g. Dell Inc., Toyota Motors">
+                            <input type="text" class="form-control" name="make" id="make" placeholder="<?= htmlspecialchars(t('e.g. Dell Inc., Toyota Motors')) ?>">
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold"><?= t('Asset Code') ?></label>
                             <input type="text" class="form-control" name="asset_code" id="asset_code" placeholder="auto">
-                            <small class="text-muted">Auto from category — editable</small>
+                            <small class="text-muted"><?= t('Auto from category — editable') ?></small>
                         </div>
                         <div class="col-md-3">
                             <label class="form-label fw-semibold"><?= t('Warranty Expiry') ?></label>
@@ -291,21 +291,21 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Category') ?> <span class="text-danger">*</span></label>
                             <select class="form-select shadow-sm" id="categorySelect" style="border-radius: 8px;" onchange="onCategoryChange()">
-                                <option value="">Select Category</option>
+                                <option value=""><?= t('Select Category') ?></option>
                             </select>
                             <input type="hidden" name="category" id="categoryHidden" required>
                             <input type="hidden" name="category_id" id="categoryIdHidden">
-                            <small class="text-muted">Manage in <a href="<?= getUrl('asset_categories') ?>" target="_blank">Settings → Asset Categories</a></small>
+                            <small class="text-muted"><?= t('Manage in') ?> <a href="<?= getUrl('asset_categories') ?>" target="_blank"><?= t('Settings → Asset Categories') ?></a></small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Parent Asset (optional)') ?></label>
                             <select class="form-select select2-asset" name="parent_asset_id" id="parent_asset_id">
-                                <option value="">— None —</option>
+                                <option value="">— <?= t('None') ?> —</option>
                                 <?php foreach ($asset_parents as $p): ?>
                                 <option value="<?= (int)$p['asset_id'] ?>"><?= caseFormat(($p['asset_code'] ? $p['asset_code'] . ' — ' : '') . $p['asset_name']) ?></option>
                                 <?php endforeach; ?>
                             </select>
-                            <small class="text-muted">Only for sub-assets / components</small>
+                            <small class="text-muted"><?= t('Only for sub-assets / components') ?></small>
                         </div>
                         <div class="col-12">
                             <label class="form-label fw-semibold"><?= t('Description') ?></label>
@@ -317,7 +317,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <h6 class="text-uppercase small fw-bold text-muted mb-2"><i class="bi bi-cart-check me-1"></i> <?= t('Acquisition') ?></h6>
                     <div class="row g-3 mb-4">
                         <div class="col-md-4">
-                            <label class="form-label fw-semibold">Cost (<?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold"><?= t('Cost (') ?><?= htmlspecialchars(bmsCompanyCurrency()) ?>) <span class="text-danger">*</span></label>
                             <div class="input-group">
                                 <span class="input-group-text font-monospace"><?= htmlspecialchars(bmsCompanyCurrency()) ?></span>
                                 <input type="number" class="form-control" name="cost" id="cost" step="0.01" required placeholder="0.00" oninput="updatePreview()">
@@ -330,17 +330,17 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                         <div class="col-md-4">
                             <label class="form-label fw-semibold"><?= t('Capitalization Date') ?></label>
                             <input type="date" class="form-control" name="capitalization_date" id="capitalization_date" value="<?= date('Y-m-d') ?>" onchange="updatePreview()">
-                            <small class="text-muted">Depreciation starts here</small>
+                            <small class="text-muted"><?= t('Depreciation starts here') ?></small>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold"><?= t('Take-on Date') ?></label>
                             <input type="date" class="form-control" name="take_on_date" id="take_on_date" onchange="updatePreview()">
-                            <small class="text-muted">Optional — only for an already-existing asset (go-live cut-off for b/f balances)</small>
+                            <small class="text-muted"><?= t('Optional — only for an already-existing asset (go-live cut-off for b/f balances)') ?></small>
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold"><?= t('Supplier') ?></label>
                             <select class="form-select select2-asset" name="supplier_id" id="supplier_id">
-                                <option value="">— None —</option>
+                                <option value="">— <?= t('None') ?> —</option>
                                 <?php foreach ($asset_suppliers as $s): ?>
                                 <option value="<?= (int)$s['supplier_id'] ?>"><?= caseFormat($s['supplier_name']) ?></option>
                                 <?php endforeach; ?>
@@ -348,7 +348,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold"><?= t('Invoice / PO / GRN Ref') ?></label>
-                            <input type="text" class="form-control" name="invoice_ref" placeholder="e.g. GRN-2026-0001">
+                            <input type="text" class="form-control" name="invoice_ref" placeholder="<?= htmlspecialchars(t('e.g. GRN-2026-0001')) ?>">
                         </div>
                         <div class="col-md-4">
                             <label class="form-label fw-semibold"><?= t('Status') ?></label>
@@ -366,13 +366,13 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <div class="row g-3 mb-4">
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Location') ?></label>
-                            <input type="text" class="form-control" name="location" placeholder="e.g. Headquarters - Room 204">
+                            <input type="text" class="form-control" name="location" placeholder="<?= htmlspecialchars(t('e.g. Headquarters - Room 204')) ?>">
                         </div>
                         <div class="col-md-6">
                             <label class="form-label fw-semibold"><?= t('Custodian') ?></label>
                             <input type="hidden" name="custodian_id" id="custodian_id" value="<?= $current_user_id ?>">
                             <input type="text" class="form-control bg-light" id="custodian_display" value="<?= safe_output($current_user_label) ?>" readonly>
-                            <small class="text-muted">Auto-set to the logged-in user when adding; unchanged when editing.</small>
+                            <small class="text-muted"><?= t('Auto-set to the logged-in user when adding; unchanged when editing.') ?></small>
                         </div>
                     </div>
 
@@ -388,8 +388,8 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                                         <div class="col-6">
                                             <label class="form-label small fw-semibold mb-0"><?= t('Method') ?></label>
                                             <select class="form-select form-select-sm" name="book_method" id="book_method" onchange="updatePreview()">
-                                                <option value="straight_line">Straight Line</option>
-                                                <option value="reducing_balance">Reducing Balance</option>
+                                                <option value="straight_line"><?= t('Straight Line') ?></option>
+                                                <option value="reducing_balance"><?= t('Reducing Balance') ?></option>
                                             </select>
                                         </div>
                                         <div class="col-6" id="book_life_group">
@@ -407,13 +407,13 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                                         <div class="col-6">
                                             <label class="form-label small fw-semibold mb-0"><?= t('Opening Accum. b/f') ?></label>
                                             <input type="number" class="form-control form-control-sm" name="book_opening_accum_bf" id="book_opening_accum_bf" step="0.01" min="0" value="0" oninput="updatePreview()">
-                                            <small class="text-muted">Existing assets only</small>
+                                            <small class="text-muted"><?= t('Existing assets only') ?></small>
                                         </div>
                                     </div>
                                     <hr class="my-2">
-                                    <div class="small d-flex justify-content-between"><span class="text-muted">Accumulated:</span> <span id="prev_book_accum" class="fw-semibold">0.00</span></div>
-                                    <div class="small d-flex justify-content-between"><span class="text-muted">Net Book Value:</span> <span id="prev_book_nbv" class="fw-bold text-primary">0.00</span></div>
-                                    <div class="small d-flex justify-content-between"><span class="text-muted">Suggested condition:</span> <span id="prev_condition" class="fw-semibold">—</span></div>
+                                    <div class="small d-flex justify-content-between"><span class="text-muted"><?= t('Accumulated:') ?></span> <span id="prev_book_accum" class="fw-semibold">0.00</span></div>
+                                    <div class="small d-flex justify-content-between"><span class="text-muted"><?= t('Net Book Value:') ?></span> <span id="prev_book_nbv" class="fw-bold text-primary">0.00</span></div>
+                                    <div class="small d-flex justify-content-between"><span class="text-muted"><?= t('Suggested condition:') ?></span> <span id="prev_condition" class="fw-semibold">—</span></div>
                                 </div>
                             </div>
                             <!-- Tax area -->
@@ -432,12 +432,12 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                                         <div class="col-6">
                                             <label class="form-label small fw-semibold mb-0"><?= t('Opening Accum. b/f') ?></label>
                                             <input type="number" class="form-control form-control-sm" name="tax_opening_accum_bf" id="tax_opening_accum_bf" step="0.01" min="0" value="0" oninput="updatePreview()">
-                                            <small class="text-muted">Existing assets only</small>
+                                            <small class="text-muted"><?= t('Existing assets only') ?></small>
                                         </div>
                                     </div>
                                     <hr class="my-2">
-                                    <div class="small d-flex justify-content-between"><span class="text-muted">Accumulated (WDV calc):</span> <span id="prev_tax_accum" class="fw-semibold">0.00</span></div>
-                                    <div class="small d-flex justify-content-between"><span class="text-muted">Written-Down Value:</span> <span id="prev_tax_nbv" class="fw-bold text-success">0.00</span></div>
+                                    <div class="small d-flex justify-content-between"><span class="text-muted"><?= t('Accumulated (WDV calc):') ?></span> <span id="prev_tax_accum" class="fw-semibold">0.00</span></div>
+                                    <div class="small d-flex justify-content-between"><span class="text-muted"><?= t('Written-Down Value:') ?></span> <span id="prev_tax_nbv" class="fw-bold text-success">0.00</span></div>
                                 </div>
                             </div>
                         </div>
@@ -445,17 +445,17 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
 
                     <!-- §3.3 GL determination (read-only display from category) -->
                     <div id="glDetermination" class="d-none">
-                        <h6 class="text-uppercase small fw-bold text-muted mb-2 mt-3"><i class="bi bi-diagram-3 me-1"></i> <?= t('GL Determination') ?> <span class="text-muted">(from category)</span></h6>
+                        <h6 class="text-uppercase small fw-bold text-muted mb-2 mt-3"><i class="bi bi-diagram-3 me-1"></i> <?= t('GL Determination') ?> <span class="text-muted"><?= t('(from category)') ?></span></h6>
                         <div class="row g-3 mb-2">
-                            <div class="col-md-4"><span class="text-muted small d-block">Asset Account</span><span id="gl_asset" class="fw-semibold">—</span></div>
-                            <div class="col-md-4"><span class="text-muted small d-block">Accum. Dep. Account</span><span id="gl_accum" class="fw-semibold">—</span></div>
-                            <div class="col-md-4"><span class="text-muted small d-block">Dep. Expense Account</span><span id="gl_expense" class="fw-semibold">—</span></div>
+                            <div class="col-md-4"><span class="text-muted small d-block"><?= t('Asset Account') ?></span><span id="gl_asset" class="fw-semibold">—</span></div>
+                            <div class="col-md-4"><span class="text-muted small d-block"><?= t('Accum. Dep. Account') ?></span><span id="gl_accum" class="fw-semibold">—</span></div>
+                            <div class="col-md-4"><span class="text-muted small d-block"><?= t('Dep. Expense Account') ?></span><span id="gl_expense" class="fw-semibold">—</span></div>
                         </div>
                     </div>
 
                     <!-- Non-depreciable notice -->
                     <div id="nonDepreciableNotice" class="alert alert-info d-none mb-0">
-                        <i class="bi bi-info-circle me-1"></i> This category is <strong>non-depreciable</strong> (e.g. Land). It will appear on the PPE schedule at cost only.
+                        <i class="bi bi-info-circle me-1"></i> <?= t('This category is') ?> <strong>non-depreciable</strong> <?= t('(e.g. Land). It will appear on the PPE schedule at cost only.') ?>
                     </div>
                 </div>
                 <div class="modal-footer bg-light p-4">
@@ -474,7 +474,7 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
     <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
         <div class="modal-content border-0 shadow-lg">
             <div class="modal-header bg-primary text-white">
-                <h5 class="modal-title"><i class="bi bi-calculator me-2"></i> <?= t('Run Depreciation') ?> — Proposal</h5>
+                <h5 class="modal-title"><i class="bi bi-calculator me-2"></i> <?= t('Run Depreciation') ?> — <?= t('Proposal') ?></h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
             </div>
             <div class="modal-body p-4">
@@ -482,9 +482,9 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     <div class="col-md-3">
                         <label class="form-label fw-semibold"><?= t('Scope') ?></label>
                         <select id="dep_scope" class="form-select" onchange="onDepScopeChange()">
-                            <option value="all">All assets</option>
-                            <option value="category">One category</option>
-                            <option value="asset">One asset</option>
+                            <option value="all"><?= t('All assets') ?></option>
+                            <option value="category"><?= t('One category') ?></option>
+                            <option value="asset"><?= t('One asset') ?></option>
                         </select>
                     </div>
                     <div class="col-md-4 d-none" id="dep_category_wrap">
@@ -501,24 +501,23 @@ logActivity($pdo, $_SESSION['user_id'], 'View assets', 'User viewed the assets m
                     </div>
                     <div class="col-md-2">
                         <button type="button" class="btn btn-outline-primary w-100" onclick="loadDepPreview()">
-                            <i class="bi bi-eye me-1"></i> Preview
+                            <i class="bi bi-eye me-1"></i> <?= t('Preview') ?>
                         </button>
                     </div>
                 </div>
 
                 <div class="alert alert-info py-2 small d-print-none">
-                    <i class="bi bi-info-circle me-1"></i> This preview is read-only — figures are computed from each asset's
-                    method and do not touch the books until you press <strong>Post Depreciation</strong>.
+                    <i class="bi bi-info-circle me-1"></i> <?= t('This preview is read-only — figures are computed from each asset\'s method and do not touch the books until you press') ?> <strong><?= t('Post Depreciation') ?></strong>.
                 </div>
 
                 <div id="dep_preview_area">
-                    <div class="text-center text-muted py-4">Choose a scope and year, then <strong>Preview</strong>.</div>
+                    <div class="text-center text-muted py-4"><?= t('Choose a scope and year, then') ?> <strong><?= t('Preview') ?></strong>.</div>
                 </div>
             </div>
             <div class="modal-footer bg-light">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
                 <button type="button" class="btn btn-success px-4" id="dep_post_btn" onclick="postDepreciation()" disabled>
-                    <i class="bi bi-check2-circle me-1"></i> Post Depreciation
+                    <i class="bi bi-check2-circle me-1"></i> <?= t('Post Depreciation') ?>
                 </button>
             </div>
         </div>
@@ -889,7 +888,7 @@ $(document).ready(function() {
         },
         columns: [
             BMSSerial.column({
-                title: 'S/NO',
+                title: <?= tj('S/NO') ?>,
                 className: 'ps-4',
                 createdCell: (td) => $(td).attr('data-label', 'S/NO')
             }),
@@ -955,7 +954,7 @@ $(document).ready(function() {
             },
             {
                 data: 'depreciation_method',
-                render: data => data ? (data === 'straight_line' ? 'Straight Line' : 'Reducing Balance') : '<span class="text-muted small">—</span>',
+                render: data => data ? (data === 'straight_line' ? <?= tj('Straight Line') ?> : 'Reducing Balance') : '<span class="text-muted small">—</span>',
                 createdCell: (td) => $(td).attr('data-label', 'Dep. Method')
             },
             {
@@ -969,7 +968,7 @@ $(document).ready(function() {
             },
             {
                 data: 'location',
-                render: data => data || '<span class="text-muted small">Not specified</span>',
+                render: data => data || '<span class="text-muted small">'+<?= tj('Not specified') ?>+'</span>',
                 createdCell: (td) => $(td).attr('data-label', 'Location')
             },
             {
@@ -1006,21 +1005,21 @@ $(document).ready(function() {
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0">`;
 
-                    html += `<li><a class="dropdown-item" href="${ASSET_VIEW_URL}?id=${row.asset_id}"><i class="bi bi-eye me-2 text-info"></i> View Details</a></li>`;
+                    html += `<li><a class="dropdown-item" href="${ASSET_VIEW_URL}?id=${row.asset_id}"><i class="bi bi-eye me-2 text-info"></i> ${<?= tj('View Details') ?>}</a></li>`;
 
                     if (userPermissions.canEdit) {
-                        html += `<li><a class="dropdown-item" href="javascript:void(0)" onclick="editAsset(${row.asset_id})"><i class="bi bi-pencil me-2 text-primary"></i> Edit Details</a></li>`;
+                        html += `<li><a class="dropdown-item" href="javascript:void(0)" onclick="editAsset(${row.asset_id})"><i class="bi bi-pencil me-2 text-primary"></i> ${<?= tj('Edit Details') ?>}</a></li>`;
                         
                         if (row.status === 'active') {
-                            html += `<li><a class="dropdown-item" href="javascript:void(0)" onclick="changeStatus(${row.asset_id}, 'maintenance')"><i class="bi bi-tools me-2 text-warning"></i> Send to Maintenance</a></li>`;
+                            html += `<li><a class="dropdown-item" href="javascript:void(0)" onclick="changeStatus(${row.asset_id}, 'maintenance')"><i class="bi bi-tools me-2 text-warning"></i> ${<?= tj('Send to Maintenance') ?>}</a></li>`;
                         } else if (row.status === 'maintenance') {
-                            html += `<li><a class="dropdown-item" href="javascript:void(0)" onclick="changeStatus(${row.asset_id}, 'active')"><i class="bi bi-check-circle me-2 text-success"></i> Return to Service</a></li>`;
+                            html += `<li><a class="dropdown-item" href="javascript:void(0)" onclick="changeStatus(${row.asset_id}, 'active')"><i class="bi bi-check-circle me-2 text-success"></i> ${<?= tj('Return to Service') ?>}</a></li>`;
                         }
                     }
                     
                     if (userPermissions.canDelete) {
                         html += `<li><hr class="dropdown-divider"></li>
-                                 <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteAsset(${row.asset_id})"><i class="bi bi-trash me-2"></i> Delete Asset</a></li>`;
+                                 <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteAsset(${row.asset_id})"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete Asset') ?>}</a></li>`;
                     }
                     
                     html += `</ul></div>`;
@@ -1075,7 +1074,7 @@ $(document).ready(function() {
         e.preventDefault();
         const $btn = $('#assetForm button[type="submit"]');
         const isEdit = !!$('#asset_id').val();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Processing...');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Processing...') ?>+'');
 
         syncAcqType();
         const formData = $(this).serialize();
@@ -1099,9 +1098,9 @@ $(document).ready(function() {
                     showToast('error', res.message);
                 }
             },
-            error: () => showToast('error', 'Server error. Please try again.'),
+            error: () => showToast('error', <?= tj('Server error. Please try again.') ?>),
             complete: () => {
-                $btn.prop('disabled', false).html('<i class="bi bi-check-lg me-1"></i> <span id="btnSaveText">' + (isEdit ? 'Update Asset' : 'Save Asset') + '</span>');
+                $btn.prop('disabled', false).html('<i class="bi bi-check-lg me-1"></i> <span id="btnSaveText">' + (isEdit ? <?= tj('Update Asset') ?> : <?= tj('Save Asset') ?>) + '</span>');
             }
         });
     });
@@ -1114,7 +1113,7 @@ $(document).ready(function() {
     $('#assetModal').on('shown.bs.modal', function() {
         $('.select2-asset').each(function() {
             if (!$(this).hasClass('select2-hidden-accessible')) {
-                $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#assetModal'), width: '100%', placeholder: '— None —', allowClear: true });
+                $(this).select2({ theme: 'bootstrap-5', dropdownParent: $('#assetModal'), width: '100%', placeholder: <?= tj('— None —') ?>, allowClear: true });
             }
         });
     });
@@ -1134,8 +1133,8 @@ $(document).ready(function() {
         $('#depreciationAreas').show();
         $('#glDetermination').addClass('d-none');
         $('#nonDepreciableNotice').addClass('d-none');
-        $('#assetModalLabel').html('<i class="bi bi-plus-circle me-2"></i>Add / Record Asset');
-        $('#btnSaveText').text('Save Asset');
+        $('#assetModalLabel').html('<i class="bi bi-plus-circle me-2"></i>'+<?= tj('Add / Record Asset') ?>+'');
+        $('#btnSaveText').text(<?= tj('Save Asset') ?>);
     });
 });
 
@@ -1163,7 +1162,7 @@ const DEP_RUN_URL = '<?= buildUrl('api/assets/run_depreciation.php') ?>';
 function runDepreciation(presetAssetId) {
     $('#dep_fy').val(new Date().getFullYear());
     $('#dep_post_btn').prop('disabled', true);
-    $('#dep_preview_area').html('<div class="text-center text-muted py-4">Choose a scope and year, then <strong>Preview</strong>.</div>');
+    $('#dep_preview_area').html('<div class="text-center text-muted py-4">'+<?= tj('Choose a scope and year, then') ?>+' <strong>'+<?= tj('Preview') ?>+'</strong>.</div>');
 
     // Populate the category dropdown from the cache.
     const $cat = $('#dep_category').empty();
@@ -1194,7 +1193,7 @@ function onDepScopeChange() {
         $('#dep_asset').select2({
             theme: 'bootstrap-5',
             dropdownParent: $('#depProposalModal'),
-            placeholder: 'Search asset…',
+            placeholder: <?= tj('Search asset…') ?>,
             width: '100%',
             ajax: {
                 url: '/api/operations/get_assets.php',
@@ -1220,27 +1219,27 @@ function depScopeParams() {
 
 function loadDepPreview() {
     const fy = parseInt($('#dep_fy').val(), 10);
-    if (!fy || fy < 2000 || fy > 2100) { Swal.fire('Invalid year', 'Enter a financial year between 2000 and 2100.', 'warning'); return; }
+    if (!fy || fy < 2000 || fy > 2100) { Swal.fire(<?= tj('Invalid year') ?>, <?= tj('Enter a financial year between 2000 and 2100.') ?>, 'warning'); return; }
     const sp = depScopeParams();
-    if (sp.scope_type !== 'all' && !sp.scope_value) { Swal.fire('Pick a ' + sp.scope_type, 'Choose a ' + sp.scope_type + ' to preview.', 'warning'); return; }
+    if (sp.scope_type !== 'all' && !sp.scope_value) { Swal.fire(<?= tj('Pick a ') ?> + sp.scope_type, <?= tj('Choose a ') ?> + sp.scope_type + ' to preview.', 'warning'); return; }
 
-    $('#dep_preview_area').html('<div class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span> Computing proposal…</div>');
+    $('#dep_preview_area').html('<div class="text-center py-4"><span class="spinner-border spinner-border-sm me-2"></span> '+<?= tj('Computing proposal…') ?>+'</div>');
     $('#dep_post_btn').prop('disabled', true);
 
     $.ajax({
         url: DEP_RUN_URL, type: 'POST', dataType: 'json',
         data: Object.assign({ mode: 'preview', fy_year: fy, _csrf: CSRF_TOKEN }, sp),
         success: function(res) {
-            if (!res.success) { $('#dep_preview_area').html(`<div class="alert alert-danger">${res.message || 'Failed'}</div>`); return; }
+            if (!res.success) { $('#dep_preview_area').html(`<div class="alert alert-danger">${res.message || <?= tj('Failed') ?>}</div>`); return; }
             renderDepProposal(res.proposal);
         },
-        error: () => $('#dep_preview_area').html('<div class="alert alert-danger">Preview request failed.</div>')
+        error: () => $('#dep_preview_area').html('<div class="alert alert-danger">'+<?= tj('Preview request failed.') ?>+'</div>')
     });
 }
 
 function renderDepProposal(p) {
     if (!p.rows.length) {
-        $('#dep_preview_area').html('<div class="alert alert-warning mb-0">No depreciable assets match this scope/year.</div>');
+        $('#dep_preview_area').html('<div class="alert alert-warning mb-0">'+<?= tj('No depreciable assets match this scope/year.') ?>+'</div>');
         $('#dep_post_btn').prop('disabled', true);
         return;
     }
@@ -1253,7 +1252,7 @@ function renderDepProposal(p) {
         <th class="text-end"><?= t('NBV') ?></th><th></th>
       </tr></thead><tbody>`;
     p.rows.forEach(r => {
-        const m = r.method === 'straight_line' ? 'Straight Line' : 'Reducing Balance';
+        const m = r.method === 'straight_line' ? <?= tj('Straight Line') ?> : <?= tj('Reducing Balance') ?>;
         html += `<tr>
             <td>${escapeHtmlDep(r.asset_code || '—')}</td>
             <td>${escapeHtmlDep(r.asset_name || '')}</td>
@@ -1283,13 +1282,13 @@ function postDepreciation() {
     const fy = parseInt($('#dep_fy').val(), 10);
     const sp = depScopeParams();
     Swal.fire({
-        title: 'Post depreciation?',
-        html: `This will post depreciation for FY <strong>${fy}</strong> (scope: ${sp.scope_type}) to the books. Already-posted periods are skipped.`,
-        icon: 'question', showCancelButton: true, confirmButtonText: 'Yes, post', confirmButtonColor: '#198754'
+        title: <?= tj('Post depreciation?') ?>,
+        html: `${<?= tj('This will post depreciation for FY') ?>} <strong>${fy}</strong> ${<?= tj('(scope: {0}) to the books. Already-posted periods are skipped.') ?>.replace('{0}', () => (sp.scope_type))}`,
+        icon: 'question', showCancelButton: true, confirmButtonText: <?= tj('Yes, post') ?>, confirmButtonColor: '#198754'
     }).then(r => {
         if (!r.isConfirmed) return;
         const $btn = $('#dep_post_btn'); const orig = $btn.html();
-        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Posting…');
+        $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Posting…') ?>+'');
         $.ajax({
             url: DEP_RUN_URL, type: 'POST', dataType: 'json',
             data: Object.assign({ mode: 'post', fy_year: fy, _csrf: CSRF_TOKEN }, sp),
@@ -1297,12 +1296,12 @@ function postDepreciation() {
                 if (res.success) {
                     bootstrap.Modal.getInstance(document.getElementById('depProposalModal')).hide();
                     refreshTable();
-                    Swal.fire({ icon: 'success', title: 'Posted', text: res.message, confirmButtonColor: '#0d6efd' });
+                    Swal.fire({ icon: 'success', title: <?= tj('Posted') ?>, text: res.message, confirmButtonColor: '#0d6efd' });
                 } else {
-                    Swal.fire({ icon: 'error', title: 'Error', text: res.message });
+                    Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: res.message });
                 }
             },
-            error: () => Swal.fire({ icon: 'error', title: 'Error', text: 'Post request failed.' }),
+            error: () => Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Post request failed.') ?> }),
             complete: () => $btn.html(orig)
         });
     });
@@ -1325,14 +1324,14 @@ function changeStatus(id, status) {
     const action = status === 'maintenance' ? 'send to maintenance' : 'return to service';
     
     Swal.fire({
-        title: 'Are you sure?',
-        text: `Do you want to ${action} this asset?`,
+        title: <?= tj('Are you sure?') ?>,
+        text: `${<?= tj('Do you want to {0} this asset?') ?>.replace('{0}', () => (action))}`,
         icon: 'question',
         showCancelButton: true,
         confirmButtonColor: '#0d6efd',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, proceed!',
-        cancelButtonText: 'No, cancel'
+        confirmButtonText: <?= tj('Yes, proceed!') ?>,
+        cancelButtonText: <?= tj('No, cancel') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post(APP_URL + '/api/operations/save_asset', { asset_id: id, status: status, action: 'update_status' }, function(res) {
@@ -1405,8 +1404,8 @@ function editAsset(id) {
             $('#tax_opening_accum_bf').val(areas.tax.opening_accum_bf || 0);
         }
 
-        $('#assetModalLabel').html('<i class="bi bi-pencil me-2"></i>Edit Asset');
-        $('#btnSaveText').text('Update Asset');
+        $('#assetModalLabel').html('<i class="bi bi-pencil me-2"></i>'+<?= tj('Edit Asset') ?>+'');
+        $('#btnSaveText').text(<?= tj('Update Asset') ?>);
         $('#assetModal').modal('show');
         updatePreview();
     });
@@ -1417,14 +1416,14 @@ function deleteAsset(id) {
     logReportAction('Initiated Asset Deletion', `User initiated deletion for asset (ID: ${id})`);
 
     Swal.fire({
-        title: 'Delete Asset?',
-        text: 'Are you sure you want to delete this asset? This action cannot be undone.',
+        title: <?= tj('Delete Asset?') ?>,
+        text: <?= tj('Are you sure you want to delete this asset? This action cannot be undone.') ?>,
         icon: 'warning',
         showCancelButton: true,
         confirmButtonColor: '#dc3545',
         cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Yes, delete it!',
-        cancelButtonText: 'No, keep it'
+        confirmButtonText: <?= tj('Yes, delete it!') ?>,
+        cancelButtonText: <?= tj('No, keep it') ?>
     }).then((result) => {
         if (result.isConfirmed) {
             $.post(APP_URL + '/api/operations/delete_asset', { asset_id: id }, function(res) {

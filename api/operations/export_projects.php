@@ -21,8 +21,8 @@ try {
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="projects_export_' . date('Ymd') . '.csv"');
     $output = fopen('php://output', 'w');
-    fputcsv($output, ['Project Name', 'Manager', 'Start Date', 'Deadline', 'Budget', 'Progress (%)', 'Status', 'Priority']);
+    fputcsv($output, [t('Project Name'), t('Manager'), t('Start Date'), t('Deadline'), t('Budget'), t('Progress (%)'), t('Status'), t('Priority')]);
     foreach($projects as $p) fputcsv($output, $p);
     fclose($output);
     exit;
-} catch (Exception $e) { die("Error: " . $e->getMessage()); }
+} catch (Exception $e) { die(strtr(t('Error: {0}'), ['{0}' => $e->getMessage()])); }

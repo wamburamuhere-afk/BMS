@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-08 — i18n(sw): Area 11 — Operations (projects, assets, maintenance, sub-contractors, IPC, planning, reports)
+- Files: app/bms/operations/*, api/operations/*, lang/sw.php (+~709 keys)
+- Asset JS activity-log text and stored document titles ("Project Plan", "Project Scope Document") stay English. CSV export headers and report status labels are translated at output.
+
 ## 2026-12-08 — i18n(sw): Area 10 — Settings and profile (users, roles, assets, backup, login history, appearance)
 - Files: app/constant/settings/*, app/constant/profile/*, includes/settings_admin_nav.php, api/*setting*, api/*backup*, api/*user*, lang/sw.php (+~270 keys)
 - Role/user audit-log text stays English; profile success/error messages and backup/restore messages translated.

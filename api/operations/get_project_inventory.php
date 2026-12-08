@@ -16,7 +16,7 @@ try {
     // so it re-checks scope rather than trusting the caller already did.
     if (!userCan('project', (int)$id)) {
         http_response_code(403);
-        echo json_encode(["success" => false, "message" => "Access denied: this project is not in your scope"]);
+        echo json_encode(["success" => false, "message" => t('Access denied: this project is not in your scope')]);
         exit;
     }
 
