@@ -171,12 +171,12 @@ includeHeader();
 
 <div class="container-fluid mt-4">
     <!-- Header -->
-    <div class="d-flex justify-content-between align-items-center mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-4 bms-wrap-mobile">
         <div>
             <h1 class="h3 mb-0 text-gray-800"><?= htmlspecialchars(t('Invoice Details')) ?></h1>
             <p class="text-muted mb-0"><?= htmlspecialchars(t('View details for Invoice #')) ?><?= caseFormat($invoice['invoice_number']) ?></p>
         </div>
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 bms-wrap-mobile">
             <a href="<?= getUrl('invoices') ?>" class="btn btn-outline-primary">
                 <i class="bi bi-arrow-left"></i> <?= htmlspecialchars(t('Back to List')) ?>
             </a>
@@ -341,7 +341,7 @@ includeHeader();
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 bms-cards-mobile">
                             <thead class="bg-light text-secondary small text-uppercase">
                                 <tr>
                                     <th class="ps-4 py-3"><?= htmlspecialchars(t('Item Description')) ?></th>

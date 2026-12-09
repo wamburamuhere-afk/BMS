@@ -434,7 +434,7 @@ $return_url = getUrl('delivery_notes') . '?type=outbound';
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" id="dnItemsTable" style="min-width:560px;">
+                            <table class="table table-hover align-middle mb-0 bms-stack-mobile" id="dnItemsTable" style="min-width:560px;">
                                 <thead class="bg-light text-uppercase small fw-bold">
                                     <tr>
                                         <th class="ps-3" style="width:50px;"><?= t('S/NO') ?></th>

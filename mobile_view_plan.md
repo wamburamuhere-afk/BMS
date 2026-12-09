@@ -218,6 +218,12 @@ In `bms-mobile.css`:
 | `app/constant/accounts/edit_journal.php` | Debits, Credits | Tool B (same as add_journal) |
 | `app/constant/settings/notification_rules.php` | people/rule table (JS-built) | Tool A |
 
+**Phase 1 result (2026-12-09), non-HR pages:**
+- `edit_journal.php`: DONE. Debits/Credits tables `bms-stack-mobile`; the Account cell is `bms-cell-wide` (full-width dropdown), also in the Add Row template. Real save tested on a phone (added a debit and a credit row, saved, 2+2 lines stored, then restored). Desktop 1366/1920 pixel-identical.
+- `project_financial_report.php`: DONE. It is a stand-alone page with no viewport tag (phone showed it at 980px). Added viewport meta + `bms-cards-mobile` on its 3 tables + a small phone block. Desktop and print identical (print differs only by the clock time).
+- `notification_rules.php`: NO CHANGE NEEDED. At 390px nothing overflows and the page reads fine (the first audit over-reported it).
+- `hr_checklists.php`, `recruitment.php`: still ASK FIRST.
+
 **Excluded:** every Smart POS page (§S.1). `restaurant/sales_report.php` was removed from this
 phase: it fits at real phone width and the owner chose Keep. HR pages here are **ASK FIRST** (§S.4).
 
@@ -243,6 +249,15 @@ phase: it fits at real phone width and the owner chose Keep. HR pages here are *
 | `constant/accounts/add_journal.php` | `#debitAccountsTable`, `#creditAccountsTable` | the Dr = Cr balance line stays visible (sticky at the bottom on phones) |
 | `constant/accounts/receive_payment.php` | `#allocTable` | the "Allocated / Unapplied" figures stay visible |
 | `crm/crm_import_leads.php` (customer/product import: kept, §S.1) | preview tables | Tool A read-only (preview = list); the mapping guide uses Tool C |
+
+**Phase 2 result (2026-12-09): DONE for 17 files.**
+- `bms-stack-mobile` added to the item table of: invoice_create/edit, sales_order_create/edit, quotation_form (quotation_create/edit), lpo_create, purchase_order_create, rfq_create, grn_create/edit, dn_create, dn_outbound, credit_note_create/edit, debit_note_create/edit, edit_nip_materials, receive_payment. `bms-popup-mobile` added to the product-search popup of invoice, sales order, quotation, LPO, PO and GRN forms (it spans the phone screen instead of a fixed 500px box).
+- Already fine on a phone, left alone: `sales_return_create`, `do_create`, `add_journal` (measured at 390px: nothing overflows).
+- Measured before/after at 390px: tables were 450-815px wide inside a 270-350px area; after the change no page scrolls sideways.
+- Real save on a phone: invoice_create (customer + warehouse + product from the popup + qty 2 → pending invoice 1,800 saved with 1 line; test invoice then removed). Edit Journal save was tested in Phase 1.
+- Desktop 1366/1920 pixel-identical on all 17 pages, apart from randomly generated document numbers (invoice/SO/quotation/GRN number).
+- **Not verified with real data (no suitable local record):** credit_note_edit, debit_note_edit (only *pending* notes can be edited; all local ones are paid), edit_nip_materials. They use the same table class and the same CSS as the verified credit_note_create/debit_note_create; check them once on a real pending note.
+- `tests/test_mobile_view_cli.php` fixed: it now reads only real HTML `id`/`name` attributes (it used to read JS text like `?id=`) and tolerates PHP `?>` inside a table tag.
 
 **What to keep on every form:** Select2 product search (full width), the Add Item button,
 row delete, live totals, tax lines, the Save/Draft buttons and the page's validation.
@@ -274,6 +289,20 @@ Info blocks → Tool C.**
 | `purchase/purchase_returns.php` | Return Items in create/edit popups → B |
 
 ---
+
+**Phase 3 result (2026-12-09), 3a = document views: DONE. 3b = project_view: DONE.**
+- Item/ledger lists changed to phone cards (`bms-cards-mobile`): invoice_view, sales_order_view, quotation_view, credit_note_view, sales_return_view, debit_note_view, grn_view, dn_view, purchase_return_view, tender_materials, cash_register_details (Transactions Log), journal_details (Ledger Entries). Before: the Total column and all totals amounts were cut off on a phone.
+- New helper `bms-wrap-mobile` (phone-only `flex-wrap`) used on the header rows of invoice_view, sales_order_view, purchase_return_view: the title and the action buttons were in one non-wrapping row, so the page was laid out 517-865px wide and the buttons and top bar were clipped.
+- Measured at 390px and found already fine, left alone: lpo_view, purchase_order_details, rfq_view, do_view, received_invoices_view, view_nip_materials, customer_group_details, tender_boq, transaction_details, warehouse_stock_view (DataTables → existing cards).
+- Desktop 1366/1920 pixel-identical on all 12 changed pages; print (A4) identical except the 'Printed at HH:MM:SS' clock.
+- **Existing bug, NOT phone-specific, left alone (desktop must not change):** the Purchase Returns list shows the Supplier column as text with tags (`<Strong>Mengi</Strong><Br>…`) on desktop and phone. Cause: `api/get_purchase_returns.php` returns the supplier as HTML (`<strong>…</strong><br><small>…</small>`) and `assets/js/tables/bms-purchase-returns-table.js` runs it through `caseFormatJs`, which escapes it. Fix only if the owner asks.
+- Not checked with real data: tender_boq (no BOQ rows locally), purchase_returns create/edit popups (Return Items tables).
+
+**3b project_view result (2026-12-09):** tested by clicking all 58 tabs at 390px (the Projects module has to be on: setting `enable_projects`=1; I switched it on locally and back off).
+- Overflowed and fixed: Planning (`#planningTable`, stack; the task-name cell is `bms-cell-wide`), Attendance (stack; the Present/Late/Absent button row wraps), Leaves (cards), Project Staff (cards). New CSS: `.btn-group` inside stacked/card cells wraps.
+- Not changed: Milestones, Reporting, Performance (they already switch to the old card system once they hold data; they only looked wide when empty), and every DataTable tab (existing cards).
+- Desktop 1366 pixel-identical for the default view and the planning, attendance and leaves tabs; print identical except the clock text.
+- Local data has no milestones, staff or attendance rows, so those were checked with sample rows pushed in by script (`renderProjectAttendanceDay`, `addPlanningTaskRow`); re-check once on a real project.
 
 ## 5. Phase 4: partial pages (finish the missing tables, 27 pages)
 

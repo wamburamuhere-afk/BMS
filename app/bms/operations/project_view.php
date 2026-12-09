@@ -1256,7 +1256,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
 
                                 <div class="table-responsive">
-                                    <table class="table table-hover align-middle border" id="planningTable" style="border-radius: 8px; overflow: hidden;">
+                                    <table class="table table-hover align-middle border bms-stack-mobile" id="planningTable" style="border-radius: 8px; overflow: hidden;">
                                         <thead class="bg-light">
                                             <tr>
                                                 <th class="text-center" style="width: 60px;"><?= t('S/NO') ?></th>

@@ -1,5 +1,24 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 3b: project page tables on phones
+- Files: app/bms/operations/project_view.php, includes/project_view/scripts/pv_js_09.php, pv_js_15.php, assets/css/bms-mobile.css, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Planning, Attendance, Leaves and Project Staff tables fit the phone screen (stacked rows / cards; button rows wrap). Classes only; desktop and print unchanged.
+
+## 2026-12-09 — Mobile view Phase 3a: document view pages on phones
+- Files: app/bms/invoice/invoice_view.php, sales/sales_order_view.php, sales/quotations/quotation_view.php, sales/credit_notes/credit_note_view.php, sales/sales_returns/sales_return_view.php, purchase/debit_notes/debit_note_view.php, purchase/purchase_return_view.php, grn/grn_view.php, grn/dn_view.php, tenders/tender_materials.php, app/constant/accounts/cash_register_details.php, journal_details.php; assets/css/bms-mobile.css; tests/mobile_view_pages.inc.php; mobile_view_plan.md
+- Item and ledger tables show as phone cards (totals no longer cut off); the title + buttons row on invoice, sales order and purchase return views wraps instead of pushing the page wider than the phone. Classes only; desktop and print unchanged.
+
+## 2026-12-09 — Mobile view Phase 2: item-line forms on phones
+- Files: app/bms/invoice/invoice_create.php, invoice_edit.php; app/bms/sales/sales_order_create.php, sales_order_edit.php, lpo/lpo_create.php, quotations/quotation_form.php, credit_notes/credit_note_create.php, credit_note_edit.php; app/bms/purchase/purchase_order_create.php, rfq_create.php, edit_nip_materials.php, debit_notes/debit_note_create.php, debit_note_edit.php; app/bms/grn/grn_create.php, grn_edit.php, dn_create.php, dn_outbound.php; app/constant/accounts/receive_payment.php; tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Item tables stack into one block per line on phones (labels from the column headers); the product-search popup spans the screen. Classes only: no column, button, id or field removed. Desktop unchanged (pixel-diff), invoice create saved from a phone.
+- Test script no longer mistakes JS text for HTML ids.
+
+## 2026-12-09 — Mobile view Phase 1: pages that spilled off the phone screen
+- Files: app/constant/accounts/edit_journal.php, app/bms/operations/project_financial_report.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Edit Journal: Debits/Credits rows stack on phones with a full-width Account dropdown (was squeezed to 'Se'). Saving unchanged (tested).
+- Project Financial Report: viewport meta + phone card layout for its 3 tables (was shown at 980px). Desktop and print unchanged.
+- Notification Rules: no change needed. HR checklist/recruitment pages wait for owner OK.
+
 ## 2026-12-09 — Mobile view Phase S: owner-approved Smart POS phone fixes
 - Files: app/bms/pos/zreport.php, app/constant/settings/pos_config_settings.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
 - Z-Report: viewport meta + phone-only style; transactions and "Recorded later" show as blocks on phones. Desktop and printed report unchanged (pixel-diff 1366/1920 and A4 print).

@@ -137,7 +137,7 @@ $badge = [
             <div class="card border-0 shadow-sm mb-3">
                 <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-list-ul text-primary me-1"></i> <?= t('Debited Items') ?></div>
                 <div class="table-responsive">
-                    <table class="table align-middle mb-0">
+                    <table class="table align-middle mb-0 bms-cards-mobile">
                         <thead class="table-light">
                             <tr><th><?= t('Description') ?></th><th class="text-center"><?= t('Qty') ?></th><th class="text-end"><?= t('Unit Price') ?></th><th class="text-center">VAT</th><th class="text-end"><?= t('Total') ?></th></tr>
                         </thead>
