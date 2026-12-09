@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-09 — Digital Stamp Phase 2: Stamp Library
+- Files: core/stamp_cleaner.php, core/digital_stamp.php, api/stamp/library.php, app/constant/document/digital_stamp_library.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, tests/helpers/make_test_stamps.php
+- Stamp cleaner: removes the paper from a photo/scan of a stamp and keeps the real ink colour; "coloured ink only" drops black print under a stamp; honours phone rotation; finds the stamp in a big photo first; fits a 128 MB memory limit; clear messages for blank, tiny or non-image files.
+- Library page: stamp cards (In use / Archived), gear menu, add in 3 steps (photo, before/after, details: real width in mm with a life-size view, ink strength, date area drawn on the stamp, who may use it), edit, archive/restore; phone layout; Swahili.
+- API: list, previews only (the real stamp image never reaches a browser), upload/re-run bound to the session, save with full checks, archive/restore, activity log; module switch, rights and CSRF on every request.
+- Tests: 169 checks (cleaner on synthetic stamps, rights, CSRF, validation, create/edit/archive/restore).
+
 ## 2026-12-08 — Digital Stamp Phase 1: foundation
 - Files: core/digital_stamp_schema.php, core/digital_stamp.php, migrations/2026_12_08_digital_stamp_legacy_db.php, migrations/tenant/2026_12_08_digital_stamp.php, core/feature_registry.php, core/permissions.php, core/route_aliases.php, core/help_nav.php, core/tenant_quotas.php, roots.php, header.php, lang/sw.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, schema/tenant_*.sql, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, digital_stamp_plan.md
 - Tables company_stamps, company_stamp_users, stamped_documents, stamped_document_marks; rights digital_stamp / digital_stamp_manage / digital_stamp_verify (Documents, admins only by default); event digital_stamp.used with an admins in-app rule.

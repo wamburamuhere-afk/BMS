@@ -11,6 +11,12 @@
  * features-json: {"esignature":false} to switch the module off ('' = all on)
  * files-json:    {"field":{"path":"C:/x.pdf","name":"x.pdf","type":"application/pdf"}}
  *
+ * params "__badcsrf": send a wrong CSRF token.
+ *
+ * Env DST_TEST_SESSION=<file>: the 'dst_tmp' part of the session is loaded
+ * from / saved to that file, so an upload processed in one call can be saved
+ * in the next (as one browser session would).
+ *
  * The session is forged (no login). The HTTP status and any redirect are
  * written to STDERR as "HTTP_CODE=<n>" and "LOCATION=<url>".
  */
@@ -55,6 +61,11 @@ $_SESSION = [
     'user_lang'   => 'en',
 ];
 if (function_exists('loadUserPermissions')) loadUserPermissions((int)$user['role_id']);
+$__sessFile = getenv('DST_TEST_SESSION') ?: '';
+if ($__sessFile !== '' && is_file($__sessFile)) $_SESSION['dst_tmp'] = json_decode(file_get_contents($__sessFile), true) ?: [];
+if ($__sessFile !== '') register_shutdown_function(static function () use ($__sessFile) {
+    file_put_contents($__sessFile, json_encode($_SESSION['dst_tmp'] ?? []));
+});
 if ($features !== '') $GLOBALS['__bms_features'] = json_decode($features, true);
 
 $p = json_decode($params, true) ?: [];
@@ -62,7 +73,8 @@ if (isset($p['__lang'])) { $_SESSION['user_lang'] = $p['__lang']; unset($p['__la
 if ($_SERVER['REQUEST_METHOD'] === 'POST') { $_POST = $p; $_POST['csrf_token'] = $_POST['csrf_token'] ?? 'test-csrf'; }
 else { $_GET = $p; }
 $_REQUEST = array_merge($_GET, $_POST);
-$_SERVER['HTTP_X_CSRF_TOKEN'] = 'test-csrf';
+$_SERVER['HTTP_X_CSRF_TOKEN'] = isset($p['__badcsrf']) ? 'wrong-token' : 'test-csrf';
+unset($_POST['__badcsrf'], $_GET['__badcsrf'], $_REQUEST['__badcsrf']);
 
 // Simulated uploads: copied to a temp file so the endpoint may move it.
 foreach ((json_decode($files, true) ?: []) as $field => $f) {

@@ -1,6 +1,6 @@
 # Digital Stamp — Implementation Plan
 
-**Status:** APPROVED 2026-12-08 — Phases 0–1 done, Phase 2 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
+**Status:** APPROVED 2026-12-08 — Phases 0–2 done, Phase 3 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
 
 ## 1. Goal
 
