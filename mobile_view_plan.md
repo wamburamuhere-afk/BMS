@@ -290,6 +290,14 @@ Info blocks → Tool C.**
 
 ---
 
+**Phase 3 result (2026-12-09), 3a = document views: DONE. 3b (project_view) not started.**
+- Item/ledger lists changed to phone cards (`bms-cards-mobile`): invoice_view, sales_order_view, quotation_view, credit_note_view, sales_return_view, debit_note_view, grn_view, dn_view, purchase_return_view, tender_materials, cash_register_details (Transactions Log), journal_details (Ledger Entries). Before: the Total column and all totals amounts were cut off on a phone.
+- New helper `bms-wrap-mobile` (phone-only `flex-wrap`) used on the header rows of invoice_view, sales_order_view, purchase_return_view: the title and the action buttons were in one non-wrapping row, so the page was laid out 517-865px wide and the buttons and top bar were clipped.
+- Measured at 390px and found already fine, left alone: lpo_view, purchase_order_details, rfq_view, do_view, received_invoices_view, view_nip_materials, customer_group_details, tender_boq, transaction_details, warehouse_stock_view (DataTables → existing cards).
+- Desktop 1366/1920 pixel-identical on all 12 changed pages; print (A4) identical except the 'Printed at HH:MM:SS' clock.
+- **Existing bug, NOT phone-specific, left alone (desktop must not change):** the Purchase Returns list shows the Supplier column as text with tags (`<Strong>Mengi</Strong><Br>…`) on desktop and phone. Cause: `api/get_purchase_returns.php` returns the supplier as HTML (`<strong>…</strong><br><small>…</small>`) and `assets/js/tables/bms-purchase-returns-table.js` runs it through `caseFormatJs`, which escapes it. Fix only if the owner asks.
+- Not checked with real data: tender_boq (no BOQ rows locally), purchase_returns create/edit popups (Return Items tables).
+
 ## 5. Phase 4: partial pages (finish the missing tables, 27 pages)
 
 Only the ❌ tables are changed. The ✅ tables are already fine and must not be touched.

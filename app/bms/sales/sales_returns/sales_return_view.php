@@ -181,7 +181,7 @@ $can_create_cn = canCreate('credit_notes');
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table align-middle mb-0">
+                        <table class="table align-middle mb-0 bms-cards-mobile">
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4"><?= htmlspecialchars(t('Item Details')) ?></th>

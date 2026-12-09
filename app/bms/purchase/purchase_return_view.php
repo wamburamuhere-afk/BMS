@@ -58,7 +58,7 @@ $dn_create_qs = $return_project_id ? ('&project=' . $return_project_id) : '';
     </div>
 
     <div id="content" style="display: none;">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex justify-content-between align-items-center mb-4 bms-wrap-mobile">
             <div>
                 <h2 class="fw-bold mb-0"><?= t('Return') ?> <span id="returnNumber" class="text-primary"></span></h2>
                 <div class="mt-2">
@@ -66,7 +66,7 @@ $dn_create_qs = $return_project_id ? ('&project=' . $return_project_id) : '';
                     <span class="text-muted"><i class="bi bi-calendar-event"></i> <span id="returnDate"></span></span>
                 </div>
             </div>
-            <div class="d-flex gap-2 d-print-none">
+            <div class="d-flex gap-2 d-print-none bms-wrap-mobile">
                 <button id="btnSendForReview" type="button" onclick="sendForReview()" class="btn btn-warning px-4 shadow-sm" style="display:none;">
                     <i class="bi bi-send-check"></i> <?= t('Send for Review') ?>
                 </button>
@@ -130,7 +130,7 @@ $dn_create_qs = $return_project_id ? ('&project=' . $return_project_id) : '';
                         </div>
 
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle border-top">
+                            <table class="table table-hover align-middle border-top bms-cards-mobile">
                                 <thead class="bg-light">
                                     <tr>
                                         <th class="py-3"><?= t('Product Description') ?></th>

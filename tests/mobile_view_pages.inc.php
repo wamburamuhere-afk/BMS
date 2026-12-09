@@ -30,4 +30,17 @@ return [
     'app/bms/sales/quotations/quotation_form.php' => [['id="itemsTable"', 'bms-stack-mobile']],
     'app/bms/purchase/edit_nip_materials.php' => [['id="editNipCompTableMain"', 'bms-stack-mobile']],
     'app/constant/accounts/receive_payment.php' => [['id="allocTable"', 'bms-stack-mobile']],
+    // Phase 3 (plan §4): document views, read-only item/ledger lists as phone cards
+    'app/bms/invoice/invoice_view.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/sales/sales_order_view.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/sales/quotations/quotation_view.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/sales/credit_notes/credit_note_view.php' => [['table align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/sales/sales_returns/sales_return_view.php' => [['table align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/purchase/debit_notes/debit_note_view.php' => [['table align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/grn/grn_view.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/grn/dn_view.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/purchase/purchase_return_view.php' => [['table table-hover align-middle border-top', 'bms-cards-mobile']],
+    'app/bms/tenders/tender_materials.php' => [['table table-sm align-middle mb-0', 'bms-cards-mobile']],
+    'app/constant/accounts/cash_register_details.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/constant/accounts/journal_details.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
 ];
