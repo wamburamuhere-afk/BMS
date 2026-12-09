@@ -163,6 +163,8 @@ return [
     'documents/templates'             => 'document_templates',
     'documents/workflow'              => 'document_workflow',
     'documents/e_signatures'          => 'e_signatures',
+    'documents/digital_stamp'         => 'digital_stamp',
+    'documents/stamp_library'         => 'digital_stamp_library',
     'communication/campaign_management'   => 'campaigns',
     'communication/email_templates'       => 'email_templates',
     'communication/lead_generation'       => 'leads',

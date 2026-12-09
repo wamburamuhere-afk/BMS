@@ -1369,6 +1369,61 @@ CREATE TABLE `collection_strategy_templates` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `company_stamp_users`
+--
+
+DROP TABLE IF EXISTS `company_stamp_users`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `company_stamp_users` (
+  `stamp_id` int unsigned NOT NULL,
+  `user_id` int unsigned NOT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (`stamp_id`,`user_id`),
+  KEY `idx_csu_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `company_stamps`
+--
+
+DROP TABLE IF EXISTS `company_stamps`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `company_stamps` (
+  `stamp_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kind` enum('seal','paid','received','approved','other') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'seal',
+  `image_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `original_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `preview_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `image_w_px` int unsigned NOT NULL DEFAULT '0',
+  `image_h_px` int unsigned NOT NULL DEFAULT '0',
+  `width_mm` decimal(6,2) NOT NULL,
+  `height_mm` decimal(6,2) NOT NULL,
+  `ink_color` char(7) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '#1c3aa0',
+  `default_opacity` tinyint unsigned NOT NULL DEFAULT '90',
+  `date_box_x` decimal(6,4) DEFAULT NULL,
+  `date_box_y` decimal(6,4) DEFAULT NULL,
+  `date_box_w` decimal(6,4) DEFAULT NULL,
+  `date_box_h` decimal(6,4) DEFAULT NULL,
+  `date_format` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'd/m/Y',
+  `use_scope` enum('all','chosen') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'all',
+  `status` enum('active','archived') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `file_size` bigint unsigned NOT NULL DEFAULT '0',
+  `created_by` int unsigned DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_by` int unsigned DEFAULT NULL,
+  `updated_at` datetime DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  `archived_by` int unsigned DEFAULT NULL,
+  `archived_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`stamp_id`),
+  KEY `idx_cs_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `compliance_documents`
 --
 
@@ -5315,7 +5370,7 @@ CREATE TABLE `notification_rules` (
   PRIMARY KEY (`id`),
   KEY `idx_nr_event` (`event_key`),
   KEY `idx_nr_target` (`target_type`,`target_id`)
-) ENGINE=InnoDB AUTO_INCREMENT=26 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=27 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -5821,7 +5876,7 @@ CREATE TABLE `permissions` (
   `is_hidden` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`permission_id`),
   UNIQUE KEY `page_key` (`page_key`)
-) ENGINE=InnoDB AUTO_INCREMENT=248 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=251 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -8286,7 +8341,7 @@ CREATE TABLE `schema_migrations` (
   `applied_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_schema_migrations_name` (`migration_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=117 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=119 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -8524,6 +8579,64 @@ CREATE TABLE `sms_templates` (
   `updated_at` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`template_id`)
 ) ENGINE=InnoDB AUTO_INCREMENT=8 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `stamped_document_marks`
+--
+
+DROP TABLE IF EXISTS `stamped_document_marks`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `stamped_document_marks` (
+  `mark_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `stamped_id` int unsigned NOT NULL,
+  `stamp_id` int unsigned NOT NULL,
+  `page_no` int unsigned NOT NULL,
+  `x_mm` decimal(8,2) NOT NULL,
+  `y_mm` decimal(8,2) NOT NULL,
+  `width_mm` decimal(6,2) NOT NULL,
+  `height_mm` decimal(6,2) NOT NULL,
+  `rotation_deg` decimal(5,2) NOT NULL DEFAULT '0.00',
+  `opacity` tinyint unsigned NOT NULL DEFAULT '90',
+  `date_text` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `signature_id` int unsigned DEFAULT NULL,
+  PRIMARY KEY (`mark_id`),
+  KEY `idx_sdm_doc` (`stamped_id`),
+  KEY `idx_sdm_stamp` (`stamp_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `stamped_documents`
+--
+
+DROP TABLE IF EXISTS `stamped_documents`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `stamped_documents` (
+  `stamped_id` int unsigned NOT NULL AUTO_INCREMENT,
+  `reference` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `original_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `original_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `stamped_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `stamped_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `hash_algorithm` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sha256',
+  `page_count` int unsigned NOT NULL DEFAULT '0',
+  `original_size` bigint unsigned NOT NULL DEFAULT '0',
+  `stamped_size` bigint unsigned NOT NULL DEFAULT '0',
+  `file_size` bigint unsigned NOT NULL DEFAULT '0',
+  `stamped_by` int unsigned NOT NULL,
+  `stamped_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `ip_address` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `user_agent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  PRIMARY KEY (`stamped_id`),
+  UNIQUE KEY `ux_sd_reference` (`reference`),
+  KEY `idx_sd_by` (`stamped_by`,`stamped_at`),
+  KEY `idx_sd_at` (`stamped_at`),
+  KEY `idx_sd_stamped_hash` (`stamped_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --

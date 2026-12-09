@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-08 — Digital Stamp Phase 1: foundation
+- Files: core/digital_stamp_schema.php, core/digital_stamp.php, migrations/2026_12_08_digital_stamp_legacy_db.php, migrations/tenant/2026_12_08_digital_stamp.php, core/feature_registry.php, core/permissions.php, core/route_aliases.php, core/help_nav.php, core/tenant_quotas.php, roots.php, header.php, lang/sw.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, schema/tenant_*.sql, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, digital_stamp_plan.md
+- Tables company_stamps, company_stamp_users, stamped_documents, stamped_document_marks; rights digital_stamp / digital_stamp_manage / digital_stamp_verify (Documents, admins only by default); event digital_stamp.used with an admins in-app rule.
+- Switched with E-Signature (page keys + api/stamp/); Docs menu and side menu item; storage folders deny all web access; stamp files count toward the storage quota.
+- New-company template rebuilt (also records 2026_12_02_remove_mm_leftover_accounts, which it had missed).
+
 ## 2026-12-08 — Digital Stamp: plan + Phase 0 (PDF engine decision)
 - Files: digital_stamp_plan.md
 - Plan for a Digital Stamp page (company stamp library, stamp uploaded PDFs on chosen pages, history, check a copy), switched with E-Signature.

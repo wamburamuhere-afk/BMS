@@ -18302,4 +18302,12 @@ return [
     'Yes, continue' => 'Ndiyo, endelea',
     'Table copied to clipboard!' => 'Jedwali limenakiliwa kwenye ubao wa kunakili!',
     'Search records...' => 'Tafuta rekodi...',
+
+    // Digital Stamp (digital_stamp_plan.md) — 2026-12-08
+    'Digital Stamp' => 'Muhuri wa Kidijitali',
+    'Stamp Library' => 'Maktaba ya Mihuri',
+    'Stamp a document with your company stamp, then download it' => 'Piga muhuri wa kampuni yako kwenye hati, kisha uipakue',
+    'Stamp a Document' => 'Piga Muhuri Hati',
+    'Stamped Documents' => 'Hati Zilizopigwa Muhuri',
+    'Your company stamps, ready to use on documents' => 'Mihuri ya kampuni yako, tayari kutumika kwenye hati',
 ];

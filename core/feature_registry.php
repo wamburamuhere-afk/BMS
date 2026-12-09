@@ -382,10 +382,12 @@ if (!function_exists('bmsFeatureRegistry')) {
                 'description' => 'Electronic signature requests, including the public token link an external signer receives by email.',
                 'default'     => true,
                 'sort_order'  => 100,
-                'page_keys'   => ['e_signatures'],
+                // Digital Stamp (digital_stamp_plan.md D1) rides on this switch:
+                // closing E-Signature for a company closes it too.
+                'page_keys'   => ['e_signatures', 'digital_stamp', 'digital_stamp_manage', 'digital_stamp_verify'],
                 // sign_document.php is PUBLIC and unauthenticated — no session to
                 // gate — so Phase 11.B checks it explicitly in that file too.
-                'paths'       => ['ajax/save_drawn_signature.php', 'sign_document.php'],
+                'paths'       => ['ajax/save_drawn_signature.php', 'sign_document.php', 'api/stamp/'],
             ],
             // ── Added 2026-09-07 (tenant_module_control_plan.md, Phase A) ──────
             // These three ran for every tenant regardless of plan until now — an

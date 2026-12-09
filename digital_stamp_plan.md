@@ -1,6 +1,6 @@
 # Digital Stamp — Implementation Plan
 
-**Status:** APPROVED 2026-12-08 — Phase 0 done, Phase 1 in progress · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
+**Status:** APPROVED 2026-12-08 — Phases 0–1 done, Phase 2 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
 
 ## 1. Goal
 
@@ -56,9 +56,9 @@ prints and scans of it stay stamped.
 
 | Page key | Gives | Default |
 |---|---|---|
-| `digital_stamp` | Open the Stamp page, stamp documents with stamps they are allowed to use, at the default size; see and re-download **their own** history. | Admins only (admins always pass). |
-| `digital_stamp_manage` | Stamp Library (upload, edit, archive stamps, set default size and date area, choose who may use each stamp); resize stamps on documents; see **everyone's** history. | Admins only. |
-| `digital_stamp_verify` | **Check a copy**: upload a file and compare it with the stamped copy on record. | Admins only. |
+| `digital_stamp` | **View**: open the page, see and re-download **their own** history. **Create**: stamp documents with stamps they may use, at the default size. | Admins only (admins always pass). |
+| `digital_stamp_manage` | **View**: see the Stamp Library and **everyone's** history. **Edit**: upload, edit, archive stamps, set default size and date area, choose who may use each stamp; resize stamps on documents. | Admins only. |
+| `digital_stamp_verify` | **View**: **Check a copy** — upload a file and compare it with the stamped copy on record. | Admins only. |
 
 Per stamp, "Who can use it": *everyone with the Digital Stamp right* or *chosen
 people only*.
@@ -237,7 +237,7 @@ push and open one PR into `develop` at the end. `changelog.md` updated at commit
 | Phase | Work | Done when |
 |---|---|---|
 | **0** | Engine spike: FPDI + option A/B/C on real files; ink look sample (multiply, tilt, variation) shown to the user. **Done — engine = Node + bundled pdf-lib (§9.1); server ready.** | Done 2026-12-08. |
-| **1** | Foundation: tables (legacy + tenant migrations, template rebuild), page keys + admin defaults, feature-registry wiring, route aliases, menu item, protected storage folders, storage quota table, Swahili strings. | Migrations idempotent on a scratch DB and a tenant DB; page hidden when E-Signature is closed. |
+| **1** | Foundation: tables (legacy + tenant migrations, template rebuild), page keys + admin defaults, feature-registry wiring, route aliases, menu item, protected storage folders, storage quota table, Swahili strings. | **Done 2026-12-08** — `tests/test_digital_stamp_cli.php` 90/90; tenant template rebuilt. |
 | **2** | Stamp Library: upload, stamp cleaner (colour kept, high resolution, no signature limits), real-size + date area, who can use, archive/restore, previews only. Tune on the user's real stamp photo. | Raw image unreachable by URL; tests pass; user approves the real ink look. |
 | **3** | Stamping screen (desktop + phone): upload, viewer, placement, position buttons, pages selector, tilt/ink, date, signature, several stamps. | Works with mouse and touch at 390 px and desktop. |
 | **4** | Server engine + download: full validation, stamping, files, fingerprints, transaction, activity log. | Tampered requests (other company's stamp, resize as staff, page 999, archived stamp) all refused. |
