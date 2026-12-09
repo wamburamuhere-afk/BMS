@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 6 (sweep): list pages whose action bar pushed the page wider than the phone
+- Files: invoices, cash_register, compliance_documents, document_library, bank_reconciliation, sales_orders, purchase_returns, inventory_valuation, payment_vouchers, received_invoices, tests/mobile_view_pages.inc.php
+- The Copy/Excel/Print + Show bar and the title/button rows wrap on phones (pages were 446-850px wide); payment voucher card buttons wrap; purchase return and received-invoice item popups use stacked rows. Phone-only classes and CSS; desktop pixel-identical.
+
 ## 2026-12-09 — Mobile view Phase 4/5 (part 3): remaining app pages on phones (owner approved all pages, UI only)
 - Files: tenders, budget, e_signatures, user_roles, statutory_remittances, tender_view, reconciliation_details, petty_cash, payroll_settings, account_details, view_material_list, reps/daily_sales, sales_customer, stock_value, low_stock, tests/mobile_view_pages.inc.php
 - Tables show as phone cards or stacked rows; Petty Cash header and actions bar wrap (page was 563px wide); roles matrix keeps VIEW/CREATE/EDIT/DELETE headings on one line; reconciliation buttons wrap; daily sales report drops its fixed 900px minimum on phones. Classes and phone-only CSS only; desktop pixel-identical, print unchanged.

@@ -68,4 +68,7 @@ return [
     'app/bms/invoice/reps/low_stock.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
     'app/bms/purchase/view_material_list.php' => [['id="viewMatTable"', 'bms-cards-mobile']],
     'app/constant/accounts/account_details.php' => [['table table-sm align-middle mb-0', 'bms-cards-mobile'], ['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    // Phase 6 sweep
+    'app/bms/purchase/purchase_returns.php' => [['id="returnItemsTable"', 'bms-stack-mobile'], ['id="editReturnItemsTable"', 'bms-stack-mobile']],
+    'app/bms/invoice/received_invoices.php' => [['id="itemsTable"', 'bms-stack-mobile']],
 ];

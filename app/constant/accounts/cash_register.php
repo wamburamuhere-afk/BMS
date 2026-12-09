@@ -251,8 +251,8 @@ if (!$is_admin && isset($_GET['debug'])) {
             </form>
 
             <!-- Actions Bar -->
-            <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-                <div class="d-flex align-items-center gap-3">
+            <div class="d-flex justify-content-between align-items-center mb-4 d-print-none bms-wrap-mobile">
+                <div class="d-flex align-items-center gap-3 bms-wrap-mobile">
                     <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                         <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="copyShiftsTable()" style="background: #fff; color: #444;">
                             <i class="bi bi-clipboard text-info me-1"></i> <?= t('Copy') ?>

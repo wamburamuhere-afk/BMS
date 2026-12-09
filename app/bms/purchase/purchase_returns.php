@@ -422,8 +422,8 @@ $initial_stats = [
     </div>
 
     <!-- Actions Bar -->
-    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-        <div class="d-flex align-items-center gap-3">
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none bms-wrap-mobile">
+        <div class="d-flex align-items-center gap-3 bms-wrap-mobile">
             <div class="btn-group shadow-sm" style="border: 1px solid #dee2e6; border-radius: 8px; overflow: hidden;">
                 <button type="button" class="btn btn-white fw-medium px-3 border-0" onclick="printList()" style="background: #fff; color: #444;">
                     <i class="bi bi-printer text-primary me-1"></i> <?= t('Print') ?>
@@ -577,7 +577,7 @@ $initial_stats = [
                                 </div>
                                 <div class="card-body p-2">
                                     <div class="table-responsive">
-                                        <table class="table table-sm" id="returnItemsTable">
+                                        <table class="table table-sm bms-stack-mobile" id="returnItemsTable">
                                             <thead>
                                                 <tr>
                                                     <th style="width:35px;"><?= t('S/NO') ?></th>
@@ -734,7 +734,7 @@ $initial_stats = [
                                 </div>
                                 <div class="card-body p-2">
                                     <div class="table-responsive">
-                                        <table class="table table-sm" id="editReturnItemsTable">
+                                        <table class="table table-sm bms-stack-mobile" id="editReturnItemsTable">
                                             <thead>
                                                 <tr>
                                                     <th style="width: 50px;"><?= t('S/NO') ?></th>
