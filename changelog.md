@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 1: pages that spilled off the phone screen
+- Files: app/constant/accounts/edit_journal.php, app/bms/operations/project_financial_report.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Edit Journal: Debits/Credits rows stack on phones with a full-width Account dropdown (was squeezed to 'Se'). Saving unchanged (tested).
+- Project Financial Report: viewport meta + phone card layout for its 3 tables (was shown at 980px). Desktop and print unchanged.
+- Notification Rules: no change needed. HR checklist/recruitment pages wait for owner OK.
+
 ## 2026-12-09 — Mobile view Phase S: owner-approved Smart POS phone fixes
 - Files: app/bms/pos/zreport.php, app/constant/settings/pos_config_settings.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
 - Z-Report: viewport meta + phone-only style; transactions and "Recorded later" show as blocks on phones. Desktop and printed report unchanged (pixel-diff 1366/1920 and A4 print).

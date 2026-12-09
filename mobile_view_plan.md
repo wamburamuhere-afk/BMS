@@ -218,6 +218,12 @@ In `bms-mobile.css`:
 | `app/constant/accounts/edit_journal.php` | Debits, Credits | Tool B (same as add_journal) |
 | `app/constant/settings/notification_rules.php` | people/rule table (JS-built) | Tool A |
 
+**Phase 1 result (2026-12-09), non-HR pages:**
+- `edit_journal.php`: DONE. Debits/Credits tables `bms-stack-mobile`; the Account cell is `bms-cell-wide` (full-width dropdown), also in the Add Row template. Real save tested on a phone (added a debit and a credit row, saved, 2+2 lines stored, then restored). Desktop 1366/1920 pixel-identical.
+- `project_financial_report.php`: DONE. It is a stand-alone page with no viewport tag (phone showed it at 980px). Added viewport meta + `bms-cards-mobile` on its 3 tables + a small phone block. Desktop and print identical (print differs only by the clock time).
+- `notification_rules.php`: NO CHANGE NEEDED. At 390px nothing overflows and the page reads fine (the first audit over-reported it).
+- `hr_checklists.php`, `recruitment.php`: still ASK FIRST.
+
 **Excluded:** every Smart POS page (§S.1). `restaurant/sales_report.php` was removed from this
 phase: it fits at real phone width and the owner chose Keep. HR pages here are **ASK FIRST** (§S.4).
 
