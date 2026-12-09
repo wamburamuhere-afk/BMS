@@ -1,7 +1,7 @@
 # BMS Mobile View Plan
 
-**Status:** APPROVED 2026-12-08. Phase 0 (foundation) DONE and committed on branch
-`feat/mobile-view`. Smart POS decisions recorded 2026-12-09 (§S). Phases 1–6 + S not started.
+**Status:** APPROVED 2026-12-08. Phase 0 (foundation) and Phase S DONE on branch
+`feat/mobile-view`. Smart POS decisions recorded 2026-12-09 (§S). Phases 1–6 not started.
 **Date:** 2026-12-08 (plan), 2026-12-09 (Smart POS review + Phase 0)
 **Scope:** phone view only (screens narrower than 768px). **The desktop view must not change at all.**
 **Source:** a scan of 313 page files: 190 well done, 97 not done, 26 partial plus 7 partial with info blocks.
@@ -97,6 +97,12 @@ their own phone layout; the code scan in the first audit over-reported several o
 | S1 | `pos/zreport` → `app/bms/pos/zreport.php` | The page has no viewport meta, so phones show the desktop page shrunk to ~40%. Add `<meta name="viewport" content="width=device-width, initial-scale=1">` and an `@media (max-width: 767.98px)` block in the page's own `<style>`: body padding 12px, 14px text; the **Transactions** table (6 columns) shows each row as a small block (label: value), labels from the `<th>` text. | Desktop look (the meta changes nothing ≥768px), the printed Z-report, every figure. Mock-up: `after_pos_zreport.jpg` in the review artifact. |
 | S2 | `pos_config_settings` → `app/constant/settings/pos_config_settings.php` | Only the **Registers / Tills** table: add `bms-cards-mobile` (+ an `id`). Each till becomes a card: name on top, code / shop / location / status, edit + deactivate buttons in the footer. | Every setting above it, the Save button, the desktop table. Mock-up: `after_pos_config_settings.jpg`. |
 | S3 | `supplier_details/<id>` → `app/bms/Suppliers/supplier_details.php` | Only the **Expenses** tab table `#supExpensesTable`: add `bms-cards-mobile`. Check first whether it is a DataTable: if yes, the global DataTable cards (`bms-mobile-cards.js`) may already try to build cards — use one system only (`data-bms-cards="off"` + `bms-cards-mobile`, or let the DataTable cards handle it). | All other tabs (Projects, Bills, POs, Payments, Audit, Stock Received), desktop. Mock-up: `after_supplier_details.jpg`. |
+
+**Phase S result (2026-12-09):**
+- S1 Z-Report: DONE. Viewport meta + phone block in the page's own `<style>` (`@media screen and (max-width: 767.98px)`), transactions and "Recorded later" as blocks (`table.zr-stack`, `data-label` on each cell). Desktop 1366/1920 and print (A4 718/794px) pixel-identical.
+- S2 POS Settings tills: DONE. `#registersTable` + `bms-cards-mobile`.
+- S3 Supplier Expenses tab: **NO CHANGE NEEDED.** `#supExpensesTable` is a DataTable and the existing global DataTable cards (`bms-mobile-cards.js`) already show it as cards at 390px with no sideways scroll; the first audit measured it before the tab loaded. Adding `bms-cards-mobile` would draw a second set of cards. The shared `includes/tables/expenses_table.php` is also used by the kept Expenses page, so it stays untouched.
+- Also: `bms-mobile.css` and `bms-mobile-tables.js` now use `screen and (max-width: 767.98px)`, so a printed page (A4 is ~720px wide) keeps the desktop table.
 
 Tests for Phase S: add the 3 tables to `tests/mobile_view_pages.inc.php`; desktop pixel-diff
 of the 3 pages at 1366/1920 (must be identical); phone 390px shots match the mock-ups; the
@@ -378,7 +384,7 @@ pos_user_sales_report, expense_details (kept); pos_config_settings and supplier_
 | Phase | What | Pages | Tools |
 |---|---|---|---|
 | 0 | Foundation: shared CSS/JS, desktop guard test — **DONE** | — | A, B, C, D |
-| S | Owner-approved Smart POS changes: Z-Report, POS Settings tills, Supplier Expenses tab | 3 | own CSS, A |
+| S | Owner-approved Smart POS changes: Z-Report, POS Settings tills (Supplier Expenses: already cards) — **DONE** | 2 | own CSS, A |
 | 1 | Pages that spill off the screen (2 HR pages ASK FIRST) | 5 | A, B, C |
 | 2 | Create/edit forms with item lines | 24 | B (+A for the CRM import) |
 | 3 | View/detail pages (3b = project_view) | 26 | B, A, C |

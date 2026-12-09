@@ -2,7 +2,8 @@
    bms-mobile.css: phone layout for plain (non-DataTable) tables.
    Plan: mobile_view_plan.md
 
-   RULE: every rule in this file sits inside @media (max-width: 767.98px).
+   RULE: every rule in this file sits inside @media screen and (max-width: 767.98px)
+   ("screen": a printed A4 page is ~720px wide and must keep the desktop table).
    Desktop (768px and up) must look exactly as before. The CLI test
    tests/test_mobile_view_cli.php fails if a rule is added outside the media query.
 
@@ -20,7 +21,7 @@
      .bms-mw-100         element with a fixed desktop width: full width on phones.
    ========================================================================== */
 
-@media (max-width: 767.98px) {
+@media screen and (max-width: 767.98px) {
 
     /* ---------- shared: stack + cards ---------- */
     table.bms-stack-mobile,
