@@ -36,7 +36,7 @@ if (!function_exists('dstMakeTestStamps')) {
         imageline($im, 360, 600, 740, 600, $ink);
         dstTestShadow($im, 0.55);
         imagejpeg($im, $files['round_blue.jpg'] = "$dir/round_blue.jpg", 88);
-        imagedestroy($im);
+        unset($im);
 
         // ── over_text.png: printed page first, then the stamp on top (multiply-like)
         $im = dstTestPaper(1200, 900, [244, 242, 236]);
@@ -58,13 +58,13 @@ if (!function_exists('dstMakeTestStamps')) {
         for ($qy = 0; $qy < 15; $qy++) for ($qx = 0; $qx < 15; $qx++) if (mt_rand(0, 1)) imagefilledrectangle($st, 50 + $qx * 10, 60 + $qy * 10, 59 + $qx * 10, 69 + $qy * 10, $blue);
         $st = imagerotate($st, 14, imagecolorallocate($st, 255, 255, 255));
         dstTestMultiply($im, $st, 170, 230);
-        imagedestroy($st);
+        unset($st);
         $pen = imagecolorallocate($im, 20, 20, 30);
         imagesetthickness($im, 4);
         $px = 640; $py = 610;
         for ($t = 0; $t < 60; $t++) { $nx = 640 + $t * 6; $ny = 610 + (int)(28 * sin($t / 3)); imageline($im, $px, $py, $nx, $ny, $pen); $px = $nx; $py = $ny; }
         imagepng($im, $files['over_text.png'] = "$dir/over_text.png");
-        imagedestroy($im);
+        unset($im);
 
         // ── black.png
         $im = dstTestPaper(900, 600, [255, 255, 255]);
@@ -73,7 +73,7 @@ if (!function_exists('dstMakeTestStamps')) {
         imagettftext($im, 64, 0, 170, 270, $k, $font, 'RECEIVED');
         imagettftext($im, 36, 0, 170, 400, $k, $font, 'Date: __________');
         imagepng($im, $files['black.png'] = "$dir/black.png");
-        imagedestroy($im);
+        unset($im);
 
         // ── red_paid.png (patchy ink)
         $im = dstTestPaper(900, 500, [252, 252, 250]);
@@ -84,7 +84,7 @@ if (!function_exists('dstMakeTestStamps')) {
         $paper = imagecolorallocate($im, 252, 252, 250);
         for ($n = 0; $n < 9000; $n++) imagefilledellipse($im, mt_rand(0, 899), mt_rand(0, 499), mt_rand(2, 6), mt_rand(2, 6), $paper);
         imagepng($im, $files['red_paid.png'] = "$dir/red_paid.png");
-        imagedestroy($im);
+        unset($im);
 
         // ── rotated_exif.jpg: the stamp drawn sideways; EXIF says "rotate 90° clockwise"
         $im = dstTestPaper(1100, 1100, [250, 250, 250]);
@@ -93,15 +93,15 @@ if (!function_exists('dstMakeTestStamps')) {
         imagerectangle($im, 300, 150, 800, 950, $ink);
         imagettftext($im, 70, 90, 600, 800, $ink, $font, 'APPROVED');
         imagejpeg($im, "$dir/_rot.jpg", 90);
-        imagedestroy($im);
+        unset($im);
         dstTestAddExifOrientation("$dir/_rot.jpg", $files['rotated_exif.jpg'] = "$dir/rotated_exif.jpg", 6);
         @unlink("$dir/_rot.jpg");
 
         // ── blank.jpg, tiny.png, not_image.png
         $im = dstTestPaper(900, 900, [248, 247, 242]); dstTestShadow($im, 0.7);
-        imagejpeg($im, $files['blank.jpg'] = "$dir/blank.jpg", 85); imagedestroy($im);
+        imagejpeg($im, $files['blank.jpg'] = "$dir/blank.jpg", 85); unset($im);
         $im = dstTestPaper(80, 60, [255, 255, 255]);
-        imagepng($im, $files['tiny.png'] = "$dir/tiny.png"); imagedestroy($im);
+        imagepng($im, $files['tiny.png'] = "$dir/tiny.png"); unset($im);
         file_put_contents($files['not_image.png'] = "$dir/not_image.png", "this is not an image\n");
 
         return $files;

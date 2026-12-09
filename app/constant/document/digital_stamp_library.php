@@ -13,6 +13,7 @@ $canManage = dstCanManage();   // fresh, after header.php
 $api = buildUrl('api/stamp/library.php');
 ?>
 <style>
+    #dstStatusTabs .nav-link:not(.active):hover { color: var(--bs-primary) !important; }   /* global .nav-link:hover is white (top menu) */
     #dstLibrary .dst-checker { background-color: #fff; background-image:
         linear-gradient(45deg, #eef1f6 25%, transparent 25%), linear-gradient(-45deg, #eef1f6 25%, transparent 25%),
         linear-gradient(45deg, transparent 75%, #eef1f6 75%), linear-gradient(-45deg, transparent 75%, #eef1f6 75%);

@@ -52,6 +52,7 @@ $asset = static fn(string $p) => getUrl($p) . '?v=' . (int)@filemtime(ROOT_DIR .
     #dstPage .dst-tool .btn { min-width: 0 !important; }
     #dstBar { display: none; }
     #dshTable td { vertical-align: middle; }
+    #dstTabs .nav-link:hover { color: var(--bs-primary) !important; }   /* global .nav-link:hover is white (top menu) */
     #dshTable-mobile-controls { display: none !important; }   /* phone cards: our Search box searches the whole history */
     #dshDetails code, #dshCheckResult code { word-break: break-all; font-size: .75rem; }
     #pane-history .btn, #dshDetails .btn { min-width: 0 !important; }
@@ -81,7 +82,7 @@ $asset = static fn(string $p) => getUrl($p) . '?v=' . (int)@filemtime(ROOT_DIR .
         <?php endif; ?>
     </div>
 
-    <ul class="nav nav-tabs mb-3" role="tablist">
+    <ul class="nav nav-tabs mb-3" id="dstTabs" role="tablist">
         <?php if ($canStamp): ?>
         <li class="nav-item" role="presentation">
             <button class="nav-link<?= $openHistory ? '' : ' active' ?>" id="tab-stamp" data-bs-toggle="tab" data-bs-target="#pane-stamp" type="button" role="tab"><i class="bi bi-file-earmark-arrow-up me-1"></i><?= t('Stamp a Document') ?></button>

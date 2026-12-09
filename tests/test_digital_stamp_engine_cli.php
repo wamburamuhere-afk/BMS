@@ -175,7 +175,7 @@ function addSignature(int $uid): int
     imagefill($im, 0, 0, imagecolorallocatealpha($im, 0, 0, 0, 127));
     imagesetthickness($im, 4); imageline($im, 10, 80, 290, 20, imagecolorallocate($im, 10, 10, 60));
     $f = 'zzeng_sig_' . bin2hex(random_bytes(4)) . '.png';
-    imagepng($im, "$dir/$f"); imagedestroy($im);
+    imagepng($im, "$dir/$f"); unset($im);
     $made['files'][] = "$dir/$f";
     $pdo->prepare("INSERT INTO user_signatures (user_id, signature_type, file_path, status) VALUES (?, 'drawn', ?, 'active')")->execute([$uid, "uploads/signatures/$uid/$f"]);
     $id = (int)$pdo->lastInsertId();
@@ -351,14 +351,39 @@ foreach ($files as [$f, $label, $want, $words]) {
 [$c, , $j] = stampDoc($big, 'big.pdf', [mark($sPlain, ['width_mm' => 45])], $stamper);
 ok($c === 413 && str_contains((string)($j['message'] ?? ''), '25 MB'), "a 26 MB file: refused (HTTP $c)");
 ok(docFiles() === $filesBefore, 'nothing left on disk');
+[$c, , $j] = stampDoc("$D/pages301.pdf", 'long.pdf', [mark($sPlain, ['width_mm' => 45])], $stamper);
+ok($c === 422 && str_contains((string)($j['message'] ?? ''), '300 pages'), "a 301-page document: refused (HTTP $c) — " . ($j['message'] ?? '-'));
+ok(docFiles() === $filesBefore, 'nothing left on disk');
+$t0 = microtime(true);
+[$c, , $j] = stampDoc("$D/pages300.pdf", 'Long report.pdf', [mark($sPlain, ['width_mm' => 45, 'pages_mode' => 'all'])], 'admin');
+ok($c === 200 && (int)($j['pages'] ?? 0) === 300, sprintf('a 300-page document, stamped on every page (HTTP %d, %.1f s)', $c, microtime(true) - $t0));
+
+section('Phase 4 · stamps kept for chosen people');
+$pdo->prepare("INSERT INTO company_stamp_users (stamp_id, user_id) VALUES (?, ?)")->execute([$sChosen, $staffUid]);
+[$c, , $j] = stampDoc("$D/one.pdf", 'Chosen.pdf', [mark($sChosen, ['width_mm' => 30])], $stamper);
+ok($c === 200 && !empty($j['success']), "staff on the stamp's list may use it (HTTP $c)");
+[$c] = stampDoc("$D/one.pdf", 'x.pdf', [mark($sChosen, ['width_mm' => 30])], array_merge($stamper, ['as' => $otherUid]));
+ok($c === 403, "someone not on the list still may not (HTTP $c)");
+$pdo->prepare("DELETE FROM company_stamp_users WHERE stamp_id = ? AND user_id = ?")->execute([$sChosen, $staffUid]);
+
+section('Phase 4 · the engine crashes half-way');
+$filesBefore = docFiles();
+$docsBefore = (int)$pdo->query("SELECT COUNT(*) FROM stamped_documents")->fetchColumn();
+// PHP stands in for Node: it starts, prints the script and stops without an answer.
+[$c, $b, $j] = stampDoc("$D/one.pdf", 'x.pdf', [mark($sPlain, ['width_mm' => 45])], $stamper, ['BMS_NODE_BIN' => PHP_BINARY]);
+ok($c === 500 && empty($j['success']) && ($j['message'] ?? '') !== '' && !str_contains((string)($j['message'] ?? ''), 'engine'), "a polite error, no internals shown (HTTP $c) — " . ($j['message'] ?? substr($b, 0, 80)));
+clearstatcache();
+ok((int)$pdo->query("SELECT COUNT(*) FROM stamped_documents")->fetchColumn() === $docsBefore && docFiles() === $filesBefore, 'no half-saved record, no files or work folder left');
+[$c, , $j] = stampDoc("$D/one.pdf", 'After crash.pdf', [mark($sPlain, ['width_mm' => 45])], $stamper);
+ok($c === 200, "the next stamping works normally (HTTP $c)");
 
 // ─────────────────────────────────────────────────────────────────────────────
 section('Phase 4 · photos become an A4 page');
 $sideways = "$work/sideways.jpg";
 dstTestAddExifOrientation($photos['round_blue.jpg'], $sideways, 6);
-$im = imagecreatetruecolor(1200, 700); imagefill($im, 0, 0, imagecolorallocate($im, 245, 245, 245)); imagepng($im, "$work/wide.png"); imagedestroy($im);
+$im = imagecreatetruecolor(1200, 700); imagefill($im, 0, 0, imagecolorallocate($im, 245, 245, 245)); imagepng($im, "$work/wide.png"); unset($im);
 $im = imagecreatefromjpeg($photos['round_blue.jpg']); $tall = imagecrop($im, ['x' => 0, 'y' => 0, 'width' => 500, 'height' => 1000]);
-imagejpeg($tall, "$work/tall.jpg", 90); imagedestroy($im); imagedestroy($tall);
+imagejpeg($tall, "$work/tall.jpg", 90); unset($im); unset($tall);
 dstTestAddExifOrientation("$work/tall.jpg", "$work/tall_turned.jpg", 6);       // shown as 1000 × 500 (landscape)
 foreach ([['wide.png', 'a wide PNG', [297, 210]], ['tall.jpg', 'a tall JPG', [210, 297]], ['tall_turned.jpg', 'a tall photo stored sideways (EXIF 6): shown upright', [297, 210]]] as [$f, $label, $want]) {
     [$c, $b, $j] = stampDoc("$work/$f", $f, [mark($sPlain, ['width_mm' => 45])], $stamper);

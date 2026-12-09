@@ -140,10 +140,10 @@ if (!function_exists('dstUprightJpeg')) {
         if (in_array($o, [2, 4, 5, 7], true)) imageflip($im, in_array($o, [2, 5, 7], true) ? IMG_FLIP_HORIZONTAL : IMG_FLIP_VERTICAL);
         // GD turns counter-clockwise: 6 = a quarter turn clockwise, 8 = anticlockwise; 5/7 = mirrored versions.
         $turn = [3 => 180, 5 => 90, 6 => 270, 7 => 270, 8 => 90][$o] ?? 0;
-        if ($turn) { $r = imagerotate($im, $turn, 0); imagedestroy($im); $im = $r; }
+        if ($turn) { $r = imagerotate($im, $turn, 0); unset($im); $im = $r; }
         imagejpeg($im, $dest, 92);
         $out = [$dest, imagesx($im), imagesy($im)];
-        imagedestroy($im);
+        unset($im);
         return $out;
     }
 }
@@ -183,7 +183,7 @@ if (!function_exists('dstInkVariant')) {
             }
         }
         $ok = imagepng($im, $dest, 6);
-        imagedestroy($im);
+        unset($im);
         if (!$ok) throw new RuntimeException('could not write stamp copy');
     }
 }
@@ -199,7 +199,7 @@ if (!function_exists('dstPngCopy')) {
         if (!$im) throw new DstRefusal(t('Your signature picture could not be read. Save it again in E-Signature.'));
         imagesavealpha($im, true);
         imagepng($im, $dest);
-        imagedestroy($im);
+        unset($im);
         return $dest;
     }
 }

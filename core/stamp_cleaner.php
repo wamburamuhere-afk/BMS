@@ -61,12 +61,12 @@ if (!function_exists('dstCleanStamp')) {
         if ($mime === 'image/jpeg' && function_exists('exif_read_data')) {
             $exif = @exif_read_data($src);
             $rot  = [3 => 180, 6 => 270, 8 => 90][(int)($exif['Orientation'] ?? 1)] ?? 0;
-            if ($rot) { $r = imagerotate($img, $rot, 0); if ($r) { imagedestroy($img); $img = $r; } }
+            if ($rot) { $r = imagerotate($img, $rot, 0); if ($r) { unset($img); $img = $r; } }
         }
         unset($raw);
 
         $w = imagesx($img); $h = imagesy($img);
-        if (min($w, $h) < 120) { imagedestroy($img); $error = t('The photo is too small. Take it closer, so the stamp fills most of the picture.'); return null; }
+        if (min($w, $h) < 120) { unset($img); $error = t('The photo is too small. Take it closer, so the stamp fills most of the picture.'); return null; }
 
         // A phone photo often shows the stamp in only part of the frame: find it
         // first on a small copy, then clean just that area at full detail.
@@ -80,19 +80,19 @@ if (!function_exists('dstCleanStamp')) {
                 $cw = min($w - $cx, (int)(($x1 - $x0 + 1) * $k) + 2 * $mx); $ch = min($h - $cy, (int)(($y1 - $y0 + 1) * $k) + 2 * $my);
                 if ($cw * $ch < $w * $h * 0.8) {
                     $crop = imagecrop($img, ['x' => $cx, 'y' => $cy, 'width' => $cw, 'height' => $ch]);
-                    if ($crop) { imagedestroy($img); $img = $crop; }
+                    if ($crop) { unset($img); $img = $crop; }
                 }
                 $colourOnly = $rough['colour_only'];
             }
         }
         $res = dstCleanGd($img, 1200, $colourOnly, $error, false);
-        imagedestroy($img);
+        unset($img);
         if (!$res) return null;
         $out = $res['out'];
 
-        if (!@imagepng($out, $imageDest, 6)) { imagedestroy($out); $error = t('Could not save the stamp image.'); return null; }
+        if (!@imagepng($out, $imageDest, 6)) { unset($out); $error = t('Could not save the stamp image.'); return null; }
         $ok = dstWritePreview($out, $previewDest);
-        imagedestroy($out);
+        unset($out);
         if (!$ok) { @unlink($imageDest); $error = t('Could not save the stamp image.'); return null; }
         unset($res['out']);
         return $res;
@@ -136,7 +136,7 @@ if (!function_exists('dstCleanGd')) {
         }
         $map = imagecreatetruecolor($W, $H);
         imagecopyresampled($map, $grid, 0, 0, 0, 0, $W, $H, $gx, $gy);
-        imagedestroy($grid);
+        unset($grid);
 
         // Per-pixel ink strength is kept as a byte string (1 byte per pixel), not
         // a PHP array: a 1200 x 1200 photo needs ~1.5 MB instead of >30 MB, so
@@ -194,7 +194,7 @@ if (!function_exists('dstCleanGd')) {
                 imagesetpixel($flat, $x, $y, (($r > 255 ? 255 : $r) << 16) | (($g > 255 ? 255 : $g) << 8) | ($b > 255 ? 255 : $b));
             }
         }
-        imagedestroy($map);
+        unset($map);
 
         // Drop isolated specks (paper grain, dust): a pixel needs 2+ marked neighbours.
         $keep = $As;
@@ -216,7 +216,7 @@ if (!function_exists('dstCleanGd')) {
             for ($x = 0; $x < $W; $x++) if (ord($As[$row + $x]) >= 128) { $rows[$y]++; $cols[$x]++; $ink++; }
         }
         if ($ink < ($boxOnly ? 80 : 300)) {
-            imagedestroy($flat);
+            unset($flat);
             $error = $colourOnly
                 ? t('No coloured stamp ink was found. If the stamp is black, turn off "Coloured ink only" and try again.')
                 : t('No stamp was found in the photo. Stamp firmly on plain white paper and take the photo straight on.');
@@ -230,9 +230,9 @@ if (!function_exists('dstCleanGd')) {
         $minX = max(0, $minX - $pad); $minY = max(0, $minY - $pad);
         $maxX = min($W - 1, $maxX + $pad); $maxY = min($H - 1, $maxY + $pad);
         $ow = $maxX - $minX + 1; $oh = $maxY - $minY + 1;
-        if ($boxOnly) { imagedestroy($flat); return ['box' => [$minX, $minY, $maxX, $maxY], 'scale' => $scale, 'colour_only' => $colourOnly]; }
-        if (min($ow, $oh) < 80) { imagedestroy($flat); $error = t('The stamp is too small in the photo. Take it closer, so the stamp fills most of the picture.'); return null; }
-        if ($ink / ($ow * $oh) > 0.75) { imagedestroy($flat); $error = t('Almost the whole picture is ink. Crop the photo to the stamp and use plain white paper.'); return null; }
+        if ($boxOnly) { unset($flat); return ['box' => [$minX, $minY, $maxX, $maxY], 'scale' => $scale, 'colour_only' => $colourOnly]; }
+        if (min($ow, $oh) < 80) { unset($flat); $error = t('The stamp is too small in the photo. Take it closer, so the stamp fills most of the picture.'); return null; }
+        if ($ink / ($ow * $oh) > 0.75) { unset($flat); $error = t('Almost the whole picture is ink. Crop the photo to the stamp and use plain white paper.'); return null; }
 
         // Write the cleaned image; collect the typical ink colour (strong pixels).
         $out = imagecreatetruecolor($ow, $oh);
@@ -252,7 +252,7 @@ if (!function_exists('dstCleanGd')) {
                 if ($a >= 230) { $sr += $r; $sg += $g; $sb += $b; $sn++; }
             }
         }
-        imagedestroy($flat); unset($As);
+        unset($flat); unset($As);
         $inkHex = $sn ? sprintf('#%02x%02x%02x', (int)($sr / $sn), (int)($sg / $sn), (int)($sb / $sn)) : '#1c3aa0';
         return ['out' => $out, 'w' => $ow, 'h' => $oh, 'ink' => $inkHex, 'colour_only' => $colourOnly, 'ink_px' => $ink];
     }
@@ -291,7 +291,7 @@ if (!function_exists('dstWritePreview')) {
             }
         }
         $ok = @imagepng($p, $dest, 6);
-        imagedestroy($p);
+        unset($p);
         return $ok;
     }
 }

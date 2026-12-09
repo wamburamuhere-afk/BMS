@@ -67,6 +67,12 @@ function rawPdf(objects, trailerExtra) {
         '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] >>',
         '<< /Filter /Standard /V 1 /R 2 /O <' + 'ab'.repeat(32) + '> /U <' + 'cd'.repeat(32) + '> /P -4 >>',
     ], '/Encrypt 4 0 R /ID [<' + '01'.repeat(16) + '> <' + '01'.repeat(16) + '>]'));
+    // Page limit: 300 pages is allowed, 301 is not.
+    for (const n of [300, 301]) {
+        const big = await PL.PDFDocument.create();
+        for (let i = 0; i < n; i++) big.addPage([595.28, 841.89]);
+        fs.writeFileSync(path.join(out, 'pages' + n + '.pdf'), await big.save());
+    }
     fs.writeFileSync(path.join(out, 'damaged.pdf'), Buffer.concat([Buffer.from('%PDF-1.7\n'), Buffer.alloc(5000, 7)]));
     fs.writeFileSync(path.join(out, 'fake.pdf'), 'This is plain text, not a PDF.\n');
     fs.writeFileSync(path.join(out, 'notes.docx'), Buffer.concat([Buffer.from('PK\x03\x04'), Buffer.alloc(200, 1)]));

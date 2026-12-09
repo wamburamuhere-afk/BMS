@@ -230,7 +230,8 @@ try { dstStorageDir('../x'); ok(false, 'unknown storage kind refused'); } catch 
 $url = 'http://localhost/' . basename(ROOT_DIR) . '/' . $rel;
 $ctx = stream_context_create(['http' => ['ignore_errors' => true, 'timeout' => 5]]);
 $body = @file_get_contents($url, false, $ctx);
-$code = isset($http_response_header[0]) && preg_match('/\s(\d{3})\s/', $http_response_header[0], $mm) ? (int)$mm[1] : 0;
+$hdrs = function_exists('http_get_last_response_headers') ? (http_get_last_response_headers() ?? []) : ($http_response_header ?? []);
+$code = isset($hdrs[0]) && preg_match('/\s(\d{3})\s/', $hdrs[0], $mm) ? (int)$mm[1] : 0;
 if ($code === 0) echo "  ~ local Apache not reachable — web check skipped\n";
 else ok($code === 403, "direct web request to a stamp file is refused (HTTP $code)");
 @unlink($probe);
@@ -284,7 +285,7 @@ $clean = static function (string $name, ?bool $colour = null) use ($st, $work) {
 };
 /** Share of opaque pixels whose colour is close to $hex (ink) vs grey/black (print). */
 $alphaAt = static function (string $png, int $x, int $y): int {
-    $im = imagecreatefrompng($png); $a = (imagecolorat($im, $x, $y) >> 24) & 127; imagedestroy($im); return $a;
+    $im = imagecreatefrompng($png); $a = (imagecolorat($im, $x, $y) >> 24) & 127; unset($im); return $a;
 };
 [$r, $e] = $clean('round_blue');
 ok($r && $r['colour_only'] && $r['w'] > 300, 'round blue stamp: found, coloured mode' . ($e ? " ($e)" : ''));
@@ -297,7 +298,7 @@ for ($y = 0; $y < imagesy($im); $y++) for ($x = 0; $x < imagesx($im); $x++) {
     if ((($x + $y) % 7) === 0) { if (((imagecolorat($im, $x, $y) >> 24) & 127) === 127) $gaps++; }
     elseif (((imagecolorat($im, $x, $y) >> 24) & 127) < 64) $inkPx++;
 }
-imagedestroy($im);
+unset($im);
 ok($inkPx > 500 && $gaps > 1000, 'preview has the see-through gaps, so it is useless as a stamp image');
 [$r] = $clean('over_text');
 ok($r && $r['colour_only'], 'stamp pressed over printed text: coloured mode chosen automatically');
@@ -308,7 +309,7 @@ for ($y = 0; $y < imagesy($im); $y += 2) for ($x = 0; $x < imagesx($im); $x += 2
     $opaque++; $rr = ($c >> 16) & 255; $gg = ($c >> 8) & 255; $bb = $c & 255;
     if (max($rr, $gg, $bb) - min($rr, $gg, $bb) < 25) $black++;
 }
-imagedestroy($im);
+unset($im);
 ok($opaque > 1000 && $black / max(1, $opaque) < 0.02, sprintf('black print under the stamp removed (%.1f%% grey of %d ink pixels)', 100 * $black / max(1, $opaque), $opaque));
 [$r] = $clean('black');
 ok($r && !$r['colour_only'] && hexdec(substr($r['ink'], 1, 2)) < 60, "black stamp: dark-ink mode, ink {$r['ink']}");
@@ -528,7 +529,7 @@ $SA = 'api/stamp/stamp.php';
 // Signatures: two of the staff user (one with its file missing), one of the admin, one with a path outside its folder.
 $sigDir = ROOT_DIR . '/uploads/signatures/' . $staffUid;
 @mkdir($sigDir, 0755, true);
-$png = imagecreatetruecolor(60, 20); imagepng($png, "$sigDir/zz_sig_ok.png"); imagedestroy($png);
+$png = imagecreatetruecolor(60, 20); imagepng($png, "$sigDir/zz_sig_ok.png"); unset($png);
 $insSig = $pdo->prepare("INSERT INTO user_signatures (user_id, signature_type, file_path, status) VALUES (?, ?, ?, ?)");
 $insSig->execute([$staffUid, 'drawn', "uploads/signatures/$staffUid/zz_sig_ok.png", 'active']);       $sigOk = (int)$pdo->lastInsertId();
 $insSig->execute([$staffUid, 'uploaded', "/uploads/signatures/$staffUid/zz_missing.png", 'active']);  $sigGone = (int)$pdo->lastInsertId();

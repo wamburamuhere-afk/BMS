@@ -1,6 +1,6 @@
 # Digital Stamp — Implementation Plan
 
-**Status:** APPROVED 2026-12-08 — Phases 0–5 done, Phase 6 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
+**Status:** APPROVED 2026-12-08 — All phases (0–6) done — PR into develop · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
 
 ## 1. Goal
 
@@ -281,6 +281,14 @@ push and open one PR into `develop` at the end. `changelog.md` updated at commit
   see. Searching all records: details shown only when the file matches; download only with history rights.
   Every check is logged.
 - `?tab=history` opens the history tab (the admins' notice links there).
+
+### 10.4 Phase 6 as built (2026-12-09)
+- Security sweep: every API action checks rights; downloads and details only for records the user may see;
+  storage folders write their own deny-all guard; preview files are tied to the session.
+- PHP 8.5: `imagedestroy()` removed (deprecated; broke JSON replies when warnings are shown).
+- Server needs: Node.js (any recent LTS) reachable as `node` on PATH, `/usr/bin/node`, or `BMS_NODE_BIN`;
+  `proc_open` enabled. Without them the page explains it and nothing is saved.
+- CI: `tests/test_digital_stamp_geom_cli.php` runs in php-lint.yml (the other suites need a database).
 
 ## 11. Test checklist (no gaps)
 

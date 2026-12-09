@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-09 — Digital Stamp Phase 6: hardening
+- Files: core/digital_stamp_engine.php, core/stamp_cleaner.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, .github/workflows/php-lint.yml, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_engine_cli.php, tests/helpers/make_test_stamps.php, tests/helpers/make_test_docs.cjs, digital_stamp_plan.md
+- PHP 8.5 (live server): removed imagedestroy() calls (deprecated in 8.5, no effect since 8.0); with warnings shown, the notice broke the JSON reply and stamping failed. Test header read made 8.5-safe.
+- CI: the placement-maths test (no database) now runs in php-lint.yml.
+- Tab and pill labels stayed white on white while hovered (global top-menu hover rule): fixed on the stamping and Library pages.
+- New tests: 300-page limit (300 stamped, 301 refused), stamps kept for chosen people (on the list = allowed), engine crash half-way (polite error, nothing saved or left on disk, next stamping works). Engine suite 160 checks; all suites pass on PHP 8.3 and 8.5.
+
 ## 2026-12-09 — Digital Stamp Phase 5: Stamped Documents history + Check a copy
 - Files: api/stamp/history.php (new), assets/js/digital_stamp_history.js (new), app/constant/document/digital_stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php, digital_stamp_plan.md
 - Stamped Documents tab: reference, document, stamps used, pages, who, when; filters by period, stamp and person; search; newest first; gear menu with Download stamped copy, Download original, Details, Check a copy. Phone: cards with the same menu.
