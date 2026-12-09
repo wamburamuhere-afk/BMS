@@ -48,6 +48,9 @@ if (!function_exists('renderSuperadminHeader')) {
                . '<i class="bi ' . $icon . ' me-1"></i>' . $label . '</a></li>';
         };
         ?>
+        <!-- Phone-only table layouts (mobile_view_plan.md); desktop is unchanged. -->
+        <link rel="stylesheet" href="<?= htmlspecialchars(saUrl('assets/css/bms-mobile.css'), ENT_QUOTES, 'UTF-8') ?>?v=<?= @filemtime(__DIR__ . '/../assets/css/bms-mobile.css') ?>">
+        <script src="<?= htmlspecialchars(saUrl('assets/js/bms-mobile-tables.js'), ENT_QUOTES, 'UTF-8') ?>?v=<?= @filemtime(__DIR__ . '/../assets/js/bms-mobile-tables.js') ?>"></script>
         <style>
             .sa-header-wrapper { position: sticky; top: 0; z-index: 1030; box-shadow: 0 4px 15px rgba(0,0,0,.15); font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
             .sa-top-bar { background: linear-gradient(135deg, #0a3d8f 0%, #0b5ed7 100%); padding: 7px 0; }
