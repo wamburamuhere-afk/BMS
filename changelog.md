@@ -1,5 +1,57 @@
 # BMS Changelog
 
+## 2026-12-09 — Digital Stamp Phase 6: hardening
+- Files: core/digital_stamp_engine.php, core/stamp_cleaner.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, .github/workflows/php-lint.yml, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_engine_cli.php, tests/helpers/make_test_stamps.php, tests/helpers/make_test_docs.cjs, digital_stamp_plan.md
+- PHP 8.5 (live server): removed imagedestroy() calls (deprecated in 8.5, no effect since 8.0); with warnings shown, the notice broke the JSON reply and stamping failed. Test header read made 8.5-safe.
+- CI: the placement-maths test (no database) now runs in php-lint.yml.
+- Tab and pill labels stayed white on white while hovered (global top-menu hover rule): fixed on the stamping and Library pages.
+- New tests: 300-page limit (300 stamped, 301 refused), stamps kept for chosen people (on the list = allowed), engine crash half-way (polite error, nothing saved or left on disk, next stamping works). Engine suite 160 checks; all suites pass on PHP 8.3 and 8.5.
+
+## 2026-12-09 — Digital Stamp Phase 5: Stamped Documents history + Check a copy
+- Files: api/stamp/history.php (new), assets/js/digital_stamp_history.js (new), app/constant/document/digital_stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php, digital_stamp_plan.md
+- Stamped Documents tab: reference, document, stamps used, pages, who, when; filters by period, stamp and person; search; newest first; gear menu with Download stamped copy, Download original, Details, Check a copy. Phone: cards with the same menu.
+- Staff see their own records; those with the Library view right see everyone's.
+- Details: every stamp placed (page, size, tilt, ink, date, signature) and both SHA-256 fingerprints.
+- Check a copy (own right): upload a file; BMS says whether it is exactly the stamped copy (when, by whom), the original before stamping, or different. The file is never kept; every check is logged.
+- The admins' "Document stamped" notice opens the history tab.
+- Tests: 152 checks (Phase 4 + 5).
+
+## 2026-12-09 — Digital Stamp Phase 4: server stamping engine
+- Files: core/digital_stamp_engine.php (new), scripts/stamp_pdf.cjs (new), api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php (new), tests/helpers/make_test_docs.cjs (new), tests/helpers/inspect_stamped.cjs (new), digital_stamp_plan.md
+- "Stamp document" now makes the stamped PDF: each stamp at the exact place, size and tilt shown on screen, on pages of any size, turned (/Rotate) or cropped; multiply ink, ink strength, slightly uneven ink per document; date in the stamp's date area; the user's own signature over the stamp.
+- Photos (JPG/PNG) become an A4 page, shown upright even when the phone stored them sideways.
+- Original and stamped copy kept in the protected folder with SHA-256 fingerprints; record + placements written in one transaction with a gap-free reference (PREFIX-STP-0001); nothing left behind on any failure.
+- Downloads: own documents, or everyone's for those who may see all history; original too.
+- Refused with clear messages: other/archived/not-allowed stamps, staff resizing, pages the document does not have, odd values, someone else's signature, locked/damaged/fake files, over 25 MB. A server without Node tells admins "server setup needed".
+- Activity log; admins notified in-app when a non-admin stamps.
+- Tests: 88 engine checks (placement verified by reading the PDF back with pdf.js).
+
+## 2026-12-09 — Digital Stamp Phase 3: stamping screen
+- Files: app/constant/document/digital_stamp.php, assets/js/digital_stamp.js, assets/js/digital_stamp_geom.js, core/digital_stamp_geom.php, api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_geom_cli.php, digital_stamp_plan.md
+- Choose a PDF, JPG or PNG (25 MB / 300 pages); refused with clear messages: Word files, damaged, password, locked PDFs, fake files; a warning before stamping a digitally signed PDF.
+- Page viewer with thumbnails, zoom and page arrows; stamps shown at real size with tilt and ink strength; drag with mouse or finger, 9 position buttons, resize for managers only; pages: this, all, first, last or a list (1, 3, 5-7); date in the stamp's date area; the user's own signature over the stamp; several stamps on one document; last position remembered per stamp.
+- Phone: settings in a bottom sheet, sticky action bar, page fits the width.
+- Placement maths shared by the screen (JS) and the server (PHP), tested to give identical answers.
+- Tests: 192 checks in the main suite, 39 geometry checks (no database).
+
+## 2026-12-09 — Digital Stamp Phase 2: Stamp Library
+- Files: core/stamp_cleaner.php, core/digital_stamp.php, api/stamp/library.php, app/constant/document/digital_stamp_library.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, tests/helpers/make_test_stamps.php
+- Stamp cleaner: removes the paper from a photo/scan of a stamp and keeps the real ink colour; "coloured ink only" drops black print under a stamp; honours phone rotation; finds the stamp in a big photo first; fits a 128 MB memory limit; clear messages for blank, tiny or non-image files.
+- Library page: stamp cards (In use / Archived), gear menu, add in 3 steps (photo, before/after, details: real width in mm with a life-size view, ink strength, date area drawn on the stamp, who may use it), edit, archive/restore; phone layout; Swahili.
+- API: list, previews only (the real stamp image never reaches a browser), upload/re-run bound to the session, save with full checks, archive/restore, activity log; module switch, rights and CSRF on every request.
+- Tests: 169 checks (cleaner on synthetic stamps, rights, CSRF, validation, create/edit/archive/restore).
+
+## 2026-12-08 — Digital Stamp Phase 1: foundation
+- Files: core/digital_stamp_schema.php, core/digital_stamp.php, migrations/2026_12_08_digital_stamp_legacy_db.php, migrations/tenant/2026_12_08_digital_stamp.php, core/feature_registry.php, core/permissions.php, core/route_aliases.php, core/help_nav.php, core/tenant_quotas.php, roots.php, header.php, lang/sw.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, schema/tenant_*.sql, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, digital_stamp_plan.md
+- Tables company_stamps, company_stamp_users, stamped_documents, stamped_document_marks; rights digital_stamp / digital_stamp_manage / digital_stamp_verify (Documents, admins only by default); event digital_stamp.used with an admins in-app rule.
+- Switched with E-Signature (page keys + api/stamp/); Docs menu and side menu item; storage folders deny all web access; stamp files count toward the storage quota.
+- New-company template rebuilt (also records 2026_12_02_remove_mm_leftover_accounts, which it had missed).
+
+## 2026-12-08 — Digital Stamp: plan + Phase 0 (PDF engine decision)
+- Files: digital_stamp_plan.md
+- Plan for a Digital Stamp page (company stamp library, stamp uploaded PDFs on chosen pages, history, check a copy), switched with E-Signature.
+- Phase 0: free FPDI could not read 114 of 164 local PDFs (Word exports); bundled pdf-lib stamped all 164. Engine = small Node script called from PHP. Production server checked: proc_open allowed, Node 18.19.1 installed.
+
 ## 2026-12-09 — Fix: Purchase Returns Supplier column showed raw HTML tags
 - Files: assets/js/tables/bms-purchase-returns-table.js, app/bms/purchase/purchase_returns.php, tests/test_purchase_returns_supplier_html_cli.php
 - Cause: the API sends supplier_name as safe HTML, but the table and card code ran caseFormatJs() over the whole string, which escaped the tags and title-cased them ("<Strong>Fine</Strong><Br>…"). Added htmlCase(), which applies the display-case rule to the text only and keeps the markup (names stay escaped). Also fixes the Purchase Returns tab on supplier details (same script). The page title row now wraps on phones.

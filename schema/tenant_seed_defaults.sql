@@ -607,6 +607,24 @@ LOCK TABLES `collection_strategy_templates` WRITE;
 UNLOCK TABLES;
 
 --
+-- Dumping data for table `company_stamp_users`
+--
+
+LOCK TABLES `company_stamp_users` WRITE;
+/*!40000 ALTER TABLE `company_stamp_users` DISABLE KEYS */;
+/*!40000 ALTER TABLE `company_stamp_users` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `company_stamps`
+--
+
+LOCK TABLES `company_stamps` WRITE;
+/*!40000 ALTER TABLE `company_stamps` DISABLE KEYS */;
+/*!40000 ALTER TABLE `company_stamps` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
 -- Dumping data for table `compliance_documents`
 --
 
@@ -1898,6 +1916,7 @@ UNLOCK TABLES;
 
 LOCK TABLES `notification_events` WRITE;
 /*!40000 ALTER TABLE `notification_events` DISABLE KEYS */;
+INSERT INTO `notification_events` (`event_key`, `title`, `description`, `module`, `page_key`, `required_verb`, `default_severity`, `scope_aware`, `is_active`, `created_at`) VALUES ('digital_stamp.used','Document stamped','A staff member who is not an admin stamped a document with a company stamp','Documents','digital_stamp_manage','view','medium',0,1,'2026-12-08 23:57:41');
 INSERT INTO `notification_events` (`event_key`, `title`, `description`, `module`, `page_key`, `required_verb`, `default_severity`, `scope_aware`, `is_active`, `created_at`) VALUES ('field_visit.follow_up_due','Customer visit follow-up due','A customer visit follow-up is due in 2 days, tomorrow, today, or was missed yesterday','Customer Visits','field_visits','view','medium',0,1,'2026-10-28 23:37:52');
 INSERT INTO `notification_events` (`event_key`, `title`, `description`, `module`, `page_key`, `required_verb`, `default_severity`, `scope_aware`, `is_active`, `created_at`) VALUES ('module_request_decided','Module request approved or declined','Notifies company admins when a superadmin decides a module access request.','Settings','available_modules','view','high',0,1,'2026-10-27 04:33:27');
 INSERT INTO `notification_events` (`event_key`, `title`, `description`, `module`, `page_key`, `required_verb`, `default_severity`, `scope_aware`, `is_active`, `created_at`) VALUES ('pos_credit.due_soon','Credit sale due soon','A POS credit sale is due for repayment within 3 days, or is due today.','POS','pos','view','medium',1,1,'2026-10-27 04:33:35');
@@ -1972,6 +1991,7 @@ INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`,
 INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (23,'restaurant.kitchen_ready','record_owner',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:26','2026-11-14 03:14:26');
 INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (24,'restaurant.stock_request','permission',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:27','2026-11-14 03:14:27');
 INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (25,'restaurant.stock_request_answered','record_owner',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:27','2026-11-14 03:14:27');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (26,'digital_stamp.used','admins',NULL,0,1,'immediate',1,NULL,'2026-12-08 23:57:41','2026-12-08 23:57:41');
 /*!40000 ALTER TABLE `notification_rules` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -2315,6 +2335,9 @@ INSERT INTO `permissions` (`permission_id`, `permission_name`, `page_key`, `page
 INSERT INTO `permissions` (`permission_id`, `permission_name`, `page_key`, `page_name`, `description`, `module_id`, `module_name`, `created_at`, `is_hidden`) VALUES (245,'','restaurant_orders','Restaurant Orders','Take table orders and send them to the kitchen (create/edit), cancel items the kitchen has not started (delete), confirm orders to the kitchen and approve cancelling food already cooking (approve).',NULL,'Settings','2026-11-14 03:14:25',0);
 INSERT INTO `permissions` (`permission_id`, `permission_name`, `page_key`, `page_name`, `description`, `module_id`, `module_name`, `created_at`, `is_hidden`) VALUES (246,'','kitchen_display','Kitchen Screen','See kitchen orders (view) and move them Preparing → Ready (edit).',NULL,'Settings','2026-11-14 03:14:25',0);
 INSERT INTO `permissions` (`permission_id`, `permission_name`, `page_key`, `page_name`, `description`, `module_id`, `module_name`, `created_at`, `is_hidden`) VALUES (247,'','restaurant_costing','Restaurant Costs & Profit','See buying prices, recipe costs and gross profit on the restaurant Menu, recipes and reports (view). Without it, staff see selling prices only.',NULL,'Settings','2026-11-14 03:14:26',0);
+INSERT INTO `permissions` (`permission_id`, `permission_name`, `page_key`, `page_name`, `description`, `module_id`, `module_name`, `created_at`, `is_hidden`) VALUES (248,'','digital_stamp','Digital Stamp','Stamp uploaded documents with company stamps this user may use, at their default size; see own stamping history',NULL,'Documents','2026-12-08 23:57:41',0);
+INSERT INTO `permissions` (`permission_id`, `permission_name`, `page_key`, `page_name`, `description`, `module_id`, `module_name`, `created_at`, `is_hidden`) VALUES (249,'','digital_stamp_manage','Digital Stamp Library','Upload, edit and archive company stamps, choose who may use each, resize stamps on documents, see everyone\'s stamping history',NULL,'Documents','2026-12-08 23:57:41',0);
+INSERT INTO `permissions` (`permission_id`, `permission_name`, `page_key`, `page_name`, `description`, `module_id`, `module_name`, `created_at`, `is_hidden`) VALUES (250,'','digital_stamp_verify','Digital Stamp Check','Check whether a file is exactly the copy that was stamped',NULL,'Documents','2026-12-08 23:57:41',0);
 /*!40000 ALTER TABLE `permissions` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3802,6 +3825,8 @@ INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (1
 INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (114,'2026_11_11_pos_return_credit.php','2026-11-14 03:14:27');
 INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (115,'2026_11_14_pos_line_unit_cost.php','2026-11-14 03:14:27');
 INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (116,'2026_11_14_product_edit_stock_sync.php','2026-11-14 08:01:42');
+INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (117,'2026_12_02_remove_mm_leftover_accounts.php','2026-12-08 23:57:40');
+INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (118,'2026_12_08_digital_stamp.php','2026-12-08 23:57:41');
 /*!40000 ALTER TABLE `schema_migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3893,6 +3918,24 @@ UNLOCK TABLES;
 LOCK TABLES `sms_templates` WRITE;
 /*!40000 ALTER TABLE `sms_templates` DISABLE KEYS */;
 /*!40000 ALTER TABLE `sms_templates` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `stamped_document_marks`
+--
+
+LOCK TABLES `stamped_document_marks` WRITE;
+/*!40000 ALTER TABLE `stamped_document_marks` DISABLE KEYS */;
+/*!40000 ALTER TABLE `stamped_document_marks` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `stamped_documents`
+--
+
+LOCK TABLES `stamped_documents` WRITE;
+/*!40000 ALTER TABLE `stamped_documents` DISABLE KEYS */;
+/*!40000 ALTER TABLE `stamped_documents` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
