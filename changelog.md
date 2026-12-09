@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 0 (foundation) + plan with Smart POS decisions
+- Files: mobile_view_plan.md (new), assets/css/bms-mobile.css (new), assets/js/bms-mobile-tables.js (new), header.php, core/superadmin_ui.php, tests/test_mobile_view_cli.php (new), tests/mobile_view_pages.inc.php (new)
+- Phone-only table layouts (stacked rows, row cards, fit) that pages opt into with a class; every CSS rule is inside @media (max-width: 767.98px) and the JS does nothing on desktop. No page uses them yet, so nothing visible changes (desktop and phone pixel-diffs identical to main).
+- Plan records the owner's Smart POS review: 37 of 40 Smart POS screens stay exactly as they are; only Z-Report, POS Settings tills list and Supplier Expenses tab may change on phones.
+- header.php: window.BMS_T gains 'Actions' so the actions column is found in Swahili.
+
 ## 2026-12-08 — test: Document Expiry header check follows the translation
 - Files: tests/test_document_expiry_cli.php, tests/test_quotation_customer_box.php
 - The Library column header is now t('Expiry'); the test still expected the plain English tag and failed the PHP Lint Check.
