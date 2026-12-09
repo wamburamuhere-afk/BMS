@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 4/5 (part 2): budget report + AI usage on phones
+- Files: app/bms/operations/project_budget_report.php, app/constant/settings/ai_settings.php, tests/mobile_view_pages.inc.php
+- Project Budget Analysis report gets a viewport tag (it rendered at 980px on phones), a phone-only layout and cards for the category table. Settings > AI usage table shows as cards. Desktop pixel-identical; print unchanged.
+
 ## 2026-12-09 — Mobile view Phase 4/5 (part 1): superadmin tables on phones
 - Files: app/superadmin/support.php, activity.php, backups.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/mobile_view_pages.inc.php
 - Support inbox, Activity Log and Backups tables show as phone cards. Card cells now use border-box (DataTables forces content-box, which made cards wider than the screen) and a text column headed "Action" is no longer mistaken for a buttons column. Desktop pixel-identical.

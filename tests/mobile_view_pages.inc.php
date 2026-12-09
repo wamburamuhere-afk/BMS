@@ -51,4 +51,6 @@ return [
     'app/superadmin/support.php' => [['table table-hover align-middle', 'bms-cards-mobile']],
     'app/superadmin/activity.php' => [['id="activityTable"', 'bms-cards-mobile']],
     'app/superadmin/backups.php' => [['id="backupTable"', 'bms-cards-mobile'], ['id="failTable"', 'bms-cards-mobile']],
+    'app/bms/operations/project_budget_report.php' => [['table bms-cards-mobile', 'bms-cards-mobile']],
+    'app/constant/settings/ai_settings.php' => [['table table-sm table-hover mb-0 align-middle', 'bms-cards-mobile']],
 ];
