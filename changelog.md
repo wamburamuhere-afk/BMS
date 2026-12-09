@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-09 — Fix: Purchase Returns Supplier column showed raw HTML tags
+- Files: assets/js/tables/bms-purchase-returns-table.js, app/bms/purchase/purchase_returns.php, tests/test_purchase_returns_supplier_html_cli.php
+- Cause: the API sends supplier_name as safe HTML, but the table and card code ran caseFormatJs() over the whole string, which escaped the tags and title-cased them ("<Strong>Fine</Strong><Br>…"). Added htmlCase(), which applies the display-case rule to the text only and keeps the markup (names stay escaped). Also fixes the Purchase Returns tab on supplier details (same script). The page title row now wraps on phones.
+
 ## 2026-12-09 — Mobile view Phase 6 (sweep): list pages whose action bar pushed the page wider than the phone
 - Files: invoices, cash_register, compliance_documents, document_library, bank_reconciliation, sales_orders, purchase_returns, inventory_valuation, payment_vouchers, received_invoices, tests/mobile_view_pages.inc.php
 - The Copy/Excel/Print + Show bar and the title/button rows wrap on phones (pages were 446-850px wide); payment voucher card buttons wrap; purchase return and received-invoice item popups use stacked rows. Phone-only classes and CSS; desktop pixel-identical.
