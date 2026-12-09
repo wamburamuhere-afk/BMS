@@ -641,8 +641,8 @@ foreach ($orders as $order) {
         </span>
     </div>
 
-    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-        <div class="d-flex align-items-center gap-3">
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none bms-wrap-mobile">
+        <div class="d-flex align-items-center gap-3 bms-wrap-mobile">
             <div class="btn-group shadow-sm border rounded-2 overflow-hidden">
                 <button type="button" class="btn btn-outline-primary fw-medium px-3 border-0" onclick="copyTable()">
                     <i class="bi bi-clipboard me-1"></i> <?= htmlspecialchars(t('Copy')) ?>

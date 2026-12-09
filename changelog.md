@@ -1,5 +1,21 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 6 (sweep): list pages whose action bar pushed the page wider than the phone
+- Files: invoices, cash_register, compliance_documents, document_library, bank_reconciliation, sales_orders, purchase_returns, inventory_valuation, payment_vouchers, received_invoices, tests/mobile_view_pages.inc.php
+- The Copy/Excel/Print + Show bar and the title/button rows wrap on phones (pages were 446-850px wide); payment voucher card buttons wrap; purchase return and received-invoice item popups use stacked rows. Phone-only classes and CSS; desktop pixel-identical.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 3): remaining app pages on phones (owner approved all pages, UI only)
+- Files: tenders, budget, e_signatures, user_roles, statutory_remittances, tender_view, reconciliation_details, petty_cash, payroll_settings, account_details, view_material_list, reps/daily_sales, sales_customer, stock_value, low_stock, tests/mobile_view_pages.inc.php
+- Tables show as phone cards or stacked rows; Petty Cash header and actions bar wrap (page was 563px wide); roles matrix keeps VIEW/CREATE/EDIT/DELETE headings on one line; reconciliation buttons wrap; daily sales report drops its fixed 900px minimum on phones. Classes and phone-only CSS only; desktop pixel-identical, print unchanged.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 2): budget report + AI usage on phones
+- Files: app/bms/operations/project_budget_report.php, app/constant/settings/ai_settings.php, tests/mobile_view_pages.inc.php
+- Project Budget Analysis report gets a viewport tag (it rendered at 980px on phones), a phone-only layout and cards for the category table. Settings > AI usage table shows as cards. Desktop pixel-identical; print unchanged.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 1): superadmin tables on phones
+- Files: app/superadmin/support.php, activity.php, backups.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/mobile_view_pages.inc.php
+- Support inbox, Activity Log and Backups tables show as phone cards. Card cells now use border-box (DataTables forces content-box, which made cards wider than the screen) and a text column headed "Action" is no longer mistaken for a buttons column. Desktop pixel-identical.
+
 ## 2026-12-09 — Mobile view Phase 3b: project page tables on phones
 - Files: app/bms/operations/project_view.php, includes/project_view/scripts/pv_js_09.php, pv_js_15.php, assets/css/bms-mobile.css, tests/mobile_view_pages.inc.php, mobile_view_plan.md
 - Planning, Attendance, Leaves and Project Staff tables fit the phone screen (stacked rows / cards; button rows wrap). Classes only; desktop and print unchanged.

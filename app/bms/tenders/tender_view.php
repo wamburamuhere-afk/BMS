@@ -203,7 +203,7 @@ $company_logo = getSetting('company_logo', '');
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0">
+                <table class="table table-hover align-middle mb-0 bms-cards-mobile">
                     <thead class="bg-light">
                         <tr class="small text-uppercase">
                             <th class="ps-3" width="60"><?= t('S/NO') ?></th>
@@ -324,7 +324,7 @@ $company_logo = getSetting('company_logo', '');
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-sm table-hover mb-0">
+                <table class="table table-sm table-hover mb-0 bms-cards-mobile">
                     <thead class="bg-light">
                         <tr class="small text-uppercase">
                             <th class="ps-3" width="180"><?= t('Date & Time') ?></th>

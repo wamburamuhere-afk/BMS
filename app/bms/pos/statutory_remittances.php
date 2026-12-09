@@ -217,7 +217,7 @@ $labels = ['paye' => 'PAYE (income tax)', 'nssf' => 'NSSF (pension)', 'sdl' => '
                 <div class="tab-pane fade" id="tab-summary" role="tabpanel">
                     <p class="small text-muted mb-2"><?= t('PAYE / NSSF / SDL') ?> — <?= caseFormat(date('M Y', strtotime($f_from.'-01'))) ?> to <?= caseFormat(date('M Y', strtotime($f_to.'-01'))) ?></p>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 bms-cards-mobile">
                             <thead class="table-light">
                                 <tr>
                                     <th class="ps-3" style="width:60px;"><?= htmlspecialchars(t('S/NO')) ?></th>

@@ -895,7 +895,7 @@ for ($year = $current_year - 2; $year <= $current_year + 3; $year++) {
                             <hr>
                             <h6 class="fw-bold mb-3"><i class="bi bi-list-check"></i> <?= t('Budget Breakdown (Items)') ?></h6>
                             <div class="border rounded overflow-hidden">
-                                <table class="table table-sm table-bordered mb-0" id="budgetItemsTable" style="table-layout: fixed; width: 100%;">
+                                <table class="table table-sm table-bordered mb-0 bms-stack-mobile" id="budgetItemsTable" style="table-layout: fixed; width: 100%;">
                                     <thead class="bg-light">
                                         <tr>
                                             <th style="width: 45px; white-space: nowrap;" class="text-center"><?= t('S/No') ?></th>

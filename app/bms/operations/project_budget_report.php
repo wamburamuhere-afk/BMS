@@ -132,9 +132,11 @@ try {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= t('Budget Analysis') ?> - <?= htmlspecialchars($project['project_name']) ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?= getUrl('assets/css/bms-mobile.css') ?>?v=<?= @filemtime(__DIR__ . '/../../../assets/css/bms-mobile.css') ?>">
     <style>
         body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f0f2f5; color: #1a1a1a; }
         .report-card { max-width: 1000px; margin: 40px auto; background: white; padding: 45px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.1); border: 1px solid #e0e0e0; }
@@ -148,6 +150,16 @@ try {
         .status-pill { padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
         .table thead th { background: #f1f2f6; color: #2d3436; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; border: none; padding: 15px; }
         .table tbody td { padding: 15px; vertical-align: middle; border-bottom: 1px solid #f1f2f6; }
+        /* Phone only (mobile_view_plan.md Phase 4). Desktop and print are unchanged. */
+        @media screen and (max-width: 767.98px) {
+            .report-card { margin: 0; padding: 16px; border-radius: 0; box-shadow: none; }
+            .header-top { flex-wrap: wrap; gap: 10px; }
+            .summary-box { padding: 16px; }
+            .summary-box .col-3 { width: 50%; }
+            .summary-box .col-3.border-end:nth-child(even) { border-right: 0 !important; }
+            .summary-box .h4 { font-size: 1.1rem; }
+            .report-main-title { font-size: 20px; }
+        }
         @media print {
             body { background: white; }
             .report-card { box-shadow: none; border: none; margin: 0; max-width: 100%; padding: 20px; }
@@ -229,7 +241,7 @@ try {
 
     <h5 class="fw-bold mb-4 mt-5"><i class="bi bi-list-check me-2 text-primary"></i><?= t('Category-wise Performance') ?></h5>
     <div class="table-responsive">
-        <table class="table">
+        <table class="table bms-cards-mobile">
             <thead>
                 <tr>
                     <th style="width: 50px;"><?= t('S/NO') ?></th>
@@ -308,5 +320,6 @@ try {
     </div>
 </div>
 
+<script src="<?= getUrl('assets/js/bms-mobile-tables.js') ?>?v=<?= @filemtime(__DIR__ . '/../../../assets/js/bms-mobile-tables.js') ?>"></script>
 </body>
 </html>

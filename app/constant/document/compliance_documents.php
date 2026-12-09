@@ -123,8 +123,8 @@ $compliance_categories = [
         <!-- Main Table -->
         <div class="col-lg-9">
             <!-- Actions Bar -->
-            <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-                <div class="d-flex align-items-center gap-3">
+            <div class="d-flex justify-content-between align-items-center mb-4 d-print-none bms-wrap-mobile">
+                <div class="d-flex align-items-center gap-3 bms-wrap-mobile">
                     <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
                         <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                         <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#complianceTable').DataTable().page.len(this.value).draw();">

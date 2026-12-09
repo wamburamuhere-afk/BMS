@@ -47,4 +47,28 @@ return [
     'app/bms/operations/project_view.php' => [['id="planningTable"', 'bms-stack-mobile']],
     'includes/project_view/scripts/pv_js_15.php' => [['table-hover align-middle border', 'bms-stack-mobile'], ['table-hover align-middle border', 'bms-cards-mobile']],
     'includes/project_view/scripts/pv_js_09.php' => [['table-hover align-middle border', 'bms-cards-mobile']],
+    // Phase 4/5 (superadmin pages)
+    'app/superadmin/support.php' => [['table table-hover align-middle', 'bms-cards-mobile']],
+    'app/superadmin/activity.php' => [['id="activityTable"', 'bms-cards-mobile']],
+    'app/superadmin/backups.php' => [['id="backupTable"', 'bms-cards-mobile'], ['id="failTable"', 'bms-cards-mobile']],
+    'app/bms/operations/project_budget_report.php' => [['table bms-cards-mobile', 'bms-cards-mobile']],
+    'app/constant/settings/ai_settings.php' => [['table table-sm table-hover mb-0 align-middle', 'bms-cards-mobile']],
+    // Phase 4/5 (main app pages)
+    'app/bms/tenders/tenders.php' => [['id="tender_staff_table"', 'bms-cards-mobile']],
+    'app/constant/accounts/budget.php' => [['id="budgetItemsTable"', 'bms-stack-mobile']],
+    'app/constant/document/e_signatures.php' => [['id="documentsSelectTable"', 'bms-cards-mobile']],
+    'app/constant/settings/user_roles.php' => [['id="accessLogTable"', 'bms-cards-mobile'], ['table table-hover table-sm align-middle mb-0', 'bms-fit-mobile']],
+    'app/bms/pos/statutory_remittances.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/tenders/tender_view.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile'], ['table table-sm table-hover mb-0', 'bms-cards-mobile']],
+    'app/constant/accounts/reconciliation_details.php' => [['id="matchTable"', 'bms-cards-mobile'], ['id="adjTable"', 'bms-cards-mobile']],
+    'app/bms/pos/payroll_settings.php' => [['table table-striped table-hover', 'bms-cards-mobile']],
+    'app/bms/invoice/reps/daily_sales.php' => [['table-stabilized', 'bms-cards-mobile']],
+    'app/bms/invoice/reps/sales_customer.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/invoice/reps/stock_value.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/invoice/reps/low_stock.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    'app/bms/purchase/view_material_list.php' => [['id="viewMatTable"', 'bms-cards-mobile']],
+    'app/constant/accounts/account_details.php' => [['table table-sm align-middle mb-0', 'bms-cards-mobile'], ['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    // Phase 6 sweep
+    'app/bms/purchase/purchase_returns.php' => [['id="returnItemsTable"', 'bms-stack-mobile'], ['id="editReturnItemsTable"', 'bms-stack-mobile']],
+    'app/bms/invoice/received_invoices.php' => [['id="itemsTable"', 'bms-stack-mobile']],
 ];

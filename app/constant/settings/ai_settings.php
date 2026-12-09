@@ -208,7 +208,7 @@ $providers = [
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-sm table-hover mb-0 align-middle">
+                <table class="table table-sm table-hover mb-0 align-middle bms-cards-mobile">
                     <thead class="table-light"><tr>
                         <th><?= t('When') ?></th><th><?= t('Feature') ?></th><th><?= t('Model') ?></th><th class="text-end"><?= t('Tokens') ?></th><th class="text-end"><?= t('Est. cost') ?></th><th><?= t('Status') ?></th>
                     </tr></thead>
