@@ -3,8 +3,8 @@
  * Phone view for plain tables (mobile_view_plan.md).
  *
  * Checks:
- *  1. assets/css/bms-mobile.css: every rule is inside @media (max-width: 767.98px),
- *     so the desktop view cannot change.
+ *  1. assets/css/bms-mobile.css: every rule is inside @media screen and (max-width: 767.98px),
+ *     so the desktop view and printing cannot change.
  *  2. assets/js/bms-mobile-tables.js does nothing on desktop.
  *  3. header.php and the superadmin header load both files.
  *  4. Every page in $pages has the phone class on the planned table(s).
@@ -31,7 +31,7 @@ for ($i = 0, $n = strlen($css); $i < $n; $i++) {
     if ($ch === '{') {
         if ($depth === 0) {
             $sel = trim($buf);
-            $blockOk[] = (bool) preg_match('~^@media\s*\(\s*max-width:\s*767\.98px\s*\)$~', $sel);
+            $blockOk[] = (bool) preg_match('~^@media\s+screen\s+and\s*\(\s*max-width:\s*767\.98px\s*\)$~', $sel);
             if (!end($blockOk)) $outside[] = $sel;
         }
         $depth++; $buf = '';
@@ -42,12 +42,12 @@ for ($i = 0, $n = strlen($css); $i < $n; $i++) {
     }
 }
 ok($depth === 0, 'bms-mobile.css braces balance');
-ok(count($blockOk) > 0 && $outside === [], 'every rule in bms-mobile.css is inside @media (max-width: 767.98px)' . ($outside ? ' — outside: ' . implode(' | ', $outside) : ''));
+ok(count($blockOk) > 0 && $outside === [], 'every rule in bms-mobile.css is inside @media screen and (max-width: 767.98px) (screen: printing keeps the desktop table)' . ($outside ? ' — outside: ' . implode(' | ', $outside) : ''));
 ok(trim(preg_replace('~@media[^{]*\{(?:[^{}]*\{[^{}]*\})*[^{}]*\}~s', '', $css)) === '', 'no stray declarations outside the media query');
 
 // ── 2. JS does nothing on desktop ─────────────────────────────────────
 $js = $src('assets/js/bms-mobile-tables.js');
-ok(strpos($js, "window.matchMedia('(max-width: 767.98px)')") !== false, 'JS uses the same phone breakpoint as the CSS');
+ok(strpos($js, "window.matchMedia('screen and (max-width: 767.98px)')") !== false, 'JS uses the same phone breakpoint as the CSS');
 ok(preg_match('~function labelTable\(table\) \{\s*if \(!MQ\.matches\) return;~', $js) === 1, 'labelTable() returns at once on desktop');
 ok(preg_match('~function labelAll\(root\) \{\s*if \(!MQ\.matches\) return;~', $js) === 1, 'labelAll() returns at once on desktop');
 ok(strpos($js, 'if (MQ.matches) { labelAll(document); startObserver(); }') !== false, 'the row observer only starts on a phone');

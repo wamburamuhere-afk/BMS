@@ -5,4 +5,7 @@
  * file => [ [needle inside the <table …> tag (id or a unique attribute), phone class], … ]
  */
 return [
+    // Phase S (owner-approved Smart POS changes, plan §S.2)
+    'app/bms/pos/zreport.php'                         => [['zr-stack', 'zr-stack']],
+    'app/constant/settings/pos_config_settings.php'   => [['id="registersTable"', 'bms-cards-mobile']],
 ];

@@ -333,7 +333,7 @@ $reg_warehouses = $pos_advanced_entitled ? warehousesForSelect($pdo) : [];
                     </div>
                     <p class="text-muted small"><?= t('Each till a cashier signs in at — its own receipt branding and cash-drawer reconciliation. Registers are never deleted (past shifts reference them), only deactivated.') ?></p>
                     <div id="registersTableWrap" class="table-responsive">
-                        <table class="table table-sm align-middle">
+                        <table id="registersTable" class="table table-sm align-middle bms-cards-mobile">
                             <thead>
                                 <tr><th><?= t('Name') ?></th><th><?= t('Code') ?></th><th><?= wLabel('Warehouse', 'Shop') ?></th><th><?= t('Location') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr>
                             </thead>

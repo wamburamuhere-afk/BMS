@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase S: owner-approved Smart POS phone fixes
+- Files: app/bms/pos/zreport.php, app/constant/settings/pos_config_settings.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Z-Report: viewport meta + phone-only style; transactions and "Recorded later" show as blocks on phones. Desktop and printed report unchanged (pixel-diff 1366/1920 and A4 print).
+- POS Settings: Registers / Tills list shows as cards on phones (#registersTable + bms-cards-mobile); Edit/Activate stay in each card.
+- Supplier Details Expenses tab: no change needed; the existing DataTable phone cards already show it.
+- bms-mobile.css / bms-mobile-tables.js now use 'screen and (max-width: 767.98px)' so printing keeps the desktop tables.
+
 ## 2026-12-09 — Mobile view Phase 0 (foundation) + plan with Smart POS decisions
 - Files: mobile_view_plan.md (new), assets/css/bms-mobile.css (new), assets/js/bms-mobile-tables.js (new), header.php, core/superadmin_ui.php, tests/test_mobile_view_cli.php (new), tests/mobile_view_pages.inc.php (new)
 - Phone-only table layouts (stacked rows, row cards, fit) that pages opt into with a class; every CSS rule is inside @media (max-width: 767.98px) and the JS does nothing on desktop. No page uses them yet, so nothing visible changes (desktop and phone pixel-diffs identical to main).
