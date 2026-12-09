@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-09 — Digital Stamp Phase 5: Stamped Documents history + Check a copy
+- Files: api/stamp/history.php (new), assets/js/digital_stamp_history.js (new), app/constant/document/digital_stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php, digital_stamp_plan.md
+- Stamped Documents tab: reference, document, stamps used, pages, who, when; filters by period, stamp and person; search; newest first; gear menu with Download stamped copy, Download original, Details, Check a copy. Phone: cards with the same menu.
+- Staff see their own records; those with the Library view right see everyone's.
+- Details: every stamp placed (page, size, tilt, ink, date, signature) and both SHA-256 fingerprints.
+- Check a copy (own right): upload a file; BMS says whether it is exactly the stamped copy (when, by whom), the original before stamping, or different. The file is never kept; every check is logged.
+- The admins' "Document stamped" notice opens the history tab.
+- Tests: 152 checks (Phase 4 + 5).
+
 ## 2026-12-09 — Digital Stamp Phase 4: server stamping engine
 - Files: core/digital_stamp_engine.php (new), scripts/stamp_pdf.cjs (new), api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php (new), tests/helpers/make_test_docs.cjs (new), tests/helpers/inspect_stamped.cjs (new), digital_stamp_plan.md
 - "Stamp document" now makes the stamped PDF: each stamp at the exact place, size and tilt shown on screen, on pages of any size, turned (/Rotate) or cropped; multiply ink, ink strength, slightly uneven ink per document; date in the stamp's date area; the user's own signature over the stamp.

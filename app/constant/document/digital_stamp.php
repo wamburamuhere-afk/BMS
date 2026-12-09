@@ -3,7 +3,7 @@
 // history of stamped documents (digital_stamp_plan.md §7.3, §7.4).
 // Rights: core/digital_stamp.php. Stamping screen: assets/js/digital_stamp.js
 // (placement maths shared with the server: assets/js/digital_stamp_geom.js).
-// The history tab is built in Phase 5.
+// History tab + "Check a copy": assets/js/digital_stamp_history.js, api/stamp/history.php.
 ob_start();
 $page_title = 'Digital Stamp';
 require_once __DIR__ . '/../../../roots.php';
@@ -15,12 +15,15 @@ includeHeader();
 $canStamp   = dstCanStamp();
 $canLibrary = dstCanSeeLibrary();
 $canResize  = dstCanResize();
+$canAll     = dstCanSeeAllHistory();
+$canVerify  = dstCanVerify();
+$openHistory = !$canStamp || (($_GET['tab'] ?? '') === 'history');
 $asset = static fn(string $p) => getUrl($p) . '?v=' . (int)@filemtime(ROOT_DIR . '/' . $p);
 ?>
 <style>
-    #dstPage .dst-drop { border: 2px dashed #b6c6e3; border-radius: .75rem; background: #f8fbff; padding: 2.5rem 1rem; text-align: center; transition: background .15s, border-color .15s; }
-    #dstPage .dst-drop.over { background: #e7f0ff; border-color: #0d6efd; }
-    #dstPage .dst-drop i.bi { font-size: 2.6rem; color: #0d6efd; }
+    #dstPage .dst-drop, #dshCheckDrop { border: 2px dashed #b6c6e3; border-radius: .75rem; background: #f8fbff; padding: 2.5rem 1rem; text-align: center; transition: background .15s, border-color .15s; }
+    #dstPage .dst-drop.over, #dshCheckDrop.over { background: #e7f0ff; border-color: #0d6efd; }
+    #dstPage .dst-drop i.bi, #dshCheckDrop i.bi { font-size: 2.6rem; color: #0d6efd; }
     #dstViewer { background: #e9edf3; border-radius: .5rem; overflow: auto; height: calc(100vh - 260px); min-height: 360px; position: relative; }
     #dstPageWrap { position: relative; margin: 12px auto; box-shadow: 0 2px 10px rgba(0,0,0,.18); background: #fff; }
     #dstPageWrap canvas { display: block; width: 100%; height: 100%; }
@@ -48,6 +51,10 @@ $asset = static fn(string $p) => getUrl($p) . '?v=' . (int)@filemtime(ROOT_DIR .
     #dstMarks .btn { min-width: 0 !important; }
     #dstPage .dst-tool .btn { min-width: 0 !important; }
     #dstBar { display: none; }
+    #dshTable td { vertical-align: middle; }
+    #dshTable-mobile-controls { display: none !important; }   /* phone cards: our Search box searches the whole history */
+    #dshDetails code, #dshCheckResult code { word-break: break-all; font-size: .75rem; }
+    #pane-history .btn, #dshDetails .btn { min-width: 0 !important; }
     @media (min-width: 992px) {
         #dstThumbs { flex-direction: column; overflow-x: hidden; overflow-y: auto; height: calc(100vh - 260px); min-height: 360px; align-items: center; }
         #dstPanel { position: sticky; top: 70px; }
@@ -77,17 +84,17 @@ $asset = static fn(string $p) => getUrl($p) . '?v=' . (int)@filemtime(ROOT_DIR .
     <ul class="nav nav-tabs mb-3" role="tablist">
         <?php if ($canStamp): ?>
         <li class="nav-item" role="presentation">
-            <button class="nav-link active" id="tab-stamp" data-bs-toggle="tab" data-bs-target="#pane-stamp" type="button" role="tab"><i class="bi bi-file-earmark-arrow-up me-1"></i><?= t('Stamp a Document') ?></button>
+            <button class="nav-link<?= $openHistory ? '' : ' active' ?>" id="tab-stamp" data-bs-toggle="tab" data-bs-target="#pane-stamp" type="button" role="tab"><i class="bi bi-file-earmark-arrow-up me-1"></i><?= t('Stamp a Document') ?></button>
         </li>
         <?php endif; ?>
         <li class="nav-item" role="presentation">
-            <button class="nav-link<?= $canStamp ? '' : ' active' ?>" id="tab-history" data-bs-toggle="tab" data-bs-target="#pane-history" type="button" role="tab"><i class="bi bi-clock-history me-1"></i><?= t('Stamped Documents') ?></button>
+            <button class="nav-link<?= $openHistory ? ' active' : '' ?>" id="tab-history" data-bs-toggle="tab" data-bs-target="#pane-history" type="button" role="tab"><i class="bi bi-clock-history me-1"></i><?= t('Stamped Documents') ?></button>
         </li>
     </ul>
 
     <div class="tab-content">
         <?php if ($canStamp): ?>
-        <div class="tab-pane fade show active" id="pane-stamp" role="tabpanel">
+        <div class="tab-pane fade<?= $openHistory ? '' : ' show active' ?>" id="pane-stamp" role="tabpanel">
 
             <!-- Loading the stamps this user may use -->
             <div id="dstLoading" class="text-center text-muted py-5"><span class="spinner-border spinner-border-sm me-2"></span><?= t('Loading…') ?></div>
@@ -258,9 +265,155 @@ $asset = static fn(string $p) => getUrl($p) . '?v=' . (int)@filemtime(ROOT_DIR .
             </div>
         </div>
         <?php endif; ?>
-        <div class="tab-pane fade<?= $canStamp ? '' : ' show active' ?>" id="pane-history" role="tabpanel"></div>
+        <div class="tab-pane fade<?= $openHistory ? ' show active' : '' ?>" id="pane-history" role="tabpanel">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body pb-2">
+                    <div class="row g-2 align-items-end">
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small mb-1" for="dshPeriod"><?= t('Period') ?></label>
+                            <select class="form-select form-select-sm" id="dshPeriod">
+                                <option value="all"><?= t('All time') ?></option>
+                                <option value="today"><?= t('Today') ?></option>
+                                <option value="7d"><?= t('Last 7 days') ?></option>
+                                <option value="30d"><?= t('Last 30 days') ?></option>
+                                <option value="month"><?= t('This month') ?></option>
+                                <option value="custom"><?= t('Choose dates…') ?></option>
+                            </select>
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2 dsh-custom d-none">
+                            <label class="form-label small mb-1" for="dshFrom"><?= t('From') ?></label>
+                            <input type="date" class="form-control form-control-sm" id="dshFrom">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2 dsh-custom d-none">
+                            <label class="form-label small mb-1" for="dshTo"><?= t('To') ?></label>
+                            <input type="date" class="form-control form-control-sm" id="dshTo">
+                        </div>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small mb-1" for="dshStamp"><?= t('Stamp') ?></label>
+                            <select class="form-select form-select-sm" id="dshStamp"><option value=""><?= t('All stamps') ?></option></select>
+                        </div>
+                        <?php if ($canAll): ?>
+                        <div class="col-6 col-md-3 col-xl-2">
+                            <label class="form-label small mb-1" for="dshUser"><?= t('Stamped by') ?></label>
+                            <select class="form-select form-select-sm" id="dshUser"><option value=""><?= t('Everyone') ?></option></select>
+                        </div>
+                        <?php endif; ?>
+                        <div class="col-12 col-md-6 col-xl">
+                            <label class="form-label small mb-1" for="dshSearch"><?= t('Search') ?></label>
+                            <input type="search" class="form-control form-control-sm" id="dshSearch" placeholder="<?= htmlspecialchars(t('Reference, document, stamp or person')) ?>">
+                        </div>
+                        <?php if ($canVerify): ?>
+                        <div class="col-12 col-md-auto">
+                            <button class="btn btn-sm btn-outline-primary w-100" type="button" id="dshCheckAny"><i class="bi bi-shield-check me-1"></i><?= t('Check a copy') ?></button>
+                        </div>
+                        <?php endif; ?>
+                    </div>
+                </div>
+                <div class="card-body pt-0 px-0 px-md-3">
+                    <div class="table-responsive">
+                    <table class="table table-hover align-middle w-100 mb-0" id="dshTable" data-actions-dropdown>
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th><?= t('Reference') ?></th>
+                                <th><?= t('Document') ?></th>
+                                <th><?= t('Stamps') ?></th>
+                                <th class="text-center"><?= t('Pages') ?></th>
+                                <th><?= t('Stamped by') ?></th>
+                                <th><?= t('Date') ?></th>
+                                <th class="text-end"><?= t('Actions') ?></th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
+
+<!-- Details of one stamped document -->
+<div class="modal fade" id="dshDetails" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-file-earmark-check me-2 text-primary"></i><span id="dshDTitle"><?= t('Stamped document') ?></span></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
+            </div>
+            <div class="modal-body" id="dshDBody"></div>
+            <div class="modal-footer flex-wrap" id="dshDFoot"></div>
+        </div>
+    </div>
+</div>
+
+<?php if ($canVerify): ?>
+<!-- Check a copy -->
+<div class="modal fade" id="dshCheck" tabindex="-1" aria-hidden="true" data-no-autoclose="true">
+    <div class="modal-dialog modal-dialog-centered modal-fullscreen-sm-down">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"><i class="bi bi-shield-check me-2 text-primary"></i><?= t('Check a copy') ?></h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="<?= htmlspecialchars(t('Close')) ?>"></button>
+            </div>
+            <div class="modal-body">
+                <p class="small text-muted mb-2" id="dshCheckFor"></p>
+                <p class="small mb-3"><?= t('Choose a file someone gave you. BMS compares its fingerprint with the copies stamped here. The file is not kept.') ?></p>
+                <label class="dst-drop d-block mb-0" id="dshCheckDrop" for="dshCheckFile" style="cursor:pointer;padding:1.5rem 1rem">
+                    <i class="bi bi-file-earmark-arrow-up d-block mb-1"></i>
+                    <span class="fw-semibold"><?= t('Choose file') ?></span> <span class="text-muted small"><?= t('or drop it here') ?></span>
+                    <div class="small text-muted mt-1" id="dshCheckName"></div>
+                </label>
+                <input type="file" id="dshCheckFile" class="d-none" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png">
+                <div id="dshCheckResult" class="mt-3"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal"><?= t('Close') ?></button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php endif; ?>
+
+<script src="<?= $asset('assets/js/digital_stamp_history.js') ?>"></script>
+<script>
+window.DSH_CFG = {
+    api: <?= json_encode(buildUrl('api/stamp/history.php')) ?>,
+    canAll: <?= $canAll ? 'true' : 'false' ?>,
+    canVerify: <?= $canVerify ? 'true' : 'false' ?>,
+    T: {
+        empty: <?= tj('No stamped documents yet.') ?>,
+        none: <?= tj('No matching stamped documents.') ?>,
+        loading: <?= tj('Loading…') ?>,
+        download: <?= tj('Download stamped copy') ?>,
+        original: <?= tj('Download original') ?>,
+        details: <?= tj('Details') ?>,
+        check: <?= tj('Check a copy') ?>,
+        you: <?= tj('You') ?>,
+        pages1: <?= tj('1 page') ?>, pagesN: <?= tj('%1 pages') ?>,
+        pagesLabel: <?= tj('Pages') ?>, page: <?= tj('Page') ?>, stamp: <?= tj('Stamp') ?>, size: <?= tj('Size') ?>, tilt: <?= tj('Tilt') ?>,
+        ink: <?= tj('Ink') ?>, date: <?= tj('Date') ?>, signature: <?= tj('Signature') ?>, yes: <?= tj('Yes') ?>, no: <?= tj('No') ?>,
+        reference: <?= tj('Reference') ?>, document: <?= tj('Document') ?>, stampedBy: <?= tj('Stamped by') ?>, stampedOn: <?= tj('Stamped on') ?>,
+        placements: <?= tj('Stamps placed') ?>,
+        fingerprints: <?= tj('Fingerprints (SHA-256)') ?>,
+        fpStamped: <?= tj('Stamped copy') ?>, fpOriginal: <?= tj('Original') ?>,
+        fpHelp: <?= tj('A fingerprint changes completely if even one character of the file changes. "Check a copy" compares it.') ?>,
+        missing: <?= tj('This file is no longer on the server.') ?>,
+        checkFor: <?= tj('Compared with %1 — %2') ?>,
+        checking: <?= tj('Checking…') ?>,
+        okTitle: <?= tj('This is exactly the stamped copy') ?>,
+        okText: <?= tj('Stamped on %1 by %2 (%3, %4).') ?>,
+        origTitle: <?= tj('This is the original, before stamping') ?>,
+        origText: <?= tj('It was stamped on %1 by %2 (%3, %4) — this file does not carry the stamp.') ?>,
+        diffTitle: <?= tj('This file is different from what was stamped') ?>,
+        diffText: <?= tj('It does not match the stamped copy on record. Even a copy that was printed, scanned or saved again counts as different — compare it by eye with the stamped copy.') ?>,
+        diffAny: <?= tj('No document stamped here matches this file. Even a copy that was printed, scanned or saved again counts as different.') ?>,
+        openRecord: <?= tj('Download the stamped copy on record') ?>,
+        tooBig: <?= tj('The file is larger than 30 MB.') ?>,
+        error: <?= tj('Something went wrong. Please try again.') ?>
+    }
+};
+</script>
 
 <?php if ($canStamp): ?>
 <script src="<?= $asset('assets/js/pdf.min.js') ?>"></script>

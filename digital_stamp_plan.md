@@ -1,6 +1,6 @@
 # Digital Stamp — Implementation Plan
 
-**Status:** APPROVED 2026-12-08 — Phases 0–4 done, Phase 5 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
+**Status:** APPROVED 2026-12-08 — Phases 0–5 done, Phase 6 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
 
 ## 1. Goal
 
@@ -268,6 +268,19 @@ push and open one PR into `develop` at the end. `changelog.md` updated at commit
 - Placement checked independently in tests: pdf.js reads the stamped PDF back
   (`tests/helpers/inspect_stamped.cjs`) — same numbers as the screen to 0.01 mm on 8 page shapes.
 - For Phase 5: the admins' notice links to `digital_stamp?tab=history` — the page must open that tab.
+
+### 10.3 Phase 5 as built (2026-12-09)
+- History: `api/stamp/history.php` (server-side DataTable; filters period / stamp / person; search by
+  reference, document, stamp or person), `assets/js/digital_stamp_history.js`. Own records with the
+  Digital Stamp view right; everyone's with the Library view right. Phone: cards from bms-mobile-cards.js
+  with `data-actions-dropdown` (whole gear menu kept); its extra search box is hidden (ours searches all).
+- Details window: every stamp placed (page, stamp, size, tilt, ink, date, signature) and both fingerprints.
+- Check a copy (`digital_stamp_verify`, used together with the Digital Stamp view right — the page itself
+  needs that right): only the SHA-256 of the file is used, the file is never kept. Results: exact stamped
+  copy / the original before stamping / different. Checked against one record: only records the user may
+  see. Searching all records: details shown only when the file matches; download only with history rights.
+  Every check is logged.
+- `?tab=history` opens the history tab (the admins' notice links there).
 
 ## 11. Test checklist (no gaps)
 

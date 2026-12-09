@@ -1,7 +1,9 @@
 <?php
 /**
  * tests/test_digital_stamp_engine_cli.php — Digital Stamp Phase 4: the server
- * stamping engine (digital_stamp_plan.md §8, §10 Phase 4).
+ * stamping engine (digital_stamp_plan.md §8, §10 Phase 4), and Phase 5: the
+ * Stamped Documents history and "Check a copy" (§7.4) — tested here because
+ * they need real stamped documents.
  *
  * Runs against the local database (not in GitHub CI, which has none) and needs
  * Node. Where every stamp lands is checked independently: the stamped PDF is
@@ -82,12 +84,12 @@ function grant(array $rights): void
  * Run the stamping API → [http code, body, json|null, headers].
  * $who = 'admin', or [rights] for the staff user, or ['as' => uid, rights...].
  */
-function api(string $method, array $params, $who, ?array $file = null, array $env = [], ?array $features = null): array
+function api(string $method, array $params, $who, ?array $file = null, array $env = [], ?array $features = null, string $target = 'api/stamp/stamp.php'): array
 {
     global $adminUid, $staffUid;
     $uid = $adminUid;
     if ($who !== 'admin') { $uid = (int)($who['as'] ?? $staffUid); unset($who['as']); grant($who); }
-    $args = [PHP_BINARY, '-d', 'xdebug.mode=off', __DIR__ . '/helpers/digital_stamp_request.php', 'api/stamp/stamp.php', (string)$uid, $method,
+    $args = [PHP_BINARY, '-d', 'xdebug.mode=off', __DIR__ . '/helpers/digital_stamp_request.php', $target, (string)$uid, $method,
              json_encode($params ?: new stdClass()), $features === null ? '' : json_encode($features),
              json_encode($file ? ['file' => $file] : new stdClass())];
     $envAll = $env ? array_merge(getenv(), $env) : null;
@@ -105,6 +107,17 @@ function stampDoc(string $path, string $name, array $marks, $who = 'admin', arra
     if (!empty($r[2]['success']) && preg_match('/id=(\d+)/', (string)$r[2]['download_url'], $m)) $made['docs'][] = (int)$m[1];
     return $r;
 }
+/** The history API. */
+function hist(string $method, array $params, $who, ?array $file = null, ?array $features = null): array
+{
+    return api($method, $params, $who, $file, [], $features, 'api/stamp/history.php');
+}
+/** The Digital Stamp page. */
+function page(array $params, $who): array
+{
+    return api('GET', $params, $who, null, [], null, 'app/constant/document/digital_stamp.php');
+}
+function refs(array $j): array { return array_map(fn($r) => $r['reference'], $j['data'] ?? []); }
 function docId(array $r): int { return preg_match('/id=(\d+)/', (string)($r[2]['download_url'] ?? ''), $m) ? (int)$m[1] : 0; }
 function inspect(string $pdf): array
 {
@@ -389,6 +402,153 @@ ok($c === 503 && str_contains((string)($j['message'] ?? ''), 'server setup neede
 [$c, , $j] = stampDoc("$D/one.pdf", 'x.pdf', [mark($sPlain, ['width_mm' => 45])], $stamper, ['BMS_NODE_BIN' => 'none']);
 ok($c === 503 && str_contains((string)($j['message'] ?? ''), 'tell your administrator'), "staff are asked to tell their administrator (HTTP $c)");
 ok(docFiles() === $filesBefore, 'nothing left on disk');
+
+// ─────────────────────────────────────────────────────────────────────────────
+section('Phase 5 · Stamped Documents history (list)');
+$ref1 = (string)$pdo->query("SELECT reference FROM stamped_documents WHERE stamped_id = $id1")->fetchColumn();
+$refStaff = (string)$pdo->query("SELECT reference FROM stamped_documents WHERE stamped_id = $staffDoc")->fetchColumn();
+$mine = $made['docs'];
+$list = static fn(array $p, $who) => hist('GET', array_merge(['action' => 'list', 'draw' => 7, 'start' => 0, 'length' => 100], $p), $who);
+[$c, , $j] = $list([], 'admin');
+ok($c === 200 && (int)($j['draw'] ?? 0) === 7, "admin: list answers (HTTP $c), echoes the draw counter");
+ok(in_array($ref1, refs($j), true) && in_array($refStaff, refs($j), true), "admin sees everyone's documents (own $ref1 and staff's $refStaff)");
+$row = array_values(array_filter($j['data'] ?? [], fn($r) => $r['reference'] === $ref1))[0] ?? [];
+ok(($row['title'] ?? '') === 'Mixed pages.pdf' && (int)($row['pages'] ?? 0) === 8 && (int)($row['marks'] ?? 0) === 12, 'a row has the document, pages and number of stamps placed');
+ok(str_contains((string)($row['stamps'] ?? ''), 'ZZ Engine Paid') && str_contains((string)($row['stamps'] ?? ''), 'ZZ Engine Received'), 'a row lists the stamps used');
+ok(!empty($row['mine']) && ($row['original_kind'] ?? '') === 'PDF' && str_contains((string)($row['download_url'] ?? ''), "id=$id1"), 'marked as own, original kind, download link');
+$at = array_column($j['data'] ?? [], 'at_iso');
+$sorted = $at; rsort($sorted);
+ok($at === $sorted, 'newest first by default');
+[$c, , $j] = $list([], $stamper);
+$staffRefs = refs($j);
+ok($c === 200 && in_array($refStaff, $staffRefs, true) && !in_array($ref1, $staffRefs, true), 'staff see only their own documents');
+ok((int)($j['recordsTotal'] ?? -1) === count($staffRefs), 'the total counts only their own too');
+[$c, , $j] = $list(['user_id' => $adminUid], $stamper);
+ok(!in_array($ref1, refs($j), true), "staff cannot see the admin's documents by asking for them (user filter ignored)");
+[$c, , $j] = $list(['user_id' => $staffUid], 'admin');
+ok(refs($j) && !array_diff(refs($j), $staffRefs), 'admin filter by person: only that person\'s documents');
+[$c, , $j] = $list(['stamp_id' => $sDate], 'admin');
+ok(in_array($ref1, refs($j), true) && !in_array($refStaff, refs($j), true), 'filter by stamp');
+[$c, , $j] = $list(['search' => ['value' => 'Invoice 1']], 'admin');
+ok(refs($j) === [$refStaff], 'search by document name');
+[$c, , $j] = $list(['search' => ['value' => $ref1]], 'admin');
+ok(refs($j) === [$ref1], 'search by reference');
+[$c, , $j] = $list(['search' => ['value' => 'Stamp Tester']], 'admin');
+ok(in_array($refStaff, refs($j), true) && !in_array($ref1, refs($j), true), 'search by person');
+[$c, , $j] = $list(['search' => ['value' => '%']], 'admin');
+ok((int)($j['recordsFiltered'] ?? -1) === 0, 'a "%" in the search is a plain character, not a wildcard');
+[$c, , $j] = $list(['period' => 'custom', 'from' => '2001-01-01', 'to' => '2001-12-31'], 'admin');
+ok((int)($j['recordsFiltered'] ?? -1) === 0, 'custom period with no documents: empty');
+[$c, , $j] = $list(['period' => 'today'], 'admin');
+ok(in_array($ref1, refs($j), true), 'period today includes today\'s documents');
+[$c, , $j] = $list(['period' => 'custom', 'from' => 'nonsense', 'to' => "2020-01-01' OR 1=1 --"], 'admin');
+ok($c === 200 && in_array($ref1, refs($j), true), 'bad dates are ignored safely');
+[$c, , $j] = $list(['order' => [['column' => 1, 'dir' => 'asc']], 'length' => 5000], 'admin');
+$r = refs($j); $s2 = $r; sort($s2);
+ok($c === 200 && $r === $s2 && count($r) <= 100, 'sort by reference; page length capped at 100');
+[$c, , $j] = $list(['order' => [['column' => "1; DROP TABLE x", 'dir' => 'sideways']]], 'admin');
+ok($c === 200 && is_array($j['data'] ?? null), 'odd sort values fall back safely');
+[$c] = $list([], []);
+ok($c === 403, "no right: refused (HTTP $c)");
+[$c] = $list([], ['digital_stamp' => ['view']]);
+ok($c === 200, 'the view right alone is enough to see one\'s own history');
+[$c] = hist('GET', ['action' => 'list'], 'admin', null, ['esignature' => false]);
+ok($c === 403, "module switched off: refused (HTTP $c)");
+[$c] = hist('GET', ['action' => 'nonsense'], 'admin');
+ok($c === 400, "unknown action: 400 (HTTP $c)");
+
+section('Phase 5 · filters and details');
+[$c, , $j] = hist('GET', ['action' => 'filters'], 'admin');
+$stampNames = array_column($j['stamps'] ?? [], 'name');
+ok($c === 200 && in_array('ZZ Engine Paid', $stampNames, true) && in_array('ZZ Engine Archived (archived)', $stampNames, true) === false, 'stamp list: active stamps; archived ones only when used');
+ok(in_array($staffUid, array_column($j['people'] ?? [], 'id'), true), 'admin gets the people who stamped');
+[$c, , $j] = hist('GET', ['action' => 'filters'], $stamper);
+ok($c === 200 && ($j['people'] ?? null) === [], 'staff get no people list');
+[$c, , $j] = hist('GET', ['action' => 'details', 'id' => $id1], 'admin');
+$rec = $j['record'] ?? [];
+ok($c === 200 && ($rec['reference'] ?? '') === $ref1 && count($rec['marks'] ?? []) === 12, 'details: the record and every stamp placed');
+ok(($rec['stamped_hash'] ?? '') === hash_file('sha256', $stamped) && ($rec['original_hash'] ?? '') === hash_file('sha256', "$D/mixed.pdf"), 'details show both fingerprints');
+$m0 = $rec['marks'][0] ?? [];
+ok(($m0['date'] ?? '') === '09 Dec 2026' && !empty($m0['signature']) && (int)($m0['ink'] ?? 0) === 90 && (float)($m0['tilt'] ?? 0) === -6.0, 'each stamp placed: date, signature, ink, tilt');
+ok(!empty($rec['stamped_on_disk']) && !empty($rec['original_on_disk']), 'files reported as present');
+[$c] = hist('GET', ['action' => 'details', 'id' => $id1], $stamper);
+ok($c === 404, "staff: someone else's details refused (HTTP $c)");
+[$c, , $j] = hist('GET', ['action' => 'details', 'id' => $staffDoc], $stamper);
+ok($c === 200 && ($j['record']['by'] ?? '') === 'Stamp Tester', 'staff: own details, with their name');
+[$c] = hist('GET', ['action' => 'details', 'id' => $id1], ['as' => $otherUid, 'digital_stamp' => ['view'], 'digital_stamp_manage' => ['view']]);
+ok($c === 200, "whoever may see everyone's history may see the details");
+
+section('Phase 5 · Check a copy');
+$verifier = ['digital_stamp' => ['view'], 'digital_stamp_verify' => ['view']];
+$filesCheck = docFiles();
+$logMax = (int)$pdo->query("SELECT COALESCE(MAX(id), 0) FROM activity_logs")->fetchColumn();
+$copy = "$work/copy.pdf"; copy($stamped, $copy);
+$check = static fn(string $path, $who, array $extra = []) => hist('POST', array_merge(['action' => 'verify'], $extra), $who, $path === '' ? null : ['path' => $path, 'name' => basename($path)]);
+[$c, , $j] = $check($copy, 'admin');
+ok($c === 200 && ($j['result'] ?? '') === 'stamped' && ($j['record']['reference'] ?? '') === $ref1, "the exact stamped copy is recognised ($ref1)");
+ok(($j['record']['by'] ?? '') !== '' && ($j['record']['at'] ?? '') !== '' && str_contains((string)($j['record']['download_url'] ?? ''), "id=$id1"), 'with who, when and the copy on record');
+ok(($j['fingerprint'] ?? '') === hash_file('sha256', $stamped), 'the fingerprint is shown');
+[$c, , $j] = $check("$D/mixed.pdf", 'admin');
+ok($c === 200 && ($j['result'] ?? '') === 'original' && ($j['record']['reference'] ?? '') !== '', 'the original before stamping is recognised as the original');
+$changed = "$work/changed.pdf"; file_put_contents($changed, file_get_contents($stamped) . "\n% one byte more\n");
+[$c, , $j] = $check($changed, 'admin');
+ok($c === 200 && ($j['result'] ?? '') === 'different' && !isset($j['record']), 'a copy changed by even one byte is different (nothing else revealed)');
+[$c, , $j] = $check($changed, 'admin', ['id' => $id1]);
+ok($c === 200 && ($j['result'] ?? '') === 'different' && ($j['record']['reference'] ?? '') === $ref1, 'checked against one record: different, and the record is named');
+[$c, , $j] = $check($copy, 'admin', ['id' => $staffDoc]);
+ok(($j['result'] ?? '') === 'different', 'the right file against the wrong record: different');
+[$c, , $j] = $check($copy, $verifier);
+ok($c === 200 && ($j['result'] ?? '') === 'stamped' && array_key_exists('download_url', $j['record'] ?? []) && $j['record']['download_url'] === null, "a checker who does not see everyone's history: told it matches, but gets no download");
+[$c] = $check($copy, $verifier, ['id' => $id1]);
+ok($c === 404, "a checker cannot name a record they cannot see (HTTP $c)");
+[$c] = $check($copy, ['digital_stamp' => ['view', 'create']]);
+ok($c === 403, "without the Check a copy right: refused (HTTP $c)");
+[$c] = $check($copy, ['digital_stamp_verify' => ['view']]);
+ok($c === 403, "the Check right without the Digital Stamp right: refused (HTTP $c)");
+[$c] = $check($copy, 'admin', ['__badcsrf' => 1]);
+ok($c === 419, "wrong CSRF token: refused (HTTP $c)");
+[$c] = hist('GET', ['action' => 'verify'], 'admin');
+ok($c === 405, "checking by GET: refused (HTTP $c)");
+[$c, , $j] = $check('', 'admin');
+ok($c === 422, "no file: refused (HTTP $c) — " . ($j['message'] ?? ''));
+$big31 = "$work/big31.pdf"; file_put_contents($big31, str_repeat('x', 31 * 1048576));
+[$c] = $check($big31, 'admin');
+ok($c === 413, "a file over 30 MB: refused (HTTP $c)");
+@unlink($big31);
+[$c] = hist('POST', ['action' => 'verify'], 'admin', ['path' => $copy, 'name' => 'x.pdf'], ['esignature' => false]);
+ok($c === 403, "module switched off: refused (HTTP $c)");
+$q = $pdo->prepare("SELECT COUNT(*) FROM activity_logs WHERE id > ? AND action = 'Digital Stamp' AND description LIKE 'Checked a copy%'");
+$q->execute([$logMax]);
+ok((int)$q->fetchColumn() >= 5, 'every check is written to the activity log');
+ok(docFiles() === $filesCheck, 'checked files are never kept (only the fingerprint is used)');
+
+section('Phase 5 · the page');
+[$c, $b] = page(['tab' => 'history'], 'admin');
+ok($c === 200 && str_contains($b, 'id="dshTable"') && str_contains($b, 'digital_stamp_history.js'), 'history table and its script');
+ok(str_contains($b, 'nav-link active" id="tab-history"') && !str_contains($b, 'nav-link active" id="tab-stamp"'), '?tab=history opens the history tab (the admins\' notice links there)');
+ok(str_contains($b, 'id="dshUser"') && str_contains($b, 'canAll: true'), 'admin: filter by person');
+ok(str_contains($b, 'id="dshCheckAny"') && str_contains($b, 'id="dshCheck"') && str_contains($b, 'canVerify: true'), 'admin: Check a copy');
+ok(str_contains($b, 'data-actions-dropdown'), 'phone cards keep the whole action menu');
+[$c, $b] = page([], 'admin');
+ok(str_contains($b, 'nav-link active" id="tab-stamp"'), 'without ?tab the stamping tab opens');
+[$c, $b] = page([], $stamper);
+ok($c === 200 && !str_contains($b, 'id="dshUser"') && str_contains($b, 'canAll: false') && !str_contains($b, 'id="dshCheck"'), 'staff: own history only, no person filter, no Check a copy');
+[$c, $b] = page([], ['digital_stamp' => ['view']]);
+ok($c === 200 && str_contains($b, 'nav-link active" id="tab-history"') && !str_contains($b, 'id="pane-stamp"'), 'view-only: the history tab opens, no stamping');
+[$c, $b] = page([], $verifier);
+ok(str_contains($b, 'id="dshCheck"') && str_contains($b, 'canVerify: true'), 'with the Check right: Check a copy is offered');
+[$c, $b] = page(['tab' => 'history', '__lang' => 'sw'], 'admin');
+ok(str_contains($b, 'Hakiki nakala') && str_contains($b, 'Mihuri yote') && str_contains($b, 'Muda wote'), 'history in Swahili');
+if ($node) {
+    exec(escapeshellarg($node) . ' --check ' . escapeshellarg(ROOT_DIR . '/assets/js/digital_stamp_history.js') . ' 2>&1', $o, $rc);
+    ok($rc === 0, 'assets/js/digital_stamp_history.js: valid JavaScript');
+}
+$js = file_get_contents(ROOT_DIR . '/assets/js/digital_stamp_history.js');
+preg_match_all('/\bT\.([a-zA-Z0-9]+)/', $js, $mm);
+[$c, $b] = page(['tab' => 'history'], 'admin');
+$cfg = substr($b, (int)strpos($b, 'window.DSH_CFG'));
+$missingT = array_values(array_filter(array_unique($mm[1]), fn($k) => !preg_match('/\b' . $k . ':\s*["\']/', $cfg)));
+ok($missingT === [], 'every message the history script uses is sent by the page' . ($missingT ? ': ' . implode(', ', $missingT) : ''));
 
 // ─────────────────────────────────────────────────────────────────────────────
 section('Phase 4 · photo orientation reader (no exif extension needed)');
