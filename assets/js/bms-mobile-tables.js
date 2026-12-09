@@ -20,7 +20,7 @@
     'use strict';
     if (window.bmsMobileTables) return;
 
-    var MQ = window.matchMedia('(max-width: 767.98px)');
+    var MQ = window.matchMedia('screen and (max-width: 767.98px)');
     var SEL = 'table.bms-stack-mobile, table.bms-cards-mobile';
     var SNO = ['s/no', 's/no.', 'sno', '#', 'no', 'no.', 'na.', 'sn', 's.no', 's.n', 'sr', 'sr no', 'serial'];
     var ACTION_WORDS = ['actions', 'action', 'manage', 'options', 'option', 'vitendo', 'kitendo', 'hatua'];
