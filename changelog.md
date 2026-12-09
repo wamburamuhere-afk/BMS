@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 4/5 (part 1): superadmin tables on phones
+- Files: app/superadmin/support.php, activity.php, backups.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/mobile_view_pages.inc.php
+- Support inbox, Activity Log and Backups tables show as phone cards. Card cells now use border-box (DataTables forces content-box, which made cards wider than the screen) and a text column headed "Action" is no longer mistaken for a buttons column. Desktop pixel-identical.
+
 ## 2026-12-09 — Mobile view Phase 3b: project page tables on phones
 - Files: app/bms/operations/project_view.php, includes/project_view/scripts/pv_js_09.php, pv_js_15.php, assets/css/bms-mobile.css, tests/mobile_view_pages.inc.php, mobile_view_plan.md
 - Planning, Attendance, Leaves and Project Staff tables fit the phone screen (stacked rows / cards; button rows wrap). Classes only; desktop and print unchanged.

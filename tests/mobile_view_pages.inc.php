@@ -47,4 +47,8 @@ return [
     'app/bms/operations/project_view.php' => [['id="planningTable"', 'bms-stack-mobile']],
     'includes/project_view/scripts/pv_js_15.php' => [['table-hover align-middle border', 'bms-stack-mobile'], ['table-hover align-middle border', 'bms-cards-mobile']],
     'includes/project_view/scripts/pv_js_09.php' => [['table-hover align-middle border', 'bms-cards-mobile']],
+    // Phase 4/5 (superadmin pages)
+    'app/superadmin/support.php' => [['table table-hover align-middle', 'bms-cards-mobile']],
+    'app/superadmin/activity.php' => [['id="activityTable"', 'bms-cards-mobile']],
+    'app/superadmin/backups.php' => [['id="backupTable"', 'bms-cards-mobile'], ['id="failTable"', 'bms-cards-mobile']],
 ];

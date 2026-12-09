@@ -87,6 +87,13 @@
         });
     }
 
+    // A column headed "Action" is only a buttons column when its cell really holds buttons (or is empty):
+    // an activity log's "Action" column is plain text.
+    function holdsActions(td) {
+        if (!norm(td.textContent) && !td.querySelector('img')) return true;
+        return !!td.querySelector('button, .btn, .dropdown, [data-bs-toggle]');
+    }
+
     function onlyButtons(td) {
         if (!td.children.length) return false;
         var text = norm(td.textContent);
@@ -121,7 +128,7 @@
                         td.classList.add('bms-cell-full');
                         td.setAttribute('data-label', '');
                     }
-                    if (ci === actionIdx || (!label && onlyButtons(td))) {
+                    if ((ci === actionIdx && holdsActions(td)) || (!label && onlyButtons(td))) {
                         td.classList.add('bms-cell-actions');
                     }
                     if (isCards && !td.classList.contains('bms-cell-full')) {
