@@ -220,7 +220,7 @@ $back_url = getUrl('lpos');
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0" id="itemsTable">
+                        <table class="table table-hover align-middle mb-0 bms-stack-mobile" id="itemsTable">
                             <thead class="bg-light text-uppercase small fw-bold">
                                 <tr>
                                     <th style="width: 50px;"><?= htmlspecialchars(t('S/NO')) ?></th>
@@ -395,7 +395,7 @@ $back_url = getUrl('lpos');
 </div>
 
 <!-- Floating Product Search Results -->
-<div id="productSearchResults" class="product-search-results shadow-lg border">
+<div id="productSearchResults" class="product-search-results bms-popup-mobile shadow-lg border">
     <div class="table-responsive">
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">

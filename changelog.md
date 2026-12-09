@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 2: item-line forms on phones
+- Files: app/bms/invoice/invoice_create.php, invoice_edit.php; app/bms/sales/sales_order_create.php, sales_order_edit.php, lpo/lpo_create.php, quotations/quotation_form.php, credit_notes/credit_note_create.php, credit_note_edit.php; app/bms/purchase/purchase_order_create.php, rfq_create.php, edit_nip_materials.php, debit_notes/debit_note_create.php, debit_note_edit.php; app/bms/grn/grn_create.php, grn_edit.php, dn_create.php, dn_outbound.php; app/constant/accounts/receive_payment.php; tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Item tables stack into one block per line on phones (labels from the column headers); the product-search popup spans the screen. Classes only: no column, button, id or field removed. Desktop unchanged (pixel-diff), invoice create saved from a phone.
+- Test script no longer mistakes JS text for HTML ids.
+
 ## 2026-12-09 — Mobile view Phase 1: pages that spilled off the phone screen
 - Files: app/constant/accounts/edit_journal.php, app/bms/operations/project_financial_report.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
 - Edit Journal: Debits/Credits rows stack on phones with a full-width Account dropdown (was squeezed to 'Se'). Saving unchanged (tested).

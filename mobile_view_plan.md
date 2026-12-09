@@ -250,6 +250,15 @@ phase: it fits at real phone width and the owner chose Keep. HR pages here are *
 | `constant/accounts/receive_payment.php` | `#allocTable` | the "Allocated / Unapplied" figures stay visible |
 | `crm/crm_import_leads.php` (customer/product import: kept, §S.1) | preview tables | Tool A read-only (preview = list); the mapping guide uses Tool C |
 
+**Phase 2 result (2026-12-09): DONE for 17 files.**
+- `bms-stack-mobile` added to the item table of: invoice_create/edit, sales_order_create/edit, quotation_form (quotation_create/edit), lpo_create, purchase_order_create, rfq_create, grn_create/edit, dn_create, dn_outbound, credit_note_create/edit, debit_note_create/edit, edit_nip_materials, receive_payment. `bms-popup-mobile` added to the product-search popup of invoice, sales order, quotation, LPO, PO and GRN forms (it spans the phone screen instead of a fixed 500px box).
+- Already fine on a phone, left alone: `sales_return_create`, `do_create`, `add_journal` (measured at 390px: nothing overflows).
+- Measured before/after at 390px: tables were 450-815px wide inside a 270-350px area; after the change no page scrolls sideways.
+- Real save on a phone: invoice_create (customer + warehouse + product from the popup + qty 2 → pending invoice 1,800 saved with 1 line; test invoice then removed). Edit Journal save was tested in Phase 1.
+- Desktop 1366/1920 pixel-identical on all 17 pages, apart from randomly generated document numbers (invoice/SO/quotation/GRN number).
+- **Not verified with real data (no suitable local record):** credit_note_edit, debit_note_edit (only *pending* notes can be edited; all local ones are paid), edit_nip_materials. They use the same table class and the same CSS as the verified credit_note_create/debit_note_create; check them once on a real pending note.
+- `tests/test_mobile_view_cli.php` fixed: it now reads only real HTML `id`/`name` attributes (it used to read JS text like `?id=`) and tolerates PHP `?>` inside a table tag.
+
 **What to keep on every form:** Select2 product search (full width), the Add Item button,
 row delete, live totals, tax lines, the Save/Draft buttons and the page's validation.
 **Test:** for each form, create **and** save a real record at 390px, then open it at

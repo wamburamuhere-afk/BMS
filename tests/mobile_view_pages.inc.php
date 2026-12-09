@@ -11,4 +11,23 @@ return [
     // Phase 1 (plan §2)
     'app/constant/accounts/edit_journal.php'          => [['id="debitTable"', 'bms-stack-mobile'], ['id="creditTable"', 'bms-stack-mobile']],
     'app/bms/operations/project_financial_report.php' => [['table-striped', 'bms-cards-mobile']],
+    // Phase 2 (plan §3): item-line forms
+    'app/bms/invoice/invoice_create.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/invoice/invoice_edit.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/sales/sales_order_create.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/sales/sales_order_edit.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/sales/lpo/lpo_create.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/purchase/purchase_order_create.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/purchase/rfq_create.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/grn/grn_create.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/grn/grn_edit.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/grn/dn_create.php' => [['id="dnItemsTable"', 'bms-stack-mobile']],
+    'app/bms/grn/dn_outbound.php' => [['id="dnItemsTable"', 'bms-stack-mobile']],
+    'app/bms/sales/credit_notes/credit_note_create.php' => [['id="cnItems"', 'bms-stack-mobile']],
+    'app/bms/sales/credit_notes/credit_note_edit.php' => [['table align-middle', 'bms-stack-mobile']],
+    'app/bms/purchase/debit_notes/debit_note_create.php' => [['table align-middle', 'bms-stack-mobile']],
+    'app/bms/purchase/debit_notes/debit_note_edit.php' => [['table align-middle', 'bms-stack-mobile']],
+    'app/bms/sales/quotations/quotation_form.php' => [['id="itemsTable"', 'bms-stack-mobile']],
+    'app/bms/purchase/edit_nip_materials.php' => [['id="editNipCompTableMain"', 'bms-stack-mobile']],
+    'app/constant/accounts/receive_payment.php' => [['id="allocTable"', 'bms-stack-mobile']],
 ];

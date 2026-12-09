@@ -150,7 +150,7 @@ $c_logo = get_setting('company_logo');
                                     <h6 class="fw-bold mb-0 text-uppercase small text-muted"><i class="bi bi-list-ul me-2"></i><?= t('Material Components') ?></h6>
                                 </div>
                                 <div class="table-responsive border rounded-3 shadow-sm overflow-hidden">
-                                    <table class="table table-hover align-middle mb-0" id="editNipCompTableMain">
+                                    <table class="table table-hover align-middle mb-0 bms-stack-mobile" id="editNipCompTableMain">
                                         <thead class="bg-light">
                                             <tr class="small text-uppercase">
                                                 <th style="width:5%" class="text-center py-3 ps-3">#</th>

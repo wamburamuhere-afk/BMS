@@ -70,7 +70,7 @@ foreach ($pages as $file => $tables) {
     foreach ($tables as $t) {
         [$needle, $cls] = $t;
         $found = false;
-        if (preg_match_all('~<table\b[^>]*>~i', $s, $m)) {
+        if (preg_match_all('~<table\b(?:\?>|[^>])*>~i', $s, $m)) {
             foreach ($m[0] as $tag) {
                 if (strpos($tag, $needle) !== false && strpos($tag, $cls) !== false) { $found = true; break; }
             }
@@ -88,8 +88,8 @@ if (!$haveGit) {
     echo "  SKIP  desktop guard (base $base not available)\n";
 } else {
     $count = function (string $s): array {
-        preg_match_all('~\bid=["\']([^"\'<>$]+)["\']~', $s, $ids);
-        preg_match_all('~\bname=["\']([^"\'<>$]+)["\']~', $s, $names);
+        preg_match_all('~(?<=\s)id=["\']([A-Za-z_][\w:.\-\[\]]*)["\']~', $s, $ids); // real HTML attributes only, not JS text like ?id='
+        preg_match_all('~(?<=\s)name=["\']([A-Za-z_][\w:.\-\[\]]*)["\']~', $s, $names);
         return [
             'th' => preg_match_all('~<th\b~i', $s),
             'td' => preg_match_all('~<td\b~i', $s),
