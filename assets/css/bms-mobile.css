@@ -19,6 +19,7 @@
    Helpers:
      .bms-popup-mobile   on a floating .product-search-results list: full phone width.
      .bms-mw-100         element with a fixed desktop width: full width on phones.
+     .bms-wrap-mobile    a title + buttons row (d-flex) that must wrap on phones.
    ========================================================================== */
 
 @media screen and (max-width: 767.98px) {
@@ -303,7 +304,30 @@
         padding: .35rem .4rem !important;
     }
 
+    /* A row of buttons (Present / Late / Absent...) inside a stacked cell must wrap, not run off the screen. */
+    table.bms-stack-mobile td .btn-group,
+    table.bms-cards-mobile td .btn-group {
+        flex-wrap: wrap;
+        max-width: 100%;
+        justify-content: flex-end;
+    }
+    table.bms-stack-mobile td .btn-group > .btn,
+    table.bms-cards-mobile td .btn-group > .btn {
+        flex: 0 1 auto;
+        border-radius: .375rem !important;
+        margin: 0 0 4px 4px !important;
+    }
+
     /* ---------- helpers ---------- */
+    /* A title + button row that cannot wrap and pushes the page wider than the phone. */
+    .bms-wrap-mobile {
+        flex-wrap: wrap !important;
+        gap: .5rem !important;
+        min-width: 0;
+    }
+    .bms-wrap-mobile > * { min-width: 0; }
+    .bms-wrap-mobile .btn.px-4 { padding-left: .75rem !important; padding-right: .75rem !important; }
+
     .bms-mw-100 {
         width: 100% !important;
         min-width: 0 !important;

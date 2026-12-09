@@ -411,7 +411,7 @@ $is_quote = isset($_GET['quote']) ? true : false;
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle" id="itemsTable">
+                            <table class="table table-hover align-middle bms-stack-mobile" id="itemsTable">
                                 <thead class="bg-light">
                                     <tr>
                                         <th width="5%"><?= htmlspecialchars(t('S/NO')) ?></th>
@@ -571,7 +571,7 @@ $is_quote = isset($_GET['quote']) ? true : false;
 </div>
 
 <!-- Floating Product Search Results -->
-<div id="productSearchResults" class="product-search-results shadow-lg border">
+<div id="productSearchResults" class="product-search-results bms-popup-mobile shadow-lg border">
     <div class="table-responsive">
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">

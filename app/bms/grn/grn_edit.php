@@ -395,7 +395,7 @@ function generate_grn_number() {
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table" id="itemsTable">
+                            <table class="table bms-stack-mobile" id="itemsTable">
                                 <thead>
                                     <tr>
                                         <th style="width: 50px;"><?= t('S/NO') ?></th>
@@ -588,7 +588,7 @@ function generate_grn_number() {
 </div>
 
 <!-- Floating Product Search Results -->
-<div id="productSearchResults" class="product-search-results shadow-lg border">
+<div id="productSearchResults" class="product-search-results bms-popup-mobile shadow-lg border">
     <div class="table-responsive">
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">
