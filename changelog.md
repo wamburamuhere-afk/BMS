@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-08 — Digital Stamp: plan + Phase 0 (PDF engine decision)
+- Files: digital_stamp_plan.md
+- Plan for a Digital Stamp page (company stamp library, stamp uploaded PDFs on chosen pages, history, check a copy), switched with E-Signature.
+- Phase 0: free FPDI could not read 114 of 164 local PDFs (Word exports); bundled pdf-lib stamped all 164. Engine = small Node script called from PHP. Production server checked: proc_open allowed, Node 18.19.1 installed.
+
 ## 2026-12-08 — test: Document Expiry header check follows the translation
 - Files: tests/test_document_expiry_cli.php, tests/test_quotation_customer_box.php
 - The Library column header is now t('Expiry'); the test still expected the plain English tag and failed the PHP Lint Check.
