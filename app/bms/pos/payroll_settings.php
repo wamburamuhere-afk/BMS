@@ -123,7 +123,7 @@ $tax_brackets = $tax_stmt->fetchAll(PDO::FETCH_ASSOC);
                     </div>
                     
                     <div class="table-responsive">
-                        <table class="table table-striped table-hover">
+                        <table class="table table-striped table-hover bms-cards-mobile">
                             <thead>
                                 <tr>
                                     <th><?= t('Bracket Name') ?></th>
