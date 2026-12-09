@@ -155,10 +155,11 @@ if (!function_exists('helpNavMenu')) {
         ]];
 
         $m[] = ['type' => 'group', 'label' => 'Docs',
-            'gate' => $any('document_library', 'document_templates', 'e_signatures', 'compliance_documents'), 'items' => [
+            'gate' => $any('document_library', 'document_templates', 'e_signatures', 'digital_stamp', 'compliance_documents'), 'items' => [
             ['document_library', 'document_library', 'Library', false],
             ['document_templates', 'document_templates', 'Templates', false],
             ['e_signatures', 'e_signatures', 'E-Sign', false],
+            ['digital_stamp', 'digital_stamp', 'Digital Stamp', false],
             ['compliance_documents', 'compliance_documents', 'Compliance', false],
         ]];
 

@@ -1781,7 +1781,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                              for a tenant with both features off. It now lives under Reports > Compliance
                              & Operations instead, so this menu fully disappears when its own features are off. -->
                         <?php
-                        $show_doc_mgmt = canView('document_library') || canView('document_templates') || canView('e_signatures');
+                        $show_doc_mgmt = canView('document_library') || canView('document_templates') || canView('e_signatures') || canView('digital_stamp');
                         $show_doc_compliance = canView('compliance_documents');
                         ?>
                         <?php ob_start(); ?>
@@ -1796,6 +1796,9 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php endif; ?>
                                 <?php if(canView('e_signatures')): ?>
                                 <li><a class="dropdown-item" href="<?= getUrl('e_signatures') ?>"><i class="bi bi-pen"></i> <?= t('E-Sign') ?></a></li>
+                                <?php endif; ?>
+                                <?php if(canView('digital_stamp')): ?>
+                                <li><a class="dropdown-item" href="<?= getUrl('digital_stamp') ?>"><i class="bi bi-patch-check"></i> <?= t('Digital Stamp') ?></a></li>
                                 <?php endif; ?>
                                 <?php endif; ?>
                                 <?php if($show_doc_compliance): ?>
