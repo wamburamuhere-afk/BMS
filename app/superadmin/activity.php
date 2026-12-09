@@ -74,7 +74,7 @@ try {
             </div>
 
             <div class="table-responsive">
-                <table id="activityTable" class="table table-sm align-middle" style="width:100%">
+                <table id="activityTable" class="table table-sm align-middle bms-cards-mobile" style="width:100%">
                     <thead>
                         <tr>
                             <th><?= t('Action') ?></th>

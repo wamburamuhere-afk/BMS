@@ -246,7 +246,7 @@ $export_role = ucwords($_SESSION['user_role'] ?? t('Staff'));
     <div class="card shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="viewMatTable">
+                <table class="table table-hover align-middle mb-0 bms-cards-mobile" id="viewMatTable">
                     <thead>
                         <tr>
                             <th class="text-center ps-3" style="width:6%"><?= t('S/NO') ?></th>

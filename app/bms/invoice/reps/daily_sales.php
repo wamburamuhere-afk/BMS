@@ -203,6 +203,8 @@ if (isset($_GET['ajax'])) {
     .col-revenue { width: 160px !important; min-width: 160px !important; }
     
     table.table-stabilized { table-layout: fixed !important; width: 100% !important; min-width: 900px !important; }
+    /* Phone only (mobile_view_plan.md Phase 5): the card layout replaces the 900px table. */
+    @media screen and (max-width: 767.98px) { table.table-stabilized.bms-cards-mobile { min-width: 0 !important; table-layout: auto !important; } }
     
     .pagination .page-link { border-radius: 8px; margin: 0 2px; border: none; background: #f8f9fa; color: #444; }
     .pagination .page-item.active .page-link { background: #0d6efd; color: #fff; }
@@ -295,7 +297,7 @@ if (isset($_GET['ajax'])) {
         </div>
 
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 text-dark w-100 table-stabilized">
+            <table class="table table-hover align-middle mb-0 text-dark w-100 table-stabilized bms-cards-mobile">
                 <thead class="bg-light text-uppercase small fw-bold">
                     <tr>
                         <th class="ps-4 col-sno"><?= htmlspecialchars(t('S/NO')) ?></th>

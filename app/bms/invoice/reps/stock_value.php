@@ -102,7 +102,7 @@ try {
     </style>
 
     <div class="table-responsive">
-        <table class="table table-hover align-middle mb-0">
+        <table class="table table-hover align-middle mb-0 bms-cards-mobile">
             <thead class="bg-light text-uppercase small fw-bold">
                 <tr>
                     <th class="ps-4"><?= t('Product Info') ?></th>

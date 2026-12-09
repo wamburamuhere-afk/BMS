@@ -70,6 +70,7 @@
         align-items: center;
         justify-content: space-between;
         gap: .6rem;
+        box-sizing: border-box !important; /* DataTables forces content-box on its cells */
         width: 100% !important;
         min-width: 0 !important;
         max-width: none !important;
