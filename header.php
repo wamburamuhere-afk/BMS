@@ -541,6 +541,8 @@ if (function_exists('logActivity') && !empty($_SESSION['user_id'])) {
     
     <link rel="stylesheet" href="<?= getUrl('style.css') ?>">
     <link rel="stylesheet" href="<?= getUrl('assets/css/responsive.css') ?>?v=<?= @filemtime(__DIR__ . '/assets/css/responsive.css') ?>">
+    <!-- Phone-only table layouts (mobile_view_plan.md); every rule is inside a max-width:767.98px query. -->
+    <link rel="stylesheet" href="<?= getUrl('assets/css/bms-mobile.css') ?>?v=<?= @filemtime(__DIR__ . '/assets/css/bms-mobile.css') ?>">
     <link rel="stylesheet" href="<?= getUrl('assets/css/loading.css') ?>?v=<?= @filemtime(__DIR__ . '/assets/css/loading.css') ?>">
     <?php if (canView('restaurant_pos')): // restaurant icons (Lucide) — used only on the restaurant screens ?>
     <link rel="stylesheet" href="<?= getUrl('assets/css/restaurant-icons.css') ?>?v=<?= @filemtime(__DIR__ . '/assets/css/restaurant-icons.css') ?>">
@@ -940,11 +942,13 @@ window.BMS_T = <?= json_encode([
     'Search records...' => t('Search records...'),
     'Table View' => t('Table View'),
     'Card View' => t('Card View'),
+    'Actions' => t('Actions'),
     'Close menu' => t('Close menu'),
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 window.bmsT = function (k) { return (window.BMS_T && window.BMS_T[k]) || k; };
 </script>
 <script src="<?= getUrl('assets/js/bms-mobile-cards.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-mobile-cards.js') ?>"></script>
+<script src="<?= getUrl('assets/js/bms-mobile-tables.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-mobile-tables.js') ?>"></script>
 <script>
 window.BMS_PRICE_CHECK_T = <?= json_encode([
     'title' => t('Wholesale price is higher than retail'),

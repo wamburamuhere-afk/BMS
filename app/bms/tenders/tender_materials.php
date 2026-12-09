@@ -51,7 +51,7 @@ $tenderNavActive = 'materials';
 
         <div class="card border-0 shadow-sm mb-3">
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0">
+                <table class="table table-sm align-middle mb-0 bms-cards-mobile">
                     <thead class="table-light">
                         <tr>
                             <th style="width:36px;">#</th>

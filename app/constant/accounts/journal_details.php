@@ -160,7 +160,7 @@ $statusClass = get_status_badge($journal['status']);
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0">
+                        <table class="table table-hover align-middle mb-0 bms-cards-mobile">
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4 py-3 text-uppercase small fw-bold text-muted"><?= t('Account Details') ?></th>

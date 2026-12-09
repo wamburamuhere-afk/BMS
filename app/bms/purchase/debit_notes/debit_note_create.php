@@ -120,7 +120,7 @@ logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Open Debit Note Form',
                 <div class="card border-0 shadow-sm mb-3">
                     <div class="card-header bg-white py-2 fw-bold"><i class="bi bi-list-ul text-primary me-1"></i> <?= t('Line Items') ?></div>
                     <div class="table-responsive">
-                        <table class="table align-middle mb-0">
+                        <table class="table align-middle mb-0 bms-stack-mobile">
                             <thead class="table-light">
                                 <tr>
                                     <th style="min-width:240px;"><?= t('Product') ?></th>

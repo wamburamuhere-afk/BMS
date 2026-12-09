@@ -575,7 +575,7 @@ function renderCards(rows) {
                 <div class="small text-muted">${esc((r.payment_method||'').replace(/_/g,' '))}</div>
             </div>
             <div class="card-footer bg-white border-top p-0">
-                <div style="display:flex;flex-wrap:nowrap;gap:4px;padding:6px;">
+                <div class="pv-foot" style="display:flex;flex-wrap:nowrap;gap:4px;padding:6px;">
                     <button class="btn btn-sm btn-outline-primary pv-act" data-action="view" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${<?= tj('View') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-eye"></i></button>
                     <button class="btn btn-sm btn-outline-secondary pv-act" data-action="print" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="${<?= tj('Print') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-printer"></i></button>
                     ${(r.status==='pending'||r.status==='draft') ? `<button class="btn btn-sm btn-outline-primary pv-act" data-action="edit" data-id="${r.id}" style="flex:1;padding:3px 4px;font-size:.72rem;" title="Edit"><i class="bi bi-pencil"></i></button>` : ''}
@@ -900,6 +900,11 @@ $(document).ready(function () {
     .d-print-none { display:none !important; }
     #vouchersTable { width:100% !important; }
 }
+    /* Phone only (mobile_view_plan.md Phase 6): up to seven action buttons wrap instead of running off the card. */
+    @media screen and (max-width: 767.98px) {
+        .pv-foot { flex-wrap: wrap !important; }
+        .pv-foot .btn { flex: 1 1 28% !important; min-width: 0; }
+    }
 </style>
 
 <?php includeFooter(); ob_end_flush(); ?>

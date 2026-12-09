@@ -136,9 +136,11 @@ try {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= t('Financial Report') ?> - <?= htmlspecialchars($project['project_name'] ?? '') ?></title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="<?= getUrl('assets/css/bms-mobile.css') ?>?v=<?= @filemtime(__DIR__ . '/../../../assets/css/bms-mobile.css') ?>">
     <style>
         body { font-family: 'Inter', sans-serif; background-color: #f8f9fa; color: #333; }
         .report-container { max-width: 1000px; margin: 30px auto; background: #fff; padding: 40px; box-shadow: 0 0 20px rgba(0,0,0,0.05); border-radius: 8px; }
@@ -171,6 +173,14 @@ try {
                 z-index: 1000;
             }
             .report-container { padding-bottom: 80px !important; }
+        }
+        /* Phone only (mobile_view_plan.md Phase 1). Desktop and print are unchanged. */
+        @media screen and (max-width: 767.98px) {
+            .report-container { margin: 0; padding: 16px; border-radius: 0; }
+            .report-container .col-3 { width: 50%; margin-bottom: 10px; }
+            .header-section .d-flex.justify-content-center { flex-wrap: wrap; gap: 8px !important; }
+            .header-section .border-start { border-left: 0 !important; padding-left: 0 !important; }
+            .section-header { margin-top: 20px; font-size: 14px; }
         }
     </style>
 </head>
@@ -232,7 +242,7 @@ try {
     </div>
 
     <div class="section-header"><?= t('REVENUE DETAILS (INVOICES)') ?></div>
-    <table class="table table-striped table-hover">
+    <table class="table table-striped table-hover bms-cards-mobile">
         <thead class="table-light">
             <tr>
                 <th style="width: 50px;"><?= t('S/NO') ?></th>
@@ -268,7 +278,7 @@ try {
     </table>
 
     <div class="section-header"><?= t('EXPENSE DETAILS (VOUCHERS & EXPENSES)') ?></div>
-    <table class="table table-striped table-hover">
+    <table class="table table-striped table-hover bms-cards-mobile">
         <thead class="table-light">
             <tr>
                 <th style="width: 50px;"><?= t('S/NO') ?></th>
@@ -311,7 +321,7 @@ try {
     </table>
 
     <div class="section-header"><?= t('PURCHASE ORDERS & COMMITTED COSTS') ?></div>
-    <table class="table table-striped table-hover">
+    <table class="table table-striped table-hover bms-cards-mobile">
         <thead class="table-light">
             <tr>
                 <th style="width: 50px;"><?= t('S/NO') ?></th>
@@ -362,5 +372,6 @@ function getStatusBadgeColor($s) {
 }
 ?>
 
+<script src="<?= getUrl('assets/js/bms-mobile-tables.js') ?>?v=<?= @filemtime(__DIR__ . '/../../../assets/js/bms-mobile-tables.js') ?>"></script>
 </body>
 </html>

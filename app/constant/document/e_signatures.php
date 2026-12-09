@@ -412,7 +412,7 @@ $signature_types = ['uploaded', 'drawn', 'typed'];
                                 </div>
                             </div>
                             <div class="table-responsive" style="max-height: 400px; overflow-y: auto;">
-                                <table class="table table-hover" id="documentsSelectTable">
+                                <table class="table table-hover bms-cards-mobile" id="documentsSelectTable">
                                     <thead class="bg-light sticky-top">
                                         <tr>
                                             <th width="50"><?= t('Select') ?></th>

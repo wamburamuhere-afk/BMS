@@ -409,7 +409,7 @@ $is_quote = ($sales_order['is_quote'] == 1);
                     </div>
                     <div class="card-body">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle<?= $is_service_doc ? ' svc-mode' : '' ?>" id="itemsTable">
+                            <table class="table table-hover align-middle<?= $is_service_doc ? ' svc-mode' : '' ?> bms-stack-mobile" id="itemsTable">
                                 <thead class="bg-light">
                                     <tr>
                                         <th width="5%"><?= htmlspecialchars(t('S/NO')) ?></th>
@@ -569,7 +569,7 @@ $is_quote = ($sales_order['is_quote'] == 1);
 </div>
 
 <!-- Floating Product Search Results -->
-<div id="productSearchResults" class="product-search-results shadow-lg border">
+<div id="productSearchResults" class="product-search-results bms-popup-mobile shadow-lg border">
     <div class="table-responsive">
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">

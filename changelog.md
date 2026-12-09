@@ -52,6 +52,54 @@
 - Plan for a Digital Stamp page (company stamp library, stamp uploaded PDFs on chosen pages, history, check a copy), switched with E-Signature.
 - Phase 0: free FPDI could not read 114 of 164 local PDFs (Word exports); bundled pdf-lib stamped all 164. Engine = small Node script called from PHP. Production server checked: proc_open allowed, Node 18.19.1 installed.
 
+## 2026-12-09 — Mobile view Phase 6 (sweep): list pages whose action bar pushed the page wider than the phone
+- Files: invoices, cash_register, compliance_documents, document_library, bank_reconciliation, sales_orders, purchase_returns, inventory_valuation, payment_vouchers, received_invoices, tests/mobile_view_pages.inc.php
+- The Copy/Excel/Print + Show bar and the title/button rows wrap on phones (pages were 446-850px wide); payment voucher card buttons wrap; purchase return and received-invoice item popups use stacked rows. Phone-only classes and CSS; desktop pixel-identical.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 3): remaining app pages on phones (owner approved all pages, UI only)
+- Files: tenders, budget, e_signatures, user_roles, statutory_remittances, tender_view, reconciliation_details, petty_cash, payroll_settings, account_details, view_material_list, reps/daily_sales, sales_customer, stock_value, low_stock, tests/mobile_view_pages.inc.php
+- Tables show as phone cards or stacked rows; Petty Cash header and actions bar wrap (page was 563px wide); roles matrix keeps VIEW/CREATE/EDIT/DELETE headings on one line; reconciliation buttons wrap; daily sales report drops its fixed 900px minimum on phones. Classes and phone-only CSS only; desktop pixel-identical, print unchanged.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 2): budget report + AI usage on phones
+- Files: app/bms/operations/project_budget_report.php, app/constant/settings/ai_settings.php, tests/mobile_view_pages.inc.php
+- Project Budget Analysis report gets a viewport tag (it rendered at 980px on phones), a phone-only layout and cards for the category table. Settings > AI usage table shows as cards. Desktop pixel-identical; print unchanged.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 1): superadmin tables on phones
+- Files: app/superadmin/support.php, activity.php, backups.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/mobile_view_pages.inc.php
+- Support inbox, Activity Log and Backups tables show as phone cards. Card cells now use border-box (DataTables forces content-box, which made cards wider than the screen) and a text column headed "Action" is no longer mistaken for a buttons column. Desktop pixel-identical.
+
+## 2026-12-09 — Mobile view Phase 3b: project page tables on phones
+- Files: app/bms/operations/project_view.php, includes/project_view/scripts/pv_js_09.php, pv_js_15.php, assets/css/bms-mobile.css, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Planning, Attendance, Leaves and Project Staff tables fit the phone screen (stacked rows / cards; button rows wrap). Classes only; desktop and print unchanged.
+
+## 2026-12-09 — Mobile view Phase 3a: document view pages on phones
+- Files: app/bms/invoice/invoice_view.php, sales/sales_order_view.php, sales/quotations/quotation_view.php, sales/credit_notes/credit_note_view.php, sales/sales_returns/sales_return_view.php, purchase/debit_notes/debit_note_view.php, purchase/purchase_return_view.php, grn/grn_view.php, grn/dn_view.php, tenders/tender_materials.php, app/constant/accounts/cash_register_details.php, journal_details.php; assets/css/bms-mobile.css; tests/mobile_view_pages.inc.php; mobile_view_plan.md
+- Item and ledger tables show as phone cards (totals no longer cut off); the title + buttons row on invoice, sales order and purchase return views wraps instead of pushing the page wider than the phone. Classes only; desktop and print unchanged.
+
+## 2026-12-09 — Mobile view Phase 2: item-line forms on phones
+- Files: app/bms/invoice/invoice_create.php, invoice_edit.php; app/bms/sales/sales_order_create.php, sales_order_edit.php, lpo/lpo_create.php, quotations/quotation_form.php, credit_notes/credit_note_create.php, credit_note_edit.php; app/bms/purchase/purchase_order_create.php, rfq_create.php, edit_nip_materials.php, debit_notes/debit_note_create.php, debit_note_edit.php; app/bms/grn/grn_create.php, grn_edit.php, dn_create.php, dn_outbound.php; app/constant/accounts/receive_payment.php; tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Item tables stack into one block per line on phones (labels from the column headers); the product-search popup spans the screen. Classes only: no column, button, id or field removed. Desktop unchanged (pixel-diff), invoice create saved from a phone.
+- Test script no longer mistakes JS text for HTML ids.
+
+## 2026-12-09 — Mobile view Phase 1: pages that spilled off the phone screen
+- Files: app/constant/accounts/edit_journal.php, app/bms/operations/project_financial_report.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Edit Journal: Debits/Credits rows stack on phones with a full-width Account dropdown (was squeezed to 'Se'). Saving unchanged (tested).
+- Project Financial Report: viewport meta + phone card layout for its 3 tables (was shown at 980px). Desktop and print unchanged.
+- Notification Rules: no change needed. HR checklist/recruitment pages wait for owner OK.
+
+## 2026-12-09 — Mobile view Phase S: owner-approved Smart POS phone fixes
+- Files: app/bms/pos/zreport.php, app/constant/settings/pos_config_settings.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Z-Report: viewport meta + phone-only style; transactions and "Recorded later" show as blocks on phones. Desktop and printed report unchanged (pixel-diff 1366/1920 and A4 print).
+- POS Settings: Registers / Tills list shows as cards on phones (#registersTable + bms-cards-mobile); Edit/Activate stay in each card.
+- Supplier Details Expenses tab: no change needed; the existing DataTable phone cards already show it.
+- bms-mobile.css / bms-mobile-tables.js now use 'screen and (max-width: 767.98px)' so printing keeps the desktop tables.
+
+## 2026-12-09 — Mobile view Phase 0 (foundation) + plan with Smart POS decisions
+- Files: mobile_view_plan.md (new), assets/css/bms-mobile.css (new), assets/js/bms-mobile-tables.js (new), header.php, core/superadmin_ui.php, tests/test_mobile_view_cli.php (new), tests/mobile_view_pages.inc.php (new)
+- Phone-only table layouts (stacked rows, row cards, fit) that pages opt into with a class; every CSS rule is inside @media (max-width: 767.98px) and the JS does nothing on desktop. No page uses them yet, so nothing visible changes (desktop and phone pixel-diffs identical to main).
+- Plan records the owner's Smart POS review: 37 of 40 Smart POS screens stay exactly as they are; only Z-Report, POS Settings tills list and Supplier Expenses tab may change on phones.
+- header.php: window.BMS_T gains 'Actions' so the actions column is found in Swahili.
+
 ## 2026-12-08 — test: Document Expiry header check follows the translation
 - Files: tests/test_document_expiry_cli.php, tests/test_quotation_customer_box.php
 - The Library column header is now t('Expiry'); the test still expected the plain English tag and failed the PHP Lint Check.

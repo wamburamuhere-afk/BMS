@@ -137,7 +137,7 @@ $statusBadge = function (string $st) use ($h): string {
     </form>
 
     <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table table-hover align-middle bms-cards-mobile">
         <thead class="table-dark"><tr><th><?= t('Ref') ?></th><th><?= t('Company') ?></th><th><?= t('Subject') ?></th><th><?= t('From') ?></th><th><?= t('Priority') ?></th><th><?= t('Status') ?></th><th><?= t('First reply') ?></th><th><?= t('Assigned') ?></th><th><?= t('Last activity') ?></th></tr></thead>
         <tbody>
         <?php if (!$inbox): ?><tr><td colspan="9" class="text-center text-muted py-4"><?= t('Nothing here.') ?></td></tr><?php endif; ?>
@@ -162,7 +162,7 @@ $statusBadge = function (string $st) use ($h): string {
 
 <?php elseif ($tab === 'replies'): ?>
     <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table table-hover align-middle bms-cards-mobile">
         <thead class="table-dark"><tr><th><?= t('Name') ?></th><th><?= t('Text') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
         <tbody>
         <?php if (!$canned): ?><tr><td colspan="4" class="text-center text-muted py-4"><?= t('No saved replies yet.') ?></td></tr><?php endif; ?>
@@ -203,7 +203,7 @@ $statusBadge = function (string $st) use ($h): string {
 <?php elseif ($tab === 'notices'): ?>
     <p class="small text-muted"><?= t('A banner at the top of every page for the companies you choose, between the start and end time. Each person can close it for themselves.') ?></p>
     <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table table-hover align-middle bms-cards-mobile">
         <thead class="table-dark"><tr><th><?= t('Notice') ?></th><th><?= t('Level') ?></th><th><?= t('Who sees it') ?></th><th><?= t('From') ?></th><th><?= t('Until') ?></th><th><?= t('State') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
         <tbody>
         <?php if (!$notices): ?><tr><td colspan="7" class="text-center text-muted py-4"><?= t('No notices yet.') ?></td></tr><?php endif; ?>
@@ -294,7 +294,7 @@ $statusBadge = function (string $st) use ($h): string {
     </form>
 
     <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table table-hover align-middle bms-cards-mobile">
         <thead class="table-dark"><tr><th><?= t('Title') ?></th><th><?= t('Category') ?></th><th><?= t('Pages') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Views') ?></th><th class="text-end"><?= t('Helpful') ?></th><th><?= t('Updated') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
         <tbody>
         <?php if (!$articles): ?>
@@ -345,7 +345,7 @@ $statusBadge = function (string $st) use ($h): string {
 
 <?php elseif ($tab === 'categories'): ?>
     <div class="table-responsive">
-    <table class="table table-hover align-middle">
+    <table class="table table-hover align-middle bms-cards-mobile">
         <thead class="table-dark"><tr><th><?= t('Name') ?></th><th><?= t('Swahili') ?></th><th><?= t('Icon') ?></th><th class="text-end"><?= t('Order') ?></th><th class="text-end"><?= t('Articles') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
         <tbody>
         <?php if (!$categories): ?><tr><td colspan="7" class="text-center text-muted py-4"><?= t('No categories yet.') ?></td></tr><?php endif; ?>

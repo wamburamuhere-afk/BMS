@@ -91,6 +91,7 @@ $currency     = getSetting('currency', 'TZS');
 <html>
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= t('Z-Report') ?> — <?= htmlspecialchars($shift['shift_code']) ?></title>
     <style>
         * { box-sizing: border-box; }
@@ -116,6 +117,19 @@ $currency     = getSetting('currency', 'TZS');
         .muted { color: #777; font-size: 11px; }
         .warn-box { background: #fff3cd; border: 1px solid #ffe08a; color: #6b4e00; padding: 8px 12px; border-radius: 6px; margin-bottom: 14px; }
         @media print { .no-print { display: none; } }
+        /* Phone only (mobile_view_plan.md §S1). "screen": the printed Z-report keeps its tables.
+           Each transaction becomes a small block; labels come from data-label (the column header). */
+        @media screen and (max-width: 767.98px) {
+            body { padding: 12px; font-size: 14px; }
+            .section { padding: 10px 12px; }
+            table.zr-stack, table.zr-stack tbody { display: block; width: 100%; }
+            table.zr-stack thead { display: none; }
+            table.zr-stack tr { display: block; border: 1px solid #ddd; border-radius: 8px; margin: 0 0 8px; padding: 4px 10px; }
+            table.zr-stack td { display: flex; justify-content: space-between; align-items: center; gap: 10px; border: 0; padding: 4px 0; text-align: right; font-size: 13px; overflow-wrap: anywhere; }
+            table.zr-stack td::before { content: attr(data-label); color: #777; font-weight: 600; text-align: left; flex: 0 0 auto; }
+            table.zr-stack td.zr-empty { display: block; text-align: center; }
+            table.zr-stack td.zr-empty::before { content: none; }
+        }
     </style>
 </head>
 <body>
@@ -206,21 +220,21 @@ $currency     = getSetting('currency', 'TZS');
 
     <div class="section">
         <h2><?= sprintf(t('Transactions (%d)'), count($transactions)) ?></h2>
-        <table>
+        <table class="zr-stack">
             <thead><tr><th><?= t('Receipt #') ?></th><th><?= t('Time') ?></th><th><?= t('Type') ?></th><th><?= t('Method') ?></th><th class="text-end"><?= t('Amount') ?></th><th><?= t('Status') ?></th></tr></thead>
             <tbody>
                 <?php foreach ($transactions as $t): ?>
                 <tr>
-                    <td><?= htmlspecialchars($t['receipt_number']) ?><?php if (!empty($t['is_past_entry'])): ?> <span class="badge badge-past"><?= t('Old sale') ?></span><?php endif; ?></td>
-                    <td><?= date('H:i', strtotime($t['sale_date'])) ?></td>
-                    <td><?= $t['is_return_sale'] ? t('Return') : t('Sale') ?></td>
-                    <td><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $t['payment_method']))) ?></td>
-                    <td class="text-end"><?= number_format((float)$t['grand_total'], 2) ?></td>
-                    <td><span class="badge badge-<?= $t['sale_status'] === 'voided' ? 'voided' : ($t['is_return_sale'] ? 'return' : 'completed') ?>"><?= htmlspecialchars(ucfirst($t['sale_status'])) ?></span></td>
+                    <td data-label="<?= htmlspecialchars(t('Receipt #')) ?>"><?= htmlspecialchars($t['receipt_number']) ?><?php if (!empty($t['is_past_entry'])): ?> <span class="badge badge-past"><?= t('Old sale') ?></span><?php endif; ?></td>
+                    <td data-label="<?= htmlspecialchars(t('Time')) ?>"><?= date('H:i', strtotime($t['sale_date'])) ?></td>
+                    <td data-label="<?= htmlspecialchars(t('Type')) ?>"><?= $t['is_return_sale'] ? t('Return') : t('Sale') ?></td>
+                    <td data-label="<?= htmlspecialchars(t('Method')) ?>"><?= htmlspecialchars(ucfirst(str_replace('_', ' ', $t['payment_method']))) ?></td>
+                    <td class="text-end" data-label="<?= htmlspecialchars(t('Amount')) ?>"><?= number_format((float)$t['grand_total'], 2) ?></td>
+                    <td data-label="<?= htmlspecialchars(t('Status')) ?>"><span class="badge badge-<?= $t['sale_status'] === 'voided' ? 'voided' : ($t['is_return_sale'] ? 'return' : 'completed') ?>"><?= htmlspecialchars(ucfirst($t['sale_status'])) ?></span></td>
                 </tr>
                 <?php endforeach; ?>
                 <?php if (!$transactions): ?>
-                <tr><td colspan="6" style="text-align:center; color:#888;"><?= t('No transactions in this shift') ?></td></tr>
+                <tr><td colspan="6" class="zr-empty" style="text-align:center; color:#888;"><?= t('No transactions in this shift') ?></td></tr>
                 <?php endif; ?>
             </tbody>
         </table>
@@ -229,16 +243,16 @@ $currency     = getSetting('currency', 'TZS');
     <?php if ($recorded_later): ?>
     <div class="section">
         <h2><?= sprintf(t('Recorded later (%d)'), count($recorded_later)) ?></h2>
-        <table>
+        <table class="zr-stack">
             <thead><tr><th><?= t('Receipt #') ?></th><th><?= t('Sale time') ?></th><th><?= t('Entered') ?></th><th class="text-end"><?= t('Amount') ?></th><th><?= t('Status') ?></th></tr></thead>
             <tbody>
                 <?php foreach ($recorded_later as $t): ?>
                 <tr>
-                    <td><?= htmlspecialchars($t['receipt_number']) ?></td>
-                    <td><?= date('d/m/Y H:i', strtotime($t['sale_date'])) ?></td>
-                    <td class="muted"><?= date('d/m/Y H:i', strtotime($t['created_at'])) ?></td>
-                    <td class="text-end"><?= number_format((float)$t['grand_total'], 2) ?></td>
-                    <td><?= htmlspecialchars(ucfirst($t['sale_status'])) ?></td>
+                    <td data-label="<?= htmlspecialchars(t('Receipt #')) ?>"><?= htmlspecialchars($t['receipt_number']) ?></td>
+                    <td data-label="<?= htmlspecialchars(t('Sale time')) ?>"><?= date('d/m/Y H:i', strtotime($t['sale_date'])) ?></td>
+                    <td class="muted" data-label="<?= htmlspecialchars(t('Entered')) ?>"><?= date('d/m/Y H:i', strtotime($t['created_at'])) ?></td>
+                    <td class="text-end" data-label="<?= htmlspecialchars(t('Amount')) ?>"><?= number_format((float)$t['grand_total'], 2) ?></td>
+                    <td data-label="<?= htmlspecialchars(t('Status')) ?>"><?= htmlspecialchars(ucfirst($t['sale_status'])) ?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
