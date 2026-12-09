@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-09 — Mobile view Phase 3b: project page tables on phones
+- Files: app/bms/operations/project_view.php, includes/project_view/scripts/pv_js_09.php, pv_js_15.php, assets/css/bms-mobile.css, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Planning, Attendance, Leaves and Project Staff tables fit the phone screen (stacked rows / cards; button rows wrap). Classes only; desktop and print unchanged.
+
 ## 2026-12-09 — Mobile view Phase 3a: document view pages on phones
 - Files: app/bms/invoice/invoice_view.php, sales/sales_order_view.php, sales/quotations/quotation_view.php, sales/credit_notes/credit_note_view.php, sales/sales_returns/sales_return_view.php, purchase/debit_notes/debit_note_view.php, purchase/purchase_return_view.php, grn/grn_view.php, grn/dn_view.php, tenders/tender_materials.php, app/constant/accounts/cash_register_details.php, journal_details.php; assets/css/bms-mobile.css; tests/mobile_view_pages.inc.php; mobile_view_plan.md
 - Item and ledger tables show as phone cards (totals no longer cut off); the title + buttons row on invoice, sales order and purchase return views wraps instead of pushing the page wider than the phone. Classes only; desktop and print unchanged.

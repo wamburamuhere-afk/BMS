@@ -290,13 +290,19 @@ Info blocks → Tool C.**
 
 ---
 
-**Phase 3 result (2026-12-09), 3a = document views: DONE. 3b (project_view) not started.**
+**Phase 3 result (2026-12-09), 3a = document views: DONE. 3b = project_view: DONE.**
 - Item/ledger lists changed to phone cards (`bms-cards-mobile`): invoice_view, sales_order_view, quotation_view, credit_note_view, sales_return_view, debit_note_view, grn_view, dn_view, purchase_return_view, tender_materials, cash_register_details (Transactions Log), journal_details (Ledger Entries). Before: the Total column and all totals amounts were cut off on a phone.
 - New helper `bms-wrap-mobile` (phone-only `flex-wrap`) used on the header rows of invoice_view, sales_order_view, purchase_return_view: the title and the action buttons were in one non-wrapping row, so the page was laid out 517-865px wide and the buttons and top bar were clipped.
 - Measured at 390px and found already fine, left alone: lpo_view, purchase_order_details, rfq_view, do_view, received_invoices_view, view_nip_materials, customer_group_details, tender_boq, transaction_details, warehouse_stock_view (DataTables → existing cards).
 - Desktop 1366/1920 pixel-identical on all 12 changed pages; print (A4) identical except the 'Printed at HH:MM:SS' clock.
 - **Existing bug, NOT phone-specific, left alone (desktop must not change):** the Purchase Returns list shows the Supplier column as text with tags (`<Strong>Mengi</Strong><Br>…`) on desktop and phone. Cause: `api/get_purchase_returns.php` returns the supplier as HTML (`<strong>…</strong><br><small>…</small>`) and `assets/js/tables/bms-purchase-returns-table.js` runs it through `caseFormatJs`, which escapes it. Fix only if the owner asks.
 - Not checked with real data: tender_boq (no BOQ rows locally), purchase_returns create/edit popups (Return Items tables).
+
+**3b project_view result (2026-12-09):** tested by clicking all 58 tabs at 390px (the Projects module has to be on: setting `enable_projects`=1; I switched it on locally and back off).
+- Overflowed and fixed: Planning (`#planningTable`, stack; the task-name cell is `bms-cell-wide`), Attendance (stack; the Present/Late/Absent button row wraps), Leaves (cards), Project Staff (cards). New CSS: `.btn-group` inside stacked/card cells wraps.
+- Not changed: Milestones, Reporting, Performance (they already switch to the old card system once they hold data; they only looked wide when empty), and every DataTable tab (existing cards).
+- Desktop 1366 pixel-identical for the default view and the planning, attendance and leaves tabs; print identical except the clock text.
+- Local data has no milestones, staff or attendance rows, so those were checked with sample rows pushed in by script (`renderProjectAttendanceDay`, `addPlanningTaskRow`); re-check once on a real project.
 
 ## 5. Phase 4: partial pages (finish the missing tables, 27 pages)
 

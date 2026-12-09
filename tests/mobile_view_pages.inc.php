@@ -43,4 +43,8 @@ return [
     'app/bms/tenders/tender_materials.php' => [['table table-sm align-middle mb-0', 'bms-cards-mobile']],
     'app/constant/accounts/cash_register_details.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
     'app/constant/accounts/journal_details.php' => [['table table-hover align-middle mb-0', 'bms-cards-mobile']],
+    // Phase 3b: project_view (JS-built tables are matched by the class next to the table tag)
+    'app/bms/operations/project_view.php' => [['id="planningTable"', 'bms-stack-mobile']],
+    'includes/project_view/scripts/pv_js_15.php' => [['table-hover align-middle border', 'bms-stack-mobile'], ['table-hover align-middle border', 'bms-cards-mobile']],
+    'includes/project_view/scripts/pv_js_09.php' => [['table-hover align-middle border', 'bms-cards-mobile']],
 ];

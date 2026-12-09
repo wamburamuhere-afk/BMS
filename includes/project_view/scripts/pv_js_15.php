@@ -605,7 +605,7 @@ function renderProjectAttendanceDay(data) {
     };
 
     let html = `<div class="table-responsive">
-        <table class="table table-hover align-middle border" style="border-radius:12px; overflow:hidden;">
+        <table class="table table-hover align-middle border bms-stack-mobile" style="border-radius:12px; overflow:hidden;">
             <thead class="table-light">
                 <tr>
                     <th class="text-center" width="50">S/NO</th>
@@ -816,7 +816,7 @@ function renderProjectLeaves(data) {
     const typeLabel   = { annual: 'Annual', sick: 'Sick', maternity: 'Maternity', paternity: 'Paternity', study: 'Study', unpaid: 'Unpaid', other: 'Other' };
 
     let html = `<div class="table-responsive">
-        <table class="table table-hover align-middle border" style="border-radius:12px; overflow:hidden;">
+        <table class="table table-hover align-middle border bms-cards-mobile" style="border-radius:12px; overflow:hidden;">
             <thead class="table-light">
                 <tr>
                     <th class="text-center" width="50">S/NO</th>
