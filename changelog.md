@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-09 — Digital Stamp Phase 3: stamping screen
+- Files: app/constant/document/digital_stamp.php, assets/js/digital_stamp.js, assets/js/digital_stamp_geom.js, core/digital_stamp_geom.php, api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_geom_cli.php, digital_stamp_plan.md
+- Choose a PDF, JPG or PNG (25 MB / 300 pages); refused with clear messages: Word files, damaged, password, locked PDFs, fake files; a warning before stamping a digitally signed PDF.
+- Page viewer with thumbnails, zoom and page arrows; stamps shown at real size with tilt and ink strength; drag with mouse or finger, 9 position buttons, resize for managers only; pages: this, all, first, last or a list (1, 3, 5-7); date in the stamp's date area; the user's own signature over the stamp; several stamps on one document; last position remembered per stamp.
+- Phone: settings in a bottom sheet, sticky action bar, page fits the width.
+- Placement maths shared by the screen (JS) and the server (PHP), tested to give identical answers.
+- Tests: 192 checks in the main suite, 39 geometry checks (no database).
+
 ## 2026-12-09 — Digital Stamp Phase 2: Stamp Library
 - Files: core/stamp_cleaner.php, core/digital_stamp.php, api/stamp/library.php, app/constant/document/digital_stamp_library.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, tests/helpers/make_test_stamps.php
 - Stamp cleaner: removes the paper from a photo/scan of a stamp and keeps the real ink colour; "coloured ink only" drops black print under a stamp; honours phone rotation; finds the stamp in a big photo first; fits a 128 MB memory limit; clear messages for blank, tiny or non-image files.

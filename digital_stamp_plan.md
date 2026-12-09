@@ -1,6 +1,6 @@
 # Digital Stamp — Implementation Plan
 
-**Status:** APPROVED 2026-12-08 — Phases 0–2 done, Phase 3 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
+**Status:** APPROVED 2026-12-08 — Phases 0–3 done, Phase 4 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
 
 ## 1. Goal
 
@@ -243,6 +243,19 @@ push and open one PR into `develop` at the end. `changelog.md` updated at commit
 | **4** | Server engine + download: full validation, stamping, files, fingerprints, transaction, activity log. | Tampered requests (other company's stamp, resize as staff, page 999, archived stamp) all refused. |
 | **5** | History + Check a copy, details, re-downloads, own-vs-all visibility. | Cards on phone; check detects a changed file. |
 | **6** | Hardening + tests: CLI tests for engine, rights and validation; end-to-end create-and-save test; browser click-through on desktop and phone; tests added to `php-lint.yml`; mobile API doc untouched (no mobile API in this version). | All green; user sign-off. |
+
+### 10.1 Notes carried into Phase 4 (from Phase 3)
+- Placement arrives as: stamp_id, pages_mode (this|all|first|last|custom), pages_custom, page_current,
+  anchor (tl|tr|bl|br) + dx_mm/dy_mm = the stamp's CENTRE from that corner of the page as SEEN,
+  width_mm, rotation_deg (clockwise as seen, -10..10), ink (light|normal|firm), date (Y-m-d or null),
+  signature_id (own, or null). Resolve with core/digital_stamp_geom.php (same rules as the screen).
+- Pages: use each page's crop box and its /Rotate, so "as seen" matches pdf.js. pdf-lib rotates
+  counter-clockwise in PDF space: use -rotation_deg.
+- JPG/PNG: one A4 page via dstgImagePage(); apply EXIF orientation first (the browser does).
+- Refuse encrypted PDFs (even owner-only) — the screen already does.
+- Date text: Courier-Bold, ink colour, 70 % of the date box height, shrunk to 94 % of its width.
+- Signature: centred on the stamp, 60 % of its width, not tilted.
+- Success reply the screen expects: {reference, title, download_url}.
 
 ## 11. Test checklist (no gaps)
 

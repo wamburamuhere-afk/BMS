@@ -8,6 +8,8 @@
  *             module switch, rights, routes, menus, protected storage, pages.
  *   Phase 2 — stamp cleaner on synthetic stamps, Library API (rights, CSRF,
  *             validation, create / edit / archive / restore, previews only).
+ *   Phase 3 — stamping screen (who gets it, resize only for managers) and its
+ *             API (own signatures only). Placement maths: test_digital_stamp_geom_cli.php.
  *
  *   php tests/test_digital_stamp_cli.php
  */
@@ -501,6 +503,79 @@ ok($c === 200 && !str_contains($b, 'id="dstBtnAdd"') && !str_contains($b, 'id="d
 ok(str_contains($b, 'id="dstBtnAdd"') && str_contains($b, 'id="dstStampModal"') && str_contains($b, 'data-no-autoclose="true"'), 'admin: Add button and the add/edit window');
 [$c, $b] = call('app/constant/document/digital_stamp_library.php', 'admin', 'GET', ['__lang' => 'sw']);
 ok(str_contains($b, 'Ongeza muhuri') && str_contains($b, 'Upana halisi (mm)'), 'Library shows in Swahili for a Swahili user');
+
+// ─────────────────────────────────────────────────────────────────────────────
+section('Phase 3 · stamping screen');
+$PG = 'app/constant/document/digital_stamp.php';
+[$c, $b] = call($PG, 'admin');
+ok($c === 200 && str_contains($b, 'id="dstStep1"') && str_contains($b, 'id="dstStep2"') && str_contains($b, 'digital_stamp_geom.js') && str_contains($b, 'assets/js/digital_stamp.js'), 'admin: the stamping screen and its scripts');
+ok(str_contains($b, 'canResize: true') && str_contains($b, 'id="dstWidth"'), 'admin: may resize (handle + width box)');
+ok(str_contains($b, 'id="dstPanel"') && str_contains($b, 'offcanvas-lg offcanvas-bottom') && str_contains($b, 'id="dstBar"'), 'phone: settings in a bottom sheet, sticky action bar');
+ok(preg_match('/digital_stamp\.js\?v=\d+/', $b) === 1, 'scripts carry a version, so a new release is not hidden by the browser cache');
+[$c, $b] = call($PG, ['digital_stamp' => ['view', 'create']]);
+ok($c === 200 && str_contains($b, 'id="dstStep1"') && str_contains($b, 'canResize: false') && !str_contains($b, 'id="dstWidth"'), 'stamper: stamping screen, no resizing');
+ok(!str_contains($b, 'Drag the round handle'), 'stamper: no resize hint');
+[$c, $b] = call($PG, ['digital_stamp' => ['view', 'create'], 'digital_stamp_manage' => ['view', 'edit']]);
+ok(str_contains($b, 'canResize: true'), 'stamper who manages the Library: may resize');
+[$c, $b] = call($PG, ['digital_stamp' => ['view']]);
+ok($c === 200 && !str_contains($b, 'id="dstStep1"') && !str_contains($b, 'assets/js/digital_stamp.js'), 'view-only: no stamping screen and no stamping script');
+[$c, $b] = call($PG, 'admin', 'GET', ['__lang' => 'sw']);
+ok(str_contains($b, 'Chagua hati ya kupiga muhuri') && str_contains($b, 'Mipangilio ya muhuri') && str_contains($b, 'Kurasa zote'), 'stamping screen in Swahili');
+ok(str_contains($b, 'Hati hii ina kurasa %1.'), 'its messages too (sent to the script in Swahili)');
+
+section('Phase 3 · stamping API (own signatures)');
+$SA = 'api/stamp/stamp.php';
+// Signatures: two of the staff user (one with its file missing), one of the admin, one with a path outside its folder.
+$sigDir = ROOT_DIR . '/uploads/signatures/' . $staffUid;
+@mkdir($sigDir, 0755, true);
+$png = imagecreatetruecolor(60, 20); imagepng($png, "$sigDir/zz_sig_ok.png"); imagedestroy($png);
+$insSig = $pdo->prepare("INSERT INTO user_signatures (user_id, signature_type, file_path, status) VALUES (?, ?, ?, ?)");
+$insSig->execute([$staffUid, 'drawn', "uploads/signatures/$staffUid/zz_sig_ok.png", 'active']);       $sigOk = (int)$pdo->lastInsertId();
+$insSig->execute([$staffUid, 'uploaded', "/uploads/signatures/$staffUid/zz_missing.png", 'active']);  $sigGone = (int)$pdo->lastInsertId();
+$insSig->execute([$staffUid, 'drawn', "uploads/signatures/$staffUid/../$adminUid/x.png", 'active']);  $sigTrav = (int)$pdo->lastInsertId();
+$insSig->execute([$staffUid, 'drawn', "uploads/signatures/$staffUid/zz_sig_ok.png", 'inactive']);     $sigOff = (int)$pdo->lastInsertId();
+$insSig->execute([$adminUid, 'drawn', "uploads/signatures/$staffUid/zz_sig_ok.png", 'active']);       $sigAdm = (int)$pdo->lastInsertId();
+register_shutdown_function(static function () use ($sigDir, $sigOk, $sigAdm) {
+    global $pdo;
+    $pdo->prepare("DELETE FROM user_signatures WHERE id BETWEEN ? AND ?")->execute([$sigOk, $sigAdm]);
+    @unlink("$sigDir/zz_sig_ok.png"); @rmdir($sigDir);
+});
+$stamper = ['digital_stamp' => ['view', 'create']];
+[$c] = call($SA, [], 'GET', ['action' => 'signatures']);
+ok($c === 403, "no right: refused (HTTP $c)");
+[$c] = call($SA, ['digital_stamp' => ['view']], 'GET', ['action' => 'signatures']);
+ok($c === 403, "view-only (cannot stamp): refused (HTTP $c)");
+[$c] = call($SA, 'admin', 'GET', ['action' => 'signatures'], ['esignature' => false]);
+ok($c === 403, "module off: admin refused too (HTTP $c)");
+[$c, , , $j] = call($SA, $stamper, 'GET', ['action' => 'signatures']);
+$ids = array_column($j['signatures'] ?? [], 'id');
+ok($c === 200 && $ids === [$sigOk], 'stamper sees only their own active signature whose file exists (got ' . json_encode($ids) . ')');
+ok(str_contains($j['signatures'][0]['label'] ?? '', 'Signature 1') && str_contains($j['signatures'][0]['preview_url'] ?? '', 'signature_preview'), 'it has a label and a preview link');
+[$c, $b] = call($SA, $stamper, 'GET', ['action' => 'signature_preview', 'id' => $sigOk]);
+ok($c === 200 && $b === file_get_contents("$sigDir/zz_sig_ok.png"), 'own signature preview opens');
+[$c] = call($SA, $stamper, 'GET', ['action' => 'signature_preview', 'id' => $sigAdm]);
+ok($c === 404, "someone else's signature: refused (HTTP $c)");
+[$c] = call($SA, $stamper, 'GET', ['action' => 'signature_preview', 'id' => $sigTrav]);
+ok($c === 404, "a stored path that leaves the user's folder: refused (HTTP $c)");
+[$c] = call($SA, $stamper, 'GET', ['action' => 'signature_preview', 'id' => $sigOff]);
+ok($c === 404, "an inactive signature: refused (HTTP $c)");
+[$c] = call($SA, $stamper, 'GET', ['action' => 'nonsense']);
+ok($c === 400, "unknown action: 400 (HTTP $c)");
+
+section('Phase 3 · screen scripts');
+$node = trim((string)@shell_exec(stripos(PHP_OS, 'WIN') === 0 ? 'where node 2>NUL' : 'command -v node 2>/dev/null'));
+if ($node === '') { echo "  ~ Node is not installed here — script syntax not checked\n"; }
+else {
+    foreach (['assets/js/digital_stamp.js', 'assets/js/digital_stamp_geom.js'] as $f) {
+        exec('node --check ' . escapeshellarg(ROOT_DIR . '/' . $f) . ' 2>&1', $o, $rc);
+        ok($rc === 0, "$f: valid JavaScript");
+    }
+}
+$js = file_get_contents(ROOT_DIR . '/assets/js/digital_stamp.js');
+preg_match_all('/\bT\.([a-zA-Z]+)/', $js, $m);
+[$c, $b] = call($PG, 'admin');
+$missing = array_values(array_filter(array_unique($m[1]), fn($k) => !preg_match('/\b' . $k . ':\s*["\']/', $b)));
+ok($missing === [], 'every message the script uses is sent by the page' . ($missing ? ': ' . implode(', ', $missing) : ''));
 
 echo "\n" . str_repeat('=', 50) . "\n";
 echo $fail === 0 ? "\u{2705} All $pass checks passed\n" : "\u{274C} $fail failed, $pass passed\n";
