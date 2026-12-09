@@ -1,6 +1,6 @@
 # Digital Stamp — Implementation Plan
 
-**Status:** APPROVED 2026-12-08 — Phases 0–3 done, Phase 4 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
+**Status:** APPROVED 2026-12-08 — Phases 0–4 done, Phase 5 next · **Branch:** `feat/digital-stamp` (off `develop`) · **Date:** 2026-12-08
 
 ## 1. Goal
 
@@ -256,6 +256,18 @@ push and open one PR into `develop` at the end. `changelog.md` updated at commit
 - Date text: Courier-Bold, ink colour, 70 % of the date box height, shrunk to 94 % of its width.
 - Signature: centred on the stamp, 60 % of its width, not tilted.
 - Success reply the screen expects: {reference, title, download_url}.
+
+### 10.2 Phase 4 as built (2026-12-09)
+- `core/digital_stamp_engine.php` decides everything; `scripts/stamp_pdf.cjs` only draws. They talk through
+  files in a protected work folder (job → info → plan → result), because pipes cannot be waited on with a
+  time limit on Windows. Limit 180 s; abandoned work folders removed after 2 hours.
+- Reference: `nextCode($pdo, 'STP')` → company prefix, e.g. BTL-STP-0001 (gap-free, inside the transaction).
+- Ink variation: a copy of the stamp per document with soft patches, one lighter side and fine grain.
+- Photos: EXIF orientation read without the exif extension; the original photo is kept as uploaded.
+- `BMS_NODE_BIN` (env or constant) points at Node; the value `none` switches stamping off.
+- Placement checked independently in tests: pdf.js reads the stamped PDF back
+  (`tests/helpers/inspect_stamped.cjs`) — same numbers as the screen to 0.01 mm on 8 page shapes.
+- For Phase 5: the admins' notice links to `digital_stamp?tab=history` — the page must open that tab.
 
 ## 11. Test checklist (no gaps)
 

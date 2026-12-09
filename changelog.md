@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-09 — Digital Stamp Phase 4: server stamping engine
+- Files: core/digital_stamp_engine.php (new), scripts/stamp_pdf.cjs (new), api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php (new), tests/helpers/make_test_docs.cjs (new), tests/helpers/inspect_stamped.cjs (new), digital_stamp_plan.md
+- "Stamp document" now makes the stamped PDF: each stamp at the exact place, size and tilt shown on screen, on pages of any size, turned (/Rotate) or cropped; multiply ink, ink strength, slightly uneven ink per document; date in the stamp's date area; the user's own signature over the stamp.
+- Photos (JPG/PNG) become an A4 page, shown upright even when the phone stored them sideways.
+- Original and stamped copy kept in the protected folder with SHA-256 fingerprints; record + placements written in one transaction with a gap-free reference (PREFIX-STP-0001); nothing left behind on any failure.
+- Downloads: own documents, or everyone's for those who may see all history; original too.
+- Refused with clear messages: other/archived/not-allowed stamps, staff resizing, pages the document does not have, odd values, someone else's signature, locked/damaged/fake files, over 25 MB. A server without Node tells admins "server setup needed".
+- Activity log; admins notified in-app when a non-admin stamps.
+- Tests: 88 engine checks (placement verified by reading the PDF back with pdf.js).
+
 ## 2026-12-09 — Digital Stamp Phase 3: stamping screen
 - Files: app/constant/document/digital_stamp.php, assets/js/digital_stamp.js, assets/js/digital_stamp_geom.js, core/digital_stamp_geom.php, api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_geom_cli.php, digital_stamp_plan.md
 - Choose a PDF, JPG or PNG (25 MB / 300 pages); refused with clear messages: Word files, damaged, password, locked PDFs, fake files; a warning before stamping a digitally signed PDF.
