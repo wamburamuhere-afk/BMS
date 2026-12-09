@@ -26,12 +26,25 @@
         rejected: 'danger', cancelled: 'secondary'
     };
 
+    // The API already sends supplier_name as safe HTML (<strong>name</strong><br><small>company</small>).
+    // Apply the display-case rule to the TEXT only and keep the markup: running caseFormatJs on the
+    // whole string escaped the tags, so the page printed "<Strong>Fine</Strong><Br>…" as text.
+    function htmlCase(html) {
+        if (!html) return '';
+        var box = document.createElement('div');
+        box.innerHTML = String(html);
+        var walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT, null), n, nodes = [];
+        while ((n = walker.nextNode())) nodes.push(n);
+        nodes.forEach(function (t) { t.nodeValue = window.applyCaseModeJs ? window.applyCaseModeJs(t.nodeValue) : t.nodeValue; });
+        return box.innerHTML;
+    }
+
     function columns(cfg) {
         var all = [
             { key: 'sno', col: BMSSerial.column({ width: '50px', className: 'text-muted small fw-bold' })},
             { key: 'return_number',  col: { data: 'return_number' } },
             { key: 'return_date',    col: { data: 'return_date' } },
-            { key: 'supplier',       col: { data: 'supplier_name', render: function (d) { return d ? window.caseFormatJs(d) : ''; } } },
+            { key: 'supplier',       col: { data: 'supplier_name', render: function (d) { return htmlCase(d); } } },
             { key: 'receipt_number', col: { data: 'receipt_number' } },
             { key: 'total_items',    col: { data: 'total_items' } },
             { key: 'total_amount',   col: { data: 'total_amount' } },
@@ -66,7 +79,7 @@
                       '<span class="badge bg-' + badge + '" style="font-size:0.65rem;">' + String(row.status_key || '').toUpperCase() + '</span>' +
                     '</div>' +
                     '<div class="card-body py-2 px-3">' +
-                      (showSupplier ? '<div class="small text-muted mb-1">Supplier: <strong class="text-dark">' + (row.supplier_name ? window.caseFormatJs(row.supplier_name) : '') + '</strong></div>' : '') +
+                      (showSupplier ? '<div class="small text-muted mb-1">Supplier: <span class="text-dark">' + htmlCase(row.supplier_name) + '</span></div>' : '') +
                       '<div class="small text-muted mb-1">Date: <span class="text-dark">' + (row.return_date || '') + '</span></div>' +
                       '<div class="small text-muted mb-1">GRN: <span class="text-dark">' + (row.receipt_number || 'N/A') + '</span></div>' +
                       '<div class="small text-muted mb-1">Items: <span class="text-dark">' + (row.total_items || 0) + '</span></div>' +
