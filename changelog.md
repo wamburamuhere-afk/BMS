@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-10 — Projects and Purchase Returns phone cards: gear item names translated
+- Files: app/bms/operations/projects.php, assets/js/tables/bms-purchase-returns-table.js
+- The card buttons' titles (View/Edit/Delete) were typed in English; the gear menu uses them as item names, so they showed in English in Swahili. Now translated.
+
 ## 2026-12-10 — Phone cards: rows of TEXT buttons also fold into the gear menu
 - Files: assets/js/bms-mobile-cards.js
 - The shared gear routine only converted rows of icon-only buttons. In page-built card lists, a footer with two or more buttons (text, icon or mixed, also when each sits in a col wrapper) now becomes ONE gear menu with the buttons' own names; handlers are kept. A lone named button is left as is. Other card footers on the site still convert only when all buttons are icon-only (so pagination/filter footers are untouched).
