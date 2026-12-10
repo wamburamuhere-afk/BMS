@@ -433,7 +433,9 @@ if (!function_exists('bmsFeatureRegistry')) {
                     'email_templates',
                     // permission rows with no page behind them yet (see
                     // permissions.module_name = 'Communication').
-                    'sms_alerts', 'payment_reminders', 'collection_letters',
+                    // 'sms_alerts' moved OUT 2026-12-10 (sms_plan.md B7): it is now the SMS page, which every
+                    // product (Smart POS too) reaches; SMS is switched on per company by the super admin only.
+                    'payment_reminders', 'collection_letters',
                 ],
                 'paths'       => [
                     'app/constant/communication/message_center.php',

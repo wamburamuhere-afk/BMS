@@ -1336,6 +1336,8 @@ $routes = [
     'message_center' => COMMUNICATION_DIR . '/message_center.php',
     'message_center.php' => COMMUNICATION_DIR . '/message_center.php',
     'email_templates' => COMMUNICATION_DIR . '/email_templates.php',
+    // Platform SMS (sms_plan.md phase 5): the company's SMS page, Smart POS and Smart BMS alike.
+    'sms' => COMMUNICATION_DIR . '/sms.php',
     'email_templates.php' => COMMUNICATION_DIR . '/email_templates.php',
     'notification_center' => COMMUNICATION_DIR . '/notification_center.php',
     'notification_open'   => COMMUNICATION_DIR . '/notification_open.php',   // mark one read + go to its record
@@ -1860,7 +1862,6 @@ $routes = [
     'api/send_reminders' => API_DIR . '/send_reminders.php',
     'api/setup_email_templates' => API_DIR . '/setup_email_templates.php',
     'api/test_email_config' => API_DIR . '/test_email_config.php',
-    'api/test_sms_config' => API_DIR . '/test_sms_config.php',
     'api/update_feedback_status' => API_DIR . '/update_feedback_status.php',
     'api/update_feedback_status.php' => API_DIR . '/update_feedback_status.php',
     'api/verify_esignature' => API_DIR . '/verify_esignature.php',

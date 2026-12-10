@@ -74,9 +74,10 @@ by module and cannot carry a quantity, so SMS requests get their own small table
 
 **Company database** (`migrations/tenant/` + main `migrations/`):
 `sms_outbox` (the company's SMS queue and log: recipient, body, status, attempts, next_attempt_at, segments, cost,
-provider id, context_type, context_id, warehouse_id, customer_id, created_by, error), `sms_templates` gains
-`event_key` + `lang` + `is_active`, `customers.sms_opt_out`, `notification_rules.channel_sms`. Event switches and
+provider id, context_type, context_id, warehouse_id, customer_id, created_by, error), `customers.sms_opt_out`, `notification_rules.channel_sms`. Event switches and
 the reminder days are `system_settings` keys (`sms_event_<key>`, `sms_credit_reminder_days`, `sms_lang`).
+*Changed in phase 5:* the company's event texts are `system_settings` keys `sms_tpl_<event>_<en|sw>` (defaults and
+the event catalogue in `core/sms_events.php`), not new `sms_templates` columns; the legacy `sms_templates` table is left alone.
 
 ## E. Phases
 

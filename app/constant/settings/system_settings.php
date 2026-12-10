@@ -1,7 +1,7 @@
 <?php
 require_once __DIR__ . '/../../../roots.php';
 
-// This page (General/Email/SMS/Security policy) is strictly
+// This page (General/Email/Security policy) is strictly
 // admin-only by design — it is NOT delegable via Roles & Permissions no
 // matter what is granted (the 'system_settings' permission row is hidden
 // from that UI entirely; see migrations/2026_07_29_lock_sensitive_settings.php).
@@ -146,26 +146,6 @@ if ($_POST) {
         }
     }
 
-    // SMS Settings
-    if (isset($_POST['save_sms'])) {
-        try {
-            $settings = [
-                'sms_gateway_type' => $_POST['sms_gateway_type'],
-                'sms_api_key' => $_POST['sms_api_key'],
-                'sms_api_secret' => $_POST['sms_api_secret'],
-                'sms_sender_id' => $_POST['sms_sender_id'],
-                'enable_sms_notifications' => $_POST['enable_sms_notifications'] ?? 0
-            ];
-            
-            foreach ($settings as $key => $value) {
-                save_setting($key, $value);
-            }
-            $success_messages[] = t('SMS settings updated successfully');
-        } catch (Exception $e) {
-            $error_messages[] = t('Error updating SMS settings:') . ' ' . $e->getMessage();
-        }
-    }
-    
     // Security Settings
     if (isset($_POST['save_security'])) {
         try {
@@ -600,83 +580,6 @@ if ($_POST) {
                     </form>
                 </div>
 
-                <!-- SMS Settings Tab -->
-                <div class="tab-pane fade" id="sms" role="tabpanel">
-                    <form method="POST">
-                        <div class="d-flex align-items-center mb-4">
-                            <h4 class="section-title mb-0"><?= t('SMS Gateway Config') ?></h4>
-                            <span class="badge bg-warning-soft text-warning ms-3"><?= t('Short Message Service') ?></span>
-                        </div>
-
-                        <div class="row g-4">
-                            <div class="col-md-7">
-                                <div class="card info-card h-100">
-                                    <div class="card-body p-4">
-                                        <h6 class="fw-bold mb-4 text-dark text-uppercase small letter-spacing-1"><?= t('Provider Authentication') ?></h6>
-                                        <div class="mb-3">
-                                            <label for="sms_gateway_type" class="form-label"><?= t('Gateway Provider') ?> *</label>
-                                            <select class="form-select" id="sms_gateway_type" name="sms_gateway_type">
-                                                <option value="placeholder" <?= get_setting('sms_gateway_type') == 'placeholder' ? 'selected' : '' ?>><?= t('Simulator (Demo Mode)') ?></option>
-                                                <option value="twilio" <?= get_setting('sms_gateway_type') == 'twilio' ? 'selected' : '' ?>><?= t('Twilio') ?></option>
-                                                <option value="infobip" <?= get_setting('sms_gateway_type') == 'infobip' ? 'selected' : '' ?>><?= t('Infobip') ?></option>
-                                            </select>
-                                        </div>
-                                        <div class="mb-3">
-                                            <label for="sms_api_key" class="form-label"><?= t('API Key / Access Token') ?></label>
-                                            <input type="text" class="form-control" id="sms_api_key" name="sms_api_key" value="<?= get_setting('sms_api_key') ?>">
-                                        </div>
-                                        <div class="mb-0">
-                                            <label for="sms_api_secret" class="form-label"><?= t('API Secret / Auth Token') ?></label>
-                                            <input type="password" class="form-control" id="sms_api_secret" name="sms_api_secret" value="<?= get_setting('sms_api_secret') ?>">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-md-5">
-                                <div class="card info-card h-100">
-                                    <div class="card-body p-4">
-                                        <h6 class="fw-bold mb-4 text-dark text-uppercase small letter-spacing-1"><?= t('Broadcast Details') ?></h6>
-                                        <div class="mb-4">
-                                            <label for="sms_sender_id" class="form-label"><?= t('Sender ID / Mask') ?></label>
-                                            <input type="text" class="form-control" id="sms_sender_id" name="sms_sender_id" value="<?= get_setting('sms_sender_id') ?>" placeholder="<?= htmlspecialchars(t('e.g. BEJUNDAS')) ?>">
-                                        </div>
-                                        <div class="mb-0">
-                                            <div class="form-check form-switch p-0 ms-0">
-                                                <div class="d-flex justify-content-between align-items-center">
-                                                    <label class="form-check-label fw-bold" for="sms_enable_notifications"><?= t('SMS Alerts') ?></label>
-                                                    <input class="form-check-input" type="checkbox" id="sms_enable_notifications" name="enable_sms_notifications" value="1" <?= get_setting('enable_sms_notifications') ? 'checked' : '' ?>>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-12">
-                                <div class="alert alert-warning border-0 rounded-4 d-flex align-items-center p-4 mb-0">
-                                    <div class="icon-box bg-white text-warning me-4 shadow-sm">
-                                        <i class="bi bi-broadcast-pin"></i>
-                                    </div>
-                                    <div class="flex-grow-1">
-                                        <h6 class="fw-bold mb-1"><?= t('Verify SMS Gateway') ?></h6>
-                                        <p class="small text-muted mb-0"><?= t('Standard charges apply. Ensure your API credentials are correct to avoid broadcast failures.') ?></p>
-                                    </div>
-                                    <button type="button" class="btn btn-white border-0 shadow-sm fw-bold px-4" id="testSmsConfig">
-                                        <i class="bi bi-send-check me-2"></i> <?= t('Test Send') ?>
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="mt-5 pt-3 border-top d-flex justify-content-end">
-                            <button type="submit" name="save_sms" class="btn btn-primary px-5">
-                                <i class="bi bi-save me-2"></i> <?= t('Save SMS Gateway') ?>
-                            </button>
-                        </div>
-                    </form>
-                </div>
-
                 <!-- Security Settings Tab -->
                 <div class="tab-pane fade" id="security" role="tabpanel">
                     <form method="POST">
@@ -903,9 +806,6 @@ $(document).ready(function() {
         emailTestFailed: <?= json_encode(t('Email test failed:')) ?>,
         unknownError: <?= json_encode(t('Unknown error')) ?>,
         errorTestingEmail: <?= json_encode(t('Error testing email configuration')) ?>,
-        smsTestSuccess: <?= json_encode(t('SMS configuration test successful!')) ?>,
-        smsTestFailed: <?= json_encode(t('SMS test failed:')) ?>,
-        errorTestingSms: <?= json_encode(t('Error testing SMS configuration')) ?>,
     };
 
     // Logo Upload Interaction
@@ -971,38 +871,6 @@ $(document).ready(function() {
         });
     });
 
-    // Test SMS Configuration
-    $('#testSmsConfig').click(function() {
-        const btn = $(this);
-        const originalText = btn.html();
-
-        btn.prop('disabled', true).html('<i class="bi bi-hourglass-split"></i> ' + SS_STRINGS.testing);
-
-        $.ajax({
-            url: 'api/test_sms_config.php',
-            type: 'POST',
-            data: {
-                sms_gateway_type: $('#sms_gateway_type').val(),
-                sms_api_key: $('#sms_api_key').val(),
-                sms_api_secret: $('#sms_api_secret').val(),
-                sms_sender_id: $('#sms_sender_id').val()
-            },
-            dataType: 'json',
-            success: function(response) {
-                if (response.success) {
-                    showToast('success', SS_STRINGS.smsTestSuccess);
-                } else {
-                    showToast('error', SS_STRINGS.smsTestFailed + ' ' + (response.message || SS_STRINGS.unknownError));
-                }
-            },
-            error: function() {
-                showToast('error', SS_STRINGS.errorTestingSms);
-            },
-            complete: function() {
-                btn.prop('disabled', false).html(originalText);
-            }
-        });
-    });
 
     // Toast notification function
     function showToast(type, message) {

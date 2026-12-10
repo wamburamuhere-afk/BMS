@@ -93,5 +93,11 @@ if (!function_exists('smsEnsureTenantSchema')) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ");
         $log('  [ok] vendor_sms_bundles');
+
+        // A customer who asked not to get SMS (core/sms_events.php). Manual and automatic customer messages skip them.
+        if (smsSchemaTableExists($pdo, 'customers') && !smsSchemaColumnExists($pdo, 'customers', 'sms_opt_out')) {
+            $pdo->exec("ALTER TABLE `customers` ADD COLUMN `sms_opt_out` TINYINT(1) NOT NULL DEFAULT 0");
+        }
+        $log('  [ok] customers.sms_opt_out');
     }
 }
