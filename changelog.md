@@ -1,5 +1,18 @@
 # BMS Changelog
 
+## 2026-12-10 — Projects and Purchase Returns phone cards: gear item names translated
+- Files: app/bms/operations/projects.php, assets/js/tables/bms-purchase-returns-table.js
+- The card buttons' titles (View/Edit/Delete) were typed in English; the gear menu uses them as item names, so they showed in English in Swahili. Now translated.
+
+## 2026-12-10 — Phone cards: rows of TEXT buttons also fold into the gear menu
+- Files: assets/js/bms-mobile-cards.js
+- The shared gear routine only converted rows of icon-only buttons. In page-built card lists, a footer with two or more buttons (text, icon or mixed, also when each sits in a col wrapper) now becomes ONE gear menu with the buttons' own names; handlers are kept. A lone named button is left as is. Other card footers on the site still convert only when all buttons are icon-only (so pagination/filter footers are untouched).
+
+## 2026-12-10 — Phone cards: gear menu now also covers Documents and every other card grid
+- Files: assets/js/bms-mobile-cards.js
+- The shared gear routine only matched a fixed list of card container ids, so Document Library (#docsCardGrid) and others (invoicesCardGrid, ordersCardGrid, projectsCardGrid, scCardGrid, pcCardGrid, purchaseOrdersCards, srCards, locationsCards, billing cards*) still showed side-by-side icon buttons. It now matches any *CardGrid / *Cards / cards* container and any .card-footer button row (card-header toolbars, button groups and forms are skipped).
+- Checked on real pages in Swahili at 390px: 38 menu pages + supplier/employee details + billing — no icon-only card buttons left (only filter Reset buttons, which are not card actions).
+
 ## 2026-12-09 — Phone cards verified on real pages; GRN/Delivery/Debit note cards translated; duplicate actions removed
 - Files: assets/js/bms-mobile-cards.js, assets/js/tables/{bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, app/bms/pos/price_groups.php, header.php, lang/sw.php
 - Cards on GRN, Delivery Notes and Debit Notes had English labels (Date, Warehouse, Items, statuses, button titles); now translated.
