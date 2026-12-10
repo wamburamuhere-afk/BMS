@@ -950,6 +950,23 @@ try {
                                       'first_login','first_product','first_sale','inactive','backup_problem','website_enquiry') NOT NULL");
         say('  · superadmin_notifications.type ENUM expanded (website_enquiry added)');
     }
+    // Platform SMS (sms_plan.md): operator alerts and company SMS requests. ADDS to whatever the column holds now
+    // (never rewrites the list), so values other features add are kept.
+    $snType = (string)$admin->query("
+        SELECT COLUMN_TYPE FROM information_schema.COLUMNS
+        WHERE TABLE_SCHEMA = " . $admin->quote($controlDb) . "
+          AND TABLE_NAME = 'superadmin_notifications' AND COLUMN_NAME = 'type'
+    ")->fetchColumn();
+    if ($snType !== '' && preg_match('/^enum\((.*)\)$/i', $snType, $em)) {
+        $vals = str_getcsv($em[1], ',', "'", "\\");
+        $add = array_diff(['sms_alert', 'sms_request'], $vals);
+        if ($add) {
+            $all = array_merge($vals, array_values($add));
+            $admin->exec("ALTER TABLE `{$controlDb}`.`superadmin_notifications` MODIFY COLUMN `type` ENUM("
+                . implode(',', array_map(fn($v) => $admin->quote($v), $all)) . ") NOT NULL");
+            say('  · superadmin_notifications.type ENUM expanded (' . implode(', ', $add) . ' added)');
+        }
+    }
     // One row per company + alert already sent, so each rings once.
     $admin->exec("
         CREATE TABLE IF NOT EXISTS `{$controlDb}`.`tenant_activity_alerts` (

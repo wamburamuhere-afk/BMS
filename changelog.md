@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-09 — Platform SMS Phase 1: NextSMS v2 client and the server token file
+- Files: core/sms_platform.php (new), scripts/sms_check.php (new), includes/sms.example.php (new), tests/_nextsms_stub.php (new), tests/test_platform_sms_p1_cli.php (new), scripts/setup_control_db.php
+- One BJP NextSMS account for every company. Token only in a server file (/etc/bms/sms.php, or BMS_SMS_CONFIG), never in git, a database, a log or a page. Only the word `live` sends for real; otherwise NextSMS's test addresses (nothing sent or charged).
+- Per-number results in plain words (Do Not Disturb, invalid number…), NextSMS's own part count, chunks of 100 / 500, live balance, delivery report by message id and log lookup by reference — the shared report inbox (used by Vikundi) is never read.
+- A wrong token (401) is recorded as a fingerprint and stops every SMS call until a new token is put in the file; operators get one bell + e-mail alert.
+- References BMS.<PREFIX>.<company>.<message>, which LMS and Vikundi ignore.
+- `php scripts/sms_check.php [--tenant=ID] --to=…` checks the whole path, always through the test address.
+- Control database: superadmin bell types sms_alert / sms_request are ADDED to the existing list (other features' values are kept).
+- Tests: 53 checks against a local NextSMS stand-in.
+
 ## 2026-12-09 — Platform SMS Phase 0: company SMS queue and a worker that reaches every company
 - Files: core/sms.php (new), core/sms_outbox.php (new), core/sms_schema.php (new), core/sms_jobs.php (new), cron/sms_worker.php (new), core/tenant_resolver.php, migrations/tenant/2026_12_09_platform_sms.php (new), migrations/2026_12_09_platform_sms_legacy_db.php (new), tests/test_platform_sms_p0_cli.php (new), sms_plan.md (new)
 - Plan: sms_plan.md — what BMS keeps from the LMS SMS plan and what it does differently (Smart POS retail/restaurant and Smart BMS).
