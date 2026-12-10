@@ -42,7 +42,7 @@ $env = getenv(); $env = is_array($env) ? $env : [];
 $env['NEXTSMS_STUB_LOG'] = $stubLog;
 $stub = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", ROOT_DIR . '/tests/_nextsms_stub.php'],
                   [1 => ['file', "$tmp/stub.out", 'a'], 2 => ['file', "$tmp/stub.err", 'a']], $pipes, ROOT_DIR, $env);
-for ($i = 0; $i < 50; $i++) { if (@fsockopen('127.0.0.1', $port)) break; usleep(100000); }
+for ($i = 0; $i < 200; $i++) { if (@fsockopen("127.0.0.1", $port)) break; usleep(100000); }   // up to 20 s: a cold php -S start on Windows can be slow
 
 putenv("BMS_SMS_CONFIG=$cfgFile");
 putenv("BMS_NEXTSMS_BASE=http://127.0.0.1:$port");

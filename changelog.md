@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-10 — Platform SMS Phase 2: the wallet (hold, charge, release)
+- Files: core/sms_wallet.php (new), scripts/setup_control_db.php, tests/test_platform_sms_p1_cli.php, tests/test_platform_sms_p2_cli.php (new)
+- Control database: sms_accounts, sms_ledger (append-only), sms_messages, sms_notices, sms_reconciliations, sms_requests.
+- SMS are off for every company until the super admin switches them on (the only switch — not tied to the module list); automatic messages also need their event switched on by the company.
+- Giving SMS: against a payment reference (free only with a note), never below cost + margin, never more than NextSMS actually holds (minus the share kept for LMS and Vikundi), and one reference gives only once. Reversals are new lines, refused if the SMS were already used.
+- Sending: parts held under a lock, charged with NextSMS's own count, released when refused; a retry never charges twice; a send with no clear answer keeps its hold and is never resent blindly; daily limit per company; NextSMS too low pauses sending and alerts the operator.
+- Sender: the company's approved name, or BJP TECH with "Company: " in front (counted and charged).
+- Essential messages (login codes) may fall back to the platform reserve only when switched on for that company, within a daily cap and the reserve's monthly cap.
+- Tests: 75 checks, including three sends racing for the last SMS (exactly one goes, balance never below 0) and the full path through a company's own queue and worker.
+
 ## 2026-12-09 — Platform SMS Phase 1: NextSMS v2 client and the server token file
 - Files: core/sms_platform.php (new), scripts/sms_check.php (new), includes/sms.example.php (new), tests/_nextsms_stub.php (new), tests/test_platform_sms_p1_cli.php (new), scripts/setup_control_db.php
 - One BJP NextSMS account for every company. Token only in a server file (/etc/bms/sms.php, or BMS_SMS_CONFIG), never in git, a database, a log or a page. Only the word `live` sends for real; otherwise NextSMS's test addresses (nothing sent or charged).

@@ -967,6 +967,142 @@ try {
             say('  · superadmin_notifications.type ENUM expanded (' . implode(', ', $add) . ' added)');
         }
     }
+
+    // ── Platform SMS (sms_plan.md section D, core/sms_wallet.php) ───────────
+    // Here, not in a company database: a company can see its SMS but never change them, and restoring an old
+    // company backup cannot give used SMS back (A10). tenant_id 0 = the platform reserve (owner notices).
+    // `enabled` is the super admin's switch, OFF by default (A2/A5); it is the ONLY switch (B7).
+    $admin->exec("
+        CREATE TABLE IF NOT EXISTS `{$controlDb}`.`sms_accounts` (
+            `tenant_id`          INT UNSIGNED  NOT NULL,
+            `enabled`            TINYINT(1)    NOT NULL DEFAULT 0,
+            `sender_name`        VARCHAR(11)   NULL,
+            `price`              DECIMAL(8,2)  NOT NULL DEFAULT 15.00,
+            `low_threshold`      INT UNSIGNED  NOT NULL DEFAULT 100,
+            `essential_fallback` TINYINT(1)    NOT NULL DEFAULT 0,
+            `created_at`         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `updated_at`         DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+            PRIMARY KEY (`tenant_id`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ");
+    // Append-only: every change is a new line, corrections are reversals. `parts` is the signed effect on the
+    // balance (credit +, hold -, release +, charge -), so balance = SUM(parts).
+    $admin->exec("
+        CREATE TABLE IF NOT EXISTS `{$controlDb}`.`sms_ledger` (
+            `id`          BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `tenant_id`   INT UNSIGNED    NOT NULL,
+            `type`        ENUM('credit','hold','charge','release','reversal','adjustment','provider_topup') NOT NULL,
+            `parts`       INT             NOT NULL DEFAULT 0,
+            `amount`      DECIMAL(12,2)   NOT NULL DEFAULT 0.00,
+            `message_id`  BIGINT UNSIGNED NULL,
+            `reference`   VARCHAR(100)    NULL,
+            `note`        VARCHAR(300)    NULL,
+            `created_by`  VARCHAR(191)    NULL,
+            `created_at`  DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            KEY `idx_sl_tenant` (`tenant_id`, `created_at`),
+            KEY `idx_sl_message` (`message_id`),
+            KEY `idx_sl_type` (`type`, `created_at`),
+            KEY `idx_sl_reference` (`reference`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ");
+    // One row per company message (the company's sms_outbox id): a retry finds it and never charges twice.
+    // Numbers masked; texts never stored here.
+    $admin->exec("
+        CREATE TABLE IF NOT EXISTS `{$controlDb}`.`sms_messages` (
+            `id`                  BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `reference`           VARCHAR(50)     NOT NULL,
+            `tenant_id`           INT UNSIGNED    NOT NULL,
+            `outbox_id`           BIGINT UNSIGNED NULL,
+            `warehouse_id`        INT UNSIGNED    NULL,
+            `paid_by`             INT UNSIGNED    NOT NULL,
+            `kind`                VARCHAR(20)     NOT NULL,
+            `event`               VARCHAR(60)     NULL,
+            `recipient_masked`    VARCHAR(20)     NOT NULL,
+            `sender`              VARCHAR(11)     NOT NULL,
+            `mode`                VARCHAR(5)      NOT NULL DEFAULT 'test',
+            `parts_held`          INT UNSIGNED    NOT NULL DEFAULT 0,
+            `parts`               INT UNSIGNED    NULL,
+            `price`               DECIMAL(8,2)    NOT NULL DEFAULT 0.00,
+            `cost`                DECIMAL(10,2)   NULL,
+            `provider_message_id` VARCHAR(64)     NULL,
+            `status`              VARCHAR(12)     NOT NULL DEFAULT 'holding',
+            `reason`              VARCHAR(255)    NULL,
+            `attempts`            SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            `created_at`          DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            `sent_at`             DATETIME        NULL,
+            `done_at`             DATETIME        NULL,
+            `delivery_checked_at` DATETIME        NULL,
+            `delivered_at`        DATETIME        NULL,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_sm_reference` (`reference`),
+            UNIQUE KEY `uniq_sm_outbox` (`tenant_id`, `outbox_id`),
+            KEY `idx_sm_status` (`status`, `created_at`),
+            KEY `idx_sm_provider` (`provider_message_id`),
+            KEY `idx_sm_tenant` (`tenant_id`, `created_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ");
+    // Platform notices (sms_plan.md section F): one row per company, event and period, so each step goes once.
+    $admin->exec("
+        CREATE TABLE IF NOT EXISTS `{$controlDb}`.`sms_notices` (
+            `id`               BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `tenant_id`        INT UNSIGNED    NOT NULL,
+            `event`            VARCHAR(40)     NOT NULL,
+            `period_key`       VARCHAR(64)     NOT NULL DEFAULT '',
+            `recipient_masked` VARCHAR(20)     NULL,
+            `status`           VARCHAR(12)     NOT NULL DEFAULT 'sending',
+            `reason`           VARCHAR(255)    NULL,
+            `parts`            INT UNSIGNED    NULL,
+            `cost`             DECIMAL(10,2)   NULL,
+            `created_at`       DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_sn_step` (`tenant_id`, `event`, `period_key`),
+            KEY `idx_sn_event` (`event`, `created_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ");
+    // One row per day: how much NextSMS's balance fell, what BMS recorded sending live, and the gap.
+    $admin->exec("
+        CREATE TABLE IF NOT EXISTS `{$controlDb}`.`sms_reconciliations` (
+            `id`              INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+            `day`             DATE          NOT NULL,
+            `period_from`     DATETIME      NOT NULL,
+            `period_to`       DATETIME      NOT NULL,
+            `opening_balance` DECIMAL(12,2) NOT NULL,
+            `topups`          DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+            `closing_balance` DECIMAL(12,2) NOT NULL,
+            `provider_fall`   DECIMAL(12,2) NOT NULL,
+            `recorded_cost`   DECIMAL(12,2) NOT NULL,
+            `gap`             DECIMAL(12,2) NOT NULL,
+            `alerted`         TINYINT(1)    NOT NULL DEFAULT 0,
+            `created_at`      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            UNIQUE KEY `uniq_sr_day` (`day`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ");
+    // A company's requests: more SMS ('topup', quantity) or its own sender name ('sender', requested_value).
+    // BMS's feature_upgrade_requests is keyed by module and has no quantity, so SMS requests have their own table.
+    $admin->exec("
+        CREATE TABLE IF NOT EXISTS `{$controlDb}`.`sms_requests` (
+            `id`                INT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `tenant_id`         INT UNSIGNED NOT NULL,
+            `request_type`      ENUM('topup','sender') NOT NULL,
+            `quantity`          INT UNSIGNED NULL,
+            `requested_value`   VARCHAR(40)  NULL,
+            `note`              VARCHAR(500) NULL,
+            `requested_by`      INT UNSIGNED NULL,
+            `requested_by_name` VARCHAR(191) NULL,
+            `status`            ENUM('pending','approved','declined','cancelled') NOT NULL DEFAULT 'pending',
+            `decided_by`        INT UNSIGNED NULL,
+            `decided_at`        DATETIME     NULL,
+            `decision_note`     VARCHAR(500) NULL,
+            `ledger_id`         BIGINT UNSIGNED NULL,
+            `created_at`        DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            KEY `idx_sr_status` (`status`, `created_at`),
+            KEY `idx_sr_tenant` (`tenant_id`, `status`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ");
+    say('  · platform SMS tables ready (sms_accounts, sms_ledger, sms_messages, sms_notices, sms_reconciliations, sms_requests)');
     // One row per company + alert already sent, so each rings once.
     $admin->exec("
         CREATE TABLE IF NOT EXISTS `{$controlDb}`.`tenant_activity_alerts` (
