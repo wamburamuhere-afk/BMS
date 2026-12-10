@@ -1120,6 +1120,18 @@ require_once __DIR__ . '/../../core/bank_register.php';  // recordBankTransactio
         }
     }
 
+    // Platform SMS (sms_plan.md C): "credit sale recorded" to the customer, when the company switched it on.
+    // Queued after commit (never undoes the sale); a back-dated old sale is history, so it texts nobody.
+    if ($is_credit && $balance_due > 0.01 && !empty($customer_id) && !$is_old_sale) {
+        require_once __DIR__ . '/../../core/sms_events.php';
+        smsEventFire($pdo, 'credit_sale', [
+            'customer_id' => (int)$customer_id, 'context_id' => (int)$sale_id, 'warehouse_id' => $warehouse_id ?: null, 'created_by' => (int)$user_id,
+            'dedupe_key' => 'credit_sale:' . (int)$sale_id,
+            'vars' => ['receipt_no' => $receipt_number, 'amount' => smsMoney($calculated_total), 'paid' => smsMoney($amount_paid_now),
+                       'balance' => smsMoney($balance_due), 'date' => date('d/m/Y', strtotime((string)$sale_date_value))],
+        ]);
+    }
+
     // Log the activity
     $username = $_SESSION['username'] ?? 'User';
     logActivity($pdo, $user_id, 'Create POS Sale', "$username created POS Sale #$receipt_number (Total: " . number_format($calculated_total, 2) . ")"

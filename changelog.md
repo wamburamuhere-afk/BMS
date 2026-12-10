@@ -1,5 +1,90 @@
 # BMS Changelog
 
+## 2026-12-10 — Platform SMS Phase 10: SMS in the app
+- Files: api/mobile/sms.php (new: status, messages, preview, send, receipt, reminder), api/sms/credit_reminder.php (new: staff reminder of an unpaid credit sale, sent now), core/sms_wallet.php ('reminder' is a manual SMS), app/constant/communication/sms.php (label), tests/test_platform_sms_p10_cli.php (new)
+- Same rules as the web page: view right to read, send right to send; receipt and reminder also need POS view and the sale's shop in scope; client_uuid makes a send safe to retry (sent once).
+- Tests: 28 checks over real HTTP with a Bearer token; test_flutter_mobile_api 37/37. The API doc artifact is republished after the PR merges.
+
+## 2026-12-10 — Platform SMS Phase 9: bulk SMS
+- Files: core/sms_bulk.php (new), api/sms/company.php (bulk_preview, bulk_send, bulk_cancel), app/constant/communication/sms.php (Bulk SMS tab), core/sms_outbox.php (the worker holds due bulk SMS outside 08:00-20:00 EAT), tests/test_platform_sms_p9_cli.php (new)
+- Who: all customers, customers who owe (open credit sales; overdue invoices in Smart BMS only) with days owed from-to, bought in the last N days, a customer group, hand-picked (up to 500). Narrow by shop (customers who bought there). A user who does not see every shop only reaches customers of their own shops; choosing another shop is refused.
+- Preview shows who is skipped and why (no phone, invalid number, asked for no SMS), samples exactly as sent (company name in front), total SMS, cost and balance after; refused whole when the balance, today's limit or the length (10 SMS) does not fit. Placeholders {customer_name}, {company_name}; {balance} and {days} only for "who owes" — never sent with blanks.
+- Send now or at a time (up to 30 days ahead), only 08:00-20:00 East Africa Time. Texts are stored already merged, so the charge equals the preview; a send whose total differs from the preview the user saw is refused ("preview again"). Optional link to a marketing campaign. Recent batches list with "Cancel waiting".
+- Tests: 55 checks on a fresh company (audiences, shop scope, refusals, worker charges exactly the previewed SMS, scheduling, cancel, page); browser click-through of the Bulk tab on a local company (preview, send, cancel; no console errors); phases 0-8 still pass.
+
+## 2026-12-10 — Platform SMS Phase 8: delivery reports, settling, reconciliation
+- Files: core/sms_delivery.php (new), cron/sms_status.php (new), cron/sms_worker.php (company log sync), app/superadmin/sms.php (Daily reconciliation card on Overview), app/constant/communication/sms.php (Delivered / Not delivered on the Messages tab), tests/test_platform_sms_p8_cli.php (new)
+- Delivery: every 5 minutes NextSMS is asked by message id, for 48 hours; delivered / undelivered (with the reason in plain words). The charge stands either way.
+- Settling: a send with no clear answer, or a hold left by a stopped process (after 15 minutes), is looked up by its reference: found → charged once with NextSMS's own count; not found after an hour → released, the company gets its SMS back. Never resent.
+- Each company's worker run copies these outcomes into its own SMS log (a waiting row becomes sent or failed; delivery shown).
+- Once a day: reconciliation of the NextSMS balance fall (plus recorded top-ups) against live SMS BMS recorded, alert above the tolerance; stock check alerts when the balance cannot be read, when SMS are oversold, or free stock is below sms_free_stock_alert (default 1000).
+- Server step: crontab `*/5 * * * * php .../cron/sms_status.php`.
+- Tests: 48 checks with the NextSMS stub (lost answer, down, planted reconciliation gap); phases 0-7 still pass.
+
+## 2026-12-10 — Platform SMS Phase 7: notices to company owners (paid from the reserve)
+- Files: core/sms_notices.php (new), core/sms_wallet.php ("SMS received" after a give), core/sms_admin.php (smsRequestDecidedNotice on declines and sender names), core/tenant_registration.php ("approved" on Smart BMS approval), cron/sms_worker.php (hourly owner-notice scan in the main run), app/superadmin/sms.php (new "Owner notices" tab: switches, days, language, recent notices), actions/superadmin_sms.php (save_notices), tests/test_platform_sms_p7_cli.php (new)
+- Notices: company approved, subscription ending (7/3/1/0 days; 1 and 0 by default), access stopped, payment recorded, SMS received, SMS running low, SMS request answered. All OFF until the super admin switches them on; password resets and invites are never sent by SMS.
+- Paid by BJP's reserve, never the company's SMS; sent as BJP TECH; the reserve's monthly cap stops them (0 = nothing). Each goes once per step (sms_notices unique key); a notice stopped by the cap or an empty reserve leaves its step free, so it can still go once the cap is raised. An approved top-up sends only "SMS received" (not two SMS).
+- Sent to the owner's phone (owner_phone, else a phone in owner_email). The super admin list shows masked numbers, never texts. Never sent inside an open control transaction.
+- Tests: 58 checks (control DB only, NextSMS stub); phases 0-6 suites and test_register_redesign still pass.
+
+## 2026-12-10 — Platform SMS Phase 6: automatic customer messages + staff alerts by SMS
+- Files: core/sms_events.php (firing, scan, helpers), core/sms_schema.php (notification_rules.channel_sms), api/pos/process_sale.php (credit sale), api/pos/receive_payment.php (payment received), api/account/record_payment.php + api/account/save_receipt.php (invoice payment received), api/account/approve_invoice.php (invoice issued), api/restaurant/online_orders.php + api/stock/shop_online_orders.php (online order accepted / ready), cron/sms_worker.php (hourly reminder scan), core/notify.php (SMS channel), api/notifications/rules_api.php + app/constant/settings/notification_rules.php (SMS tick on a rule), api/sms/sale_receipt.php (new) + api/pos/print_receipt.php ("Send by SMS" on the sale record), app/constant/communication/sms.php (reminder steps wording), tests/test_platform_sms_p6_cli.php (new)
+- Each event the company switched on sends one SMS to the customer, after the sale/payment/invoice is saved (a failed SMS never undoes it): credit sale, payment received (credit sale or invoice), invoice issued, online order accepted / ready. Customers who do not want SMS, or have no phone, get none. A back-dated old sale texts nobody. Invoice events apply to Smart BMS only, online orders to Smart POS.
+- Credit reminders and overdue invoices: checked once an hour by the SMS worker, only 08:00-20:00, one SMS per record per step (only the largest step reached, so switching on late never floods), none once paid.
+- Staff alerts: a notification rule can tick SMS; with "Staff alerts by SMS" on, staff with a phone get the alert by SMS, once.
+- The receipt by SMS is sent from the sale record (receipt page), never from the till; signed in, POS view + shop scope, SMS send right, CSRF; double click sends once.
+- Tests: 65 checks on a fresh company from the real template with real endpoints (sales, payments, invoices, online orders, receipt, rules, worker charging); phases 0-5 suites still pass. Failures seen in test_notification_engine, test_pos_credit_limit, test_pos_credit_receivables and test_save_receipt_money_safety are in code this phase did not change.
+
+## 2026-12-10 — Platform SMS Phase 5: the company's SMS page
+- Files: app/constant/communication/sms.php (new), api/sms/company.php (new), core/sms_company.php (new), core/sms_events.php (new), core/sms_schema.php (customers.sms_opt_out), roots.php (route sms; old api/test_sms_config route removed), core/permissions.php (sms.php → sms_alerts), core/feature_registry.php (sms_alerts always on), header.php (Comms → SMS for Smart BMS; Settings → SMS and phone drawer for Smart POS), includes/settings_admin_nav.php (Settings list links to the SMS page), app/constant/settings/system_settings.php (fake "SMS Gateway" tab removed), api/test_sms_config.php (deleted), tests/test_feature_registry_cli.php (sms_alerts on the always-on list), tests/test_platform_sms_p5_cli.php (new), sms_plan.md
+- One SMS page for every product. Overview: SMS left, sent this month, price, sender, the company-name prefix explained; ask for more SMS or for an own sender name; list and withdraw requests. Send: one SMS to a number or a customer (Select2 search), live preview of the exact text as sent with parts and cost, confirm first, a double click sends once. Messages: the company's own log with filters (a user who is not an admin sees their own messages and those of their shops). Settings: automatic message switches (all off by default), language of customer messages (Smart POS defaults to Swahili), credit reminder days, staff alerts by SMS, EN/SW texts per event with placeholders checked, customers who do not want SMS.
+- The balance is never changed by the company; every action needs a signed-in user, the sms_alerts right (view / create to send / edit to change) and the CSRF token. A refused settings save changes nothing.
+- The old System Settings "SMS Gateway" tab (a simulator that saved API keys in the database) and api/test_sms_config.php are gone.
+- Tests: 88 checks run for real as a company (guards, preview, send through the NextSMS stub, opt-out, requests, settings, texts, all four tabs, log scope); phases 0-4 suites still pass; page clicked through in Chrome.
+
+## 2026-12-10 — Platform SMS Phase 4: SMS bundles sold on BJP invoices
+- Files: core/sms_bundles.php (new), core/sms_schema.php (vendor_sms_bundles table), core/vendor_bridge.php, core/service_plans.php, includes/service_type_switches.php, app/bms/product/services.php, api/account/get_service_price_terms.php, tests/test_platform_sms_p4_cli.php (new)
+- On BJP's own install a service gets "SMS bundle: SMS per unit sold". When an invoice with that service is fully paid (record payment, receipt, customer advance), the customer's linked company gets quantity × that many SMS — once, against the invoice number — and SMS are switched on for it.
+- Part payment: nothing. Price per SMS below cost + margin, customer not linked, linked to several companies: nothing given, the super admin is alerted. Not enough NextSMS stock: alerted and retried by the bridge cron after the top-up. Voided payment: alert only, never a take-back.
+- A service cannot be both a system subscription and an SMS bundle; an invoice may carry both lines (months and SMS are both applied).
+- Tests: 26 checks with real invoices and payments; vendor bridge, subscription and service-plan suites still pass.
+
+## 2026-12-10 — Platform SMS Phase 3: Platform Administration → SMS
+- Files: app/superadmin/sms.php (new), actions/superadmin_sms.php (new), core/sms_admin.php (new), core/superadmin_auth.php (route /sms), core/superadmin_ui.php (menu item + bell links for SMS alerts and requests), tests/test_platform_sms_p3_cli.php (new)
+- Tabs: Overview (NextSMS connection, mode, token fingerprint only, stock: free to give / held by companies / reserve / LMS+Vikundi share, month figures, fund the reserve, record a NextSMS top-up), Companies (switch on/off, sender name, price, low level, login-code fallback, give SMS, history with reverse), Requests (approve a top-up with a payment reference or free with a note; approve a sender name; decline with a reason), Messages (masked numbers, never texts; filters), Settings (prices and limits, all validated; one bad value saves nothing; warns when company prices fall below a new minimum).
+- Requests: one waiting request of each kind per company; the bell rings; two super admins approving at once give only once; a refused give returns the request to waiting.
+- Every action: super admin host + signed in + CSRF; written to the audit log.
+- Tests: 71 checks (guards, every action, request race, every tab renders, token never shown); also clicked through in the browser.
+
+## 2026-12-10 — Platform SMS Phase 2: the wallet (hold, charge, release)
+- Files: core/sms_wallet.php (new), scripts/setup_control_db.php, tests/test_platform_sms_p1_cli.php, tests/test_platform_sms_p2_cli.php (new)
+- Control database: sms_accounts, sms_ledger (append-only), sms_messages, sms_notices, sms_reconciliations, sms_requests.
+- SMS are off for every company until the super admin switches them on (the only switch — not tied to the module list); automatic messages also need their event switched on by the company.
+- Giving SMS: against a payment reference (free only with a note), never below cost + margin, never more than NextSMS actually holds (minus the share kept for LMS and Vikundi), and one reference gives only once. Reversals are new lines, refused if the SMS were already used.
+- Sending: parts held under a lock, charged with NextSMS's own count, released when refused; a retry never charges twice; a send with no clear answer keeps its hold and is never resent blindly; daily limit per company; NextSMS too low pauses sending and alerts the operator.
+- Sender: the company's approved name, or BJP TECH with "Company: " in front (counted and charged).
+- Essential messages (login codes) may fall back to the platform reserve only when switched on for that company, within a daily cap and the reserve's monthly cap.
+- Tests: 75 checks, including three sends racing for the last SMS (exactly one goes, balance never below 0) and the full path through a company's own queue and worker.
+
+## 2026-12-09 — Platform SMS Phase 1: NextSMS v2 client and the server token file
+- Files: core/sms_platform.php (new), scripts/sms_check.php (new), includes/sms.example.php (new), tests/_nextsms_stub.php (new), tests/test_platform_sms_p1_cli.php (new), scripts/setup_control_db.php
+- One BJP NextSMS account for every company. Token only in a server file (/etc/bms/sms.php, or BMS_SMS_CONFIG), never in git, a database, a log or a page. Only the word `live` sends for real; otherwise NextSMS's test addresses (nothing sent or charged).
+- Per-number results in plain words (Do Not Disturb, invalid number…), NextSMS's own part count, chunks of 100 / 500, live balance, delivery report by message id and log lookup by reference — the shared report inbox (used by Vikundi) is never read.
+- A wrong token (401) is recorded as a fingerprint and stops every SMS call until a new token is put in the file; operators get one bell + e-mail alert.
+- References BMS.<PREFIX>.<company>.<message>, which LMS and Vikundi ignore.
+- `php scripts/sms_check.php [--tenant=ID] --to=…` checks the whole path, always through the test address.
+- Control database: superadmin bell types sms_alert / sms_request are ADDED to the existing list (other features' values are kept).
+- Tests: 53 checks against a local NextSMS stand-in.
+
+## 2026-12-09 — Platform SMS Phase 0: company SMS queue and a worker that reaches every company
+- Files: core/sms.php (new), core/sms_outbox.php (new), core/sms_schema.php (new), core/sms_jobs.php (new), cron/sms_worker.php (new), core/tenant_resolver.php, migrations/tenant/2026_12_09_platform_sms.php (new), migrations/2026_12_09_platform_sms_legacy_db.php (new), tests/test_platform_sms_p0_cli.php (new), sms_plan.md (new)
+- Plan: sms_plan.md — what BMS keeps from the LMS SMS plan and what it does differently (Smart POS retail/restaurant and Smart BMS).
+- Each company gets its own SMS queue and log (`sms_outbox`); login codes are stored masked and never retried; a failed SMS is retried later (1, 4, 9 minutes) unless it would only fail again; messages that waited more than 48 hours are cancelled, never sent late.
+- Part counting (GSM-7 160/153, Unicode 70/67, € and the like count twice) and Tanzanian number checks (wrong length refused).
+- A command-line run with BMS_TENANT_ID=<id> runs as that company (CLI only, never falls back to the main database). cron/sms_worker.php drains the main database, then every active/trial company in its own process, under a lock.
+- Tests: 68 checks, including a real run that queues a message in a company's own database and has that company's worker pick it up.
+
 ## 2026-12-10 — Projects and Purchase Returns phone cards: gear item names translated
 - Files: app/bms/operations/projects.php, assets/js/tables/bms-purchase-returns-table.js
 - The card buttons' titles (View/Edit/Delete) were typed in English; the gear menu uses them as item names, so they showed in English in Swahili. Now translated.

@@ -571,6 +571,7 @@ function getPagePermissionMapping()
         'email_templates.php' => 'email_templates',
         'lead_generation.php' => 'lead_generation',
         'sms_alerts.php' => 'sms_alerts',
+        'sms.php' => 'sms_alerts',
         'sms_templates.php' => 'sms_templates',
         'tax_settings.php' => 'tax_settings',
         'payment_settings.php' => 'payment_settings',

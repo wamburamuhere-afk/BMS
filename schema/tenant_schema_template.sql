@@ -1393,24 +1393,24 @@ DROP TABLE IF EXISTS `company_stamps`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `company_stamps` (
   `stamp_id` int unsigned NOT NULL AUTO_INCREMENT,
-  `name` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `kind` enum('seal','paid','received','approved','other') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'seal',
-  `image_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `original_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `preview_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `name` varchar(120) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `kind` enum('seal','paid','received','approved','other') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'seal',
+  `image_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `original_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `preview_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
   `image_w_px` int unsigned NOT NULL DEFAULT '0',
   `image_h_px` int unsigned NOT NULL DEFAULT '0',
   `width_mm` decimal(6,2) NOT NULL,
   `height_mm` decimal(6,2) NOT NULL,
-  `ink_color` char(7) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '#1c3aa0',
+  `ink_color` char(7) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT '#1c3aa0',
   `default_opacity` tinyint unsigned NOT NULL DEFAULT '90',
   `date_box_x` decimal(6,4) DEFAULT NULL,
   `date_box_y` decimal(6,4) DEFAULT NULL,
   `date_box_w` decimal(6,4) DEFAULT NULL,
   `date_box_h` decimal(6,4) DEFAULT NULL,
-  `date_format` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'd/m/Y',
-  `use_scope` enum('all','chosen') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'all',
-  `status` enum('active','archived') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
+  `date_format` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'd/m/Y',
+  `use_scope` enum('all','chosen') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'all',
+  `status` enum('active','archived') CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'active',
   `file_size` bigint unsigned NOT NULL DEFAULT '0',
   `created_by` int unsigned DEFAULT NULL,
   `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -2106,6 +2106,7 @@ CREATE TABLE `customers` (
   `default_wht_rate_id` int DEFAULT NULL,
   `ledger_account_id` int DEFAULT NULL,
   `client_uuid` varchar(36) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `sms_opt_out` tinyint(1) NOT NULL DEFAULT '0',
   PRIMARY KEY (`customer_id`),
   UNIQUE KEY `customer_code` (`customer_code`),
   UNIQUE KEY `ux_customers_client_uuid` (`client_uuid`),
@@ -5362,6 +5363,7 @@ CREATE TABLE `notification_rules` (
   `target_id` int DEFAULT NULL,
   `channel_email` tinyint(1) NOT NULL DEFAULT '0',
   `channel_inapp` tinyint(1) NOT NULL DEFAULT '1',
+  `channel_sms` tinyint(1) NOT NULL DEFAULT '0',
   `digest` varchar(20) NOT NULL DEFAULT 'immediate',
   `is_active` tinyint(1) NOT NULL DEFAULT '1',
   `created_by` int DEFAULT NULL,
@@ -8341,7 +8343,7 @@ CREATE TABLE `schema_migrations` (
   `applied_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (`id`),
   UNIQUE KEY `uq_schema_migrations_name` (`migration_name`)
-) ENGINE=InnoDB AUTO_INCREMENT=119 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+) ENGINE=InnoDB AUTO_INCREMENT=120 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
@@ -8562,6 +8564,45 @@ CREATE TABLE `sms_gateway_settings` (
 /*!40101 SET character_set_client = @saved_cs_client */;
 
 --
+-- Table structure for table `sms_outbox`
+--
+
+DROP TABLE IF EXISTS `sms_outbox`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `sms_outbox` (
+  `id` bigint unsigned NOT NULL AUTO_INCREMENT,
+  `recipient` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `body` text COLLATE utf8mb4_unicode_ci NOT NULL,
+  `status` enum('queued','sending','sent','failed','cancelled') COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'queued',
+  `attempts` smallint unsigned NOT NULL DEFAULT '0',
+  `max_attempts` smallint unsigned NOT NULL DEFAULT '3',
+  `next_attempt_at` datetime DEFAULT NULL,
+  `segments` smallint unsigned NOT NULL DEFAULT '1',
+  `cost` decimal(10,2) DEFAULT NULL,
+  `provider_message_id` varchar(64) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `delivery_status` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `context_type` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'manual',
+  `context_id` bigint unsigned DEFAULT NULL,
+  `customer_id` int unsigned DEFAULT NULL,
+  `warehouse_id` int unsigned DEFAULT NULL,
+  `dedupe_key` varchar(191) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_by` int unsigned DEFAULT NULL,
+  `last_error` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  `sent_at` datetime DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uniq_so_dedupe` (`dedupe_key`),
+  KEY `idx_so_due` (`status`,`next_attempt_at`),
+  KEY `idx_so_context` (`context_type`,`context_id`),
+  KEY `idx_so_customer` (`customer_id`),
+  KEY `idx_so_warehouse` (`warehouse_id`,`created_at`),
+  KEY `idx_so_created` (`created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
 -- Table structure for table `sms_templates`
 --
 
@@ -8599,7 +8640,7 @@ CREATE TABLE `stamped_document_marks` (
   `height_mm` decimal(6,2) NOT NULL,
   `rotation_deg` decimal(5,2) NOT NULL DEFAULT '0.00',
   `opacity` tinyint unsigned NOT NULL DEFAULT '90',
-  `date_text` varchar(40) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `date_text` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `signature_id` int unsigned DEFAULT NULL,
   PRIMARY KEY (`mark_id`),
   KEY `idx_sdm_doc` (`stamped_id`),
@@ -8616,21 +8657,21 @@ DROP TABLE IF EXISTS `stamped_documents`;
 /*!50503 SET character_set_client = utf8mb4 */;
 CREATE TABLE `stamped_documents` (
   `stamped_id` int unsigned NOT NULL AUTO_INCREMENT,
-  `reference` varchar(40) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `title` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `original_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `original_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `stamped_path` varchar(255) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `stamped_hash` char(64) COLLATE utf8mb4_unicode_ci NOT NULL,
-  `hash_algorithm` varchar(16) COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sha256',
+  `reference` varchar(40) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `title` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `original_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `original_hash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `stamped_path` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `stamped_hash` char(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL,
+  `hash_algorithm` varchar(16) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NOT NULL DEFAULT 'sha256',
   `page_count` int unsigned NOT NULL DEFAULT '0',
   `original_size` bigint unsigned NOT NULL DEFAULT '0',
   `stamped_size` bigint unsigned NOT NULL DEFAULT '0',
   `file_size` bigint unsigned NOT NULL DEFAULT '0',
   `stamped_by` int unsigned NOT NULL,
   `stamped_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  `ip_address` varchar(45) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
-  `user_agent` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ip_address` varchar(45) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `user_agent` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   PRIMARY KEY (`stamped_id`),
   UNIQUE KEY `ux_sd_reference` (`reference`),
   KEY `idx_sd_by` (`stamped_by`,`stamped_at`),
@@ -9839,6 +9880,23 @@ CREATE TABLE `vendor_bridge_outbox` (
   PRIMARY KEY (`id`),
   UNIQUE KEY `ux_vbo_invoice` (`invoice_id`),
   KEY `idx_vbo_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+/*!40101 SET character_set_client = @saved_cs_client */;
+
+--
+-- Table structure for table `vendor_sms_bundles`
+--
+
+DROP TABLE IF EXISTS `vendor_sms_bundles`;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `vendor_sms_bundles` (
+  `product_id` int NOT NULL,
+  `parts_per_unit` int unsigned NOT NULL,
+  `created_by` int DEFAULT NULL,
+  `created_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  `updated_at` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (`product_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 

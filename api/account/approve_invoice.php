@@ -81,6 +81,10 @@ try {
     require_once __DIR__ . '/../../core/customer_documents.php';
     cdNotifyIfLinked($pdo, 'invoice', (int)$invoice_id);
 
+    // Platform SMS (sms_plan.md C): "invoice issued" to the customer, when switched on.
+    require_once __DIR__ . '/../../core/sms_events.php';
+    smsInvoiceIssued($pdo, (int)$invoice_id, (int)($_SESSION['user_id'] ?? 0));
+
     $response = ['success' => true, 'message' => t('Invoice approved.')];
     if (!$sigResult['has_signature']) {
         $response['sig_warning'] = 'Your electronic signature was not captured because you have no signature on file. Please set one up in E-Signatures.';

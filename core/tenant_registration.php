@@ -812,6 +812,12 @@ if (!function_exists('approveBmsTenant')) {
             . '<ul><li><strong>' . t('Sign in at:') . '</strong> <a href="' . $login . '">' . $login . '</a></li>'
             . '<li><strong>' . t('Username:') . '</strong> ' . $user . '</li></ul>'
             . '<p>' . t('Use the password you chose when you registered.') . '</p>');
+        try {   // the owner's SMS notice, only when the super admin switched it on (core/sms_notices.php)
+            require_once __DIR__ . '/sms_notices.php';
+            smsNoticeSend($tenantId, 'approved', 'approved');
+        } catch (Throwable $e) {
+            error_log('approveBmsTenant sms notice: ' . $e->getMessage());
+        }
         return ['ok' => true, 'error' => null];
     }
 }

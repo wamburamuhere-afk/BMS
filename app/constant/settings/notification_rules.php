@@ -110,7 +110,9 @@ require_once __DIR__ . '/../../../header.php';
           <div class="d-flex gap-3">
             <div class="form-check"><input class="form-check-input" type="checkbox" id="t_inapp" checked><label class="form-check-label" for="t_inapp"><?= t('In-app') ?></label></div>
             <div class="form-check"><input class="form-check-input" type="checkbox" id="t_email"><label class="form-check-label" for="t_email"><?= t('Email') ?></label></div>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="t_sms"><label class="form-check-label" for="t_sms"><?= t('SMS') ?></label></div>
           </div>
+          <div class="form-text"><?= t('SMS go to people with a phone number, are paid from your SMS balance, and need "Staff alerts by SMS" switched on in SMS settings.') ?></div>
         </div>
         <div class="modal-footer">
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button>
@@ -264,7 +266,7 @@ function toggleEvent(key, on) {
 function openAdd(key, title) {
     $('#t_event_key').val(key); $('#t_event_label').text(title);
     $('#t_target_type').val('permission').trigger('change');
-    $('#t_inapp').prop('checked', true); $('#t_email').prop('checked', false);
+    $('#t_inapp').prop('checked', true); $('#t_email').prop('checked', false); $('#t_sms').prop('checked', false);
     new bootstrap.Modal(document.getElementById('addTargetModal')).show();
 }
 
@@ -281,6 +283,7 @@ $('#addTargetForm').on('submit', function (e) {
         action: 'save', event_key: $('#t_event_key').val(), target_type: tt,
         channel_email: $('#t_email').is(':checked') ? 1 : 0,
         channel_inapp: $('#t_inapp').is(':checked') ? 1 : 0,
+        channel_sms: $('#t_sms').is(':checked') ? 1 : 0,
     };
     if (tt === 'role') payload.target_id = $('#t_role').val();
     if (tt === 'user') payload.target_id = $('#t_user').val();
@@ -315,7 +318,7 @@ function previewEvent(key, title) {
         let rows = res.recipients.map(r => `<tr>
             <td>${esc(r.name)} ${r.is_admin?'<span class="badge bg-primary ms-1">' + NR_STRINGS.admin + '</span>':''}</td>
             <td class="text-muted">${esc(r.email||'—')}</td>
-            <td>${r.channels.inapp?'<span class="badge" style="background:#cfe2ff;color:#084298;">' + NR_STRINGS.inApp + '</span> ':''}${r.channels.email?'<span class="badge bg-primary">' + NR_STRINGS.email + '</span>':''}</td>
+            <td>${r.channels.inapp?'<span class="badge" style="background:#cfe2ff;color:#084298;">' + NR_STRINGS.inApp + '</span> ':''}${r.channels.email?'<span class="badge bg-primary">' + NR_STRINGS.email + '</span> ':''}${r.channels.sms?'<span class="badge" style="background:#084298;color:#fff;">SMS</span>':''}</td>
         </tr>`).join('');
         $('#previewBody').html(ownerNote + '<p class="small text-muted">'+res.count+' '+NR_STRINGS.recipientsFor+' <strong>'+esc(title)+'</strong>:</p>'+
             '<table class="table table-sm align-middle"><thead><tr><th>'+NR_STRINGS.name+'</th><th>'+NR_STRINGS.email+'</th><th>'+NR_STRINGS.channels+'</th></tr></thead><tbody>'+rows+'</tbody></table>');

@@ -59,10 +59,11 @@ try {
             $chans = [];
             if ((int)$r['channel_inapp']) $chans[] = 'In-app';
             if ((int)$r['channel_email']) $chans[] = 'Email';
+            if ((int)($r['channel_sms'] ?? 0)) $chans[] = 'SMS';
             $rulesByEvent[$r['event_key']][] = [
                 'id' => (int)$r['id'], 'target_type' => $tt, 'target_id' => $r['target_id'] !== null ? (int)$r['target_id'] : null,
                 'label' => $label, 'channels' => implode(' + ', $chans) ?: '—',
-                'channel_email' => (int)$r['channel_email'], 'channel_inapp' => (int)$r['channel_inapp'],
+                'channel_email' => (int)$r['channel_email'], 'channel_inapp' => (int)$r['channel_inapp'], 'channel_sms' => (int)($r['channel_sms'] ?? 0),
             ];
         }
         foreach ($events as &$e) {
@@ -106,22 +107,32 @@ try {
         $tid = ($_POST['target_id'] ?? '') !== '' ? (int)$_POST['target_id'] : null;
         $cEmail = !empty($_POST['channel_email']) ? 1 : 0;
         $cInapp = !empty($_POST['channel_inapp']) ? 1 : 0;
+        // SMS (platform SMS, sms_plan.md phase 6) — only once the column exists.
+        $hasSms = (bool)$pdo->query("SHOW COLUMNS FROM notification_rules LIKE 'channel_sms'")->fetch();
+        $cSms = $hasSms && !empty($_POST['channel_sms']) ? 1 : 0;
 
         if ($eventKey === '') throw new Exception(t('event_key is required'));
         // record_owner / admins are worked out when the event fires — they take no id.
         if (!in_array($tt, ['permission', 'role', 'user', 'record_owner', 'admins'], true)) throw new Exception(t('Invalid target type'));
         if (($tt === 'role' || $tt === 'user') && !$tid) throw new Exception(t('Pick a ') . $tt);
         if (!in_array($tt, ['role', 'user'], true)) $tid = null;
-        if (!$cEmail && !$cInapp) throw new Exception(t('Select at least one channel'));
+        if (!$cEmail && !$cInapp && !$cSms) throw new Exception(t('Select at least one channel'));
 
         $ok = $pdo->prepare("SELECT 1 FROM notification_events WHERE event_key = ?");
         $ok->execute([$eventKey]);
         if (!$ok->fetchColumn()) throw new Exception(t('Unknown event'));
 
-        $pdo->prepare("INSERT INTO notification_rules
-                        (event_key, target_type, target_id, channel_email, channel_inapp, created_by)
-                       VALUES (?, ?, ?, ?, ?, ?)")
-            ->execute([$eventKey, $tt, $tid, $cEmail, $cInapp, $_SESSION['user_id'] ?? null]);
+        if ($hasSms) {
+            $pdo->prepare("INSERT INTO notification_rules
+                            (event_key, target_type, target_id, channel_email, channel_inapp, channel_sms, created_by)
+                           VALUES (?, ?, ?, ?, ?, ?, ?)")
+                ->execute([$eventKey, $tt, $tid, $cEmail, $cInapp, $cSms, $_SESSION['user_id'] ?? null]);
+        } else {
+            $pdo->prepare("INSERT INTO notification_rules
+                            (event_key, target_type, target_id, channel_email, channel_inapp, created_by)
+                           VALUES (?, ?, ?, ?, ?, ?)")
+                ->execute([$eventKey, $tt, $tid, $cEmail, $cInapp, $_SESSION['user_id'] ?? null]);
+        }
 
         logActivity($pdo, $_SESSION['user_id'] ?? 0, "Notification rule added for $eventKey ($tt)");
         echo json_encode(['success' => true, 'message' => t('Rule added')]);

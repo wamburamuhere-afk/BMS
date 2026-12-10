@@ -206,6 +206,7 @@ try {
             ->execute([$to, $uid, $orderId]);
         $pdo->commit();
         $audit($action, $to);
+        if ($to === 'ready') { require_once __DIR__ . '/../../core/sms_events.php'; smsOnlineOrderEvent($pdo, $orderId, 'ready', (int)$uid); }   // sms_plan.md C
         $out(200, ['success' => true, 'message' => $to === 'ready' ? t('Marked ready. The customer can see it.') : t('Order done.')]);
     }
 
@@ -288,6 +289,8 @@ try {
 
     logActivity($pdo, $uid, "Accepted online order $code" . ($tableId ? ' for table ' . $o['table_number'] : ' (pickup)'));
     $audit('accept', 'accepted', ['table_id' => $tableId, 'hold_id' => $holdId]);
+    require_once __DIR__ . '/../../core/sms_events.php';
+    smsOnlineOrderEvent($pdo, $orderId, 'accepted', (int)$uid);   // sms_plan.md C: SMS to the customer, when switched on
     $out(200, [
         'success'      => true,
         'message'      => $tableId ? sprintf(t('Accepted. Added to table %s.'), $o['table_number']) : t('Accepted. It is in your held orders on the till.'),
