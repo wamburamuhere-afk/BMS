@@ -2,7 +2,7 @@
 /**
  * app/constant/communication/sms.php — the company's SMS page (sms_plan.md phase 5).
  * Smart BMS: Comms → SMS. Smart POS: Settings → SMS (same page; Swahili customer texts by default).
- * Tabs: Overview (balance, request more SMS / own sender name) · Send · Messages (own log) · Settings (events,
+ * Tabs: Overview (balance, request more SMS / own sender name) · Send · Bulk (core/sms_bulk.php) · Messages (own log) · Settings (events,
  * texts EN/SW, reminder days, staff alerts, customers who do not want SMS). The balance is never changed here.
  */
 ob_start();
@@ -15,6 +15,7 @@ $canSend = canCreate('sms_alerts');
 $canEdit = canEdit('sms_alerts');
 $tabs = ['overview' => ['bi-speedometer2', t('Overview')]];
 if ($canSend) $tabs['send'] = ['bi-send', t('Send SMS')];
+if ($canSend) $tabs['bulk'] = ['bi-people', t('Bulk SMS')];
 $tabs['messages'] = ['bi-chat-left-text', t('Messages')];
 if ($canEdit) $tabs['settings'] = ['bi-sliders', t('Settings')];
 $tab = array_key_exists($_GET['tab'] ?? '', $tabs) ? (string)$_GET['tab'] : 'overview';
@@ -31,6 +32,12 @@ $log = $tab === 'messages' ? smsCompanyLog($pdo, $fLog) : [];
 $events = smsEventsForCompany();
 $lang = smsCompanyLang($pdo);
 $optedOut = [];
+$bulk = null;
+if ($tab === 'bulk') {
+    require_once ROOT_DIR . '/core/sms_bulk.php';
+    $bulk = ['shops' => smsBulkShops($pdo), 'groups' => smsBulkGroups($pdo), 'campaigns' => smsBulkCampaigns($pdo),
+             'batches' => smsBulkBatches($pdo), 'invoices' => smsBulkHasInvoices()];
+}
 if ($tab === 'settings') {
     try {
         $optedOut = $pdo->query("SELECT c.customer_id, c.customer_name, COALESCE(NULLIF(c.mobile, ''), c.phone) AS phone FROM customers c
@@ -192,6 +199,101 @@ includeHeader();
     </div>
 </div>
 
+<?php elseif ($tab === 'bulk'): ?>
+<div class="row g-3">
+    <div class="col-12 col-lg-7">
+        <div class="card sms-card">
+            <div class="card-header"><i class="bi bi-people text-primary me-1"></i> <?= t('Send one message to many customers') ?></div>
+            <div class="card-body">
+                <form id="bulkForm" autocomplete="off">
+                    <div class="row g-3">
+                        <div class="col-12 col-md-6"><label class="form-label" for="bk_who"><?= t('Who gets it') ?></label>
+                            <select class="form-select" id="bk_who" name="who">
+                                <option value="all"><?= t('All customers') ?></option>
+                                <option value="owes"><?= $bulk['invoices'] ? t('Customers who owe (credit sales, overdue invoices)') : t('Customers who owe (credit sales)') ?></option>
+                                <option value="bought"><?= t('Customers who bought recently') ?></option>
+                                <?php if ($bulk['groups']): ?><option value="group"><?= t('A customer group') ?></option><?php endif; ?>
+                                <option value="picked"><?= t('Customers I choose') ?></option>
+                            </select></div>
+                        <?php if (count($bulk['shops']) > 1): ?>
+                        <div class="col-12 col-md-6"><label class="form-label" for="bk_shop"><?= t('Shop') ?></label>
+                            <select class="form-select js-s2" id="bk_shop" name="warehouse_id">
+                                <option value=""><?= t('All my shops') ?></option>
+                                <?php foreach ($bulk['shops'] as $w): ?><option value="<?= (int)$w['warehouse_id'] ?>"><?= $e($w['warehouse_name']) ?></option><?php endforeach; ?>
+                            </select>
+                            <div class="form-text"><?= t('Only customers who bought in this shop.') ?></div></div>
+                        <?php endif; ?>
+                        <div class="col-12 col-md-6 bk-for bk-owes d-none"><label class="form-label"><?= t('Days owed') ?></label>
+                            <div class="input-group"><input type="number" class="form-control" name="min_days" min="0" max="3650" placeholder="<?= $e(t('From')) ?>">
+                                <input type="number" class="form-control" name="max_days" min="0" max="3650" placeholder="<?= $e(t('To')) ?>"><span class="input-group-text"><?= t('days') ?></span></div>
+                            <div class="form-text"><?= t('Credit sales: days since the sale. Invoices: days past the due date. Leave empty for everyone who owes.') ?></div></div>
+                        <div class="col-12 col-md-6 bk-for bk-bought d-none"><label class="form-label" for="bk_days"><?= t('Bought in the last') ?></label>
+                            <div class="input-group"><input type="number" class="form-control" id="bk_days" name="bought_days" min="1" max="3650" value="30"><span class="input-group-text"><?= t('days') ?></span></div></div>
+                        <div class="col-12 col-md-6 bk-for bk-group d-none"><label class="form-label" for="bk_group"><?= t('Customer group') ?></label>
+                            <select class="form-select js-s2" id="bk_group" name="group_id"><option value=""></option>
+                                <?php foreach ($bulk['groups'] as $g): ?><option value="<?= (int)$g['group_id'] ?>"><?= $e($g['group_name']) ?> (<?= (int)$g['members'] ?>)</option><?php endforeach; ?>
+                            </select></div>
+                        <div class="col-12 bk-for bk-picked d-none"><label class="form-label" for="bk_customers"><?= t('Customers') ?></label>
+                            <select class="form-select" id="bk_customers" name="customer_ids[]" multiple></select></div>
+                        <?php if ($bulk['campaigns']): ?>
+                        <div class="col-12 col-md-6"><label class="form-label" for="bk_campaign"><?= t('Campaign (optional)') ?></label>
+                            <select class="form-select js-s2" id="bk_campaign" name="campaign_id"><option value=""></option>
+                                <?php foreach ($bulk['campaigns'] as $c): ?><option value="<?= (int)$c['campaign_id'] ?>"><?= $e($c['campaign_name']) ?></option><?php endforeach; ?>
+                            </select></div>
+                        <?php endif; ?>
+                        <div class="col-12"><label class="form-label" for="bk_body"><?= t('Message') ?></label>
+                            <textarea class="form-control" id="bk_body" name="body" rows="5" maxlength="1500" required></textarea>
+                            <div class="mt-1 d-flex flex-wrap gap-1">
+                                <?php foreach (['customer_name', 'company_name', 'balance', 'days'] as $ph): ?>
+                                <button type="button" class="btn btn-sm btn-outline-primary js-ph<?= in_array($ph, ['balance', 'days'], true) ? ' bk-for bk-owes d-none' : '' ?>" data-ph="{<?= $ph ?>}">{<?= $ph ?>}</button>
+                                <?php endforeach; ?>
+                            </div></div>
+                        <div class="col-12">
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="when" id="bk_now" value="now" checked><label class="form-check-label" for="bk_now"><?= t('Send now') ?></label></div>
+                            <div class="form-check form-check-inline"><input class="form-check-input" type="radio" name="when" id="bk_later" value="later"><label class="form-check-label" for="bk_later"><?= t('At a time') ?></label></div>
+                            <input type="datetime-local" class="form-control mt-2 d-none" id="bk_at" name="send_at" style="max-width:260px">
+                            <div class="form-text"><?= t('Bulk SMS go only between 08:00 and 20:00.') ?></div></div>
+                    </div>
+                    <div class="d-flex gap-2 mt-3">
+                        <button type="button" class="btn btn-outline-primary" id="bk_preview"><i class="bi bi-eye me-1"></i> <?= t('Preview') ?></button>
+                        <button type="submit" class="btn btn-primary" id="bk_send" disabled><i class="bi bi-send me-1"></i> <?= t('Send') ?></button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="col-12 col-lg-5">
+        <div class="card sms-card">
+            <div class="card-header"><i class="bi bi-clipboard-data text-primary me-1"></i> <?= t('Preview') ?></div>
+            <div class="card-body" id="bk_result"><p class="text-muted mb-0"><?= t('Choose who gets it, write the message and press Preview. What you see is what is sent and charged.') ?></p></div>
+        </div>
+    </div>
+    <div class="col-12">
+        <div class="card sms-card">
+            <div class="card-header"><i class="bi bi-clock-history text-primary me-1"></i> <?= t('Recent bulk messages') ?></div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0" id="bulkTable" data-bms-cards="off">
+                    <thead><tr><th><?= t('Date') ?></th><th><?= t('Send time') ?></th><th class="text-end"><?= t('Customers') ?></th><th class="text-end"><?= t('SMS') ?></th><th><?= t('Status') ?></th><th><?= t('Campaign') ?></th><th><?= t('Sent by') ?></th><th></th></tr></thead>
+                    <tbody>
+                    <?php foreach ($bulk['batches'] as $b): ?>
+                        <tr>
+                            <td data-order="<?= $e($b['created_at']) ?>"><?= $e(date('d/m/Y H:i', strtotime((string)$b['created_at']))) ?></td>
+                            <td><?= $b['send_at'] ? $e(date('d/m/Y H:i', strtotime((string)$b['send_at']))) : '—' ?></td>
+                            <td class="text-end"><?= $num($b['total']) ?></td>
+                            <td class="text-end"><?= $num($b['parts']) ?></td>
+                            <td class="small"><?= $num($b['sent']) ?> <?= t('sent') ?><?php if ((int)$b['waiting']): ?> · <?= $num($b['waiting']) ?> <?= t('waiting') ?><?php endif; ?><?php if ((int)$b['failed']): ?> · <span class="text-danger"><?= $num($b['failed']) ?> <?= t('failed') ?></span><?php endif; ?><?php if ((int)$b['cancelled']): ?> · <?= $num($b['cancelled']) ?> <?= t('cancelled') ?><?php endif; ?></td>
+                            <td><?= $e($b['campaign'] ?? '—') ?></td>
+                            <td><?= $e($b['sent_by'] ?: '—') ?></td>
+                            <td class="text-end"><?php if ((int)$b['waiting']): ?><button type="button" class="btn btn-sm btn-outline-danger js-bulk-cancel" data-batch="<?= $e($b['batch']) ?>"><i class="bi bi-x-circle me-1"></i><?= t('Cancel waiting') ?></button><?php endif; ?></td>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
 <?php elseif ($tab === 'messages'): ?>
 <form class="row g-2 mb-3" method="get" action="<?= $e(getUrl('sms')) ?>">
     <input type="hidden" name="tab" value="messages">
@@ -326,6 +428,10 @@ includeHeader();
         'tooLong' => t('Too long: more than 10 SMS.'), 'withdraw' => t('Withdraw this request?'), 'yes' => t('Yes'), 'cancel' => t('Cancel'),
         'sendQ' => t('Send this SMS?'), 'search' => t('Type a name or phone'), 'pick' => t('Choose a customer first.'),
         'remove' => t('This customer will get SMS again. Continue?'), 'total' => t('Estimated cost'),
+        'matched' => t('Customers found'), 'recipients' => t('Will get the SMS'), 'noPhone' => t('No phone'), 'invalid' => t('Invalid number'),
+        'optedOut' => t('Asked for no SMS'), 'totalSms' => t('Total SMS'), 'balAfter' => t('Balance after'), 'cannot' => t('Cannot send'),
+        'samples' => t('How it will look'), 'bulkQ' => t('Send to %s customers?'), 'cancelQ' => t('Cancel the SMS still waiting in this batch?'),
+        'skipped' => t('Skipped'), 'previewFirst' => t('Press Preview first.'),
     ]) ?>;
     const fmt = n => Number(n).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     function post(data, btn) {
@@ -402,8 +508,77 @@ includeHeader();
         });
     }
 
+    // Bulk
+    if ($('#bulkForm').length) {
+        $('#bulkForm .js-s2').each(function () { $(this).select2({ theme: 'bootstrap-5', width: '100%', allowClear: true, placeholder: '' }); });
+        $('#bk_customers').select2({ theme: 'bootstrap-5', width: '100%', placeholder: T.search, minimumInputLength: 1,
+            ajax: { url: API, dataType: 'json', delay: 300, data: p => ({ action: 'search_customers', q: p.term }), processResults: d => ({ results: d.results || [] }), cache: true } });
+        let lastParts = null;
+        const stale = function () { lastParts = null; $('#bk_send').prop('disabled', true); };
+        const showFor = function () {
+            const who = $('#bk_who').val();
+            $('.bk-for').addClass('d-none');
+            $('.bk-' + who).removeClass('d-none');
+            stale();
+        };
+        $('#bk_who').on('change', showFor); showFor();
+        $('#bulkForm').on('input change', 'input, textarea, select', function (ev) { if (ev.target.id !== 'bk_who') stale(); });
+        $('input[name="when"]').on('change', function () { $('#bk_at').toggleClass('d-none', $('#bk_later:checked').length === 0); });
+        $(document).on('click', '.js-ph', function () {
+            const ta = document.getElementById('bk_body'), ph = $(this).data('ph');
+            const a = ta.selectionStart || ta.value.length, b = ta.selectionEnd || ta.value.length;
+            ta.value = ta.value.slice(0, a) + ph + ta.value.slice(b);
+            ta.focus(); ta.selectionStart = ta.selectionEnd = a + ph.length; stale();
+        });
+        const esc = s => $('<div>').text(s == null ? '' : String(s)).html();
+        const fields = () => $('#bulkForm').serializeArray().filter(f => !$('[name="' + f.name + '"]').closest('.bk-for').hasClass('d-none'));
+        $('#bk_preview').on('click', function () {
+            post([{ name: 'action', value: 'bulk_preview' }].concat(fields()), $(this)).done(function (r) {
+                if (!r || !r.success) { done(r, false); return; }
+                const p = r.preview, sk = p.skipped;
+                let h = '<table class="table table-sm mb-2"><tr><td>' + T.matched + '</td><td class="text-end">' + p.matched + '</td></tr>'
+                      + '<tr><td class="fw-semibold">' + T.recipients + '</td><td class="text-end fw-semibold">' + p.recipients + '</td></tr>';
+                if (sk.no_phone + sk.invalid + sk.opted_out > 0) h += '<tr><td>' + T.skipped + '</td><td class="text-end small">' + T.noPhone + ' ' + sk.no_phone + ' · ' + T.invalid + ' ' + sk.invalid + ' · ' + T.optedOut + ' ' + sk.opted_out + '</td></tr>';
+                h += '<tr><td>' + T.totalSms + '</td><td class="text-end">' + p.parts + '</td></tr>';
+                if (p.cost !== null) h += '<tr><td>' + T.cost + '</td><td class="text-end">TSh ' + fmt(p.cost) + '</td></tr>';
+                if (p.balance_after !== null) h += '<tr><td>' + T.balAfter + '</td><td class="text-end' + (p.balance_after < 0 ? ' text-danger' : '') + '">' + p.balance_after + ' SMS</td></tr>';
+                h += '</table>';
+                if (p.refusal) h += '<div class="alert alert-danger py-2 small mb-2"><strong>' + T.cannot + ':</strong> ' + esc(p.refusal) + '</div>';
+                if (p.samples.length) {
+                    h += '<div class="small text-muted mb-1">' + T.samples + '</div>';
+                    p.samples.forEach(function (sm) { h += '<div class="p-2 rounded-3 bg-light sms-body-cell small mb-2"><div class="text-muted">' + esc(sm.name) + ' · ' + esc(sm.to) + ' · ' + sm.parts + ' SMS</div>' + esc(sm.text) + '</div>'; });
+                }
+                $('#bk_result').html(h);
+                lastParts = p.refusal ? null : p.parts;
+                $('#bk_send').prop('disabled', lastParts === null).data('recipients', p.recipients).data('cost', p.cost);
+            });
+        });
+        $('#bulkForm').on('submit', function (ev) {
+            ev.preventDefault();
+            if (lastParts === null) { Swal.fire({ icon: 'error', title: T.error, text: T.previewFirst }); return; }
+            const btn = $('#bk_send');
+            Swal.fire({ icon: 'question', title: T.bulkQ.replace('%s', btn.data('recipients')), html: lastParts + ' SMS' + (btn.data('cost') !== null ? ' · TSh ' + fmt(btn.data('cost')) : ''),
+                        showCancelButton: true, confirmButtonText: T.yes, cancelButtonText: T.cancel, confirmButtonColor: '#0d6efd' })
+                .then(c => {
+                    if (!c.isConfirmed) return;
+                    post([{ name: 'action', value: 'bulk_send' }, { name: 'expect_parts', value: lastParts }].concat(fields()), btn).done(function (r) {
+                        done(r, !!(r && r.success));
+                        if (!(r && r.success)) stale();
+                    });
+                });
+        });
+        $(document).on('click', '.js-bulk-cancel', function () {
+            const b = $(this).data('batch');
+            Swal.fire({ icon: 'question', title: T.cancelQ, showCancelButton: true, confirmButtonText: T.yes, cancelButtonText: T.cancel, confirmButtonColor: '#dc3545' })
+                .then(c => { if (c.isConfirmed) post([{ name: 'action', value: 'bulk_cancel' }, { name: 'batch', value: b }]).done(r => done(r, true)); });
+        });
+    }
+
     // Messages
     window.addEventListener('load', function () {
+        if ($('#bulkTable').length && $.fn.DataTable && $('#bulkTable tbody tr').length) {
+            $('#bulkTable').DataTable({ responsive: false, scrollX: true, pageLength: 10, order: [[0, 'desc']], dom: 'rtip', columnDefs: [{ orderable: false, targets: -1 }] });
+        }
         if ($('#smsLogTable').length && $.fn.DataTable) {
             $('#smsLogTable').DataTable({ responsive: false, scrollX: true, pageLength: 25, order: [[0, 'desc']], dom: 'rtip',
                 language: { emptyTable: <?= tj('No messages yet.') ?>, zeroRecords: <?= tj('No matching records.') ?> } });

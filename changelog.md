@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-10 — Platform SMS Phase 9: bulk SMS
+- Files: core/sms_bulk.php (new), api/sms/company.php (bulk_preview, bulk_send, bulk_cancel), app/constant/communication/sms.php (Bulk SMS tab), core/sms_outbox.php (the worker holds due bulk SMS outside 08:00-20:00 EAT), tests/test_platform_sms_p9_cli.php (new)
+- Who: all customers, customers who owe (open credit sales; overdue invoices in Smart BMS only) with days owed from-to, bought in the last N days, a customer group, hand-picked (up to 500). Narrow by shop (customers who bought there). A user who does not see every shop only reaches customers of their own shops; choosing another shop is refused.
+- Preview shows who is skipped and why (no phone, invalid number, asked for no SMS), samples exactly as sent (company name in front), total SMS, cost and balance after; refused whole when the balance, today's limit or the length (10 SMS) does not fit. Placeholders {customer_name}, {company_name}; {balance} and {days} only for "who owes" — never sent with blanks.
+- Send now or at a time (up to 30 days ahead), only 08:00-20:00 East Africa Time. Texts are stored already merged, so the charge equals the preview; a send whose total differs from the preview the user saw is refused ("preview again"). Optional link to a marketing campaign. Recent batches list with "Cancel waiting".
+- Tests: 55 checks on a fresh company (audiences, shop scope, refusals, worker charges exactly the previewed SMS, scheduling, cancel, page); browser click-through of the Bulk tab on a local company (preview, send, cancel; no console errors); phases 0-8 still pass.
+
 ## 2026-12-10 — Platform SMS Phase 8: delivery reports, settling, reconciliation
 - Files: core/sms_delivery.php (new), cron/sms_status.php (new), cron/sms_worker.php (company log sync), app/superadmin/sms.php (Daily reconciliation card on Overview), app/constant/communication/sms.php (Delivered / Not delivered on the Messages tab), tests/test_platform_sms_p8_cli.php (new)
 - Delivery: every 5 minutes NextSMS is asked by message id, for 48 hours; delivered / undelivered (with the reason in plain words). The charge stands either way.

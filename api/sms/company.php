@@ -5,6 +5,7 @@
  * GET  action=search_customers&q=      Select2 customer search (project scope), with phone and opt-out.
  * POST action=preview                 text as sent (prefix included), parts, cost.
  * POST action=send                    one SMS to a number or a customer, sent now.          right: create sms_alerts
+ * POST action=bulk_preview|bulk_send|bulk_cancel   bulk SMS (core/sms_bulk.php).            right: create sms_alerts
  * POST action=request_topup|request_sender|cancel_request   requests to the provider.     right: edit sms_alerts
  * POST action=save_settings|save_template|reset_template|set_opt_out                      right: edit sms_alerts
  *
@@ -82,6 +83,31 @@ try {
             if (!$ok) smsApiOut(false, sms_last_error() ?: t('The SMS could not be sent.'));
             logActivity($pdo, $uid, 'Sent SMS', 'To ' . smsMaskNumber(smsNormalizeMsisdn($to)) . ', ' . $pv['parts'] . ' SMS');
             smsApiOut(true, t('SMS sent.'), ['parts' => $pv['parts'], 'balance' => $tid ? smsWalletBalance($tid) : 0]);
+
+        case 'bulk_preview':
+        case 'bulk_send':
+        case 'bulk_cancel':
+            if (!canCreate('sms_alerts')) smsApiOut(false, t('You do not have permission to send SMS.'), [], 403);
+            require_once __DIR__ . '/../../core/sms_bulk.php';
+            if ($action === 'bulk_cancel') {
+                $r = smsBulkCancel($pdo, (string)($_POST['batch'] ?? ''), $uid);
+                if ($r['ok']) logActivity($pdo, $uid, 'Cancelled bulk SMS', 'Batch ' . (string)$_POST['batch'] . ': ' . $r['cancelled'] . ' SMS');
+                smsApiOut($r['ok'], $r['message']);
+            }
+            $in = [];
+            foreach (['who', 'warehouse_id', 'group_id', 'bought_days', 'min_days', 'max_days', 'body', 'when', 'send_at', 'campaign_id', 'expect_parts'] as $k) {
+                $in[$k] = is_string($_POST[$k] ?? null) ? (string)$_POST[$k] : '';
+            }
+            $in['customer_ids'] = is_array($_POST['customer_ids'] ?? null) ? $_POST['customer_ids'] : [];
+            if ($action === 'bulk_preview') {
+                $pv = smsBulkPreview($pdo, $in);
+                if ($pv['error'] !== null) smsApiOut(false, $pv['error']);
+                unset($pv['targets']);   // texts with numbers stay on the server
+                smsApiOut(true, '', ['preview' => $pv]);
+            }
+            $r = smsBulkCreate($pdo, $in, $uid);
+            if ($r['ok']) logActivity($pdo, $uid, 'Sent bulk SMS', $r['queued'] . ' SMS, batch ' . $r['batch'] . ($in['when'] === 'later' ? ', scheduled ' . $in['send_at'] : ''));
+            smsApiOut($r['ok'], $r['message'], ['queued' => $r['queued'], 'batch' => $r['batch']]);
 
         case 'request_topup':
             $needEdit();

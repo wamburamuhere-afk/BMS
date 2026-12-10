@@ -145,8 +145,12 @@ if (!function_exists('smsOutboxClaimDue')) {
     {
         try {
             $token = 'claim:' . bin2hex(random_bytes(8));
+            // Bulk SMS go only 08:00-20:00 East Africa Time: outside those hours a due batch waits for the morning.
+            $eatHour = (int)(new DateTimeImmutable('now', new DateTimeZone('Africa/Dar_es_Salaam')))->format('G');
+            $bulkOk = $eatHour >= 8 && $eatHour < 20;
             $pdo->prepare("UPDATE sms_outbox SET status = 'sending', last_error = ?
-                            WHERE status = 'queued' AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())
+                            WHERE status = 'queued' AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())"
+                          . ($bulkOk ? '' : " AND context_type <> 'bulk_sms'") . "
                             ORDER BY id LIMIT " . max(1, min(500, $limit)))
                 ->execute([$token]);
             $st = $pdo->prepare("SELECT * FROM sms_outbox WHERE status = 'sending' AND last_error = ? ORDER BY id");
