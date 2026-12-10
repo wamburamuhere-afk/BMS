@@ -683,7 +683,9 @@ if (typeof window.safeOutput !== 'function') {
     // buttons are moved (not copied) into the menu, so their onclick / delegated handlers
     // keep working. Rows that already have a gear, or buttons that already carry text, are left alone.
 
-    var CUSTOM_CARD_SEL = '#cardView, #card-view-container, [id$="CardView"]';
+    // Containers pages use for their own card lists (names differ per page), plus any card footer.
+    var CUSTOM_CARD_SEL = '#cardView, #card-view-container, [id$="CardView"], [id$="cardView"], [id$="CardGrid"], ' +
+                          '[id$="Cards"], [id^="cards"], [id$="CardsContainer"], .card-footer';
 
     function isIconOnlyBtn(el) {
         return el.textContent.replace(/\s+/g, '').length === 0 && !!el.querySelector('i, svg');
@@ -697,7 +699,8 @@ if (typeof window.safeOutput !== 'function') {
         if (!btns.every(isIconOnlyBtn)) return;
         if (btns.some(function (b) { return b.classList.contains('dropdown-toggle') || b.getAttribute('data-bs-toggle') === 'dropdown'; })) return;
         if (row.querySelector(':scope > .dropdown, :scope > .dropdown-menu')) return;
-        if (row.closest('.dropdown-menu, form, .modal, table')) return;
+        if (row.closest('.dropdown-menu, form, .modal, table, .card-header, .btn-group, .btn-toolbar, .input-group, [role="group"]')) return;
+        if (row.matches('.btn-group, .btn-toolbar, .input-group, [role="group"]')) return;
 
         var wrap = document.createElement('div');
         wrap.className = 'dropdown d-flex justify-content-end w-100';
@@ -741,7 +744,9 @@ if (typeof window.safeOutput !== 'function') {
 
     function gearifyCustomCards() {
         document.querySelectorAll(CUSTOM_CARD_SEL).forEach(function (cont) {
-            cont.querySelectorAll('div, td, footer').forEach(function (row) {
+            var rows = Array.prototype.slice.call(cont.querySelectorAll('div, footer'));
+            rows.unshift(cont);   // a footer can itself be the button row
+            rows.forEach(function (row) {
                 if (row.getAttribute('data-bms-gear-row')) return;
                 gearifyRow(row);
             });

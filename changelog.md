@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-10 — Phone cards: gear menu now also covers Documents and every other card grid
+- Files: assets/js/bms-mobile-cards.js
+- The shared gear routine only matched a fixed list of card container ids, so Document Library (#docsCardGrid) and others (invoicesCardGrid, ordersCardGrid, projectsCardGrid, scCardGrid, pcCardGrid, purchaseOrdersCards, srCards, locationsCards, billing cards*) still showed side-by-side icon buttons. It now matches any *CardGrid / *Cards / cards* container and any .card-footer button row (card-header toolbars, button groups and forms are skipped).
+- Checked on real pages in Swahili at 390px: 38 menu pages + supplier/employee details + billing — no icon-only card buttons left (only filter Reset buttons, which are not card actions).
+
 ## 2026-12-09 — Phone cards verified on real pages; GRN/Delivery/Debit note cards translated; duplicate actions removed
 - Files: assets/js/bms-mobile-cards.js, assets/js/tables/{bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, app/bms/pos/price_groups.php, header.php, lang/sw.php
 - Cards on GRN, Delivery Notes and Debit Notes had English labels (Date, Warehouse, Items, statuses, button titles); now translated.
