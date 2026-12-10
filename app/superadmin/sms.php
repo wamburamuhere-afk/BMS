@@ -15,7 +15,7 @@ requireSuperadmin();
 $me  = currentSuperadmin();
 $tabs = ['overview' => ['bi-speedometer2', t('Overview')], 'companies' => ['bi-building', t('Companies')],
          'requests' => ['bi-inbox', t('Requests')], 'messages' => ['bi-chat-left-text', t('Messages')],
-         'settings' => ['bi-sliders', t('Settings')]];
+         'notices' => ['bi-megaphone', t('Owner notices')], 'settings' => ['bi-sliders', t('Settings')]];
 $tab = array_key_exists($_GET['tab'] ?? '', $tabs) ? (string)$_GET['tab'] : 'overview';
 $h   = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 $tzs = fn($v) => 'TSh ' . number_format((float)$v, 2);
@@ -268,6 +268,69 @@ $kindLabels = ['essential' => t('Login code'), 'test' => t('Test'), 'manual' => 
     </table>
     <p class="text-muted small"><?= t('Numbers are masked and message texts are never kept here. The company sees its own full log on its SMS page.') ?></p>
 
+<?php elseif ($tab === 'notices'):
+    require_once __DIR__ . '/../../core/sms_notices.php';
+    $nCat = smsNoticeCatalogue(); $nDays = smsNoticeSubscriptionDays(); $nLang = smsNoticeSetting('sms_notice_lang');
+    $nList = smsNoticeList(200); $nCap = (int)smsWalletSetting('sms_reserve_monthly_cap'); ?>
+    <?php if ($nCap <= 0): ?>
+    <div class="alert alert-warning py-2"><i class="bi bi-exclamation-triangle me-1"></i><?= t('The reserve monthly limit is 0, so no owner notice can go out. Raise it under Settings.') ?></div>
+    <?php endif; ?>
+    <form id="noticesForm" autocomplete="off">
+        <input type="hidden" name="action" value="save_notices">
+        <div class="card panel-card mb-3">
+            <div class="card-header"><i class="bi bi-megaphone text-primary me-1"></i> <?= t('SMS to company owners, paid from the reserve') ?></div>
+            <div class="card-body">
+                <p class="small text-muted"><?= t('Each notice goes once per step to the owner\'s phone, never from the company\'s own SMS. All are off until you switch them on. Password resets and invites are never sent by SMS.') ?></p>
+                <div class="row g-2">
+                    <?php foreach ($nCat as $ev => [$lbl, $en, $sw]): ?>
+                    <div class="col-12 col-lg-6">
+                        <div class="form-check form-switch border rounded p-2 ps-5 h-100">
+                            <input class="form-check-input" type="checkbox" role="switch" name="notices[]" value="<?= $h($ev) ?>" id="n_<?= $h($ev) ?>"<?= smsNoticeOn($ev) ? ' checked' : '' ?>>
+                            <label class="form-check-label fw-semibold" for="n_<?= $h($ev) ?>"><?= $h(t($lbl)) ?></label>
+                            <div class="small text-muted"><?= $h($nLang === 'en' ? $en : $sw) ?></div>
+                        </div>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+                <div class="row g-3 mt-1">
+                    <div class="col-12 col-md-6">
+                        <label class="form-label d-block"><?= t('Subscription ending: days before the end') ?></label>
+                        <?php foreach ([7, 3, 1, 0] as $d): ?>
+                        <div class="form-check form-check-inline">
+                            <input class="form-check-input" type="checkbox" name="sms_notice_subscription_days[]" value="<?= $d ?>" id="nd_<?= $d ?>"<?= in_array($d, $nDays, true) ? ' checked' : '' ?>>
+                            <label class="form-check-label" for="nd_<?= $d ?>"><?= $d === 0 ? t('On the day') : $d ?></label>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <div class="col-12 col-md-6">
+                        <label class="form-label" for="n_lang"><?= t('Language of the notices') ?></label>
+                        <select class="form-select" id="n_lang" name="sms_notice_lang">
+                            <option value="sw"<?= $nLang !== 'en' ? ' selected' : '' ?>><?= t('Swahili') ?></option>
+                            <option value="en"<?= $nLang === 'en' ? ' selected' : '' ?>><?= t('English') ?></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <button type="submit" class="btn btn-primary mb-4"><i class="bi bi-check-circle me-1"></i> <?= t('Save notice settings') ?></button>
+    </form>
+    <h6 class="fw-semibold"><?= t('Recent notices') ?></h6>
+    <table class="table table-hover align-middle w-100" id="noticesTable">
+        <thead class="table-dark"><tr><th><?= t('Date') ?></th><th><?= t('Company') ?></th><th><?= t('Notice') ?></th><th><?= t('To') ?></th><th class="text-end"><?= t('SMS') ?></th><th><?= t('Status') ?></th></tr></thead>
+        <tbody>
+        <?php foreach ($nList as $n): ?>
+            <tr>
+                <td data-order="<?= $h($n['created_at']) ?>"><?= $h(date('d/m/Y H:i', strtotime((string)$n['created_at']))) ?></td>
+                <td><?= $h($n['company_name'] ?? ('#' . $n['tenant_id'])) ?></td>
+                <td><?= $h(t($nCat[$n['event']][0] ?? $n['event'])) ?></td>
+                <td><?= $h($n['recipient_masked']) ?></td>
+                <td class="text-end"><?= $n['parts'] !== null ? (int)$n['parts'] : '—' ?></td>
+                <td><span class="badge <?= $n['status'] === 'sent' ? 'bg-primary' : ($n['status'] === 'sending' || $n['status'] === 'unknown' ? 'bg-info text-dark' : 'bg-secondary') ?>"><?= $h(t(ucfirst((string)$n['status']))) ?></span>
+                    <?php if (!empty($n['reason'])): ?><div class="small text-muted"><?= $h($n['reason']) ?></div><?php endif; ?></td>
+            </tr>
+        <?php endforeach; ?>
+        </tbody>
+    </table>
 <?php elseif ($tab === 'settings'): ?>
     <form id="settingsForm" autocomplete="off">
         <input type="hidden" name="action" value="save_settings">
@@ -461,6 +524,7 @@ const dtOpts = order => ({ responsive: false, scrollX: true, pageLength: 25, ord
 if ($('#companiesTable').length) $('#companiesTable').DataTable(Object.assign(dtOpts([[1, 'desc'], [0, 'asc']]), { columnDefs: [{ orderable: false, targets: -1 }] }));
 if ($('#requestsTable').length)  $('#requestsTable').DataTable(Object.assign(dtOpts([[0, 'desc']]), { columnDefs: [{ orderable: false, targets: -1 }] }));
 if ($('#messagesTable').length)  $('#messagesTable').DataTable(dtOpts([[0, 'desc']]));
+if ($('#noticesTable').length)   $('#noticesTable').DataTable(dtOpts([[0, 'desc']]));
 $('.select2-static').select2({ theme: 'bootstrap-5', width: '100%', placeholder: <?= tj('All companies') ?>, allowClear: true });
 
 $('#btnRefresh').on('click', function () {
@@ -573,6 +637,10 @@ $(document).on('click', '.js-decline', function () {
 
 // Settings + NextSMS top-up
 $('#settingsForm').on('submit', function (e) {
+    e.preventDefault();
+    saPost($(this).serializeArray(), $(this).find('[type="submit"]')).done(function (r) { done(r); });
+});
+$('#noticesForm').on('submit', function (e) {
     e.preventDefault();
     saPost($(this).serializeArray(), $(this).find('[type="submit"]')).done(function (r) { done(r); });
 });

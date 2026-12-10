@@ -232,6 +232,25 @@ if (!function_exists('smsRequestList')) {
     }
 }
 
+if (!function_exists('smsRequestDecidedNotice')) {
+    /** "Your request was answered" SMS to the owner (declines and sender names; a given top-up says "SMS received"). */
+    function smsRequestDecidedNotice(array $req, bool $approved, string $note): void
+    {
+        try {
+            require_once __DIR__ . '/sms_notices.php';
+            $sw = smsNoticeSetting('sms_notice_lang') !== 'en';
+            $name = $req['request_type'] === 'sender'
+                ? ($sw ? 'jina ' : 'sender name ') . (string)$req['requested_value']
+                : ($sw ? 'SMS ' : '') . number_format((int)$req['quantity']) . ($sw ? '' : ' SMS');
+            $result = $approved ? ($sw ? 'limekubaliwa' : 'approved') : ($sw ? 'limekataliwa' : 'declined');
+            smsNoticeSend((int)$req['tenant_id'], 'request_decided', 'request=' . (int)$req['id'],
+                          ['name' => $name, 'result' => $result, 'note' => mb_substr($note, 0, 80)]);
+        } catch (Throwable $e) {
+            error_log('smsRequestDecidedNotice: ' . $e->getMessage());
+        }
+    }
+}
+
 if (!function_exists('smsRequestDecide')) {
     /**
      * Approve or decline a pending request. Approving a top-up gives SMS through smsWalletGive (reference required,
@@ -258,7 +277,9 @@ if (!function_exists('smsRequestDecide')) {
             if ($note === '') return ['ok' => false, 'message' => 'Say why it is declined (the company will see it).'];
             $u = $ctl->prepare("UPDATE sms_requests SET status = 'declined', decided_by = ?, decided_at = NOW(), decision_note = ? WHERE id = ? AND status = 'pending'");
             $u->execute([$superadminId, $note, $requestId]);
-            return $u->rowCount() === 1 ? ['ok' => true, 'message' => 'Request declined.'] : ['ok' => false, 'message' => 'That request was already answered.'];
+            if ($u->rowCount() !== 1) return ['ok' => false, 'message' => 'That request was already answered.'];
+            smsRequestDecidedNotice($req, false, $note);
+            return ['ok' => true, 'message' => 'Request declined.'];
         }
 
         if ($req['request_type'] === 'sender') {
@@ -272,6 +293,7 @@ if (!function_exists('smsRequestDecide')) {
                 $ctl->prepare("UPDATE sms_requests SET status = 'pending', decided_by = NULL, decided_at = NULL, decision_note = NULL WHERE id = ?")->execute([$requestId]);
                 return $r;
             }
+            smsRequestDecidedNotice($req, true, $note);
             return ['ok' => true, 'message' => "Sender name \"$name\" set. Make sure NextSMS has approved it, otherwise its messages will be refused."];
         }
 

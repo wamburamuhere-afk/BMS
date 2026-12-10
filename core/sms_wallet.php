@@ -285,6 +285,12 @@ if (!function_exists('smsWalletGive')) {
             $id = smsWalletLedgerAdd($tenantId, 'credit', $parts, $free ? 0.0 : $parts * $price, null,
                                      $reference !== '' ? $reference : null, ($free ? '[free] ' : '') . $note, $by);
             $ctl->commit();
+            if ($tenantId > 0 && is_file(__DIR__ . '/sms_notices.php')) {   // "SMS received" to the owner, when switched on (phase 7)
+                require_once __DIR__ . '/sms_notices.php';
+                if (function_exists('smsNoticeSend')) {
+                    smsNoticeSend($tenantId, 'sms_received', 'credit=' . $id, ['parts' => number_format($parts), 'balance' => number_format(smsWalletBalance($tenantId))]);
+                }
+            }
             return ['ok' => true, 'message' => "Gave $parts SMS" . ($free ? ' (free)' : sprintf(' at TZS %.2f', $price)) . '.', 'ledger_id' => $id];
         } catch (Throwable $e) {
             if ($ctl->inTransaction()) $ctl->rollBack();

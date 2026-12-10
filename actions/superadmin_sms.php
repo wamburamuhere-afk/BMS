@@ -134,6 +134,19 @@ try {
             logTenantAdminAction(null, null, 'sms_settings', 'Platform SMS settings: ' . implode(', ', $parts));
             smsActOut(true, $r['message']);
 
+        case 'save_notices':
+            require_once __DIR__ . '/../core/sms_notices.php';
+            $r = smsNoticeSaveSettings([
+                'notices' => (array)($_POST['notices'] ?? []),
+                'sms_notice_subscription_days' => (array)($_POST['sms_notice_subscription_days'] ?? []),
+                'sms_notice_lang' => (string)($_POST['sms_notice_lang'] ?? 'sw'),
+            ]);
+            if (!$r['ok']) smsActOut(false, $r['message']);
+            $on = array_filter(array_keys(smsNoticeCatalogue()), 'smsNoticeOn');
+            logTenantAdminAction(null, null, 'sms_notices', 'Owner SMS notices on: ' . ($on ? implode(', ', $on) : 'none')
+                . '; days ' . smsNoticeSetting('sms_notice_subscription_days') . '; ' . smsNoticeSetting('sms_notice_lang'));
+            smsActOut(true, $r['message']);
+
         case 'provider_topup':
             $amt = trim((string)($_POST['amount'] ?? ''));
             if (!is_numeric($amt)) smsActOut(false, t('Amount: more than 0.'));

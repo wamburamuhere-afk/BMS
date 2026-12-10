@@ -46,6 +46,19 @@ try {
     echo "$label: FAILED " . $e->getMessage() . "\n";
 }
 
+// Platform notices to company owners (subscription ending, access stopped, payment recorded; phase 7): the parent
+// run only, since they live in the control database and are paid from the reserve.
+if (!smsJobIsChild()) {
+    try {
+        require_once __DIR__ . '/../core/sms_notices.php';
+        $ns = smsNoticesScan();
+        if ($ns['ran']) echo "owner notices: subscription ending {$ns['subscription_ending']}, access stopped {$ns['access_stopped']}, payments {$ns['payment_recorded']}\n";
+    } catch (Throwable $e) {
+        echo "owner notices: FAILED " . $e->getMessage() . "\n";
+        $failed++;
+    }
+}
+
 if (!smsJobIsChild() && !in_array('--no-companies', $argv ?? [], true)) {
     try {
         $targets = smsJobTargets(function_exists('bmsCurrentDbName') ? bmsCurrentDbName() : (defined('DB_NAME') ? DB_NAME : null));
