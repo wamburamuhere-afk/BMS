@@ -1,6 +1,7 @@
 <?php
 /**
- * cron/sms_worker.php — sends every company's queued SMS (sms_plan.md phase 0).
+ * cron/sms_worker.php — sends every company's queued SMS (sms_plan.md phase 0) and, once an hour, queues the
+ * scheduled customer messages a company switched on (credit reminders, overdue invoices; phase 6).
  *
  * One crontab line serves the main database and every company:
  *     * * * * * php /var/www/<host>/public_html/cron/sms_worker.php >/dev/null 2>&1
@@ -30,6 +31,11 @@ try {
     if ($got !== 1) {
         echo "$label: another worker is running; skipped.\n";
     } else {
+        // Scheduled customer messages (credit reminders, overdue invoices): once an hour, 08:00-19:59, only when
+        // the company switched them on (core/sms_events.php). Queued here, sent by the drain just below.
+        require_once __DIR__ . '/../core/sms_events.php';
+        $scan = smsEventsScan($pdo);
+        if ($scan['ran']) echo "$label: reminders queued {$scan['credit_reminder']}, overdue invoices queued {$scan['invoice_overdue']}\n";
         $s = smsDrainQueue($pdo);
         echo "$label: claimed {$s['claimed']}, sent {$s['sent']}, failed {$s['failed']}, "
            . "released {$s['released']}, cancelled {$s['cancelled']}\n";

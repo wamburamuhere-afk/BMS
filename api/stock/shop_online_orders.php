@@ -150,6 +150,8 @@ try {
         $pdo->prepare("UPDATE restaurant_online_orders SET status = 'ready', handled_by = COALESCE(handled_by, ?) WHERE order_id = ?")->execute([$uid, $orderId]);
         $pdo->commit();
         $audit('ready', 'ready');
+        require_once __DIR__ . '/../../core/sms_events.php';
+        smsOnlineOrderEvent($pdo, $orderId, 'ready', (int)$uid);   // sms_plan.md C
         $out(200, ['success' => true, 'message' => $o['order_type'] === 'shop_delivery' ? t('Marked on the way. The customer can see it.') : t('Marked ready. The customer can see it.')]);
     }
 
@@ -183,6 +185,8 @@ try {
     $pdo->commit();
     logActivity($pdo, $uid, "Accepted online shop order $code" . ($acc['customer_id'] ? ($acc['customer_created'] ? ' — new customer ' : ' — customer ') . $acc['customer_name'] : ''));
     $audit('accept', 'accepted', ['customer_id' => $acc['customer_id'], 'customer_created' => $acc['customer_created'], 'hold_id' => $acc['hold_id']]);
+    require_once __DIR__ . '/../../core/sms_events.php';
+    smsOnlineOrderEvent($pdo, $orderId, 'accepted', (int)$uid);   // sms_plan.md C: SMS to the customer, when switched on
     $out(200, ['success' => true, 'message' => t('Accepted. It is in Held orders on the till.'), 'hold_id' => $acc['hold_id'],
                'warehouse_id' => $wid, 'customer_created' => $acc['customer_created']]);
 } catch (Throwable $e) {

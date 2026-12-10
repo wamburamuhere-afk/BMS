@@ -253,9 +253,9 @@ includeHeader();
                             <option value="sw"<?= $lang === 'sw' ? ' selected' : '' ?>>Kiswahili</option>
                             <option value="en"<?= $lang === 'en' ? ' selected' : '' ?>>English</option>
                         </select></div>
-                    <div class="mb-0"><label class="form-label" for="st_days"><?= t('Credit reminder: days after the sale') ?></label>
+                    <div class="mb-0"><label class="form-label" for="st_days"><?= t('Reminder steps (days)') ?></label>
                         <input type="text" class="form-control" id="st_days" name="reminder_days" maxlength="30" value="<?= $e(implode(', ', smsReminderDays($pdo))) ?>">
-                        <div class="form-text"><?= t('One reminder at each step, for example 7, 14, 30. Stops when the debt is paid.') ?></div></div>
+                        <div class="form-text"><?= t('One reminder at each step, for example 7, 14, 30: credit sales count from the sale date, invoices from the due date. Sent between 08:00 and 20:00 and stops when the debt is paid.') ?></div></div>
                 </div>
             </div>
         </div>

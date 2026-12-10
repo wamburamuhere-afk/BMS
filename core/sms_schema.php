@@ -99,5 +99,11 @@ if (!function_exists('smsEnsureTenantSchema')) {
             $pdo->exec("ALTER TABLE `customers` ADD COLUMN `sms_opt_out` TINYINT(1) NOT NULL DEFAULT 0");
         }
         $log('  [ok] customers.sms_opt_out');
+
+        // Staff alerts by SMS (core/notify.php): a notification rule may also send by SMS.
+        if (smsSchemaTableExists($pdo, 'notification_rules') && !smsSchemaColumnExists($pdo, 'notification_rules', 'channel_sms')) {
+            $pdo->exec("ALTER TABLE `notification_rules` ADD COLUMN `channel_sms` TINYINT(1) NOT NULL DEFAULT 0 AFTER `channel_inapp`");
+        }
+        $log('  [ok] notification_rules.channel_sms');
     }
 }

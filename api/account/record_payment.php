@@ -244,6 +244,12 @@ try {
     // BJP's own install: a fully paid subscription invoice extends the customer's company.
     vendorOnInvoicesSettled($pdo, [$invoice_id]);
 
+    // Platform SMS (sms_plan.md C): "payment received" to the customer, when switched on (money actually in only).
+    if ($status === 'completed') {
+        require_once __DIR__ . '/../../core/sms_events.php';
+        smsInvoicePaymentReceived($pdo, (int)$payment_id, (string)$payment_number, (float)$amount, [$invoice_id], (int)$user_id);
+    }
+
     // Bank register — net cash deposited (gross amount minus WHT withheld by customer)
     if ($received_into_account_id && $status === 'completed') {
         $cashIn = round($amount - $wht_amt, 2);

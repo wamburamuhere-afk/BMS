@@ -283,6 +283,11 @@ if (($sale['printer_connection_type'] ?? 'browser') === 'network' && !empty($sal
         <button onclick="emailReceipt()" style="padding: 10px 20px; font-size: 14px; cursor: pointer; margin-left: 10px;">
             <?= t('Email Receipt') ?>
         </button>
+        <?php if (canCreate('sms_alerts')): // sms_plan.md B6: the receipt by SMS is sent from the sale record ?>
+        <button onclick="smsReceipt()" style="padding: 10px 20px; font-size: 14px; cursor: pointer; margin-left: 10px;">
+            <?= t('Send by SMS') ?>
+        </button>
+        <?php endif; ?>
         <button onclick="window.close()" style="padding: 10px 20px; font-size: 14px; cursor: pointer; margin-left: 10px;">
             <?= t('Close') ?>
         </button>
@@ -536,6 +541,19 @@ if (($sale['printer_connection_type'] ?? 'browser') === 'network' && !empty($sal
             fd.append('email', email);
             fd.append('_csrf', <?= json_encode(csrf_token()) ?>);
             fetch('<?= buildUrl('/api/pos/email_receipt.php') ?>', { method: 'POST', body: fd })
+                .then(r => r.json())
+                .then(res => alert(res.message))
+                .catch(() => alert(<?= json_encode(t('Could not reach the server. Please try again.')) ?>));
+        }
+        // Platform SMS (sms_plan.md B6) — the receipt by SMS, paid from the company's SMS balance.
+        function smsReceipt() {
+            const phone = prompt(<?= json_encode(t('Send this receipt by SMS to which phone number?')) ?>, <?= json_encode((string)($sale['customer_phone'] ?? '')) ?>);
+            if (!phone) return;
+            const fd = new FormData();
+            fd.append('sale_id', <?= (int)$sale_id ?>);
+            fd.append('phone', phone);
+            fd.append('_csrf', <?= json_encode(csrf_token()) ?>);
+            fetch('<?= buildUrl('/api/sms/sale_receipt.php') ?>', { method: 'POST', body: fd })
                 .then(r => r.json())
                 .then(res => alert(res.message))
                 .catch(() => alert(<?= json_encode(t('Could not reach the server. Please try again.')) ?>));
