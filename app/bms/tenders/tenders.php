@@ -1079,11 +1079,11 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow">
-                        <li><a class="dropdown-item" href="<?= getUrl('tender_view') ?>?id=${row.tender_id}"><i class="bi bi-eye"></i> View</a></li>
-                        <li><a class="dropdown-item" href="<?= getUrl('tender_edit') ?>?id=${row.tender_id}"><i class="bi bi-pencil"></i> Edit</a></li>
+                        <li><a class="dropdown-item" href="<?= getUrl('tender_view') ?>?id=${row.tender_id}"><i class="bi bi-eye"></i> ${<?= tj('View') ?>}</a></li>
+                        <li><a class="dropdown-item" href="<?= getUrl('tender_edit') ?>?id=${row.tender_id}"><i class="bi bi-pencil"></i> ${<?= tj('Edit') ?>}</a></li>
                         ${generateActions(row)}
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item text-danger" href="#" onclick="deleteTender(${row.tender_id})"><i class="bi bi-trash"></i> Delete</a></li>
+                        <li><a class="dropdown-item text-danger" href="#" onclick="deleteTender(${row.tender_id})"><i class="bi bi-trash"></i> ${<?= tj('Delete') ?>}</a></li>
                     </ul>`
             }
         ],

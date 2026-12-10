@@ -79,10 +79,10 @@ function projNipRenderTable(products) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-light border dropdown-toggle px-2" type="button" data-bs-toggle="dropdown"><i class="bi bi-gear"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="${PROJ_NIP_URL}/service_view?id=${p.product_id}&from_project=<?= $project_id ?>"><i class="bi bi-layout-text-window text-primary me-2"></i> View Details</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick='projNipOpenEdit(${enc})'><i class="bi bi-pencil text-warning me-2"></i> Edit</a></li>
+                        <li><a class="dropdown-item py-2" href="${PROJ_NIP_URL}/service_view?id=${p.product_id}&from_project=<?= $project_id ?>"><i class="bi bi-layout-text-window text-primary me-2"></i> ${<?= tj('View Details') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick='projNipOpenEdit(${enc})'><i class="bi bi-pencil text-warning me-2"></i> ${<?= tj('Edit') ?>}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="projNipDelete(${p.product_id},'${safeName}')"><i class="bi bi-trash me-2"></i> Delete</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="projNipDelete(${p.product_id},'${safeName}')"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>
                     </ul>
                 </div>
             </td>
@@ -538,9 +538,9 @@ function projScLoadTable() {
             const statusLabel = sc.status.charAt(0).toUpperCase() + sc.status.slice(1);
             const addr = (sc.address || '').substring(0, 30) + ((sc.address || '').length > 30 ? '...' : '');
             const locationHidden = [sc.city || '', sc.country || ''].filter(Boolean).join(', ');
-            const activateBtn  = sc.status !== 'active'      ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'active')"><i class="bi bi-play-circle text-success me-2"></i>Activate</a></li>` : '';
-            const suspendBtn   = sc.status !== 'suspended'   ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'suspended')"><i class="bi bi-exclamation-triangle text-warning me-2"></i>Suspend</a></li>` : '';
-            const blacklistBtn = sc.status !== 'blacklisted' ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'blacklisted')"><i class="bi bi-slash-circle text-danger me-2"></i>Blacklist</a></li>` : '';
+            const activateBtn  = sc.status !== 'active'      ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'active')"><i class="bi bi-play-circle text-success me-2"></i>${<?= tj('Activate') ?>}</a></li>` : '';
+            const suspendBtn   = sc.status !== 'suspended'   ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'suspended')"><i class="bi bi-exclamation-triangle text-warning me-2"></i>${<?= tj('Suspend') ?>}</a></li>` : '';
+            const blacklistBtn = sc.status !== 'blacklisted' ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'blacklisted')"><i class="bi bi-slash-circle text-danger me-2"></i>${<?= tj('Blacklist') ?>}</a></li>` : '';
 
             tbody.append(`<tr>
                 <td class="text-center">${sn++}</td>
@@ -555,15 +555,15 @@ function projScLoadTable() {
                     <div class="dropdown">
                         <button class="btn btn-sm btn-outline-secondary dropdown-toggle px-2" data-bs-toggle="dropdown"><i class="bi bi-gear-fill me-1"></i>Actions</button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                            <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('sub_contractors/view') ?>?id=${sc.supplier_id}&from=project&project_id=<?= $project_id ?>"><i class="bi bi-eye text-info me-2"></i>View Details</a></li>
-                            <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('sub_contractors') ?>?edit=${sc.supplier_id}&project=<?= $project_id ?>&back=sub-contractors"><i class="bi bi-pencil text-primary me-2"></i>Edit</a></li>
-                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/purchase_orders?supplier=${sc.supplier_id}"><i class="bi bi-cart text-success me-2"></i>View Orders</a></li>
-                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/suppliers/payments?id=${sc.supplier_id}"><i class="bi bi-cash-stack text-warning me-2"></i>View Payments</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('sub_contractors/view') ?>?id=${sc.supplier_id}&from=project&project_id=<?= $project_id ?>"><i class="bi bi-eye text-info me-2"></i>${<?= tj('View Details') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('sub_contractors') ?>?edit=${sc.supplier_id}&project=<?= $project_id ?>&back=sub-contractors"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/purchase_orders?supplier=${sc.supplier_id}"><i class="bi bi-cart text-success me-2"></i>${<?= tj('View Orders') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/suppliers/payments?id=${sc.supplier_id}"><i class="bi bi-cash-stack text-warning me-2"></i>${<?= tj('View Payments') ?>}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             ${activateBtn}${suspendBtn}${blacklistBtn}
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2 rounded text-warning" href="#" onclick="projScRemoveFromProject(${sc.supplier_id},'${(sc.supplier_name||'').replace(/'/g,"\\'")}')"><i class="bi bi-x-circle me-2"></i>Remove from Project</a></li>
-                            <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="projScDelete(${sc.supplier_id})"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                            <li><a class="dropdown-item py-2 rounded text-warning" href="#" onclick="projScRemoveFromProject(${sc.supplier_id},'${(sc.supplier_name||'').replace(/'/g,"\\'")}')"><i class="bi bi-x-circle me-2"></i>${<?= tj('Remove from Project') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="projScDelete(${sc.supplier_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
                         </ul>
                     </div>
                 </td>

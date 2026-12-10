@@ -218,7 +218,7 @@ function unlockPhase(rowId) {
     
     // Switch cog text or icon to show it's editing
     $row.find('.dropdown-toggle i').removeClass('bi-gear-fill').addClass('bi-pencil-fill');
-    $row.find('.dropdown-item:first-child').html('<i class="bi bi-lock-fill text-warning me-2"></i>Editing Mode Active').addClass('disabled');
+    $row.find('.dropdown-item:first-child').html('<i class="bi bi-lock-fill text-warning me-2"></i>' + <?= tj('Editing Mode Active') ?>).addClass('disabled');
 }
 
 
@@ -415,12 +415,12 @@ function renderFinalSchedule(report, tasks) {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 200px; border-radius: 12px;">
                             <li class="dropdown-header text-uppercase small fw-bold">View Controls</li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(false)"><i class="bi bi-dash-square me-2 text-secondary"></i>Main Phases</a></li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(true)"><i class="bi bi-plus-square me-2 text-secondary"></i>Full Details</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(false)"><i class="bi bi-dash-square me-2 text-secondary"></i>${<?= tj('Main Phases') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(true)"><i class="bi bi-plus-square me-2 text-secondary"></i>${<?= tj('Full Details') ?>}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li class="dropdown-header text-uppercase small fw-bold">Output Options</li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportScheduleToPDF()"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>Export PDF</a></li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="window.print()"><i class="bi bi-printer me-2 text-dark"></i>Print Schedule</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportScheduleToPDF()"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>${<?= tj('Export PDF') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="window.print()"><i class="bi bi-printer me-2 text-dark"></i>${<?= tj('Print Schedule') ?>}</a></li>
                         </ul>
                     </div>
                 </div>

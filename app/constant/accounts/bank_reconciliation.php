@@ -543,17 +543,17 @@ $(document).ready(function() {
                             <ul class="dropdown-menu">
                                 <li>
                                     <a class="dropdown-item" href="<?= getUrl('bank-reconciliation/view') ?>?id=${data}">
-                                        <i class="bi bi-eye"></i> View Details
+                                        <i class="bi bi-eye"></i> ${<?= tj('View Details') ?>}
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item" href="#" onclick="editReconciliation(${data}); return false;">
-                                        <i class="bi bi-pencil-square"></i> Edit
+                                        <i class="bi bi-pencil-square"></i> ${<?= tj('Edit') ?>}
                                     </a>
                                 </li>
                                 <li>
                                     <a class="dropdown-item text-danger" href="#" onclick="deleteReconciliation(${data}); return false;">
-                                        <i class="bi bi-trash"></i> Delete
+                                        <i class="bi bi-trash"></i> ${<?= tj('Delete') ?>}
                                     </a>
                                 </li>
                             </ul>

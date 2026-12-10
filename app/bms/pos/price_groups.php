@@ -347,11 +347,11 @@ function renderCards(rows) {
             // escape those quotes for safe HTML-attribute embedding (same
             // fix as the desktop dropdown's htmlspecialchars(json_encode()) below).
             const nameAttr = JSON.stringify(g.name).replace(/"/g, '&quot;');
-            actions += `<button class="btn btn-sm btn-outline-primary" onclick="openPricesModal(${g.price_group_id}, ${nameAttr})" style="flex:1;padding:3px 4px;font-size:0.72rem"><i class="bi bi-currency-exchange"></i></button>`;
-            actions += `<button class="btn btn-sm btn-outline-primary" onclick="editGroup(${g.price_group_id}, ${nameAttr}, ${g.is_default ? 1 : 0})" style="flex:1;padding:3px 4px;font-size:0.72rem"><i class="bi bi-pencil"></i></button>`;
+            actions += `<button class="btn btn-sm btn-outline-primary" onclick="openPricesModal(${g.price_group_id}, ${nameAttr})" title="${<?= tj('Manage Prices') ?>}" style="flex:1;padding:3px 4px;font-size:0.72rem"><i class="bi bi-currency-exchange"></i></button>`;
+            actions += `<button class="btn btn-sm btn-outline-primary" onclick="editGroup(${g.price_group_id}, ${nameAttr}, ${g.is_default ? 1 : 0})" title="${<?= tj('Edit') ?>}" style="flex:1;padding:3px 4px;font-size:0.72rem"><i class="bi bi-pencil"></i></button>`;
             if (!g.is_default) {
                 const nextStatus = g.status === 'active' ? 'inactive' : 'active';
-                actions += `<button class="btn btn-sm btn-outline-secondary" onclick="toggleStatus(${g.price_group_id}, '${nextStatus}')" style="flex:1;padding:3px 4px;font-size:0.72rem"><i class="bi bi-${g.status === 'active' ? 'pause-circle' : 'play-circle'}"></i></button>`;
+                actions += `<button class="btn btn-sm btn-outline-secondary" onclick="toggleStatus(${g.price_group_id}, '${nextStatus}')" title="${g.status === 'active' ? <?= tj('Deactivate') ?> : <?= tj('Activate') ?>}" style="flex:1;padding:3px 4px;font-size:0.72rem"><i class="bi bi-${g.status === 'active' ? 'pause-circle' : 'play-circle'}"></i></button>`;
             }
         }
         html += `
