@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-10 — Platform SMS Phase 4: SMS bundles sold on BJP invoices
+- Files: core/sms_bundles.php (new), core/sms_schema.php (vendor_sms_bundles table), core/vendor_bridge.php, core/service_plans.php, includes/service_type_switches.php, app/bms/product/services.php, api/account/get_service_price_terms.php, tests/test_platform_sms_p4_cli.php (new)
+- On BJP's own install a service gets "SMS bundle: SMS per unit sold". When an invoice with that service is fully paid (record payment, receipt, customer advance), the customer's linked company gets quantity × that many SMS — once, against the invoice number — and SMS are switched on for it.
+- Part payment: nothing. Price per SMS below cost + margin, customer not linked, linked to several companies: nothing given, the super admin is alerted. Not enough NextSMS stock: alerted and retried by the bridge cron after the top-up. Voided payment: alert only, never a take-back.
+- A service cannot be both a system subscription and an SMS bundle; an invoice may carry both lines (months and SMS are both applied).
+- Tests: 26 checks with real invoices and payments; vendor bridge, subscription and service-plan suites still pass.
+
 ## 2026-12-10 — Platform SMS Phase 3: Platform Administration → SMS
 - Files: app/superadmin/sms.php (new), actions/superadmin_sms.php (new), core/sms_admin.php (new), core/superadmin_auth.php (route /sms), core/superadmin_ui.php (menu item + bell links for SMS alerts and requests), tests/test_platform_sms_p3_cli.php (new)
 - Tabs: Overview (NextSMS connection, mode, token fingerprint only, stock: free to give / held by companies / reserve / LMS+Vikundi share, month figures, fund the reserve, record a NextSMS top-up), Companies (switch on/off, sender name, price, low level, login-code fallback, give SMS, history with reverse), Requests (approve a top-up with a payment reference or free with a note; approve a sender name; decline with a reason), Messages (masked numbers, never texts; filters), Settings (prices and limits, all validated; one bad value saves nothing; warns when company prices fall below a new minimum).

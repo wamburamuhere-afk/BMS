@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../roots.php';
 require_once __DIR__ . '/../../core/permissions.php';
 require_once __DIR__ . '/../../core/service_price_terms.php';
 require_once __DIR__ . '/../../core/service_plans.php';
+require_once __DIR__ . '/../../core/sms_bundles.php';
 require_once __DIR__ . '/../../core/vendor_context.php';
 
 header('Content-Type: application/json');
@@ -66,6 +67,8 @@ try {
         'plans'           => $plans,
         'is_subscription' => $vendor && vssIsSubscription($pdo, $productId),
         'contract_template_id' => $vendor ? vssContractTemplate($pdo, $productId) : null,
+        // SMS bundle (core/sms_bundles.php): SMS per unit sold, null when the service is not SMS.
+        'sms_bundle_parts' => $vendor ? vsbParts($pdo, $productId) : null,
         // A mapped service: its plans are Superadmin's, read live and shown read-only.
         'platform_product_key' => $platformKey,
         'platform_plans'  => $platformKey !== null ? spPlatformPlans($platformKey) : [],

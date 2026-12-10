@@ -1780,6 +1780,8 @@ function sptLoad(prefix, productId) {
             }
             const sub = document.getElementById(prefix + '_is_subscription');
             if (sub) sub.checked = !!json.is_subscription;
+            const smsB = document.getElementById(prefix + '_sms_bundle_parts');
+            if (smsB) smsB.value = json.sms_bundle_parts ? String(json.sms_bundle_parts) : '';
             const tpl = document.getElementById(prefix + '_contract_template');
             if (tpl) $(tpl).val(json.contract_template_id ? String(json.contract_template_id) : '').trigger('change');
             // Open with the switch the service was saved with; a Superadmin link opens locked.

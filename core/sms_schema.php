@@ -79,5 +79,19 @@ if (!function_exists('smsEnsureTenantSchema')) {
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
         ");
         $log('  [ok] sms_outbox');
+
+        // BJP's own install only uses it (core/sms_bundles.php): which services sell SMS, and how many per unit
+        // sold. Created everywhere, like vendor_subscription_services, so the schema is the same in every database.
+        $pdo->exec("
+            CREATE TABLE IF NOT EXISTS `vendor_sms_bundles` (
+                `product_id`     INT          NOT NULL,
+                `parts_per_unit` INT UNSIGNED NOT NULL,
+                `created_by`     INT          NULL DEFAULT NULL,
+                `created_at`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                `updated_at`     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+                PRIMARY KEY (`product_id`)
+            ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci
+        ");
+        $log('  [ok] vendor_sms_bundles');
     }
 }
