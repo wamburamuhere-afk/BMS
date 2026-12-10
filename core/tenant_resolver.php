@@ -147,6 +147,31 @@ if (!function_exists('resolveTenantFromRequest')) {
             return ['status' => 'disabled', 'subdomain' => null, 'tenant' => null];
         }
 
+        // A command-line run that names a company (BMS_TENANT_ID=<id>) runs AS that company
+        // (sms_plan.md phase 0, B8). A CLI run has no host name, so without this every worker only
+        // ever reached the main database and a company's queued SMS were never sent. CLI only — a
+        // web request is resolved by its host and nothing else — and it never falls back: an id that
+        // names no company is 'unknown', which halts the run instead of using the main database.
+        if ($host === null && PHP_SAPI === 'cli' && trim((string)($_SERVER['HTTP_HOST'] ?? '')) === '') {
+            $envId = getenv('BMS_TENANT_ID');
+            if ($envId !== false && trim((string)$envId) !== '') {
+                $envId = trim((string)$envId);
+                if (!ctype_digit($envId) || (int)$envId <= 0) {
+                    return ['status' => 'unknown', 'subdomain' => null, 'tenant' => null];
+                }
+                try {
+                    $st = getControlPdo()->prepare('SELECT * FROM tenants WHERE id = ? LIMIT 1');
+                    $st->execute([(int)$envId]);
+                    $row = $st->fetch();
+                } catch (Throwable $e) {
+                    error_log('tenant resolution failed for BMS_TENANT_ID=' . $envId . ': ' . $e->getMessage());
+                    return ['status' => 'error', 'subdomain' => null, 'tenant' => null, 'error' => $e->getMessage()];
+                }
+                if (!$row) return ['status' => 'unknown', 'subdomain' => null, 'tenant' => null];
+                return ['status' => 'found', 'subdomain' => (string)$row['subdomain'], 'tenant' => $row];
+            }
+        }
+
         // Fall back to the request's host. The ABSENCE of a host — not merely an
         // absent argument — is what marks something as not a tenant request, so
         // migrations, cron and tests run against the main database while a caller

@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-09 — Platform SMS Phase 0: company SMS queue and a worker that reaches every company
+- Files: core/sms.php (new), core/sms_outbox.php (new), core/sms_schema.php (new), core/sms_jobs.php (new), cron/sms_worker.php (new), core/tenant_resolver.php, migrations/tenant/2026_12_09_platform_sms.php (new), migrations/2026_12_09_platform_sms_legacy_db.php (new), tests/test_platform_sms_p0_cli.php (new), sms_plan.md (new)
+- Plan: sms_plan.md — what BMS keeps from the LMS SMS plan and what it does differently (Smart POS retail/restaurant and Smart BMS).
+- Each company gets its own SMS queue and log (`sms_outbox`); login codes are stored masked and never retried; a failed SMS is retried later (1, 4, 9 minutes) unless it would only fail again; messages that waited more than 48 hours are cancelled, never sent late.
+- Part counting (GSM-7 160/153, Unicode 70/67, € and the like count twice) and Tanzanian number checks (wrong length refused).
+- A command-line run with BMS_TENANT_ID=<id> runs as that company (CLI only, never falls back to the main database). cron/sms_worker.php drains the main database, then every active/trial company in its own process, under a lock.
+- Tests: 68 checks, including a real run that queues a message in a company's own database and has that company's worker pick it up.
+
 ## 2026-12-09 — Digital Stamp Phase 6: hardening
 - Files: core/digital_stamp_engine.php, core/stamp_cleaner.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, .github/workflows/php-lint.yml, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_engine_cli.php, tests/helpers/make_test_stamps.php, tests/helpers/make_test_docs.cjs, digital_stamp_plan.md
 - PHP 8.5 (live server): removed imagedestroy() calls (deprecated in 8.5, no effect since 8.0); with warnings shown, the notice broke the JSON reply and stamping failed. Test header read made 8.5-safe.
