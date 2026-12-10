@@ -45,6 +45,13 @@ $statusBadge = function (string $s) use ($e): string {
     [$bg, $fg, $lbl] = $map[$s] ?? ['#e9ecef', '#495057', ucfirst($s)];
     return '<span class="badge rounded-pill" style="background:' . $bg . ';color:' . $fg . '">' . $e($lbl) . '</span>';
 };
+// A sent message shows its delivery report once NextSMS has one (core/sms_delivery.php).
+$msgBadge = function (array $m) use ($statusBadge, $e): string {
+    $d = (string)($m['delivery_status'] ?? '');
+    if (($m['status'] ?? '') === 'sent' && $d === 'delivered') return '<span class="badge rounded-pill" style="background:#052c65;color:#fff">' . $e(t('Delivered')) . '</span>';
+    if (($m['status'] ?? '') === 'sent' && $d === 'undelivered') return '<span class="badge rounded-pill" style="background:#dc3545;color:#fff">' . $e(t('Not delivered')) . '</span>';
+    return $statusBadge((string)$m['status']);
+};
 $contextLabels = ['manual' => t('Sent by staff'), 'sale_receipt' => t('Sale receipt'), 'bulk_sms' => t('Bulk'), 'test' => t('Test')];
 foreach (smsEventCatalogue() as $k => $c) $contextLabels[$k] = t($c['label']);
 
@@ -213,7 +220,7 @@ includeHeader();
             <td class="small"><?= $e($contextLabels[$m['context_type']] ?? (strpos((string)$m['context_type'], 'notif:') === 0 ? t('Staff alert') : $m['context_type'])) ?></td>
             <td class="text-end"><?= (int)$m['segments'] ?></td>
             <td class="text-end"><?= $m['cost'] !== null ? number_format((float)$m['cost'], 2) : '—' ?></td>
-            <td><?= $statusBadge((string)$m['status']) ?><?php if ($m['last_error'] && $m['status'] !== 'sent'): ?><div class="small text-muted"><?= $e($m['last_error']) ?></div><?php endif; ?></td>
+            <td><?= $msgBadge($m) ?><?php if ($m['last_error'] && ($m['status'] !== 'sent' || ($m['delivery_status'] ?? '') === 'undelivered')): ?><div class="small text-muted"><?= $e($m['last_error']) ?></div><?php endif; ?></td>
             <td class="small"><?= $e(trim((string)$m['sent_by']) ?: '—') ?></td>
         </tr>
     <?php endforeach; ?>

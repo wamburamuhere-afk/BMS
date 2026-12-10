@@ -145,6 +145,33 @@ $kindLabels = ['essential' => t('Login code'), 'test' => t('Test'), 'manual' => 
             </div>
         </div>
     </div>
+    <?php require_once __DIR__ . '/../../core/sms_delivery.php'; $recs = smsReconciliations(14); ?>
+    <div class="card panel-card mt-3">
+        <div class="card-header"><i class="bi bi-clipboard-check text-primary me-1"></i> <?= t('Daily reconciliation with NextSMS') ?></div>
+        <div class="card-body">
+            <p class="small text-muted"><?= t('Each day the fall of the NextSMS balance (plus recorded top-ups) is compared with the live SMS BMS recorded. A gap above the tolerance alerts you. LMS and Vikundi share the account, so their sending shows here as a gap.') ?></p>
+            <?php if (!$recs): ?>
+            <p class="text-muted mb-0"><?= t('No reconciliation yet. It runs once a day from the SMS status job.') ?></p>
+            <?php else: ?>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0" id="reconTable">
+                <thead class="table-dark"><tr><th><?= t('Day') ?></th><th class="text-end"><?= t('Opening') ?></th><th class="text-end"><?= t('Top-ups') ?></th><th class="text-end"><?= t('Closing') ?></th><th class="text-end"><?= t('NextSMS fall') ?></th><th class="text-end"><?= t('BMS recorded') ?></th><th class="text-end"><?= t('Gap') ?></th></tr></thead>
+                <tbody>
+                <?php foreach ($recs as $rc): ?>
+                    <tr>
+                        <td><?= $h(date('d/m/Y', strtotime((string)$rc['day']))) ?></td>
+                        <td class="text-end"><?= $h(number_format((float)$rc['opening_balance'], 2)) ?></td>
+                        <td class="text-end"><?= $h(number_format((float)$rc['topups'], 2)) ?></td>
+                        <td class="text-end"><?= $h(number_format((float)$rc['closing_balance'], 2)) ?></td>
+                        <td class="text-end"><?= $h(number_format((float)$rc['provider_fall'], 2)) ?></td>
+                        <td class="text-end"><?= $h(number_format((float)$rc['recorded_cost'], 2)) ?></td>
+                        <td class="text-end fw-semibold<?= (int)$rc['alerted'] === 1 ? ' text-danger' : '' ?>"><?= $h(number_format((float)$rc['gap'], 2)) ?><?= (int)$rc['alerted'] === 1 ? ' <i class="bi bi-exclamation-triangle" title="' . $h(t('Alerted')) . '"></i>' : '' ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table></div>
+            <?php endif; ?>
+        </div>
+    </div>
 
 <?php elseif ($tab === 'companies'): ?>
     <form class="row g-2 mb-3" method="get" action="<?= $h(saUrl('sms')) ?>">

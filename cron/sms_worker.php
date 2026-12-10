@@ -36,6 +36,12 @@ try {
         require_once __DIR__ . '/../core/sms_events.php';
         $scan = smsEventsScan($pdo);
         if ($scan['ran']) echo "$label: reminders queued {$scan['credit_reminder']}, overdue invoices queued {$scan['invoice_overdue']}\n";
+        // Outcomes settled and delivery reports read by cron/sms_status.php: copied into this company's own log.
+        if (($syncTid = smsCurrentTenantId()) !== null) {
+            require_once __DIR__ . '/../core/sms_delivery.php';
+            $sy = smsOutboxSyncFromWallet($pdo, $syncTid);
+            if ($sy['settled'] + $sy['delivery'] > 0) echo "$label: outcomes settled {$sy['settled']}, delivery reports {$sy['delivery']}\n";
+        }
         $s = smsDrainQueue($pdo);
         echo "$label: claimed {$s['claimed']}, sent {$s['sent']}, failed {$s['failed']}, "
            . "released {$s['released']}, cancelled {$s['cancelled']}\n";

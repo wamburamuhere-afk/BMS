@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-10 — Platform SMS Phase 8: delivery reports, settling, reconciliation
+- Files: core/sms_delivery.php (new), cron/sms_status.php (new), cron/sms_worker.php (company log sync), app/superadmin/sms.php (Daily reconciliation card on Overview), app/constant/communication/sms.php (Delivered / Not delivered on the Messages tab), tests/test_platform_sms_p8_cli.php (new)
+- Delivery: every 5 minutes NextSMS is asked by message id, for 48 hours; delivered / undelivered (with the reason in plain words). The charge stands either way.
+- Settling: a send with no clear answer, or a hold left by a stopped process (after 15 minutes), is looked up by its reference: found → charged once with NextSMS's own count; not found after an hour → released, the company gets its SMS back. Never resent.
+- Each company's worker run copies these outcomes into its own SMS log (a waiting row becomes sent or failed; delivery shown).
+- Once a day: reconciliation of the NextSMS balance fall (plus recorded top-ups) against live SMS BMS recorded, alert above the tolerance; stock check alerts when the balance cannot be read, when SMS are oversold, or free stock is below sms_free_stock_alert (default 1000).
+- Server step: crontab `*/5 * * * * php .../cron/sms_status.php`.
+- Tests: 48 checks with the NextSMS stub (lost answer, down, planted reconciliation gap); phases 0-7 still pass.
+
 ## 2026-12-10 — Platform SMS Phase 7: notices to company owners (paid from the reserve)
 - Files: core/sms_notices.php (new), core/sms_wallet.php ("SMS received" after a give), core/sms_admin.php (smsRequestDecidedNotice on declines and sender names), core/tenant_registration.php ("approved" on Smart BMS approval), cron/sms_worker.php (hourly owner-notice scan in the main run), app/superadmin/sms.php (new "Owner notices" tab: switches, days, language, recent notices), actions/superadmin_sms.php (save_notices), tests/test_platform_sms_p7_cli.php (new)
 - Notices: company approved, subscription ending (7/3/1/0 days; 1 and 0 by default), access stopped, payment recorded, SMS received, SMS running low, SMS request answered. All OFF until the super admin switches them on; password resets and invites are never sent by SMS.
