@@ -59,7 +59,7 @@ $msgBadge = function (array $m) use ($statusBadge, $e): string {
     if (($m['status'] ?? '') === 'sent' && $d === 'undelivered') return '<span class="badge rounded-pill" style="background:#dc3545;color:#fff">' . $e(t('Not delivered')) . '</span>';
     return $statusBadge((string)$m['status']);
 };
-$contextLabels = ['manual' => t('Sent by staff'), 'sale_receipt' => t('Sale receipt'), 'bulk_sms' => t('Bulk'), 'test' => t('Test')];
+$contextLabels = ['manual' => t('Sent by staff'), 'sale_receipt' => t('Sale receipt'), 'bulk_sms' => t('Bulk'), 'reminder' => t('Reminder sent by staff'), 'test' => t('Test')];
 foreach (smsEventCatalogue() as $k => $c) $contextLabels[$k] = t($c['label']);
 
 includeHeader();

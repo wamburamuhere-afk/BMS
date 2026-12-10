@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-10 — Platform SMS Phase 10: SMS in the app
+- Files: api/mobile/sms.php (new: status, messages, preview, send, receipt, reminder), api/sms/credit_reminder.php (new: staff reminder of an unpaid credit sale, sent now), core/sms_wallet.php ('reminder' is a manual SMS), app/constant/communication/sms.php (label), tests/test_platform_sms_p10_cli.php (new)
+- Same rules as the web page: view right to read, send right to send; receipt and reminder also need POS view and the sale's shop in scope; client_uuid makes a send safe to retry (sent once).
+- Tests: 28 checks over real HTTP with a Bearer token; test_flutter_mobile_api 37/37. The API doc artifact is republished after the PR merges.
+
 ## 2026-12-10 — Platform SMS Phase 9: bulk SMS
 - Files: core/sms_bulk.php (new), api/sms/company.php (bulk_preview, bulk_send, bulk_cancel), app/constant/communication/sms.php (Bulk SMS tab), core/sms_outbox.php (the worker holds due bulk SMS outside 08:00-20:00 EAT), tests/test_platform_sms_p9_cli.php (new)
 - Who: all customers, customers who owe (open credit sales; overdue invoices in Smart BMS only) with days owed from-to, bought in the last N days, a customer group, hand-picked (up to 500). Narrow by shop (customers who bought there). A user who does not see every shop only reaches customers of their own shops; choosing another shop is refused.

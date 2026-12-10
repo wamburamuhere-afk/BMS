@@ -367,7 +367,7 @@ if (!function_exists('smsKindFor')) {
         $c = strtolower(trim((string)$contextType));
         if (in_array($c, ['login_code', 'portal_password', 'staff_otp'], true)) return ['essential', $c];
         if ($c === 'test') return ['test', 'test'];
-        if (in_array($c, ['manual', 'single_sms', 'sale_receipt', 'bulk_sms'], true)) return ['manual', $c];
+        if (in_array($c, ['manual', 'single_sms', 'sale_receipt', 'bulk_sms', 'reminder'], true)) return ['manual', $c];
         if ($c === 'platform_notice' || strpos($c, 'platform_notice:') === 0) return ['notice', $c];
         return ['automatic', $c !== '' ? $c : 'other'];
     }
