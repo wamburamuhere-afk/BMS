@@ -20,6 +20,114 @@
 ## 2026-12-09 — i18n(sw): gear (Actions) menu labels that stayed English
 - Files: includes/project_view/scripts/pv_js_01,02,03,05,07,09,10,13,14,15,16.php (Project View tabs, ~150 menu items), assets/js/tables/{bms-table-utils,bms-rfq-table,bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, header.php (BMS_T keys), app/bms/tenders/tenders.php, app/constant/accounts/{bank_reconciliation,journals,chart_of_accounts,petty_cash}.php, app/constant/document/{customer_documents,document_library}.php, app/constant/settings/login_history.php, lang/sw.php
 - Row gear-menu items were typed in English in the code, so they stayed English when Swahili was on. They now go through t()/tj() (PHP pages) or bmsT() (shared JS table files). New Swahili words added for the labels that had none.
+## 2026-12-09 — Digital Stamp Phase 6: hardening
+- Files: core/digital_stamp_engine.php, core/stamp_cleaner.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, .github/workflows/php-lint.yml, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_engine_cli.php, tests/helpers/make_test_stamps.php, tests/helpers/make_test_docs.cjs, digital_stamp_plan.md
+- PHP 8.5 (live server): removed imagedestroy() calls (deprecated in 8.5, no effect since 8.0); with warnings shown, the notice broke the JSON reply and stamping failed. Test header read made 8.5-safe.
+- CI: the placement-maths test (no database) now runs in php-lint.yml.
+- Tab and pill labels stayed white on white while hovered (global top-menu hover rule): fixed on the stamping and Library pages.
+- New tests: 300-page limit (300 stamped, 301 refused), stamps kept for chosen people (on the list = allowed), engine crash half-way (polite error, nothing saved or left on disk, next stamping works). Engine suite 160 checks; all suites pass on PHP 8.3 and 8.5.
+
+## 2026-12-09 — Digital Stamp Phase 5: Stamped Documents history + Check a copy
+- Files: api/stamp/history.php (new), assets/js/digital_stamp_history.js (new), app/constant/document/digital_stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php, digital_stamp_plan.md
+- Stamped Documents tab: reference, document, stamps used, pages, who, when; filters by period, stamp and person; search; newest first; gear menu with Download stamped copy, Download original, Details, Check a copy. Phone: cards with the same menu.
+- Staff see their own records; those with the Library view right see everyone's.
+- Details: every stamp placed (page, size, tilt, ink, date, signature) and both SHA-256 fingerprints.
+- Check a copy (own right): upload a file; BMS says whether it is exactly the stamped copy (when, by whom), the original before stamping, or different. The file is never kept; every check is logged.
+- The admins' "Document stamped" notice opens the history tab.
+- Tests: 152 checks (Phase 4 + 5).
+
+## 2026-12-09 — Digital Stamp Phase 4: server stamping engine
+- Files: core/digital_stamp_engine.php (new), scripts/stamp_pdf.cjs (new), api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_engine_cli.php (new), tests/helpers/make_test_docs.cjs (new), tests/helpers/inspect_stamped.cjs (new), digital_stamp_plan.md
+- "Stamp document" now makes the stamped PDF: each stamp at the exact place, size and tilt shown on screen, on pages of any size, turned (/Rotate) or cropped; multiply ink, ink strength, slightly uneven ink per document; date in the stamp's date area; the user's own signature over the stamp.
+- Photos (JPG/PNG) become an A4 page, shown upright even when the phone stored them sideways.
+- Original and stamped copy kept in the protected folder with SHA-256 fingerprints; record + placements written in one transaction with a gap-free reference (PREFIX-STP-0001); nothing left behind on any failure.
+- Downloads: own documents, or everyone's for those who may see all history; original too.
+- Refused with clear messages: other/archived/not-allowed stamps, staff resizing, pages the document does not have, odd values, someone else's signature, locked/damaged/fake files, over 25 MB. A server without Node tells admins "server setup needed".
+- Activity log; admins notified in-app when a non-admin stamps.
+- Tests: 88 engine checks (placement verified by reading the PDF back with pdf.js).
+
+## 2026-12-09 — Digital Stamp Phase 3: stamping screen
+- Files: app/constant/document/digital_stamp.php, assets/js/digital_stamp.js, assets/js/digital_stamp_geom.js, core/digital_stamp_geom.php, api/stamp/stamp.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_geom_cli.php, digital_stamp_plan.md
+- Choose a PDF, JPG or PNG (25 MB / 300 pages); refused with clear messages: Word files, damaged, password, locked PDFs, fake files; a warning before stamping a digitally signed PDF.
+- Page viewer with thumbnails, zoom and page arrows; stamps shown at real size with tilt and ink strength; drag with mouse or finger, 9 position buttons, resize for managers only; pages: this, all, first, last or a list (1, 3, 5-7); date in the stamp's date area; the user's own signature over the stamp; several stamps on one document; last position remembered per stamp.
+- Phone: settings in a bottom sheet, sticky action bar, page fits the width.
+- Placement maths shared by the screen (JS) and the server (PHP), tested to give identical answers.
+- Tests: 192 checks in the main suite, 39 geometry checks (no database).
+
+## 2026-12-09 — Digital Stamp Phase 2: Stamp Library
+- Files: core/stamp_cleaner.php, core/digital_stamp.php, api/stamp/library.php, app/constant/document/digital_stamp_library.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, tests/helpers/make_test_stamps.php
+- Stamp cleaner: removes the paper from a photo/scan of a stamp and keeps the real ink colour; "coloured ink only" drops black print under a stamp; honours phone rotation; finds the stamp in a big photo first; fits a 128 MB memory limit; clear messages for blank, tiny or non-image files.
+- Library page: stamp cards (In use / Archived), gear menu, add in 3 steps (photo, before/after, details: real width in mm with a life-size view, ink strength, date area drawn on the stamp, who may use it), edit, archive/restore; phone layout; Swahili.
+- API: list, previews only (the real stamp image never reaches a browser), upload/re-run bound to the session, save with full checks, archive/restore, activity log; module switch, rights and CSRF on every request.
+- Tests: 169 checks (cleaner on synthetic stamps, rights, CSRF, validation, create/edit/archive/restore).
+
+## 2026-12-08 — Digital Stamp Phase 1: foundation
+- Files: core/digital_stamp_schema.php, core/digital_stamp.php, migrations/2026_12_08_digital_stamp_legacy_db.php, migrations/tenant/2026_12_08_digital_stamp.php, core/feature_registry.php, core/permissions.php, core/route_aliases.php, core/help_nav.php, core/tenant_quotas.php, roots.php, header.php, lang/sw.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, schema/tenant_*.sql, tests/test_digital_stamp_cli.php, tests/helpers/digital_stamp_request.php, digital_stamp_plan.md
+- Tables company_stamps, company_stamp_users, stamped_documents, stamped_document_marks; rights digital_stamp / digital_stamp_manage / digital_stamp_verify (Documents, admins only by default); event digital_stamp.used with an admins in-app rule.
+- Switched with E-Signature (page keys + api/stamp/); Docs menu and side menu item; storage folders deny all web access; stamp files count toward the storage quota.
+- New-company template rebuilt (also records 2026_12_02_remove_mm_leftover_accounts, which it had missed).
+
+## 2026-12-08 — Digital Stamp: plan + Phase 0 (PDF engine decision)
+- Files: digital_stamp_plan.md
+- Plan for a Digital Stamp page (company stamp library, stamp uploaded PDFs on chosen pages, history, check a copy), switched with E-Signature.
+- Phase 0: free FPDI could not read 114 of 164 local PDFs (Word exports); bundled pdf-lib stamped all 164. Engine = small Node script called from PHP. Production server checked: proc_open allowed, Node 18.19.1 installed.
+
+## 2026-12-09 — Fix: Purchase Returns Supplier column showed raw HTML tags
+- Files: assets/js/tables/bms-purchase-returns-table.js, app/bms/purchase/purchase_returns.php, tests/test_purchase_returns_supplier_html_cli.php
+- Cause: the API sends supplier_name as safe HTML, but the table and card code ran caseFormatJs() over the whole string, which escaped the tags and title-cased them ("<Strong>Fine</Strong><Br>…"). Added htmlCase(), which applies the display-case rule to the text only and keeps the markup (names stay escaped). Also fixes the Purchase Returns tab on supplier details (same script). The page title row now wraps on phones.
+
+## 2026-12-09 — Mobile view Phase 6 (sweep): list pages whose action bar pushed the page wider than the phone
+- Files: invoices, cash_register, compliance_documents, document_library, bank_reconciliation, sales_orders, purchase_returns, inventory_valuation, payment_vouchers, received_invoices, tests/mobile_view_pages.inc.php
+- The Copy/Excel/Print + Show bar and the title/button rows wrap on phones (pages were 446-850px wide); payment voucher card buttons wrap; purchase return and received-invoice item popups use stacked rows. Phone-only classes and CSS; desktop pixel-identical.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 3): remaining app pages on phones (owner approved all pages, UI only)
+- Files: tenders, budget, e_signatures, user_roles, statutory_remittances, tender_view, reconciliation_details, petty_cash, payroll_settings, account_details, view_material_list, reps/daily_sales, sales_customer, stock_value, low_stock, tests/mobile_view_pages.inc.php
+- Tables show as phone cards or stacked rows; Petty Cash header and actions bar wrap (page was 563px wide); roles matrix keeps VIEW/CREATE/EDIT/DELETE headings on one line; reconciliation buttons wrap; daily sales report drops its fixed 900px minimum on phones. Classes and phone-only CSS only; desktop pixel-identical, print unchanged.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 2): budget report + AI usage on phones
+- Files: app/bms/operations/project_budget_report.php, app/constant/settings/ai_settings.php, tests/mobile_view_pages.inc.php
+- Project Budget Analysis report gets a viewport tag (it rendered at 980px on phones), a phone-only layout and cards for the category table. Settings > AI usage table shows as cards. Desktop pixel-identical; print unchanged.
+
+## 2026-12-09 — Mobile view Phase 4/5 (part 1): superadmin tables on phones
+- Files: app/superadmin/support.php, activity.php, backups.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/mobile_view_pages.inc.php
+- Support inbox, Activity Log and Backups tables show as phone cards. Card cells now use border-box (DataTables forces content-box, which made cards wider than the screen) and a text column headed "Action" is no longer mistaken for a buttons column. Desktop pixel-identical.
+
+## 2026-12-09 — Mobile view Phase 3b: project page tables on phones
+- Files: app/bms/operations/project_view.php, includes/project_view/scripts/pv_js_09.php, pv_js_15.php, assets/css/bms-mobile.css, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Planning, Attendance, Leaves and Project Staff tables fit the phone screen (stacked rows / cards; button rows wrap). Classes only; desktop and print unchanged.
+
+## 2026-12-09 — Mobile view Phase 3a: document view pages on phones
+- Files: app/bms/invoice/invoice_view.php, sales/sales_order_view.php, sales/quotations/quotation_view.php, sales/credit_notes/credit_note_view.php, sales/sales_returns/sales_return_view.php, purchase/debit_notes/debit_note_view.php, purchase/purchase_return_view.php, grn/grn_view.php, grn/dn_view.php, tenders/tender_materials.php, app/constant/accounts/cash_register_details.php, journal_details.php; assets/css/bms-mobile.css; tests/mobile_view_pages.inc.php; mobile_view_plan.md
+- Item and ledger tables show as phone cards (totals no longer cut off); the title + buttons row on invoice, sales order and purchase return views wraps instead of pushing the page wider than the phone. Classes only; desktop and print unchanged.
+
+## 2026-12-09 — Mobile view Phase 2: item-line forms on phones
+- Files: app/bms/invoice/invoice_create.php, invoice_edit.php; app/bms/sales/sales_order_create.php, sales_order_edit.php, lpo/lpo_create.php, quotations/quotation_form.php, credit_notes/credit_note_create.php, credit_note_edit.php; app/bms/purchase/purchase_order_create.php, rfq_create.php, edit_nip_materials.php, debit_notes/debit_note_create.php, debit_note_edit.php; app/bms/grn/grn_create.php, grn_edit.php, dn_create.php, dn_outbound.php; app/constant/accounts/receive_payment.php; tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Item tables stack into one block per line on phones (labels from the column headers); the product-search popup spans the screen. Classes only: no column, button, id or field removed. Desktop unchanged (pixel-diff), invoice create saved from a phone.
+- Test script no longer mistakes JS text for HTML ids.
+
+## 2026-12-09 — Mobile view Phase 1: pages that spilled off the phone screen
+- Files: app/constant/accounts/edit_journal.php, app/bms/operations/project_financial_report.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Edit Journal: Debits/Credits rows stack on phones with a full-width Account dropdown (was squeezed to 'Se'). Saving unchanged (tested).
+- Project Financial Report: viewport meta + phone card layout for its 3 tables (was shown at 980px). Desktop and print unchanged.
+- Notification Rules: no change needed. HR checklist/recruitment pages wait for owner OK.
+
+## 2026-12-09 — Mobile view Phase S: owner-approved Smart POS phone fixes
+- Files: app/bms/pos/zreport.php, app/constant/settings/pos_config_settings.php, assets/css/bms-mobile.css, assets/js/bms-mobile-tables.js, tests/test_mobile_view_cli.php, tests/mobile_view_pages.inc.php, mobile_view_plan.md
+- Z-Report: viewport meta + phone-only style; transactions and "Recorded later" show as blocks on phones. Desktop and printed report unchanged (pixel-diff 1366/1920 and A4 print).
+- POS Settings: Registers / Tills list shows as cards on phones (#registersTable + bms-cards-mobile); Edit/Activate stay in each card.
+- Supplier Details Expenses tab: no change needed; the existing DataTable phone cards already show it.
+- bms-mobile.css / bms-mobile-tables.js now use 'screen and (max-width: 767.98px)' so printing keeps the desktop tables.
+
+## 2026-12-09 — Mobile view Phase 0 (foundation) + plan with Smart POS decisions
+- Files: mobile_view_plan.md (new), assets/css/bms-mobile.css (new), assets/js/bms-mobile-tables.js (new), header.php, core/superadmin_ui.php, tests/test_mobile_view_cli.php (new), tests/mobile_view_pages.inc.php (new)
+- Phone-only table layouts (stacked rows, row cards, fit) that pages opt into with a class; every CSS rule is inside @media (max-width: 767.98px) and the JS does nothing on desktop. No page uses them yet, so nothing visible changes (desktop and phone pixel-diffs identical to main).
+- Plan records the owner's Smart POS review: 37 of 40 Smart POS screens stay exactly as they are; only Z-Report, POS Settings tills list and Supplier Expenses tab may change on phones.
+- header.php: window.BMS_T gains 'Actions' so the actions column is found in Swahili.
+
+## 2026-12-08 — test: Document Expiry header check follows the translation
+- Files: tests/test_document_expiry_cli.php, tests/test_quotation_customer_box.php
+- The Library column header is now t('Expiry'); the test still expected the plain English tag and failed the PHP Lint Check.
+- Same for the quotation print VAT (18%) label.
 
 ## 2026-12-08 — i18n(sw): shared static JS strings
 - Files: header.php (window.BMS_T / bmsT()), assets/js/loading.js, assets/js/tables/bms-table-utils.js, assets/js/budget_actions.js, assets/js/bms-mobile-cards.js, assets/js/bms-sidebar.js, lang/sw.php

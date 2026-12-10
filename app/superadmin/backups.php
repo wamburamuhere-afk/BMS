@@ -144,7 +144,7 @@ $off = $health['offsite'] ?? null;
                 <input type="search" id="backupTblSearch" class="form-control form-control-sm w-auto" placeholder="<?= htmlspecialchars(t('Search…')) ?>">
             </div>
             <div class="table-responsive">
-                <table id="backupTable" class="table table-sm align-middle" style="width:100%">
+                <table id="backupTable" class="table table-sm align-middle bms-cards-mobile" style="width:100%">
                     <thead>
                         <tr>
                             <th><?= t('Company') ?></th>
@@ -218,7 +218,7 @@ $off = $health['offsite'] ?? null;
                         <div class="text-center text-muted py-4 small"><i class="bi bi-check2-circle d-block fs-3 mb-1"></i><?= t('No failed backups in the last 30 days.') ?></div>
                     <?php else: ?>
                     <div class="table-responsive">
-                        <table id="failTable" class="table table-sm align-middle" style="width:100%">
+                        <table id="failTable" class="table table-sm align-middle bms-cards-mobile" style="width:100%">
                             <thead><tr><th><?= t('When') ?></th><th><?= t('Database') ?></th><th><?= t('Kind') ?></th><th><?= t('Error') ?></th></tr></thead>
                             <tbody>
                             <?php foreach ($failures as $f): ?>

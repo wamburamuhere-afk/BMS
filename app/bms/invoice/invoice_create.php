@@ -458,7 +458,7 @@ function generate_invoice_number() {
                     </div>
                     <div class="card-body p-0">
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" id="itemsTable">
+                            <table class="table table-hover align-middle mb-0 bms-stack-mobile" id="itemsTable">
                                 <thead class="bg-light small fw-bold text-muted">
                                     <tr>
                                         <th width="70%" class="ps-3"><?= htmlspecialchars(t('Product/Item')) ?></th>
@@ -533,7 +533,7 @@ function generate_invoice_number() {
 </div>
 
 <!-- Floating Product Search Results moved to body level -->
-<div id="productSearchResults" class="product-search-results shadow-lg border" style="display: none; position: fixed; width: 500px; z-index: 99999;">
+<div id="productSearchResults" class="product-search-results bms-popup-mobile shadow-lg border" style="display: none; position: fixed; width: 500px; z-index: 99999;">
     <div class="table-responsive">
         <table class="table table-sm table-hover mb-0">
             <thead class="bg-light sticky-top">

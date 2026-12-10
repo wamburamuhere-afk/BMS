@@ -235,12 +235,12 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
         <div class="col-12">
             <div class="card shadow-sm border-0 bg-white">
                 <div class="card-body p-4">
-                    <div class="d-flex justify-content-between align-items-center">
+                    <div class="d-flex justify-content-between align-items-center bms-wrap-mobile">
                         <div>
                             <h2 class="mb-1 fw-bold text-primary"><i class="bi bi-folder2-open"></i> <?= t('Document Library') ?></h2>
                             <p class="mb-0 text-muted"><?= t('Manage and organize your business documents securely') ?></p>
                         </div>
-                        <div class="d-flex gap-2">
+                        <div class="d-flex gap-2 bms-wrap-mobile">
                             <?php if (canCreate('documents')): ?>
                             <a href="<?= getUrl('new_document') ?>" class="btn btn-outline-primary shadow-sm px-4">
                                 <i class="bi bi-file-earmark-plus me-1"></i> <?= t('Create Document') ?>
@@ -403,8 +403,8 @@ $categories = $pdo->query("SELECT * FROM document_categories ORDER BY category_n
     </div>
 
     <!-- Actions Bar -->
-    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none">
-        <div class="d-flex align-items-center gap-3">
+    <div class="d-flex justify-content-between align-items-center mb-4 d-print-none bms-wrap-mobile">
+        <div class="d-flex align-items-center gap-3 bms-wrap-mobile">
             <div class="d-flex align-items-center bg-white shadow-sm px-3 py-1" style="border: 1px solid #dee2e6; border-radius: 8px;">
                 <span class="small text-muted me-2"><i class="bi bi-list-ol"></i> <?= t('Show:') ?></span>
                 <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 60px; box-shadow: none; background: transparent;" onchange="$('#documentsTable').DataTable().page.len(this.value).draw();">

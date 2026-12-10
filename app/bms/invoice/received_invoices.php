@@ -349,7 +349,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
                         <div class="col-12 both-types" id="items-wrap">
                             <label class="form-label fw-bold mb-1"><?= t('Items') ?></label>
                             <div class="table-responsive border rounded">
-                                <table class="table table-sm align-middle mb-0" id="itemsTable">
+                                <table class="table table-sm align-middle mb-0 bms-stack-mobile" id="itemsTable">
                                     <thead class="table-light">
                                         <tr>
                                             <th style="min-width:200px" class="ps-2"><?= t('Product/Item') ?></th>

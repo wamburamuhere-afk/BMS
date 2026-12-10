@@ -592,7 +592,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                             </div>
                             
                             <div class="table-responsive">
-                                <table class="table table-sm table-hover align-middle mb-0" id="tender_staff_table">
+                                <table class="table table-sm table-hover align-middle mb-0 bms-cards-mobile" id="tender_staff_table">
                                     <thead class="bg-light">
                                         <tr class="small text-uppercase">
                                             <th width="50" class="ps-3"><?= t('S/NO') ?></th>

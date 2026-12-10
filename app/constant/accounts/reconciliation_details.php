@@ -309,7 +309,7 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0" id="matchTable">
+                        <table class="table table-hover align-middle mb-0 bms-cards-mobile" id="matchTable">
                             <thead class="table-light">
                                 <tr>
                                     <th class="text-center" style="width:46px;"><?= t('Clear') ?></th>
@@ -331,8 +331,8 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     </div>
 
                     <?php if ($reconciliation['status'] === 'pending'): ?>
-                    <div class="d-flex justify-content-between align-items-center mt-3">
-                        <div class="d-flex gap-2">
+                    <div class="d-flex justify-content-between align-items-center mt-3 bms-wrap-mobile">
+                        <div class="d-flex gap-2 bms-wrap-mobile">
                             <button class="btn btn-outline-primary btn-sm" onclick="openAddAdjustment()">
                                 <i class="bi bi-plus-circle me-1"></i> <?= t('Add Adjustment') ?>
                             </button>
@@ -364,7 +364,7 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0" id="adjTable">
+                        <table class="table table-sm align-middle mb-0 bms-cards-mobile" id="adjTable">
                             <thead class="table-light">
                                 <tr>
                                     <th><?= t('Date') ?></th>

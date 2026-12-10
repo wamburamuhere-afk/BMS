@@ -215,7 +215,7 @@ if ($selected_project > 0) {
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="itemsTable">
+                    <table class="table table-hover align-middle mb-0 bms-stack-mobile" id="itemsTable">
                         <thead class="text-uppercase small fw-bold" style="background:#f8fafc;">
                             <tr>
                                 <th class="ps-4" style="width:55px;"><?= t('S/No') ?></th>

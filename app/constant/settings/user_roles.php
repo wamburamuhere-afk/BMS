@@ -381,7 +381,12 @@ function getRoleBadgeColor($role_name) {
         .custom-stat-card .small {
             color: #0f5132 !important;
         }
-    </style>
+        /* Phone only (mobile_view_plan.md Phase 4): keep the VIEW/CREATE/EDIT/DELETE headings on one line. */
+    @media screen and (max-width: 767.98px) {
+        table.bms-fit-mobile thead th.text-center { padding-left: .1rem !important; padding-right: .1rem !important; }
+        table.bms-fit-mobile thead th.text-center .small { white-space: nowrap !important; font-size: .58rem; letter-spacing: -.2px; }
+    }
+</style>
     <div class="row mb-4">
         <div class="col-md-3">
             <div class="card custom-stat-card h-100 shadow-sm border-0">
@@ -584,7 +589,7 @@ function getRoleBadgeColor($role_name) {
                                                 ?>
                                                     <div class="tab-pane fade <?= $first ? 'show active' : '' ?>" id="<?= $tabId ?>" role="tabpanel">
                                                         <div class="table-responsive">
-                                                            <table class="table table-hover table-sm align-middle mb-0">
+                                                            <table class="table table-hover table-sm align-middle mb-0 bms-fit-mobile">
                                                                 <thead class="bg-light-subtle sticky-top">
                                                                     <tr>
                                                                         <th class="ps-3" style="width: 22%;"><?= t('Feature / Page') ?></th>
@@ -783,7 +788,7 @@ function getRoleBadgeColor($role_name) {
                                 </div>
                                 <div class="card-body">
                                     <div class="table-responsive">
-                                        <table class="table table-striped table-hover" id="accessLogTable">
+                                        <table class="table table-striped table-hover bms-cards-mobile" id="accessLogTable">
                                             <thead>
                                                 <tr>
                                                     <th><?= t('User') ?></th>

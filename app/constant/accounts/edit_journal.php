@@ -200,7 +200,7 @@ includeHeader();
                         <button type="button" class="btn btn-sm btn-light" onclick="addRow('debit')"><?= t('Add Row') ?></button>
                     </div>
                     <div class="card-body">
-                        <table class="table table-sm" id="debitTable">
+                        <table class="table table-sm bms-stack-mobile" id="debitTable">
                             <thead>
                                 <tr>
                                     <th><?= t('Account') ?></th>
@@ -211,7 +211,7 @@ includeHeader();
                             <tbody id="debitBody">
                                 <?php foreach ($debits as $item): ?>
                                 <tr>
-                                    <td>
+                                    <td class="bms-cell-wide">
                                         <select class="form-select form-select-sm" name="debit_accounts[]" required>
                                             <option value=""><?= t('Select Account') ?></option>
                                             <?php foreach ($accounts as $acc): ?>
@@ -236,7 +236,7 @@ includeHeader();
                         <button type="button" class="btn btn-sm btn-light" onclick="addRow('credit')"><?= t('Add Row') ?></button>
                     </div>
                     <div class="card-body">
-                        <table class="table table-sm" id="creditTable">
+                        <table class="table table-sm bms-stack-mobile" id="creditTable">
                             <thead>
                                 <tr>
                                     <th><?= t('Account') ?></th>
@@ -247,7 +247,7 @@ includeHeader();
                             <tbody id="creditBody">
                                 <?php foreach ($credits as $item): ?>
                                 <tr>
-                                    <td>
+                                    <td class="bms-cell-wide">
                                         <select class="form-select form-select-sm" name="credit_accounts[]" required>
                                             <option value=""><?= t('Select Account') ?></option>
                                             <?php foreach ($accounts as $acc): ?>
@@ -298,7 +298,7 @@ function addRow(type) {
     const tbody = document.getElementById(type + 'Body');
     const row = document.createElement('tr');
     row.innerHTML = `
-        <td>
+        <td class="bms-cell-wide">
             <select class="form-select form-select-sm" name="${type}_accounts[]" required>
                 <option value="">Select Account</option>
                 <?php foreach ($accounts as $acc): ?>

@@ -715,6 +715,8 @@ function getPagePermissionMapping()
         'compliance_documents.php'          => 'compliance_documents',
         'e_signatures.php'                  => 'e_signatures',
         'select_document_add_esignature.php' => 'e_signatures',
+        'digital_stamp.php'                 => 'digital_stamp',
+        'digital_stamp_library.php'         => 'digital_stamp_manage',
         'preview_template.php'              => 'document_templates',
 
         // Reports

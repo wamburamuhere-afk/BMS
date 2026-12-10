@@ -433,7 +433,7 @@ function renderProjectStaff(staff) {
 
     let html = `
         <div class="table-responsive">
-            <table class="table table-hover align-middle border" style="border-radius: 12px; overflow: hidden;">
+            <table class="table table-hover align-middle border bms-cards-mobile" style="border-radius: 12px; overflow: hidden;">
                 <thead class="table-light">
                     <tr>
                         <th width="50" class="text-center">S/NO</th>
@@ -656,7 +656,7 @@ function addPlanningTaskRow(data = null, parentId = null, insertAfterId = null, 
             data-level="${level}"
             style="${level === 0 ? 'font-weight: 800;' : 'font-weight: 400;'}">
             <td class="text-center fw-bold task-id-cell text-dark" style="vertical-align: middle;">-</td>
-            <td style="padding-left: ${level * 40 + 15}px !important;">
+            <td class="bms-cell-wide" style="padding-left: ${level * 40 + 15}px !important;">
                 <div class="d-flex align-items-center">
                     <button class="btn btn-sm p-0 border-0 me-1 toggle-subtasks" 
                             id="toggle_${rowId}" 

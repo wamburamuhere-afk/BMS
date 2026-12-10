@@ -146,7 +146,7 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="allocTable">
+                <table class="table table-hover align-middle mb-0 bms-stack-mobile" id="allocTable">
                     <thead class="table-light">
                         <tr>
                             <th class="ps-3">#</th>

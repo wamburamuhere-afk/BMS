@@ -208,6 +208,8 @@ if (!function_exists('TENANT_STORAGE_TABLES')) {
             'purchase_receipt_attachments',
             'collateral_attachments',
             'compliance_documents',
+            'company_stamps',
+            'stamped_documents',
             'inspection_attachments',
             'loan_documents',
             'payment_attachments',
