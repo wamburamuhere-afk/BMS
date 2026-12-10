@@ -201,31 +201,31 @@ function renderProjectSuppliers(suppliers) {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 220px; max-height: 350px; overflow-y: auto;">
                             <li class="dropdown-header text-uppercase small fw-bold">Management</li>
-                            <li><a class="dropdown-item py-2" href="suppliers/details?id=${s.supplier_id}&project=<?= $project_id ?>&back=suppliers"><i class="bi bi-eye text-info me-2"></i>View Details</a></li>
-                            <li><a class="dropdown-item py-2" href="<?= getUrl('suppliers') ?>?edit=${s.supplier_id}&project=<?= $project_id ?>&back=suppliers"><i class="bi bi-pencil text-primary me-2"></i>Edit Supplier</a></li>
-                            <li><a class="dropdown-item py-2" href="purchase_orders?supplier=${s.supplier_id}"><i class="bi bi-cart text-success me-2"></i>View Orders</a></li>
+                            <li><a class="dropdown-item py-2" href="suppliers/details?id=${s.supplier_id}&project=<?= $project_id ?>&back=suppliers"><i class="bi bi-eye text-info me-2"></i>${<?= tj('View Details') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="<?= getUrl('suppliers') ?>?edit=${s.supplier_id}&project=<?= $project_id ?>&back=suppliers"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit Supplier') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="purchase_orders?supplier=${s.supplier_id}"><i class="bi bi-cart text-success me-2"></i>${<?= tj('View Orders') ?>}</a></li>
                            
                             
                             <li><hr class="dropdown-divider"></li>
                             <li class="dropdown-header text-uppercase small fw-bold">Procurement</li>
-                            <li><a class="dropdown-item py-2 text-success fw-bold" href="purchase_order_create?supplier=${s.supplier_id}&project=${projectId}"><i class="bi bi-file-plus me-2"></i>New Order</a></li>
+                            <li><a class="dropdown-item py-2 text-success fw-bold" href="purchase_order_create?supplier=${s.supplier_id}&project=${projectId}"><i class="bi bi-file-plus me-2"></i>${<?= tj('New Order') ?>}</a></li>
                             
                             <li><hr class="dropdown-divider"></li>
                             <li class="dropdown-header text-uppercase small fw-bold">Status Action</li>
                             ${s.status === 'active' ? 
-                                `<li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'inactive')"><i class="bi bi-pause-circle me-2"></i>Deactivate</a></li>` : 
-                                `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'active')"><i class="bi bi-play-circle me-2"></i>Activate</a></li>`
+                                `<li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'inactive')"><i class="bi bi-pause-circle me-2"></i>${<?= tj('Deactivate') ?>}</a></li>` : 
+                                `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'active')"><i class="bi bi-play-circle me-2"></i>${<?= tj('Activate') ?>}</a></li>`
                             }
                             ${s.status !== 'suspended' ? 
-                                `<li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'suspended')"><i class="bi bi-exclamation-triangle me-2"></i>Suspend</a></li>` : ''
+                                `<li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'suspended')"><i class="bi bi-exclamation-triangle me-2"></i>${<?= tj('Suspend') ?>}</a></li>` : ''
                             }
                             ${s.status !== 'blacklisted' ? 
-                                `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'blacklisted')"><i class="bi bi-ban me-2"></i>Blacklist</a></li>` : ''
+                                `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="updateProjectSupplierStatus(${s.supplier_id}, 'blacklisted')"><i class="bi bi-ban me-2"></i>${<?= tj('Blacklist') ?>}</a></li>` : ''
                             }
                             
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="confirmDeleteSupplier(${s.supplier_id})"><i class="bi bi-link-45deg me-2"></i>Remove Project Link</a></li>
-                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmActualDeleteSupplier(${s.supplier_id})"><i class="bi bi-trash me-2"></i>Delete Supplier</a></li>
+                            <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="confirmDeleteSupplier(${s.supplier_id})"><i class="bi bi-link-45deg me-2"></i>${<?= tj('Remove Project Link') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="confirmActualDeleteSupplier(${s.supplier_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete Supplier') ?>}</a></li>
                         </ul>
                     </div>
                 </td>
@@ -476,12 +476,12 @@ function renderProjectStaff(staff) {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                             <li class="dropdown-header text-uppercase small fw-bold">Staff Actions</li>
-                            <li><a class="dropdown-item py-2" href="employee_details?id=${s.employee_id}&project=<?= $project_id ?>&back=staff"><i class="bi bi-eye text-info me-2"></i>View Details</a></li>
-                            <li><a class="dropdown-item py-2" href="<?= getUrl('employees') ?>?edit_id=${s.employee_id}&project=<?= $project_id ?>&back=staff"><i class="bi bi-pencil text-primary me-2"></i>Edit</a></li>
-                            <li><a class="dropdown-item py-2" href="payroll?employee=${s.employee_id}"><i class="bi bi-cash-coin text-success me-2"></i>Payroll</a></li>
+                            <li><a class="dropdown-item py-2" href="employee_details?id=${s.employee_id}&project=<?= $project_id ?>&back=staff"><i class="bi bi-eye text-info me-2"></i>${<?= tj('View Details') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="<?= getUrl('employees') ?>?edit_id=${s.employee_id}&project=<?= $project_id ?>&back=staff"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="payroll?employee=${s.employee_id}"><i class="bi bi-cash-coin text-success me-2"></i>${<?= tj('Payroll') ?>}</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="unassignStaff(${s.employee_id}, '${name}')"><i class="bi bi-person-dash me-2"></i>Remove from Project</a></li>
-                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectStaff(${s.employee_id}, '${name}')"><i class="bi bi-slash-circle me-2"></i>Inactivate Staff</a></li>
+                            <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="unassignStaff(${s.employee_id}, '${name}')"><i class="bi bi-person-dash me-2"></i>${<?= tj('Remove from Project') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectStaff(${s.employee_id}, '${name}')"><i class="bi bi-slash-circle me-2"></i>${<?= tj('Inactivate Staff') ?>}</a></li>
                         </ul>
                     </div>
                 </td>
@@ -687,10 +687,10 @@ function addPlanningTaskRow(data = null, parentId = null, insertAfterId = null, 
                             <i class="bi bi-gear-fill"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="unlockPhase('${rowId}')"><i class="bi bi-pencil-square text-primary me-2"></i>Unlock for Editing</a></li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="addPlanningTaskRow(null, '${rowId}')"><i class="bi bi-plus-lg text-success me-2"></i>Add Sub-task</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="unlockPhase('${rowId}')"><i class="bi bi-pencil-square text-primary me-2"></i>${<?= tj('Unlock for Editing') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="addPlanningTaskRow(null, '${rowId}')"><i class="bi bi-plus-lg text-success me-2"></i>${<?= tj('Add Sub-task') ?>}</a></li>
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="removePlanningTaskRow('${rowId}')"><i class="bi bi-trash me-2"></i>Delete Phase</a></li>
+                            <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="removePlanningTaskRow('${rowId}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete Phase') ?>}</a></li>
                         </ul>
                     </div>
                 ` : `

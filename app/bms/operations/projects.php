@@ -993,13 +993,13 @@ function renderProjectCards() {
                     </div>
                     <div class="card-footer bg-white border-top p-0" style="border-radius:0 0 10px 10px;">
                         <div style="display:flex;flex-wrap:nowrap;gap:4px;padding:6px;">
-                            <a href="project_view?id=${row.project_id}" class="btn btn-sm btn-outline-info" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" title="View">
+                            <a href="project_view?id=${row.project_id}" class="btn btn-sm btn-outline-info" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" title="${<?= tj('View') ?>}">
                                 <i class="bi bi-eye"></i>
                             </a>
-                            <button class="btn btn-sm btn-outline-primary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" onclick="editProject(${row.project_id})" title="Edit">
+                            <button class="btn btn-sm btn-outline-primary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" onclick="editProject(${row.project_id})" title="${<?= tj('Edit') ?>}">
                                 <i class="bi bi-pencil"></i>
                             </button>
-                            <button class="btn btn-sm btn-outline-danger" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" onclick="deleteProject(${row.project_id})" title="Delete">
+                            <button class="btn btn-sm btn-outline-danger" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" onclick="deleteProject(${row.project_id})" title="${<?= tj('Delete') ?>}">
                                 <i class="bi bi-trash"></i>
                             </button>
                         </div>

@@ -104,7 +104,7 @@
             { key: 'status', col: {
                 data: 'status', className: 'text-center', width: '90px',
                 render: function (data) {
-                    return '<span class="badge bg-' + badge(data) + ' small grn-status-badge" style="font-size: 0.7rem; padding: 4px 8px;">' + String(data).toUpperCase() + '</span>';
+                    return '<span class="badge bg-' + badge(data) + ' small grn-status-badge" style="font-size: 0.7rem; padding: 4px 8px;">' + statTxt(data) + '</span>';
                 }
             }},
             { key: 'actions', col: {
@@ -117,6 +117,13 @@
     }
 
     /** The gear dropdown — same items, same permission gates, in both hosts. */
+    function L(k) { return window.bmsT ? window.bmsT(k) : k; }
+    /** Status text: translated (falls back to the English word), upper-cased like before. */
+    function statTxt(st) {
+        var w = String(st).replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        return L(w).toUpperCase();
+    }
+
     function rowActions(cfg, row) {
         var T = window.BMSTbl, id = cfg.tableId, rid = row.receipt_id;
         var p = cfg.perms;
@@ -139,12 +146,12 @@
         if (inWorkflow && p.canReview) {
             items.push(isPending
                 ? T.item('Mark Reviewed', 'bi-check2', 'BMSGrnTable.review(\'' + id + '\',' + rid + ')', 'text-primary fw-bold')
-                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="Already reviewed"><i class="bi bi-check2 me-2"></i>Mark Reviewed</a></li>');
+                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="' + L('Already reviewed') + '"><i class="bi bi-check2 me-2"></i>' + L('Mark Reviewed') + '</a></li>');
         }
         if (inWorkflow && p.canApprove) {
             items.push(isReviewed
                 ? T.item('Approve GRN', 'bi-check-circle', 'BMSGrnTable.approve(\'' + id + '\',' + rid + ')', 'text-success fw-bold')
-                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="Must be reviewed before approval"><i class="bi bi-check-circle me-2"></i>Approve GRN</a></li>');
+                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="' + L('Must be reviewed before approval') + '"><i class="bi bi-check-circle me-2"></i>' + L('Approve GRN') + '</a></li>');
         }
 
         if (canEditNow) {
@@ -170,14 +177,14 @@
 
         $c.empty();
         if (!data || data.length === 0) {
-            $c.html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-2"></i> No records found</div>');
+            $c.html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-2"></i> ' + L('No records found') + '</div>');
             return;
         }
 
         data.each(function (row) {
             var projectBlock = (cfg.hide.indexOf('project') === -1)
-                ? '<div class="col-12 mt-2"><small class="text-muted d-block small">Project</small>' +
-                  '<span class="badge bg-info-soft text-info border border-info small p-1 text-wrap d-inline-block" style="max-width: 100%;">' + (row.project_name ? window.caseFormatJs(row.project_name) : 'N/A') + '</span></div>'
+                ? '<div class="col-12 mt-2"><small class="text-muted d-block small">' + L('Project') + '</small>' +
+                  '<span class="badge bg-info-soft text-info border border-info small p-1 text-wrap d-inline-block" style="max-width: 100%;">' + (row.project_name ? window.caseFormatJs(row.project_name) : L('N/A')) + '</span></div>'
                 : '';
             var supplierBlock = (cfg.hide.indexOf('supplier') === -1)
                 ? '<h6 class="fw-bold mb-0">' + window.caseFormatJs(row.supplier_name) + '</h6>' +
@@ -190,20 +197,20 @@
                     '<div class="card-body">' +
                       '<div class="d-flex justify-content-between align-items-start mb-3"><div>' +
                         '<code class="small d-block mb-1">' + esc(row.receipt_number) + '</code>' + supplierBlock +
-                      '</div><span class="badge bg-' + badge(row.status) + ' small" style="font-size: 0.65rem;">' + String(row.status).toUpperCase() + '</span></div>' +
+                      '</div><span class="badge bg-' + badge(row.status) + ' small" style="font-size: 0.65rem;">' + statTxt(row.status) + '</span></div>' +
                       '<div class="row g-2 mb-3">' +
-                        '<div class="col-6"><small class="text-muted d-block small">Date</small><span class="small fw-medium text-dark">' + date(row.receipt_date) + '</span></div>' +
-                        '<div class="col-6"><small class="text-muted d-block small">Total Value</small><span class="small fw-bold text-dark">' + money(row.total_value) + '</span></div>' +
-                        '<div class="col-6"><small class="text-muted d-block small">Warehouse</small><span class="small text-dark text-truncate d-block" title="' + esc(row.warehouse_name) + '">' + esc(row.warehouse_name) + '</span></div>' +
-                        '<div class="col-6"><small class="text-muted d-block small">Items</small><span class="small text-dark">' + row.total_items + ' items</span></div>' +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Date') + '</small><span class="small fw-medium text-dark">' + date(row.receipt_date) + '</span></div>' +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Total Value') + '</small><span class="small fw-bold text-dark">' + money(row.total_value) + '</span></div>' +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Warehouse') + '</small><span class="small text-dark text-truncate d-block" title="' + esc(row.warehouse_name) + '">' + esc(row.warehouse_name) + '</span></div>' +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Items') + '</small><span class="small text-dark">' + row.total_items + ' ' + L('items') + '</span></div>' +
                         projectBlock +
                       '</div>' +
                       '<div class="border-top mt-2 pt-1">' +
                         '<div class="small text-muted mb-1"><i class="bi bi-person me-1"></i> ' + esc(row.received_by_name) + '</div>' +
                         '<div style="display:flex; flex-wrap:nowrap; gap:4px;">' +
-                          '<a href="' + cfg.urls.view + '?id=' + row.receipt_id + '" class="btn btn-outline-primary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="View"><i class="bi bi-eye"></i></a>' +
-                          '<a href="' + cfg.urls.edit + '?id=' + row.receipt_id + '" class="btn btn-outline-secondary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="Edit"><i class="bi bi-pencil"></i></a>' +
-                          '<button type="button" class="btn btn-outline-danger" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" onclick="BMSGrnTable.remove(\'' + cfg.tableId + '\',' + row.receipt_id + ')" title="Delete"><i class="bi bi-trash"></i></button>' +
+                          '<a href="' + cfg.urls.view + '?id=' + row.receipt_id + '" class="btn btn-outline-primary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="' + L('View') + '"><i class="bi bi-eye"></i></a>' +
+                          '<a href="' + cfg.urls.edit + '?id=' + row.receipt_id + '" class="btn btn-outline-secondary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="' + L('Edit') + '"><i class="bi bi-pencil"></i></a>' +
+                          '<button type="button" class="btn btn-outline-danger" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" onclick="BMSGrnTable.remove(\'' + cfg.tableId + '\',' + row.receipt_id + ')" title="' + L('Delete') + '"><i class="bi bi-trash"></i></button>' +
                         '</div>' +
                       '</div>' +
                     '</div>' +

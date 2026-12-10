@@ -22,12 +22,12 @@ function renderReturns(returns) {
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="purchase_return_view?id=${r.purchase_return_id}"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>
+                        <li><a class="dropdown-item py-2" href="purchase_return_view?id=${r.purchase_return_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
                         ${r.status !== 'completed' ? `
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeReturnStatus(${r.purchase_return_id}, '${r.status}')"><i class="bi bi-arrow-repeat text-warning me-2"></i>Change Status</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeReturnStatus(${r.purchase_return_id}, '${r.status}')"><i class="bi bi-arrow-repeat text-warning me-2"></i>${<?= tj('Change Status') ?>}</a></li>
                         ` : ''}
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteReturn(${r.purchase_return_id})"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteReturn(${r.purchase_return_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
                     </ul>
                 </div>
             </td>
@@ -57,7 +57,7 @@ function renderProjectDebitNotes(notes) {
     notes.forEach((r, idx) => {
         const pid = r.debit_note_id;
         const editLink = (r.status === 'pending')
-            ? `<li><a class="dropdown-item py-2" href="debit_note_edit?id=${pid}&project_id=${projectId}"><i class="bi bi-pencil text-primary me-2"></i>Edit</a></li>`
+            ? `<li><a class="dropdown-item py-2" href="debit_note_edit?id=${pid}&project_id=${projectId}"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit') ?>}</a></li>`
             : '';
         html += `<tr>
             <td class="text-center fw-bold text-muted">${idx + 1}</td>
@@ -74,10 +74,10 @@ function renderProjectDebitNotes(notes) {
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="debit_note_view?id=${pid}&project_id=${projectId}"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>
-                        <li><a class="dropdown-item py-2" href="print_debit_note?id=${pid}" target="_blank"><i class="bi bi-printer text-secondary me-2"></i>Print</a></li>
+                        <li><a class="dropdown-item py-2" href="debit_note_view?id=${pid}&project_id=${projectId}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="print_debit_note?id=${pid}" target="_blank"><i class="bi bi-printer text-secondary me-2"></i>${<?= tj('Print') ?>}</a></li>
                         ${editLink}
-                        ${r.status !== 'paid' ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectDebitNote(${pid})"><i class="bi bi-trash me-2"></i>Delete</a></li>` : ''}
+                        ${r.status !== 'paid' ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectDebitNote(${pid})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>` : ''}
                     </ul>
                 </div>
             </td>
@@ -143,7 +143,7 @@ function renderRFQs(rfqs) {
         const createPOOpt = isApproved && r.supplier_id
             ? `<li><hr class="dropdown-divider opacity-50"></li>
                <li><a class="dropdown-item py-2 text-primary fw-semibold" href="<?= getUrl('purchase_order_create') ?>?supplier=${r.supplier_id}&rfq_ref=${r.rfq_id}&project=<?= $project_id ?>&back=procurement">
-                   <i class="bi bi-cart-plus me-2"></i>Create Purchase Order</a></li>` : '';
+                   <i class="bi bi-cart-plus me-2"></i>${<?= tj('Create Purchase Order') ?>}</a></li>` : '';
         html += `<tr>
             <td class="text-center fw-bold text-muted">${idx + 1}</td>
             <td><span class="fw-bold text-primary">${safeOutput(r.rfq_number)}</span></td>
@@ -157,14 +157,14 @@ function renderRFQs(rfqs) {
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow-sm">
-                        <li><a class="dropdown-item py-2" href="<?= getUrl('rfq_view') ?>?id=${r.rfq_id}&back=rfq"><i class="bi bi-eye text-primary me-2"></i>View</a></li>
-                        ${isDraft ? `<li><a class="dropdown-item py-2 text-primary fw-semibold" href="<?= getUrl('rfq_view') ?>?id=${r.rfq_id}&back=rfq"><i class="bi bi-eye-fill me-2"></i>Review</a></li>` : ''}
-                        ${isReview ? `<li><a class="dropdown-item py-2 text-success fw-semibold" href="#" onclick="approveRFQ(${r.rfq_id},'${r.rfq_number}');return false;"><i class="bi bi-check-circle me-2"></i>Approve</a></li>` : ''}
-                        <li><a class="dropdown-item py-2" href="#" onclick="printRFQ(${r.rfq_id});return false;"><i class="bi bi-printer text-dark me-2"></i>Print</a></li>
-                        ${isDraft ? `<li><a class="dropdown-item py-2" href="<?= getUrl('rfq_create') ?>?edit=${r.rfq_id}&project=<?= $project_id ?>&back=rfq"><i class="bi bi-pencil text-info me-2"></i>Edit</a></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="<?= getUrl('rfq_view') ?>?id=${r.rfq_id}&back=rfq"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View') ?>}</a></li>
+                        ${isDraft ? `<li><a class="dropdown-item py-2 text-primary fw-semibold" href="<?= getUrl('rfq_view') ?>?id=${r.rfq_id}&back=rfq"><i class="bi bi-eye-fill me-2"></i>${<?= tj('Review') ?>}</a></li>` : ''}
+                        ${isReview ? `<li><a class="dropdown-item py-2 text-success fw-semibold" href="#" onclick="approveRFQ(${r.rfq_id},'${r.rfq_number}');return false;"><i class="bi bi-check-circle me-2"></i>${<?= tj('Approve') ?>}</a></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="#" onclick="printRFQ(${r.rfq_id});return false;"><i class="bi bi-printer text-dark me-2"></i>${<?= tj('Print') ?>}</a></li>
+                        ${isDraft ? `<li><a class="dropdown-item py-2" href="<?= getUrl('rfq_create') ?>?edit=${r.rfq_id}&project=<?= $project_id ?>&back=rfq"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit') ?>}</a></li>` : ''}
                         ${createPOOpt}
                         <li><hr class="dropdown-divider opacity-50"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="#" onclick="deleteRFQ(${r.rfq_id},'${r.rfq_number}');return false;"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="#" onclick="deleteRFQ(${r.rfq_id},'${r.rfq_number}');return false;"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
                     </ul>
                 </div>
             </td>
@@ -240,10 +240,10 @@ function renderExpenses(expenses) {
         return `<div class="dropdown">
             <button class="btn btn-light btn-sm dropdown-toggle shadow-sm border" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-gear-fill text-primary"></i></button>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                <li><a class="dropdown-item" href="<?= getUrl('expenses/details') ?>?id=${e.expense_id}"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>
-                <li><a class="dropdown-item" href="javascript:void(0)" onclick="editExpenseInline('${dataObj}')"><i class="bi bi-pencil text-info me-2"></i>Edit Detail</a></li>
+                <li><a class="dropdown-item" href="<?= getUrl('expenses/details') ?>?id=${e.expense_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
+                <li><a class="dropdown-item" href="javascript:void(0)" onclick="editExpenseInline('${dataObj}')"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit Detail') ?>}</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteExpenseInline(${e.expense_id})"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                <li><a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteExpenseInline(${e.expense_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
             </ul>
         </div>`;
     };
@@ -382,13 +382,13 @@ function renderBudgets(budgets, paginationInfo) {
         // external), Approve/Reject only appear while pending (was previously gated on
         // "not yet approved/rejected", which incorrectly offered them from any status).
         const _bDetailsUrl = '<?= getUrl('budget/details') ?>?category_id=' + b.category_id + '&year=' + b.budget_year + '&month=' + b.budget_month;
-        const _bActions = `<li><a class="dropdown-item py-2" href="${_bDetailsUrl}"><i class="bi bi-eye text-info me-2"></i>View Details</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="editBudgetItem('${dataObj}')"><i class="bi bi-pencil text-primary me-2"></i>Edit Detail</a></li>
-                        ${b.status === 'approved' ? `<li><a class="dropdown-item py-2 text-success" href="${_bDetailsUrl}"><i class="bi bi-cash-coin me-2"></i>Pay</a></li><li><hr class="dropdown-divider"></li>` : ''}
-                        ${b.status === 'pending' ? `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateBudgetItemStatus(${b.budget_id}, 'approved')"><i class="bi bi-check-circle me-2"></i>Approve</a></li>
-                        <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateBudgetItemStatus(${b.budget_id}, 'rejected')"><i class="bi bi-x-circle me-2"></i>Reject</a></li>` : ''}
+        const _bActions = `<li><a class="dropdown-item py-2" href="${_bDetailsUrl}"><i class="bi bi-eye text-info me-2"></i>${<?= tj('View Details') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="editBudgetItem('${dataObj}')"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit Detail') ?>}</a></li>
+                        ${b.status === 'approved' ? `<li><a class="dropdown-item py-2 text-success" href="${_bDetailsUrl}"><i class="bi bi-cash-coin me-2"></i>${<?= tj('Pay') ?>}</a></li><li><hr class="dropdown-divider"></li>` : ''}
+                        ${b.status === 'pending' ? `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateBudgetItemStatus(${b.budget_id}, 'approved')"><i class="bi bi-check-circle me-2"></i>${<?= tj('Approve') ?>}</a></li>
+                        <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateBudgetItemStatus(${b.budget_id}, 'rejected')"><i class="bi bi-x-circle me-2"></i>${<?= tj('Reject') ?>}</a></li>` : ''}
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteBudgetItem(${b.budget_id})"><i class="bi bi-trash me-2"></i>Delete</a></li>`;
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteBudgetItem(${b.budget_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>`;
         // Same badge derivation as budget.php's list: the workflow status (draft/
         // pending/approved/rejected) only ever changes via explicit approve/reject —
         // "Partially Paid"/"Paid" are never stored, they're a spending-state label
@@ -571,13 +571,13 @@ function renderInventory(inventory) {
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewWarehouseDetail(${w.warehouse_id}, '${w.warehouse_name.replace(/'/g, "\\'")}')"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="loadWarehouseEditData(${w.warehouse_id})"><i class="bi bi-pencil text-warning me-2"></i>Edit Warehouse</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewWarehouseDetail(${w.warehouse_id}, '${w.warehouse_name.replace(/'/g, "\\'")}')"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="loadWarehouseEditData(${w.warehouse_id})"><i class="bi bi-pencil text-warning me-2"></i>${<?= tj('Edit Warehouse') ?>}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="manageWarehouseLocations(${w.warehouse_id})"><i class="bi bi-map text-info me-2"></i>Manage Locations</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="transferWarehouseStock(${w.warehouse_id})"><i class="bi bi-truck text-success me-2"></i>Transfer Stock</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="manageWarehouseLocations(${w.warehouse_id})"><i class="bi bi-map text-info me-2"></i>${<?= tj('Manage Locations') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="transferWarehouseStock(${w.warehouse_id})"><i class="bi bi-truck text-success me-2"></i>${<?= tj('Transfer Stock') ?>}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteWarehouse(${w.warehouse_id}, '${w.warehouse_name.replace(/'/g, "\\'")}')"><i class="bi bi-trash text-danger me-2"></i>Delete</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteWarehouse(${w.warehouse_id}, '${w.warehouse_name.replace(/'/g, "\\'")}')"><i class="bi bi-trash text-danger me-2"></i>${<?= tj('Delete') ?>}</a></li>
                     </ul>
                 </div>
             </td>

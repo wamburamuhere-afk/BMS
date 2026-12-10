@@ -333,10 +333,10 @@ $(document).ready(function() {
                             <i class="bi bi-gear"></i>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
-                            <li><a class="dropdown-item" href="<?= getUrl('journal/view') ?>?id=${row.entry_id}"><i class="bi bi-eye"></i> View Details</a></li>`;
+                            <li><a class="dropdown-item" href="<?= getUrl('journal/view') ?>?id=${row.entry_id}"><i class="bi bi-eye"></i> ${<?= tj('View Details') ?>}</a></li>`;
                     
                     if (userPermissions.canEdit) {
-                        html += `<li><a class="dropdown-item" href="<?= getUrl('journal/edit') ?>?id=${row.entry_id}" onclick="logReportAction('Initiated Journal Edit', 'User clicked edit for journal entry #${row.entry_id}')"><i class="bi bi-pencil"></i> Edit Entry</a></li>`;
+                        html += `<li><a class="dropdown-item" href="<?= getUrl('journal/edit') ?>?id=${row.entry_id}" onclick="logReportAction('Initiated Journal Edit', 'User clicked edit for journal entry #${row.entry_id}')"><i class="bi bi-pencil"></i> ${<?= tj('Edit Entry') ?>}</a></li>`;
                         if (row.status === 'draft') {
                             html += `<li><a class="dropdown-item" href="#" onclick="updateStatus(${row.entry_id}, 'posted')"><i class="bi bi-check-circle"></i> ${<?= tj('Post Entry') ?>}</a></li>`;
                         } else if (row.status === 'posted') {

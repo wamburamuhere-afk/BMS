@@ -59,7 +59,7 @@
         var attr = isHref ? 'href="' + onclickOrHref + '"'
                           : 'href="#" onclick="' + onclickOrHref + ';return false;"';
         return '<li><a class="dropdown-item py-2 rounded ' + (cls || '') + '" ' + attr + '>' +
-               '<i class="bi ' + icon + ' me-2"></i>' + label + '</a></li>';
+               '<i class="bi ' + icon + ' me-2"></i>' + (window.bmsT ? window.bmsT(label) : label) + '</a></li>';
     };
 
     BMSTbl.divider = function () { return '<li><hr class="dropdown-divider"></li>'; };
