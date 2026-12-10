@@ -32,8 +32,8 @@
 
     function typeBadge(t) {
         return t === 'outbound'
-            ? '<span class="badge bg-info-subtle text-info border border-info" style="font-size:0.62rem;"><i class="bi bi-box-arrow-up-right"></i> OUTBOUND</span>'
-            : '<span class="badge bg-primary-subtle text-primary border border-primary" style="font-size:0.62rem;"><i class="bi bi-box-arrow-in-down"></i> INBOUND</span>';
+            ? '<span class="badge bg-info-subtle text-info border border-info" style="font-size:0.62rem;"><i class="bi bi-box-arrow-up-right"></i> ' + L('OUTBOUND') + '</span>'
+            : '<span class="badge bg-primary-subtle text-primary border border-primary" style="font-size:0.62rem;"><i class="bi bi-box-arrow-in-down"></i> ' + L('INBOUND') + '</span>';
     }
 
     /** Edit routes to a different form depending on the DN direction. */
@@ -90,7 +90,7 @@
             { key: 'status', col: {
                 data: 'status', className: 'text-center',
                 render: function (data) {
-                    return '<span class="badge bg-' + statusClass(data) + ' small" style="font-size: 0.7rem; padding: 4px 8px;">' + String(data).toUpperCase() + '</span>';
+                    return '<span class="badge bg-' + statusClass(data) + ' small" style="font-size: 0.7rem; padding: 4px 8px;">' + statTxt(data) + '</span>';
                 }
             }},
             { key: 'actions', col: {
@@ -102,6 +102,11 @@
     }
 
     function L(k) { return window.bmsT ? window.bmsT(k) : k; }
+    /** Status text: translated (falls back to the English word), upper-cased like before. */
+    function statTxt(st) {
+        var w = String(st).replace(/_/g, ' ').replace(/\b\w/g, function (c) { return c.toUpperCase(); });
+        return L(w).toUpperCase();
+    }
 
     function rowActions(cfg, row) {
         var T = window.BMSTbl, id = cfg.tableId, did = row.delivery_id, p = cfg.perms;
@@ -152,7 +157,7 @@
 
         $c.empty();
         if (!data || data.length === 0) {
-            $c.html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-2"></i> No records found</div>');
+            $c.html('<div class="col-12 text-center py-5 text-muted"><i class="bi bi-inbox fs-1 d-block mb-2"></i> ' + L('No records found') + '</div>');
             return;
         }
 
@@ -169,24 +174,24 @@
                   '<div class="card h-100 shadow-sm border-0 hover-shadow transition-all" style="border-radius: 12px; border: 1px solid #eef2f6 !important;">' +
                     '<div class="card-body">' +
                       '<div class="d-flex justify-content-between align-items-start mb-3"><div>' +
-                        '<code class="small d-block mb-1">' + esc(row.dn_number || row.delivery_number || 'No DN #') + '</code>' +
+                        '<code class="small d-block mb-1">' + esc(row.dn_number || row.delivery_number || L('No DN #')) + '</code>' +
                         '<div class="mb-1">' + typeBadge(row.dn_type) + '</div>' +
                         (showParty ? '<h6 class="fw-bold mb-0">' + window.caseFormatJs(row.supplier_name) + '</h6><small class="text-muted">' + (row.company_name ? window.caseFormatJs(row.company_name) : '') + '</small>' : '') +
-                      '</div><span class="badge bg-' + sc + ' small" style="font-size: 0.65rem;">' + String(row.status).toUpperCase() + '</span></div>' +
+                      '</div><span class="badge bg-' + sc + ' small" style="font-size: 0.65rem;">' + statTxt(row.status) + '</span></div>' +
                       '<div class="row g-2 mb-3">' +
-                        '<div class="col-6"><small class="text-muted d-block small">Date</small><span class="small fw-medium text-dark">' + date(row.delivery_date) + '</span></div>' +
-                        '<div class="col-6"><small class="text-muted d-block small">Status</small><span class="badge bg-' + sc + ' small" style="font-size:0.65rem;">' + String(row.status).toUpperCase() + '</span></div>' +
-                        '<div class="col-6"><small class="text-muted d-block small">Warehouse</small><span class="small text-dark text-truncate d-block" title="' + esc(row.warehouse_name) + '">' + esc(row.warehouse_name) + '</span></div>' +
-                        '<div class="col-6"><small class="text-muted d-block small">Items</small><span class="small text-dark">' + row.total_items + ' items</span></div>' +
-                        (showProject ? '<div class="col-12 mt-2"><small class="text-muted d-block small">Project</small><span class="badge bg-info-soft text-info border border-info small p-1 text-wrap d-inline-block w-100" style="white-space: normal; word-break: break-word;">' + (row.project_name ? window.caseFormatJs(row.project_name) : 'N/A') + '</span></div>' : '') +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Date') + '</small><span class="small fw-medium text-dark">' + date(row.delivery_date) + '</span></div>' +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Status') + '</small><span class="badge bg-' + sc + ' small" style="font-size:0.65rem;">' + statTxt(row.status) + '</span></div>' +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Warehouse') + '</small><span class="small text-dark text-truncate d-block" title="' + esc(row.warehouse_name) + '">' + esc(row.warehouse_name) + '</span></div>' +
+                        '<div class="col-6"><small class="text-muted d-block small">' + L('Items') + '</small><span class="small text-dark">' + row.total_items + ' ' + L('items') + '</span></div>' +
+                        (showProject ? '<div class="col-12 mt-2"><small class="text-muted d-block small">' + L('Project') + '</small><span class="badge bg-info-soft text-info border border-info small p-1 text-wrap d-inline-block w-100" style="white-space: normal; word-break: break-word;">' + (row.project_name ? window.caseFormatJs(row.project_name) : L('N/A')) + '</span></div>' : '') +
                       '</div>' +
                       '<div class="dn-card-actions">' +
-                        '<a href="' + cfg.urls.view + '?id=' + row.delivery_id + '" class="btn btn-sm btn-outline-primary dn-card-btn" title="View"><i class="bi bi-eye"></i></a>' +
-                        (canEditNow ? '<a href="' + editUrl(cfg, row) + '" class="btn btn-sm btn-outline-warning dn-card-btn" title="Edit"><i class="bi bi-pencil"></i></a>' : '') +
-                        ((row.status === 'pending' && p.canReview) ? '<button class="btn btn-sm btn-outline-primary dn-card-btn" onclick="BMSDnTable.review(\'' + cfg.tableId + '\',' + row.delivery_id + ')" title="Mark Reviewed"><i class="bi bi-check2"></i></button>' : '') +
-                        ((row.status === 'reviewed' && p.canApprove) ? '<button class="btn btn-sm btn-outline-success dn-card-btn" onclick="BMSDnTable.approve(\'' + cfg.tableId + '\',' + row.delivery_id + ')" title="Approve"><i class="bi bi-check-circle"></i></button>' : '') +
-                        ((p.canCreateGrn && row.dn_type === 'inbound' && ['approved', 'partially_delivered'].indexOf(row.status) !== -1) ? '<a href="' + cfg.urls.grnCreate + '?dn=' + row.delivery_id + '" class="btn btn-sm btn-success dn-card-btn" title="Create GRN"><i class="bi bi-clipboard-plus"></i></a>' : '') +
-                        ((p.canDelete && canDeleteNow) ? '<button class="btn btn-sm btn-outline-danger dn-card-btn" onclick="BMSDnTable.remove(\'' + cfg.tableId + '\',' + row.delivery_id + ')" title="Delete"><i class="bi bi-trash"></i></button>' : '') +
+                        '<a href="' + cfg.urls.view + '?id=' + row.delivery_id + '" class="btn btn-sm btn-outline-primary dn-card-btn" title="' + L('View') + '"><i class="bi bi-eye"></i></a>' +
+                        (canEditNow ? '<a href="' + editUrl(cfg, row) + '" class="btn btn-sm btn-outline-warning dn-card-btn" title="' + L('Edit') + '"><i class="bi bi-pencil"></i></a>' : '') +
+                        ((row.status === 'pending' && p.canReview) ? '<button class="btn btn-sm btn-outline-primary dn-card-btn" onclick="BMSDnTable.review(\'' + cfg.tableId + '\',' + row.delivery_id + ')" title="' + L('Mark Reviewed') + '"><i class="bi bi-check2"></i></button>' : '') +
+                        ((row.status === 'reviewed' && p.canApprove) ? '<button class="btn btn-sm btn-outline-success dn-card-btn" onclick="BMSDnTable.approve(\'' + cfg.tableId + '\',' + row.delivery_id + ')" title="' + L('Approve') + '"><i class="bi bi-check-circle"></i></button>' : '') +
+                        ((p.canCreateGrn && row.dn_type === 'inbound' && ['approved', 'partially_delivered'].indexOf(row.status) !== -1) ? '<a href="' + cfg.urls.grnCreate + '?dn=' + row.delivery_id + '" class="btn btn-sm btn-success dn-card-btn" title="' + L('Create GRN') + '"><i class="bi bi-clipboard-plus"></i></a>' : '') +
+                        ((p.canDelete && canDeleteNow) ? '<button class="btn btn-sm btn-outline-danger dn-card-btn" onclick="BMSDnTable.remove(\'' + cfg.tableId + '\',' + row.delivery_id + ')" title="' + L('Delete') + '"><i class="bi bi-trash"></i></button>' : '') +
                       '</div>' +
                     '</div>' +
                   '</div>' +

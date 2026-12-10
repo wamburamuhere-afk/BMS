@@ -186,9 +186,23 @@ if (typeof window.safeOutput !== 'function') {
         var menu = actionCell.querySelector('.dropdown-menu');
         var inner = '';
 
+        // Some pages keep a desktop gear menu AND a duplicate row of icon buttons for phones in the
+        // same cell; a loose button that does the same thing as a menu item is not listed twice.
+        function actionKey(el) {
+            var oc = (el.getAttribute('onclick') || '').replace(/\s+/g, '');
+            var hr = el.getAttribute('href') || '';
+            if (oc) return 'o:' + oc;
+            if (hr && hr !== '#' && hr.indexOf('javascript:') !== 0) return 'h:' + hr;
+            return '';
+        }
+        var menuKeys = {};
+        if (menu) menu.querySelectorAll('.dropdown-item').forEach(function (it) { var k = actionKey(it); if (k) menuKeys[k] = true; });
+
         // Loose buttons/links that sit beside (or instead of) the row's own menu.
         Array.prototype.slice.call(actionCell.querySelectorAll('a, button')).forEach(function (el) {
             if (el.closest('.dropdown-menu')) return;
+            var k = actionKey(el);
+            if (k && menuKeys[k]) return;
             if (el.getAttribute('data-bs-toggle') === 'dropdown') return;
             if (el.classList.contains('dropdown-toggle')) return;
             inner += looseToMenuItem(el);

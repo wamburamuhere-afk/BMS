@@ -28,7 +28,7 @@
     function badge(s) {
         var c = BADGE[s] || ['#e9ecef', '#495057'];
         var l = String(s).charAt(0).toUpperCase() + String(s).slice(1);
-        return '<span class="badge-status" style="background:' + c[0] + ';color:' + c[1] + ';">' + l + '</span>';
+        return '<span class="badge-status" style="background:' + c[0] + ';color:' + c[1] + ';">' + (window.bmsT ? window.bmsT(l) : l) + '</span>';
     }
 
     function money(v) {
@@ -102,7 +102,7 @@
         if (!$cv.length) return;
 
         if (!rows.length) {
-            $cv.html('<div class="col-12 text-center py-5 text-muted">No debit notes found.</div>');
+            $cv.html('<div class="col-12 text-center py-5 text-muted">' + L('No debit notes found.') + '</div>');
             return;
         }
 

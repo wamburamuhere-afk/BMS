@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-09 — Phone cards verified on real pages; GRN/Delivery/Debit note cards translated; duplicate actions removed
+- Files: assets/js/bms-mobile-cards.js, assets/js/tables/{bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, app/bms/pos/price_groups.php, header.php, lang/sw.php
+- Cards on GRN, Delivery Notes and Debit Notes had English labels (Date, Warehouse, Items, statuses, button titles); now translated.
+- Sales Returns and Budget keep a desktop gear AND a duplicate icon row in the same cell; the card gear no longer lists those actions twice.
+- Price Groups card buttons now carry names (Manage Prices, Edit, Activate/Deactivate).
+- Checked on the real pages in Swahili at 390px: 33 pages, every card has one gear, no icon-only buttons, no duplicates, no English items.
+
 ## 2026-12-09 — Custom card pages: icon-only footer buttons become one named gear menu
 - Files: assets/js/bms-mobile-cards.js, app/constant/accounts/payment_vouchers.php
 - Pages that draw their own cards (#cardView, #card-view-container, *CardView: Payment Vouchers, Field Visits, HR Actions, Purchase Orders, Credit Notes, CRM Leads, Contracts, Price Groups, Supplier Payments, Quotations service requests and others) showed rows of nameless icon buttons. A shared routine now moves those buttons into ONE gear menu with real names (their own title, else a name from the icon); original handlers are kept. Rows with text buttons or an existing gear are untouched.

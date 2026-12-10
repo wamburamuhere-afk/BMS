@@ -18322,6 +18322,8 @@ return [
     'Editing Mode Active' => 'Hali ya Kuhariri Imewashwa',
     'Lock' => 'Funga',
     'Unlock' => 'Fungua',
+    'No DN #' => 'Hakuna Nambari ya DN',
+    'No debit notes found.' => 'Hakuna hati za madai zilizopatikana.',
     'View / Print' => 'Angalia / Chapisha',
     'View Payslip' => 'Angalia Hati ya Mshahara',
     'Edit Entry' => 'Hariri Ingizo',
