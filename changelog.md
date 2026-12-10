@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-10 — Phone cards: rows of TEXT buttons also fold into the gear menu
+- Files: assets/js/bms-mobile-cards.js
+- The shared gear routine only converted rows of icon-only buttons. In page-built card lists, a footer with two or more buttons (text, icon or mixed, also when each sits in a col wrapper) now becomes ONE gear menu with the buttons' own names; handlers are kept. A lone named button is left as is. Other card footers on the site still convert only when all buttons are icon-only (so pagination/filter footers are untouched).
+
 ## 2026-12-10 — Phone cards: gear menu now also covers Documents and every other card grid
 - Files: assets/js/bms-mobile-cards.js
 - The shared gear routine only matched a fixed list of card container ids, so Document Library (#docsCardGrid) and others (invoicesCardGrid, ordersCardGrid, projectsCardGrid, scCardGrid, pcCardGrid, purchaseOrdersCards, srCards, locationsCards, billing cards*) still showed side-by-side icon buttons. It now matches any *CardGrid / *Cards / cards* container and any .card-footer button row (card-header toolbars, button groups and forms are skipped).

@@ -684,23 +684,44 @@ if (typeof window.safeOutput !== 'function') {
     // keep working. Rows that already have a gear, or buttons that already carry text, are left alone.
 
     // Containers pages use for their own card lists (names differ per page), plus any card footer.
+    // Containers pages use for their own card lists (names differ per page).
     var CUSTOM_CARD_SEL = '#cardView, #card-view-container, [id$="CardView"], [id$="cardView"], [id$="CardGrid"], ' +
-                          '[id$="Cards"], [id^="cards"], [id$="CardsContainer"], .card-footer';
+                          '[id$="Cards"], [id^="cards"], [id$="CardsContainer"]';
 
     function isIconOnlyBtn(el) {
         return el.textContent.replace(/\s+/g, '').length === 0 && !!el.querySelector('i, svg');
     }
 
-    function gearifyRow(row) {
-        var btns = Array.prototype.filter.call(row.children, function (c) {
-            return c.matches && c.matches('a.btn, button.btn');
+    function isBtnEl(el) {
+        return !!(el.matches && el.matches('a.btn, button.btn'));
+    }
+
+    var GEAR_SKIP = '.dropdown-menu, form, .modal, table, .card-header, .btn-group, .btn-toolbar, .input-group, [role="group"]';
+
+    // allowText=true  -> rows of buttons may carry text (card lists the page builds itself)
+    // allowText=false -> only rows of icon-only buttons (any other card footer on the site)
+    function gearifyRow(row, allowText) {
+        if (row.closest(GEAR_SKIP) || row.matches('.btn-group, .btn-toolbar, .input-group, [role="group"]')) return;
+        if (row.querySelector(':scope > .dropdown, :scope > .dropdown-menu')) return;
+
+        // Buttons directly in the row, or alone inside a thin wrapper (<div class="col-6"><a class="btn">).
+        var btns = [], wrappers = [];
+        Array.prototype.forEach.call(row.children, function (c) {
+            if (isBtnEl(c)) { btns.push(c); return; }
+            if (c.children.length === 1 && isBtnEl(c.firstElementChild) &&
+                c.textContent.replace(/\s+/g, '') === c.firstElementChild.textContent.replace(/\s+/g, '')) {
+                btns.push(c.firstElementChild); wrappers.push(c);
+            }
         });
         if (!btns.length) return;
-        if (!btns.every(isIconOnlyBtn)) return;
         if (btns.some(function (b) { return b.classList.contains('dropdown-toggle') || b.getAttribute('data-bs-toggle') === 'dropdown'; })) return;
-        if (row.querySelector(':scope > .dropdown, :scope > .dropdown-menu')) return;
-        if (row.closest('.dropdown-menu, form, .modal, table, .card-header, .btn-group, .btn-toolbar, .input-group, [role="group"]')) return;
-        if (row.matches('.btn-group, .btn-toolbar, .input-group, [role="group"]')) return;
+
+        var allIcons = btns.every(isIconOnlyBtn);
+        if (allowText) {
+            if (!(btns.length >= 2 || allIcons)) return;      // a lone named button stays as it is
+        } else if (!allIcons) {
+            return;
+        }
 
         var wrap = document.createElement('div');
         wrap.className = 'dropdown d-flex justify-content-end w-100';
@@ -713,9 +734,10 @@ if (typeof window.safeOutput !== 'function') {
 
         btns.forEach(function (b) {
             var icon = b.querySelector('i');
+            var hasText = b.textContent.replace(/\s+/g, '').length > 0;
             var name = (b.getAttribute('title') || b.getAttribute('aria-label') ||
                         b.getAttribute('data-bs-original-title') || '').trim();
-            if (!name) name = labelFromIcon(icon ? icon.className : '');
+            if (!hasText && !name) name = labelFromIcon(icon ? icon.className : '');
             var keep = (b.getAttribute('class') || '').split(/\s+/).filter(function (c) {
                 return c && c.indexOf('btn') !== 0 && c !== 'shadow-sm' && c !== 'flex-fill' && c !== 'flex-grow-1' && c !== 'w-100';
             });
@@ -723,33 +745,41 @@ if (typeof window.safeOutput !== 'function') {
             b.setAttribute('class', keep.join(' '));
             b.removeAttribute('style');
             b.removeAttribute('title');
-            b.setAttribute('aria-label', name);
             if (icon) icon.classList.add('me-2');
-            var span = document.createElement('span');
-            span.textContent = name;
-            b.appendChild(document.createTextNode(' '));
-            b.appendChild(span);
+            if (!hasText) {
+                b.setAttribute('aria-label', name);
+                var span = document.createElement('span');
+                span.textContent = name;
+                b.appendChild(document.createTextNode(' '));
+                b.appendChild(span);
+            }
             var li = document.createElement('li');
             li.appendChild(b);
             ul.appendChild(li);
         });
 
+        wrappers.forEach(function (w) { if (w.parentNode) w.parentNode.removeChild(w); });
         row.appendChild(wrap);
-        // Keep the page's own row styling from stretching the single gear awkwardly.
         row.setAttribute('data-bms-gear-row', '1');
         if (window.bootstrap && bootstrap.Dropdown) {
             new bootstrap.Dropdown(wrap.querySelector('[data-bs-toggle="dropdown"]'));
         }
     }
 
+    function gearifyIn(root, allowText) {
+        var rows = Array.prototype.slice.call(root.querySelectorAll('div, footer'));
+        rows.unshift(root);
+        rows.forEach(function (row) {
+            if (row.getAttribute('data-bms-gear-row')) return;
+            gearifyRow(row, allowText);
+        });
+    }
+
     function gearifyCustomCards() {
-        document.querySelectorAll(CUSTOM_CARD_SEL).forEach(function (cont) {
-            var rows = Array.prototype.slice.call(cont.querySelectorAll('div, footer'));
-            rows.unshift(cont);   // a footer can itself be the button row
-            rows.forEach(function (row) {
-                if (row.getAttribute('data-bms-gear-row')) return;
-                gearifyRow(row);
-            });
+        document.querySelectorAll(CUSTOM_CARD_SEL).forEach(function (cont) { gearifyIn(cont, true); });
+        document.querySelectorAll('.card-footer').forEach(function (f) {
+            if (f.closest(CUSTOM_CARD_SEL)) return;     // already handled above
+            gearifyIn(f, false);
         });
     }
 
