@@ -424,7 +424,7 @@ $(document).ready(function() {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="${APP_URL}/${row.file_path}" target="_blank"><i class="bi bi-eye"></i> ${<?= tj('View Document') ?>}</a></li>
-                            <li><a class="dropdown-item" href="#" onclick="editDocument(${JSON.stringify(row).replace(/"/g, '&quot;')})"><i class="bi bi-pencil text-warning"></i> Edit Details</a></li>`;
+                            <li><a class="dropdown-item" href="#" onclick="editDocument(${JSON.stringify(row).replace(/"/g, '&quot;')})"><i class="bi bi-pencil text-warning"></i> ${<?= tj('Edit Details') ?>}</a></li>`;
                     
                     if (userPermissions.canDelete) {
                         html += `<li><hr class="dropdown-divider"></li>

@@ -201,10 +201,10 @@ function renderProjectPayroll(data) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewPayrollRecord(${r.payroll_id})"><i class="bi bi-receipt text-info me-2"></i>View Payslip</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditPayrollModal(${r.payroll_id})"><i class="bi bi-pencil text-warning me-2"></i>Edit</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewPayrollRecord(${r.payroll_id})"><i class="bi bi-receipt text-info me-2"></i>${<?= tj('View Payslip') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditPayrollModal(${r.payroll_id})"><i class="bi bi-pencil text-warning me-2"></i>${<?= tj('Edit') ?>}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePayrollRecord(${r.payroll_id}, '${name}')"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePayrollRecord(${r.payroll_id}, '${name}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
                     </ul>
                 </div>
             </td>

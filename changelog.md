@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-09 — i18n(sw): gear (Actions) menu labels that stayed English
+- Files: includes/project_view/scripts/pv_js_01,02,03,05,07,09,10,13,14,15,16.php (Project View tabs, ~150 menu items), assets/js/tables/{bms-table-utils,bms-rfq-table,bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, header.php (BMS_T keys), app/bms/tenders/tenders.php, app/constant/accounts/{bank_reconciliation,journals,chart_of_accounts,petty_cash}.php, app/constant/document/{customer_documents,document_library}.php, app/constant/settings/login_history.php, lang/sw.php
+- Row gear-menu items were typed in English in the code, so they stayed English when Swahili was on. They now go through t()/tj() (PHP pages) or bmsT() (shared JS table files). New Swahili words added for the labels that had none.
+
 ## 2026-12-08 — i18n(sw): shared static JS strings
 - Files: header.php (window.BMS_T / bmsT()), assets/js/loading.js, assets/js/tables/bms-table-utils.js, assets/js/budget_actions.js, assets/js/bms-mobile-cards.js, assets/js/bms-sidebar.js, lang/sw.php
 - Static JS files cannot call PHP t(), so their user-visible messages now read from a small dictionary the header prints; English remains the fallback.

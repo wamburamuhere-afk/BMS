@@ -101,6 +101,8 @@
         return all.filter(function (c) { return cfg.hide.indexOf(c.key) === -1; });
     }
 
+    function L(k) { return window.bmsT ? window.bmsT(k) : k; }
+
     function rowActions(cfg, row) {
         var T = window.BMSTbl, id = cfg.tableId, did = row.delivery_id, p = cfg.perms;
 
@@ -121,12 +123,12 @@
         if (inWorkflow && p.canReview) {
             items.push(isPending
                 ? T.item('Mark Reviewed', 'bi-check2', 'BMSDnTable.review(\'' + id + '\',' + did + ')', 'text-primary fw-bold')
-                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="Already reviewed"><i class="bi bi-check2 me-2"></i>Mark Reviewed</a></li>');
+                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="' + L('Already reviewed') + '"><i class="bi bi-check2 me-2"></i>' + L('Mark Reviewed') + '</a></li>');
         }
         if (inWorkflow && p.canApprove) {
             items.push(isReviewed
                 ? T.item('Approve DN', 'bi-check-circle', 'BMSDnTable.approve(\'' + id + '\',' + did + ')', 'text-success fw-bold')
-                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="Must be reviewed before approval"><i class="bi bi-check-circle me-2"></i>Approve DN</a></li>');
+                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="' + L('Must be reviewed before approval') + '"><i class="bi bi-check-circle me-2"></i>' + L('Approve DN') + '</a></li>');
         }
 
         if (p.canCreateGrn && row.dn_type === 'inbound' && ['approved', 'partially_delivered'].indexOf(row.status) !== -1) {

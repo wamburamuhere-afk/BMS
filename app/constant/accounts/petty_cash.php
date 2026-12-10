@@ -728,7 +728,7 @@ try {
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                             <li><a class="dropdown-item" href="#" onclick='viewTransactionDetails(${jsonT}); return false;'><i class="bi bi-eye me-2 text-info"></i> ${<?= tj('View Details') ?>}</a></li>
                             <li><a class="dropdown-item" href="#" onclick='printVoucher(${t.id}); return false;'><i class="bi bi-printer me-2 text-secondary"></i> ${<?= tj('Print Voucher') ?>}</a></li>
-                            ${t.receipt_file ? `<li><a class="dropdown-item" href="${PC_ATTACH_URL}?id=${t.id}" target="_blank"><i class="bi bi-paperclip me-2 text-warning"></i> View Attachment</a></li>` : ''}
+                            ${t.receipt_file ? `<li><a class="dropdown-item" href="${PC_ATTACH_URL}?id=${t.id}" target="_blank"><i class="bi bi-paperclip me-2 text-warning"></i> ${<?= tj('View Attachment') ?>}</a></li>` : ''}
                             <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="#" onclick='editTransaction(${jsonT}); return false;'><i class="bi bi-pencil me-2 text-primary"></i> ${<?= tj('Edit') ?>}</a></li>
                             <li><hr class="dropdown-divider"></li>

@@ -548,29 +548,29 @@ function changeInvoiceStatus(id, current) {
 }
 
 function buildInvoiceActions(i) {
-    let a = `<li><a class="dropdown-item py-2" href="invoice_view?id=${i.invoice_id}"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>`;
+    let a = `<li><a class="dropdown-item py-2" href="invoice_view?id=${i.invoice_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>`;
 
     if (i.status === 'pending') {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="reviewInvoice(${i.invoice_id})"><i class="bi bi-search me-2"></i>Review</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="reviewInvoice(${i.invoice_id})"><i class="bi bi-search me-2"></i>${<?= tj('Review') ?>}</a></li>`;
     }
     if (i.status === 'reviewed') {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveInvoice(${i.invoice_id})"><i class="bi bi-check-circle me-2"></i>Approve</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveInvoice(${i.invoice_id})"><i class="bi bi-check-circle me-2"></i>${<?= tj('Approve') ?>}</a></li>`;
     }
     if (['pending', 'reviewed'].includes(i.status)) {
-        a += `<li><a class="dropdown-item py-2" href="invoice_edit?id=${i.invoice_id}"><i class="bi bi-pencil text-info me-2"></i>Edit Invoice</a></li>`;
+        a += `<li><a class="dropdown-item py-2" href="invoice_edit?id=${i.invoice_id}"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit Invoice') ?>}</a></li>`;
     }
 
-    a += `<li><a class="dropdown-item py-2" href="invoice_print?id=${i.invoice_id}" target="_blank"><i class="bi bi-printer text-secondary me-2"></i>Print Invoice</a></li>`;
+    a += `<li><a class="dropdown-item py-2" href="invoice_print?id=${i.invoice_id}" target="_blank"><i class="bi bi-printer text-secondary me-2"></i>${<?= tj('Print Invoice') ?>}</a></li>`;
 
     if (i.status === 'approved' && parseFloat(i.balance_due) > 0) {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="payment_create?invoice=${i.invoice_id}"><i class="bi bi-cash-coin me-2"></i>Record Payment</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="payment_create?invoice=${i.invoice_id}"><i class="bi bi-cash-coin me-2"></i>${<?= tj('Record Payment') ?>}</a></li>`;
     }
     if (INVOICE_CAN_DELETE) {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteInvoice(${i.invoice_id})"><i class="bi bi-trash me-2"></i>Delete</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteInvoice(${i.invoice_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>`;
     }
     return a;
 }
@@ -879,11 +879,11 @@ function loadProcMaterials() {
                 + '<div class="dropdown">'
                 + '<button class="btn btn-sm btn-light border dropdown-toggle px-2" type="button" data-bs-toggle="dropdown"><i class="bi bi-gear"></i></button>'
                 + '<ul class="dropdown-menu dropdown-menu-end shadow border-0">'
-                + '<li><a class="dropdown-item py-2" href="' + PROC_VIEW_ML_URL + '?id=' + r.id + '"><i class="bi bi-eye text-primary me-2"></i> View</a></li>'
+                + '<li><a class="dropdown-item py-2" href="' + PROC_VIEW_ML_URL + '?id=' + r.id + '"><i class="bi bi-eye text-primary me-2"></i> ' + <?= tj('View') ?> + '</a></li>'
                 + '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="procMlEditOpen(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-pencil text-primary me-2"></i> Edit</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="procMlEditOpen(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-pencil text-primary me-2"></i> ' + <?= tj('Edit') ?> + '</a></li>'
                 + '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="procMlDeleteList(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-trash me-2"></i> Delete</a></li>'
+                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="procMlDeleteList(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-trash me-2"></i> ' + <?= tj('Delete') ?> + '</a></li>'
                 + '</ul></div></td>'
                 + '</tr>';
         });

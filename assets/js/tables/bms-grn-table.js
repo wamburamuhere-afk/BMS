@@ -117,6 +117,8 @@
     }
 
     /** The gear dropdown — same items, same permission gates, in both hosts. */
+    function L(k) { return window.bmsT ? window.bmsT(k) : k; }
+
     function rowActions(cfg, row) {
         var T = window.BMSTbl, id = cfg.tableId, rid = row.receipt_id;
         var p = cfg.perms;
@@ -139,12 +141,12 @@
         if (inWorkflow && p.canReview) {
             items.push(isPending
                 ? T.item('Mark Reviewed', 'bi-check2', 'BMSGrnTable.review(\'' + id + '\',' + rid + ')', 'text-primary fw-bold')
-                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="Already reviewed"><i class="bi bi-check2 me-2"></i>Mark Reviewed</a></li>');
+                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="' + L('Already reviewed') + '"><i class="bi bi-check2 me-2"></i>' + L('Mark Reviewed') + '</a></li>');
         }
         if (inWorkflow && p.canApprove) {
             items.push(isReviewed
                 ? T.item('Approve GRN', 'bi-check-circle', 'BMSGrnTable.approve(\'' + id + '\',' + rid + ')', 'text-success fw-bold')
-                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="Must be reviewed before approval"><i class="bi bi-check-circle me-2"></i>Approve GRN</a></li>');
+                : '<li><a class="dropdown-item py-2 rounded text-muted disabled" href="#" tabindex="-1" aria-disabled="true" title="' + L('Must be reviewed before approval') + '"><i class="bi bi-check-circle me-2"></i>' + L('Approve GRN') + '</a></li>');
         }
 
         if (canEditNow) {

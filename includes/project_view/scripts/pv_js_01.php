@@ -867,29 +867,29 @@ function renderDocs(data) {
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 151px; border-radius: 10px;">
                             <li>
                                 <a href="${APP_URL}/${doc.path}" target="_blank" class="dropdown-item py-2">
-                                    <i class="bi bi-eye text-primary me-2"></i> View
+                                    <i class="bi bi-eye text-primary me-2"></i> ${<?= tj('View') ?>}
                                 </a>
                             </li>
                             <li>
                                 <a href="${APP_URL}/${doc.path}" download class="dropdown-item py-2">
-                                    <i class="bi bi-download text-success me-2"></i> Download
+                                    <i class="bi bi-download text-success me-2"></i> ${<?= tj('Download') ?>}
                                 </a>
                             </li>
                             ${doc.isManual ? `
                             <li>
                                 <a href="javascript:void(0)" class="dropdown-item py-2" onclick="editProjectDocument(${doc.id}, '${doc.origin}', '${doc.name.replace(/'/g, "\\'")}', '${doc.source.replace(/'/g, "\\'")}')">
-                                    <i class="bi bi-pencil text-info me-2"></i> Edit
+                                    <i class="bi bi-pencil text-info me-2"></i> ${<?= tj('Edit') ?>}
                                 </a>
                             </li>
                             <li>
                                 <a href="javascript:void(0)" class="dropdown-item py-2" onclick="openDocActivity(${doc.id}, '${doc.name.replace(/'/g, "\\'")}')">
-                                    <i class="bi bi-chat-square-text text-secondary me-2"></i> Comments &amp; Access
+                                    <i class="bi bi-chat-square-text text-secondary me-2"></i> ${<?= tj('Comments & Access') ?>}
                                 </a>
                             </li>` : ''}
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a href="javascript:void(0)" class="dropdown-item py-2 text-danger" onclick="deleteProjectDocument(${doc.id}, '${doc.origin}')">
-                                    <i class="bi bi-trash me-2"></i> Delete
+                                    <i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}
                                 </a>
                             </li>
                         </ul>

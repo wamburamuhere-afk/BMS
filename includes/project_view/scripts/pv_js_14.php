@@ -25,10 +25,10 @@ function inspLoadTable() {
                 + '<button class="btn btn-light btn-sm dropdown-toggle shadow-sm border" type="button" data-bs-toggle="dropdown" aria-expanded="false">'
                 + '<i class="bi bi-gear-fill text-primary"></i></button>'
                 + '<ul class="dropdown-menu dropdown-menu-end shadow border-0">'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspView(' + r.inspection_id + ')"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspEdit(' + r.inspection_id + ')"><i class="bi bi-pencil text-info me-2"></i>Edit</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspView(' + r.inspection_id + ')"><i class="bi bi-eye text-primary me-2"></i>' + <?= tj('View Details') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspEdit(' + r.inspection_id + ')"><i class="bi bi-pencil text-info me-2"></i>' + <?= tj('Edit') ?> + '</a></li>'
                 + '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="inspDelete(' + r.inspection_id + ')"><i class="bi bi-trash me-2"></i>Delete</a></li>'
+                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="inspDelete(' + r.inspection_id + ')"><i class="bi bi-trash me-2"></i>' + <?= tj('Delete') ?> + '</a></li>'
                 + '</ul></div>';
             tbody.append('<tr><td>' + (idx + 1) + '</td><td>' + (r.inspection_no || '') + '</td><td>' + (r.inspection_date || '') + '</td><td>' + (r.inspection_type || '') + '</td>'
                 + '<td>' + (r.milestone_description || '-') + '</td><td>' + (r.inspector_name || '') + '</td><td>' + (r.location_area || '-') + '</td>'
@@ -284,7 +284,7 @@ function loadScPayments() {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                             <li><a class="dropdown-item py-2 rounded text-danger" href="javascript:void(0)" onclick="deleteScPayment(${p.id})">
-                                <i class="bi bi-trash me-2"></i>Delete
+                                <i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}
                             </a></li>
                         </ul>
                     </div>
@@ -419,11 +419,11 @@ function renderSupplierProjectPayments(payments) {
         const isApproved = p.status === 'approved';
         const canDel     = !isApproved;
 
-        let actions = `<li><a class="dropdown-item py-2 rounded" href="#" onclick="viewSuppPayment(${p.payment_id});return false;"><i class="bi bi-eye text-info me-2"></i> View Details</a></li>`;
-        if (isPending)  actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="editSuppPayment(${p.payment_id});return false;"><i class="bi bi-pencil text-primary me-2"></i> Edit</a></li>`;
-        if (isPending)  actions += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'reviewed');return false;"><i class="bi bi-check2 text-info me-2"></i> Mark Reviewed</a></li>`;
-        if (isReviewed) actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'approved');return false;"><i class="bi bi-check2-all text-success me-2"></i> Approve</a></li>`;
-        if (canDel)     actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteSuppPayment(${p.payment_id});return false;"><i class="bi bi-trash text-danger me-2"></i> Delete</a></li>`;
+        let actions = `<li><a class="dropdown-item py-2 rounded" href="#" onclick="viewSuppPayment(${p.payment_id});return false;"><i class="bi bi-eye text-info me-2"></i> ${<?= tj('View Details') ?>}</a></li>`;
+        if (isPending)  actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="editSuppPayment(${p.payment_id});return false;"><i class="bi bi-pencil text-primary me-2"></i> ${<?= tj('Edit') ?>}</a></li>`;
+        if (isPending)  actions += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'reviewed');return false;"><i class="bi bi-check2 text-info me-2"></i> ${<?= tj('Mark Reviewed') ?>}</a></li>`;
+        if (isReviewed) actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'approved');return false;"><i class="bi bi-check2-all text-success me-2"></i> ${<?= tj('Approve') ?>}</a></li>`;
+        if (canDel)     actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteSuppPayment(${p.payment_id});return false;"><i class="bi bi-trash text-danger me-2"></i> ${<?= tj('Delete') ?>}</a></li>`;
 
         html += `<tr>
             <td class="text-center text-muted">${i + 1}</td>
@@ -834,27 +834,27 @@ function ipcLoadTable() {
             var period = (r.period_from || '') + (r.period_to ? ' – ' + r.period_to : '');
             var reviewItem = r.status === 'Draft'
                 ? '<li><hr class="dropdown-divider"></li>'
-                  + '<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-search me-2"></i>Review</a></li>'
+                  + '<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-search me-2"></i>' + <?= tj('Review') ?> + '</a></li>'
                 : '';
             var approveItem = r.status === 'Viewed'
                 ? '<li><hr class="dropdown-divider"></li>'
-                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcUpdateStatus(' + r.ipc_id + ',\'Approved\')"><i class="bi bi-check-circle me-2"></i>Approve</a></li>'
+                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcUpdateStatus(' + r.ipc_id + ',\'Approved\')"><i class="bi bi-check-circle me-2"></i>' + <?= tj('Approve') ?> + '</a></li>'
                 : '';
             var createInvoiceItem = (r.status === 'Approved' && !r.invoice_id)
                 ? '<li><hr class="dropdown-divider"></li>'
-                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcCreateInvoice(' + r.ipc_id + ')"><i class="bi bi-receipt me-2"></i>Create Invoice</a></li>'
+                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcCreateInvoice(' + r.ipc_id + ')"><i class="bi bi-receipt me-2"></i>' + <?= tj('Create Invoice') ?> + '</a></li>'
                 : '';
             var editDelete = '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcEdit(' + r.ipc_id + ')"><i class="bi bi-pencil text-info me-2"></i>Edit</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcEdit(' + r.ipc_id + ')"><i class="bi bi-pencil text-info me-2"></i>' + <?= tj('Edit') ?> + '</a></li>'
                 + (IPC_CAN_DELETE
                     ? '<li><hr class="dropdown-divider"></li>'
-                      + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="ipcDelete(' + r.ipc_id + ')"><i class="bi bi-trash me-2"></i>Delete</a></li>'
+                      + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="ipcDelete(' + r.ipc_id + ')"><i class="bi bi-trash me-2"></i>' + <?= tj('Delete') ?> + '</a></li>'
                     : '');
             var actions = '<div class="dropdown d-print-none">'
                 + '<button class="btn btn-light btn-sm dropdown-toggle shadow-sm border" type="button" data-bs-toggle="dropdown" aria-expanded="false">'
                 + '<i class="bi bi-gear-fill text-primary"></i></button>'
                 + '<ul class="dropdown-menu dropdown-menu-end shadow border-0">'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-eye text-primary me-2"></i>View Details</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-eye text-primary me-2"></i>' + <?= tj('View Details') ?> + '</a></li>'
                 + reviewItem + approveItem + createInvoiceItem + editDelete + '</ul></div>';
             tbody.append('<tr><td>' + (idx + 1) + '</td><td>' + (r.ipc_number || '') + '</td><td>' + (r.ipc_date || '-') + '</td><td class="small">' + period + '</td>'
                 + '<td class="small">' + ipcEscHtml(r.customer_name || '-') + '</td>'

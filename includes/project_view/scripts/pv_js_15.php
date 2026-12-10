@@ -657,8 +657,8 @@ function renderProjectAttendanceDay(data) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>View History</a></li>
-                        ${r.existing_record ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectAttendance(${r.employee_id}, '${r.attendance_date}', '${name}')"><i class="bi bi-trash me-2"></i>Delete</a></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>${<?= tj('View History') ?>}</a></li>
+                        ${r.existing_record ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectAttendance(${r.employee_id}, '${r.attendance_date}', '${name}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>` : ''}
                     </ul>
                 </div>
             </td>
@@ -712,7 +712,7 @@ function renderProjectAttendanceRange(data) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>View History</a></li>
+                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>${<?= tj('View History') ?>}</a></li>
                     </ul>
                 </div>
             </td>
@@ -850,12 +850,12 @@ function renderProjectLeaves(data) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewLeaveRecord(${r.leave_id})"><i class="bi bi-eye text-info me-2"></i>View</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditLeaveModal(${r.leave_id})"><i class="bi bi-pencil text-warning me-2"></i>Edit</a></li>
-                        ${r.status === 'pending' ? `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'approved')"><i class="bi bi-check-circle me-2"></i>Approve</a></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'rejected')"><i class="bi bi-x-circle me-2"></i>Reject</a></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewLeaveRecord(${r.leave_id})"><i class="bi bi-eye text-info me-2"></i>${<?= tj('View') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditLeaveModal(${r.leave_id})"><i class="bi bi-pencil text-warning me-2"></i>${<?= tj('Edit') ?>}</a></li>
+                        ${r.status === 'pending' ? `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'approved')"><i class="bi bi-check-circle me-2"></i>${<?= tj('Approve') ?>}</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'rejected')"><i class="bi bi-x-circle me-2"></i>${<?= tj('Reject') ?>}</a></li>` : ''}
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteLeaveRecord(${r.leave_id}, '${name}')"><i class="bi bi-trash me-2"></i>Delete</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteLeaveRecord(${r.leave_id}, '${name}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
                     </ul>
                 </div>
             </td>
