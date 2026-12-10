@@ -23,6 +23,7 @@ require_once __DIR__ . '/vendor_context.php';
 require_once __DIR__ . '/vendor_link.php';
 require_once __DIR__ . '/service_price_terms.php';
 require_once __DIR__ . '/tenant_lifecycle_policy.php';
+require_once __DIR__ . '/sms_bundles.php';
 
 if (!function_exists('vbEnsureOutbox')) {
     function vbEnsureOutbox(PDO $pdo): void
@@ -148,7 +149,8 @@ if (!function_exists('vbProcessInvoice')) {
             if ($inv['status'] === 'cancelled') return ['state' => 'skipped', 'message' => 'invoice cancelled'];
 
             $lines = vbSubscriptionLines($pdo, $invoiceId);
-            if (!$lines) return ['state' => 'skipped', 'message' => 'no subscription service on this invoice'];
+            $smsLines = vsbInvoiceLines($pdo, $invoiceId);   // SMS bundles (sms_plan.md B2)
+            if (!$lines && !$smsLines) return ['state' => 'skipped', 'message' => 'no subscription service on this invoice'];
 
             $paid = vbInvoicePaidTotal($pdo, $invoiceId);
             if ($paid < (float)$inv['grand_total'] - 0.01) {
@@ -157,6 +159,9 @@ if (!function_exists('vbProcessInvoice')) {
 
             $ref = (string)$inv['invoice_number'];
             $cid = (int)$inv['customer_id'];
+
+            // An invoice that sells only SMS: no months to work out.
+            if (!$lines) return vbApplySmsOnly($inv, $smsLines);
 
             // Plan line (sets the plan, qty 1), its extras (more shops/users for the
             // same period — no months of their own), and plain subscription lines.
@@ -251,12 +256,40 @@ if (!function_exists('vbProcessInvoice')) {
             // Phase 6: the subscription agreement for this payment (only if the service has a contract template).
             require_once __DIR__ . '/subscription_contracts.php';
             scCreateForInvoice($pdo, $invoiceId, $t, $r['starts_at'] ?? null, $r['ends_at'] ?? null);
+            // The same invoice may also sell SMS. Both halves are once-only, so a re-run after an SMS problem is safe.
+            if ($smsLines) {
+                $sr = vsbApplyInvoice($inv, $smsLines, $t);
+                if ($sr['state'] !== 'done') return ['state' => $sr['state'], 'message' => 'months applied; SMS: ' . $sr['message'], 'tenant_id' => $tid];
+            }
             return ['state' => 'done', 'message' => $r['duplicate'] ? 'already applied' : "extended {$t['subdomain']} by $months month(s) to {$r['ends_at']}" . ($r['plan_note'] ?? ''),
                     'tenant_id' => (int)$t['id'], 'months' => $months, 'ends_at' => (string)$r['ends_at']];
         } catch (Throwable $e) {
             error_log("vbProcessInvoice($invoiceId): " . $e->getMessage());
             return ['state' => 'retry', 'message' => mb_substr($e->getMessage(), 0, 300)];
         }
+    }
+}
+
+if (!function_exists('vbApplySmsOnly')) {
+    /** A fully paid invoice with SMS bundle lines and no subscription line: find the one linked company, give. */
+    function vbApplySmsOnly(array $inv, array $smsLines): array
+    {
+        $ref = (string)$inv['invoice_number'];
+        $cid = (int)$inv['customer_id'];
+        if (!vlLinkReady()) return ['state' => 'retry', 'message' => 'control database not upgraded yet'];
+        $tenants = vlTenantsOfCustomer($cid);
+        if (count($tenants) === 0) {
+            vbAlert(null, $cid, $ref, 'not_linked', "Invoice $ref (SMS bundle) is paid, but customer #$cid is not linked to any company on the platform. Link it, then the SMS are given.");
+            return ['state' => 'alerted', 'message' => 'customer not linked to a company'];
+        }
+        if (count($tenants) > 1) {
+            $names = implode(', ', array_column($tenants, 'subdomain'));
+            vbAlert(null, $cid, $ref, 'many_tenants', "Invoice $ref (SMS bundle) is paid, but customer #$cid pays for several companies ($names). Give the SMS to the right one by hand on the SMS page.");
+            return ['state' => 'alerted', 'message' => 'customer linked to several companies'];
+        }
+        $r = vsbApplyInvoice($inv, $smsLines, $tenants[0]);
+        if ($r['state'] === 'done') vbResolveAlerts($ref, 'applied');
+        return $r + ['tenant_id' => (int)$tenants[0]['id']];
     }
 }
 
@@ -311,7 +344,9 @@ if (!function_exists('vendorOnPaymentVoided')) {
         try {
             foreach (array_unique(array_filter(array_map('intval', $invoiceIds))) as $iid) {
                 $ref = (string)$pdo->query("SELECT invoice_number FROM invoices WHERE invoice_id = $iid")->fetchColumn();
-                if ($ref === '' || !controlColumnExists('tenant_payments', 'source_ref')) continue;
+                if ($ref === '') continue;
+                vbSmsPaymentVoided($ref, $paymentNumber);
+                if (!controlColumnExists('tenant_payments', 'source_ref')) continue;
                 $st = getControlPdo()->prepare("SELECT tp.tenant_id, tp.duration_months, t.subdomain FROM tenant_payments tp
                                                   JOIN tenants t ON t.id = tp.tenant_id
                                                  WHERE tp.source = 'vendor_invoice' AND tp.source_ref = ? LIMIT 1");
@@ -323,6 +358,24 @@ if (!function_exists('vendorOnPaymentVoided')) {
             }
         } catch (Throwable $e) {
             error_log('vendorOnPaymentVoided: ' . $e->getMessage());
+        }
+    }
+}
+
+if (!function_exists('vbSmsPaymentVoided')) {
+    /** SMS given against a now-voided payment's invoice: alert only (the super admin decides whether to reverse). */
+    function vbSmsPaymentVoided(string $ref, string $paymentNumber): void
+    {
+        try {
+            $st = getControlPdo()->prepare("SELECT l.tenant_id, l.parts, t.subdomain FROM sms_ledger l JOIN tenants t ON t.id = l.tenant_id
+                                             WHERE l.type = 'credit' AND l.reference = ? AND l.tenant_id > 0 LIMIT 1");
+            $st->execute([$ref]);
+            $row = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$row) return;
+            vbAlert((int)$row['tenant_id'], null, $ref, 'payment_voided',
+                "Payment $paymentNumber on invoice $ref was voided after {$row['parts']} SMS had been given to {$row['subdomain']}. Review it on the SMS page (reverse the credit if the money is not coming).");
+        } catch (Throwable $e) {
+            error_log('vbSmsPaymentVoided: ' . $e->getMessage());   // control tables not there yet
         }
     }
 }

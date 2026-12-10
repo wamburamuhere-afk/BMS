@@ -577,6 +577,18 @@ if (!function_exists('spSaveFromForm')) {
         if ($plans && $terms) {
             throw new InvalidArgumentException(t('Use either price terms or plans for a service, not both. Put the terms inside a plan.'));
         }
+        // SMS bundle (core/sms_bundles.php): saved first-hand here so it shares the caller's transaction.
+        if ($vendor && !empty($post['sms_bundle_sent'])) {
+            require_once __DIR__ . '/sms_bundles.php';
+            $rawParts = trim((string)($post['sms_bundle_parts'] ?? ''));
+            if ($rawParts !== '' && !ctype_digit($rawParts)) throw new InvalidArgumentException(t('SMS per unit: a whole number from 1 to 1,000,000.'));
+            $smsParts = $rawParts === '' ? null : (int)$rawParts;
+            if ($smsParts && ($subOn || $newKey !== null)) {
+                throw new InvalidArgumentException(t('A service cannot be both a BMS system subscription and an SMS bundle.'));
+            }
+            vsbSet($pdo, $productId, $smsParts, $userId);
+        }
+
         if ($newKey !== null) {
             if ($plans || $terms) {
                 throw new InvalidArgumentException(t('This service\'s plans and prices are managed in Superadmin → Plans. They cannot be changed here.'));

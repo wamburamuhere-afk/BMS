@@ -155,6 +155,10 @@ try {
     // BJP's own install: a fully paid subscription invoice extends the customer's company.
     vendorOnInvoicesSettled($pdo, array_keys($clean));
 
+    // Platform SMS (sms_plan.md C): "payment received" to the customer, when switched on.
+    require_once __DIR__ . '/../../core/sms_events.php';
+    smsInvoicePaymentReceived($pdo, (int)$payment_id, (string)$payment_number, (float)$amount, array_keys($clean), (int)$_SESSION['user_id']);
+
     logActivity($pdo, $_SESSION['user_id'], "Recorded receipt $payment_number (" . number_format($amount, 2) . ") across " . count($clean) . " invoice(s)");
 
     echo json_encode(['success' => true, 'message' => strtr(t('Receipt {0} recorded.'), ['{0}' => $payment_number]), 'payment_id' => $payment_id, 'payment_number' => $payment_number]);

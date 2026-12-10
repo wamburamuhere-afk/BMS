@@ -1829,6 +1829,9 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php if(canView('notification_center')): ?>
                                 <li><a class="dropdown-item" href="<?= getUrl('notification_center') ?>"><i class="bi bi-bell"></i> <?= t('Notifications') ?></a></li>
                                 <?php endif; ?>
+                                <?php if(canView('sms_alerts')): ?>
+                                <li><a class="dropdown-item" href="<?= getUrl('sms') ?>"><i class="bi bi-chat-dots"></i> <?= t('SMS') ?></a></li>
+                                <?php endif; ?>
                                 <li><h6 class="dropdown-header"><?= t('Marketing') ?></h6></li>
                                 <?php if(canView('campaigns')): ?>
                                 <li><a class="dropdown-item" href="<?= getUrl('campaigns') ?>"><i class="bi bi-megaphone"></i> <?= t('Campaigns') ?></a></li>
@@ -1838,7 +1841,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php endif; ?>
                             </ul>
                         <?php bmsNavMenu(ob_get_clean(), 'communicationDropdown', '<i class="bi bi-chat"></i> ' . t('Comms'),
-                            canView('message_center') || canView('notification_center') || canView('ai_assistant')); ?>
+                            canView('message_center') || canView('notification_center') || canView('ai_assistant') || canView('sms_alerts')); ?>
                         <?php endif; // !posSimpleModeEnabled() ?>
 
                         <!-- Docs — 'audit_logs' is deliberately NOT part of this menu's gate: it is an
@@ -1969,7 +1972,9 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                         <?php
                         // Color Setting only styles sales/purchase documents.
                         $_set_color_visible = canView('color_settings') && (tenantFeatureEnabled('sales') || tenantFeatureEnabled('procurement'));
-                        $_set_sys_visible = isAdmin() || canView('pos_config_settings') || $_set_color_visible || ($__rf && canView('warehouses'));
+                        // SMS (sms_plan.md B6): Smart POS has no Comms menu, so its SMS page sits here.
+                        $_set_sms_visible = posSimpleModeEnabled() && canView('sms_alerts');
+                        $_set_sys_visible = isAdmin() || canView('pos_config_settings') || $_set_color_visible || ($__rf && canView('warehouses')) || $_set_sms_visible;
                         // notification_settings dropped 2026-07-31: folded into notification_rules.php
                         // (Settings > Admin > Notification Rules) as an admin-only collapsible panel,
                         // no longer delegable via Roles & Permissions.
@@ -1999,6 +2004,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php if ($__rf && canView('warehouses')): ?><li><a class="dropdown-item" href="<?= getUrl('warehouses') ?>"><i class="bi bi-shop"></i> <?= wLabel('Warehouses', 'Shops') ?></a></li><?php endif; ?>
                                 <?php if (canView('pos_config_settings')): ?><li><a class="dropdown-item" href="<?= getUrl('pos_config_settings') ?>"><i class="bi bi-cart"></i> <?= wLabel('POS Settings', 'Selling Settings') ?></a></li><?php endif; ?>
                                 <?php if ($_set_color_visible): ?><li><a class="dropdown-item" href="<?= getUrl('color_settings') ?>"><i class="bi bi-palette"></i> <?= t('Color Setting') ?></a></li><?php endif; ?>
+                                <?php if ($_set_sms_visible): ?><li><a class="dropdown-item" href="<?= getUrl('sms') ?>"><i class="bi bi-chat-dots"></i> <?= t('SMS') ?></a></li><?php endif; ?>
                                 <?php endif; ?>
                             </ul>
                         </li>
@@ -2334,7 +2340,8 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
             <div class="list-group list-group-flush">
                 <?php if (isAdmin()): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('system_settings') ?>"><i class="bi bi-gear"></i><?= t('Admin') ?></a><?php endif; ?>
                 <?php if (canView('pos_config_settings')): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('pos_config_settings') ?>"><i class="bi bi-cart"></i><?= wLabel('POS Settings', 'Selling Settings') ?></a><?php endif; ?>
-                <?php if ($_set_color_visible): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('color_settings') ?>"><i class="bi bi-palette"></i><?= t('Color Setting') ?></a><?php endif; ?>            </div>
+                <?php if ($_set_color_visible): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('color_settings') ?>"><i class="bi bi-palette"></i><?= t('Color Setting') ?></a><?php endif; ?>
+                <?php if (!empty($_set_sms_visible)): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('sms') ?>"><i class="bi bi-chat-dots"></i><?= t('SMS') ?></a><?php endif; ?>            </div>
             <?php endif; ?>
             <div class="bn-group"><?= t('My Account') ?></div>
             <div class="list-group list-group-flush">

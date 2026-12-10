@@ -38,7 +38,7 @@ if (!function_exists('usersWithPermission')) {
         $col = $map[strtolower(trim($verb))] ?? 'can_view'; // whitelist -> safe to interpolate
 
         $sql = "
-            SELECT DISTINCT u.user_id, u.email, u.first_name, u.last_name, u.username,
+            SELECT DISTINCT u.user_id, u.email, u.phone, u.first_name, u.last_name, u.username,
                             u.role_id, u.notification_preferences,
                             (CASE WHEN COALESCE(r.is_admin,0) = 1 OR COALESCE(u.is_admin,0) = 1 OR u.role_id = 1
                                   THEN 1 ELSE 0 END) AS is_admin
@@ -67,6 +67,7 @@ if (!function_exists('usersWithPermission')) {
             $out[(int)$r['user_id']] = [
                 'user_id'  => (int)$r['user_id'],
                 'email'    => trim((string)$r['email']),
+                'phone'    => trim((string)($r['phone'] ?? '')),
                 'name'     => $name,
                 'role_id'  => (int)$r['role_id'],
                 'is_admin' => ((int)($r['is_admin'] ?? 0) === 1),
@@ -388,8 +389,8 @@ if (!function_exists('resolveRecipients')) {
         $rules = $overrideRules;
         if ($rules === null) {
             try {
-                $rs = $pdo->prepare("SELECT target_type, target_id, channel_email, channel_inapp
-                                     FROM notification_rules WHERE event_key = ? AND is_active = 1");
+                // SELECT *: channel_sms (platform SMS, sms_plan.md phase 6) exists once core/sms_schema.php ran.
+                $rs = $pdo->prepare("SELECT * FROM notification_rules WHERE event_key = ? AND is_active = 1");
                 $rs->execute([$eventKey]);
                 $rules = $rs->fetchAll(PDO::FETCH_ASSOC);
             } catch (Throwable $e) {
@@ -409,7 +410,7 @@ if (!function_exists('resolveRecipients')) {
 
         $out = [];
         foreach ($recipients as $uid => $u) {
-            $inapp = false; $email = false; $matched = false;
+            $inapp = false; $email = false; $sms = false; $matched = false;
             foreach ($rules as $r) {
                 $tt  = $r['target_type'] ?? 'permission';
                 $tid = isset($r['target_id']) ? (int)$r['target_id'] : 0;
@@ -422,10 +423,11 @@ if (!function_exists('resolveRecipients')) {
                     $matched = true;
                     if (!empty($r['channel_inapp'])) $inapp = true;
                     if (!empty($r['channel_email'])) $email = true;
+                    if (!empty($r['channel_sms'])) $sms = true;
                 }
             }
             if ($matched) {
-                $u['channels'] = ['inapp' => $inapp, 'email' => $email];
+                $u['channels'] = ['inapp' => $inapp, 'email' => $email, 'sms' => $sms];
                 $out[$uid] = $u;
             }
         }
@@ -453,6 +455,7 @@ if (!function_exists('previewRecipients')) {
                 'user_id'  => (int)$uid,
                 'name'     => $u['name'] ?? '',
                 'email'    => $u['email'] ?? '',
+                'phone'    => $u['phone'] ?? '',
                 'is_admin' => !empty($u['is_admin']),
                 'channels' => $u['channels'] ?? ['inapp' => true, 'email' => false],
             ];
@@ -686,6 +689,23 @@ if (!function_exists('sendNotificationDigests')) {
     }
 }
 
+if (!function_exists('notifSmsAllowed')) {
+    /**
+     * May notifications go out by SMS in this company right now? Its "Staff alerts by SMS" switch (SMS page) — read
+     * once per request — and the platform SMS code present. Whether the company may send at all is checked by queueSms.
+     */
+    function notifSmsAllowed(PDO $pdo): bool
+    {
+        static $memo = [];
+        $k = function_exists('bmsCurrentDbName') ? bmsCurrentDbName() : 'main';
+        if (array_key_exists($k, $memo)) return $memo[$k];
+        if (!is_file(__DIR__ . '/sms.php') || !is_file(__DIR__ . '/sms_events.php')) return $memo[$k] = false;
+        require_once __DIR__ . '/sms.php';
+        require_once __DIR__ . '/sms_events.php';
+        return $memo[$k] = smsEventSwitchedOn($pdo, 'staff_alerts');
+    }
+}
+
 if (!function_exists('dispatchEvent')) {
     /**
      * The bus. Resolve recipients for $eventKey and create in-app notifications
@@ -697,7 +717,7 @@ if (!function_exists('dispatchEvent')) {
      */
     function dispatchEvent(PDO $pdo, string $eventKey, array $ctx = []): array
     {
-        $summary = ['dispatched' => false, 'reason' => '', 'recipients' => 0, 'created' => 0, 'skipped' => 0, 'emailed' => 0];
+        $summary = ['dispatched' => false, 'reason' => '', 'recipients' => 0, 'created' => 0, 'skipped' => 0, 'emailed' => 0, 'texted' => 0];
         try {
             // Master kill-switch (default ON when unset).
             if (function_exists('get_setting') && (string)get_setting('notif_master_enabled', '1') === '0') {
@@ -803,6 +823,23 @@ if (!function_exists('dispatchEvent')) {
                         'entity_id'        => $entityId,
                     ])) {
                         $summary['emailed']++;
+                    }
+                }
+
+                // ── SMS channel (platform SMS, sms_plan.md phase 6): a rule with SMS ticked, the company's
+                // "Staff alerts by SMS" switch on, and a phone on the user. Paid from the company's SMS balance;
+                // queued (the worker sends), deduped like the other channels.
+                if (!empty($ch['sms']) && trim((string)($u['phone'] ?? '')) !== '' && notifSmsAllowed($pdo)) {
+                    $text = trim((string)$payload['title']);
+                    $msg  = trim((string)$payload['message']);
+                    if ($msg !== '' && $msg !== $text) $text .= ': ' . $msg;
+                    if (mb_strlen($text) > 300) $text = mb_substr($text, 0, 297) . '...';
+                    if (queueSms($pdo, (string)$u['phone'], $text, [
+                        'context_type' => 'notif:' . $eventKey, 'context_id' => $entityId ?: null,
+                        'warehouse_id' => isset($ctx['warehouse_id']) ? (int)$ctx['warehouse_id'] : null,
+                        'dedupe_key'   => 'notif:' . substr(($ctx['dedupe_key'] ?? $base), 0, 150) . '|u' . $uid . '|sms',
+                    ]) > 0) {
+                        $summary['texted']++;
                     }
                 }
             }

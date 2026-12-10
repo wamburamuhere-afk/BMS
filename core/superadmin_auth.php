@@ -425,6 +425,8 @@ if (!function_exists('superadminRouteMap')) {
             'support/article' => $d . 'support_article.php',
             'support/request' => $d . 'support_request.php',
             'ai'           => $d . 'ai.php',
+            // Platform SMS (sms_plan.md phase 3): one NextSMS account, per-company wallets.
+            'sms'          => $d . 'sms.php',
             // Not 'backups': /backups is the real backups/ folder, which Apache
             // blocks (backups/.htaccess), so that URL never reached PHP — 403.
             // A key must never equal a top-level folder name (see the test).

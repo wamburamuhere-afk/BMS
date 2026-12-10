@@ -141,6 +141,8 @@ $documentedAlwaysOn = [
     // built, same class of gap as the others noted above.
     'company_profile', 'edit_user', 'login_history', 'notification_settings',
     'payment_settings', 'policy_management', 'profile', 'sms_templates', 'system_settings', 'users', 'user_roles',
+    // 2026-12-10: the SMS page (sms_plan.md B7) — the super admin's per-company switch is SMS's only gate.
+    'sms_alerts',
     // 2026-09-09: moved out of 'projects' — this page is ALSO the Warehouse
     // Access assignment UI, which has nothing to do with Projects; the page
     // itself now gates its project-specific sections via

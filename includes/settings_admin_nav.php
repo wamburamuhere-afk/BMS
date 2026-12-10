@@ -20,7 +20,8 @@ function settingsAdminNavGroups(): array
         [t('System Configuration'), [
             ['key' => 'general',  'tab' => 'general',  'icon' => 'bi-building',     'tone' => 'primary', 'title' => t('General'),      'sub' => t('Business identity & basics')],
             ['key' => 'email',    'tab' => 'email',    'icon' => 'bi-envelope',     'tone' => 'info',    'title' => t('Email Config'), 'sub' => t('SMTP & notifications')],
-            ['key' => 'sms',      'tab' => 'sms',      'icon' => 'bi-chat-text',    'tone' => 'warning', 'title' => t('SMS Gateway'),  'sub' => t('Providers & settings')],
+            // The old "SMS Gateway" tab (fake simulator) was replaced 2026-12-10 by the real SMS page (sms_plan.md phase 5).
+            ['key' => 'sms',      'icon' => 'bi-chat-dots',    'tone' => 'warning', 'title' => t('SMS'),          'sub' => t('Balance, messages & settings')],
             ['key' => 'security', 'tab' => 'security', 'icon' => 'bi-shield-lock',  'tone' => 'dark',    'title' => t('Security'),     'sub' => t('Sessions & audits')],
         ]],
         [t('Access & Security'), [

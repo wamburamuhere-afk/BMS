@@ -95,6 +95,7 @@ try {
     $pdo->prepare("INSERT INTO pos_sale_payments (client_uuid, sale_id, amount, payment_method, reference, notes, received_by, created_at)
                    VALUES (?, ?, ?, ?, ?, 'Payment received', ?, NOW())")
         ->execute([$pay_client_uuid ?: null, $sale_id, $amount, $method, ($reference !== '' ? $reference : null), $_SESSION['user_id']]);
+    $pos_payment_id = (int)$pdo->lastInsertId();
 
     // Recompute status.
     $new_paid    = round($paid + $amount, 2);
@@ -118,6 +119,16 @@ try {
     $pdo->commit();
 
     logActivity($pdo, $_SESSION['user_id'], "Received POS payment {$amount} on Sale #{$sale['receipt_number']} (balance " . number_format($new_balance, 2) . ")");
+
+    // Platform SMS (sms_plan.md C): "payment received" to the customer, when switched on. After commit, never undoes it.
+    if (!empty($sale['customer_id'])) {
+        require_once __DIR__ . '/../../core/sms_events.php';
+        smsEventFire($pdo, 'payment_received', [
+            'customer_id' => (int)$sale['customer_id'], 'context_id' => $pos_payment_id, 'warehouse_id' => $sale['warehouse_id'] ?: null,
+            'created_by' => (int)$_SESSION['user_id'], 'dedupe_key' => 'payment_received:pos:' . $pos_payment_id,
+            'vars' => ['amount' => smsMoney($amount), 'reference' => $sale['receipt_number'], 'balance' => smsMoney($new_balance), 'date' => date('d/m/Y')],
+        ]);
+    }
     logAudit($pdo, $_SESSION['user_id'], 'pos_payment_received', [
         'entity_type' => 'pos_sale', 'entity_id' => $sale_id,
         'new_values' => ['amount' => $amount, 'method' => $method, 'balance_due' => $new_balance, 'payment_status' => $new_status],

@@ -1970,28 +1970,28 @@ UNLOCK TABLES;
 
 LOCK TABLES `notification_rules` WRITE;
 /*!40000 ALTER TABLE `notification_rules` DISABLE KEYS */;
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (5,'field_visit.follow_up_due','record_owner',NULL,1,1,'immediate',1,NULL,'2026-10-28 23:37:52','2026-10-28 23:37:52');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (6,'field_visit.follow_up_due','admins',NULL,1,1,'immediate',1,NULL,'2026-10-28 23:37:52','2026-10-28 23:37:52');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (7,'retail.online_order_new','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (8,'retail.online_order_waiting','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (9,'retail.online_order_uncollected','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (10,'restaurant.online_order_new','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (11,'restaurant.online_order_waiting','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (12,'restaurant.online_order_uncollected','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (13,'restaurant.kitchen_ready','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (14,'restaurant.kitchen_waiting','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (15,'restaurant.reservation_new','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (16,'restaurant.stock_low','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (17,'restaurant.supplier_payment_due','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (18,'restaurant.table_open_long','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (19,'restaurant.daily_summary','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (20,'restaurant.dishes_no_cost','admins',NULL,1,1,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (21,'restaurant.order_to_confirm','permission',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:25','2026-11-14 03:14:25');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (22,'restaurant.order_returned','record_owner',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:25','2026-11-14 03:14:25');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (23,'restaurant.kitchen_ready','record_owner',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:26','2026-11-14 03:14:26');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (24,'restaurant.stock_request','permission',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:27','2026-11-14 03:14:27');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (25,'restaurant.stock_request_answered','record_owner',NULL,0,1,'immediate',1,NULL,'2026-11-14 03:14:27','2026-11-14 03:14:27');
-INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (26,'digital_stamp.used','admins',NULL,0,1,'immediate',1,NULL,'2026-12-08 23:57:41','2026-12-08 23:57:41');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (5,'field_visit.follow_up_due','record_owner',NULL,1,1,0,'immediate',1,NULL,'2026-10-28 23:37:52','2026-10-28 23:37:52');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (6,'field_visit.follow_up_due','admins',NULL,1,1,0,'immediate',1,NULL,'2026-10-28 23:37:52','2026-10-28 23:37:52');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (7,'retail.online_order_new','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (8,'retail.online_order_waiting','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (9,'retail.online_order_uncollected','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (10,'restaurant.online_order_new','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (11,'restaurant.online_order_waiting','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (12,'restaurant.online_order_uncollected','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (13,'restaurant.kitchen_ready','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (14,'restaurant.kitchen_waiting','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (15,'restaurant.reservation_new','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (16,'restaurant.stock_low','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (17,'restaurant.supplier_payment_due','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (18,'restaurant.table_open_long','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (19,'restaurant.daily_summary','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (20,'restaurant.dishes_no_cost','admins',NULL,1,1,0,'immediate',1,NULL,'2026-11-05 03:38:28','2026-11-05 03:38:28');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (21,'restaurant.order_to_confirm','permission',NULL,0,1,0,'immediate',1,NULL,'2026-11-14 03:14:25','2026-11-14 03:14:25');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (22,'restaurant.order_returned','record_owner',NULL,0,1,0,'immediate',1,NULL,'2026-11-14 03:14:25','2026-11-14 03:14:25');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (23,'restaurant.kitchen_ready','record_owner',NULL,0,1,0,'immediate',1,NULL,'2026-11-14 03:14:26','2026-11-14 03:14:26');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (24,'restaurant.stock_request','permission',NULL,0,1,0,'immediate',1,NULL,'2026-11-14 03:14:27','2026-11-14 03:14:27');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (25,'restaurant.stock_request_answered','record_owner',NULL,0,1,0,'immediate',1,NULL,'2026-11-14 03:14:27','2026-11-14 03:14:27');
+INSERT INTO `notification_rules` (`id`, `event_key`, `target_type`, `target_id`, `channel_email`, `channel_inapp`, `channel_sms`, `digest`, `is_active`, `created_by`, `created_at`, `updated_at`) VALUES (26,'digital_stamp.used','admins',NULL,0,1,0,'immediate',1,NULL,'2026-12-08 23:57:41','2026-12-08 23:57:41');
 /*!40000 ALTER TABLE `notification_rules` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3827,6 +3827,7 @@ INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (1
 INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (116,'2026_11_14_product_edit_stock_sync.php','2026-11-14 08:01:42');
 INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (117,'2026_12_02_remove_mm_leftover_accounts.php','2026-12-08 23:57:40');
 INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (118,'2026_12_08_digital_stamp.php','2026-12-08 23:57:41');
+INSERT INTO `schema_migrations` (`id`, `migration_name`, `applied_at`) VALUES (119,'2026_12_09_platform_sms.php','2026-12-10 05:06:39');
 /*!40000 ALTER TABLE `schema_migrations` ENABLE KEYS */;
 UNLOCK TABLES;
 
@@ -3909,6 +3910,15 @@ UNLOCK TABLES;
 LOCK TABLES `sms_gateway_settings` WRITE;
 /*!40000 ALTER TABLE `sms_gateway_settings` DISABLE KEYS */;
 /*!40000 ALTER TABLE `sms_gateway_settings` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `sms_outbox`
+--
+
+LOCK TABLES `sms_outbox` WRITE;
+/*!40000 ALTER TABLE `sms_outbox` DISABLE KEYS */;
+/*!40000 ALTER TABLE `sms_outbox` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
@@ -4288,6 +4298,15 @@ UNLOCK TABLES;
 LOCK TABLES `vendor_bridge_outbox` WRITE;
 /*!40000 ALTER TABLE `vendor_bridge_outbox` DISABLE KEYS */;
 /*!40000 ALTER TABLE `vendor_bridge_outbox` ENABLE KEYS */;
+UNLOCK TABLES;
+
+--
+-- Dumping data for table `vendor_sms_bundles`
+--
+
+LOCK TABLES `vendor_sms_bundles` WRITE;
+/*!40000 ALTER TABLE `vendor_sms_bundles` DISABLE KEYS */;
+/*!40000 ALTER TABLE `vendor_sms_bundles` ENABLE KEYS */;
 UNLOCK TABLES;
 
 --
