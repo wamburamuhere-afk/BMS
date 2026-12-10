@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-09 — Custom card pages: icon-only footer buttons become one named gear menu
+- Files: assets/js/bms-mobile-cards.js, app/constant/accounts/payment_vouchers.php
+- Pages that draw their own cards (#cardView, #card-view-container, *CardView: Payment Vouchers, Field Visits, HR Actions, Purchase Orders, Credit Notes, CRM Leads, Contracts, Price Groups, Supplier Payments, Quotations service requests and others) showed rows of nameless icon buttons. A shared routine now moves those buttons into ONE gear menu with real names (their own title, else a name from the icon); original handlers are kept. Rows with text buttons or an existing gear are untouched.
+- payment_vouchers.php: card button titles (Edit, Mark Reviewed, Approve, Cancel, Delete) now translated.
+
 ## 2026-12-09 — Phone cards: one gear button with named actions on every auto-card page
 - Files: assets/js/bms-mobile-cards.js, header.php (BMS_T keys), lang/sw.php
 - Phone/auto cards used to show the first 3 row actions as bare icon buttons. They now show ONE gear button (same as Products) with every action listed by name; loose icon buttons are converted into named items; sub-menu ids are made unique on the card copy. Per-table opt-out: data-actions-dropdown="off".

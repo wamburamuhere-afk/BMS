@@ -663,10 +663,93 @@ if (typeof window.safeOutput !== 'function') {
         }
     };
 
+    // ── Pages that draw their OWN cards (#cardView …) ─────────────────
+    // Their card footers are rows of icon-only buttons (no names). Turn every such row
+    // into ONE gear button whose menu lists the same actions with real names. The ORIGINAL
+    // buttons are moved (not copied) into the menu, so their onclick / delegated handlers
+    // keep working. Rows that already have a gear, or buttons that already carry text, are left alone.
+
+    var CUSTOM_CARD_SEL = '#cardView, #card-view-container, [id$="CardView"]';
+
+    function isIconOnlyBtn(el) {
+        return el.textContent.replace(/\s+/g, '').length === 0 && !!el.querySelector('i, svg');
+    }
+
+    function gearifyRow(row) {
+        var btns = Array.prototype.filter.call(row.children, function (c) {
+            return c.matches && c.matches('a.btn, button.btn');
+        });
+        if (!btns.length) return;
+        if (!btns.every(isIconOnlyBtn)) return;
+        if (btns.some(function (b) { return b.classList.contains('dropdown-toggle') || b.getAttribute('data-bs-toggle') === 'dropdown'; })) return;
+        if (row.querySelector(':scope > .dropdown, :scope > .dropdown-menu')) return;
+        if (row.closest('.dropdown-menu, form, .modal, table')) return;
+
+        var wrap = document.createElement('div');
+        wrap.className = 'dropdown d-flex justify-content-end w-100';
+        wrap.setAttribute('data-bms-gear', '1');
+        wrap.innerHTML =
+            '<button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle px-2" ' +
+            'data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" aria-label="' + cardT('Actions') + '">' +
+            '<i class="bi bi-gear"></i></button><ul class="dropdown-menu dropdown-menu-end shadow-sm"></ul>';
+        var ul = wrap.querySelector('ul');
+
+        btns.forEach(function (b) {
+            var icon = b.querySelector('i');
+            var name = (b.getAttribute('title') || b.getAttribute('aria-label') ||
+                        b.getAttribute('data-bs-original-title') || '').trim();
+            if (!name) name = labelFromIcon(icon ? icon.className : '');
+            var keep = (b.getAttribute('class') || '').split(/\s+/).filter(function (c) {
+                return c && c.indexOf('btn') !== 0 && c !== 'shadow-sm' && c !== 'flex-fill' && c !== 'flex-grow-1' && c !== 'w-100';
+            });
+            keep.push('dropdown-item', 'py-2');
+            b.setAttribute('class', keep.join(' '));
+            b.removeAttribute('style');
+            b.removeAttribute('title');
+            b.setAttribute('aria-label', name);
+            if (icon) icon.classList.add('me-2');
+            var span = document.createElement('span');
+            span.textContent = name;
+            b.appendChild(document.createTextNode(' '));
+            b.appendChild(span);
+            var li = document.createElement('li');
+            li.appendChild(b);
+            ul.appendChild(li);
+        });
+
+        row.appendChild(wrap);
+        // Keep the page's own row styling from stretching the single gear awkwardly.
+        row.setAttribute('data-bms-gear-row', '1');
+        if (window.bootstrap && bootstrap.Dropdown) {
+            new bootstrap.Dropdown(wrap.querySelector('[data-bs-toggle="dropdown"]'));
+        }
+    }
+
+    function gearifyCustomCards() {
+        document.querySelectorAll(CUSTOM_CARD_SEL).forEach(function (cont) {
+            cont.querySelectorAll('div, td, footer').forEach(function (row) {
+                if (row.getAttribute('data-bms-gear-row')) return;
+                gearifyRow(row);
+            });
+        });
+    }
+
+    var gearTimer = null;
+    function scheduleGearify() {
+        clearTimeout(gearTimer);
+        gearTimer = setTimeout(gearifyCustomCards, 40);
+    }
+
     // ── Bootstrap ─────────────────────────────────────────────────────
 
     $(document).ready(function () {
         handleBuiltinCardView();
+
+        // Custom card lists (#cardView …): icon-only footer buttons -> one named gear menu.
+        gearifyCustomCards();
+        if (window.MutationObserver) {
+            new MutationObserver(scheduleGearify).observe(document.body, { childList: true, subtree: true });
+        }
 
         if (!hasBuiltinCardView()) {
             $(document).on('init.dt', function (e, settings) {
