@@ -87,9 +87,9 @@
                     '</div>' +
                     '<div class="card-footer bg-white" style="padding:6px 8px;">' +
                       '<div style="display:flex;flex-wrap:nowrap;gap:4px;">' +
-                        '<button onclick="BMSReturnsTable.run(\'' + cfg.tableId + '\',\'view\',' + rid + ')" class="btn btn-outline-primary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="View"><i class="bi bi-eye"></i></button>' +
-                        '<button onclick="BMSReturnsTable.run(\'' + cfg.tableId + '\',\'edit\',' + rid + ')" class="btn btn-outline-secondary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="Edit"><i class="bi bi-pencil"></i></button>' +
-                        '<button onclick="BMSReturnsTable.run(\'' + cfg.tableId + '\',\'delete\',' + rid + ')" class="btn btn-outline-danger" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="Delete"><i class="bi bi-trash"></i></button>' +
+                        '<button onclick="BMSReturnsTable.run(\'' + cfg.tableId + '\',\'view\',' + rid + ')" class="btn btn-outline-primary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="' + (window.bmsT ? window.bmsT('View') : 'View') + '"><i class="bi bi-eye"></i></button>' +
+                        '<button onclick="BMSReturnsTable.run(\'' + cfg.tableId + '\',\'edit\',' + rid + ')" class="btn btn-outline-secondary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="' + (window.bmsT ? window.bmsT('Edit') : 'Edit') + '"><i class="bi bi-pencil"></i></button>' +
+                        '<button onclick="BMSReturnsTable.run(\'' + cfg.tableId + '\',\'delete\',' + rid + ')" class="btn btn-outline-danger" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem;" title="' + (window.bmsT ? window.bmsT('Delete') : 'Delete') + '"><i class="bi bi-trash"></i></button>' +
                       '</div>' +
                     '</div>' +
                   '</div>' +
