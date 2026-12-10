@@ -474,8 +474,8 @@ function renderActionsMenu(r) {
     if (canToggleAccount) {
         if (items) items += `<li><hr class="dropdown-divider"></li>`;
         items += r.user_is_active
-            ? `<li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="toggleAccount(${r.user_id}, '${uname.replace(/'/g, "\\'")}', 'deactivate')"><i class="bi bi-slash-circle me-2"></i>Block Account</a></li>`
-            : `<li><a class="dropdown-item py-2 rounded text-success" href="#" onclick="toggleAccount(${r.user_id}, '${uname.replace(/'/g, "\\'")}', 'activate')"><i class="bi bi-check-circle me-2"></i>Activate Account</a></li>`;
+            ? `<li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="toggleAccount(${r.user_id}, '${uname.replace(/'/g, "\\'")}', 'deactivate')"><i class="bi bi-slash-circle me-2"></i>${<?= tj('Block Account') ?>}</a></li>`
+            : `<li><a class="dropdown-item py-2 rounded text-success" href="#" onclick="toggleAccount(${r.user_id}, '${uname.replace(/'/g, "\\'")}', 'activate')"><i class="bi bi-check-circle me-2"></i>${<?= tj('Activate Account') ?>}</a></li>`;
     }
 
     if (!items) return '';

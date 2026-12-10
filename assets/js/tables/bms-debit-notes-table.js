@@ -28,7 +28,7 @@
     function badge(s) {
         var c = BADGE[s] || ['#e9ecef', '#495057'];
         var l = String(s).charAt(0).toUpperCase() + String(s).slice(1);
-        return '<span class="badge-status" style="background:' + c[0] + ';color:' + c[1] + ';">' + l + '</span>';
+        return '<span class="badge-status" style="background:' + c[0] + ';color:' + c[1] + ';">' + (window.bmsT ? window.bmsT(l) : l) + '</span>';
     }
 
     function money(v) {
@@ -62,31 +62,33 @@
         return all.filter(function (c) { return cfg.hide.indexOf(c.key) === -1; });
     }
 
+    function L(k) { return window.bmsT ? window.bmsT(k) : k; }
+
     function rowActions(cfg, row) {
         var u = cfg.urls, p = cfg.perms, id = cfg.tableId;
 
-        var items = '<li><a class="dropdown-item py-2 rounded" href="' + u.view + '?id=' + row.id + '"><i class="bi bi-eye text-primary me-2"></i> View</a></li>';
+        var items = '<li><a class="dropdown-item py-2 rounded" href="' + u.view + '?id=' + row.id + '"><i class="bi bi-eye text-primary me-2"></i> ' + L('View') + '</a></li>';
 
         items += '<li>' +
             '<div class="d-flex align-items-center dropdown-item py-0 pe-1 rounded">' +
-                '<a class="flex-grow-1 py-2 text-decoration-none text-dark" href="' + u.print.standard + '?id=' + row.id + '" target="_blank"><i class="bi bi-printer text-primary me-2"></i> Print</a>' +
-                '<button type="button" class="btn btn-sm border-0 p-1 text-muted" title="Choose a different template" onclick="event.stopPropagation(); $(\'#dnTplSub' + row.id + '\').toggleClass(\'d-none\'); $(this).find(\'i\').toggleClass(\'bi-chevron-down bi-chevron-up\');">' +
+                '<a class="flex-grow-1 py-2 text-decoration-none text-dark" href="' + u.print.standard + '?id=' + row.id + '" target="_blank"><i class="bi bi-printer text-primary me-2"></i> ' + L('Print') + '</a>' +
+                '<button type="button" class="btn btn-sm border-0 p-1 text-muted" title="' + L('Choose a different template') + '" onclick="event.stopPropagation(); $(\'#dnTplSub' + row.id + '\').toggleClass(\'d-none\'); $(this).find(\'i\').toggleClass(\'bi-chevron-down bi-chevron-up\');">' +
                     '<i class="bi bi-chevron-down"></i>' +
                 '</button>' +
             '</div>' +
             '<ul class="list-unstyled ms-4 mb-1 d-none" id="dnTplSub' + row.id + '">' +
-                '<li><a class="dropdown-item py-1 small text-muted" href="' + u.print.navy + '?id=' + row.id + '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>Navy Template</a></li>' +
-                '<li><a class="dropdown-item py-1 small text-muted" href="' + u.print.corporate + '?id=' + row.id + '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>Corporate Template</a></li>' +
-                '<li><a class="dropdown-item py-1 small text-muted" href="' + u.print.banded + '?id=' + row.id + '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>Banded Template</a></li>' +
+                '<li><a class="dropdown-item py-1 small text-muted" href="' + u.print.navy + '?id=' + row.id + '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>' + L('Navy Template') + '</a></li>' +
+                '<li><a class="dropdown-item py-1 small text-muted" href="' + u.print.corporate + '?id=' + row.id + '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>' + L('Corporate Template') + '</a></li>' +
+                '<li><a class="dropdown-item py-1 small text-muted" href="' + u.print.banded + '?id=' + row.id + '" target="_blank"><i class="bi bi-file-earmark-text me-2"></i>' + L('Banded Template') + '</a></li>' +
             '</ul>' +
         '</li>';
 
         if (p.edit && row.status === 'pending') {
-            items += '<li><a class="dropdown-item py-2 rounded" href="' + u.edit + '?id=' + row.id + '"><i class="bi bi-pencil text-primary me-2"></i> Edit</a></li>';
+            items += '<li><a class="dropdown-item py-2 rounded" href="' + u.edit + '?id=' + row.id + '"><i class="bi bi-pencil text-primary me-2"></i> ' + L('Edit') + '</a></li>';
         }
         if (p.del && row.status !== 'paid') {
             items += '<li><hr class="dropdown-divider"></li>' +
-                     '<li><button class="dropdown-item py-2 rounded text-danger" onclick="BMSDebitNotesTable.remove(\'' + id + '\',' + row.id + ')"><i class="bi bi-trash text-danger me-2"></i> Delete</button></li>';
+                     '<li><button class="dropdown-item py-2 rounded text-danger" onclick="BMSDebitNotesTable.remove(\'' + id + '\',' + row.id + ')"><i class="bi bi-trash text-danger me-2"></i> ' + L('Delete') + '</button></li>';
         }
 
         return '<div class="dropdown d-flex justify-content-end">' +
@@ -100,7 +102,7 @@
         if (!$cv.length) return;
 
         if (!rows.length) {
-            $cv.html('<div class="col-12 text-center py-5 text-muted">No debit notes found.</div>');
+            $cv.html('<div class="col-12 text-center py-5 text-muted">' + L('No debit notes found.') + '</div>');
             return;
         }
 

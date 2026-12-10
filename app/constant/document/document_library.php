@@ -653,7 +653,7 @@ $(document).ready(function() {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="${APP_URL}/document_library?action=download&document_id=${row.id}"><i class="bi bi-download"></i> ${<?= tj('Download') ?>}</a></li>
-                            <li><a class="dropdown-item" href="${APP_URL}/document_library?action=view&document_id=${row.id}" target="_blank" onclick="logReportAction('Viewed Document Online', 'User viewed document: ${escapeHtml(row.document_name).replace(/'/g, '&apos;')} in browser')"><i class="bi bi-eye"></i> View Online</a></li>
+                            <li><a class="dropdown-item" href="${APP_URL}/document_library?action=view&document_id=${row.id}" target="_blank" onclick="logReportAction('Viewed Document Online', 'User viewed document: ${escapeHtml(row.document_name).replace(/'/g, '&apos;')} in browser')"><i class="bi bi-eye"></i> ${<?= tj('View Online') ?>}</a></li>
                             <li><a class="dropdown-item" href="#" onclick="openDocActivity(${row.id}, '${escapeHtml(row.document_name).replace(/'/g, '&apos;')}'); return false;"><i class="bi bi-chat-square-text"></i> ${<?= tj('Comments & Access') ?>}</a></li>`;
 
                     // "Create Document" letters only — the creator (or an admin) can

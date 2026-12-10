@@ -1,5 +1,25 @@
 # BMS Changelog
 
+## 2026-12-09 — Phone cards verified on real pages; GRN/Delivery/Debit note cards translated; duplicate actions removed
+- Files: assets/js/bms-mobile-cards.js, assets/js/tables/{bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, app/bms/pos/price_groups.php, header.php, lang/sw.php
+- Cards on GRN, Delivery Notes and Debit Notes had English labels (Date, Warehouse, Items, statuses, button titles); now translated.
+- Sales Returns and Budget keep a desktop gear AND a duplicate icon row in the same cell; the card gear no longer lists those actions twice.
+- Price Groups card buttons now carry names (Manage Prices, Edit, Activate/Deactivate).
+- Checked on the real pages in Swahili at 390px: 33 pages, every card has one gear, no icon-only buttons, no duplicates, no English items.
+
+## 2026-12-09 — Custom card pages: icon-only footer buttons become one named gear menu
+- Files: assets/js/bms-mobile-cards.js, app/constant/accounts/payment_vouchers.php
+- Pages that draw their own cards (#cardView, #card-view-container, *CardView: Payment Vouchers, Field Visits, HR Actions, Purchase Orders, Credit Notes, CRM Leads, Contracts, Price Groups, Supplier Payments, Quotations service requests and others) showed rows of nameless icon buttons. A shared routine now moves those buttons into ONE gear menu with real names (their own title, else a name from the icon); original handlers are kept. Rows with text buttons or an existing gear are untouched.
+- payment_vouchers.php: card button titles (Edit, Mark Reviewed, Approve, Cancel, Delete) now translated.
+
+## 2026-12-09 — Phone cards: one gear button with named actions on every auto-card page
+- Files: assets/js/bms-mobile-cards.js, header.php (BMS_T keys), lang/sw.php
+- Phone/auto cards used to show the first 3 row actions as bare icon buttons. They now show ONE gear button (same as Products) with every action listed by name; loose icon buttons are converted into named items; sub-menu ids are made unique on the card copy. Per-table opt-out: data-actions-dropdown="off".
+- Swahili headers (Vitendo/Kitendo/Hali...) are now recognised, plus a fallback that finds the actions column by its menu, so Swahili cards no longer lose the footer actions. "No records found." in cards is translated.
+
+## 2026-12-09 — i18n(sw): gear (Actions) menu labels that stayed English
+- Files: includes/project_view/scripts/pv_js_01,02,03,05,07,09,10,13,14,15,16.php (Project View tabs, ~150 menu items), assets/js/tables/{bms-table-utils,bms-rfq-table,bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, header.php (BMS_T keys), app/bms/tenders/tenders.php, app/constant/accounts/{bank_reconciliation,journals,chart_of_accounts,petty_cash}.php, app/constant/document/{customer_documents,document_library}.php, app/constant/settings/login_history.php, lang/sw.php
+- Row gear-menu items were typed in English in the code, so they stayed English when Swahili was on. They now go through t()/tj() (PHP pages) or bmsT() (shared JS table files). New Swahili words added for the labels that had none.
 ## 2026-12-09 — Digital Stamp Phase 6: hardening
 - Files: core/digital_stamp_engine.php, core/stamp_cleaner.php, app/constant/document/digital_stamp.php, app/constant/document/digital_stamp_library.php, .github/workflows/php-lint.yml, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_engine_cli.php, tests/helpers/make_test_stamps.php, tests/helpers/make_test_docs.cjs, digital_stamp_plan.md
 - PHP 8.5 (live server): removed imagedestroy() calls (deprecated in 8.5, no effect since 8.0); with warnings shown, the notice broke the JSON reply and stamping failed. Test header read made 8.5-safe.

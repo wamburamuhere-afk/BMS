@@ -76,6 +76,8 @@
         return all.filter(function (c) { return cfg.hide.indexOf(c.key) === -1; });
     }
 
+    function L(k) { return window.bmsT ? window.bmsT(k) : k; }
+
     function rowActions(cfg, row) {
         var id = cfg.tableId, rid = row.rfq_id;
         var num = String(row.rfq_number || '').replace(/'/g, "\\'");
@@ -83,36 +85,36 @@
         var createPO = (row.status === 'approved' && row.supplier_id)
             ? '<li><hr class="dropdown-divider opacity-50"></li>' +
               '<li><a class="dropdown-item py-2 text-primary fw-semibold" href="' + cfg.urls.poCreate + '?supplier=' + row.supplier_id + '&rfq_ref=' + rid + '">' +
-              '<i class="bi bi-cart-plus me-2"></i>Create Purchase Order</a></li>'
+              '<i class="bi bi-cart-plus me-2"></i>' + L('Create Purchase Order') + '</a></li>'
             : '';
 
         return '<div class="dropdown">' +
             '<button class="btn btn-sm btn-white border dropdown-toggle" style="background:#fff;" type="button" data-bs-toggle="dropdown"><i class="bi bi-gear"></i></button>' +
             '<ul class="dropdown-menu dropdown-menu-end shadow-sm">' +
-                '<li><a class="dropdown-item py-2" href="' + cfg.urls.view + '?id=' + rid + '"><i class="bi bi-eye text-primary me-2"></i>View</a></li>' +
+                '<li><a class="dropdown-item py-2" href="' + cfg.urls.view + '?id=' + rid + '"><i class="bi bi-eye text-primary me-2"></i>' + L('View') + '</a></li>' +
                 (row.status === 'draft'
-                    ? '<li><a class="dropdown-item py-2 text-primary fw-semibold" href="' + cfg.urls.view + '?id=' + rid + '"><i class="bi bi-eye-fill me-2"></i>Review</a></li>'
+                    ? '<li><a class="dropdown-item py-2 text-primary fw-semibold" href="' + cfg.urls.view + '?id=' + rid + '"><i class="bi bi-eye-fill me-2"></i>' + L('Review') + '</a></li>'
                     : '') +
                 (row.status === 'review'
-                    ? '<li><a class="dropdown-item py-2 text-success fw-semibold" href="#" onclick="BMSRfqTable.approve(\'' + id + '\',' + rid + ',\'' + num + '\');return false;"><i class="bi bi-check-circle me-2"></i>Approve</a></li>'
+                    ? '<li><a class="dropdown-item py-2 text-success fw-semibold" href="#" onclick="BMSRfqTable.approve(\'' + id + '\',' + rid + ',\'' + num + '\');return false;"><i class="bi bi-check-circle me-2"></i>' + L('Approve') + '</a></li>'
                     : '') +
                 '<li>' +
                     '<div class="d-flex align-items-center dropdown-item py-0 pe-1">' +
-                        '<a class="flex-grow-1 py-2 text-decoration-none text-dark" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ');return false;"><i class="bi bi-printer text-dark me-2"></i>Print</a>' +
-                        '<button type="button" class="btn btn-sm border-0 p-1 text-muted" title="Choose a different template" onclick="event.stopPropagation(); $(\'#rfqTplSub' + rid + '\').toggleClass(\'d-none\'); $(this).find(\'i\').toggleClass(\'bi-chevron-down bi-chevron-up\');"><i class="bi bi-chevron-down"></i></button>' +
+                        '<a class="flex-grow-1 py-2 text-decoration-none text-dark" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ');return false;"><i class="bi bi-printer text-dark me-2"></i>' + L('Print') + '</a>' +
+                        '<button type="button" class="btn btn-sm border-0 p-1 text-muted" title="' + L('Choose a different template') + '" onclick="event.stopPropagation(); $(\'#rfqTplSub' + rid + '\').toggleClass(\'d-none\'); $(this).find(\'i\').toggleClass(\'bi-chevron-down bi-chevron-up\');"><i class="bi bi-chevron-down"></i></button>' +
                     '</div>' +
                     '<ul class="list-unstyled ms-4 mb-1 d-none" id="rfqTplSub' + rid + '">' +
-                        '<li><a class="dropdown-item py-1 small text-muted" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ',\'navy\'); return false;"><i class="bi bi-file-earmark-text me-2"></i>Striped Template</a></li>' +
-                        '<li><a class="dropdown-item py-1 small text-muted" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ',\'corporate\'); return false;"><i class="bi bi-file-earmark-text me-2"></i>Minimal Template</a></li>' +
-                        '<li><a class="dropdown-item py-1 small text-muted" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ',\'banded\'); return false;"><i class="bi bi-file-earmark-text me-2"></i>Radiant Template</a></li>' +
+                        '<li><a class="dropdown-item py-1 small text-muted" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ',\'navy\'); return false;"><i class="bi bi-file-earmark-text me-2"></i>' + L('Striped Template') + '</a></li>' +
+                        '<li><a class="dropdown-item py-1 small text-muted" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ',\'corporate\'); return false;"><i class="bi bi-file-earmark-text me-2"></i>' + L('Minimal Template') + '</a></li>' +
+                        '<li><a class="dropdown-item py-1 small text-muted" href="#" onclick="BMSRfqTable.print(\'' + id + '\',' + rid + ',\'banded\'); return false;"><i class="bi bi-file-earmark-text me-2"></i>' + L('Radiant Template') + '</a></li>' +
                     '</ul>' +
                 '</li>' +
                 (row.status === 'draft'
-                    ? '<li><a class="dropdown-item py-2" href="' + cfg.urls.edit + '?edit=' + rid + '"><i class="bi bi-pencil text-info me-2"></i>Edit</a></li>'
+                    ? '<li><a class="dropdown-item py-2" href="' + cfg.urls.edit + '?edit=' + rid + '"><i class="bi bi-pencil text-info me-2"></i>' + L('Edit') + '</a></li>'
                     : '') +
                 createPO +
                 '<li><hr class="dropdown-divider opacity-50"></li>' +
-                '<li><a class="dropdown-item py-2 text-danger" href="#" onclick="BMSRfqTable.remove(\'' + id + '\',' + rid + ',\'' + num + '\');return false;"><i class="bi bi-trash me-2"></i>Delete</a></li>' +
+                '<li><a class="dropdown-item py-2 text-danger" href="#" onclick="BMSRfqTable.remove(\'' + id + '\',' + rid + ',\'' + num + '\');return false;"><i class="bi bi-trash me-2"></i>' + L('Delete') + '</a></li>' +
             '</ul></div>';
     }
 

@@ -193,18 +193,18 @@ function addNewMilestoneRow(data = null, parentId = '', level = 0) {
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 170px; border-radius: 10px;">
                         <li>
                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="editMilestoneRow('${rowId}')">
-                                <i class="bi bi-pencil text-info me-2"></i> Edit
+                                <i class="bi bi-pencil text-info me-2"></i> ${<?= tj('Edit') ?>}
                             </a>
                         </li>
                         <li>
                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="addNewMilestoneRow(null, '${rowId}', ${level + 1})">
-                                <i class="bi bi-plus-circle text-primary me-2"></i> Add Sub-Milestone
+                                <i class="bi bi-plus-circle text-primary me-2"></i> ${<?= tj('Add Sub-Milestone') ?>}
                             </a>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <a href="javascript:void(0)" class="dropdown-item py-2 text-danger" onclick="removeMilestoneRow('${rowId}')">
-                                <i class="bi bi-trash me-2"></i> Delete
+                                <i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}
                             </a>
                         </li>
                     </ul>
@@ -523,18 +523,18 @@ function loadMilestones(callback = null) {
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 170px; border-radius: 10px;">
                                         <li>
                                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="editMilestoneRow('${rowId}')">
-                                                <i class="bi bi-pencil text-info me-2"></i> Edit
+                                                <i class="bi bi-pencil text-info me-2"></i> ${<?= tj('Edit') ?>}
                                             </a>
                                         </li>
                                         <li>
                                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="addNewMilestoneRow(null, '${rowId}', ${level + 1})">
-                                                <i class="bi bi-plus-circle text-primary me-2"></i> Add Sub-Milestone
+                                                <i class="bi bi-plus-circle text-primary me-2"></i> ${<?= tj('Add Sub-Milestone') ?>}
                                             </a>
                                         </li>
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <a href="javascript:void(0)" class="dropdown-item py-2 text-danger" onclick="removeMilestoneRow('${rowId}')">
-                                                <i class="bi bi-trash me-2"></i> Delete
+                                                <i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}
                                             </a>
                                         </li>
                                     </ul>
