@@ -155,6 +155,7 @@ if (!function_exists('renderSuperadminHeader')) {
                             </li>
                             <?php
                             $navItem('ai',        saUrl('ai'),       'bi-stars',        'AI');
+                            $navItem('sms',       saUrl('sms'),      'bi-chat-dots',    'SMS');
                             $navItem('backups',   saUrl('backup-health'), 'bi-hdd-stack', 'Backups');
                             $navItem('settings',  saUrl('settings'), 'bi-gear-wide-connected', 'Settings');
                             ?>
@@ -206,6 +207,9 @@ if (!function_exists('renderSuperadminHeader')) {
                                         // Platform-wide, not one company's: goes to the Backups page.
                                         if ($nType === 'backup_problem') { $tenantUrl = saUrl('backup-health'); $iconBi = 'bi-hdd-stack'; }
                                         if ($nType === 'website_enquiry') { $tenantUrl = saUrl('enquiries'); $iconBi = 'bi-envelope-paper'; }
+                                        // Platform SMS (core/sms_platform.php alerts, core/sms_admin.php requests).
+                                        if ($nType === 'sms_alert')   { $tenantUrl = saUrl('sms'); $iconBi = 'bi-chat-dots'; }
+                                        if ($nType === 'sms_request') { $tenantUrl = saUrl('sms?tab=requests'); $iconBi = 'bi-chat-dots'; }
                                     ?>
                                     <a href="<?= htmlspecialchars($tenantUrl, ENT_QUOTES) ?>"
                                        class="d-flex align-items-start gap-2 text-decoration-none text-dark sa-notif-item<?= $isUnread ? ' unread' : '' ?>">

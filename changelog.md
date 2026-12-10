@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-10 — Platform SMS Phase 3: Platform Administration → SMS
+- Files: app/superadmin/sms.php (new), actions/superadmin_sms.php (new), core/sms_admin.php (new), core/superadmin_auth.php (route /sms), core/superadmin_ui.php (menu item + bell links for SMS alerts and requests), tests/test_platform_sms_p3_cli.php (new)
+- Tabs: Overview (NextSMS connection, mode, token fingerprint only, stock: free to give / held by companies / reserve / LMS+Vikundi share, month figures, fund the reserve, record a NextSMS top-up), Companies (switch on/off, sender name, price, low level, login-code fallback, give SMS, history with reverse), Requests (approve a top-up with a payment reference or free with a note; approve a sender name; decline with a reason), Messages (masked numbers, never texts; filters), Settings (prices and limits, all validated; one bad value saves nothing; warns when company prices fall below a new minimum).
+- Requests: one waiting request of each kind per company; the bell rings; two super admins approving at once give only once; a refused give returns the request to waiting.
+- Every action: super admin host + signed in + CSRF; written to the audit log.
+- Tests: 71 checks (guards, every action, request race, every tab renders, token never shown); also clicked through in the browser.
+
 ## 2026-12-10 — Platform SMS Phase 2: the wallet (hold, charge, release)
 - Files: core/sms_wallet.php (new), scripts/setup_control_db.php, tests/test_platform_sms_p1_cli.php, tests/test_platform_sms_p2_cli.php (new)
 - Control database: sms_accounts, sms_ledger (append-only), sms_messages, sms_notices, sms_reconciliations, sms_requests.
