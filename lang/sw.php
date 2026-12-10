@@ -18320,6 +18320,8 @@ return [
     'Submit for Review' => 'Wasilisha kwa Mapitio',
     'Unlock for Editing' => 'Fungua ili Kuhariri',
     'Editing Mode Active' => 'Hali ya Kuhariri Imewashwa',
+    'Lock' => 'Funga',
+    'Unlock' => 'Fungua',
     'View / Print' => 'Angalia / Chapisha',
     'View Payslip' => 'Angalia Hati ya Mshahara',
     'Edit Entry' => 'Hariri Ingizo',

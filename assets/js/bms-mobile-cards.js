@@ -63,17 +63,36 @@ if (typeof window.safeOutput !== 'function') {
 
     function detectStatusCol(headers) {
         for (var i = 0; i < headers.length; i++) {
-            if (headers[i].toLowerCase().trim() === 'status') return i;
+            var h = headers[i].toLowerCase().trim();
+            if (h === 'status' || h === 'hali') return i;
         }
         return -1;
     }
 
     function detectActionsCol(headers) {
-        var actionWords = ['actions', 'action', 'manage', 'options', 'operations', 'operation', 'option'];
+        // English + Swahili (sw: Vitendo, Kitendo, Simamia, Chaguo, Uendeshaji)
+        var actionWords = ['actions', 'action', 'manage', 'options', 'operations', 'operation', 'option',
+                           'vitendo', 'kitendo', 'simamia', 'chaguo', 'uendeshaji'];
         for (var i = headers.length - 1; i >= 0; i--) {
             if (actionWords.indexOf(headers[i].toLowerCase().trim()) !== -1) return i;
         }
         return -1;
+    }
+
+    // Fallback when the header word is not recognised (other language, empty header):
+    // the last column whose cells hold a gear/dropdown menu is the actions column.
+    function detectActionsColByContent(tableEl) {
+        var rows = tableEl.querySelectorAll('tbody tr');
+        var found = -1;
+        for (var r = 0; r < rows.length && r < 6; r++) {
+            var cells = Array.prototype.slice.call(rows[r].querySelectorAll('td')).filter(function (td) {
+                return !td.classList.contains('d-none');
+            });
+            for (var c = cells.length - 1; c >= 0; c--) {
+                if (cells[c].querySelector('.dropdown-menu')) { if (c > found) found = c; break; }
+            }
+        }
+        return found;
     }
 
     // ── Action button builder ─────────────────────────────────────────
@@ -113,27 +132,99 @@ if (typeof window.safeOutput !== 'function') {
         return '<button type="button" class="btn btn-sm btn-outline-' + color + '" onclick="' + safeClick + '" title="' + safeTitle + '" ' + BTN_STYLE + '><i class="' + iconClass + '"></i></button>';
     }
 
-    // Opt-in per table (<table data-actions-dropdown>): one "Actions" dropdown that
-    // keeps EVERY item of the row's own menu (same as the desktop gear), instead of
-    // the first 3 as icon buttons. strategy:fixed so the card's overflow:hidden
-    // cannot clip the menu.
-    function buildActionDropdown(actionCell, label) {
+    function cardT(k) { return window.bmsT ? window.bmsT(k) : k; }
+
+    // Icon -> readable name, for icon-only buttons that carry no text/title.
+    var ICON_LABELS = [
+        ['eye', 'View'], ['pencil', 'Edit'], ['trash', 'Delete'], ['printer', 'Print'], ['download', 'Download'],
+        ['check', 'Approve'], ['x-circle', 'Cancel'], ['x-octagon', 'Cancel'], ['cash', 'Record Payment'],
+        ['plus', 'Add'], ['arrow-repeat', 'Renew'], ['envelope', 'Send'], ['send', 'Send'], ['copy', 'Duplicate'],
+        ['lock', 'Lock'], ['unlock', 'Unlock'], ['clock-history', 'History']
+    ];
+
+    function labelFromIcon(iconClass) {
+        var ic = (iconClass || '').toLowerCase();
+        for (var i = 0; i < ICON_LABELS.length; i++) {
+            if (ic.indexOf(ICON_LABELS[i][0]) !== -1) return cardT(ICON_LABELS[i][1]);
+        }
+        return cardT('Action');
+    }
+
+    // A loose button/link from an actions cell (not already a menu item) -> a named menu item.
+    function looseToMenuItem(el) {
+        var clone = el.cloneNode(true);
+        var cls = (clone.getAttribute('class') || '').split(/\s+/).filter(function (c) {
+            return c && c.indexOf('btn') !== 0 && c !== 'shadow-sm' && c !== 'flex-fill' && c !== 'flex-grow-1' && c !== 'w-100';
+        });
+        cls.push('dropdown-item', 'py-2');
+        clone.setAttribute('class', cls.join(' '));
+        clone.removeAttribute('style');
+        if (clone.tagName === 'BUTTON' && !clone.getAttribute('type')) clone.setAttribute('type', 'button');
+        var icon = clone.querySelector('i');
+        var hasText = clone.textContent.replace(/\s+/g, '').length > 0;
+        if (!hasText) {
+            var name = (clone.getAttribute('title') || clone.getAttribute('aria-label') ||
+                        clone.getAttribute('data-bs-original-title') || '').trim();
+            if (!name) name = labelFromIcon(icon ? icon.className : '');
+            if (icon) { icon.classList.add('me-2'); }
+            var span = document.createElement('span');
+            span.textContent = name;
+            clone.appendChild(document.createTextNode(' '));
+            clone.appendChild(span);
+        } else if (icon) {
+            icon.classList.add('me-2');
+        }
+        clone.removeAttribute('title');
+        return '<li>' + clone.outerHTML + '</li>';
+    }
+
+    // Phone cards: ONE gear button; every action of the row is inside it, with its
+    // real (translated) name — same as the Products page. strategy:fixed so the
+    // card's overflow:hidden cannot clip the menu. Opt out per table with
+    // data-actions-dropdown="off" (falls back to the old icon-button row).
+    function buildActionDropdown(actionCell) {
         var menu = actionCell.querySelector('.dropdown-menu');
-        if (!menu) return actionCell.innerHTML;
-        return '<div class="dropdown d-flex justify-content-end">' +
+        var inner = '';
+
+        // Loose buttons/links that sit beside (or instead of) the row's own menu.
+        Array.prototype.slice.call(actionCell.querySelectorAll('a, button')).forEach(function (el) {
+            if (el.closest('.dropdown-menu')) return;
+            if (el.getAttribute('data-bs-toggle') === 'dropdown') return;
+            if (el.classList.contains('dropdown-toggle')) return;
+            inner += looseToMenuItem(el);
+        });
+        if (menu) {
+            if (inner) inner += '<li><hr class="dropdown-divider"></li>';
+            inner += menu.innerHTML;
+        }
+        if (!inner) return null;
+
+        var html = '<div class="dropdown d-flex justify-content-end w-100">' +
             '<button type="button" class="btn btn-sm btn-outline-secondary dropdown-toggle px-2" ' +
-            'data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" aria-label="' + (label || 'Actions') + '">' +
+            'data-bs-toggle="dropdown" data-bs-popper-config=\'{"strategy":"fixed"}\' aria-expanded="false" aria-label="' + cardT('Actions') + '">' +
             '<i class="bi bi-gear"></i></button>' +
-            '<ul class="dropdown-menu dropdown-menu-end shadow-sm">' + menu.innerHTML + '</ul>' +
+            '<ul class="dropdown-menu dropdown-menu-end shadow-sm">' + inner + '</ul>' +
             '</div>';
+
+        // The table row keeps its own copy of the menu: give the card copy unique ids so
+        // sub-menu toggles (e.g. "#rfqTplSub12") act on the card's menu, not the hidden row.
+        actionCell.querySelectorAll('[id]').forEach(function (el) {
+            var id = el.id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            html = html.replace(new RegExp('(^|[^\\w-])' + id + '(?![\\w-])', 'g'), '$1' + el.id + '-card');
+        });
+        return html;
     }
 
     function buildActionButtons(actionCell, actionsLabel) {
         if (!actionCell) return '';
 
         var tbl = actionCell.closest ? actionCell.closest('table') : null;
-        if (tbl && tbl.hasAttribute('data-actions-dropdown')) {
-            return buildActionDropdown(actionCell, actionsLabel);
+        var mode = tbl ? tbl.getAttribute('data-actions-dropdown') : null;
+
+        if (mode !== 'off') {
+            var dd = buildActionDropdown(actionCell);
+            if (dd) return dd;
+            return actionCell.innerHTML;
         }
 
         var items = Array.prototype.slice.call(
@@ -354,6 +445,8 @@ if (typeof window.safeOutput !== 'function') {
 
         container.innerHTML = '';
 
+        if (actionsCol < 0) actionsCol = detectActionsColByContent(tableEl);
+
         var rows    = tableEl.querySelectorAll('tbody tr');
         var hasRows = false;
 
@@ -367,7 +460,7 @@ if (typeof window.safeOutput !== 'function') {
             container.innerHTML =
                 '<div class="col-12 text-center py-5 text-muted">' +
                 '<i class="bi bi-inbox" style="font-size:3rem;display:block;margin-bottom:.5rem;opacity:.4;"></i>' +
-                'No records found.</div>';
+                cardT('No records found.') + '</div>';
         }
 
         // Re-init Bootstrap dropdowns inside freshly rendered cards

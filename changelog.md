@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-09 — Phone cards: one gear button with named actions on every auto-card page
+- Files: assets/js/bms-mobile-cards.js, header.php (BMS_T keys), lang/sw.php
+- Phone/auto cards used to show the first 3 row actions as bare icon buttons. They now show ONE gear button (same as Products) with every action listed by name; loose icon buttons are converted into named items; sub-menu ids are made unique on the card copy. Per-table opt-out: data-actions-dropdown="off".
+- Swahili headers (Vitendo/Kitendo/Hali...) are now recognised, plus a fallback that finds the actions column by its menu, so Swahili cards no longer lose the footer actions. "No records found." in cards is translated.
+
 ## 2026-12-09 — i18n(sw): gear (Actions) menu labels that stayed English
 - Files: includes/project_view/scripts/pv_js_01,02,03,05,07,09,10,13,14,15,16.php (Project View tabs, ~150 menu items), assets/js/tables/{bms-table-utils,bms-rfq-table,bms-grn-table,bms-delivery-notes-table,bms-debit-notes-table}.js, header.php (BMS_T keys), app/bms/tenders/tenders.php, app/constant/accounts/{bank_reconciliation,journals,chart_of_accounts,petty_cash}.php, app/constant/document/{customer_documents,document_library}.php, app/constant/settings/login_history.php, lang/sw.php
 - Row gear-menu items were typed in English in the code, so they stayed English when Swahili was on. They now go through t()/tj() (PHP pages) or bmsT() (shared JS table files). New Swahili words added for the labels that had none.
