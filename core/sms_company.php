@@ -15,7 +15,7 @@ if (!function_exists('smsCompanyStatus')) {
     function smsCompanyStatus(): array
     {
         $out = ['available' => false, 'tenant_id' => null, 'enabled' => false, 'balance' => 0, 'price' => 0.0, 'sender' => BMS_SMS_DEFAULT_SENDER,
-                'own_sender' => false, 'prefix' => '', 'low_threshold' => 100, 'low' => false, 'month_parts' => 0, 'month_tzs' => 0.0,
+                'own_sender' => false, 'prefix' => '', 'low_threshold' => 100, 'given' => 0, 'low' => false, 'month_parts' => 0, 'month_tzs' => 0.0,
                 'pending' => [], 'test_mode' => true, 'reason' => ''];
         try {
             $tid = smsCurrentTenantId();
@@ -28,6 +28,9 @@ if (!function_exists('smsCompanyStatus')) {
             $m->execute([$tid]);
             $mm = $m->fetch(PDO::FETCH_ASSOC);
             $company = smsWalletCompanyName($tid);
+            // SMS given to the company all time, net of reversals: the base of the "SMS left" bar.
+            $g = $ctl->prepare("SELECT COALESCE(SUM(parts), 0) FROM sms_ledger WHERE tenant_id = ? AND type IN ('credit','reversal','adjustment')");
+            $g->execute([$tid]);
             $out = array_merge($out, [
                 'available'     => true,
                 'tenant_id'     => $tid,
@@ -38,6 +41,7 @@ if (!function_exists('smsCompanyStatus')) {
                 'own_sender'    => (bool)$a['sender_name'],
                 'prefix'        => $a['sender_name'] ? '' : ($company !== '' ? $company . ': ' : ''),
                 'low_threshold' => (int)$a['low_threshold'],
+                'given'         => max(0, (int)$g->fetchColumn()),
                 'month_parts'   => (int)$mm['parts'],
                 'month_tzs'     => (float)$mm['tzs'],
                 'pending'       => smsRequestList(['tenant_id' => $tid], 20),

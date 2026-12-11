@@ -15,13 +15,17 @@ function settingsAdminNavGroups(): array
 {
     $projectsEnabled = function_exists('projectsModuleActive') ? projectsModuleActive() : true;
     $feature = fn(string $f) => !function_exists('tenantFeatureEnabled') || tenantFeatureEnabled($f);
+    require_once __DIR__ . '/../core/sms_nav.php';
+    $smsSetup = smsNavSetupKey() === 'sms_settings';
 
     $groups = [
         [t('System Configuration'), [
             ['key' => 'general',  'tab' => 'general',  'icon' => 'bi-building',     'tone' => 'primary', 'title' => t('General'),      'sub' => t('Business identity & basics')],
             ['key' => 'email',    'tab' => 'email',    'icon' => 'bi-envelope',     'tone' => 'info',    'title' => t('Email Config'), 'sub' => t('SMTP & notifications')],
             // The old "SMS Gateway" tab (fake simulator) was replaced 2026-12-10 by the real SMS page (sms_plan.md phase 5).
-            ['key' => 'sms',      'icon' => 'bi-chat-dots',    'tone' => 'warning', 'title' => t('SMS'),          'sub' => t('Balance, messages & settings')],
+            // Smart POS: SMS Settings (setup only, admin); daily SMS is its own menu item (core/sms_nav.php). Smart BMS: as before.
+            $smsSetup ? ['key' => 'sms_settings', 'icon' => 'bi-chat-dots', 'tone' => 'warning', 'title' => t('SMS Settings'), 'sub' => t('Automatic messages, sender name, get SMS')]
+                      : ['key' => 'sms',          'icon' => 'bi-chat-dots', 'tone' => 'warning', 'title' => t('SMS'),          'sub' => t('Balance, messages & settings')],
             ['key' => 'security', 'tab' => 'security', 'icon' => 'bi-shield-lock',  'tone' => 'dark',    'title' => t('Security'),     'sub' => t('Sessions & audits')],
         ]],
         [t('Access & Security'), [

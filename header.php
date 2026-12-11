@@ -1972,9 +1972,11 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                         <?php
                         // Color Setting only styles sales/purchase documents.
                         $_set_color_visible = canView('color_settings') && (tenantFeatureEnabled('sales') || tenantFeatureEnabled('procurement'));
-                        // SMS (sms_plan.md B6): Smart POS has no Comms menu, so its SMS page sits here.
-                        $_set_sms_visible = posSimpleModeEnabled() && canView('sms_alerts');
-                        $_set_sys_visible = isAdmin() || canView('pos_config_settings') || $_set_color_visible || ($__rf && canView('warehouses')) || $_set_sms_visible;
+                        // SMS in Smart POS (core/sms_nav.php): daily work is its own "SMS" item after Subscription, only once
+                        // the super admin switched SMS on; its setup lives only in Settings → Admin → SMS Settings.
+                        require_once __DIR__ . '/core/sms_nav.php';
+                        $_sms_daily_visible = smsNavDailyVisible();
+                        $_set_sys_visible = isAdmin() || canView('pos_config_settings') || $_set_color_visible || ($__rf && canView('warehouses'));
                         // notification_settings dropped 2026-07-31: folded into notification_rules.php
                         // (Settings > Admin > Notification Rules) as an admin-only collapsible panel,
                         // no longer delegable via Roles & Permissions.
@@ -1988,6 +1990,11 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                         <li class="nav-item"<?= bmsNavGroupAttr('subscription') ?>>
                             <a class="nav-link" href="<?= getUrl('subscription') ?>"><i class="bi bi-credit-card-2-front"></i> <?= t('Subscription') ?>
                                 <span class="badge rounded-pill d-none bms-billing-badge" style="background:#0d6efd;color:#fff">0</span></a>
+                        </li>
+                        <?php endif; ?>
+                        <?php if ($_sms_daily_visible): ?>
+                        <li class="nav-item"<?= bmsNavGroupAttr('sms') ?>>
+                            <a class="nav-link" href="<?= getUrl('sms') ?>"><i class="bi bi-chat-dots"></i> <?= t('SMS') ?></a>
                         </li>
                         <?php endif; ?>
                         <?php if ($_set_sys_visible): ?>
@@ -2004,7 +2011,6 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php if ($__rf && canView('warehouses')): ?><li><a class="dropdown-item" href="<?= getUrl('warehouses') ?>"><i class="bi bi-shop"></i> <?= wLabel('Warehouses', 'Shops') ?></a></li><?php endif; ?>
                                 <?php if (canView('pos_config_settings')): ?><li><a class="dropdown-item" href="<?= getUrl('pos_config_settings') ?>"><i class="bi bi-cart"></i> <?= wLabel('POS Settings', 'Selling Settings') ?></a></li><?php endif; ?>
                                 <?php if ($_set_color_visible): ?><li><a class="dropdown-item" href="<?= getUrl('color_settings') ?>"><i class="bi bi-palette"></i> <?= t('Color Setting') ?></a></li><?php endif; ?>
-                                <?php if ($_set_sms_visible): ?><li><a class="dropdown-item" href="<?= getUrl('sms') ?>"><i class="bi bi-chat-dots"></i> <?= t('SMS') ?></a></li><?php endif; ?>
                                 <?php endif; ?>
                             </ul>
                         </li>
@@ -2341,7 +2347,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                 <?php if (isAdmin()): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('system_settings') ?>"><i class="bi bi-gear"></i><?= t('Admin') ?></a><?php endif; ?>
                 <?php if (canView('pos_config_settings')): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('pos_config_settings') ?>"><i class="bi bi-cart"></i><?= wLabel('POS Settings', 'Selling Settings') ?></a><?php endif; ?>
                 <?php if ($_set_color_visible): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('color_settings') ?>"><i class="bi bi-palette"></i><?= t('Color Setting') ?></a><?php endif; ?>
-                <?php if (!empty($_set_sms_visible)): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('sms') ?>"><i class="bi bi-chat-dots"></i><?= t('SMS') ?></a><?php endif; ?>            </div>
+            </div>
             <?php endif; ?>
             <div class="bn-group"><?= t('My Account') ?></div>
             <div class="list-group list-group-flush">
@@ -2349,6 +2355,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                 <a class="list-group-item list-group-item-action" href="<?= getUrl('subscription') ?>"><i class="bi bi-credit-card-2-front"></i><?= t('Subscription') ?>
                     <span class="badge rounded-pill d-none bms-billing-badge ms-1" style="background:#0d6efd;color:#fff">0</span></a>
                 <?php endif; ?>
+                <?php if (!empty($_sms_daily_visible)): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('sms') ?>"><i class="bi bi-chat-dots"></i><?= t('SMS') ?></a><?php endif; ?>
                 <?php if (!empty($_SESSION['employee_id'])): ?><a class="list-group-item list-group-item-action" href="<?= getUrl('my_hr') ?>"><i class="bi bi-person-workspace"></i><?= t('My HR') ?></a><?php endif; ?>
                 <a class="list-group-item list-group-item-action" href="<?= getUrl('my_settings') ?>"><i class="bi bi-person-gear"></i><?= t('My Profile & Settings') ?></a>
                 <a class="list-group-item list-group-item-action" href="<?= getUrl('help') ?>"><i class="bi bi-question-circle"></i><?= t('Help') ?></a>

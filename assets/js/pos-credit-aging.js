@@ -103,6 +103,9 @@
             html += '<li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="#" onclick="PosCreditAging.repay(\'' + id + '\',' + sid + ');return false;"><i class="bi bi-cash text-success me-3" style="width:1.1rem;"></i>' + esc(cfg.i18n.repay) + '</a></li>' +
                     '<li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="#" onclick="PosCreditAging.edit(\'' + id + '\',' + sid + ');return false;"><i class="bi bi-pencil text-warning me-3" style="width:1.1rem;"></i>' + esc(cfg.i18n.edit) + '</a></li>';
         }
+        if (cfg.smsReminder) {
+            html += '<li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="#" onclick="PosCreditAging.smsReminder(\'' + id + '\',' + sid + ');return false;"><i class="bi bi-chat-dots text-primary me-3" style="width:1.1rem;"></i>' + esc(cfg.i18n.smsReminder || 'Send SMS reminder') + '</a></li>';
+        }
         if (cfg.canDelete) {
             html += '<li><hr class="dropdown-divider opacity-50 my-1"></li>' +
                     '<li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center text-danger" href="#" onclick="PosCreditAging.remove(\'' + id + '\',' + sid + ');return false;"><i class="bi bi-trash me-3" style="width:1.1rem;"></i>' + esc(cfg.i18n.delete) + '</a></li>';
@@ -120,6 +123,9 @@
         if (cfg.canEdit) {
             html += '<li><a class="dropdown-item" href="#" onclick="PosCreditAging.repay(\'' + id + '\',' + sid + ');return false;"><i class="bi bi-cash text-success"></i> ' + esc(cfg.i18n.repay) + '</a></li>' +
                     '<li><a class="dropdown-item" href="#" onclick="PosCreditAging.edit(\'' + id + '\',' + sid + ');return false;"><i class="bi bi-pencil text-warning"></i> ' + esc(cfg.i18n.edit) + '</a></li>';
+        }
+        if (cfg.smsReminder) {
+            html += '<li><a class="dropdown-item" href="#" onclick="PosCreditAging.smsReminder(\'' + id + '\',' + sid + ');return false;"><i class="bi bi-chat-dots text-primary"></i> ' + esc(cfg.i18n.smsReminder || 'Send SMS reminder') + '</a></li>';
         }
         if (cfg.canDelete) {
             html += '<li><hr class="dropdown-divider opacity-50"></li>' +
@@ -427,6 +433,41 @@
         $('#edit_notes').val('');
 
         new bootstrap.Modal(document.getElementById('creditEditModal')).show();
+    };
+
+    /**
+     * Platform SMS (sms_plan.md): remind the customer of this credit sale by SMS now, with the company's reminder
+     * text (api/sms/credit_reminder.php — same call the mobile app makes). Only offered when the page passes
+     * cfg.smsReminder = { url, csrf } (SMS switched on for the company and the user may send).
+     */
+    M.smsReminder = function (id, saleId) {
+        var i = inst(id); if (!i || !i.cfg.smsReminder) return;
+        var cfg = i.cfg;
+        var row = (i.rows || []).find(function (r) { return String(r.sale_id) === String(saleId); }) || {};
+        Swal.fire({
+            icon: 'question',
+            title: cfg.i18n.smsReminderTitle || 'Send an SMS reminder?',
+            input: 'tel',
+            inputLabel: cfg.i18n.smsReminderPhone || 'Customer phone number',
+            inputValue: row.customer_phone || '',
+            inputAttributes: { maxlength: 20, autocomplete: 'off' },
+            inputValidator: function (value) { if (!value || !String(value).trim()) return cfg.i18n.smsReminderPhone || 'Customer phone number'; },
+            showCancelButton: true,
+            confirmButtonText: cfg.i18n.smsReminderSend || 'Send',
+            cancelButtonText: cfg.i18n.cancel,
+            confirmButtonColor: '#0d6efd'
+        }).then(function (result) {
+            if (!result.isConfirmed) return;
+            $.post(cfg.smsReminder.url, { sale_id: saleId, phone: String(result.value).trim(), _csrf: cfg.smsReminder.csrf }, function (res) {
+                Swal.fire(res && res.success
+                    ? { icon: 'success', title: cfg.i18n.success, text: res.message, timer: 2200, showConfirmButton: false }
+                    : { icon: 'error', title: cfg.i18n.error, text: (res && res.message) || cfg.i18n.error });
+            }, 'json').fail(function (xhr) {
+                var msg = cfg.i18n.error;
+                try { var j = JSON.parse(xhr.responseText); if (j && j.message) msg = j.message; } catch (e) {}
+                Swal.fire({ icon: 'error', title: cfg.i18n.error, text: msg });
+            });
+        });
     };
 
     M.remove = function (id, saleId) {

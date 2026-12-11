@@ -238,6 +238,9 @@ $(function () {
         customerId: null,
         canEdit: <?= json_encode($can_edit) ?>,
         canDelete: <?= json_encode($can_delete) ?>,
+        // Platform SMS: "Send SMS reminder" in each row's menu, once SMS is switched on and the user may send.
+        smsReminder: <?php require_once ROOT_DIR . '/core/sms_nav.php';
+            echo json_encode(canCreate('sms_alerts') && smsNavSwitchedOn() ? ['url' => buildUrl('api/sms/credit_reminder.php'), 'csrf' => csrf_token()] : null); ?>,
         filters: {
             searchInput: '#creditSearchInput',
             periodSelect: '#creditPeriodFilter',
@@ -292,6 +295,10 @@ $(function () {
             byHeader: <?= json_encode(t('By')) ?>,
             phone: <?= json_encode(t('Phone')) ?>,
             owed: <?= json_encode(t('Owed')) ?>,
+            smsReminder: <?= json_encode(t('Send SMS reminder')) ?>,
+            smsReminderTitle: <?= json_encode(t('Send an SMS reminder?')) ?>,
+            smsReminderPhone: <?= json_encode(t('Customer phone number')) ?>,
+            smsReminderSend: <?= json_encode(t('Send')) ?>,
         }
     });
 });

@@ -116,7 +116,7 @@ try {
             $r = smsRequestDecide((int)$rid, $dec === 'approve', [
                 'parts' => (string)($_POST['parts'] ?? ''), 'reference' => (string)($_POST['reference'] ?? ''),
                 'free' => (string)($_POST['free'] ?? '') === '1', 'note' => (string)($_POST['note'] ?? ''),
-                'price' => (string)($_POST['price'] ?? ''),
+                'price' => (string)($_POST['price'] ?? ''), 'sender_name' => (string)($_POST['sender_name'] ?? ''),
             ], (int)$me['id'], $by);
             if (!$r['ok']) smsActOut(false, $r['message']);
             $st = getControlPdo()->prepare('SELECT r.tenant_id, r.request_type, t.subdomain FROM sms_requests r LEFT JOIN tenants t ON t.id = r.tenant_id WHERE r.id = ?');

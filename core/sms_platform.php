@@ -185,6 +185,19 @@ if (!function_exists('smsPlatformAlert')) {
         } catch (Throwable $e) {
             error_log('smsPlatformAlert (bell): ' . $e->getMessage());
         }
+        smsPlatformAlertMail($title, $body);
+    }
+}
+
+if (!function_exists('smsPlatformAlertMail')) {
+    /**
+     * The e-mail half of an operator alert: every superadmin and the server file's alert_email, through the platform
+     * mail account. Used by smsPlatformAlert and by company requests (more SMS, sender name), which ring the bell
+     * themselves. Tests capture it (BMS_SMS_ALERT_CAPTURE_FILE), never send. Fail-silent.
+     */
+    function smsPlatformAlertMail(string $title, string $body): void
+    {
+        $title = mb_substr($title, 0, 200);
         try {
             $html = '<p>' . htmlspecialchars($body, ENT_QUOTES, 'UTF-8') . '</p>'
                   . '<p>Open <strong>Platform Administration → SMS</strong> for details.</p>';
@@ -205,7 +218,7 @@ if (!function_exists('smsPlatformAlert')) {
             }
             foreach (array_unique($to) as $addr) sendEmail($addr, 'BMS: ' . $title, $html, $mailer['opts']);
         } catch (Throwable $e) {
-            error_log('smsPlatformAlert (mail): ' . $e->getMessage());
+            error_log('smsPlatformAlertMail: ' . $e->getMessage());
         }
     }
 }
