@@ -52,7 +52,8 @@ function setEvent(string $k, ?string $v): void {
 
 try {
     setProv(66036);
-    foreach (['sms_company_daily_ceiling' => '2000', 'sms_reserve_monthly_cap' => '0', 'sms_other_systems_share' => '0', 'sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15'] as $k => $v) smsWalletSettingSet($k, $v);
+    foreach (['sms_company_daily_ceiling' => '2000', 'sms_reserve_monthly_cap' => '0', 'sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15'] as $k => $v) smsWalletSettingSet($k, $v);
+    require_once __DIR__ . '/_sms_alloc_helper.php'; smsTestAllocate(3000);          // NextSMS (stub) holds 6,003 SMS; 3,000 are allocated to BMS
 
     section('Everything off by default');
     $a = smsWalletAccount($T);
@@ -79,9 +80,11 @@ try {
     $stock = smsWalletFreeStock(66036.0);
     $g = smsWalletGive($T, $stock['free'] + 1, 'R-OVER', '', 'test', null, false, 66036.0);
     ok(!$g['ok'] && stripos($g['message'], 'free to give') !== false, 'more than free stock is refused (nothing promised beyond NextSMS)');
-    smsWalletSettingSet('sms_other_systems_share', '100');
-    ok(smsWalletFreeStock(66036.0)['free'] === $stock['free'] - 100, 'the share kept for LMS and Vikundi is taken out of free stock');
-    smsWalletSettingSet('sms_other_systems_share', '0');
+    ok($stock['free'] === $stock['allocated'] - $stock['given'] && $stock['provider_parts'] === 6003, 'free to give = allocated to BMS − already given (not what NextSMS holds)');
+    smsTestAllocate(100);
+    ok(smsWalletFreeStock(66036.0)['free'] === $stock['free'] + 100, 'allocating more to BMS adds to what can be given');
+    $g = smsWalletGive($T, 1, 'R-SHORT', '', 'test', null, false, 100.0);
+    ok(!$g['ok'] && stripos($g['message'], 'topped up') !== false, 'NextSMS holding less than BMS still has: nothing is given until it is topped up');
     $ctl->exec("DELETE FROM platform_settings WHERE setting_key = 'sms_provider_balance'");
     putenv('BMS_NEXTSMS_BASE=http://127.0.0.1:1');
     ok(!smsWalletGive($T, 10, 'R-NOBAL', '', 'test')['ok'], 'when the NextSMS balance cannot be read, nothing is given');

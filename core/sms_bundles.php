@@ -105,8 +105,10 @@ if (!function_exists('vsbApplyInvoice')) {
         if (!$g['ok'] && !empty($g['duplicate'])) return ['state' => 'done', 'message' => 'SMS already given', 'parts' => $parts];
         if (!$g['ok']) {
             $m = (string)$g['message'];
-            // Not enough NextSMS stock or its balance unreadable: retried by the cron once NextSMS is topped up.
-            $retry = stripos($m, 'free to give') !== false || stripos($m, 'cannot be read') !== false;
+            // Not enough free SMS in the BMS allocation, NextSMS short of BMS's allocation, or its balance unreadable:
+            // retried by the cron once SMS are allocated or NextSMS is topped up.
+            $retry = stripos($m, 'free to give') !== false || stripos($m, 'cannot be read') !== false
+                  || stripos($m, 'topped up') !== false;
             vbAlert($tid, $cid, $ref, 'apply_failed', "Invoice $ref is paid for $parts SMS for {$tenant['subdomain']}, but they could not be given: $m");
             return ['state' => $retry ? 'retry' : 'alerted', 'message' => $m];
         }

@@ -20,6 +20,9 @@
  *   - NO LOSS: no balance below zero (company, reserve), no price below cost + margin, nothing given beyond free
  *     stock, a monthly cap on the reserve, a per-company daily ceiling, and a known NextSMS balance that cannot cover
  *     a message stops it.
+ *   - THE BMS ALLOCATION: the NextSMS account is shared (other systems, resale), so BMS never treats all of it as
+ *     its own. The super admin allocates SMS to BMS (sms_allocations), never more than NextSMS holds; companies and
+ *     the reserve are given only from what is free in that allocation (smsWalletFreeStock).
  *
  * Sender (A7): the company's approved sender name; until it has one, BJP TECH with "<Company>: " at the start of
  * the message — part of the text, so counted in the parts and charged.
@@ -43,8 +46,7 @@ if (!function_exists('smsWalletSettingDefaults')) {
             'sms_company_daily_ceiling'  => '2000',  // parts per company per day; above it the company pauses
             'sms_reserve_monthly_cap'    => '0',     // parts the reserve may pay per month; 0 = nothing (A5)
             'sms_essential_fallback_cap' => '20',    // reserve-paid essential messages per company per day
-            'sms_other_systems_share'    => '0',     // parts of NextSMS stock kept for LMS + Vikundi (B12)
-            'sms_reconcile_tolerance'    => '0',     // TZS a day's NextSMS fall may differ from BMS's record before an alert
+            'sms_reconcile_tolerance'    => '0',     // TZS NextSMS may charge LESS than BMS recorded in a day before an alert
         ];
     }
 }
@@ -202,12 +204,40 @@ if (!function_exists('smsProviderBalanceCached')) {
     }
 }
 
+if (!function_exists('smsAllocationTotals')) {
+    /**
+     * [allocated, given, used] in SMS parts, all time. allocated = SUM(sms_allocations.parts); given = SMS given to
+     * companies and the reserve, net of reversals (credit + reversal + adjustment lines); used = SMS charged on sends.
+     * A missing sms_allocations table (control database not set up yet) counts as nothing allocated.
+     */
+    function smsAllocationTotals(): array
+    {
+        $ctl = getControlPdo();
+        try { $allocated = (int)$ctl->query('SELECT COALESCE(SUM(parts), 0) FROM sms_allocations')->fetchColumn(); }
+        catch (Throwable $e) { $allocated = 0; }
+        $r = $ctl->query("SELECT COALESCE(SUM(CASE WHEN type IN ('credit','reversal','adjustment') THEN parts END), 0) AS given,
+                                 COALESCE(-SUM(CASE WHEN type = 'charge' THEN parts END), 0) AS used,
+                                 COALESCE(-SUM(CASE WHEN type IN ('hold','release') THEN parts END), 0) AS held
+                            FROM sms_ledger")->fetch(PDO::FETCH_ASSOC);
+        return ['allocated' => $allocated, 'given' => (int)$r['given'], 'used' => (int)$r['used'], 'held' => max(0, (int)$r['held'])];
+    }
+}
+
 if (!function_exists('smsWalletFreeStock')) {
     /**
-     * SMS that can still be given out: NextSMS balance / cost − SMS given to companies and not yet used − the reserve
-     * − the share kept for LMS and Vikundi (B12). Null when NextSMS's balance cannot be read (then nothing is given).
+     * The BMS allocation and what is left of it.
+     *   provider_parts  SMS the whole NextSMS account holds (balance / cost); null when it cannot be read
+     *   allocated       SMS allocated to BMS, all time (allocations − returns)
+     *   used            SMS BMS has sent (charged), all time
+     *   bms_remaining   allocated − used: BMS's SMS not yet sent, which NextSMS must cover
+     *   companies       given to companies, not yet used        reserve  in the platform reserve
+     *   holding         held for messages waiting for NextSMS's answer
+     *   free            allocated − given: what can still be given to companies or the reserve
+     *   outside         provider_parts − bms_remaining: NextSMS SMS not allocated to BMS (other systems, resale)
+     *   short           SMS NextSMS is missing to cover BMS's remaining allocation (0 when covered)
      *
-     * @return array{free:?int, provider_parts:?int, companies:int, reserve:int, others:int}
+     * @return array{free:int, provider_parts:?int, allocated:int, given:int, used:int, bms_remaining:int, companies:int,
+     *               reserve:int, holding:int, outside:?int, short:int, covered:?bool}
      */
     function smsWalletFreeStock(?float $providerBalance = null): array
     {
@@ -217,10 +247,88 @@ if (!function_exists('smsWalletFreeStock')) {
             'SELECT COALESCE(SUM(b), 0) FROM (SELECT GREATEST(SUM(parts), 0) AS b FROM sms_ledger WHERE tenant_id > 0 GROUP BY tenant_id) x'
         )->fetchColumn();
         $reserve = max(0, smsWalletBalance(0));
-        $others  = max(0, (int)smsWalletSetting('sms_other_systems_share'));
+        $t = smsAllocationTotals();
+        $remaining = $t['allocated'] - $t['used'];
         $provParts = $providerBalance === null ? null : (int)floor($providerBalance / $cost);
-        return ['free' => $provParts === null ? null : $provParts - $companies - $reserve - $others,
-                'provider_parts' => $provParts, 'companies' => $companies, 'reserve' => $reserve, 'others' => $others];
+        $outside = $provParts === null ? null : $provParts - max(0, $remaining);
+        return ['free' => $t['allocated'] - $t['given'], 'provider_parts' => $provParts,
+                'allocated' => $t['allocated'], 'given' => $t['given'], 'used' => $t['used'], 'bms_remaining' => $remaining,
+                'companies' => $companies, 'reserve' => $reserve, 'holding' => $t['held'],
+                'outside' => $outside, 'short' => $outside !== null && $outside < 0 ? -$outside : 0,
+                'covered' => $outside === null ? null : $outside >= 0];
+    }
+}
+
+if (!function_exists('smsAllocationRecord')) {
+    /**
+     * Allocate SMS from NextSMS to BMS ('allocate') or give unused ones back ('return'). Append-only.
+     *   allocate: refused when NextSMS's balance cannot be read, or when BMS would then hold more than NextSMS has
+     *             (bms_remaining + parts > provider_parts).
+     *   return:   only SMS that are free (not given to a company or the reserve).
+     * The NextSMS balance read at that moment is stored with the line.
+     *
+     * @return array{ok:bool, message:string, id:?int}
+     */
+    function smsAllocationRecord(string $type, int $parts, string $reference, string $note, string $by, ?float $providerBalance = null): array
+    {
+        $fail = static fn(string $m) => ['ok' => false, 'message' => $m, 'id' => null];
+        if (!in_array($type, ['allocate', 'return'], true)) return $fail('Choose allocate or return.');
+        if ($parts < 1 || $parts > 10000000) return $fail('SMS: a whole number from 1 to 10,000,000.');
+        $reference = trim($reference); $note = trim($note);
+        if (preg_match('/[\x00-\x1F\x7F]/', $reference . $note)) return $fail('Reference and note must be on one line.');
+        if ($type === 'return' && $note === '') return $fail('Say why the SMS are returned (note).');
+
+        // Always a fresh NextSMS balance for an allocation: it is the limit. Read before the lock (network call).
+        $providerBalance = $providerBalance ?? smsProviderBalanceCached(0, $type === 'allocate');
+        if ($type === 'allocate' && $providerBalance === null) {
+            return $fail('The NextSMS balance cannot be read right now, so nothing can be allocated (it must be covered).');
+        }
+        $ctl = getControlPdo();
+        smsWalletEnsureAccount(0);
+        $ctl->beginTransaction();
+        try {
+            // The same lock as every give: an allocation and a give can never both pass on stale figures.
+            $ctl->query('SELECT tenant_id FROM sms_accounts WHERE tenant_id = 0 FOR UPDATE')->fetchAll();
+            $s = smsWalletFreeStock($providerBalance);
+            if ($type === 'allocate') {
+                $room = (int)$s['provider_parts'] - max(0, $s['bms_remaining']);
+                if ($parts > $room) {
+                    $ctl->rollBack();
+                    return $fail('NextSMS holds ' . number_format((int)$s['provider_parts']) . ' SMS and BMS already has '
+                               . number_format(max(0, $s['bms_remaining'])) . ' of them, so at most ' . number_format(max(0, $room))
+                               . ' more can be allocated. Top up NextSMS first.');
+                }
+            } elseif ($parts > $s['free']) {
+                $ctl->rollBack();
+                return $fail('Only ' . number_format(max(0, $s['free'])) . ' SMS are free in the BMS allocation; the rest are with companies or the reserve.');
+            }
+            $ctl->prepare('INSERT INTO sms_allocations (type, parts, provider_tzs, provider_parts, reference, note, created_by)
+                           VALUES (?, ?, ?, ?, ?, ?, ?)')
+                ->execute([$type, $type === 'allocate' ? $parts : -$parts,
+                           $providerBalance === null ? null : round($providerBalance, 2), $s['provider_parts'],
+                           $reference === '' ? null : mb_substr($reference, 0, 100), $note === '' ? null : mb_substr($note, 0, 300),
+                           mb_substr($by, 0, 191)]);
+            $id = (int)$ctl->lastInsertId();
+            $ctl->commit();
+            return ['ok' => true, 'id' => $id, 'message' => $type === 'allocate'
+                ? 'Allocated ' . number_format($parts) . ' SMS to BMS.'
+                : 'Returned ' . number_format($parts) . ' SMS to NextSMS.'];
+        } catch (Throwable $e) {
+            if ($ctl->inTransaction()) $ctl->rollBack();
+            return $fail('Could not record it: ' . $e->getMessage());
+        }
+    }
+}
+
+if (!function_exists('smsAllocationHistory')) {
+    /** The latest allocation lines, newest first. Empty when the table does not exist yet. */
+    function smsAllocationHistory(int $limit = 50): array
+    {
+        try {
+            return getControlPdo()->query('SELECT * FROM sms_allocations ORDER BY id DESC LIMIT ' . max(1, min(500, $limit)))->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            return [];
+        }
     }
 }
 
@@ -272,15 +380,20 @@ if (!function_exists('smsWalletGive')) {
                 }
             }
             $stock = smsWalletFreeStock($providerBalance);
-            if ($stock['free'] === null) {
+            if ($stock['provider_parts'] === null) {
                 $ctl->rollBack();
                 return $fail('The NextSMS balance cannot be read right now, so nothing can be given (it would not be covered).');
             }
+            if ($stock['short'] > 0) {
+                $ctl->rollBack();
+                return $fail('NextSMS holds ' . number_format((int)$stock['provider_parts']) . ' SMS, ' . number_format($stock['short'])
+                           . ' fewer than BMS still has. Nothing more can be given until NextSMS is topped up.');
+            }
             if ($parts > $stock['free']) {
                 $ctl->rollBack();
-                return $fail("Only " . max(0, $stock['free']) . " SMS are free to give (NextSMS holds {$stock['provider_parts']}; "
-                           . "{$stock['companies']} already given to companies, {$stock['reserve']} in the reserve, "
-                           . "{$stock['others']} kept for LMS and Vikundi). Top up NextSMS first.");
+                return $fail('Only ' . number_format(max(0, $stock['free'])) . ' SMS are free to give in the BMS allocation ('
+                           . number_format($stock['allocated']) . ' allocated, ' . number_format($stock['given']) . ' already given). '
+                           . 'Allocate more SMS to BMS first.');
             }
             $id = smsWalletLedgerAdd($tenantId, 'credit', $parts, $free ? 0.0 : $parts * $price, null,
                                      $reference !== '' ? $reference : null, ($free ? '[free] ' : '') . $note, $by);

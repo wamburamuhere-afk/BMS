@@ -33,6 +33,7 @@ register_shutdown_function(function () {
     foreach (array_reverse($CLEANUPS) as $fn) { try { $fn(); } catch (Throwable $e) { echo "cleanup error: {$e->getMessage()}\n"; } }
     mhStopAll();
     echo "\n" . ($fail === 0 ? "ALL $pass PASSED" : "$fail FAILED, $pass passed") . "\n";
+    if (function_exists('smsTestAllocationsCleanup')) smsTestAllocationsCleanup();
     exit($fail === 0 ? 0 : 1);
 });
 $CLEANUPS[] = function () use ($stub, $tmp) { if (is_resource($stub)) { proc_terminate($stub); proc_close($stub); } array_map('unlink', glob("$tmp/*") ?: []); @rmdir($tmp); };
@@ -75,6 +76,7 @@ section('Status');
 ok($c === 200 && $r['data']['available'] === true && $r['data']['enabled'] === false && $r['data']['can_send'] === false, 'SMS not switched on yet: enabled false, can_send false', json_encode($r));
 ok(!array_key_exists('pending', $r['data']) && !array_key_exists('tenant_id', $r['data']), 'only what the app needs');
 $ctl->exec("INSERT INTO platform_settings (setting_key, setting_value) VALUES ('sms_provider_balance', '1000000') ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = NOW()");
+require_once __DIR__ . '/_sms_alloc_helper.php'; smsTestAllocate(1000);
 smsWalletSetEnabled($TID, true);
 smsWalletUpdateAccount($TID, ['price' => 25]);
 smsWalletGive($TID, 20, 'P10TEST-' . $TID, 'p10', 'p10');

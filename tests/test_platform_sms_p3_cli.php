@@ -99,7 +99,8 @@ function acct(int $t): array { return smsWalletAccount($t); }
 try {
     if (!$T || !$T2) { ok(false, 'needs two local companies'); throw new RuntimeException('no tenants'); }
     $ctl->exec("DELETE FROM sms_accounts WHERE tenant_id IN ($T, $T2)");
-    foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15', 'sms_other_systems_share' => '0'] as $k => $v) smsWalletSettingSet($k, $v);
+    foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15'] as $k => $v) smsWalletSettingSet($k, $v);
+    require_once __DIR__ . '/_sms_alloc_helper.php'; smsTestAllocate(3000);
     $ctl->exec("DELETE FROM platform_settings WHERE setting_key = 'sms_provider_balance'");
 
     section('Wiring');
@@ -162,7 +163,7 @@ try {
     file_put_contents("$stubLog.balance", '100');     // NextSMS holds TSh 100 = 9 SMS at cost
     $ctl->exec("DELETE FROM platform_settings WHERE setting_key = 'sms_provider_balance'");
     $r = endpoint(['action' => 'give', 'tenant_id' => $T, 'parts' => '50', 'reference' => 'P3-OVER-' . getmypid()]);
-    ok($r['success'] === false && stripos($r['message'], 'free to give') !== false, 'more than NextSMS holds is refused, saying why', $r['_raw']);
+    ok($r['success'] === false && stripos($r['message'], 'topped up') !== false, 'NextSMS holding less than BMS has: refused, saying why', $r['_raw']);
     unlink("$stubLog.balance");
     $ctl->exec("DELETE FROM platform_settings WHERE setting_key = 'sms_provider_balance'");
 
@@ -213,15 +214,28 @@ try {
        && endpoint(['action' => 'save_settings', 'sms_cost_per_part' => 'abc'])['success'] === false, 'out-of-range or non-numbers refused');
     $before = smsWalletSetting('sms_company_daily_ceiling');
     ok(endpoint(['action' => 'save_settings', 'sms_company_daily_ceiling' => '500', 'sms_default_price' => '1'])['success'] === false && smsWalletSetting('sms_company_daily_ceiling') === $before, 'one bad value saves nothing');
-    $r = endpoint(['action' => 'save_settings', 'sms_cost_per_part' => '11', 'sms_min_margin' => '8', 'sms_default_price' => '20', 'sms_company_daily_ceiling' => '1500', 'sms_reserve_monthly_cap' => '300', 'sms_essential_fallback_cap' => '5', 'sms_other_systems_share' => '1000', 'sms_reconcile_tolerance' => '50']);
-    ok($r['success'] === true && smsWalletSetting('sms_default_price') === '20' && smsWalletSetting('sms_other_systems_share') === '1000' && smsWalletSetting('sms_company_daily_ceiling') === '1500', 'valid settings saved', $r['_raw']);
+    $r = endpoint(['action' => 'save_settings', 'sms_cost_per_part' => '11', 'sms_min_margin' => '8', 'sms_default_price' => '20', 'sms_company_daily_ceiling' => '1500', 'sms_reserve_monthly_cap' => '300', 'sms_essential_fallback_cap' => '5', 'sms_reconcile_tolerance' => '50']);
+    ok($r['success'] === true && smsWalletSetting('sms_default_price') === '20' && smsWalletSetting('sms_reconcile_tolerance') === '50' && smsWalletSetting('sms_company_daily_ceiling') === '1500', 'valid settings saved', $r['_raw']);
     ok(stripos($r['message'], 'below the minimum') !== false, 'it warns that company prices are now below the new minimum (T2 at 15 < 19)');
-    smsWalletSettingSet('sms_min_margin', '2'); smsWalletSettingSet('sms_other_systems_share', '0');
+    smsWalletSettingSet('sms_min_margin', '2'); smsWalletSettingSet('sms_reconcile_tolerance', '0');
     ok(endpoint(['action' => 'provider_topup', 'amount' => '0', 'reference' => 'X'])['success'] === false && endpoint(['action' => 'provider_topup', 'amount' => '5000', 'reference' => ''])['success'] === false, 'a NextSMS top-up needs an amount and a receipt');
     ok(endpoint(['action' => 'provider_topup', 'amount' => '55000', 'reference' => 'NS-RCPT-' . getmypid()])['success'] === true, 'a NextSMS top-up is recorded');
     $r = endpoint(['action' => 'refresh_balance']);
     ok($r['success'] === true && (float)$r['balance'] === 66036.0, 'refresh reads the live NextSMS balance', $r['_raw']);
     ok(strpos(json_encode($r), 'good-token-p3') === false, 'the token never appears in an answer');
+    ok(stripos($r['message'], 'BMS has') !== false && stripos($r['message'], 'Not allocated to BMS') !== false && isset($r['stock']['bms_remaining']), 'refresh says what BMS and NextSMS each have left', $r['_raw']);
+
+    section('Allocate to BMS / return to NextSMS');
+    $allocMax = (int)$ctl->query('SELECT COALESCE(MAX(id), 0) FROM sms_allocations')->fetchColumn();
+    ok(endpoint(['action' => 'allocate', 'type' => 'allocate', 'parts' => '1.5'])['success'] === false, 'whole SMS only');
+    ok(endpoint(['action' => 'allocate', 'type' => 'allocate', 'parts' => '99999999'])['success'] === false, 'more than NextSMS holds refused');
+    $before = smsWalletFreeStock(66036.0)['free'];
+    $r = endpoint(['action' => 'allocate', 'type' => 'allocate', 'parts' => '50', 'reference' => 'P3-ALLOC-' . getmypid()]);
+    ok($r['success'] === true && smsWalletFreeStock(66036.0)['free'] === $before + 50, 'allocate 50 (NextSMS read live)', $r['_raw']);
+    ok(endpoint(['action' => 'allocate', 'type' => 'return', 'parts' => '20'])['success'] === false, 'a return needs a note');
+    $r = endpoint(['action' => 'allocate', 'type' => 'return', 'parts' => '20', 'note' => 'p3 test']);
+    ok($r['success'] === true && smsWalletFreeStock(66036.0)['free'] === $before + 30, 'return 20', $r['_raw']);
+    ok((bool)$ctl->query("SELECT 1 FROM tenant_admin_log WHERE action = 'sms_allocation' AND created_at >= NOW() - INTERVAL 5 MINUTE LIMIT 1")->fetchColumn(), 'both are in the super admin action log');
 
     section('The page');
     // A message row so the Messages tab has something to show.
@@ -231,11 +245,11 @@ try {
         $html = route('/sms?tab=' . $tab . ($tab === 'requests' ? '&status=all' : ''));
         ok(clean($html) && strpos($html, '</html>') !== false && strpos($html, 'superadmin_sms.php') !== false && strpos($html, 'SA_CSRF_TOKEN') !== false, "tab $tab renders cleanly", substr($html, 0, 600));
         ok(strpos($html, 'good-token-p3') === false, "tab $tab never shows the token");
-        if ($tab === 'overview') ok(strpos($html, smsPlatformTokenFingerprint()) !== false && strpos($html, '66,036.00') !== false, 'overview: token fingerprint and NextSMS balance');
+        if ($tab === 'overview') ok(strpos($html, smsPlatformTokenFingerprint()) !== false && strpos($html, '66,036.00') !== false && strpos($html, 'js-alloc') !== false && strpos($html, 'allocModal') !== false, 'overview: token fingerprint, NextSMS balance, allocate / return');
         if ($tab === 'companies') ok(strpos($html, 'DUKA BORA') === false && strpos($html, 'MAMA ROSE') !== false && strpos($html, 'js-give') !== false && strpos($html, 'bi-gear-fill') !== false, 'companies: sender names, gear menu with Give');
         if ($tab === 'requests') ok(strpos($html, 'please pay invoice first') !== false && strpos($html, 'MAMA ROSE') !== false, 'requests: history with decisions');
         if ($tab === 'messages') ok(strpos($html, '2557******78') !== false && !preg_match('/2557\d{8}/', $html), 'messages: masked numbers only');
-        if ($tab === 'settings') ok(strpos($html, 'name="sms_reserve_monthly_cap"') !== false && strpos($html, 'name="sms_other_systems_share"') !== false, 'settings: every limit is editable');
+        if ($tab === 'settings') ok(strpos($html, 'name="sms_reserve_monthly_cap"') !== false && strpos($html, 'name="sms_reconcile_tolerance"') !== false && strpos($html, 'sms_other_systems_share') === false, 'settings: every limit is editable; no share kept for other systems');
     }
     $html = route('/sms?tab=companies&q=' . rawurlencode('zzzz-no-such-company'));
     ok(clean($html) && strpos($html, 'companiesTable') !== false, 'an empty company search renders cleanly');
@@ -246,6 +260,7 @@ try {
 } catch (Throwable $e) {
     ok(false, 'unexpected error: ' . $e->getMessage() . ' @' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
+    if (isset($allocMax)) $ctl->exec("DELETE FROM sms_allocations WHERE id > $allocMax");
     foreach ([$T, $T2] as $x) {
         if (!$x) continue;
         $ctl->exec("DELETE FROM sms_ledger WHERE tenant_id = $x AND id > {$max['sms_ledger']}");

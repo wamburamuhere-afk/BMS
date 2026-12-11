@@ -21,6 +21,7 @@ register_shutdown_function(function () {
     global $pass, $fail; static $done = false; if ($done) return; $done = true;
     foreach (array_reverse($GLOBALS['TEST_CLEANUPS'] ?? []) as $fn) { try { $fn(); } catch (Throwable $e) { echo "cleanup error: {$e->getMessage()}\n"; } }
     echo "\n" . ($fail === 0 ? "ALL $pass PASSED" : "$fail FAILED, $pass passed") . "\n";
+    if (function_exists('smsTestAllocationsCleanup')) smsTestAllocationsCleanup();
     exit($fail === 0 ? 0 : 1);
 });
 
@@ -140,8 +141,9 @@ $outbox = fn(int $inv) => $pdo->query("SELECT * FROM vendor_bridge_outbox WHERE 
 $alerts = function (string $ref) use ($c) { $s = $c->prepare("SELECT kind, message FROM vendor_bridge_alerts WHERE invoice_ref = ? AND resolved_at IS NULL"); $s->execute([$ref]); return $s->fetchAll(PDO::FETCH_ASSOC); };
 $credits = fn(int $tid) => $c->query("SELECT * FROM sms_ledger WHERE tenant_id = $tid AND type = 'credit' ORDER BY id")->fetchAll(PDO::FETCH_ASSOC);
 
-foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_other_systems_share' => '0'] as $k => $v) smsWalletSettingSet($k, $v);
+foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2'] as $k => $v) smsWalletSettingSet($k, $v);
 setProv(1000000);   // NextSMS holds TSh 1,000,000 ≈ 90,909 SMS
+require_once __DIR__ . '/_sms_alloc_helper.php'; smsTestAllocate(10000);   // gives come only from the BMS allocation
 
 section('The SMS bundle service');
 $svc = ['is_service' => '1', 'track_inventory' => '0', 'unit' => 'job', 'status' => 'active', 'warehouse_id' => (string)$wid, 'cost_price' => '0', 'sms_bundle_sent' => '1'];
