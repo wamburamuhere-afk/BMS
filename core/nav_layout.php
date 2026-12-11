@@ -15,6 +15,19 @@ if (!function_exists('bmsNavLayout')) {
     }
 }
 
+if (!function_exists('bmsNavPhoneSide')) {
+    /**
+     * Phones and tablets always get the side menu in full BMS (the drawer), whatever Company Profile › Appearance
+     * says — that choice is for desktop only. Smart POS never: it keeps its own menu. header.php prints the side
+     * markup for a "Top bar" company too, and switches the side layout on only below 992px, before the page draws.
+     */
+    function bmsNavPhoneSide(): bool
+    {
+        if (!function_exists('posSimpleModeEnabled')) require_once __DIR__ . '/pos_nav.php';
+        return !posSimpleModeEnabled();
+    }
+}
+
 if (!function_exists('bmsNavPrefs')) {
     /** The "More" settings of Company Profile › Appearance (company-wide defaults). */
     function bmsNavPrefs(): array

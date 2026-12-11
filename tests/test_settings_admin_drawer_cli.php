@@ -44,12 +44,35 @@ check(!str_contains($list, 'data-bs-toggle="tab"'), 'no tab toggles outside Syst
 $desk = settingsAdminDesktopNav('general', true);
 check(substr_count($desk, 'data-bs-toggle="tab"') === 4 && str_contains($desk, 'id="email-tab"') && str_contains($desk, 'id="settingsTabs"'),
       'System Settings desktop list keeps the 4 tab toggles', 'System Settings tab toggles missing');
-$mob = settingsAdminMobileNav('general', true);
-check(substr_count($mob, 'data-sa-tab=') === 4 && !str_contains($mob, 'id="email-tab"'), 'drawer uses data-sa-tab, no duplicate tab ids', 'drawer tab items wrong');
-check(str_contains($mob, 'id="saDrawer"') && str_contains($mob, 'offcanvas-start') && str_contains($mob, 'data-bs-target="#saDrawer"'),
-      'phone bar opens a left drawer', 'drawer markup wrong');
-check(str_contains(settingsAdminDesktopNav('users'), 'd-none d-lg-block') && str_contains(settingsAdminMobileNav('users'), 'sa-bar d-lg-none'),
-      'desktop list hidden on phones, bar hidden on desktop', 'breakpoint classes wrong');
+// Full BMS phones/tablets: no "All settings" card — the side menu drawer's Settings group lists these pages
+// (header.php .bms-sa-phone). Smart POS keeps the card (its own menu has no such list).
+global $pdo;
+$posWas = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'pos_simple_mode'")->fetchColumn();
+$setPos = function ($v) use ($pdo) {
+    if ($v === false) { $pdo->exec("DELETE FROM system_settings WHERE setting_key = 'pos_simple_mode'"); return; }
+    $pdo->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('pos_simple_mode', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([$v]);
+};
+// get_setting() caches per process, so each mode renders in its own PHP process.
+$renderMob = function (string $mode) use ($root, $setPos) {
+    $setPos($mode);
+    $code = 'require ' . var_export("$root/roots.php", true) . '; require ' . var_export("$root/includes/settings_admin_nav.php", true) . ';'
+          . ' echo json_encode([settingsAdminMobileNav("users"), settingsAdminMobileNav("general", true)]);';
+    $tmp = tempnam(sys_get_temp_dir(), 'sadrawer_');
+    file_put_contents($tmp, "<?php\n" . $code);
+    $out = (string)shell_exec('php ' . escapeshellarg($tmp) . ' 2>&1');
+    @unlink($tmp);
+    return json_decode($out, true) ?: ['?', '?'];
+};
+try {
+    [$mobUsers, $mobGen] = $renderMob('0');
+    check($mobUsers === '' && $mobGen === '', 'full BMS: no "All settings" card on phones (the side menu lists the pages)', 'full BMS still shows the "All settings" card');
+    [$mobUsers, $mob] = $renderMob('1');
+    check(substr_count($mob, 'data-sa-tab=') === 4 && !str_contains($mob, 'id="email-tab"'), 'Smart POS drawer uses data-sa-tab, no duplicate tab ids', 'drawer tab items wrong');
+    check(str_contains($mob, 'id="saDrawer"') && str_contains($mob, 'offcanvas-start') && str_contains($mob, 'data-bs-target="#saDrawer"'),
+          'Smart POS: phone bar opens a left drawer', 'drawer markup wrong');
+    check(str_contains(settingsAdminDesktopNav('users'), 'd-none d-lg-block') && str_contains($mobUsers, 'sa-bar d-lg-none'),
+          'desktop list hidden on phones, bar hidden on desktop', 'breakpoint classes wrong');
+} finally { $setPos($posWas); }
 
 section('Script');
 $assets = settingsAdminNavAssets(true);

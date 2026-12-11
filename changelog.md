@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-11 — Full BMS phones: side menu only; no "All settings" card on phones
+- Files: core/nav_layout.php, header.php, assets/css/bms-sidebar.css, assets/js/bms-sidebar.js, includes/settings_admin_nav.php, app/constant/settings/company_profile.php, tests/test_sidebar_nav_cli.php, tests/test_header_nav_menu_cli.php, tests/test_settings_admin_drawer_cli.php
+- Phones and tablets (below 992px) always get the side menu drawer in full BMS, whatever Company Profile › Appearance says; that choice now applies to computers only. A "Top bar" company gets the side-menu markup too, hidden on desktop, and a small script switches the side layout on before the page draws on phones (bmsNavPhoneSide()).
+- Settings › Admin pages (General, Email Config, SMS, Security, Users, Roles, Backup, Available Modules, Payments, Company Profile, Notification Rules, Zoom, AI, Project/Warehouse Access) are listed in the drawer's Settings group on phones, in place of "Admin"; the open page is highlighted and the group opened. General/Email/Security switch the System Settings tab in place.
+- The "All settings" card and its second drawer are no longer shown on phones in full BMS (Smart POS keeps them).
+- Company Profile › Appearance shows the layout really in effect (a company that never chose runs the top bar) and, on phones, says the side menu is always used there.
+- Desktop unchanged: screenshots at 1366px of Company Profile, System Settings, Users and Customers are byte-identical to develop for both a top-bar and a side-menu company; Smart POS phone screens identical too.
+
 ## 2026-12-11 — Smart POS: SMS menu item, SMS Settings in Settings > Admin, requests e-mailed
 - Files: core/sms_nav.php (new), app/constant/settings/sms_settings.php (new), header.php, roots.php, includes/settings_admin_nav.php, app/constant/communication/sms.php, api/sms/company.php, core/sms_company.php, core/sms_platform.php, core/sms_admin.php, actions/superadmin_sms.php, app/superadmin/sms.php, api/pos/print_receipt.php, assets/js/pos-credit-aging.js, app/bms/pos/pos_credit_customers.php, core/feature_registry.php, core/module_requests.php, tests/test_platform_sms_p3/p5/p6/p7_cli.php
 - Smart POS (retail and restaurant): "SMS" is its own menu item after Subscription (top bar, side bar, phone drawer), shown only once the super admin switched SMS on for the company and to users with the SMS view right (the owner can give it to other roles). Removed from the Settings dropdown. The daily page shows SMS left with a progress bar, the sender name, Send, Bulk and Messages; no setup there.
