@@ -18537,4 +18537,14 @@ return [
     'The file is larger than 30 MB.' => 'Faili ni kubwa kuliko MB 30.',
     'archived' => 'imehifadhiwa kando',
     'Choose the file to check.' => 'Chagua faili la kuhakiki.',
+    // Digital stamp — real size, sharpness check, print test (2026-12-10)
+    'e.g. 60' => 'mf. 60',
+    'Print size test' => 'Jaribio la ukubwa kwa kuchapisha',
+    '50 mm' => 'mm 50',
+    'This photo stays sharp up to %s mm wide.' => 'Picha hii inabaki safi hadi upana wa mm %s.',
+    'Too wide for this photo: it will print blurred above %s mm.' => 'Ni pana mno kwa picha hii: itachapishwa ikiwa na ukungu zaidi ya mm %s.',
+    'Enter the real width of the stamp in mm.' => 'Weka upana halisi wa muhuri kwa mm.',
+    'Print at 100% (actual size, not "fit to page"). Measure the line: it must be exactly 50 mm.' => 'Chapisha kwa 100% (ukubwa halisi, si "fit to page"). Pima mstari: lazima uwe mm 50 kamili.',
+    'This photo is only sharp up to %s mm wide. Enter a smaller width, or add a clearer, closer photo of the stamp.' => 'Picha hii ni safi hadi upana wa mm %s tu. Weka upana mdogo zaidi, au weka picha ya muhuri iliyo wazi zaidi na ya karibu.',
+    'Stamp %d is only sharp up to %s mm wide. Make it smaller.' => 'Muhuri %d ni safi hadi upana wa mm %s tu. Upunguze.',
 ];

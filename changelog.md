@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-10 — Digital Stamp: real size, true ink colour, sharpness check, print test, gear menu fix
+- Files: header.php, core/stamp_cleaner.php, core/digital_stamp_engine.php, core/digital_stamp.php, app/constant/document/digital_stamp_library.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_engine_cli.php
+- Gear ⚙ menu on Stamp Library cards no longer closes the moment it opens: the "close dropdowns on outside click" handler in header.php now treats any [data-bs-toggle="dropdown"] as the toggle, not only .dropdown-toggle.
+- True ink colour: the cleaner keeps clear coloured ink fully solid (solid from strength 55, was 80), so a stamp is no longer half see-through; the per-copy ink variation is gentler (patch 0.95-1.0, side 3 %, grain 0.98-1.0) so stamps don't look faded. New stamps default to 100 % ink strength (was 90).
+- Sharpness: new dstMaxSharpWidthMm() = widest size the photo prints sharp at 200 dpi (rounded down to 0.5 mm). The Library refuses a wider real width; a manager resizing a stamp while stamping is refused above it too. The form shows "sharp up to X mm" under the life-size preview, red when too wide, and won't save.
+- Real width has no default any more (empty, "e.g. 60", required) so every stamp is measured. New "Print size test" button prints the stamp at the entered width beside a 50 mm line to check the printer prints at 100 %.
+- 9 new Swahili strings.
+- Tests: Library 195/195 (new: too wide refused, 200 dpi rule, ink default 100); engine 161/161 (fit-to-page check moved to the A6 page — the cleaner caps images at 1200 px ≈ 152 mm, so 190 mm can no longer be sharp; new: too-wide resize refused); geometry 39/39.
+- Made by hand from the change list prepared against main 793000b (the patch file was not available); develop had the same content for these files.
+
 ## 2026-12-10 — Platform SMS Phase 10: SMS in the app
 - Files: api/mobile/sms.php (new: status, messages, preview, send, receipt, reminder), api/sms/credit_reminder.php (new: staff reminder of an unpaid credit sale, sent now), core/sms_wallet.php ('reminder' is a manual SMS), app/constant/communication/sms.php (label), tests/test_platform_sms_p10_cli.php (new)
 - Same rules as the web page: view right to read, send right to send; receipt and reminder also need POS view and the sale's shop in scope; client_uuid makes a send safe to retry (sent once).
