@@ -1,24 +1,42 @@
 <?php
 /**
  * app/constant/communication/sms.php — the company's SMS page (sms_plan.md phase 5).
- * Smart BMS: Comms → SMS. Smart POS: Settings → SMS (same page; Swahili customer texts by default).
- * Tabs: Overview (balance, request more SMS / own sender name) · Send · Bulk (core/sms_bulk.php) · Messages (own log) · Settings (events,
- * texts EN/SW, reminder days, staff alerts, customers who do not want SMS). The balance is never changed here.
+ * Smart BMS: Comms → SMS, every tab here, unchanged:
+ *   Overview (balance, request more SMS / own sender name) · Send · Bulk (core/sms_bulk.php) · Messages (own log) · Settings (events,
+ *   texts EN/SW, reminder days, staff alerts, customers who do not want SMS).
+ * Smart POS (retail and restaurant; core/sms_nav.php) is split in two:
+ *   - daily "SMS" menu item (this file): Overview (SMS left, sender) · Send · Bulk · Messages — any role given the SMS right;
+ *   - Settings → Admin → SMS Settings (app/constant/settings/sms_settings.php defines BMS_SMS_SETUP_PAGE and includes this
+ *     file): Sender name & SMS (requests) · Automatic messages — admin only, never granted.
+ * The balance is never changed here.
  */
 ob_start();
 require_once __DIR__ . '/../../../roots.php';
-autoEnforcePermission('sms_alerts');
+require_once ROOT_DIR . '/core/pos_nav.php';
+$setupPage = defined('BMS_SMS_SETUP_PAGE');
+$posMode = posSimpleModeEnabled();
+if ($setupPage) {
+    if (!isAdmin()) { header('Location: ' . getUrl('unauthorized')); exit; }
+    if (!$posMode) { header('Location: ' . getUrl('sms') . '?tab=settings'); exit; }   // Smart BMS keeps setup on its SMS page
+} else {
+    autoEnforcePermission('sms_alerts');
+}
 require_once ROOT_DIR . '/core/sms_company.php';
 global $pdo;
 
-$canSend = canCreate('sms_alerts');
-$canEdit = canEdit('sms_alerts');
-$tabs = ['overview' => ['bi-speedometer2', t('Overview')]];
-if ($canSend) $tabs['send'] = ['bi-send', t('Send SMS')];
-if ($canSend) $tabs['bulk'] = ['bi-people', t('Bulk SMS')];
-$tabs['messages'] = ['bi-chat-left-text', t('Messages')];
-if ($canEdit) $tabs['settings'] = ['bi-sliders', t('Settings')];
-$tab = array_key_exists($_GET['tab'] ?? '', $tabs) ? (string)$_GET['tab'] : 'overview';
+$pageKey = $setupPage ? 'sms_settings' : 'sms';
+$canSend = !$setupPage && canCreate('sms_alerts');
+$canEdit = $setupPage || (!$posMode && canEdit('sms_alerts'));   // Smart POS: setup is only on the admin page
+if ($setupPage) {
+    $tabs = ['account' => ['bi-person-badge', t('Sender name & SMS')], 'settings' => ['bi-sliders', t('Automatic messages')]];
+} else {
+    $tabs = ['overview' => ['bi-speedometer2', t('Overview')]];
+    if ($canSend) $tabs['send'] = ['bi-send', t('Send SMS')];
+    if ($canSend) $tabs['bulk'] = ['bi-people', t('Bulk SMS')];
+    $tabs['messages'] = ['bi-chat-left-text', t('Messages')];
+    if ($canEdit) $tabs['settings'] = ['bi-sliders', t('Settings')];
+}
+$tab = array_key_exists($_GET['tab'] ?? '', $tabs) ? (string)$_GET['tab'] : array_key_first($tabs);
 
 $st = smsCompanyStatus();
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
@@ -63,6 +81,9 @@ $contextLabels = ['manual' => t('Sent by staff'), 'sale_receipt' => t('Sale rece
 foreach (smsEventCatalogue() as $k => $c) $contextLabels[$k] = t($c['label']);
 
 includeHeader();
+if ($setupPage) { require_once ROOT_DIR . '/includes/settings_admin_nav.php'; settingsAdminShellOpen('sms_settings'); }
+$pctLeft = $st['given'] > 0 ? max(0, min(100, (int)round($st['balance'] * 100 / max($st['given'], $st['balance'])))) : 0;
+$barTone = $st['balance'] <= 0 ? 'bg-danger' : ($st['low'] ? 'bg-warning' : 'bg-success');
 ?>
 <style>
     .sms-stat { background: #e7f0ff; border: 1px solid #b6ccfe; border-radius: 8px; padding: 12px; text-align: center; height: 100%; }
@@ -74,19 +95,19 @@ includeHeader();
 
 <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
     <div>
-        <h4 class="mb-0 fw-bold text-primary"><i class="bi bi-chat-dots me-1"></i> <?= t('SMS') ?></h4>
-        <div class="text-muted small"><?= t('Send SMS to your customers. Each SMS is paid from your SMS balance.') ?></div>
+        <h4 class="mb-0 fw-bold text-primary"><i class="bi bi-chat-dots me-1"></i> <?= $setupPage ? t('SMS Settings') : t('SMS') ?></h4>
+        <div class="text-muted small"><?= $setupPage ? t('Your sender name, getting more SMS, and which messages go to customers automatically.') : t('Send SMS to your customers. Each SMS is paid from your SMS balance.') ?></div>
     </div>
 </div>
 
 <ul class="nav nav-tabs mb-3">
     <?php foreach ($tabs as $k => [$ic, $lbl]): ?>
-    <li class="nav-item"><a class="nav-link<?= $tab === $k ? ' active' : '' ?>" href="<?= $e(getUrl('sms') . '?tab=' . $k) ?>"><i class="bi <?= $ic ?> me-1"></i><?= $e($lbl) ?></a></li>
+    <li class="nav-item"><a class="nav-link<?= $tab === $k ? ' active' : '' ?>" href="<?= $e(getUrl($pageKey) . '?tab=' . $k) ?>"><i class="bi <?= $ic ?> me-1"></i><?= $e($lbl) ?></a></li>
     <?php endforeach; ?>
 </ul>
 
 <?php if (!$st['available'] || !$st['enabled']): ?>
-<div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i> <?= $e($st['reason']) ?></div>
+<div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i> <?php if ($posMode && !$setupPage && $st['available']): ?><?= t('SMS are not switched on for your company yet.') ?><?php if (isAdmin()): ?> <a href="<?= $e(getUrl('sms_settings')) ?>"><?= t('Ask for SMS in SMS Settings') ?></a><?php endif; ?><?php else: ?><?= $e($st['reason']) ?><?php endif; ?></div>
 <?php elseif ($st['balance'] <= 0): ?>
 <div class="alert alert-danger small"><i class="bi bi-exclamation-octagon me-1"></i> <?= t('You have no SMS left. Messages will not go out until you get more.') ?></div>
 <?php elseif ($st['low']): ?>
@@ -96,16 +117,42 @@ includeHeader();
 <div class="alert alert-secondary small"><i class="bi bi-cone-striped me-1"></i> <?= t('Test mode: messages are accepted but not delivered to phones.') ?></div>
 <?php endif; ?>
 
-<?php if ($tab === 'overview'): ?>
+<?php if ($tab === 'overview' || $tab === 'account'): ?>
+<?php if ($tab === 'overview' && $posMode): ?>
+<div class="row g-2 mb-3">
+    <div class="col-12 col-md-6"><div class="sms-stat text-start">
+        <span class="small text-muted text-uppercase fw-semibold"><?= t('SMS left') ?></span>
+        <b id="smsBalance" class="fs-2 <?= $st['balance'] <= 0 ? 'text-danger' : ($st['low'] ? 'text-warning' : '') ?>"><?= $num($st['balance']) ?></b>
+        <div class="progress mt-1" style="height:8px" role="progressbar" aria-label="<?= $e(t('SMS left')) ?>" aria-valuenow="<?= $pctLeft ?>" aria-valuemin="0" aria-valuemax="100"><div class="progress-bar <?= $barTone ?>" style="width: <?= $pctLeft ?>%"></div></div>
+        <span class="small text-muted"><?= $num($st['month_parts']) ?> <?= t('sent this month') ?> · TSh <?= number_format($st['price'], 2) ?> <?= t('per SMS') ?></span>
+    </div></div>
+    <div class="col-12 col-md-6"><div class="sms-stat text-start">
+        <span class="small text-muted text-uppercase fw-semibold"><?= t('Messages come from') ?></span>
+        <b class="text-truncate"><?= $e($st['sender']) ?></b>
+        <span class="small text-muted"><?= $st['own_sender'] ? t('Your own sender name') : t('Shared sender name until your own is approved') ?></span>
+    </div></div>
+</div>
+<?php if (isAdmin()): ?>
+<p class="small mb-3"><i class="bi bi-gear me-1"></i><?= t('To get more SMS, ask for your own sender name or choose which messages go out automatically, open') ?> <a href="<?= $e(getUrl('sms_settings')) ?>"><?= t('SMS Settings') ?></a>.</p>
+<?php endif; ?>
+<?php elseif ($tab === 'overview'): ?>
 <div class="row g-2 mb-3">
     <div class="col-6 col-md-3"><div class="sms-stat"><b id="smsBalance"><?= $num($st['balance']) ?></b><span class="small text-muted"><?= t('SMS left') ?></span></div></div>
     <div class="col-6 col-md-3"><div class="sms-stat"><b><?= $num($st['month_parts']) ?></b><span class="small text-muted"><?= t('Sent this month') ?></span></div></div>
     <div class="col-6 col-md-3"><div class="sms-stat"><b>TSh <?= number_format($st['price'], 2) ?></b><span class="small text-muted"><?= t('Price per SMS') ?></span></div></div>
     <div class="col-6 col-md-3"><div class="sms-stat"><b class="text-truncate"><?= $e($st['sender']) ?></b><span class="small text-muted"><?= t('Messages come from') ?></span></div></div>
 </div>
+<?php elseif ($tab === 'account'): ?>
+<div class="row g-2 mb-3">
+    <div class="col-6 col-md-4"><div class="sms-stat"><b><?= $num($st['balance']) ?></b><span class="small text-muted"><?= t('SMS left') ?></span></div></div>
+    <div class="col-6 col-md-4"><div class="sms-stat"><b>TSh <?= number_format($st['price'], 2) ?></b><span class="small text-muted"><?= t('Price per SMS') ?></span></div></div>
+    <div class="col-12 col-md-4"><div class="sms-stat"><b class="text-truncate"><?= $e($st['sender']) ?></b><span class="small text-muted"><?= t('Messages come from') ?></span></div></div>
+</div>
+<?php endif; ?>
 <?php if (!$st['own_sender'] && $st['prefix'] !== ''): ?>
 <p class="small text-muted"><i class="bi bi-info-circle me-1"></i><?= t('Until your own sender name is approved, every message starts with') ?> <strong><?= $e($st['prefix']) ?></strong> <?= t('so customers know it is from you. Those letters are counted in the SMS.') ?></p>
 <?php endif; ?>
+<?php if ($tab === 'account' || !$posMode): ?>
 <div class="row g-3">
     <?php if ($canEdit && $st['available']): ?>
     <div class="col-12 col-lg-6">
@@ -165,6 +212,7 @@ includeHeader();
     </div>
     <?php endif; ?>
 </div>
+<?php endif; ?>
 
 <?php elseif ($tab === 'send'): ?>
 <div class="row g-3">
@@ -611,4 +659,5 @@ includeHeader();
     });
 })();
 </script>
+<?php if ($setupPage) settingsAdminShellClose(); ?>
 <?php includeFooter(); ?>

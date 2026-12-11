@@ -1397,6 +1397,8 @@ $routes = [
     'company_profile' => SETTINGS_DIR . '/company_profile.php',
     'company_profile.php' => SETTINGS_DIR . '/company_profile.php',
     'available_modules' => SETTINGS_DIR . '/available_modules.php',
+    // Smart POS: SMS setup (automatic messages, texts, sender name, getting SMS) — admin only (core/sms_nav.php).
+    'sms_settings' => SETTINGS_DIR . '/sms_settings.php',
     'available_modules.php' => SETTINGS_DIR . '/available_modules.php',
     'my_subscription' => SETTINGS_DIR . '/my_subscription.php',      // old link → redirects to subscription
     'my_subscription.php' => SETTINGS_DIR . '/my_subscription.php',

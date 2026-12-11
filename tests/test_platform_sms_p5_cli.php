@@ -38,7 +38,7 @@ ok(strpos($ss, 'save_sms') === false && strpos($ss, 'id="sms"') === false && str
 ok(strpos($src('includes/settings_admin_nav.php'), "'tab' => 'sms'") === false, 'Settings list links to the SMS page, not the old tab');
 $hd = $src('header.php');
 ok(substr_count($hd, "getUrl('sms')") === 3, 'menu: Comms (Smart BMS), Settings and phone drawer (Smart POS)');
-ok(strpos($hd, '$_set_sms_visible = posSimpleModeEnabled() && canView(\'sms_alerts\')') !== false, 'Smart POS sees SMS under Settings');
+ok(strpos($hd, '$_sms_daily_visible = smsNavDailyVisible();') !== false && strpos($hd, '$_set_sms_visible') === false, 'Smart POS: SMS is its own menu item (core/sms_nav.php), not under Settings');
 require_once "$root/core/feature_registry.php";
 ok(featureForPageKey('sms_alerts') === [], 'sms_alerts is always on (no module switch hides it; the super admin switch is the gate)', json_encode(featureForPageKey('sms_alerts')));
 
@@ -97,7 +97,8 @@ function sessionCode(string $who): string {
     if ($who === 'none') return '';
     $admin = $who === 'admin' ? 'true' : 'false';
     $perm = $who === 'viewer' ? "['sms_alerts' => ['view' => true, 'create' => false, 'edit' => false, 'delete' => false]]"
-          : ($who === 'sender' ? "['sms_alerts' => ['view' => true, 'create' => true, 'edit' => false, 'delete' => false]]" : '[]');
+          : ($who === 'sender' ? "['sms_alerts' => ['view' => true, 'create' => true, 'edit' => false, 'delete' => false]]"
+          : ($who === 'editor' ? "['sms_alerts' => ['view' => true, 'create' => true, 'edit' => true, 'delete' => false]]" : '[]'));
     $role = $who === 'admin' ? 1 : 987654;
     return "\$_SESSION['user_id'] = $UID; \$_SESSION['role_id'] = $role; \$_SESSION['is_admin'] = $admin; \$_SESSION['user_role'] = " . ($who === 'admin' ? "'Admin'" : "'Staff'") . ";
             \$_SESSION['first_name'] = 'P5'; \$_SESSION['last_name'] = 'Tester'; \$_SESSION['user_lang'] = 'en'; \$_SESSION['permissions'] = $perm;
@@ -130,6 +131,35 @@ function page(string $tab, string $who = 'admin'): string {
         \$_GET = ['tab' => '$tab'];
         include '$root/app/constant/communication/sms.php';
     ");
+}
+
+/** Settings → Admin → SMS Settings (Smart POS setup page). */
+function setupPage(string $tab, string $who = 'admin'): string {
+    global $root;
+    return asCompany("
+        \$_SERVER['REQUEST_METHOD'] = 'GET'; \$_SERVER['REQUEST_URI'] = '/sms_settings?tab=$tab';
+        require '$root/roots.php';
+        " . sessionCode($who) . "
+        \$_GET = ['tab' => '$tab'];
+        include '$root/app/constant/settings/sms_settings.php';
+    ");
+}
+/** pos_simple_mode in the company database: '1' Smart POS, '0' Smart BMS. Returns the value it had (null = none). */
+function setSmartPos(?string $v): ?string {
+    global $root;
+    $code = $v === null
+        ? "\$pdo->exec(\"DELETE FROM system_settings WHERE setting_key = 'pos_simple_mode'\");"
+        : "\$pdo->prepare(\"INSERT INTO system_settings (setting_key, setting_value) VALUES ('pos_simple_mode', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)\")->execute([" . var_export($v, true) . "]);";
+    $out = asCompany("require '$root/roots.php'; global \$pdo;
+        \$o = \$pdo->query(\"SELECT setting_value FROM system_settings WHERE setting_key = 'pos_simple_mode'\")->fetchColumn();
+        $code echo json_encode(\$o === false ? null : \$o);");
+    return json_decode(substr($out, (int)strrpos($out, "\n") ?: 0), true);
+}
+function navState(string $who = 'admin'): array {
+    global $root;
+    $j = json_decode(asCompany("require '$root/roots.php'; " . sessionCode($who) . " require_once '$root/core/pos_nav.php'; require_once '$root/core/sms_nav.php';
+        echo json_encode(['daily' => smsNavDailyVisible(), 'setup' => smsNavSetupKey()]);"), true);
+    return is_array($j) ? $j : ['daily' => null, 'setup' => null];
 }
 
 // Company facts and snapshot.
@@ -340,6 +370,37 @@ $o = page('overview', 'none');
 ok(strpos($o, 'smsBalance') === false, 'signed out: nothing is shown');
 $o = page('<script>');
 ok(strpos($o, '<script>"') === false && strpos($o, 'id="smsBalance"') !== false, 'an unknown tab falls back to Overview');
+
+section('Smart POS: daily SMS menu item, setup only in Settings → Admin (full BMS above is unchanged)');
+$nb = navState();
+ok($nb['daily'] === false && $nb['setup'] === 'sms', 'Smart BMS: no Smart POS SMS item; Settings → Admin keeps its SMS page', json_encode($nb));
+$posWas = setSmartPos('1');
+$CLEANUPS[] = function () use ($posWas) { setSmartPos($posWas); };
+$n = navState();
+ok($n['daily'] === true && $n['setup'] === 'sms_settings', 'Smart POS, SMS switched on: the SMS menu item shows; Settings → Admin opens SMS Settings', json_encode($n));
+ok(navState('viewer')['daily'] === true && navState('none')['daily'] === false, 'a role given the SMS view right sees it too; signed out does not');
+smsWalletSetEnabled($TID, false);
+ok(navState()['daily'] === false, 'SMS not switched on by the super admin: no SMS menu item');
+smsWalletSetEnabled($TID, true);
+$o = page('overview');
+ok(preg_match('#class="nav-link" href="[^"]*/sms"><i class="bi bi-chat-dots"></i> SMS</a>#', $o) === 1, 'the header has the SMS item (after Subscription)', '');
+ok(preg_match('#class="dropdown-item" href="[^"]*/sms"#', $o) === 0, 'and SMS is no longer in the Settings dropdown');
+ok(strpos($o, 'id="smsBalance"') !== false && strpos($o, 'progress-bar') !== false && strpos($o, 'Messages come from') !== false, 'daily Overview: SMS left with a bar, and the sender name');
+ok(strpos($o, 'id="topupForm"') === false && strpos($o, 'id="senderForm"') === false && strpos($o, 'tab=settings') === false, 'no requests and no Settings tab on the daily page');
+ok(strpos($o, 'sms_settings') !== false, 'the admin gets a link to SMS Settings');
+ok(strpos(page('settings'), 'id="settingsForm"') === false, '?tab=settings on the daily page falls back to Overview');
+// (the test user id is a real admin, and header.php re-reads the role, so only the setup form is checked here)
+ok(strpos(page('settings', 'editor'), 'id="settingsForm"') === false && strpos(page('overview', 'editor'), 'id="topupForm"') === false, 'a role with the edit right still gets no setup on the daily page in Smart POS');
+$o = setupPage('account');
+ok(strpos($o, 'id="topupForm"') !== false && strpos($o, 'id="senderForm"') !== false && strpos($o, 'SMS Settings') !== false, 'SMS Settings: get more SMS and the sender name', '');
+ok(strpos($o, 'data-sa-key="sms_settings"') !== false && strpos($o, 'id="sendForm"') === false, 'it sits in the Settings → Admin list; no sending there');
+$o = setupPage('settings');
+ok(strpos($o, 'id="settingsForm"') !== false && strpos($o, 'tpl_credit_reminder_sw') !== false && strpos($o, 'oo_customer') !== false, 'SMS Settings: automatic messages, texts, no-SMS list');
+ok(strpos(setupPage('settings', 'editor'), 'id="settingsForm"') === false, 'not for anyone but an admin, even with the edit right');
+$r = api(['action' => 'save_settings', 'lang' => 'sw', 'reminder_days' => '7'], 'editor');
+ok($r['code'] === 403, 'the setup actions refuse a non-admin in Smart POS', json_encode($r));
+setSmartPos($posWas);
+ok(strpos(setupPage('settings'), 'id="settingsForm"') === false, 'Smart BMS: SMS Settings sends you to the SMS page (setup stays there)');
 
 section('Company log scope');
 $log = json_decode(asCompany("require '$root/roots.php'; require '$root/core/sms_company.php'; " . sessionCode('sender') . " global \$pdo;
