@@ -399,8 +399,37 @@ ok(strpos($o, 'id="settingsForm"') !== false && strpos($o, 'tpl_credit_reminder_
 ok(strpos(setupPage('settings', 'editor'), 'id="settingsForm"') === false, 'not for anyone but an admin, even with the edit right');
 $r = api(['action' => 'save_settings', 'lang' => 'sw', 'reminder_days' => '7'], 'editor');
 ok($r['code'] === 403, 'the setup actions refuse a non-admin in Smart POS', json_encode($r));
+
+section('Smart POS: credit reminder, receipt, Messaging & Reminders');
+$render = function (string $uri, array $get, string $file) use ($root) {
+    return asCompany("\$_SERVER['REQUEST_METHOD'] = 'GET'; \$_SERVER['REQUEST_URI'] = " . var_export($uri, true) . ";
+        require '$root/roots.php'; " . sessionCode('admin') . " \$_GET = " . var_export($get, true) . "; include '$root/$file';");
+};
+// The value passed to PosCreditAging.init (CLI has no HTTP_HOST, so buildUrl may print a notice before it).
+$smsCfg = function (string $html): string { $i = strpos($html, 'smsReminder: '); $j = $i === false ? false : strpos($html, 'filters:', $i); return $i === false || $j === false ? '' : substr($html, $i, $j - $i); };
+$cc = $render('/credit-customers', [], 'app/bms/pos/pos_credit_customers.php');
+ok(preg_match('#\{"url":"[^"]*credit_reminder\.php","csrf":"[^"]+"\}#', $smsCfg($cc)) === 1 && strpos($cc, 'Send SMS reminder') !== false, 'Credit customers: each row offers "Send SMS reminder"', $smsCfg($cc));
+$saleId = (int)trim(asCompany("require '$root/roots.php'; global \$pdo; echo (int)\$pdo->query('SELECT sale_id FROM pos_sales ORDER BY sale_id DESC LIMIT 1')->fetchColumn();"));
+if ($saleId > 0) {
+    $rc = $render('/print_receipt?id=' . $saleId, ['id' => (string)$saleId], 'api/pos/print_receipt.php');
+    ok(strpos($rc, 'id="smsReceiptForm"') !== false && strpos($rc, 'smsReceiptOpen()') !== false && strpos($rc, 'Send this receipt by SMS to which phone number') === false, 'the receipt has "Send by SMS" as a small form, no pop-up', substr($rc, 0, 300));
+}
+$mods = json_decode(asCompany("require '$root/roots.php'; " . sessionCode('admin') . " require_once '$root/core/module_requests.php';
+    echo json_encode(['keys' => array_column(listAvailableModulesForTenant(bmsCurrentTenantId()), 'key'), 'hidden' => moduleHiddenForProduct('communication'),
+                      'req' => createModuleRequest((int)bmsCurrentTenantId(), 'communication', 1, 'p5 test')]);"), true);
+ok(is_array($mods) && !in_array('communication', $mods['keys'], true) && $mods['hidden'] === true && in_array('sales', $mods['keys'], true), 'Available Modules: Messaging & Reminders is not offered to Smart POS', json_encode($mods));
+ok(is_array($mods) && $mods['req']['ok'] === false && stripos((string)$mods['req']['error'], 'Smart POS') !== false, 'and cannot be requested');
+smsWalletSetEnabled($TID, false);
+$cc = $render('/credit-customers', [], 'app/bms/pos/pos_credit_customers.php');
+ok(strpos($smsCfg($cc), 'null') !== false && strpos($smsCfg($cc), 'credit_reminder') === false, 'SMS not switched on: no SMS reminder on credit customers', $smsCfg($cc));
+if ($saleId > 0) ok(strpos($render('/print_receipt?id=' . $saleId, ['id' => (string)$saleId], 'api/pos/print_receipt.php'), 'id="smsReceiptForm"') === false, 'and no "Send by SMS" on the receipt');
+smsWalletSetEnabled($TID, true);
 setSmartPos($posWas);
 ok(strpos(setupPage('settings'), 'id="settingsForm"') === false, 'Smart BMS: SMS Settings sends you to the SMS page (setup stays there)');
+$mods = json_decode(asCompany("require '$root/roots.php'; " . sessionCode('admin') . " require_once '$root/core/module_requests.php';
+    echo json_encode(array_column(listAvailableModulesForTenant(bmsCurrentTenantId()), 'description', 'key'));"), true);
+ok(is_array($mods) && isset($mods['communication']) && stripos($mods['communication'], 'SMS') === false, 'Smart BMS still offers Messaging & Reminders, described without SMS', json_encode($mods['communication'] ?? null));
+
 
 section('Company log scope');
 $log = json_decode(asCompany("require '$root/roots.php'; require '$root/core/sms_company.php'; " . sessionCode('sender') . " global \$pdo;

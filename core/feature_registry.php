@@ -420,7 +420,9 @@ if (!function_exists('bmsFeatureRegistry')) {
             ],
             'communication' => [
                 'label'       => 'Messaging & Reminders',
-                'description' => 'In-app message center, notification center, email templates, SMS alerts, payment reminders and collection letters.',
+                // SMS is not part of this module (switched on per company by the super admin, sms_plan.md B7), and
+                // payment reminders / collection letters have no page yet — the description lists only what it gives.
+                'description' => 'In-app message center, notification center and email templates.',
                 'default'     => true,
                 'sort_order'  => 120,
                 'page_keys'   => [

@@ -62,7 +62,8 @@ ok($after('api/account/approve_invoice.php', 'smsInvoiceIssued('), 'invoice issu
 ok(substr_count($src('api/restaurant/online_orders.php'), 'smsOnlineOrderEvent(') === 2 && substr_count($src('api/stock/shop_online_orders.php'), 'smsOnlineOrderEvent(') === 2, 'online orders: accepted + ready, restaurant and shop');
 ok(strpos($src('cron/sms_worker.php'), 'smsEventsScan($pdo)') !== false, 'the worker runs the reminder scan');
 ok(strpos($src('core/notify.php'), "'notif:' . \$eventKey") !== false && strpos($src('core/notify.php'), 'notifSmsAllowed($pdo)') !== false, 'notifications have an SMS channel behind the company switch');
-ok(strpos($src('api/pos/print_receipt.php'), 'smsReceipt()') !== false && strpos($src('api/pos/print_receipt.php'), "canCreate('sms_alerts')") !== false, 'the sale record has "Send by SMS" for people allowed to send');
+ok(strpos($src('api/pos/print_receipt.php'), 'smsReceiptOpen()') !== false && strpos($src('api/pos/print_receipt.php'), "canCreate('sms_alerts') && smsNavSwitchedOn()") !== false
+   && strpos($src('api/pos/print_receipt.php'), 'Send this receipt by SMS to which phone number') === false, 'the sale record has "Send by SMS" (a small form, no pop-up) for people allowed to send, once SMS is switched on');
 
 section('Helpers');
 ok(smsMoney(12500) === '12,500' && smsMoney(12500.5) === '12,500.50' && smsMoney('7') === '7', 'money: whole shillings without decimals');

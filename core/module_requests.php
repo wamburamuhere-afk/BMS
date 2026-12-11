@@ -79,6 +79,7 @@ if (!function_exists('listAvailableModulesForTenant')) {
 
         $out = [];
         foreach ($registry as $key => $def) {
+            if (moduleHiddenForProduct($key)) continue;   // not part of this product (Smart POS): never offered
             $active = tenantFeatureEnabled($key);
             $requires = [];
             if (!$active) {
@@ -99,6 +100,20 @@ if (!function_exists('listAvailableModulesForTenant')) {
         }
         usort($out, fn($a, $b) => ($registry[$a['key']]['sort_order'] ?? 0) <=> ($registry[$b['key']]['sort_order'] ?? 0));
         return $out;
+    }
+}
+
+if (!function_exists('moduleHiddenForProduct')) {
+    /**
+     * Modules a company cannot use in its product, so they are never offered on Available Modules nor requestable.
+     * Smart POS (retail and restaurant) has no Communication menu at all: "Messaging & Reminders" would add nothing it
+     * can see (its SMS is the separate "SMS" item, core/sms_nav.php).
+     */
+    function moduleHiddenForProduct(string $featureKey): bool
+    {
+        if ($featureKey !== 'communication') return false;
+        if (!function_exists('posSimpleModeEnabled') && is_file(__DIR__ . '/pos_nav.php')) require_once __DIR__ . '/pos_nav.php';
+        return function_exists('posSimpleModeEnabled') && posSimpleModeEnabled();
     }
 }
 
@@ -132,6 +147,7 @@ if (!function_exists('createModuleRequest')) {
 
         $registry = bmsFeatureRegistry();
         if (!isset($registry[$featureKey])) return $fail('Unknown module.');
+        if (moduleHiddenForProduct($featureKey)) return $fail('This module is not part of Smart POS.');
 
         $t = getTenant($tenantId);
         if (!$t) return $fail('Tenant not found.');
