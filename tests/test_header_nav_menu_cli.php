@@ -118,6 +118,11 @@ function normNav(string $html): string
 {
     $html = preg_replace('/<!--.*?-->/s', '', $html);
     $html = str_replace(' data-nav-companion', '', $html);
+    // Phone-only additions (mobile_sidebar_only): every full BMS header carries the side-menu attributes and the
+    // Settings › Admin items for the phone drawer; hidden on desktop, so they are not part of this comparison.
+    $html = preg_replace('/ data-nav-group="[^"]*"/', '', $html);
+    $html = preg_replace('#<li class="bms-sa-phone">.*?</li>#s', '', $html);
+    $html = str_replace('<li class="bms-sa-desk">', '<li>', $html);
     $html = preg_replace('/\s+/', ' ', $html);
     return trim(preg_replace(['/>\s+/', '/\s+</'], ['>', '<'], $html));
 }
@@ -126,6 +131,7 @@ function normNav(string $html): string
 function directLinks(string $nav): array
 {
     $out = [];
+    $nav = preg_replace('/ data-nav-group="[^"]*"/', '', $nav);   // phone side-menu attribute (mobile_sidebar_only)
     preg_match_all('/<li class="nav-item">\s*<a class="nav-link" href="([^"]*)">(.*?)<\/a>/s', $nav, $m, PREG_SET_ORDER);
     foreach ($m as $a) $out[trim(strip_tags($a[2]))] = $a[1];
     return $out;
