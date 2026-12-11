@@ -11,10 +11,12 @@
  *  - COMPANY SYNC: each company's worker run copies the outcome back to its own sms_outbox (a waiting row becomes
  *    sent or failed; delivery_status filled), so the company's Messages tab shows it (smsOutboxSyncFromWallet).
  *  - RECONCILIATION (once a day): the fall of NextSMS's balance since the last check (plus NextSMS top-ups recorded
- *    in between) against what BMS recorded sending LIVE. A gap above the tolerance alerts the super admin.
- *    LMS and Vikundi share the account: their sending shows as a gap — set the tolerance accordingly.
- *  - STOCK (once a day): NextSMS balance unreadable, oversold (companies hold more than NextSMS has), or free stock
- *    low → one alert.
+ *    in between) against what BMS recorded sending LIVE. The account is shared (other systems, resale), so a fall
+ *    larger than BMS's record is normal: it is shown as "used outside BMS", never alerted. Only a fall SMALLER than
+ *    BMS recorded (by more than the tolerance) alerts: BMS charged companies for SMS NextSMS did not charge, or a
+ *    top-up was not recorded here.
+ *  - STOCK (once a day): NextSMS balance unreadable, NextSMS holding less than BMS's remaining allocation (not
+ *    covered), or SMS free in the BMS allocation below the alert level → one alert.
  *
  * Run by cron/sms_status.php (every 5 minutes; reconciliation and stock once a day). Never throws.
  */
@@ -228,7 +230,8 @@ if (!function_exists('smsOutboxSyncFromWallet')) {
 if (!function_exists('smsReconcile')) {
     /**
      * Compare NextSMS's balance with what BMS recorded, since the last check (the first run only takes a snapshot).
-     * Once a day unless $force. Stores the day's row in sms_reconciliations; alerts when |gap| > tolerance.
+     * Once a day unless $force. Stores the day's row in sms_reconciliations. gap = fall − BMS recorded: positive is
+     * SMS used outside BMS on the shared account (normal, not alerted); an alert only when gap < −tolerance.
      */
     function smsReconcile(bool $force = false): array
     {
@@ -257,7 +260,7 @@ if (!function_exists('smsReconcile')) {
             $fall = round((float)$snap['balance'] + $topups - (float)$bal['amount'], 2);
             $gap = round($fall - $recorded, 2);
             $tol = (float)smsWalletSetting('sms_reconcile_tolerance');
-            $alert = abs($gap) > $tol;
+            $alert = $gap < -$tol;
             $ctl->prepare('INSERT INTO sms_reconciliations (day, period_from, period_to, opening_balance, topups, closing_balance, provider_fall, recorded_cost, gap, alerted)
                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                            ON DUPLICATE KEY UPDATE period_from = VALUES(period_from), period_to = VALUES(period_to), opening_balance = VALUES(opening_balance),
@@ -265,11 +268,10 @@ if (!function_exists('smsReconcile')) {
                                                    recorded_cost = VALUES(recorded_cost), gap = VALUES(gap), alerted = VALUES(alerted)')
                 ->execute([$today, $from, $now, (float)$snap['balance'], $topups, (float)$bal['amount'], $fall, $recorded, $gap, $alert ? 1 : 0]);
             if ($alert) {
-                smsPlatformAlert('SMS reconciliation: unexplained difference of TZS ' . number_format($gap, 2),
+                smsPlatformAlert('SMS reconciliation: NextSMS charged TZS ' . number_format(-$gap, 2) . ' less than BMS recorded',
                     'Since ' . $from . ' NextSMS\'s balance fell by TZS ' . number_format($fall, 2) . ' (top-ups recorded: TZS ' . number_format($topups, 2)
                     . '), while BMS recorded TZS ' . number_format($recorded, 2) . ' of live SMS. '
-                    . ($gap > 0 ? 'More was spent than BMS sent: LMS or Vikundi on the same account, a send BMS did not record, or a NextSMS charge.'
-                                : 'Less was spent than BMS recorded: a top-up not recorded here, or a NextSMS refund.'));
+                    . 'Likely a NextSMS top-up that was not recorded here, or a NextSMS refund. Check the NextSMS statement.');
             }
             $st = $ctl->prepare('SELECT * FROM sms_reconciliations WHERE day = ?');
             $st->execute([$today]);
@@ -284,9 +286,10 @@ if (!function_exists('smsReconcile')) {
 
 if (!function_exists('smsStockCheck')) {
     /**
-     * Once a day (unless $force): one alert when NextSMS's balance cannot be read, when companies and the reserve
-     * hold more SMS than NextSMS has (oversold), or when the free stock is below the platform setting
-     * sms_free_stock_alert (default 1000 SMS). Returns ['state' => ok|low|oversold|unreadable|skipped, 'free' => ?int].
+     * Once a day (unless $force): one alert when NextSMS's balance cannot be read, when NextSMS holds fewer SMS than
+     * BMS still has from its allocation (not covered: other systems used them), or when the SMS free in the BMS
+     * allocation are below sms_free_stock_alert (default 1000; only once something has been allocated).
+     * Returns ['state' => ok|low|uncovered|unreadable|skipped, 'free' => ?int].
      */
     function smsStockCheck(bool $force = false): array
     {
@@ -295,20 +298,23 @@ if (!function_exists('smsStockCheck')) {
             if (!$force && smsPlatformSettingGet('sms_stock_check_day') === $today) return ['state' => 'skipped', 'free' => null];
             smsPlatformSettingPut('sms_stock_check_day', $today);
             $stock = smsWalletFreeStock(smsProviderBalanceCached(0, true));
-            if ($stock['free'] === null) {
+            if ($stock['provider_parts'] === null) {
                 smsPlatformAlert('NextSMS balance cannot be read', 'The daily stock check could not read the NextSMS balance, so no SMS can be given until it can. Check the server file and NextSMS.');
                 return ['state' => 'unreadable', 'free' => null];
             }
             $min = (int)(smsPlatformSettingGet('sms_free_stock_alert') ?? '');
             $min = $min > 0 ? $min : 1000;
-            $detail = 'NextSMS holds ' . number_format((int)$stock['provider_parts']) . ' SMS; companies hold ' . number_format($stock['companies'])
-                    . ', the reserve ' . number_format($stock['reserve']) . ', kept for LMS and Vikundi ' . number_format($stock['others']) . '.';
-            if ($stock['free'] < 0) {
-                smsPlatformAlert('SMS oversold: top up NextSMS', 'Companies and the reserve hold ' . number_format(-$stock['free']) . ' SMS more than NextSMS has. ' . $detail);
-                return ['state' => 'oversold', 'free' => $stock['free']];
+            $detail = 'NextSMS holds ' . number_format((int)$stock['provider_parts']) . ' SMS; BMS still has ' . number_format(max(0, $stock['bms_remaining']))
+                    . ' of its allocation (companies ' . number_format($stock['companies']) . ', reserve ' . number_format($stock['reserve'])
+                    . ', free ' . number_format($stock['free']) . ').';
+            if ($stock['short'] > 0) {
+                smsPlatformAlert('SMS allocation not covered: top up NextSMS', 'NextSMS holds ' . number_format($stock['short'])
+                    . ' SMS fewer than BMS still has from its allocation (other systems on the account used them). '
+                    . 'No more SMS can be given until NextSMS is topped up. ' . $detail);
+                return ['state' => 'uncovered', 'free' => $stock['free']];
             }
-            if ($stock['free'] < $min) {
-                smsPlatformAlert('SMS stock low: ' . number_format($stock['free']) . ' free', 'Only ' . number_format($stock['free']) . ' SMS are free to give (alert below ' . number_format($min) . '). ' . $detail);
+            if ($stock['allocated'] > 0 && $stock['free'] < $min) {
+                smsPlatformAlert('SMS stock low: ' . number_format($stock['free']) . ' free', 'Only ' . number_format($stock['free']) . ' SMS are free to give in the BMS allocation (alert below ' . number_format($min) . '). Allocate more SMS to BMS. ' . $detail);
                 return ['state' => 'low', 'free' => $stock['free']];
             }
             return ['state' => 'ok', 'free' => $stock['free']];

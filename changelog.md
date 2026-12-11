@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-11 — Platform SMS: the BMS allocation (replaces "SMS kept for LMS and Vikundi")
+- Files: scripts/setup_control_db.php (new control table sms_allocations), core/sms_wallet.php, core/sms_admin.php, core/sms_delivery.php, core/sms_bundles.php, actions/superadmin_sms.php, app/superadmin/sms.php, cron/sms_status.php, tests/_sms_alloc_helper.php (new), tests/test_platform_sms_allocation_cli.php (new), tests/test_platform_sms_p2/p3/p4/p5/p6/p7/p8/p9/p10_cli.php
+- The NextSMS account is shared (other systems, resale), so BMS no longer treats the whole account as its own. The super admin allocates SMS to BMS ("Allocate to BMS"); companies and the reserve are given SMS only from what is free in that allocation. An allocation is refused when NextSMS's live balance cannot be read, or when BMS would then hold more than NextSMS has. Unused SMS can be given back ("Return to NextSMS", needs a note; only SMS not yet given). Append-only lines keep the NextSMS balance at that moment, who and a reference; Allocation history on the Overview; both logged in the super admin action log.
+- Figures: allocated (all time) − sent = BMS has left; allocated − given = free to give; NextSMS SMS − BMS has left = not allocated to BMS. When other systems use NextSMS below what BMS still has, the page shows "NextSMS short of the BMS allocation" in red and nothing more is given until NextSMS is topped up (paid-invoice SMS bundles are retried automatically then).
+- Refresh NextSMS balance now says what NextSMS holds, what BMS has left and free to give, and what is not allocated to BMS, then reloads the page.
+- Removed the "SMS kept for LMS and Vikundi" setting and figure (sms_other_systems_share is no longer read; an old saved value is ignored).
+- Daily checks: the stock alert is "BMS allocation not covered" (was "oversold") and "low" counts only SMS free in the allocation (and only once something is allocated). Reconciliation no longer alerts when NextSMS fell more than BMS sent — that is other systems on the shared account, shown as "Used outside BMS"; it alerts only when NextSMS charged less than BMS recorded, beyond the tolerance.
+- Swahili for the super admin SMS page (whole page, these texts included) stays on the pending Swahili list.
+- Deploy: setup_control_db.php creates sms_allocations. Nothing is allocated at first, so after deploy the super admin must allocate SMS to BMS before giving any.
+
 ## 2026-12-10 — Digital Stamp: real size, true ink colour, sharpness check, print test, gear menu fix
 - Files: header.php, core/stamp_cleaner.php, core/digital_stamp_engine.php, core/digital_stamp.php, app/constant/document/digital_stamp_library.php, lang/sw.php, tests/test_digital_stamp_cli.php, tests/test_digital_stamp_engine_cli.php
 - Gear ⚙ menu on Stamp Library cards no longer closes the moment it opens: the "close dropdowns on outside click" handler in header.php now treats any [data-bs-toggle="dropdown"] as the toggle, not only .dropdown-toggle.

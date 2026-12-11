@@ -1006,6 +1006,25 @@ try {
             KEY `idx_sl_reference` (`reference`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
     ");
+    // The BMS allocation (core/sms_wallet.php): how many of the shared NextSMS account's SMS are set aside for BMS.
+    // NextSMS also serves other systems and resale, so BMS never treats the whole account as its own: it gives companies
+    // only what is allocated here. Append-only: allocate +parts, return -parts. The NextSMS balance read at that moment
+    // is kept with each line, so every allocation can be checked later.
+    $admin->exec("
+        CREATE TABLE IF NOT EXISTS `{$controlDb}`.`sms_allocations` (
+            `id`             BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            `type`           ENUM('allocate','return') NOT NULL,
+            `parts`          INT             NOT NULL,
+            `provider_tzs`   DECIMAL(12,2)   NULL,
+            `provider_parts` INT             NULL,
+            `reference`      VARCHAR(100)    NULL,
+            `note`           VARCHAR(300)    NULL,
+            `created_by`     VARCHAR(191)    NULL,
+            `created_at`     DATETIME        NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (`id`),
+            KEY `idx_sa_created` (`created_at`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
+    ");
     // One row per company message (the company's sms_outbox id): a retry finds it and never charges twice.
     // Numbers masked; texts never stored here.
     $admin->exec("
@@ -1102,7 +1121,7 @@ try {
             KEY `idx_sr_tenant` (`tenant_id`, `status`)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
     ");
-    say('  · platform SMS tables ready (sms_accounts, sms_ledger, sms_messages, sms_notices, sms_reconciliations, sms_requests)');
+    say('  · platform SMS tables ready (sms_accounts, sms_allocations, sms_ledger, sms_messages, sms_notices, sms_reconciliations, sms_requests)');
     // One row per company + alert already sent, so each rings once.
     $admin->exec("
         CREATE TABLE IF NOT EXISTS `{$controlDb}`.`tenant_activity_alerts` (

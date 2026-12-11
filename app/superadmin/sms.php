@@ -98,11 +98,18 @@ $kindLabels = ['essential' => t('Login code'), 'test' => t('Test'), 'manual' => 
     <div class="alert alert-info small"><i class="bi bi-info-circle me-1"></i> <?= t('Test mode: NextSMS accepts messages but delivers nothing and charges nothing. Set mode to "live" in the server file to send for real.') ?></div>
     <?php endif; ?>
 
-<?php if ($tab === 'overview'): ?>
+<?php if ($tab === 'overview'): $st = $ov['stock']; ?>
+    <?php if ($st['short'] > 0): ?>
+    <div class="alert alert-danger small"><i class="bi bi-exclamation-octagon me-1"></i> <?= $h(sprintf(t('NextSMS holds %s SMS fewer than BMS still has from its allocation (other systems on the account used them). No more SMS can be given until NextSMS is topped up.'), $num($st['short']))) ?></div>
+    <?php elseif ($ov['configured'] && $st['allocated'] <= 0): ?>
+    <div class="alert alert-warning small"><i class="bi bi-box-arrow-in-down me-1"></i> <?= t('No SMS are allocated to BMS yet. Allocate SMS from NextSMS to BMS before giving any to companies.') ?></div>
+    <?php endif; ?>
     <div class="row g-2 mb-3">
-        <div class="col-6 col-md-3"><div class="stat"><b><?= $ov['provider_tzs'] === null ? '—' : $h($tzs($ov['provider_tzs'])) ?></b><span class="small text-muted"><?= t('NextSMS balance') ?></span></div></div>
-        <div class="col-6 col-md-3"><div class="stat"><b><?= $ov['stock']['free'] === null ? '—' : $num($ov['stock']['free']) ?></b><span class="small text-muted"><?= t('SMS free to give') ?></span></div></div>
-        <div class="col-6 col-md-3"><div class="stat"><b><?= $num($ov['stock']['companies']) ?></b><span class="small text-muted"><?= t('SMS held by companies') ?></span></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><b><?= $st['provider_parts'] === null ? '—' : $num($st['provider_parts']) ?></b><span class="small text-muted"><?= t('NextSMS holds (SMS)') ?><?= $ov['provider_tzs'] === null ? '' : ' · ' . $h($tzs($ov['provider_tzs'])) ?></span></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><b><?= $num(max(0, $st['bms_remaining'])) ?></b><span class="small text-muted"><?= t('BMS has left (allocated, not yet sent)') ?></span></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><b><?= $num($st['free']) ?></b><span class="small text-muted"><?= t('Free to give in BMS') ?></span></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><b<?= $st['short'] > 0 ? ' class="text-danger"' : '' ?>><?= $st['outside'] === null ? '—' : ($st['short'] > 0 ? '−' . $num($st['short']) : $num($st['outside'])) ?></b><span class="small text-muted"><?= $st['short'] > 0 ? t('NextSMS short of the BMS allocation') : t('NextSMS not allocated to BMS') ?></span></div></div>
+        <div class="col-6 col-md-3"><div class="stat"><b><?= $num($st['companies']) ?></b><span class="small text-muted"><?= t('SMS held by companies') ?></span></div></div>
         <div class="col-6 col-md-3"><div class="stat"><b><?= (int)$ov['companies_on'] ?></b><span class="small text-muted"><?= t('Companies with SMS on') ?></span></div></div>
         <div class="col-6 col-md-3"><div class="stat"><b><?= $num($ov['month_parts']) ?></b><span class="small text-muted"><?= t('SMS sent this month') ?></span></div></div>
         <div class="col-6 col-md-3"><div class="stat"><b><?= $h($tzs($ov['month_sales'])) ?></b><span class="small text-muted"><?= t('Charged to companies this month') ?></span></div></div>
@@ -126,18 +133,23 @@ $kindLabels = ['essential' => t('Login code'), 'test' => t('Test'), 'manual' => 
         </div>
         <div class="col-12 col-lg-6">
             <div class="card panel-card h-100">
-                <div class="card-header"><i class="bi bi-box-seam text-primary me-1"></i> <?= t('Stock') ?></div>
+                <div class="card-header"><i class="bi bi-box-seam text-primary me-1"></i> <?= t('BMS allocation') ?></div>
                 <div class="card-body">
                     <table class="table table-sm kv mb-2">
-                        <tr><td><?= t('NextSMS holds (SMS at cost)') ?></td><td><?= $ov['stock']['provider_parts'] === null ? '—' : $num($ov['stock']['provider_parts']) ?></td></tr>
-                        <tr><td><?= t('Given to companies, not yet used') ?></td><td><?= $num($ov['stock']['companies']) ?></td></tr>
-                        <tr><td><?= t('Platform reserve (owner notices)') ?></td><td><?= $num($ov['reserve']) ?> · <?= t('used this month') ?> <?= $num($ov['reserve_used']) ?> / <?= $ov['reserve_cap'] > 0 ? $num($ov['reserve_cap']) : t('none allowed') ?></td></tr>
-                        <tr><td><?= t('Kept for LMS and Vikundi') ?></td><td><?= $num($ov['stock']['others']) ?></td></tr>
-                        <tr><td class="fw-semibold"><?= t('Free to give') ?></td><td class="fw-semibold"><?= $ov['stock']['free'] === null ? '—' : $num($ov['stock']['free']) ?></td></tr>
+                        <tr><td><?= t('NextSMS holds (whole account, SMS at cost)') ?></td><td><?= $st['provider_parts'] === null ? '—' : $num($st['provider_parts']) ?></td></tr>
+                        <tr><td><?= t('Allocated to BMS, not yet sent') ?></td><td class="fw-semibold"><?= $num(max(0, $st['bms_remaining'])) ?></td></tr>
+                        <tr><td class="ps-3">— <?= t('given to companies, not yet used') ?></td><td><?= $num($st['companies']) ?></td></tr>
+                        <tr><td class="ps-3">— <?= t('platform reserve (owner notices)') ?></td><td><?= $num($ov['reserve']) ?> · <?= t('used this month') ?> <?= $num($ov['reserve_used']) ?> / <?= $ov['reserve_cap'] > 0 ? $num($ov['reserve_cap']) : t('none allowed') ?></td></tr>
+                        <?php if ($st['holding'] > 0): ?><tr><td class="ps-3">— <?= t('held for messages waiting for NextSMS') ?></td><td><?= $num($st['holding']) ?></td></tr><?php endif; ?>
+                        <tr><td class="ps-3 fw-semibold">— <?= t('free to give') ?></td><td class="fw-semibold"><?= $num($st['free']) ?></td></tr>
+                        <tr><td><?= $st['short'] > 0 ? t('NextSMS short of the BMS allocation') : t('NextSMS not allocated to BMS (other systems, resale)') ?></td><td class="<?= $st['short'] > 0 ? 'text-danger fw-semibold' : '' ?>"><?= $st['outside'] === null ? '—' : ($st['short'] > 0 ? '−' . $num($st['short']) : $num($st['outside'])) ?></td></tr>
+                        <tr><td><?= t('Allocated in total / sent by BMS') ?></td><td><?= $num($st['allocated']) ?> / <?= $num($st['used']) ?></td></tr>
                         <tr><td><?= t('Given this month') ?></td><td><?= $num($ov['month_given']) ?> SMS · <?= $h($tzs($ov['month_given_tzs'])) ?></td></tr>
                     </table>
                     <div class="d-flex gap-2 flex-wrap">
-                        <button type="button" class="btn btn-sm btn-primary js-give" data-id="0" data-name="<?= $h(t('Platform reserve')) ?>" data-price="<?= $h($settings['sms_cost_per_part']) ?>"><i class="bi bi-plus-circle me-1"></i> <?= t('Fund the reserve') ?></button>
+                        <button type="button" class="btn btn-sm btn-primary js-alloc" data-type="allocate"<?= $ov['configured'] ? '' : ' disabled' ?>><i class="bi bi-box-arrow-in-down me-1"></i> <?= t('Allocate to BMS') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-primary js-alloc" data-type="return"<?= $st['free'] > 0 ? '' : ' disabled' ?>><i class="bi bi-box-arrow-up me-1"></i> <?= t('Return to NextSMS') ?></button>
+                        <button type="button" class="btn btn-sm btn-outline-primary js-give" data-id="0" data-name="<?= $h(t('Platform reserve')) ?>" data-price="<?= $h($settings['sms_cost_per_part']) ?>"><i class="bi bi-plus-circle me-1"></i> <?= t('Fund the reserve') ?></button>
                         <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#topupModal"><i class="bi bi-receipt me-1"></i> <?= t('Record a NextSMS top-up') ?></button>
                         <button type="button" class="btn btn-sm btn-outline-primary js-history" data-id="0" data-name="<?= $h(t('Platform reserve')) ?>"><i class="bi bi-clock-history me-1"></i> <?= t('Reserve history') ?></button>
                     </div>
@@ -145,16 +157,42 @@ $kindLabels = ['essential' => t('Login code'), 'test' => t('Test'), 'manual' => 
             </div>
         </div>
     </div>
+    <div class="card panel-card mt-3">
+        <div class="card-header"><i class="bi bi-journal-arrow-down text-primary me-1"></i> <?= t('Allocation history') ?></div>
+        <div class="card-body">
+            <p class="small text-muted"><?= t('Every allocation from NextSMS to BMS and every return, with the NextSMS balance at that moment. Nothing here is ever edited: a mistake is corrected with a return.') ?></p>
+            <?php if (!$ov['allocations']): ?>
+            <p class="text-muted mb-0"><?= t('Nothing allocated yet.') ?></p>
+            <?php else: ?>
+            <div class="table-responsive"><table class="table table-sm align-middle mb-0" id="allocTable">
+                <thead class="table-dark"><tr><th><?= t('Date') ?></th><th><?= t('Type') ?></th><th class="text-end"><?= t('SMS') ?></th><th class="text-end"><?= t('NextSMS held then') ?></th><th><?= t('Reference') ?></th><th><?= t('Note') ?></th><th><?= t('By') ?></th></tr></thead>
+                <tbody>
+                <?php foreach ($ov['allocations'] as $al): ?>
+                    <tr>
+                        <td class="small"><?= $h(date('d/m/Y H:i', strtotime((string)$al['created_at']))) ?></td>
+                        <td><?= $al['type'] === 'allocate' ? '<span class="badge rounded-pill bg-primary">' . t('Allocated') . '</span>' : '<span class="badge rounded-pill bg-secondary">' . t('Returned') . '</span>' ?></td>
+                        <td class="text-end fw-semibold"><?= ((int)$al['parts'] > 0 ? '+' : '−') . $num(abs((int)$al['parts'])) ?></td>
+                        <td class="text-end"><?= $al['provider_parts'] === null ? '—' : $num((int)$al['provider_parts']) ?></td>
+                        <td class="small"><?= $h($al['reference'] ?? '') ?></td>
+                        <td class="small"><?= $h($al['note'] ?? '') ?></td>
+                        <td class="small"><?= $h(preg_replace('/^superadmin:/', '', (string)($al['created_by'] ?? ''))) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table></div>
+            <?php endif; ?>
+        </div>
+    </div>
     <?php require_once __DIR__ . '/../../core/sms_delivery.php'; $recs = smsReconciliations(14); ?>
     <div class="card panel-card mt-3">
         <div class="card-header"><i class="bi bi-clipboard-check text-primary me-1"></i> <?= t('Daily reconciliation with NextSMS') ?></div>
         <div class="card-body">
-            <p class="small text-muted"><?= t('Each day the fall of the NextSMS balance (plus recorded top-ups) is compared with the live SMS BMS recorded. A gap above the tolerance alerts you. LMS and Vikundi share the account, so their sending shows here as a gap.') ?></p>
+            <p class="small text-muted"><?= t('Each day the fall of the NextSMS balance (plus recorded top-ups) is compared with the live SMS BMS recorded. The account is shared, so what other systems use shows as "Used outside BMS" — that is normal. You are alerted only when NextSMS charged less than BMS recorded (beyond the tolerance).') ?></p>
             <?php if (!$recs): ?>
             <p class="text-muted mb-0"><?= t('No reconciliation yet. It runs once a day from the SMS status job.') ?></p>
             <?php else: ?>
             <div class="table-responsive"><table class="table table-sm align-middle mb-0" id="reconTable">
-                <thead class="table-dark"><tr><th><?= t('Day') ?></th><th class="text-end"><?= t('Opening') ?></th><th class="text-end"><?= t('Top-ups') ?></th><th class="text-end"><?= t('Closing') ?></th><th class="text-end"><?= t('NextSMS fall') ?></th><th class="text-end"><?= t('BMS recorded') ?></th><th class="text-end"><?= t('Gap') ?></th></tr></thead>
+                <thead class="table-dark"><tr><th><?= t('Day') ?></th><th class="text-end"><?= t('Opening') ?></th><th class="text-end"><?= t('Top-ups') ?></th><th class="text-end"><?= t('Closing') ?></th><th class="text-end"><?= t('NextSMS fall') ?></th><th class="text-end"><?= t('BMS recorded') ?></th><th class="text-end"><?= t('Used outside BMS (TSh)') ?></th></tr></thead>
                 <tbody>
                 <?php foreach ($recs as $rc): ?>
                     <tr>
@@ -388,11 +426,10 @@ $kindLabels = ['essential' => t('Login code'), 'test' => t('Test'), 'manual' => 
                             <div class="form-text"><?= t('Owner notices and login codes paid by BJP. 0 = the reserve pays for nothing.') ?></div></div>
                         <div class="mb-3"><label class="form-label" for="s_fallback"><?= t('Reserve-paid login codes per company per day') ?></label>
                             <input type="number" class="form-control" id="s_fallback" name="sms_essential_fallback_cap" min="0" max="10000" step="1" value="<?= $h($settings['sms_essential_fallback_cap']) ?>" required></div>
-                        <div class="mb-3"><label class="form-label" for="s_others"><?= t('SMS kept for LMS and Vikundi') ?></label>
-                            <input type="number" class="form-control" id="s_others" name="sms_other_systems_share" min="0" max="100000000" step="1" value="<?= $h($settings['sms_other_systems_share']) ?>" required>
                             <div class="form-text"><?= t('The same NextSMS account serves them; these are never given to BMS companies.') ?></div></div>
                         <div class="mb-0"><label class="form-label" for="s_tol"><?= t('Daily reconciliation tolerance (TSh)') ?></label>
-                            <input type="number" class="form-control" id="s_tol" name="sms_reconcile_tolerance" min="0" max="1000000" step="0.01" value="<?= $h($settings['sms_reconcile_tolerance']) ?>" required></div>
+                            <input type="number" class="form-control" id="s_tol" name="sms_reconcile_tolerance" min="0" max="1000000" step="0.01" value="<?= $h($settings['sms_reconcile_tolerance']) ?>" required>
+                            <div class="form-text"><?= t('Alert when NextSMS charged less than BMS recorded in a day by more than this. What other systems use on the shared account never alerts.') ?></div></div>
                     </div>
                 </div>
             </div>
@@ -482,6 +519,31 @@ $kindLabels = ['essential' => t('Login code'), 'test' => t('Test'), 'manual' => 
     </div></div>
 </div>
 
+<!-- Allocate SMS to BMS / return them to NextSMS -->
+<?php $stA = $ov['stock']; $roomA = $stA['provider_parts'] === null ? null : max(0, (int)$stA['provider_parts'] - max(0, $stA['bms_remaining'])); ?>
+<div class="modal fade" id="allocModal" tabindex="-1" aria-labelledby="allocTitle" aria-hidden="true" data-no-autoclose="true">
+    <div class="modal-dialog"><div class="modal-content">
+        <form id="allocForm" autocomplete="off">
+            <div class="modal-header bg-primary text-white"><h6 class="modal-title fw-bold" id="allocTitle"><span class="js-alloc-title"></span></h6><button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="<?= $h(t('Close')) ?>"></button></div>
+            <div class="modal-body">
+                <input type="hidden" name="action" value="allocate">
+                <input type="hidden" name="type" id="alloc_type" value="allocate">
+                <div class="mb-3"><label class="form-label" for="alloc_parts"><?= t('How many SMS') ?></label>
+                    <input type="number" class="form-control" id="alloc_parts" name="parts" min="1" max="10000000" step="1" required>
+                    <div class="form-text js-alloc-allocate"><?= t('At most, now:') ?> <b><?= $roomA === null ? '—' : $num($roomA) ?></b> — <?= t('what NextSMS holds minus what BMS already has.') ?></div>
+                    <div class="form-text js-alloc-return"><?= t('At most, now:') ?> <b><?= $num(max(0, $stA['free'])) ?></b> — <?= t('only SMS not yet given to a company or the reserve.') ?></div></div>
+                <div class="mb-3"><label class="form-label" for="alloc_ref"><?= t('Reference') ?> <span class="text-muted small">(<?= t('optional') ?>)</span></label>
+                    <input type="text" class="form-control" id="alloc_ref" name="reference" maxlength="100" placeholder="<?= $h(t('e.g. NextSMS receipt number')) ?>"></div>
+                <div class="mb-0"><label class="form-label" for="alloc_note"><?= t('Note') ?> <span class="text-danger js-alloc-return">*</span></label>
+                    <input type="text" class="form-control" id="alloc_note" name="note" maxlength="300"></div>
+                <p class="small text-muted mt-2 mb-0 js-alloc-allocate"><?= t('These SMS are set aside for BMS companies. They stay in the NextSMS account; other systems should not use them.') ?></p>
+                <p class="small text-muted mt-2 mb-0 js-alloc-return"><?= t('These SMS go back to the NextSMS account for other systems or resale.') ?></p>
+            </div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal"><?= t('Cancel') ?></button><button type="submit" class="btn btn-primary"><i class="bi bi-check-circle me-1"></i> <?= t('Save') ?></button></div>
+        </form>
+    </div></div>
+</div>
+
 <!-- NextSMS top-up -->
 <div class="modal fade" id="topupModal" tabindex="-1" aria-labelledby="topupTitle" aria-hidden="true" data-no-autoclose="true">
     <div class="modal-dialog"><div class="modal-content">
@@ -520,6 +582,7 @@ const T = <?= json_encode([
     'cancel' => t('Cancel'), 'reversed' => t('reversed'), 'none' => t('No history yet.'), 'approveSender' => t('Approve this sender name?'),
     'approveSenderText' => t('Only approve a name NextSMS has already approved for BJP, or its messages will be refused.'),
     'switchOn' => t('Switch SMS on for'), 'switchOff' => t('Switch SMS off for'), 'total' => t('Total'),
+    'allocTitle' => t('Allocate SMS to BMS'), 'returnTitle' => t('Return SMS to NextSMS'), 'balance' => t('SMS balance'), 'ok' => t('OK'),
     'types' => ['credit' => t('Given'), 'hold' => t('Held'), 'charge' => t('Charged'), 'release' => t('Released'), 'reversal' => t('Reversal'), 'adjustment' => t('Adjustment'), 'provider_topup' => t('NextSMS top-up')],
 ]) ?>;
 const esc = s => $('<div>').text(s == null ? '' : String(s)).html();
@@ -554,8 +617,29 @@ if ($('#messagesTable').length)  $('#messagesTable').DataTable(dtOpts([[0, 'desc
 if ($('#noticesTable').length)   $('#noticesTable').DataTable(dtOpts([[0, 'desc']]));
 $('.select2-static').select2({ theme: 'bootstrap-5', width: '100%', placeholder: <?= tj('All companies') ?>, allowClear: true });
 
+// Refresh: show what NextSMS and BMS each have left, then reload so every figure is current.
 $('#btnRefresh').on('click', function () {
-    saPost([{ name: 'action', value: 'refresh_balance' }], $(this)).done(function (r) { done(r); });
+    saPost([{ name: 'action', value: 'refresh_balance' }], $(this)).done(function (r) {
+        if (!r || !r.success) return done(r);
+        Swal.fire({ icon: 'info', title: T.balance, text: r.message, confirmButtonText: T.ok, confirmButtonColor: '#0d6efd' })
+            .then(function () { location.reload(); });
+    });
+});
+
+// Allocate to BMS / return to NextSMS
+$(document).on('click', '.js-alloc', function () {
+    const type = $(this).data('type');
+    $('#allocForm')[0].reset();
+    $('#alloc_type').val(type);
+    $('#allocModal .js-alloc-title').text(type === 'allocate' ? T.allocTitle : T.returnTitle);
+    $('#allocModal .js-alloc-allocate').toggle(type === 'allocate');
+    $('#allocModal .js-alloc-return').toggle(type === 'return');
+    $('#alloc_note').prop('required', type === 'return');
+    modalOf('allocModal').show();
+});
+$('#allocForm').on('submit', function (e) {
+    e.preventDefault();
+    saPost($(this).serializeArray(), $(this).find('[type="submit"]')).done(function (r) { done(r, modalOf('allocModal')); });
 });
 
 // Switch on / off
