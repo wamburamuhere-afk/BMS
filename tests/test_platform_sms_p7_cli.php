@@ -158,7 +158,7 @@ try {
     $src = fn($f) => file_get_contents(ROOT_DIR . "/$f");
     ok(strpos($src('core/tenant_registration.php'), "smsNoticeSend(\$tenantId, 'approved'") !== false, 'approving a Smart BMS company sends the "approved" notice');
     ok(strpos($src('core/sms_wallet.php'), "'sms_received'") !== false && strpos($src('core/sms_wallet.php'), 'smsNoticeLowCheck(') !== false, 'the wallet sends "SMS received" on a give and checks "SMS low" after a company send');
-    ok(strpos($src('core/sms_admin.php'), 'smsRequestDecidedNotice($req, false') !== false && strpos($src('core/sms_admin.php'), 'smsRequestDecidedNotice($req, true') !== false, 'declined requests and sender names send "request answered"');
+    ok(strpos($src('core/sms_admin.php'), 'smsRequestDecidedNotice($req, false') !== false && strpos($src('core/sms_admin.php'), 'smsRequestDecidedNotice(array_merge($req, [\'requested_value\' => $name]), true') !== false, 'declined requests and sender names (under the approved name) send "request answered"');
     $w = $src('cron/sms_worker.php');
     ok(strpos($w, 'smsNoticesScan()') !== false && strpos($w, '!smsJobIsChild()') < strpos($w, 'smsNoticesScan()'), 'the SMS worker scans owner notices in its main run only');
     ok(!preg_match('/password|invite/i', implode(' ', array_keys(smsNoticeCatalogue()))), 'no password-reset or invite notice exists');
