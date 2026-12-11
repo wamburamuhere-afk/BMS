@@ -100,6 +100,7 @@ register_shutdown_function(function () use ($ctl, $snapPS, $reserveRow, $max, $s
     foreach (glob("$tmp/*") ?: [] as $f) @unlink($f);
     @rmdir($tmp);
     echo "\n" . ($fail === 0 ? "ALL $pass PASSED" : "$fail FAILED, $pass passed") . "\n";
+    if (function_exists('smsTestAllocationsCleanup')) smsTestAllocationsCleanup();
     exit($fail === 0 ? 0 : 1);
 });
 
@@ -141,7 +142,8 @@ function mkTenant(string $sub, array $f): int {
 
 try {
     // Wallet prices as the phase 3 defaults; the reserve funded with 60 SMS for these tests.
-    foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15', 'sms_other_systems_share' => '0', 'sms_reserve_monthly_cap' => '0'] as $k => $v) smsWalletSettingSet($k, $v);
+    foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15', 'sms_reserve_monthly_cap' => '0'] as $k => $v) smsWalletSettingSet($k, $v);
+    require_once __DIR__ . '/_sms_alloc_helper.php'; smsTestAllocate(1000);
     foreach (array_keys(smsNoticeSettingDefaults()) as $k) $ctl->exec("DELETE FROM platform_settings WHERE setting_key = " . $ctl->quote($k));
     $ctl->exec("DELETE FROM platform_settings WHERE setting_key IN ('sms_provider_balance', 'sms_notice_scan_hour')");
 

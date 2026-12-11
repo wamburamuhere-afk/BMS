@@ -9,7 +9,8 @@
  *   - settles sends with no clear answer, or left holding by a stopped process, by asking NextSMS's logs by reference
  *     (charged if NextSMS sent it, released if not; never resent);
  *   - asks NextSMS whether recently sent messages were delivered, by messageId, for 48 hours.
- * Once a day: reconciliation with NextSMS's balance, and the stock check (unreadable / oversold / low free stock).
+ * Once a day: reconciliation with NextSMS's balance, and the stock check (unreadable / BMS allocation not covered /
+ * low free stock in the BMS allocation).
  * Each company's own Messages tab catches up on its next SMS worker run (core/sms_delivery.php smsOutboxSyncFromWallet).
  * Does nothing (exit 0) when the platform SMS account is not set up on this server.
  *

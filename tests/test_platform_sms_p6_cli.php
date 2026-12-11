@@ -40,6 +40,7 @@ register_shutdown_function(function () {
     foreach (array_reverse($CLEANUPS) as $fn) { try { $fn(); } catch (Throwable $e) { echo "cleanup error: {$e->getMessage()}\n"; } }
     mhStopAll();
     echo "\n" . ($fail === 0 ? "ALL $pass PASSED" : "$fail FAILED, $pass passed") . "\n";
+    if (function_exists('smsTestAllocationsCleanup')) smsTestAllocationsCleanup();
     exit($fail === 0 ? 0 : 1);
 });
 $CLEANUPS[] = function () use ($stub, $tmp) { if (is_resource($stub)) { proc_terminate($stub); proc_close($stub); } array_map('unlink', glob("$tmp/*") ?: []); @rmdir($tmp); };
@@ -127,6 +128,7 @@ $outbox = fn(string $ctx) => $tp->query("SELECT * FROM sms_outbox WHERE context_
 
 // Wallet: switched on, 200 SMS at TSh 30.
 $ctl->exec("INSERT INTO platform_settings (setting_key, setting_value) VALUES ('sms_provider_balance', '1000000') ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_at = NOW()");
+require_once __DIR__ . '/_sms_alloc_helper.php'; smsTestAllocate(1000);
 smsWalletSetEnabled($TID, true);
 smsWalletUpdateAccount($TID, ['price' => 30]);
 $g = smsWalletGive($TID, 200, 'P6TEST-' . $TID, 'p6', 'p6');

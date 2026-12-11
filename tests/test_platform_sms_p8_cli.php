@@ -86,6 +86,7 @@ register_shutdown_function(function () use ($ctl, $pdo, $snapPS, $reserveRow, $m
     foreach (glob("$tmp/*") ?: [] as $f) @unlink($f);
     @rmdir($tmp);
     echo "\n" . ($fail === 0 ? "ALL $pass PASSED" : "$fail FAILED, $pass passed") . "\n";
+    if (function_exists('smsTestAllocationsCleanup')) smsTestAllocationsCleanup();
     exit($fail === 0 ? 0 : 1);
 });
 
@@ -113,7 +114,8 @@ function newOutbox(string $to): int {
 function alerts(string $f): string { return is_file($f) ? (string)file_get_contents($f) : ''; }
 
 try {
-    foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15', 'sms_other_systems_share' => '0', 'sms_reconcile_tolerance' => '0'] as $k => $v) smsWalletSettingSet($k, $v);
+    foreach (['sms_cost_per_part' => '11', 'sms_min_margin' => '2', 'sms_default_price' => '15', 'sms_reconcile_tolerance' => '0'] as $k => $v) smsWalletSettingSet($k, $v);
+    require_once __DIR__ . '/_sms_alloc_helper.php'; smsTestAllocate(500);
     foreach (['sms_provider_balance', 'sms_reconcile_day', 'sms_reconcile_snapshot', 'sms_stock_check_day', 'sms_free_stock_alert'] as $k) $ctl->exec("DELETE FROM platform_settings WHERE setting_key = " . $ctl->quote($k));
     $ctl->exec('DELETE FROM sms_reconciliations WHERE day = CURDATE()');   // restored only if it was ours; local dev table
     $ctl->prepare('INSERT INTO tenants (company_name, subdomain, db_name, db_username, db_password_encrypted, owner_email, status) VALUES (?, ?, ?, ?, ?, ?, ?)')
@@ -246,22 +248,26 @@ try {
     file_put_contents("$stubLog.balance", (string)(10478 - 100));
     sleep(1);
     $r = smsReconcile(true);
-    ok($r['row'] && abs((float)$r['row']['gap'] - 100) < 0.001 && (int)$r['row']['alerted'] === 1, 'a planted gap of TSh 100: recorded and alerted', $r);
-    ok(stripos(alerts($capture), 'unexplained difference of TZS 100.00') !== false, 'the super admin is alerted (captured, not mailed)', substr(alerts($capture), 0, 300));
-    $ctl->exec("UPDATE sms_messages SET mode = 'test' WHERE reference = 'SMSD-REC1'");
+    ok($r['row'] && abs((float)$r['row']['gap'] - 100) < 0.001 && (int)$r['row']['alerted'] === 0, 'TSh 100 more fell than BMS sent (other systems on the shared account): recorded as used outside BMS, not alerted', $r);
+    ok(stripos(alerts($capture), 'reconciliation') === false, 'no alert for use outside BMS');
+    file_put_contents("$stubLog.balance", (string)(10378 + 100));     // rose by 100 with no top-up recorded
+    sleep(1);
+    $r = smsReconcile(true);
+    ok($r['row'] && abs((float)$r['row']['gap'] + 100) < 0.001 && (int)$r['row']['alerted'] === 1, 'NextSMS charged TSh 100 less than BMS recorded: alerted', $r);
+    ok(stripos(alerts($capture), 'less than BMS recorded') !== false, 'the super admin is alerted (captured, not mailed)', substr(alerts($capture), 0, 300));
     smsWalletSettingSet('sms_reconcile_tolerance', '150');
-    file_put_contents("$stubLog.balance", (string)(10378 - 100));
+    file_put_contents("$stubLog.balance", (string)(10478 + 100));
     @unlink($capture);
     sleep(1);
     $r = smsReconcile(true);
-    ok($r['row'] && (int)$r['row']['alerted'] === 0 && stripos(alerts($capture), 'reconciliation') === false, 'within the tolerance (LMS / Vikundi share): no alert', $r);
+    ok($r['row'] && (int)$r['row']['alerted'] === 0 && stripos(alerts($capture), 'reconciliation') === false, 'within the tolerance: no alert', $r);
     ok(count(smsReconciliations()) >= 1, 'the history lists the day');
 
     section('Stock check');
     @unlink($capture);
     file_put_contents("$stubLog.balance", '100');   // 9 SMS at cost, companies hold more
     $k = smsStockCheck(true);
-    ok($k['state'] === 'oversold' && stripos(alerts($capture), 'oversold') !== false, 'companies hold more than NextSMS has: oversold alert', [$k, alerts($capture)]);
+    ok($k['state'] === 'uncovered' && stripos(alerts($capture), 'not covered') !== false, 'NextSMS holds less than BMS still has from its allocation: alert', [$k, alerts($capture)]);
     ok(smsStockCheck(false)['state'] === 'skipped', 'once a day');
     @unlink($capture);
     file_put_contents("$stubLog.balance", '11000');   // 1000 SMS at cost

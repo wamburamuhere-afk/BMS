@@ -47,6 +47,7 @@ if (!function_exists('smsAdminOverview')) {
             'month_given'     => (int)$given['parts'],
             'month_given_tzs' => (float)$given['amount'],
             'low_balance_tzs' => (float)($acct['low_balance'] ?? 0),
+            'allocations'     => smsAllocationHistory(20),
         ];
     }
 }
@@ -339,7 +340,6 @@ if (!function_exists('smsAdminSaveSettings')) {
             'sms_company_daily_ceiling'  => ['int', 1, 1000000, 'Daily limit per company'],
             'sms_reserve_monthly_cap'    => ['int', 0, 10000000, 'Reserve monthly limit'],
             'sms_essential_fallback_cap' => ['int', 0, 10000, 'Reserve-paid codes per company per day'],
-            'sms_other_systems_share'    => ['int', 0, 100000000, 'SMS kept for LMS and Vikundi'],
             'sms_reconcile_tolerance'    => ['float', 0, 1000000, 'Reconciliation tolerance'],
         ];
         $new = [];

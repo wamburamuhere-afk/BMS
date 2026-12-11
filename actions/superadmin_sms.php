@@ -2,7 +2,7 @@
 /**
  * actions/superadmin_sms.php — Platform Administration → SMS (sms_plan.md phase 3).
  * set_enabled · update_account · give · reverse · ledger · decide_request · save_settings · provider_topup ·
- * refresh_balance. Control database only. Guard order mirrors actions/superadmin_ai.php.
+ * allocate (allocate SMS to BMS / return them to NextSMS) · refresh_balance. Control database only. Guard order mirrors actions/superadmin_ai.php.
  * Never echoes the NextSMS token (it is not readable from here anyway: only a fingerprint).
  */
 require_once __DIR__ . '/../core/tenant_admin.php';
@@ -155,11 +155,26 @@ try {
             logTenantAdminAction(null, null, 'sms_provider_topup', sprintf('NextSMS top-up TZS %.2f, receipt %s', (float)$amt, trim((string)$_POST['reference'])));
             smsActOut(true, $r['message']);
 
+        case 'allocate':
+            $kind = (string)($_POST['type'] ?? '');
+            $rawParts = trim((string)($_POST['parts'] ?? ''));
+            if (!ctype_digit($rawParts)) smsActOut(false, t('SMS: a whole number from 1 to 10,000,000.'));
+            $r = smsAllocationRecord($kind, (int)$rawParts, (string)($_POST['reference'] ?? ''), (string)($_POST['note'] ?? ''), $by);
+            if (!$r['ok']) smsActOut(false, $r['message']);
+            logTenantAdminAction(null, null, 'sms_allocation', ($kind === 'allocate' ? 'Allocated ' : 'Returned ') . (int)$rawParts
+                . ' SMS ' . ($kind === 'allocate' ? 'to BMS' : 'to NextSMS') . ' (allocation #' . (int)$r['id'] . ')');
+            smsActOut(true, $r['message']);
+
         case 'refresh_balance':
             if (!smsPlatformConfigured()) smsActOut(false, t('NextSMS is not set up on this server (the server file is missing).'));
             $b = smsProviderBalanceCached(0, true);
             if ($b === null) smsActOut(false, t('NextSMS did not answer. Try again in a moment.'));
-            smsActOut(true, sprintf(t('NextSMS holds TZS %s.'), number_format($b, 2)), ['balance' => $b]);
+            $s = smsWalletFreeStock($b);
+            $msg = sprintf(t('NextSMS holds TZS %s (%s SMS). BMS has %s SMS left (%s free to give). Not allocated to BMS: %s SMS.'),
+                number_format($b, 2), number_format((int)$s['provider_parts']), number_format(max(0, $s['bms_remaining'])),
+                number_format(max(0, $s['free'])), number_format(max(0, (int)$s['outside'])));
+            if ($s['short'] > 0) $msg .= ' ' . sprintf(t('NextSMS is short by %s SMS: top it up.'), number_format($s['short']));
+            smsActOut(true, $msg, ['balance' => $b, 'stock' => $s]);
 
         default:
             smsActOut(false, t('Unknown action.'), [], 400);
