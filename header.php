@@ -2601,7 +2601,7 @@ document.addEventListener('DOMContentLoaded', function() {
     
     // Close dropdowns when clicking outside
     document.addEventListener('click', function(e) {
-        if (!e.target.closest('.dropdown-toggle')) {
+        if (!e.target.closest('[data-bs-toggle="dropdown"]')) {
             var openDropdowns = document.querySelectorAll('.dropdown-menu.show');
             openDropdowns.forEach(function(dropdown) {
                 bootstrap.Dropdown.getInstance(dropdown.previousElementSibling).hide();

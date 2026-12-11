@@ -183,7 +183,7 @@ if (!function_exists('dstCleanGd')) {
                     $mn = $r < $g ? ($r < $b ? $r : $b) : ($g < $b ? $g : $b);
                     $ch = $mx - $mn;
                     if ($ch <= 30 || $d < 8) continue;
-                    $a = $ch >= 80 ? 255 : (int)(($ch - 30) * 5.1);
+                    $a = $ch >= 55 ? 255 : (int)(($ch - 30) * 10.2);
                 } else {
                     if ($d <= 31) continue;             // 0.12
                     $a = $d >= 82 ? 255 : (int)(($d - 31) * 5);   // up to 0.32
