@@ -199,6 +199,8 @@ if (!function_exists('smsRequestCreate')) {
         } catch (Throwable $e) {
             error_log('smsRequestCreate (bell): ' . $e->getMessage());
         }
+        // And by e-mail, so a request is seen even when nobody is signed in to the superadmin panel.
+        if (isset($title, $body)) smsPlatformAlertMail($title, $body . ' Answer it in Platform Administration → SMS → Requests.');
         return ['ok' => true, 'message' => 'Request sent. The provider will answer it.', 'id' => $id];
     }
 }
@@ -259,7 +261,8 @@ if (!function_exists('smsRequestDecide')) {
      * The request is claimed first (pending → decided in one UPDATE), so two super admins clicking at once cannot
      * both give; if the give is refused the request goes back to pending.
      *
-     * $in: parts, reference, free (bool), note (decision note / free reason), price (optional)
+     * $in: parts, reference, free (bool), note (decision note / free reason), price (optional),
+     *      sender_name (optional: approve a sender request under the exact name NextSMS registered)
      * @return array{ok:bool, message:string}
      */
     function smsRequestDecide(int $requestId, bool $approve, array $in, int $superadminId, string $by): array
@@ -284,8 +287,13 @@ if (!function_exists('smsRequestDecide')) {
         }
 
         if ($req['request_type'] === 'sender') {
-            $name = smsWalletValidSenderName((string)$req['requested_value']);
-            if ($name === '') return ['ok' => false, 'message' => 'The requested name is not a valid sender name; decline it instead.'];
+            // The super admin may correct the spelling to exactly what NextSMS registered (else NextSMS refuses it).
+            $given = trim((string)($in['sender_name'] ?? ''));
+            $name = smsWalletValidSenderName($given !== '' ? $given : (string)$req['requested_value']);
+            if ($name === '') return ['ok' => false, 'message' => $given !== ''
+                ? 'Sender name: 3 to 11 letters, digits or spaces, starting with a letter.'
+                : 'The requested name is not a valid sender name; decline it instead.'];
+            if ($name !== (string)$req['requested_value'] && $note === '') $note = "Approved as \"$name\" (the name NextSMS registered).";
             $u = $ctl->prepare("UPDATE sms_requests SET status = 'approved', decided_by = ?, decided_at = NOW(), decision_note = ? WHERE id = ? AND status = 'pending'");
             $u->execute([$superadminId, $note === '' ? null : $note, $requestId]);
             if ($u->rowCount() !== 1) return ['ok' => false, 'message' => 'That request was already answered.'];
@@ -294,7 +302,7 @@ if (!function_exists('smsRequestDecide')) {
                 $ctl->prepare("UPDATE sms_requests SET status = 'pending', decided_by = NULL, decided_at = NULL, decision_note = NULL WHERE id = ?")->execute([$requestId]);
                 return $r;
             }
-            smsRequestDecidedNotice($req, true, $note);
+            smsRequestDecidedNotice(array_merge($req, ['requested_value' => $name]), true, $note);
             return ['ok' => true, 'message' => "Sender name \"$name\" set. Make sure NextSMS has approved it, otherwise its messages will be refused."];
         }
 

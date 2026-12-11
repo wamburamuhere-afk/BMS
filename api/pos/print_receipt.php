@@ -283,14 +283,34 @@ if (($sale['printer_connection_type'] ?? 'browser') === 'network' && !empty($sal
         <button onclick="emailReceipt()" style="padding: 10px 20px; font-size: 14px; cursor: pointer; margin-left: 10px;">
             <?= t('Email Receipt') ?>
         </button>
-        <?php if (canCreate('sms_alerts')): // sms_plan.md B6: the receipt by SMS is sent from the sale record ?>
-        <button onclick="smsReceipt()" style="padding: 10px 20px; font-size: 14px; cursor: pointer; margin-left: 10px;">
+        <?php
+        // sms_plan.md B6: the receipt by SMS is sent from the sale record — only when the super admin has switched SMS
+        // on for this company (core/sms_nav.php); a button that can only be refused is not shown.
+        require_once __DIR__ . '/../../core/sms_nav.php';
+        $smsReceiptOn = canCreate('sms_alerts') && smsNavSwitchedOn();
+        ?>
+        <?php if ($smsReceiptOn): ?>
+        <button type="button" onclick="smsReceiptOpen()" style="padding: 10px 20px; font-size: 14px; cursor: pointer; margin-left: 10px;">
             <?= t('Send by SMS') ?>
         </button>
         <?php endif; ?>
         <button onclick="window.close()" style="padding: 10px 20px; font-size: 14px; cursor: pointer; margin-left: 10px;">
             <?= t('Close') ?>
         </button>
+        <?php if ($smsReceiptOn): ?>
+        <form id="smsReceiptForm" onsubmit="return smsReceiptSend(event)" autocomplete="off"
+              style="display: none; margin: 10px auto 0; max-width: 320px; text-align: left; border: 1px solid #b6ccfe; border-radius: 8px; padding: 10px; background: #f5f9ff;">
+            <label for="smsReceiptPhone" style="display: block; font-size: 13px; margin-bottom: 4px;"><?= t('Customer phone number') ?></label>
+            <input type="tel" id="smsReceiptPhone" maxlength="20" required placeholder="0712 345 678"
+                   value="<?= htmlspecialchars((string)($sale['customer_phone'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                   style="width: 100%; box-sizing: border-box; padding: 8px; font-size: 14px; border: 1px solid #ced4da; border-radius: 6px;">
+            <div style="margin-top: 8px; display: flex; gap: 8px;">
+                <button type="submit" id="smsReceiptGo" style="flex: 1; padding: 8px; font-size: 14px; cursor: pointer; background: #0d6efd; color: #fff; border: 0; border-radius: 6px;"><?= t('Send') ?></button>
+                <button type="button" onclick="smsReceiptClose()" style="flex: 1; padding: 8px; font-size: 14px; cursor: pointer; border: 1px solid #ced4da; border-radius: 6px; background: #fff;"><?= t('Cancel') ?></button>
+            </div>
+            <div id="smsReceiptMsg" role="status" aria-live="polite" style="font-size: 13px; margin-top: 6px;"></div>
+        </form>
+        <?php endif; ?>
     </div>
 
     <div class="header">
@@ -545,18 +565,31 @@ if (($sale['printer_connection_type'] ?? 'browser') === 'network' && !empty($sal
                 .then(res => alert(res.message))
                 .catch(() => alert(<?= json_encode(t('Could not reach the server. Please try again.')) ?>));
         }
-        // Platform SMS (sms_plan.md B6) — the receipt by SMS, paid from the company's SMS balance.
-        function smsReceipt() {
-            const phone = prompt(<?= json_encode(t('Send this receipt by SMS to which phone number?')) ?>, <?= json_encode((string)($sale['customer_phone'] ?? '')) ?>);
-            if (!phone) return;
+        // Platform SMS (sms_plan.md B6) — the receipt by SMS, paid from the company's SMS balance. A small form on the
+        // page (no browser pop-up); the answer is shown under it.
+        function smsReceiptOpen() {
+            const f = document.getElementById('smsReceiptForm');
+            if (!f) return;
+            f.style.display = 'block';
+            document.getElementById('smsReceiptMsg').textContent = '';
+            document.getElementById('smsReceiptPhone').focus();
+        }
+        function smsReceiptClose() { const f = document.getElementById('smsReceiptForm'); if (f) f.style.display = 'none'; }
+        function smsReceiptSend(ev) {
+            ev.preventDefault();
+            const phone = document.getElementById('smsReceiptPhone').value.trim(), go = document.getElementById('smsReceiptGo'), msg = document.getElementById('smsReceiptMsg');
+            if (!phone) return false;
             const fd = new FormData();
             fd.append('sale_id', <?= (int)$sale_id ?>);
             fd.append('phone', phone);
             fd.append('_csrf', <?= json_encode(csrf_token()) ?>);
+            go.disabled = true; msg.style.color = '#495057'; msg.textContent = <?= json_encode(t('Sending...')) ?>;
             fetch('<?= buildUrl('/api/sms/sale_receipt.php') ?>', { method: 'POST', body: fd })
                 .then(r => r.json())
-                .then(res => alert(res.message))
-                .catch(() => alert(<?= json_encode(t('Could not reach the server. Please try again.')) ?>));
+                .then(res => { msg.style.color = res && res.success ? '#0a58ca' : '#dc3545'; msg.textContent = (res && res.message) || ''; })
+                .catch(() => { msg.style.color = '#dc3545'; msg.textContent = <?= json_encode(t('Could not reach the server. Please try again.')) ?>; })
+                .finally(() => { go.disabled = false; });
+            return false;
         }
     </script>
 

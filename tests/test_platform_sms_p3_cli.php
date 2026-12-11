@@ -171,6 +171,8 @@ try {
     $q = smsRequestCreate($T2, 'topup', 200, null, 'for the holiday sale', 7, 'Owner Test');
     ok($q['ok'] && $q['id'] > 0, 'a company asks for 200 SMS');
     ok((bool)$ctl->query("SELECT 1 FROM superadmin_notifications WHERE id > {$max['superadmin_notifications']} AND type = 'sms_request' AND tenant_id = $T2")->fetchColumn(), 'the bell rings');
+    $mail = is_file($capture) ? (string)file_get_contents($capture) : '';
+    ok(strpos($mail, 'SMS request: 200 SMS') !== false && strpos($mail, 'Requests') !== false, 'and the superadmins get an e-mail (captured, not sent)', substr($mail, -300));
     ok(!smsRequestCreate($T2, 'topup', 50, null, '', 7, 'Owner Test')['ok'], 'only one waiting request of a kind');
     ok(!smsRequestCreate($T2, 'topup', 0, null, '', 7, null)['ok'] && !smsRequestCreate($T2, 'sender', null, 'X', '', 7, null)['ok'], 'bad quantity / bad name refused');
     $r = endpoint(['action' => 'decide_request', 'request_id' => $q['id'], 'decision' => 'approve', 'parts' => '200', 'reference' => '']);
@@ -200,6 +202,16 @@ try {
     $s = smsRequestCreate($T2, 'sender', null, 'MAMA ROSE', '', 7, 'Owner Test');
     $r = endpoint(['action' => 'decide_request', 'request_id' => $s['id'], 'decision' => 'approve']);
     ok($s['ok'] && $r['success'] === true && acct($T2)['sender_name'] === 'MAMA ROSE', 'approving a sender name sets it on the company', $r['_raw']);
+    ok(strpos((string)@file_get_contents($capture), 'Sender name request: MAMA ROSE') !== false, 'a sender name request is e-mailed too');
+    smsWalletUpdateAccount($T2, ['sender_name' => '']);
+    $s2 = smsRequestCreate($T2, 'sender', null, 'MAMA ROSE', '', 7, 'Owner Test');
+    ok(endpoint(['action' => 'decide_request', 'request_id' => $s2['id'], 'decision' => 'approve', 'sender_name' => 'M@MA'])['success'] === false
+       && $ctl->query("SELECT status FROM sms_requests WHERE id = {$s2['id']}")->fetchColumn() === 'pending', 'a corrected name that is not valid is refused; the request still waits');
+    $r = endpoint(['action' => 'decide_request', 'request_id' => $s2['id'], 'decision' => 'approve', 'sender_name' => 'MAMAROSE']);
+    $row = $ctl->query("SELECT status, requested_value, decision_note FROM sms_requests WHERE id = {$s2['id']}")->fetch(PDO::FETCH_ASSOC);
+    ok($r['success'] === true && acct($T2)['sender_name'] === 'MAMAROSE' && $row['requested_value'] === 'MAMA ROSE' && strpos((string)$row['decision_note'], 'MAMAROSE') !== false,
+       'approved under the exact NextSMS spelling: the company sends as MAMAROSE, the note says so, the request keeps what was asked', [$r['_raw'], $row]);
+    smsWalletUpdateAccount($T2, ['sender_name' => 'MAMA ROSE']);
     $d = smsRequestCreate($T2, 'topup', 10, null, '', 7, 'Owner Test');
     ok(endpoint(['action' => 'decide_request', 'request_id' => $d['id'], 'decision' => 'decline', 'note' => ''])['success'] === false, 'declining needs a reason');
     $r = endpoint(['action' => 'decide_request', 'request_id' => $d['id'], 'decision' => 'decline', 'note' => 'please pay invoice first']);

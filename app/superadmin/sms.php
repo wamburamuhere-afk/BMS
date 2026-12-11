@@ -581,6 +581,7 @@ const T = <?= json_encode([
     'decline' => t('Decline this request?'), 'declineReason' => t('Why? (the company will see it)'), 'yes' => t('Yes'),
     'cancel' => t('Cancel'), 'reversed' => t('reversed'), 'none' => t('No history yet.'), 'approveSender' => t('Approve this sender name?'),
     'approveSenderText' => t('Only approve a name NextSMS has already approved for BJP, or its messages will be refused.'),
+    'senderAsRegistered' => t('Sender name exactly as NextSMS registered it'), 'senderRule' => t('3 to 11 letters, digits or spaces, starting with a letter.'),
     'switchOn' => t('Switch SMS on for'), 'switchOff' => t('Switch SMS off for'), 'total' => t('Total'),
     'allocTitle' => t('Allocate SMS to BMS'), 'returnTitle' => t('Return SMS to NextSMS'), 'balance' => t('SMS balance'), 'ok' => t('OK'),
     'types' => ['credit' => t('Given'), 'hold' => t('Held'), 'charge' => t('Charged'), 'release' => t('Released'), 'reversal' => t('Reversal'), 'adjustment' => t('Adjustment'), 'provider_topup' => t('NextSMS top-up')],
@@ -724,9 +725,13 @@ $('#historyModal').on('hidden.bs.modal', function () { location.reload(); });
 $(document).on('click', '.js-approve', function () {
     const d = $(this).data();
     if (d.type === 'sender') {
-        Swal.fire({ icon: 'question', title: T.approveSender, html: '<code>' + esc(d.value) + '</code><p class="small mt-2 mb-0">' + esc(T.approveSenderText) + '</p>',
-                    showCancelButton: true, confirmButtonText: T.yes, cancelButtonText: T.cancel, confirmButtonColor: '#0d6efd' })
-            .then(function (c) { if (c.isConfirmed) saPost([{ name: 'action', value: 'decide_request' }, { name: 'decision', value: 'approve' }, { name: 'request_id', value: d.id }]).done(function (r) { done(r); }); });
+        // The name is pre-filled with what the company asked for; correct it to exactly what NextSMS registered.
+        Swal.fire({ icon: 'question', title: T.approveSender, input: 'text', inputValue: String(d.value || ''), inputLabel: T.senderAsRegistered,
+                    inputAttributes: { maxlength: 11, autocapitalize: 'characters', 'aria-label': T.senderAsRegistered },
+                    html: '<p class="small mb-0">' + esc(T.approveSenderText) + '</p>',
+                    showCancelButton: true, confirmButtonText: T.yes, cancelButtonText: T.cancel, confirmButtonColor: '#0d6efd',
+                    inputValidator: v => /^[A-Za-z][A-Za-z0-9 ]{2,10}$/.test((v || '').trim()) ? undefined : T.senderRule })
+            .then(function (c) { if (c.isConfirmed) saPost([{ name: 'action', value: 'decide_request' }, { name: 'decision', value: 'approve' }, { name: 'request_id', value: d.id }, { name: 'sender_name', value: c.value.trim() }]).done(function (r) { done(r); }); });
         return;
     }
     $('#approveForm')[0].reset();
