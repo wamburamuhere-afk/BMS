@@ -139,7 +139,7 @@ $api = buildUrl('api/stamp/library.php');
                         </div>
                         <div class="col-6 col-md-4">
                             <label class="form-label fw-semibold" for="dstWidth"><?= t('Real width (mm)') ?> <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="dstWidth" min="10" max="200" step="0.5" value="40">
+                            <input type="number" class="form-control" id="dstWidth" min="10" max="200" step="0.5" value="" placeholder="<?= t('e.g. 60') ?>" required>
                         </div>
                         <div class="col-6 col-md-4">
                             <label class="form-label fw-semibold"><?= t('Height (mm)') ?></label>
@@ -153,10 +153,12 @@ $api = buildUrl('api/stamp/library.php');
                             <div class="form-text mb-1"><?= t('Measure the rubber stamp with a ruler. Every stamped page will show it at exactly this size.') ?></div>
                             <div id="dstLifeSize" class="dst-checker border rounded p-2"><img id="dstLifeImg" alt=""></div>
                             <div class="form-text"><?= t('Shown here at about real size (screens differ slightly).') ?></div>
+                            <div id="dstSharpHint" class="small mt-1"></div>
+                            <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="dstPrintTest"><i class="bi bi-printer me-1"></i><?= t('Print size test') ?></button>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold" for="dstOpacity"><?= t('Normal ink strength') ?>: <span id="dstOpacityVal">90</span>%</label>
-                            <input type="range" class="form-range" id="dstOpacity" min="60" max="100" step="5" value="90">
+                            <label class="form-label fw-semibold" for="dstOpacity"><?= t('Normal ink strength') ?>: <span id="dstOpacityVal">100</span>%</label>
+                            <input type="range" class="form-range" id="dstOpacity" min="60" max="100" step="5" value="100">
                         </div>
                         <div class="col-12">
                             <div class="form-check form-switch">
@@ -228,7 +230,13 @@ document.addEventListener('DOMContentLoaded', function () {
         archiveTxt: <?= tj('It can no longer be used. Documents already stamped keep it.') ?>,
         yesArchive: <?= tj('Yes, archive') ?>, cancel: <?= tj('Cancel') ?>,
         error: <?= tj('Something went wrong. Please try again.') ?>,
-        searchPeople: <?= tj('Search people…') ?>, mm: <?= tj('mm') ?>
+        searchPeople: <?= tj('Search people…') ?>, mm: <?= tj('mm') ?>,
+        sharpUpTo: <?= tj('This photo stays sharp up to %s mm wide.') ?>,
+        tooBig: <?= tj('Too wide for this photo: it will print blurred above %s mm.') ?>,
+        needWidth: <?= tj('Enter the real width of the stamp in mm.') ?>,
+        printTitle: <?= tj('Print size test') ?>,
+        printHint: <?= tj('Print at 100% (actual size, not "fit to page"). Measure the line: it must be exactly 50 mm.') ?>,
+        ruler: <?= tj('50 mm') ?>
     };
     const esc = s => $('<div>').text(s == null ? '' : String(s)).html();
     let status = 'active', state = {};
@@ -304,8 +312,8 @@ document.addEventListener('DOMContentLoaded', function () {
     function reset() {
         editing = null; tok = null; img = { w: 0, h: 0 };
         $('#dstPhoto').val(''); $('#dstPhotoThumbWrap').addClass('d-none');
-        $('#dstName').val(''); $('#dstKind').val('seal'); $('#dstWidth').val(40);
-        $('#dstInkColor').val('#1c3aa0'); $('#dstOpacity').val(90); $('#dstOpacityVal').text(90);
+        $('#dstName').val(''); $('#dstKind').val('seal'); $('#dstWidth').val('');
+        $('#dstInkColor').val('#1c3aa0'); $('#dstOpacity').val(100); $('#dstOpacityVal').text(100);
         $('#dstHasDate').prop('checked', false); $('#dstDatePanel').addClass('d-none');
         $('#dstDateFormat').val('d/m/Y'); $('#dstScopeAll').prop('checked', true); $('#dstUsersWrap').addClass('d-none');
         $('#dstUsers').empty().trigger('change'); $('#dstInkAuto').prop('checked', true);
@@ -365,12 +373,39 @@ document.addEventListener('DOMContentLoaded', function () {
     $('#dstInkMode').on('change', 'input', function () { if (tok) process(true); });
 
     // Real size: height follows the stamp's shape; life-size preview in CSS mm.
+    // Sharp limit: the photo must give at least 200 dots per inch (same rule as the server).
+    function maxSharp() { return img.w ? Math.floor(img.w * 25.4 / 200 * 2) / 2 : 0; }
     function updateSize() {
         const w = parseFloat($('#dstWidth').val()) || 0;
         const h = img.w ? Math.round(w * img.h / img.w * 100) / 100 : 0;
         $('#dstHeight').val(h ? h + ' ' + T.mm : '');
         $('#dstLifeImg').css({ width: (w > 0 ? w : 40) + 'mm', height: 'auto' });
+        const lim = maxSharp(), $hint = $('#dstSharpHint');
+        if (!lim) { $hint.text('').removeClass('text-danger fw-semibold text-muted'); return; }
+        const over = w > lim;
+        $hint.toggleClass('text-danger fw-semibold', over).toggleClass('text-muted', !over)
+            .text((over ? T.tooBig : T.sharpUpTo).replace('%s', lim));
+        $('#dstWidth').toggleClass('is-invalid', over);
     }
+    // Print the stamp at the entered width next to a 50 mm line, to check the printer.
+    $('#dstPrintTest').on('click', function () {
+        const w = parseFloat($('#dstWidth').val()) || 0;
+        if (w <= 0) { Swal.fire({ icon: 'info', text: T.needWidth, confirmButtonColor: '#0d6efd' }); return; }
+        const src = new URL($('#dstLifeImg').attr('src') || '', location.href).href;
+        const win = window.open('', '_blank');
+        if (!win) return;
+        win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + esc(T.printTitle) + '</title>'
+            + '<style>@page{size:A4;margin:15mm}body{font-family:sans-serif;font-size:11pt;color:#000}'
+            + '.ruler{width:50mm;border-top:0.4mm solid #000;position:relative;margin:12mm 0 3mm}'
+            + '.ruler:before,.ruler:after{content:"";position:absolute;top:-2.5mm;height:5mm;border-left:0.4mm solid #000}'
+            + '.ruler:before{left:0}.ruler:after{right:0}</style></head><body>'
+            + '<p>' + esc(T.printHint) + '</p>'
+            + '<img src="' + esc(src) + '" style="width:' + w + 'mm;height:auto;display:block;margin-top:8mm" alt="">'
+            + '<p>' + w + ' ' + esc(T.mm) + '</p>'
+            + '<div class="ruler"></div><div>' + esc(T.ruler) + '</div>'
+            + '<script>window.onload=function(){window.print();}<\/script></body></html>');
+        win.document.close();
+    });
     $('#dstWidth').on('input', updateSize);
     $('#dstOpacity').on('input', function () { $('#dstOpacityVal').text(this.value); });
 
@@ -401,6 +436,9 @@ document.addEventListener('DOMContentLoaded', function () {
     $('input[name="dstScope"]').on('change', function () { $('#dstUsersWrap').toggleClass('d-none', this.value !== 'chosen'); });
 
     $('#dstSave').on('click', function () {
+        const wv = parseFloat($('#dstWidth').val()) || 0, lim = maxSharp();
+        if (wv <= 0) { $('#dstWidth').addClass('is-invalid').trigger('focus'); Swal.fire({ icon: 'info', text: T.needWidth, confirmButtonColor: '#0d6efd' }); return; }
+        if (lim && wv > lim) { $('#dstWidth').trigger('focus'); Swal.fire({ icon: 'warning', text: T.tooBig.replace('%s', lim), confirmButtonColor: '#0d6efd' }); return; }
         if ($('#dstHasDate').is(':checked')) readDateBox();
         const data = {
             action: 'save', id: editing || '', token: editing ? '' : tok,

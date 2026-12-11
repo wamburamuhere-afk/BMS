@@ -145,6 +145,17 @@ if (!function_exists('dstCleanupTemp')) {
     }
 }
 
+if (!function_exists('dstMaxSharpWidthMm')) {
+    /**
+     * The widest a stamp can print and still look sharp: at least 200 dots per inch.
+     * Rounded down to the nearest 0.5 mm (the form's step).
+     */
+    function dstMaxSharpWidthMm(int $imgW): float
+    {
+        return floor($imgW * 25.4 / 200 * 2) / 2;
+    }
+}
+
 if (!function_exists('dstValidateStampInput')) {
     /**
      * Check the Library form. Returns [clean values, error message|null].
@@ -164,11 +175,13 @@ if (!function_exists('dstValidateStampInput')) {
 
         $wmm = filter_var($in['width_mm'] ?? null, FILTER_VALIDATE_FLOAT);
         if ($wmm === false || $wmm < 10 || $wmm > 200) return [null, t('The real width must be between 10 and 200 mm.')];
+        $sharp = dstMaxSharpWidthMm($imgW);
+        if ($wmm > $sharp) return [null, sprintf(t('This photo is only sharp up to %s mm wide. Enter a smaller width, or add a clearer, closer photo of the stamp.'), rtrim(rtrim(number_format($sharp, 1, '.', ''), '0'), '.'))];
         $hmm = round($wmm * $imgH / max(1, $imgW), 2);
         if ($hmm < 5 || $hmm > 200) return [null, t('With this width the stamp would be taller than 200 mm. Enter a smaller width.')];
         $v['width_mm'] = round($wmm, 2); $v['height_mm'] = $hmm;
 
-        $op = filter_var($in['default_opacity'] ?? 90, FILTER_VALIDATE_INT);
+        $op = filter_var($in['default_opacity'] ?? 100, FILTER_VALIDATE_INT);
         if ($op === false || $op < 60 || $op > 100) return [null, t('Ink strength must be between 60 and 100.')];
         $v['default_opacity'] = $op;
 

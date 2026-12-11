@@ -164,7 +164,7 @@ if (!function_exists('dstInkVariant')) {
         $W = imagesx($im); $H = imagesy($im);
         $gx = 12; $gy = max(3, (int)round($gx * $H / max(1, $W)));
         $grid = [];
-        for ($j = 0; $j <= $gy; $j++) for ($i = 0; $i <= $gx; $i++) $grid[$j][$i] = 0.85 + 0.15 * mt_rand() / mt_getrandmax();
+        for ($j = 0; $j <= $gy; $j++) for ($i = 0; $i <= $gx; $i++) $grid[$j][$i] = 0.95 + 0.05 * mt_rand() / mt_getrandmax();
         $ang = mt_rand(0, 359) * M_PI / 180; $ca = cos($ang); $sa = sin($ang);
         $maxR = mt_getrandmax();
         for ($y = 0; $y < $H; $y++) {
@@ -176,8 +176,8 @@ if (!function_exists('dstInkVariant')) {
                 $fx = $x / max(1, $W - 1) * $gx; $i = min($gx - 1, (int)$fx); $tx = $fx - $i;
                 $patch = ($grid[$j][$i] * (1 - $tx) + $grid[$j][$i + 1] * $tx) * (1 - $ty)
                        + ($grid[$j + 1][$i] * (1 - $tx) + $grid[$j + 1][$i + 1] * $tx) * $ty;
-                $side = 1 - 0.08 * ((($x / $W - 0.5) * $ca + ($y / $H - 0.5) * $sa) + 0.5);
-                $f = $patch * $side * (0.94 + 0.06 * mt_rand() / $maxR);
+                $side = 1 - 0.03 * ((($x / $W - 0.5) * $ca + ($y / $H - 0.5) * $sa) + 0.5);
+                $f = $patch * $side * (0.98 + 0.02 * mt_rand() / $maxR);
                 $na = 127 - (int)round((127 - $a) * $f);
                 imagesetpixel($im, $x, $y, ($c & 0xFFFFFF) | (max(0, min(127, $na)) << 24));
             }
@@ -251,6 +251,8 @@ if (!function_exists('dstValidateMarks')) {
             if (abs($w - $defW) > 0.01) {
                 if (!$canResize) throw new DstRefusal(t('Only stamp managers can change a stamp\'s size. Use its real size.'), 403);
                 if ($w < 10 || $w > 200) throw new DstRefusal(t('A stamp must be between 10 and 200 mm wide.'));
+                $sharp = dstMaxSharpWidthMm((int)$s['image_w_px']);
+                if ($w > $sharp) throw new DstRefusal(sprintf(t('Stamp %d is only sharp up to %s mm wide. Make it smaller.'), $n, rtrim(rtrim(number_format($sharp, 1, '.', ''), '0'), '.')));
             } else {
                 $w = $defW;
             }

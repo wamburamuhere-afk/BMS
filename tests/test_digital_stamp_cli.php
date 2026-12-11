@@ -398,6 +398,7 @@ $bad = [
     'empty name'               => ['name' => '  '],
     'width under 10 mm'        => ['width_mm' => '5'],
     'width not a number'       => ['width_mm' => 'abc'],
+    'wider than sharp (200 dpi)' => ['width_mm' => '199', '__expect' => 'sharp'],
     'unknown kind'             => ['kind' => 'royal'],
     'ink strength 30%'         => ['default_opacity' => '30'],
     'bad ink colour'           => ['ink_color' => 'blue'],
@@ -420,6 +421,10 @@ ok($c === 200 && $id1 > 0, "valid stamp saved (HTTP $c, #$id1)");
 $row = dstGetStamp($pdo, $id1) ?: [];
 ok(abs((float)$row['height_mm'] - round(40 * $row['image_h_px'] / $row['image_w_px'], 2)) < 0.02, "height follows the stamp's shape ({$row['height_mm']} mm)");
 ok((int)$row['created_by'] === $adminUid && (int)$row['file_size'] > 0, 'who added it and the storage used are recorded');
+ok(dstMaxSharpWidthMm(472) === 59.5 && dstMaxSharpWidthMm(1200) === 152.0 && dstMaxSharpWidthMm(0) === 0.0, 'sharp limit: 200 dpi, rounded down to 0.5 mm');
+$noInk = $good; unset($noInk['default_opacity']); $noInk['name'] = "$tag no ink given";
+[$vIn] = dstValidateStampInput($pdo, $noInk, 1000, 1000);
+ok(($vIn['default_opacity'] ?? null) === 100, 'ink strength not sent: full strength (100 %)');
 ok((float)$row['date_box_w'] === 0.4 && $row['use_scope'] === 'chosen', 'date area and "who may use it" stored');
 $files = array_map(fn($k) => dstAbsPath((string)$row[$k]), ['image_path', 'preview_path', 'original_path']);
 ok(count(array_filter($files, 'is_file')) === 3 && str_contains($row['image_path'], 'stamp_') && !str_contains($row['image_path'], $tok), 'files moved to permanent, unguessable names');

@@ -163,6 +163,11 @@ $sDate  = addStamp($photos['round_blue.jpg'], 'ZZ Engine Received', 40, ['date_b
 $sPlain = addStamp($photos['red_paid.png'], 'ZZ Engine Paid', 45, ['ink' => '#b0201c']);
 $sChosen = addStamp($photos['red_paid.png'], 'ZZ Engine Admin Only', 30, ['use_scope' => 'chosen']);
 $sOld   = addStamp($photos['red_paid.png'], 'ZZ Engine Archived', 30, ['status' => 'archived']);
+// A sharper (twice as large) photo, so it may be placed very wide: a stamp prints sharp only up to 200 dpi.
+$bigPhoto = "$work/photos/red_paid_big.png";
+$src = imagecreatefrompng($photos['red_paid.png']);
+imagepng(imagescale($src, imagesx($src) * 2, imagesy($src) * 2), $bigPhoto); unset($src);
+$sBig   = addStamp($bigPhoto, 'ZZ Engine Paid Large', 45, ['ink' => '#b0201c']);
 $hPlain = (float)$pdo->query("SELECT height_mm FROM company_stamps WHERE stamp_id = $sPlain")->fetchColumn();
 
 /** A saved signature (PNG) for a user. */
@@ -192,7 +197,7 @@ section('Phase 4 · stamping a mixed document (8 page shapes) — admin');
 $marks = [
     mark($sDate, ['pages_mode' => 'all', 'anchor' => 'br', 'dx_mm' => 35, 'dy_mm' => 30, 'rotation_deg' => -6, 'date' => '2026-12-09', 'signature_id' => $sigAdmin]),
     mark($sPlain, ['pages_mode' => 'custom', 'pages_custom' => '1, 4-5', 'anchor' => 'tl', 'dx_mm' => 50, 'dy_mm' => 40, 'width_mm' => 60, 'rotation_deg' => 4, 'ink' => 'firm']),
-    mark($sPlain, ['pages_mode' => 'last', 'page_current' => 1, 'anchor' => 'tr', 'dx_mm' => 20, 'dy_mm' => 20, 'width_mm' => 190, 'rotation_deg' => 0, 'ink' => 'light']),
+    mark($sBig, ['pages_mode' => 'custom', 'pages_custom' => '5', 'anchor' => 'tr', 'dx_mm' => 20, 'dy_mm' => 20, 'width_mm' => 140, 'rotation_deg' => 0, 'ink' => 'light']),
 ];
 $t0 = microtime(true);
 [$c, $b, $j] = stampDoc("$D/mixed.pdf", 'Mixed pages.pdf', $marks);
@@ -232,8 +237,8 @@ ok($allOk, 'every stamp lands exactly where the server placed it, at its size an
 $p1 = $seen['pages'][0] ?? [];
 $r1 = $rows[0] ?? [];
 ok(near($r1['x_mm'] ?? 0, 210 - 35) && near($r1['y_mm'] ?? 0, 297 - 30), 'bottom-right corner measured from that corner (175, 267 on A4)');
-$r8 = array_values(array_filter($rows, fn($r) => (int)$r['page_no'] === 8))[1] ?? [];
-ok($r8 && near($r8['width_mm'], 170, 0.01) && near($r8['x_mm'], 85, 0.01) && (int)$r8['opacity'] === 70, '190 mm on the last page (170 mm wide as cropped): made smaller to fit, kept on the page; light ink = 70 %');
+$r8 = array_values(array_filter($rows, fn($r) => (int)$r['stamp_id'] === $sBig))[0] ?? [];
+ok($r8 && (int)$r8['page_no'] === 5 && near($r8['width_mm'], 105, 0.01) && near($r8['x_mm'], 52.5, 0.01) && (int)$r8['opacity'] === 70, '140 mm on the A6 page (105 mm wide): made smaller to fit, kept on the page; light ink = 70 %' . ($r8 ? " ({$r8['width_mm']} mm at {$r8['x_mm']})" : ''));
 ok(count(array_filter($rows, fn($r) => (int)$r['stamp_id'] === $sPlain && near($r['width_mm'], 60, 0.01) && (int)$r['opacity'] === 100)) === 3, 'firm ink unaffected');
 $sigs = array_filter($p1['images'] ?? [], fn($im) => near($im['w'], 0.6 * (float)$r1['width_mm']) && near($im['rot'], 0));
 ok(count($sigs) === 1 && near(array_values($sigs)[0]['cx'], $r1['x_mm']) && near(array_values($sigs)[0]['cy'], $r1['y_mm']), 'signature over the stamp: centred, 60 % of its width, not tilted');
@@ -312,6 +317,7 @@ $cases = [
     ['someone else\'s signature', [mark($sPlain, ['width_mm' => 45, 'signature_id' => $sigAdmin])], $stamper, 404],
     ['eleven stamps on one document', array_fill(0, 11, mark($sPlain, ['width_mm' => 45])), $stamper, 422],
     ['admin: a stamp wider than 200 mm', [mark($sPlain, ['width_mm' => 250])], 'admin', 422],
+    ['admin: wider than the photo stays sharp (200 dpi)', [mark($sPlain, ['width_mm' => dstMaxSharpWidthMm((int)$pdo->query("SELECT image_w_px FROM company_stamps WHERE stamp_id = $sPlain")->fetchColumn()) + 1])], 'admin', 422],
     ['no stamp at all', [], $stamper, 422],
 ];
 foreach ($cases as [$label, $mk, $who, $want]) {
