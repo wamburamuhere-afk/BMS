@@ -113,6 +113,10 @@ function settingsAdminDesktopNav(string $active, bool $onSystemSettings = false)
 /** Phone/tablet: the "All settings" bar plus the left drawer. */
 function settingsAdminMobileNav(string $active, bool $onSystemSettings = false): string
 {
+    // Full BMS phones/tablets use the side menu drawer, whose Settings group lists every one of these pages
+    // (header.php .bms-sa-phone): no second menu ("All settings" card) on top of the page. Smart POS keeps it.
+    require_once __DIR__ . '/../core/nav_layout.php';
+    if (bmsNavPhoneSide()) return '';
     $h  = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
     $it = settingsAdminNavFind($active) ?? ['title' => t('System Settings'), 'icon' => 'bi-gear', 'tone' => 'primary', 'group' => t('Settings')];
     return '<button type="button" class="sa-bar d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#saDrawer" aria-controls="saDrawer">'
@@ -237,6 +241,14 @@ CSS;
         });
         var m = /^#tab-([a-z_]+)$/.exec(location.hash || '');
         if (m && document.getElementById(m[1] + '-tab')) showTab(m[1]);
+        // Phones: General / Email Config / Security in the side menu drawer only change the #tab of this page.
+        window.addEventListener('hashchange', function () {
+            var t = /^#tab-([a-z_]+)$/.exec(location.hash || '');
+            if (!t || !showTab(t[1])) return;
+            var close = document.querySelector('body.bms-drawer-open [data-bms-drawer="close"]');
+            if (close) close.click();
+            window.scrollTo({ top: 0 });
+        });
     });
 })();
 </script>

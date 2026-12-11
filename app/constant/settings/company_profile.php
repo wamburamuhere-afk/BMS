@@ -41,8 +41,9 @@ $default_settings = [
     'company_physical_address' => '',
     // Equity setting used by the Balance Sheet report.
     'share_capital_paid_in' => '0',
-    // Appearance (core/nav_layout.php): side menu by default; the rest sits under "More".
-    'nav_layout' => 'side',
+    // Appearance (core/nav_layout.php): a company that never chose runs the top bar on desktop (bmsNavLayout()),
+    // so the form shows that, never a choice that is not in effect. The rest sits under "More".
+    'nav_layout' => 'top',
     'nav_start_folded' => '0',
     'nav_show_counts' => '1',
     'nav_allow_pins' => '1',
@@ -331,6 +332,7 @@ try {
                 <div class="card-header bg-white p-4 border-0 pb-0">
                     <h5 class="mb-1 fw-bold"><i class="bi bi-layout-sidebar me-2 text-primary"></i><?= t('Appearance') ?></h5>
                     <p class="text-muted small mb-0"><?= t('How the menu looks for everyone in the company. Smart POS keeps its own menu.') ?></p>
+                    <p class="small mb-0 mt-2 d-lg-none text-primary"><i class="bi bi-phone me-1"></i><?= t('On phones and tablets the side menu is always used; this choice is for computers.') ?></p>
                 </div>
                 <div class="card-body p-4">
                     <form method="POST">

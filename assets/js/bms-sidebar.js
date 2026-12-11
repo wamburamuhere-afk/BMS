@@ -78,6 +78,9 @@
     items.forEach(function (a) {
         var href = a.getAttribute('href');
         if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
+        // Settings › Admin pages listed for phones only (header.php .bms-sa-phone): not part of the desktop menu.
+        if (desktop.matches && a.closest('.bms-sa-phone')) return;
+        if (!desktop.matches && a.closest('.bms-sa-desk')) return;
         var li = a.closest('#navbarNav ul.me-auto > .nav-item');
         var tg = li && li.querySelector(':scope > .dropdown-toggle');
         var icon = a.querySelector('i') || (li && li.querySelector(':scope > .nav-link > i'));
@@ -88,6 +91,12 @@
     var here = location.pathname.replace(/\/+$/, '');
     var hit = null;
     pages.forEach(function (p) { if (p.path === here && (!hit || p.a.classList.contains('dropdown-item'))) hit = p; });
+    // Several entries can share one page (System Settings' General / Email / Security tabs): the one naming
+    // this #tab wins, else the first of them (General).
+    var samePage = pages.filter(function (p) { return p.path === here && p.a.closest('.bms-sa-phone'); });
+    if (samePage.length > 1) {
+        hit = samePage.filter(function (p) { return location.hash && p.a.hash === location.hash; })[0] || samePage[0];
+    }
     if (hit) {
         hit.a.classList.add('bms-active');
         hit.a.setAttribute('aria-current', 'page');

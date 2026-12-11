@@ -92,7 +92,26 @@ $top  = renderHeader(true, [], false, 'top');
 ok(strpos($side, '<body class="bms-layout-side">') !== false, 'side: <body class="bms-layout-side">');
 ok(strpos($side, 'class="bms-sb-head"') !== false && strpos($side, 'class="bms-sb-q"') !== false && strpos($side, 'bms-sb-burger') !== false, 'side: company head, menu search and phone ☰ rendered');
 ok(strpos($side, 'assets/css/bms-sidebar.css') !== false && strpos($side, 'assets/js/bms-sidebar.js') !== false, 'side: its stylesheet and script are loaded');
-ok(strpos($top, 'bms-layout-side') === false && strpos($top, 'bms-sb-head') === false && strpos($top, 'bms-sidebar') === false && strpos($top, 'data-nav-group') === false, 'top bar: none of the side-menu markup (the header as before)');
+// Phones and tablets always get the side menu (mobile_sidebar_only): a "Top bar" company keeps the top bar on
+// desktop (no class on <body>), and a script switches the side layout on below 992px before the page draws.
+ok(strpos($top, '<body>') !== false && strpos($top, '<body class="bms-layout-side">') === false, 'top bar: <body> has no side class (desktop keeps the top bar)');
+ok(strpos($top, "matchMedia('(max-width: 991.98px)').matches) document.body.classList.add('bms-layout-side', 'bms-side-phone')") !== false
+   && strpos($top, 'class="bms-sb-head"') !== false && strpos($top, 'assets/js/bms-sidebar.js') !== false, 'top bar: on phones/tablets the side menu (drawer) is switched on');
+ok(strpos($side, "document.body.classList.add('bms-layout-side', 'bms-side-phone')") === false, 'side: no phone switch needed (already the side menu)');
+ok(strpos($css, 'body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }') !== false,
+   'CSS: on a top-bar desktop the side-only parts stay hidden');
+$pos = renderHeader(true, [], true, 'top');
+ok($pos !== '' && strpos($pos, 'bms-layout-side') === false && strpos($pos, 'bms-sb-head') === false && strpos($pos, 'bms-sidebar') === false && strpos($pos, 'bms-sa-phone') === false,
+   'Smart POS: none of the side-menu markup, on any screen (its own menu as before)');
+// Settings › Admin pages in the drawer's Settings group, phones only (replaces the "All settings" card).
+foreach (['side' => $side, 'top' => $top] as $lay => $hh) {
+    ok(preg_match('#<li class="bms-sa-phone"><a class="dropdown-item" href="[^"]*/company_profile"#', $hh) === 1
+       && preg_match('#<li class="bms-sa-phone"><a class="dropdown-item" href="[^"]*/system_settings\#tab-email"#', $hh) === 1
+       && strpos($hh, '<li class="bms-sa-desk"><a class="dropdown-item" href="') !== false, "$lay: Settings group lists every admin page for phones; \"Admin\" kept for desktop");
+}
+ok(strpos($css, '.bms-sa-phone { display: none !important; }') !== false && strpos($css, '.bms-layout-side .bms-sa-phone { display: list-item !important;') !== false
+   && strpos($css, '.bms-layout-side .bms-sa-desk { display: none !important; }') !== false, 'CSS: those items show only on phones/tablets');
+ok(strpos($js, "if (desktop.matches && a.closest('.bms-sa-phone')) return;") !== false && strpos($js, 'samePage') !== false, 'JS: desktop menu index unchanged; the open settings page (and tab) is marked on phones');
 $hs = hrefs(menuOf($side)); $ht = hrefs(menuOf($top));
 ok(count($hs) > 30, count($hs) . ' pages in the side menu');
 ok($hs === $ht, 'side menu has exactly the same pages as the top bar (' . count($ht) . ')' . ($hs === $ht ? '' : ' — missing: ' . implode(', ', array_slice(array_diff($ht, $hs), 0, 5)) . ' extra: ' . implode(', ', array_slice(array_diff($hs, $ht), 0, 5))));

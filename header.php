@@ -1037,15 +1037,24 @@ window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/pr
 // Menu layout (Company Profile › Appearance): full BMS gets the side menu by default; Smart POS
 // always keeps its own menu (core/nav_layout.php). The side menu re-lays out the SAME markup below.
 require_once __DIR__ . '/core/nav_layout.php';
-$__bms_side = bmsNavLayout() === 'side';
+$__bms_side_desk = bmsNavLayout() === 'side';                        // chosen in Company Profile › Appearance (desktop)
+$__bms_side_phone = !$__bms_side_desk && bmsNavPhoneSide();           // "Top bar" company: side menu on phones only
+$__bms_side = $__bms_side_desk || $__bms_side_phone;                  // print the side-menu markup
 $GLOBALS['__bms_nav_side'] = $__bms_side;
 $__bms_nav_prefs = $__bms_side ? bmsNavPrefs() : [];
 if ($__bms_side): ?>
 <link rel="stylesheet" href="<?= getUrl('assets/css/bms-sidebar.css') ?>?v=<?= @filemtime(__DIR__ . '/assets/css/bms-sidebar.css') ?>">
 <?php endif; ?>
 </head>
-<body<?= $__bms_side ? ' class="bms-layout-side"' : '' ?>>
-<?php if ($__bms_side): ?>
+<body<?= $__bms_side_desk ? ' class="bms-layout-side"' : '' ?>>
+<?php if ($__bms_side_phone): ?>
+<script>
+// Phones and tablets always get the side menu (drawer); a "Top bar" company keeps the top bar on desktop.
+// Decided once, before the page draws (assets/css/bms-sidebar.css applies only with .bms-layout-side).
+try { if (window.matchMedia('(max-width: 991.98px)').matches) document.body.classList.add('bms-layout-side', 'bms-side-phone'); } catch (e) {}
+</script>
+<?php endif; ?>
+<?php if ($__bms_side_desk): ?>
 <script>
 // Folded to icons: each person's own choice (this browser), else the company's default.
 try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_id'] ?? 0) ?>');
@@ -2006,7 +2015,21 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php if ($_set_sys_visible): ?>
                                 <li><h6 class="dropdown-header"><?= t('System Configuration') ?></h6></li>
                                 <?php if (isAdmin()): ?>
-                                <li><a class="dropdown-item" href="<?= getUrl('system_settings') ?>"><i class="bi bi-gear"></i> <?= t('Admin') ?></a></li>
+                                <?php
+                                // Phones/tablets (full BMS, side menu drawer): every Settings › Admin page is listed right here, in
+                                // place of "Admin" and of the "All settings" card those pages show on desktop (bms-sidebar.css shows
+                                // .bms-sa-phone only below 992px, and hides .bms-sa-desk there). Desktop menus are unchanged.
+                                $__sa_phone = $__bms_side;
+                                if ($__sa_phone) { require_once __DIR__ . '/includes/settings_admin_nav.php'; $__sa_groups = settingsAdminNavGroups(); }
+                                ?>
+                                <li<?= $__sa_phone ? ' class="bms-sa-desk"' : '' ?>><a class="dropdown-item" href="<?= getUrl('system_settings') ?>"><i class="bi bi-gear"></i> <?= t('Admin') ?></a></li>
+                                <?php if ($__sa_phone): foreach ($__sa_groups as $__gi => [$__sa_g, $__sa_items]): ?>
+                                <?php if ($__gi > 0): ?><li class="bms-sa-phone"><h6 class="dropdown-header"><?= htmlspecialchars($__sa_g) ?></h6></li><?php endif; ?>
+                                <?php foreach ($__sa_items as $__sa_it): $__sa_href = isset($__sa_it['tab']) ? getUrl('system_settings') . '#tab-' . $__sa_it['tab'] : getUrl($__sa_it['key']); ?>
+                                <li class="bms-sa-phone"><a class="dropdown-item" href="<?= htmlspecialchars($__sa_href) ?>" data-sa-key="<?= htmlspecialchars($__sa_it['key']) ?>"><i class="bi <?= htmlspecialchars($__sa_it['icon']) ?>"></i> <?= htmlspecialchars($__sa_it['title']) ?></a></li>
+                                <?php endforeach; endforeach; ?>
+                                <?php if (($__rf && canView('warehouses')) || canView('pos_config_settings') || $_set_color_visible): ?><li class="bms-sa-phone"><h6 class="dropdown-header"><?= t('More settings') ?></h6></li><?php endif; ?>
+                                <?php endif; ?>
                                 <?php endif; ?>
                                 <?php if ($__rf && canView('warehouses')): ?><li><a class="dropdown-item" href="<?= getUrl('warehouses') ?>"><i class="bi bi-shop"></i> <?= wLabel('Warehouses', 'Shops') ?></a></li><?php endif; ?>
                                 <?php if (canView('pos_config_settings')): ?><li><a class="dropdown-item" href="<?= getUrl('pos_config_settings') ?>"><i class="bi bi-cart"></i> <?= wLabel('POS Settings', 'Selling Settings') ?></a></li><?php endif; ?>

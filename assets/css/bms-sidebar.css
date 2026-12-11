@@ -19,6 +19,15 @@ body.bms-layout-side {
     --sb-blue: #0d6efd;
 }
 .bms-layout-side .bms-sb-burger, .bms-layout-side .bms-sb-crumb, .bms-layout-side .bms-sb-close { display: none; }
+/* A "Top bar" company gets this markup too (phones always use the side menu, header.php): on its desktop,
+   where <body> has no .bms-layout-side, the side-only parts stay hidden so the top bar looks as before. */
+body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }
+/* Settings › Admin pages listed in the drawer's Settings group: phones/tablets only (header.php). */
+.bms-sa-phone { display: none !important; }
+@media screen and (max-width: 991.98px) {
+    .bms-layout-side .bms-sa-phone { display: list-item !important; list-style: none; }
+    .bms-layout-side .bms-sa-desk { display: none !important; }
+}
 
 /* ── top bar: white and slim ───────────────────────────────────────────── */
 .bms-layout-side .header-wrapper { box-shadow: none; }
