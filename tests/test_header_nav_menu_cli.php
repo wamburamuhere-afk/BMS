@@ -187,16 +187,19 @@ if (!$live) {
 }
 $hdr = "$root/header.php";
 
+// Invoices' one header home is Sales (moved out of Finance), so Quotations + Invoices make a Sales dropdown.
 $staff = renderNav($hdr, ['invoices', 'quotations', 'field_visits'], false, false);
 $d = directLinks($staff);
-ok(isset($d['Invoices']) && isset($d['Quotations']) && isset($d['Customer Visits']),
-    'Staff (Invoices + Quotations + Customer Visits): all three are direct header links (got: ' . implode(', ', array_keys($d)) . ')');
-ok(strpos($staff, 'dropdown-toggle') === false, 'Staff: no dropdown at all — nothing empty or irrelevant in the header');
-ok(substr_count($staff, '>Invoices<') + substr_count($staff, '> Invoices<') === 1, 'Staff: Invoices appears exactly once (not duplicated via Sales)');
+ok(isset($d['Customer Visits']) && strpos($staff, 'id="salesDropdown"') !== false && strpos($staff, 'id="financeDropdown"') === false,
+    'Staff (Invoices + Quotations + Customer Visits): Sales dropdown + Customer Visits link, no Finance (got direct: ' . implode(', ', array_keys($d)) . ')');
+ok(substr_count($staff, '>Invoices<') + substr_count($staff, '> Invoices<') === 1, 'Staff: Invoices appears exactly once (under Sales)');
+
+$inv = renderNav($hdr, ['invoices'], false, false);
+ok(isset(directLinks($inv)['Invoices']), 'Invoices-only role: Invoices is still a direct header link (the Sales entry is counted)');
 
 $sales = renderNav($hdr, ['invoices', 'quotations', 'sales_orders'], false, false);
 ok(strpos($sales, 'id="salesDropdown"') !== false, 'Quotations + Sales Orders + Invoices: "Sales" is a dropdown');
-ok(isset(directLinks($sales)['Invoices']), '...and Invoices is a direct link from Finance (its own single item there)');
+ok(!isset(directLinks($sales)['Invoices']) && strpos($sales, '/invoices"') !== false, '...and Invoices sits inside it, not as a separate Finance link');
 
 $pos = renderNav($hdr, ['pos'], false, false);
 ok(isset(directLinks($pos)['POS']) || count(array_filter(array_keys(directLinks($pos)), fn($k) => in_array($k, ['POS', 'Sell'], true))) === 1,
@@ -229,6 +232,17 @@ if (!is_string($oldSrc) || strpos($oldSrc, '<?php') !== 0) {
             $label .= ', Restaurant POS off';
             $new = normNav(renderNav($hdr, $grants, $admin, $simple, $noRestaurant));
             $old = normNav(renderNav($oldHdr, $grants, $admin, $simple, $noRestaurant));
+            if (!$simple) {
+                // Intended change: Finance no longer lists Invoices, Receive Payment or Purchase Orders
+                // (they live under Sales / the Invoices page / Procurement). Check it, then compare the rest.
+                $finRe = '#<a class="nav-link dropdown-toggle"[^>]*id="financeDropdown".*?</ul>#s';
+                $fin = preg_match($finRe, $new, $fm) ? $fm[0] : '';
+                ok($fin !== '' && strpos($fin, '/invoices"') === false && strpos($fin, '/receive_payment"') === false
+                    && strpos($fin, '/purchase_orders"') === false && strpos($fin, '/payment_vouchers"') !== false,
+                    "$label: Finance lists Payment Vouchers but not Invoices, Receive Payment or Purchase Orders");
+                $new = preg_replace($finRe, '', $new, 1);
+                $old = preg_replace($finRe, '', $old, 1);
+            }
             if ($simple && $admin && !preg_match('#<li class="nav-item"> ?<a class="nav-link" href="[^"]*/dashboard"><i class="bi bi-speedometer2"></i>#', $old)) {
                 // (Only while origin/develop predates that move — once it has it, both sides already match.)
                 // Smart POS: Dashboard moved out of "My Business" into its own first menu item

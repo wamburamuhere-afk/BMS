@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../roots.php';
 require_once __DIR__ . '/../../core/permissions.php';
+require_once __DIR__ . '/../../core/invoice_payments.php';   // invoiceHasPayments (split receipts too)
 require_once __DIR__ . '/../../core/vat.php';
 require_once __DIR__ . '/../../core/revenue_posting.php';   // invoiceRevenueReversed()
 
@@ -59,9 +60,9 @@ try {
     )->fetchColumn() > 0;
     $needsReversal = $revenuePosted && !invoiceRevenueReversed($pdo, (int)$invoice_id);
 
-    $payChk = $pdo->prepare("SELECT COUNT(*) FROM payments WHERE invoice_id = ? AND status = 'completed'");
-    $payChk->execute([(int)$invoice_id]);
-    $hasPayments = (int)$payChk->fetchColumn() > 0;
+    // Any completed payment with money on this invoice — single, or a Receive Payment
+    // receipt split across several invoices (FROM payments WHERE invoice_id alone missed those).
+    $hasPayments = invoiceHasPayments($pdo, (int)$invoice_id);
 
     if ($needsReversal || $hasPayments) {
         http_response_code(409);

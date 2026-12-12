@@ -218,6 +218,11 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                 <i class="bi bi-inbox me-1"></i> <?= htmlspecialchars(t('Bills')) ?>
             </a>
             <?php endif; ?>
+            <?php if ($inv_can_edit): // one customer payment split across several invoices (moved here from the Finance menu) ?>
+            <a href="<?= getUrl('receive_payment') ?><?= $filtered_customer_id > 0 ? '?customer=' . (int)$filtered_customer_id : '' ?>" class="btn btn-success btn-sm shadow-sm" id="btnReceivePayment">
+                <i class="bi bi-cash-stack me-1"></i> <?= htmlspecialchars(t('Receive Payment')) ?>
+            </a>
+            <?php endif; ?>
             <?php if (canCreate('invoices')): ?>
             <a href="<?= getUrl('invoice_create') ?>" class="btn btn-primary btn-sm shadow-sm">
                 <i class="bi bi-plus-circle me-1"></i> <?= htmlspecialchars(t('New Invoice')) ?>
