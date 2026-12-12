@@ -8,7 +8,8 @@
  *     it to any role).
  *   - SMS setup (automatic messages, texts, sender name, getting more SMS, customers who do not want SMS) is only
  *     in Settings → Admin → SMS Settings, admin only; it is never granted.
- * Smart BMS keeps its SMS page in the Communication menu, unchanged.
+ * Smart BMS (2026-12-12): the daily SMS page stays in Comms → SMS; its setup moved to Settings → Admin → SMS Settings
+ * too, admin only, the same page Smart POS uses.
  *
  * Light on purpose: header.php calls it on every page, so it reads one row from the control database and keeps
  * the answer in the session for two minutes.
@@ -46,9 +47,9 @@ if (!function_exists('smsNavDailyVisible')) {
 }
 
 if (!function_exists('smsNavSetupKey')) {
-    /** The Settings → Admin entry: Smart POS opens the setup page, Smart BMS its SMS page as before. */
+    /** The Settings → Admin entry: the SMS setup page, in Smart BMS and Smart POS alike. */
     function smsNavSetupKey(): string
     {
-        return function_exists('posSimpleModeEnabled') && posSimpleModeEnabled() ? 'sms_settings' : 'sms';
+        return 'sms_settings';
     }
 }
