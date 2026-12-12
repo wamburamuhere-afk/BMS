@@ -234,7 +234,8 @@ try {
         $post_result = postPaymentReceived(
             $pdo, (int)$payment_id, (int)$received_into_account_id, (float)$amount,
             $payment_date, $reference, $desc, $project_id_val, (int)$user_id,
-            (float)$wht_amt, $wht_acc ? (int)$wht_acc : null
+            (float)$wht_amt, $wht_acc ? (int)$wht_acc : null,
+            !empty($invoice['warehouse_id']) ? (int)$invoice['warehouse_id'] : null   // the invoice's own warehouse
         );
         if (empty($post_result['posted']) && ($post_result['reason'] ?? '') !== 'already_posted') {
             throw new Exception(depositPostReasonMessage($post_result['reason'] ?? 'unknown'));

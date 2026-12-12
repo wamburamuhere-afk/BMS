@@ -45,7 +45,7 @@ foreach (['core/money_in_posting.php', 'api/account/record_payment.php', 'api/ac
 $rec = src($root, 'api/account/record_payment.php');
 $rcp = src($root, 'api/account/save_receipt.php');
 has($rec, 'postPaymentReceived', 'record_payment.php posts via postPaymentReceived');
-has($rcp, 'postPaymentReceived', 'save_receipt.php posts via postPaymentReceived');
+has($rcp, 'postReceiptByDimension', 'save_receipt.php posts via postReceiptByDimension (per project/warehouse)');
 hasnt($rec, "applyAccountBalanceDelta", 'record_payment.php no longer nudges current_balance');
 $mi = src($root, 'core/money_in_posting.php');
 has($mi, 'postLedgerEntry', 'helper posts via the canonical ledger (postLedgerEntry)');

@@ -40,7 +40,7 @@ if (!function_exists('postDepositEntry')) {
         int $bankAccountId, int $creditAccountId, float $amount,
         string $date, ?string $reference, string $description,
         ?int $projectId, int $userId,
-        float $whtAmount = 0.0, ?int $whtAccountId = null
+        float $whtAmount = 0.0, ?int $whtAccountId = null, ?int $warehouseId = null
     ): array {
         if ($entityId <= 0)               return ['posted' => false, 'reason' => 'invalid_entity'];
         $amount = round($amount, 2);
@@ -72,7 +72,8 @@ if (!function_exists('postDepositEntry')) {
         }
         $lines[] = ['account_id' => $creditAccountId, 'type' => 'credit', 'amount' => $amount, 'description' => $description];
 
-        $entryId = postLedgerEntry($pdo, $description, $lines, $pid, $entityId, $entityType, $date, $userId);
+        $whId = ($warehouseId !== null && $warehouseId !== 0) ? (int)$warehouseId : null;
+        $entryId = postLedgerEntry($pdo, $description, $lines, $pid, $entityId, $entityType, $date, $userId, $whId);
         return ['posted' => true, 'reason' => 'posted', 'entry_id' => (int)$entryId];
     }
 }
@@ -86,12 +87,63 @@ if (!function_exists('postPaymentReceived')) {
     function postPaymentReceived(
         PDO $pdo, int $paymentId, int $receivedIntoAccountId, float $amount,
         string $date, ?string $reference, string $description, ?int $projectId, int $userId,
-        float $whtAmount = 0.0, ?int $whtAccountId = null
+        float $whtAmount = 0.0, ?int $whtAccountId = null, ?int $warehouseId = null
     ): array {
         $ar = arAccountId($pdo);
         if (!$ar) return ['posted' => false, 'reason' => 'credit_account_not_configured'];
         return postDepositEntry($pdo, 'payment', $paymentId, $receivedIntoAccountId, (int)$ar,
-            $amount, $date, $reference, $description, $projectId, $userId, $whtAmount, $whtAccountId);
+            $amount, $date, $reference, $description, $projectId, $userId, $whtAmount, $whtAccountId, $warehouseId);
+    }
+}
+
+if (!function_exists('postReceiptByDimension')) {
+    /**
+     * A multi-invoice receipt (save_receipt.php) posted so each invoice's share lands
+     * on that invoice's own project and warehouse:
+     *
+     *   one entry per (project, warehouse) group:  Dr Received-Into / Cr Accounts Receivable
+     *
+     * All entries carry entity_type='payment', entity_id=$paymentId, so they read as the
+     * one receipt; reversePaymentReceived() reverses every one of them on void. When all
+     * the invoices share one project and warehouse this is exactly one entry, as before.
+     * Idempotent: if any entry already exists for the receipt, nothing is posted.
+     *
+     * @param array $groups list of ['project_id'=>?int,'warehouse_id'=>?int,'amount'=>float,'label'=>string]
+     * @return array ['posted'=>bool,'reason'=>string,'entry_id'?:int,'entry_ids'?:int[]]
+     */
+    function postReceiptByDimension(
+        PDO $pdo, int $paymentId, int $receivedIntoAccountId, array $groups,
+        string $date, string $description, int $userId
+    ): array {
+        if ($paymentId <= 0) return ['posted' => false, 'reason' => 'invalid_entity'];
+        $ar = arAccountId($pdo);
+        if (!$ar) return ['posted' => false, 'reason' => 'credit_account_not_configured'];
+        if (!gl_account_active($pdo, $receivedIntoAccountId)) return ['posted' => false, 'reason' => 'bank_account_invalid'];
+        if (!gl_account_active($pdo, (int)$ar))               return ['posted' => false, 'reason' => 'credit_account_not_configured'];
+
+        $chk = $pdo->prepare("SELECT entry_id FROM journal_entries WHERE entity_type='payment' AND entity_id=? AND status='posted' LIMIT 1");
+        $chk->execute([$paymentId]);
+        if ($existing = $chk->fetchColumn()) {
+            return ['posted' => false, 'reason' => 'already_posted', 'existing_entry_id' => (int)$existing];
+        }
+
+        $groups = array_values(array_filter($groups, fn($g) => round((float)($g['amount'] ?? 0), 2) > 0));
+        if (!$groups) return ['posted' => false, 'reason' => 'no_amount'];
+
+        $date = preg_match('/^\d{4}-\d{2}-\d{2}/', $date) ? substr($date, 0, 10) : date('Y-m-d');
+        $ids  = [];
+        foreach ($groups as $g) {
+            $amt  = round((float)$g['amount'], 2);
+            $pid  = !empty($g['project_id'])   ? (int)$g['project_id']   : null;
+            $whId = !empty($g['warehouse_id']) ? (int)$g['warehouse_id'] : null;
+            $desc = count($groups) > 1 && !empty($g['label']) ? "$description ({$g['label']})" : $description;
+            $lines = [
+                ['account_id' => $receivedIntoAccountId, 'type' => 'debit',  'amount' => $amt, 'description' => $desc],
+                ['account_id' => (int)$ar,               'type' => 'credit', 'amount' => $amt, 'description' => $desc],
+            ];
+            $ids[] = (int)postLedgerEntry($pdo, $desc, $lines, $pid, $paymentId, 'payment', $date, $userId, $whId);
+        }
+        return ['posted' => true, 'reason' => 'posted', 'entry_id' => $ids[0], 'entry_ids' => $ids];
     }
 }
 
@@ -132,7 +184,8 @@ if (!function_exists('reversePaymentReceived')) {
      *   Original:  Dr Received-Into (net) [+ Dr WHT Receivable] / Cr Accounts Receivable (gross)
      *   Reversal:  Cr Received-Into (net) [+ Cr WHT Receivable] / Dr Accounts Receivable (gross)
      *
-     * Posted as entity_type='payment_void'. Idempotent. Best-effort — never throws.
+     * Posted as entity_type='payment_void' — one contra per original entry (a receipt split
+     * across projects/warehouses has several). Idempotent. Best-effort — never throws.
      * The caller (void_payment.php) also flips the payment status, recomputes the
      * invoice(s), and reverses the bank-register deposit.
      *
@@ -143,35 +196,45 @@ if (!function_exists('reversePaymentReceived')) {
         $out = ['reversed' => false, 'reason' => ''];
         if ($paymentId <= 0) { $out['reason'] = 'invalid_payment'; return $out; }
 
-        $s = $pdo->prepare("SELECT entry_id FROM journal_entries WHERE entity_type='payment' AND entity_id=? AND status='posted' LIMIT 1");
+        // A receipt split across projects/warehouses has one 'payment' entry per group
+        // (postReceiptByDimension) — reverse each, keeping its own project and warehouse.
+        $s = $pdo->prepare("SELECT entry_id FROM journal_entries WHERE entity_type='payment' AND entity_id=? AND status='posted' ORDER BY entry_id");
         $s->execute([$paymentId]);
-        $origId = (int)$s->fetchColumn();
-        if (!$origId) { $out['reason'] = 'no_payment_entry'; return $out; }
+        $origIds = array_map('intval', $s->fetchAll(PDO::FETCH_COLUMN));
+        if (!$origIds) { $out['reason'] = 'no_payment_entry'; return $out; }
 
         if (paymentReceivedReversed($pdo, $paymentId)) {
             $out['reversed'] = true; $out['reason'] = 'already_reversed'; return $out;
         }
 
-        $rows = $pdo->query("SELECT account_id, type, amount FROM journal_entry_items WHERE entry_id = $origId")->fetchAll(PDO::FETCH_ASSOC);
-        if (!$rows) { $out['reason'] = 'no_lines'; return $out; }
-        $hdr = $pdo->query("SELECT entry_date, project_id, warehouse_id FROM journal_entries WHERE entry_id = $origId")->fetch(PDO::FETCH_ASSOC);
-
-        $lines = [];
-        foreach ($rows as $r) {
-            $lines[] = [
-                'account_id'  => (int)$r['account_id'],
-                'type'        => $r['type'] === 'debit' ? 'credit' : 'debit',
-                'amount'      => (float)$r['amount'],
-                'description' => 'Payment reversal — receipt voided',
+        $plans = [];
+        foreach ($origIds as $origId) {
+            $rows = $pdo->query("SELECT account_id, type, amount FROM journal_entry_items WHERE entry_id = $origId")->fetchAll(PDO::FETCH_ASSOC);
+            if (!$rows) { $out['reason'] = 'no_lines'; return $out; }
+            $hdr = $pdo->query("SELECT entry_date, project_id, warehouse_id FROM journal_entries WHERE entry_id = $origId")->fetch(PDO::FETCH_ASSOC);
+            $lines = [];
+            foreach ($rows as $r) {
+                $lines[] = [
+                    'account_id'  => (int)$r['account_id'],
+                    'type'        => $r['type'] === 'debit' ? 'credit' : 'debit',
+                    'amount'      => (float)$r['amount'],
+                    'description' => 'Payment reversal — receipt voided',
+                ];
+            }
+            $plans[] = [
+                'lines' => $lines,
+                'pid'   => isset($hdr['project_id'])   && $hdr['project_id']   !== null ? (int)$hdr['project_id']   : null,
+                'whId'  => isset($hdr['warehouse_id']) && $hdr['warehouse_id'] !== null ? (int)$hdr['warehouse_id'] : null,
             ];
         }
-        $pid  = isset($hdr['project_id']) && $hdr['project_id'] !== null ? (int)$hdr['project_id'] : null;
-        $whId = isset($hdr['warehouse_id']) && $hdr['warehouse_id'] !== null ? (int)$hdr['warehouse_id'] : null;
 
         try {
-            $entry = postLedgerEntry($pdo, "Payment #$paymentId voided — receipt reversed",
-                $lines, $pid, $paymentId, 'payment_void', date('Y-m-d'), $userId, $whId);
-            $out['reversed'] = true; $out['reason'] = 'reversed'; $out['entry_id'] = $entry;
+            $ids = [];
+            foreach ($plans as $pl) {
+                $ids[] = postLedgerEntry($pdo, "Payment #$paymentId voided — receipt reversed",
+                    $pl['lines'], $pl['pid'], $paymentId, 'payment_void', date('Y-m-d'), $userId, $pl['whId']);
+            }
+            $out['reversed'] = true; $out['reason'] = 'reversed'; $out['entry_id'] = $ids[0]; $out['entry_ids'] = $ids;
         } catch (Throwable $e) {
             error_log("reversePaymentReceived $paymentId: " . $e->getMessage());
             $out['reason'] = 'reverse_error';
