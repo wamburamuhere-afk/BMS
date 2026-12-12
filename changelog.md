@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-12 — Make sure journal_entries.warehouse_id exists everywhere
+- Files: migrations/tenant/2026_12_12_journal_entries_warehouse_id_ensure.php (new), migrations/2026_12_12_journal_entries_warehouse_id_ensure_legacy_db.php (new)
+- A demo company's Record Payment failed with "Unknown column 'warehouse_id'": its journal_entries table lacked the column that every ledger posting has written since 2026-09-10. The new migrations add the column and its index only where missing, on every tenant and the legacy database, on the next deploy. No code change.
+
 ## 2026-12-12 — Customer receipts post to each invoice's project and warehouse
 - Files: core/money_in_posting.php, api/account/save_receipt.php, api/account/record_payment.php, core/customer_advance.php, api/account/apply_customer_advance.php, tests/test_receipt_ledger_dimensions_cli.php (new), tests/test_payment_received_posting_cli.php
 - Receive Payment: the ledger entry (Dr Received-Into / Cr Accounts Receivable) is now split by the project and warehouse of the invoices it pays, one entry per project+warehouse group, each with the invoice numbers in its description. Before, the whole receipt was booked to the first invoice's project and no warehouse. A receipt whose invoices share one project and warehouse still posts one entry, now with that warehouse. Totals are unchanged and the Bank Statement still shows one deposit.
