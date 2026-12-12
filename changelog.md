@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-12 — Company Profile print: projects.budget_currency on every company database
+- Files: migrations/tenant/2026_12_12_projects_tender_link_ensure.php (new), migrations/2026_12_12_projects_tender_link_ensure_legacy_db.php (new), core/company_profile_print.php
+- The demo company's Company Profile print failed with "Unknown column 'p.budget_currency'". The column (with projects.tender_id, its unique key, and the project_boq_bills / project_boq_items tables) was added on 2026-09-05 by migrations/2026_09_05_tender_award_project_link.php, which sits in the main migrations folder and so only ran on the main database. Companies created from the schema template after 2026-09-08 have it; older company databases never got it.
+- The new tenant migration adds each of those pieces only where missing, on every company database, on the next deploy. If a company already has one tender linked to two projects, it skips the unique key and says so instead of failing.
+- cppProjects() now prints with the company currency when the column is still missing, instead of failing the page.
+
 ## 2026-12-12 — Make sure journal_entries.warehouse_id exists everywhere
 - Files: migrations/tenant/2026_12_12_journal_entries_warehouse_id_ensure.php (new), migrations/2026_12_12_journal_entries_warehouse_id_ensure_legacy_db.php (new)
 - A demo company's Record Payment failed with "Unknown column 'warehouse_id'": its journal_entries table lacked the column that every ledger posting has written since 2026-09-10. The new migrations add the column and its index only where missing, on every tenant and the legacy database, on the next deploy. No code change.
