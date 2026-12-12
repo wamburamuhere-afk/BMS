@@ -20,6 +20,13 @@ if (!isAdmin()) {
 
 require_once __DIR__ . '/../../../header.php';
 
+// Printed company profile (core/company_profile_print.php): its fields only when
+// Projects is usable; its Print button only when a project is also registered.
+require_once __DIR__ . '/../../../core/company_profile_print.php';
+require_once __DIR__ . '/../../../includes/company_profile_print_ui.php';
+$cppActive   = projectsModuleActive();
+$cppCanPrint = $cppActive && cppPrintAvailable($pdo);
+
 // Initialize variables
 $success_msg = $_SESSION['success_msg'] ?? '';
 $error_msg = $_SESSION['error_msg'] ?? '';
@@ -50,6 +57,25 @@ $default_settings = [
 ];
 
 // Handle Form Submission
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['print_details'])) {
+    if (!$cppActive) {
+        $_SESSION['error_msg'] = t('The printed company profile needs the Projects module.');
+    } elseif (!hash_equals((string)($_SESSION['csrf_token'] ?? ''), (string)($_POST['_csrf'] ?? ''))) {
+        $_SESSION['error_msg'] = t('Your session expired. Please try again.');
+    } else {
+        try {
+            cppSaveDetails($pdo, $_POST, getCurrentUserId());
+            logActivity($pdo, getCurrentUserId(), 'Updated company profile print details');
+            $_SESSION['success_msg'] = t('Print details saved.');
+        } catch (Throwable $e) {
+            error_log('company profile print details: ' . $e->getMessage());
+            $_SESSION['error_msg'] = t('Could not save the print details. Please try again.');
+        }
+    }
+    header('Location: ' . strtok($_SERVER['REQUEST_URI'], '#') . '#print-details');
+    exit();
+}
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         $pdo->beginTransaction();
@@ -178,11 +204,16 @@ try {
 <div class="container-fluid">
     <div class="row">
         <div class="col-12 mt-4">
-            <div class="d-flex justify-content-between align-items-center mb-4">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-4">
                 <div>
                     <h2 class="mb-0"><i class="bi bi-building"></i> <?= t('Company Profile') ?></h2>
                     <p class="text-muted"><?= t("Manage your organization's details and branding") ?></p>
                 </div>
+                <?php if ($cppCanPrint): ?>
+                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#cppPrintModal">
+                    <i class="bi bi-printer me-1"></i> <?= t('Print Company Profile') ?>
+                </button>
+                <?php endif; ?>
             </div>
 
             <?php if ($success_msg): ?>
@@ -326,6 +357,8 @@ try {
                 </div>
             </div>
 
+            <?php if ($cppActive) cppRenderDetailsCard($pdo); ?>
+
             <!-- Appearance: the menu layout for everyone (core/nav_layout.php). Two choices; the rest under "More". -->
             <?php $navLayout = $current_settings['nav_layout'] === 'top' ? 'top' : 'side'; ?>
             <div class="card border-0 shadow-sm rounded-4 mt-4" id="appearance">
@@ -467,6 +500,7 @@ function derivePrefix(name) {
 })();
 </script>
 
+<?php if ($cppCanPrint) cppRenderPrintModal(); ?>
 <?php settingsAdminShellClose(); ?>
 <?php
 require_once __DIR__ . '/../../../footer.php';
