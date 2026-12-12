@@ -1396,6 +1396,9 @@ $routes = [
     'permissions.php' => SETTINGS_DIR . '/manage_permissions.php',
     'company_profile' => SETTINGS_DIR . '/company_profile.php',
     'company_profile.php' => SETTINGS_DIR . '/company_profile.php',
+    // Printed Company Profile (admin, Projects on + a project registered — core/company_profile_print.php).
+    'company_profile_print' => SETTINGS_DIR . '/company_profile_print.php',
+    'company_profile_print.php' => SETTINGS_DIR . '/company_profile_print.php',
     'available_modules' => SETTINGS_DIR . '/available_modules.php',
     // Smart POS: SMS setup (automatic messages, texts, sender name, getting SMS) — admin only (core/sms_nav.php).
     'sms_settings' => SETTINGS_DIR . '/sms_settings.php',
