@@ -22,6 +22,7 @@ require_once __DIR__ . '/../../core/auto_post_hook.php';
 require_once __DIR__ . '/../../core/payment_source.php';   // cashBankAccounts()
 require_once __DIR__ . '/../../core/money_guard.php';      // requireCashBankAccount (money-safety)
 require_once __DIR__ . '/../../core/bank_register.php';    // recordBankTransaction
+require_once __DIR__ . '/../../core/invoice_payments.php'; // recalcInvoicePaid / paymentInvoiceShares
 global $pdo;
 
 header('Content-Type: application/json');
@@ -117,20 +118,9 @@ try {
                                VALUES (?, 'customer', 'invoice', ?, ?)");
     foreach ($clean as $iid => $amt) {
         $allocIns->execute([$payment_id, $iid, $amt]);
-        // Recompute the invoice from its true paid total (all completed payments + allocations).
-        $newPaid = round((float)$pdo->query("SELECT COALESCE(SUM(allocated_amount),0)
-                                               FROM payment_allocations pa
-                                               JOIN payments p ON pa.payment_id = p.payment_id
-                                              WHERE pa.target_type='invoice' AND pa.target_id=$iid AND p.status='completed'")->fetchColumn(), 2);
-        // Include any legacy single-invoice payments not represented as allocations.
-        $legacy = round((float)$pdo->query("SELECT COALESCE(SUM(amount),0) FROM payments
-                                             WHERE invoice_id=$iid AND status='completed'
-                                               AND payment_id NOT IN (SELECT payment_id FROM payment_allocations)")->fetchColumn(), 2);
-        $totalPaid = round($newPaid + $legacy, 2);
-        $grand = (float)$pdo->query("SELECT grand_total FROM invoices WHERE invoice_id=$iid")->fetchColumn();
-        $newStatus = ($totalPaid >= $grand - 0.01) ? 'paid' : 'partial';
-        $pdo->prepare("UPDATE invoices SET paid_amount=?, balance_due=GREATEST(grand_total-?,0), status=?, payment_date=?, updated_at=NOW() WHERE invoice_id=?")
-            ->execute([$totalPaid, $totalPaid, $newStatus, $payment_date, $iid]);
+        // Recompute the invoice from its own share of every completed payment
+        // (split receipts + single-invoice payments) — core/invoice_payments.php.
+        recalcInvoicePaid($pdo, $iid, $payment_date);
     }
 
     // Bank Statement deposit — the received-into account is mandatory (validated above).
@@ -161,7 +151,14 @@ try {
 
     logActivity($pdo, $_SESSION['user_id'], "Recorded receipt $payment_number (" . number_format($amount, 2) . ") across " . count($clean) . " invoice(s)");
 
-    echo json_encode(['success' => true, 'message' => strtr(t('Receipt {0} recorded.'), ['{0}' => $payment_number]), 'payment_id' => $payment_id, 'payment_number' => $payment_number]);
+    // Which invoices the receipt settled, with each invoice's share and new status — shown
+    // to the user straight after saving so the split is never a guess.
+    $applied = array_map(fn($r) => [
+        'invoice_id' => (int)$r['invoice_id'], 'invoice_number' => (string)$r['invoice_number'],
+        'amount' => (float)$r['amount'], 'status' => (string)$r['status'], 'balance_due' => (float)$r['balance_due'],
+    ], paymentInvoiceShares($pdo, (int)$payment_id));
+
+    echo json_encode(['success' => true, 'message' => strtr(t('Receipt {0} recorded.'), ['{0}' => $payment_number]), 'payment_id' => $payment_id, 'payment_number' => $payment_number, 'applied' => $applied]);
 
 } catch (Exception $e) {
     if (isset($pdo) && $pdo->inTransaction()) $pdo->rollBack();

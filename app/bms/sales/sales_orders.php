@@ -7,6 +7,7 @@ ob_start();
 // Include the header
 require_once 'header.php';
 require_once ROOT_DIR . '/core/workflow.php';
+require_once ROOT_DIR . '/core/invoice_payments.php';   // per-invoice share of split receipts
 
 // Check user permissions dynamically
 $can_view_sales_orders = canView('sales_orders');
@@ -79,7 +80,7 @@ $query = "
     LEFT JOIN users u3 ON so.updated_by = u3.user_id
     LEFT JOIN sales_order_items soi ON so.sales_order_id  = soi.order_id
     LEFT JOIN invoices i ON so.sales_order_id  = i.order_id AND i.status != 'cancelled'
-    LEFT JOIN payments p ON i.invoice_id = p.invoice_id AND p.status = 'completed'
+    LEFT JOIN " . invoiceAppliedPaymentsSql() . " p ON i.invoice_id = p.invoice_id AND p.status = 'completed'
     WHERE so.is_quote = 0
 ";
 $query .= scopeFilterSqlNullable('project', 'so');

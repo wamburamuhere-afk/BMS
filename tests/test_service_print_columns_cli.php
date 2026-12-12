@@ -63,7 +63,7 @@ foreach ($templates as $files) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────
-section('2. Sales menu lists Invoices after POS; Finance entry unchanged');
+section('2. Sales menu lists Invoices after POS; Finance no longer duplicates it');
 $hdr = file_get_contents("$root/header.php");
 $salesStart = strpos($hdr, 'aria-labelledby="salesDropdown"');
 $salesEnd   = $salesStart !== false ? strpos($hdr, '</ul>', $salesStart) : false;
@@ -73,8 +73,9 @@ $invAt = strpos($sales, "getUrl('invoices')");
 $retAt = strpos($sales, "t('Returns')");
 check($invAt !== false, 'Sales menu has an Invoices link');
 check($posAt !== false && $invAt !== false && $retAt !== false && $posAt < $invAt && $invAt < $retAt, 'Invoices sits right after POS, before the Returns group');
-check((bool)preg_match("/<\?php if\(canView\('invoices'\)\): \?>(\s*<\?php[^?]*\?>)*\s*<li><a class=\"dropdown-item\"[^>]*href=\"<\?= getUrl\('invoices'\) \?>\"/", $sales), 'Sales-menu Invoices uses the same canView(\'invoices\') gate and link (now a data-nav-companion)');
-check(substr_count($hdr, "href=\"<?= getUrl('invoices') ?>\"") === 2, 'Finance > Sales & Purchases still has its Invoices link');
+check((bool)preg_match("/<\?php if\(canView\('invoices'\)\): \?>(\s*<\?php[^?]*\?>)*\s*<li><a class=\"dropdown-item\"[^>]*href=\"<\?= getUrl\('invoices'\) \?>\"/", $sales), 'Sales-menu Invoices uses the same canView(\'invoices\') gate and link');
+check(substr_count($hdr, "href=\"<?= getUrl('invoices') ?>\"") === 1, 'Invoices has one header home (Sales) — Finance no longer lists it');
+check(!preg_match('/<a class="dropdown-item"[^>]*data-nav-companion[^>]*href="<\?= getUrl\(\'invoices\'\) \?>"/', $sales), 'Sales-menu Invoices is a counted link (not a companion), so an invoices-only role still sees it');
 
 // ─────────────────────────────────────────────────────────────────────────
 // Live renders

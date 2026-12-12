@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../../roots.php';
 require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/workflow.php';
 require_once __DIR__ . '/../../../core/warehouse_scope.php';
+require_once __DIR__ . '/../../../core/invoice_payments.php';   // this invoice's own share of each payment
 
 // Check permissions
 if (!isAuthenticated()) {
@@ -102,29 +103,23 @@ $stmtItems = $pdo->prepare("
 $stmtItems->execute([$invoice_id]);
 $invoiceItems = $stmtItems->fetchAll(PDO::FETCH_ASSOC);
 
-// Fetch Payments (join accounts to show specific received-into account name)
-$stmtPayments = $pdo->prepare("
-    SELECT p.*,
-           a.account_name AS received_account_name,
-           a.account_code AS received_account_code
-    FROM payments p
-    LEFT JOIN accounts a ON a.account_id = p.received_into_account_id
-    WHERE p.invoice_id = ?
-    ORDER BY p.payment_date DESC
-");
-$stmtPayments->execute([$invoice_id]);
-$payments = $stmtPayments->fetchAll(PDO::FETCH_ASSOC);
+// Fetch Payments — every payment with money on THIS invoice, single or split across
+// several invoices (Receive Payment), each with this invoice's own share
+// (applied_amount) and the cash/bank account it was received into.
+$payments = invoicePaymentRows($pdo, (int)$invoice_id);
 
-// Sprint 4: Fetch Payment Attachments
-$stmtAtt = $pdo->prepare("
-    SELECT pa.*, p.payment_date, p.reference_number
-    FROM payment_attachments pa
-    JOIN payments p ON pa.payment_id = p.payment_id
-    WHERE p.invoice_id = ?
-    ORDER BY p.payment_date DESC, pa.uploaded_at DESC
-");
-$stmtAtt->execute([$invoice_id]);
-$paymentAttachments = $stmtAtt->fetchAll(PDO::FETCH_ASSOC);
+// Sprint 4: Fetch Payment Attachments (of those same payments)
+$paymentAttachments = [];
+if ($payments) {
+    $payIds = implode(',', array_map('intval', array_column($payments, 'payment_id')));
+    $paymentAttachments = $pdo->query("
+        SELECT pa.*, p.payment_date, p.reference_number
+        FROM payment_attachments pa
+        JOIN payments p ON pa.payment_id = p.payment_id
+        WHERE p.payment_id IN ($payIds)
+        ORDER BY p.payment_date DESC, pa.uploaded_at DESC
+    ")->fetchAll(PDO::FETCH_ASSOC);
+}
 
 // BJP's install only: EFD / VFD receipts for a customer that has a company on the system
 // (they appear on that company's Billing page → Receipts).
@@ -435,9 +430,15 @@ includeHeader();
                                $total_pmt_sum = 0;
                                foreach (array_reverse($payments) as $payment):
                                    $is_completed = ($payment['status'] ?? 'completed') === 'completed';
+                                   // This invoice's share — for a receipt split across several invoices
+                                   // it is less than the receipt total (payment.amount).
+                                   $applied  = floatval($payment['applied_amount'] ?? $payment['amount']);
+                                   $split_n  = (int)($payment['split_count'] ?? 0);              // invoices this receipt paid
+                                   $is_split = $split_n > 1;
+                                   $is_part  = !$is_split && abs($applied - floatval($payment['amount'])) > 0.005;   // e.g. part of a deposit
                                    if ($is_completed) {
-                                       $running_bal   -= floatval($payment['amount']);
-                                       $total_pmt_sum += floatval($payment['amount']);
+                                       $running_bal   -= $applied;
+                                       $total_pmt_sum += $applied;
                                    }
                                ?>
                                <?php
@@ -449,7 +450,8 @@ includeHeader();
                                    'credit_card'  => 'Credit Card',
                                    'credit'       => 'Credit',
                                ];
-                               if ($payment['payment_method'] === 'bank_transfer' && !empty($payment['received_account_name'])) {
+                               // Show the cash/bank account the money went into whenever it is known.
+                               if (!empty($payment['received_account_name'])) {
                                    $pmt_method_display = $payment['received_account_name'];
                                } else {
                                    $pmt_method_display = $pmt_method_labels[$payment['payment_method']] ?? ucfirst(str_replace('_', ' ', $payment['payment_method']));
@@ -457,10 +459,24 @@ includeHeader();
                                ?>
                                <tr class="<?= !$is_completed ? 'text-muted' : '' ?>">
                                    <td class="ps-4"><?= date('M d, Y', strtotime($payment['payment_date'])) ?></td>
-                                   <td><?= caseFormat($payment['reference_number'] ?? '-') ?></td>
+                                   <td>
+                                       <?= caseFormat($payment['reference_number'] ?: ($payment['payment_number'] ?? '-')) ?>
+                                       <?php if ($is_split): ?>
+                                       <br><small class="text-muted"><i class="bi bi-diagram-2 me-1"></i><?= htmlspecialchars(strtr(t('Receipt {0}: {1} split across {2} invoices'), [
+                                           '{0}' => (string)($payment['payment_number'] ?? ''),
+                                           '{1}' => number_format((float)$payment['amount'], 2),
+                                           '{2}' => (string)$split_n,
+                                       ])) ?></small>
+                                       <?php elseif ($is_part): ?>
+                                       <br><small class="text-muted"><i class="bi bi-diagram-2 me-1"></i><?= htmlspecialchars(strtr(t('Part of receipt {0} ({1} in total)'), [
+                                           '{0}' => (string)($payment['payment_number'] ?? ''),
+                                           '{1}' => number_format((float)$payment['amount'], 2),
+                                       ])) ?></small>
+                                       <?php endif; ?>
+                                   </td>
                                    <td><?= caseFormat($pmt_method_display) ?></td>
                                    <td class="text-end font-monospace <?= $is_completed ? 'text-success fw-bold' : 'text-decoration-line-through text-muted' ?>">
-                                       <?= number_format($payment['amount'], 2) ?>
+                                       <?= number_format($applied, 2) ?>
                                        <?php if (!$is_completed): ?><br><small class="badge bg-secondary fw-normal"><?= htmlspecialchars(t('Voided')) ?></small><?php endif; ?>
                                    </td>
                                    <td class="text-end font-monospace <?= $is_completed ? ($running_bal <= 0 ? 'text-success fw-bold' : 'text-warning fw-semibold') : 'text-muted' ?>">
@@ -469,7 +485,7 @@ includeHeader();
                                    <?php if ($inv_can_void_payment): ?>
                                    <td class="text-center pe-4">
                                        <?php if ($is_completed): ?>
-                                       <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="voidPayment(<?= $payment['payment_id'] ?>, '<?= addslashes($payment['reference_number'] ?? '') ?>')">
+                                       <button class="btn btn-sm btn-outline-danger py-0 px-2" onclick="voidPayment(<?= (int)$payment['payment_id'] ?>, <?= htmlspecialchars(json_encode((string)($payment['reference_number'] ?: ($payment['payment_number'] ?? ''))), ENT_QUOTES) ?>, <?= $is_split ? $split_n : 0 ?>)">
                                            <i class="bi bi-x-octagon me-1"></i><?= htmlspecialchars(t('Void')) ?>
                                        </button>
                                        <?php else: ?>
@@ -867,10 +883,15 @@ function cancelInvoice(invId, invNum, currentStatus) {
     });
 }
 
-function voidPayment(paymentId, ref) {
+function voidPayment(paymentId, ref, splitCount) {
+    const esc = s => $('<div>').text(s == null ? '' : s).html();
+    // A receipt split across several invoices is ONE payment: voiding it restores every invoice it paid.
+    const splitNote = splitCount > 1
+        ? '<div class="alert alert-warning py-2 small text-start">' + esc(<?= tj('This receipt paid {0} invoices. Voiding it removes the payment from all of them.') ?>.replace('{0}', splitCount)) + '</div>'
+        : '';
     Swal.fire({
         title: <?= tj('Void this payment?') ?>,
-        html: ref ? `${<?= tj('Reference:') ?>} <strong>${ref}</strong><br><br>` : '' +
+        html: (ref ? `${<?= tj('Reference:') ?>} <strong>${esc(ref)}</strong><br><br>` : '') + splitNote +
             'This will reverse the GL receipt entry, restore the invoice balance, and unwind the bank register.<br><br><strong><?= htmlspecialchars(t('This cannot be undone.')) ?></strong>',
         icon: 'warning',
         showCancelButton: true,

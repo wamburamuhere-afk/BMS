@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/../../roots.php';
 require_once __DIR__ . '/../../core/permissions.php';
+require_once __DIR__ . '/../../core/invoice_payments.php';   // invoiceHasPayments (split receipts too)
 require_once __DIR__ . '/../../core/vat.php';
 require_once __DIR__ . '/../../core/revenue_posting.php';
 require_once __DIR__ . '/../../core/sales_invoicing.php';
@@ -68,9 +69,7 @@ try {
     // guard already enforced on Bills (supplierInvoiceHasPayments() in
     // received_invoices.php) — remove/void the payment(s) first, then cancel.
     if ($status === 'cancelled') {
-        $payChk = $pdo->prepare("SELECT COUNT(*) FROM payments WHERE invoice_id = ? AND status = 'completed'");
-        $payChk->execute([$invoice_id]);
-        if ((int)$payChk->fetchColumn() > 0) {
+        if (invoiceHasPayments($pdo, (int)$invoice_id)) {   // single or split-receipt payments
             echo json_encode(['success' => false, 'message' => t('This invoice has payment(s) recorded and cannot be cancelled. Remove or void the payment(s) first.')]);
             exit;
         }

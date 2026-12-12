@@ -50,7 +50,7 @@ section('2. Migration applied + route/menu wired');
 ($pdo->query("SHOW TABLES LIKE 'payment_allocations'")->fetch()) ? pass('payment_allocations table exists') : fail('payment_allocations missing');
 ($pdo->query("SHOW COLUMNS FROM payments LIKE 'received_into_account_id'")->fetch()) ? pass('payments.received_into_account_id exists') : fail('received_into column missing');
 has(src($root, 'roots.php'), "'receive_payment' => ACCOUNTS_DIR . '/receive_payment.php'", 'receive_payment route registered');
-has(src($root, 'header.php'), "getUrl('receive_payment')", 'Receive Payment menu link present');
+has(src($root, 'app/bms/invoice/invoices.php'), "getUrl('receive_payment')", 'Receive Payment button on the Invoices page (moved out of the Finance menu)');
 
 // ─────────────────────────────────────────────────────────────────────────
 section('3. API contracts — gated, CSRF, additive (legacy flow untouched)');

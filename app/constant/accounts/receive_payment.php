@@ -19,6 +19,18 @@ $cash_accounts = cashBankAccounts($pdo);
 
 $max_payment_id   = (int)$pdo->query("SELECT MAX(payment_id) FROM payments")->fetchColumn();
 $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_id + 1), 4, '0', STR_PAD_LEFT);
+
+// Opened from the Invoices page with a customer filter (?customer=ID): start on that customer.
+$pre_customer = ['id' => 0, 'text' => ''];
+$pre_customer_id = (int)($_GET['customer'] ?? 0);
+if ($pre_customer_id > 0) {
+    $pc = $pdo->prepare("SELECT customer_id, customer_name, customer_code FROM customers WHERE customer_id = ?");
+    $pc->execute([$pre_customer_id]);
+    if ($row = $pc->fetch(PDO::FETCH_ASSOC)) {
+        $pre_customer = ['id' => (int)$row['customer_id'],
+                         'text' => $row['customer_name'] . (!empty($row['customer_code']) ? ' (' . $row['customer_code'] . ')' : '')];
+    }
+}
 ?>
 
 <div class="container-fluid py-4">
@@ -156,14 +168,18 @@ $preview_receipt  = 'RCP-' . date('Ymd') . '-' . str_pad((string)($max_payment_i
                             <th class="text-end"><?= t('Total') ?></th>
                             <th class="text-end"><?= t('Paid') ?></th>
                             <th class="text-end"><?= t('Balance') ?></th>
-                            <th class="text-end pe-3" style="width:160px;"><?= t('Allocate') ?></th>
+                            <th class="text-center" style="width:90px;"><?= t('Pay in full') ?></th>
+                            <th class="text-end pe-3" style="width:160px;"><?= t('Amount for this invoice') ?></th>
                         </tr>
                     </thead>
                     <tbody>
-                        <tr><td colspan="8" class="text-center text-muted py-5"><?= t('Select a customer to load their outstanding invoices.') ?></td></tr>
+                        <tr><td colspan="9" class="text-center text-muted py-5"><?= t('Select a customer to load their outstanding invoices.') ?></td></tr>
                     </tbody>
                 </table>
             </div>
+        </div>
+        <div class="px-3 py-2 small text-muted border-top bg-light">
+            <i class="bi bi-info-circle me-1"></i><?= t('Tick the invoices this payment clears, or type a part amount for an invoice. Invoices left empty stay unpaid. Each invoice records only its own amount, received into the account chosen above.') ?>
         </div>
         <div class="card-footer bg-white d-flex justify-content-between align-items-center">
             <button type="button" class="btn btn-outline-secondary btn-sm" id="btnAutoApply"><i class="bi bi-magic me-1"></i> <?= t('Auto-apply (oldest first)') ?></button>
@@ -191,6 +207,9 @@ $(function () {
     const esc = s => $('<div>').text(s == null ? '' : s).html();
     let invoices = [];
     let totalOutstanding = 0;
+    // Until the user types the Amount Received themselves, it follows the invoices ticked/typed below.
+    let amountTyped = false;
+    const PRE_CUSTOMER = <?= json_encode($pre_customer) ?>;
 
     $('#f-customer').select2({
         theme: 'bootstrap-5', placeholder: <?= tj('Search a customer…') ?>, allowClear: true, width: '100%',
@@ -205,28 +224,28 @@ $(function () {
         $('#receiptForm')[0].reset();
         $('#f-customer').val(null).trigger('change');
         $('#f-date').val('<?= date('Y-m-d') ?>');
-        invoices = []; totalOutstanding = 0;
+        invoices = []; totalOutstanding = 0; amountTyped = false;
         recompute();
         $('#customerSummary').addClass('d-none');
         $('#overpaymentWarn').addClass('d-none');
-        $('#allocTable tbody').html('<tr><td colspan="8" class="text-center text-muted py-5">'+<?= tj('Select a customer to load their outstanding invoices.') ?>+'</td></tr>');
+        $('#allocTable tbody').html('<tr><td colspan="9" class="text-center text-muted py-5">'+<?= tj('Select a customer to load their outstanding invoices.') ?>+'</td></tr>');
     };
 
     window.loadOutstanding = function () {
         const cid = $('#f-customer').val();
         const $tb = $('#allocTable tbody');
         if (!cid) {
-            $tb.html('<tr><td colspan="8" class="text-center text-muted py-5">'+<?= tj('Select a customer.') ?>+'</td></tr>');
+            $tb.html('<tr><td colspan="9" class="text-center text-muted py-5">'+<?= tj('Select a customer.') ?>+'</td></tr>');
             invoices = []; totalOutstanding = 0;
             recompute();
             $('#customerSummary').addClass('d-none');
             return;
         }
-        $tb.html('<tr><td colspan="8" class="text-center py-5"><div class="spinner-border text-primary"></div></td></tr>');
+        $tb.html('<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div></td></tr>');
         $.getJSON(OUT_URL, { customer_id: cid })
             .done(function (res) {
                 if (!res || !res.success) {
-                    $tb.html('<tr><td colspan="8" class="text-center text-danger py-4">'+<?= tj('Could not load invoices.') ?>+'</td></tr>');
+                    $tb.html('<tr><td colspan="9" class="text-center text-danger py-4">'+<?= tj('Could not load invoices.') ?>+'</td></tr>');
                     return;
                 }
                 invoices = res.invoices || [];
@@ -240,7 +259,7 @@ $(function () {
                 $('#customerSummary').removeClass('d-none');
 
                 if (!invoices.length) {
-                    $tb.html('<tr><td colspan="8" class="text-center text-muted py-5">'+<?= tj('This customer has no outstanding invoices.') ?>+'</td></tr>');
+                    $tb.html('<tr><td colspan="9" class="text-center text-muted py-5">'+<?= tj('This customer has no outstanding invoices.') ?>+'</td></tr>');
                     recompute(); return;
                 }
 
@@ -259,14 +278,16 @@ $(function () {
                         <td class="text-end">${fmt(inv.grand_total)}</td>
                         <td class="text-end">${fmt(inv.paid_amount)}</td>
                         <td class="text-end fw-semibold">${fmt(inv.balance)}</td>
+                        <td class="text-center"><input type="checkbox" class="form-check-input pay-full" title="${esc(<?= tj('Pay this invoice in full') ?>)}"></td>
                         <td class="text-end pe-3"><input type="number" class="form-control form-control-sm text-end alloc-input ms-auto" step="0.01" min="0" max="${inv.balance}" placeholder="0.00"></td>
                     </tr>`;
                 });
                 $tb.html(html);
                 $('.alloc-input').on('input', onAllocInput);
+                $('.pay-full').on('change', onPayFull);
                 recompute();
             })
-            .fail(() => $tb.html('<tr><td colspan="8" class="text-center text-danger py-4">'+<?= tj('Server error.') ?>+'</td></tr>'));
+            .fail(() => $tb.html('<tr><td colspan="9" class="text-center text-danger py-4">'+<?= tj('Server error.') ?>+'</td></tr>'));
     };
 
     function onAllocInput() {
@@ -274,12 +295,35 @@ $(function () {
         const bal = parseFloat($row.data('balance')) || 0;
         let v = parseFloat($(this).val()) || 0;
         if (v > bal) { v = bal; $(this).val(bal.toFixed(2)); }
+        $row.find('.pay-full').prop('checked', v > 0 && Math.abs(v - bal) < 0.005);
+        followAllocations();
         recompute();
     }
 
+    // "Pay in full" tick: fills (or clears) that invoice's whole balance.
+    function onPayFull() {
+        const $row = $(this).closest('tr');
+        const bal = parseFloat($row.data('balance')) || 0;
+        $row.find('.alloc-input').val(this.checked ? bal.toFixed(2) : '');
+        followAllocations();
+        recompute();
+    }
+
+    function allocatedTotal() {
+        let t = 0;
+        $('.alloc-input').each(function () { t += parseFloat($(this).val()) || 0; });
+        return Math.round(t * 100) / 100;
+    }
+
+    // Amount Received follows the chosen invoices until the user types it themselves.
+    function followAllocations() {
+        if (amountTyped) return;
+        const t = allocatedTotal();
+        $('#f-amount').val(t > 0 ? t.toFixed(2) : '');
+    }
+
     function recompute() {
-        let allocated = 0;
-        $('.alloc-input').each(function () { allocated += parseFloat($(this).val()) || 0; });
+        const allocated = allocatedTotal();
         const amount = parseFloat($('#f-amount').val()) || 0;
         const unapplied = Math.round((amount - allocated) * 100) / 100;
         $('#lbl-allocated').text(fmt(allocated));
@@ -291,7 +335,7 @@ $(function () {
         $('#overpaymentWarn').toggleClass('d-none', !showWarn);
     }
 
-    $('#f-amount').on('input', recompute);
+    $('#f-amount').on('input', function () { amountTyped = $(this).val() !== ''; recompute(); });
 
     // Auto-apply oldest-first
     $('#btnAutoApply').on('click', function () {
@@ -301,6 +345,7 @@ $(function () {
             const bal = parseFloat($(this).data('balance')) || 0;
             const give = Math.min(bal, remaining);
             $(this).find('.alloc-input').val(give > 0 ? give.toFixed(2) : '');
+            $(this).find('.pay-full').prop('checked', give > 0 && Math.abs(give - bal) < 0.005);
             remaining = Math.round((remaining - give) * 100) / 100;
         });
         recompute();
@@ -340,10 +385,24 @@ $(function () {
             url: SAVE_URL, type: 'POST', data: fd, contentType: false, processData: false, dataType: 'json',
             success: function (res) {
                 if (res.success) {
+                    // Which invoices this receipt paid, and how much each — straight from the server.
+                    const statusLbl = { paid: <?= tj('Paid') ?>, partial: <?= tj('Partially Paid') ?> };
+                    const rows = (res.applied || []).map(a => `<tr>
+                            <td class="text-start">${esc(a.invoice_number)}</td>
+                            <td class="text-end">${fmt(a.amount)}</td>
+                            <td class="text-end">${fmt(a.balance_due)}</td>
+                            <td><span class="badge ${a.status === 'paid' ? 'bg-success' : 'bg-warning text-dark'}">${esc(statusLbl[a.status] || a.status)}</span></td>
+                        </tr>`).join('');
+                    const bankTxt = $('#f-bank option:selected').text();
+                    const appliedHtml = rows ? `<div class="table-responsive mt-3"><table class="table table-sm small mb-1">
+                            <thead class="table-light"><tr><th class="text-start">${<?= tj('Invoice #') ?>}</th><th class="text-end">${<?= tj('Paid now') ?>}</th><th class="text-end">${<?= tj('Balance') ?>}</th><th>${<?= tj('Status') ?>}</th></tr></thead>
+                            <tbody>${rows}</tbody></table></div>
+                            <div class="small text-muted text-start"><i class="bi bi-bank me-1"></i>${<?= tj('Received into:') ?>} <strong>${esc(bankTxt)}</strong></div>` : '';
                     Swal.fire({
                         icon: 'success',
                         title: <?= tj('Receipt Saved!') ?>,
-                        html: `${<?= tj('Receipt number:') ?>} <strong>${esc(res.payment_number)}</strong><br><small class="text-muted">${esc(res.message)}</small>`,
+                        width: 620,
+                        html: `${<?= tj('Receipt number:') ?>} <strong>${esc(res.payment_number)}</strong><br><small class="text-muted">${esc(res.message)}</small>${appliedHtml}`,
                         confirmButtonText: '<i class="bi bi-check-lg"></i> '+<?= tj('Done') ?>+'',
                         showDenyButton: true,
                         denyButtonText: '<i class="bi bi-printer"></i> '+<?= tj('Print') ?>+'',
@@ -369,6 +428,11 @@ $(function () {
             complete: function () { btn.prop('disabled', false).html(orig); }
         });
     });
+
+    // Opened from Invoices with a customer filter: start on that customer and load their invoices.
+    if (PRE_CUSTOMER && PRE_CUSTOMER.id) {
+        $('#f-customer').append(new Option(PRE_CUSTOMER.text, PRE_CUSTOMER.id, true, true)).trigger('change');
+    }
 
     if (typeof logReportAction === 'function') logReportAction('Opened Receive Payment', 'Payment allocation screen');
 });

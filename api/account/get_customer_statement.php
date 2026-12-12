@@ -93,7 +93,11 @@ try {
     $payStmt = $pdo->prepare("
         SELECT p.payment_date AS d, p.payment_number AS ref,
                p.amount AS amount, p.payment_method AS method,
-               i.invoice_number AS inv_ref,
+               COALESCE((SELECT GROUP_CONCAT(DISTINCT ia.invoice_number ORDER BY ia.invoice_number SEPARATOR ', ')
+                           FROM payment_allocations pa2
+                           JOIN invoices ia ON ia.invoice_id = pa2.target_id
+                          WHERE pa2.payment_id = p.payment_id AND pa2.target_type = 'invoice'),
+                        i.invoice_number) AS inv_ref,
                EXISTS(SELECT 1 FROM payment_allocations pa
                        WHERE pa.payment_id = p.payment_id
                          AND pa.target_type = 'advance') AS is_advance
@@ -127,7 +131,7 @@ try {
     foreach ($payStmt->fetchAll(PDO::FETCH_ASSOC) as $s) {
         $isAdv   = !empty($s['is_advance']);
         $method  = $s['method'] ? " ({$s['method']})" : '';
-        $invNote = $s['inv_ref'] ? " — Invoice {$s['inv_ref']}" : '';
+        $invNote = $s['inv_ref'] ? (strpos($s['inv_ref'], ',') !== false ? " — Invoices {$s['inv_ref']}" : " — Invoice {$s['inv_ref']}") : '';
         $desc    = $isAdv
             ? 'Advance / deposit received' . ($s['method'] ? " ({$s['method']})" : '')
             : "Payment{$method}{$invNote}";
