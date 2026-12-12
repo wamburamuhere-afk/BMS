@@ -561,6 +561,7 @@ function getPagePermissionMapping()
         'user_projects.php' => 'user_projects',
         'system_settings.php' => 'system_settings',
         'company_profile.php' => 'company_profile',
+        'company_profile_print.php' => 'company_profile',
         'backup_restore.php' => 'backup_restore',
         'audit_logs.php' => 'audit_logs',
         'activity_log.php' => 'audit_logs',

@@ -357,6 +357,8 @@ if (!function_exists('bmsFeatureRegistry')) {
                 'paths'       => [
                     'app/bms/operations/projects.php',
                     'app/bms/operations/project_view.php',
+                    // The printed Company Profile lists the projects — no Projects, no printout.
+                    'app/constant/settings/company_profile_print.php',
                     'app/bms/operations/project_budget_report.php',
                     'app/bms/operations/project_financial_report.php',
                     'app/bms/operations/project_progress_report.php',
