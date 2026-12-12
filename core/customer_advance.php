@@ -98,7 +98,8 @@ if (!function_exists('postAdvanceApplication')) {
      * @return array ['posted'=>bool,'reason'=>string,'entry_id'?=>int]
      */
     function postAdvanceApplication(
-        PDO $pdo, int $allocationId, float $amount, string $date, ?int $projectId, int $userId, ?string $reference = null
+        PDO $pdo, int $allocationId, float $amount, string $date, ?int $projectId, int $userId, ?string $reference = null,
+        ?int $warehouseId = null
     ): array {
         $out = ['posted' => false, 'reason' => ''];
         if ($allocationId <= 0) { $out['reason'] = 'invalid'; return $out; }
@@ -116,12 +117,13 @@ if (!function_exists('postAdvanceApplication')) {
 
         $date = preg_match('/^\d{4}-\d{2}-\d{2}/', (string)$date) ? substr((string)$date, 0, 10) : date('Y-m-d');
         $pid  = ($projectId !== null && $projectId !== 0) ? (int)$projectId : null;
+        $whId = ($warehouseId !== null && $warehouseId !== 0) ? (int)$warehouseId : null;   // the invoice's warehouse
         $desc = 'Advance applied' . ($reference ? " ($reference)" : '');
         try {
             $entry = postLedgerEntry($pdo, $desc, [
                 ['account_id' => (int)$dep, 'type' => 'debit',  'amount' => $amount, 'description' => 'Client deposit applied to invoice'],
                 ['account_id' => (int)$ar,  'type' => 'credit', 'amount' => $amount, 'description' => 'Settles Accounts Receivable from deposit'],
-            ], $pid, $allocationId, 'advance_application', $date, $userId);
+            ], $pid, $allocationId, 'advance_application', $date, $userId, $whId);
             $out['posted'] = true; $out['reason'] = 'posted'; $out['entry_id'] = $entry;
         } catch (Throwable $e) {
             error_log("postAdvanceApplication allocation $allocationId: " . $e->getMessage());

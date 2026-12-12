@@ -77,10 +77,10 @@ try {
     $pdo->beginTransaction();
 
     // Lock + verify each target invoice (belongs to the customer, in scope, has the balance).
-    $primary_invoice = 0; $project_id = null; $currency = null;
+    $primary_invoice = 0; $project_id = null; $currency = null; $dimGroups = [];
     foreach ($clean as $iid => $amt) {
         assertScopeForRecord('invoices', 'invoice_id', $iid);
-        $inv = $pdo->prepare("SELECT invoice_id, customer_id, grand_total, paid_amount, balance_due, status, project_id, currency
+        $inv = $pdo->prepare("SELECT invoice_id, invoice_number, customer_id, grand_total, paid_amount, balance_due, status, project_id, warehouse_id, currency
                                 FROM invoices WHERE invoice_id = ? FOR UPDATE");
         $inv->execute([$iid]);
         $row = $inv->fetch(PDO::FETCH_ASSOC);
@@ -90,6 +90,15 @@ try {
             throw new Exception(strtr(t('Allocation to invoice {0} ({1}) exceeds its balance ({2}).'), ['{0}' => $row['invoice_id'], '{1}' => $amt, '{2}' => (number_format((float)$row['balance_due'],2))]));
         }
         $allocTotal += $amt;
+        // Ledger dimension: each invoice's share posts to that invoice's own project and warehouse.
+        $dimPid = $row['project_id']   !== null ? (int)$row['project_id']   : 0;
+        $dimWh  = $row['warehouse_id'] !== null ? (int)$row['warehouse_id'] : 0;
+        $dimKey = $dimPid . ':' . $dimWh;
+        if (!isset($dimGroups[$dimKey])) {
+            $dimGroups[$dimKey] = ['project_id' => $dimPid ?: null, 'warehouse_id' => $dimWh ?: null, 'amount' => 0.0, 'invoices' => []];
+        }
+        $dimGroups[$dimKey]['amount']    += $amt;
+        $dimGroups[$dimKey]['invoices'][] = (string)$row['invoice_number'];
         if (!$primary_invoice) { $primary_invoice = $iid; $project_id = $row['project_id'] !== null ? (int)$row['project_id'] : null; $currency = $row['currency']; }
     }
 
@@ -127,15 +136,23 @@ try {
     recordBankTransaction($pdo, $bank_acc, $amount, 'deposit', $payment_date, $payment_number,
         "Receipt $payment_number from customer #$customer_id", (int)$_SESSION['user_id']);
 
-    // IN-2 (money.md): post ONE balanced entry into the canonical ledger —
-    //   Dr Received-Into / Cr Accounts Receivable (gross). AR via gl_accounts; idempotent.
+    // IN-2 (money.md): post the receipt into the canonical ledger —
+    //   Dr Received-Into / Cr Accounts Receivable, one entry per (project, warehouse) of
+    //   the invoices it pays, so each share lands on its own invoice's project and
+    //   warehouse (one entry when they all share one). AR via gl_accounts; idempotent.
     // MONEY-SAFETY (Step 3): FAIL LOUDLY — if the receipt cannot be posted (and it is
     // not an idempotent re-post), roll the WHOLE receipt back with the real reason,
     // rather than saving money that never reached the books.
     require_once __DIR__ . '/../../core/money_in_posting.php';
-    $pr = postPaymentReceived($pdo, (int)$payment_id, (int)$bank_acc, (float)$amount,
-        $payment_date, $payment_number, "Receipt $payment_number — " . count($clean) . " invoice(s)",
-        $project_id !== null ? (int)$project_id : null, (int)$_SESSION['user_id']);
+    $groups = array_map(fn($g) => [
+        'project_id' => $g['project_id'], 'warehouse_id' => $g['warehouse_id'],
+        'amount' => round($g['amount'], 2), 'label' => implode(', ', $g['invoices']),
+    ], array_values($dimGroups));
+    // Rounding guard: the groups must add up to the receipt exactly (allocations already do, to 0.01).
+    $gDiff = round($amount - array_sum(array_column($groups, 'amount')), 2);
+    if ($gDiff != 0.0 && $groups) $groups[0]['amount'] = round($groups[0]['amount'] + $gDiff, 2);
+    $pr = postReceiptByDimension($pdo, (int)$payment_id, (int)$bank_acc, $groups,
+        $payment_date, "Receipt $payment_number — " . count($clean) . " invoice(s)", (int)$_SESSION['user_id']);
     if (empty($pr['posted']) && ($pr['reason'] ?? '') !== 'already_posted') {
         throw new Exception(depositPostReasonMessage($pr['reason'] ?? 'unknown'));
     }
