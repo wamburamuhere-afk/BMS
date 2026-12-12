@@ -311,15 +311,30 @@ if (!function_exists('cppProjects')) {
     function cppProjects(PDO $pdo, bool $includeOnHold = false): array
     {
         $statuses = $includeOnHold ? "'active','completed','on_hold'" : "'active','completed'";
-        $rows = $pdo->query("
-            SELECT p.project_id, p.project_name, p.contract_number, p.contract_sum, p.status, p.start_date, p.deadline,
-                   p.discipline, p.discipline_other, p.role_position, p.role_position_other, p.project_manager,
-                   p.description, p.progress_percent, p.budget_currency,
-                   COALESCE(NULLIF(TRIM(c.company_name), ''), NULLIF(TRIM(c.customer_name), ''), NULLIF(TRIM(p.client_name), '')) AS client
-              FROM projects p
-         LEFT JOIN customers c ON c.customer_id = p.customer_id
-             WHERE p.status IN ($statuses)
-          ORDER BY p.start_date IS NULL, p.start_date DESC, p.project_id DESC")->fetchAll(PDO::FETCH_ASSOC);
+        // budget_currency was added in a later migration; fall back gracefully when absent.
+        try {
+            $rows = $pdo->query("
+                SELECT p.project_id, p.project_name, p.contract_number, p.contract_sum, p.status, p.start_date, p.deadline,
+                       p.discipline, p.discipline_other, p.role_position, p.role_position_other, p.project_manager,
+                       p.description, p.progress_percent, p.budget_currency,
+                       COALESCE(NULLIF(TRIM(c.company_name), ''), NULLIF(TRIM(c.customer_name), ''), NULLIF(TRIM(p.client_name), '')) AS client
+                  FROM projects p
+             LEFT JOIN customers c ON c.customer_id = p.customer_id
+                 WHERE p.status IN ($statuses)
+              ORDER BY p.start_date IS NULL, p.start_date DESC, p.project_id DESC")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            if (strpos($e->getMessage(), 'budget_currency') === false) throw $e;
+            // Column not yet in this tenant's schema — query without it (values treated as company currency).
+            $rows = $pdo->query("
+                SELECT p.project_id, p.project_name, p.contract_number, p.contract_sum, p.status, p.start_date, p.deadline,
+                       p.discipline, p.discipline_other, p.role_position, p.role_position_other, p.project_manager,
+                       p.description, p.progress_percent, NULL AS budget_currency,
+                       COALESCE(NULLIF(TRIM(c.company_name), ''), NULLIF(TRIM(c.customer_name), ''), NULLIF(TRIM(p.client_name), '')) AS client
+                  FROM projects p
+             LEFT JOIN customers c ON c.customer_id = p.customer_id
+                 WHERE p.status IN ($statuses)
+              ORDER BY p.start_date IS NULL, p.start_date DESC, p.project_id DESC")->fetchAll(PDO::FETCH_ASSOC);
+        }
         foreach ($rows as &$r) {
             $r['discipline_label'] = ($r['discipline'] === 'Other' && trim((string)$r['discipline_other']) !== '') ? trim($r['discipline_other']) : trim((string)$r['discipline']);
             $r['role_label']       = ($r['role_position'] === 'Other' && trim((string)$r['role_position_other']) !== '') ? trim($r['role_position_other']) : trim((string)$r['role_position']);
