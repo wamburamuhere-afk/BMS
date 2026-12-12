@@ -24,7 +24,7 @@ $keys = [];
 foreach (settingsAdminNavGroups() as [, $items]) foreach ($items as $it) $keys[] = $it['key'];
 
 section('Menu items');
-foreach (['general', 'email', 'sms', 'security', 'users', 'user_roles', 'backup_restore', 'available_modules',
+foreach (['general', 'email', 'sms_settings', 'security', 'users', 'user_roles', 'backup_restore', 'available_modules',
           'payment_settings', 'company_profile', 'notification_rules', 'user_projects'] as $k) {
     check(in_array($k, $keys, true), "$k listed", "$k missing from the menu");
 }

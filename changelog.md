@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-12 — Smart BMS: SMS setup moves to Settings > Admin > SMS Settings; Comms > SMS is daily work only
+- Files: app/constant/communication/sms.php, app/constant/settings/sms_settings.php, core/sms_nav.php, includes/settings_admin_nav.php, api/sms/company.php, lang/sw.php, tests/test_platform_sms_p5_cli.php, tests/test_settings_admin_drawer_cli.php
+- Smart BMS now uses the same split Smart POS got on 2026-12-11. Comms > SMS keeps only daily work: Overview (SMS left with a bar, sender name), Send, Bulk, Messages. Its Settings tab and the "Get more SMS" / "Your own sender name" requests are gone from it.
+- Settings > Admin > SMS Settings (admin only, never given to a role) holds all SMS setup in Smart BMS too: sender name and getting more SMS (with waiting requests), automatic messages, texts EN/SW, reminder days, staff alerts, no-SMS list. Settings > Admin lists "SMS Settings" for every company.
+- A "Send SMS" button on SMS Settings goes to the daily Send tab; a "Settings" button on the daily SMS page goes to SMS Settings and is shown only to admins.
+- Old links to sms?tab=settings send an admin to SMS Settings > Automatic messages; anyone else lands on Overview.
+- api/sms/company.php: the setup actions (requests, settings, texts, no-SMS list) are admin only in Smart BMS too (before: anyone with the SMS edit right). Sending and bulk are unchanged.
+- Swahili added for the SMS page and SMS Settings headings, tabs and the new buttons.
+
 ## 2026-12-12 — Company Profile: printable company profile (Projects companies)
 - Files: core/company_profile_print.php (new), app/constant/settings/company_profile_print.php (new), includes/company_profile_print_ui.php (new), migrations/tenant/2026_12_12_company_profile_print.php (new), migrations/2026_12_12_company_profile_print_legacy_db.php (new), app/constant/settings/company_profile.php, roots.php, core/permissions.php, core/feature_registry.php, tests/test_company_profile_print_cli.php (new), tests/helpers/company_profile_print_harness.php (new)
 - Admins of a company with Projects (granted by the super admin AND switched on in the company) see a "Print Company Profile" button on Company Profile once at least one project is registered. It opens print options (sections to include, on-hold projects off by default, A4/Letter) and a print-ready page that saves as PDF. Without Projects, or with no project yet, there is no button and the print page sends the user back.

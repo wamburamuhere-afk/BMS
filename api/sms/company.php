@@ -49,12 +49,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') smsApiOut(false, t('Method not allowed.'), [], 405);
 csrf_check();
-// Smart POS: SMS setup is admin only (Settings → Admin → SMS Settings, core/sms_nav.php), never granted to a role.
-// Smart BMS: anyone with the edit right on SMS, as before.
-require_once ROOT_DIR . '/core/pos_nav.php';
+// SMS setup is admin only (Settings → Admin → SMS Settings, core/sms_nav.php), never granted to a role,
+// in Smart BMS (since 2026-12-12) and Smart POS alike.
 $needEdit = static function () {
-    $ok = posSimpleModeEnabled() ? isAdmin() : canEdit('sms_alerts');
-    if (!$ok) smsApiOut(false, t('Only someone allowed to change SMS settings can do this.'), [], 403);
+    if (!isAdmin()) smsApiOut(false, t('Only someone allowed to change SMS settings can do this.'), [], 403);
 };
 $tid = smsCurrentTenantId();
 

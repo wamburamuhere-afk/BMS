@@ -18547,4 +18547,19 @@ return [
     'Print at 100% (actual size, not "fit to page"). Measure the line: it must be exactly 50 mm.' => 'Chapisha kwa 100% (ukubwa halisi, si "fit to page"). Pima mstari: lazima uwe mm 50 kamili.',
     'This photo is only sharp up to %s mm wide. Enter a smaller width, or add a clearer, closer photo of the stamp.' => 'Picha hii ni safi hadi upana wa mm %s tu. Weka upana mdogo zaidi, au weka picha ya muhuri iliyo wazi zaidi na ya karibu.',
     'Stamp %d is only sharp up to %s mm wide. Make it smaller.' => 'Muhuri %d ni safi hadi upana wa mm %s tu. Upunguze.',
+
+    // ------------------------------------------------------------------
+    // SMS: daily page (Comms → SMS) and Settings → Admin → SMS Settings (2026-12-12)
+    // ------------------------------------------------------------------
+    'SMS Settings' => 'Mipangilio ya SMS',
+    'Send SMS' => 'Tuma SMS',
+    'Bulk SMS' => 'SMS kwa Wengi',
+    'Sender name & SMS' => 'Jina la Mtumaji na SMS',
+    'Automatic messages' => 'Ujumbe wa Kiotomatiki',
+    'Automatic messages, sender name, get SMS' => 'Ujumbe wa kiotomatiki, jina la mtumaji, pata SMS',
+    'Send SMS to your customers. Each SMS is paid from your SMS balance.' => 'Tuma SMS kwa wateja wako. Kila SMS hulipwa kutoka salio lako la SMS.',
+    'Your sender name, getting more SMS, and which messages go to customers automatically.' => 'Jina lako la mtumaji, kupata SMS zaidi, na ujumbe unaotumwa kwa wateja kiotomatiki.',
+    'To get more SMS, ask for your own sender name or choose which messages go out automatically, open' => 'Kupata SMS zaidi, kuomba jina lako la mtumaji au kuchagua ujumbe unaotumwa kiotomatiki, fungua',
+    'Ask for SMS in SMS Settings' => 'Omba SMS kwenye Mipangilio ya SMS',
+    'SMS are not switched on for your company yet.' => 'SMS bado hazijawashwa kwa kampuni yako.',
 ];
