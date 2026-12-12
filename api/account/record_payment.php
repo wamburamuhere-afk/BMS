@@ -7,6 +7,7 @@ require_once __DIR__ . '/../../core/wht.php';
 require_once __DIR__ . '/../../core/payment_source.php';
 require_once __DIR__ . '/../../core/money_guard.php';    // requireCashBankAccount (money-safety)
 require_once __DIR__ . '/../../core/bank_register.php';  // recordBankTransaction
+require_once __DIR__ . '/../../core/invoice_payments.php'; // invoicePaidTotal (split receipts counted per invoice)
 
 header('Content-Type: application/json');
 
@@ -124,10 +125,11 @@ try {
 
     // Update Invoice Status ONLY if payment is completed
     if ($status === 'completed') {
-        // Calculate new paid total
-        $check_stmt = $pdo->prepare("SELECT COALESCE(SUM(amount), 0) FROM payments WHERE invoice_id = ? AND status = 'completed'");
-        $check_stmt->execute([$invoice_id]);
-        $total_paid = $check_stmt->fetchColumn();
+        // Calculate new paid total — this invoice's own share of every completed payment.
+        // (A Receive Payment receipt split across several invoices stores only its FIRST
+        // invoice in payments.invoice_id; summing that column put the whole receipt on
+        // that invoice. invoicePaidTotal() counts each invoice's allocated share.)
+        $total_paid = invoicePaidTotal($pdo, (int)$invoice_id);
         
         // Determine new status
         $grand_total = floatval($invoice['grand_total']);

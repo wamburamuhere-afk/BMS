@@ -1487,14 +1487,9 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <li><a class="dropdown-item" href="<?= getUrl('journals') ?>"><i class="bi bi-journal-text"></i> <?= t('Journals') ?></a></li>
                                 <?php endif; ?>
 
-                                <li><h6 class="dropdown-header"><?= t('Sales & Purchases') ?></h6></li>
-                                <?php if(canView('invoices')): ?>
-                                <li><a class="dropdown-item" href="<?= getUrl('invoices') ?>"><i class="bi bi-receipt"></i> <?= t('Invoices') ?></a></li>
-                                <li><a class="dropdown-item" data-nav-companion href="<?= getUrl('receive_payment') ?>"><i class="bi bi-cash-stack"></i> <?= t('Receive Payment') ?></a></li>
-                                <?php endif; ?>
-                                <?php if(canView('purchase_orders')): ?>
-                                <li><a class="dropdown-item" href="<?= getUrl('purchase_orders') ?>"><i class="bi bi-file-text"></i> <?= t('Purchase Orders') ?></a></li>
-                                <?php endif; ?>
+                                <?php // Invoices live under Sales (Receive Payment is a button on the Invoices page);
+                                      // Purchase Orders live under Procurement — one home each, no duplicates here. ?>
+                                <li><h6 class="dropdown-header"><?= t('Payments') ?></h6></li>
                                 <?php if(canView('payment_vouchers')): ?>
                                 <li><a class="dropdown-item" href="<?= getUrl('payment_vouchers') ?>"><i class="bi bi-credit-card"></i> <?= t('Payment Vouchers') ?></a></li>
                                 <?php endif; ?>
@@ -1564,8 +1559,8 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <li><a class="dropdown-item" href="<?= getUrl('shop_online_orders') ?>"><i class="bi bi-bag-check"></i> <?= t('Online orders') ?></a></li>
                                 <?php endif; ?>
                                 <?php if(canView('invoices')): ?>
-                                <?php // companion: Invoices' own header entry lives under Finance, so it is not counted here (no duplicate direct link) ?>
-                                <li><a class="dropdown-item" data-nav-companion href="<?= getUrl('invoices') ?>"><i class="bi bi-receipt"></i> <?= t('Invoices') ?></a></li>
+                                <?php // Invoices' one header home (moved here from Finance), so it counts like any other Sales page ?>
+                                <li><a class="dropdown-item" href="<?= getUrl('invoices') ?>"><i class="bi bi-receipt"></i> <?= t('Invoices') ?></a></li>
                                 <?php endif; ?>
                                 <li><h6 class="dropdown-header"><?= t('Returns') ?></h6></li>
                                 <?php if(canView('sales_returns')): ?>

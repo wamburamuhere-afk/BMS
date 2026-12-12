@@ -10,6 +10,7 @@ autoEnforcePermission('sales_orders');
 
 require_once ROOT_DIR . '/core/workflow.php';
 require_once ROOT_DIR . '/core/warehouse_scope.php';
+require_once ROOT_DIR . '/core/invoice_payments.php';   // per-invoice share of split receipts
 
 // Three-approval workflow capabilities (mirrored to JS below)
 $so_can_review  = canReview('sales_orders');
@@ -44,7 +45,7 @@ $stmt = $pdo->prepare("
         w.warehouse_name,
         COALESCE((SELECT SUM(inv.grand_total) FROM invoices inv WHERE inv.order_id = so.sales_order_id AND inv.status != 'cancelled'), 0) AS total_invoiced_amt,
         COALESCE((SELECT COUNT(*) FROM invoices inv WHERE inv.order_id = so.sales_order_id AND inv.status != 'cancelled'), 0) AS invoice_count,
-        COALESCE((SELECT SUM(pmt.amount) FROM payments pmt JOIN invoices inv2 ON pmt.invoice_id = inv2.invoice_id WHERE inv2.order_id = so.sales_order_id AND pmt.status = 'completed' AND inv2.status != 'cancelled'), 0) AS total_paid
+        COALESCE((SELECT SUM(pmt.amount) FROM " . invoiceAppliedPaymentsSql() . " pmt JOIN invoices inv2 ON pmt.invoice_id = inv2.invoice_id WHERE inv2.order_id = so.sales_order_id AND pmt.status = 'completed' AND inv2.status != 'cancelled'), 0) AS total_paid
     FROM sales_orders so
     LEFT JOIN customers c ON so.customer_id = c.customer_id
     LEFT JOIN users u ON so.salesperson_id = u.user_id

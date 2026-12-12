@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../../roots.php';
 require_once __DIR__ . '/../../core/permissions.php';
 require_once __DIR__ . '/../../core/warehouse_scope.php';
+require_once __DIR__ . '/../../core/invoice_payments.php';   // per-invoice share of split receipts
 
 header('Content-Type: application/json');
 
@@ -162,7 +163,7 @@ try {
         LEFT JOIN (
             SELECT i2.order_id, COALESCE(SUM(p2.amount), 0) as order_paid
             FROM invoices i2
-            LEFT JOIN payments p2 ON i2.invoice_id = p2.invoice_id AND p2.status = 'completed'
+            LEFT JOIN " . invoiceAppliedPaymentsSql() . " p2 ON i2.invoice_id = p2.invoice_id AND p2.status = 'completed'
             WHERE i2.status != 'cancelled'
             GROUP BY i2.order_id
         ) pay_agg ON so.sales_order_id = pay_agg.order_id
@@ -191,7 +192,7 @@ try {
                     FROM sales_orders so
                     LEFT JOIN customers c ON so.customer_id = c.customer_id
                     LEFT JOIN invoices i ON so.sales_order_id = i.order_id AND i.status != 'cancelled'
-                    LEFT JOIN payments p ON i.invoice_id = p.invoice_id AND p.status = 'completed'
+                    LEFT JOIN " . invoiceAppliedPaymentsSql() . " p ON i.invoice_id = p.invoice_id AND p.status = 'completed'
                     WHERE $where_sql $scopeSO
                     GROUP BY so.sales_order_id
                     $having_sql
@@ -249,7 +250,7 @@ try {
         LEFT JOIN users u2 ON so.salesperson_id = u2.user_id
         LEFT JOIN users u3 ON so.updated_by = u3.user_id
         LEFT JOIN invoices i ON so.sales_order_id  = i.order_id AND i.status != 'cancelled'
-        LEFT JOIN payments p ON i.invoice_id = p.invoice_id AND p.status = 'completed'
+        LEFT JOIN " . invoiceAppliedPaymentsSql() . " p ON i.invoice_id = p.invoice_id AND p.status = 'completed'
         WHERE $where_sql $scopeSO
         GROUP BY so.sales_order_id
         $having_sql

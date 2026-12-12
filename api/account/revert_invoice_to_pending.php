@@ -7,6 +7,7 @@
 // the Created By signature is untouched.
 require_once __DIR__ . '/../../roots.php';
 require_once __DIR__ . '/../../core/permissions.php';
+require_once __DIR__ . '/../../core/invoice_payments.php';   // invoiceHasPayments (split receipts too)
 require_once __DIR__ . '/../../core/project_scope.php';
 require_once __DIR__ . '/../../core/revenue_posting.php';  // reverseInvoiceRevenue / reverseInvoiceCOGS
 require_once __DIR__ . '/../../core/vat.php';              // reverseOutputVat
@@ -55,9 +56,7 @@ try {
 
     // Block revert if any completed payment is recorded — a payment proves the
     // customer has already paid; that cash entry can't just be "un-approved".
-    $payChk = $pdo->prepare("SELECT COUNT(*) FROM payments WHERE invoice_id = ? AND status = 'completed'");
-    $payChk->execute([$invoice_id]);
-    if ((int)$payChk->fetchColumn() > 0) {
+    if (invoiceHasPayments($pdo, (int)$invoice_id)) {   // single or split-receipt payments
         throw new Exception(t('This invoice has completed payment(s) and cannot be sent back to Pending. Void the payment(s) first.'));
     }
 

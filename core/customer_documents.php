@@ -173,9 +173,14 @@ if (!function_exists('cdTemplates')) {
     function cdPayments(PDO $pdo, int $customerId): array
     {
         $vis = "'" . implode("','", cdVisibleStatuses('invoice')) . "'";
-        $st = $pdo->prepare("SELECT p.payment_id, p.payment_number, p.payment_date, p.amount, p.payment_method, p.reference_number,
+        // One row per invoice a payment reached, with that invoice's own share — a receipt
+        // split across several invoices shows on each of them, not all on the first.
+        require_once __DIR__ . '/invoice_payments.php';
+        $st = $pdo->prepare("SELECT p.payment_id, p.payment_number, p.payment_date, ap.amount, p.payment_method, p.reference_number,
                                     i.invoice_id, i.invoice_number
-                               FROM payments p JOIN invoices i ON i.invoice_id = p.invoice_id
+                               FROM " . invoiceAppliedPaymentsSql() . " ap
+                               JOIN payments p ON p.payment_id = ap.payment_id
+                               JOIN invoices i ON i.invoice_id = ap.invoice_id
                               WHERE i.customer_id = ? AND p.status = 'completed'
                                 AND (i.status IN ($vis) OR (i.status = 'cancelled' AND i.approved_at IS NOT NULL))
                               ORDER BY p.payment_date DESC, p.payment_id DESC LIMIT 200");

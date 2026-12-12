@@ -55,7 +55,7 @@ $src = file_get_contents("$root/api/account/delete_invoice.php");
 ok(strpos($src, "core/revenue_posting.php") !== false, 'includes core/revenue_posting.php');
 ok(strpos($src, "entity_type='invoice'") !== false, 'checks for a posted invoice revenue entry');
 ok(strpos($src, 'invoiceRevenueReversed($pdo') !== false, 'uses invoiceRevenueReversed() (not blocked once cancelled)');
-ok(strpos($src, "FROM payments WHERE invoice_id") !== false, 'checks for payments');
+ok(strpos($src, "invoiceHasPayments($pdo") !== false, 'checks for payments (single or split receipt — core/invoice_payments.php)');
 ok(strpos($src, 'http_response_code(409)') !== false, 'blocks with 409 when posted/paid');
 
 // ── 2. Runtime: draft deletes; approved is blocked ───────────────────────────

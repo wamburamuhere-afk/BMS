@@ -18566,4 +18566,16 @@ return [
     'In the messages below' => 'Katika ujumbe hapa chini',
     'Ask for SMS in SMS Settings' => 'Omba SMS kwenye Mipangilio ya SMS',
     'SMS are not switched on for your company yet.' => 'SMS bado hazijawashwa kwa kampuni yako.',
+
+    // ------------------------------------------------------------------
+    // Receive Payment on the Invoices page + per-invoice split receipts (2026-12-12)
+    // ------------------------------------------------------------------
+    'Pay in full' => 'Lipa yote',
+    'Amount for this invoice' => 'Kiasi kwa ankara hii',
+    'Pay this invoice in full' => 'Lipa ankara hii yote',
+    'Received into:' => 'Imepokelewa kwenye:',
+    'Tick the invoices this payment clears, or type a part amount for an invoice. Invoices left empty stay unpaid. Each invoice records only its own amount, received into the account chosen above.' => 'Weka alama kwenye ankara ambazo malipo haya yanalipa, au andika sehemu ya kiasi kwa ankara. Ankara zilizoachwa wazi zinabaki hazijalipwa. Kila ankara inahifadhi kiasi chake tu, kilichopokelewa kwenye akaunti uliyochagua hapo juu.',
+    'Receipt {0}: {1} split across {2} invoices' => 'Stakabadhi {0}: {1} imegawanywa kwenye ankara {2}',
+    'Part of receipt {0} ({1} in total)' => 'Sehemu ya stakabadhi {0} ({1} kwa jumla)',
+    'This receipt paid {0} invoices. Voiding it removes the payment from all of them.' => 'Stakabadhi hii ililipa ankara {0}. Ukiibatilisha, malipo yataondolewa kwenye ankara zote hizo.',
 ];
