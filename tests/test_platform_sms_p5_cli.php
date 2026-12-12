@@ -354,7 +354,7 @@ ok(strpos($o, $prefix) !== false && strpos($o, 'Those letters are counted') !== 
 $o = page('send');
 ok(strpos($o, 'id="sendForm"') !== false && strpos($o, 'id="sn_customer"') !== false && strpos($o, 'id="sn_preview"') !== false, 'Send tab: form, customer search, preview');
 $o = page('messages');
-ok(strpos($o, 'id="smsLogTable"') !== false && strpos($o, htmlspecialchars($tag)) !== false, 'Messages tab lists the sent message');
+ok(strpos($o, 'id="smsLogTable"') !== false && strpos($o, htmlspecialchars($tag)) !== false, 'the old Messages tab link opens the daily page, which lists the sent message');
 // Smart BMS too (2026-12-12): setup is only in Settings → Admin → SMS Settings; the daily page has no Settings tab.
 $o = page('overview');
 ok(strpos($o, 'id="smsGoSettings"') !== false && strpos($o, 'tab=settings') === false && strpos($o, 'id="topupForm"') === false, 'Smart BMS daily page: a Settings button for the admin, no Settings tab, no requests');
@@ -363,6 +363,12 @@ ok(strpos($o, 'id="settingsForm"') === false && strpos($o, 'id="smsBalance"') ==
 $o = setupPage('account');
 ok(strpos($o, 'id="topupForm"') !== false && strpos($o, 'id="senderForm"') !== false && strpos($o, 'id="smsGoSend"') !== false, 'Smart BMS SMS Settings: requests, and a Send SMS button back to daily SMS');
 ok(strpos($o, 'data-sa-key="sms_settings"') !== false && strpos($o, 'id="sendForm"') === false, 'it sits in the Settings → Admin list; no sending there');
+ok(strpos($o, 'id="settingsForm"') !== false && strpos($o, 'id="sms-automatic"') !== false && strpos($o, 'nav-tabs') === false, 'one SMS Settings page, no tabs: sender name & SMS, then automatic messages (like the LMS)');
+$o = page('overview');
+ok(strpos($o, 'id="smsGoOne"') !== false && strpos($o, 'id="smsGoBulk"') !== false && strpos($o, 'id="smsLogTable"') !== false && strpos($o, 'nav-tabs') === false,
+   'daily page, no tabs: Send to one customer and Send bulk SMS buttons above the messages sent (like the LMS)');
+$o = page('overview', 'viewer');
+ok(strpos($o, 'id="smsGoSettings"') === false && strpos($o, 'id="smsGoOne"') === false && strpos($o, 'id="smsLogTable"') !== false, 'a view-only user sees the messages sent, but no SMS Settings or send buttons');
 $o = setupPage('settings');
 ok(strpos($o, 'id="settingsForm"') !== false && strpos($o, 'ev_credit_reminder') !== false && strpos($o, 'tpl_credit_reminder_sw') !== false && strpos($o, 'oo_customer') !== false,
    'SMS Settings: switches, texts EN/SW, no-SMS list');
