@@ -311,10 +311,14 @@ if (!function_exists('cppProjects')) {
     function cppProjects(PDO $pdo, bool $includeOnHold = false): array
     {
         $statuses = $includeOnHold ? "'active','completed','on_hold'" : "'active','completed'";
+        // budget_currency reached company databases only via the 2026-12-12 tenant migration;
+        // until it has run, print with the company currency instead of failing.
+        $hasCurrency = (bool)$pdo->query("SHOW COLUMNS FROM projects LIKE 'budget_currency'")->fetch();
+        $currencyCol = $hasCurrency ? 'p.budget_currency' : 'NULL AS budget_currency';
         $rows = $pdo->query("
             SELECT p.project_id, p.project_name, p.contract_number, p.contract_sum, p.status, p.start_date, p.deadline,
                    p.discipline, p.discipline_other, p.role_position, p.role_position_other, p.project_manager,
-                   p.description, p.progress_percent, p.budget_currency,
+                   p.description, p.progress_percent, $currencyCol,
                    COALESCE(NULLIF(TRIM(c.company_name), ''), NULLIF(TRIM(c.customer_name), ''), NULLIF(TRIM(p.client_name), '')) AS client
               FROM projects p
          LEFT JOIN customers c ON c.customer_id = p.customer_id
