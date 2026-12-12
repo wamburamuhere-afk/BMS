@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-12 — Customer receipts post to each invoice's project and warehouse
+- Files: core/money_in_posting.php, api/account/save_receipt.php, api/account/record_payment.php, core/customer_advance.php, api/account/apply_customer_advance.php, tests/test_receipt_ledger_dimensions_cli.php (new), tests/test_payment_received_posting_cli.php
+- Receive Payment: the ledger entry (Dr Received-Into / Cr Accounts Receivable) is now split by the project and warehouse of the invoices it pays, one entry per project+warehouse group, each with the invoice numbers in its description. Before, the whole receipt was booked to the first invoice's project and no warehouse. A receipt whose invoices share one project and warehouse still posts one entry, now with that warehouse. Totals are unchanged and the Bank Statement still shows one deposit.
+- Record Payment and applying a customer deposit to an invoice now also tag the invoice's warehouse (they already tagged its project).
+- Voiding a receipt reverses every one of its entries, each on its own project and warehouse.
+- Existing entries are not changed. No database change.
+
 ## 2026-12-12 — Finance menu tidy-up; Receive Payment on Invoices; split receipts counted per invoice
 - Files: header.php, app/bms/invoice/invoices.php, app/constant/accounts/receive_payment.php, core/invoice_payments.php (new), api/account/save_receipt.php, api/account/record_payment.php, app/bms/invoice/invoice_view.php, api/account/delete_invoice.php, api/account/update_invoice_status.php, api/account/revert_invoice_to_pending.php, app/bms/sales/sales_orders.php, app/bms/sales/sales_order_view.php, api/account/get_sales_orders.php, core/customer_documents.php, api/account/get_customer_statement.php, lang/sw.php, tests/test_invoice_split_payments_cli.php (new), tests/test_header_nav_menu_cli.php, tests/test_service_print_columns_cli.php, tests/test_payment_allocation_cli.php, tests/test_invoice_delete_guard_cli.php
 - Finance menu: Invoices, Receive Payment and Purchase Orders removed. Invoices (customer invoices) stay under Sales, now a full menu entry there so a role with only the invoices right still sees it; Purchase Orders stay under Procurement. The last Finance section is renamed "Payments" (Payment Vouchers). Revenue / Other Income is unchanged.

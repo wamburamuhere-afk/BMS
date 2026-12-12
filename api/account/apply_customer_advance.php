@@ -50,7 +50,7 @@ try {
 
     // Lock + verify the invoice.
     assertScopeForRecord('invoices', 'invoice_id', $invoice_id);
-    $inv = $pdo->prepare("SELECT invoice_id, customer_id, grand_total, paid_amount, balance_due, status, project_id
+    $inv = $pdo->prepare("SELECT invoice_id, customer_id, grand_total, paid_amount, balance_due, status, project_id, warehouse_id
                             FROM invoices WHERE invoice_id = ? FOR UPDATE");
     $inv->execute([$invoice_id]);
     $invoice = $inv->fetch(PDO::FETCH_ASSOC);
@@ -68,6 +68,7 @@ try {
     }
 
     $project_id = $invoice['project_id'] !== null ? (int)$invoice['project_id'] : null;
+    $warehouse_id = !empty($invoice['warehouse_id']) ? (int)$invoice['warehouse_id'] : null;
 
     // Draw FIFO across the customer's advance payments that still have a balance.
     $advPayments = $pdo->query("
@@ -95,7 +96,7 @@ try {
 
         // GL: Dr Client Deposits / Cr AR for this draw.
         $post = postAdvanceApplication($pdo, $allocId, $take, $apply_date, $project_id,
-            (int)$_SESSION['user_id'], "{$ap['payment_number']} → invoice #$invoice_id");
+            (int)$_SESSION['user_id'], "{$ap['payment_number']} → invoice #$invoice_id", $warehouse_id);
         if (empty($post['posted'])) {
             throw new Exception(strtr(t('Could not post the advance application to the ledger ({0}).'), ['{0}' => (($post['reason']??'unknown'))]));
         }
