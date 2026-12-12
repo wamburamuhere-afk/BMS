@@ -18547,4 +18547,23 @@ return [
     'Print at 100% (actual size, not "fit to page"). Measure the line: it must be exactly 50 mm.' => 'Chapisha kwa 100% (ukubwa halisi, si "fit to page"). Pima mstari: lazima uwe mm 50 kamili.',
     'This photo is only sharp up to %s mm wide. Enter a smaller width, or add a clearer, closer photo of the stamp.' => 'Picha hii ni safi hadi upana wa mm %s tu. Weka upana mdogo zaidi, au weka picha ya muhuri iliyo wazi zaidi na ya karibu.',
     'Stamp %d is only sharp up to %s mm wide. Make it smaller.' => 'Muhuri %d ni safi hadi upana wa mm %s tu. Upunguze.',
+
+    // ------------------------------------------------------------------
+    // SMS: daily page (Comms → SMS) and Settings → Admin → SMS Settings (2026-12-12)
+    // ------------------------------------------------------------------
+    'SMS Settings' => 'Mipangilio ya SMS',
+    'Send SMS' => 'Tuma SMS',
+    'Sender name & SMS' => 'Jina la Mtumaji na SMS',
+    'Automatic messages' => 'Ujumbe wa Kiotomatiki',
+    'Automatic messages, sender name, get SMS' => 'Ujumbe wa kiotomatiki, jina la mtumaji, pata SMS',
+    'Send to one customer' => 'Tuma kwa mteja mmoja',
+    'Send bulk SMS' => 'Tuma SMS kwa wengi',
+    'Messages sent' => 'Ujumbe uliotumwa',
+    'Send a message to one customer or to many, and follow every message sent.' => 'Tuma ujumbe kwa mteja mmoja au kwa wengi, na ufuatilie kila ujumbe uliotumwa.',
+    'Set SMS up once here. Staff send messages from Comms › SMS.' => 'Weka mipangilio ya SMS mara moja hapa. Wafanyakazi hutuma ujumbe kutoka Mawasiliano › SMS.',
+    'Set SMS up once here. Staff send messages from the SMS menu.' => 'Weka mipangilio ya SMS mara moja hapa. Wafanyakazi hutuma ujumbe kutoka menyu ya SMS.',
+    'waiting to go out' => 'zinasubiri kutumwa',
+    'In the messages below' => 'Katika ujumbe hapa chini',
+    'Ask for SMS in SMS Settings' => 'Omba SMS kwenye Mipangilio ya SMS',
+    'SMS are not switched on for your company yet.' => 'SMS bado hazijawashwa kwa kampuni yako.',
 ];
