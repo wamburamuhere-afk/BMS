@@ -47,7 +47,20 @@ function updateScopeGrandTotal(type) {
     }
 }
 
+// Every scope load / scope edit asks for a fresh grand total. On page open
+// that was 4-5 identical summary calls in a row (one per scope table, plus the
+// variation meta load), and one per keystroke while editing a scope row.
+// Coalesce them: wait until the calls stop for a moment, then ask once.
+let _projectGrandTotalTimer = null;
 function refreshProjectGrandTotal() {
+    if (_projectGrandTotalTimer) clearTimeout(_projectGrandTotalTimer);
+    _projectGrandTotalTimer = setTimeout(function () {
+        _projectGrandTotalTimer = null;
+        refreshProjectGrandTotalNow();
+    }, 300);
+}
+
+function refreshProjectGrandTotalNow() {
     $.getJSON(APP_URL + '/api/operations/get_scopes.php', { project_id: projectId, summary_only: true }, function(res) {
         if (res.success && res.summary) {
             const s = res.summary;

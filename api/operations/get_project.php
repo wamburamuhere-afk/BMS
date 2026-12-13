@@ -163,31 +163,27 @@ try {
 
     // Get Debit Notes linked to this project. A debit note resolves its project
     // either directly (debit_notes.project_id) or via its origin purchase return
-    // (purchase_returns.project_id). Guarded so older DBs without the table or
-    // column degrade to an empty list rather than 500.
+    // (purchase_returns.project_id). The table and its project_id column come
+    // from migrations 2026_06_04_debit_notes_foundation + 2026_06_05_debit_notes_project_id
+    // (and are in the tenant template), so the SHOW TABLES / SHOW COLUMNS checks
+    // that ran on every open are gone. The try/catch stays: a database that
+    // somehow lacks them still degrades to an empty list rather than a 500.
     $debit_notes = [];
     try {
-        $dnTableOk = (bool)$pdo->query("SHOW TABLES LIKE 'debit_notes'")->fetch();
-        $dnHasProject = $dnTableOk && (bool)$pdo->query("SHOW COLUMNS FROM debit_notes LIKE 'project_id'")->fetch();
-        if ($dnTableOk) {
-            $projClause = $dnHasProject
-                ? "COALESCE(dn.project_id, pr.project_id) = ?"
-                : "pr.project_id = ?";
-            $stmt = $pdo->prepare("
-                SELECT dn.debit_note_id, dn.debit_note_number, dn.debit_date,
-                       dn.grand_total, dn.status, dn.purchase_return_id,
-                       s.supplier_name, pr.return_number,
-                       (SELECT COUNT(*) FROM debit_note_items WHERE debit_note_id = dn.debit_note_id) AS total_items
-                  FROM debit_notes dn
-             LEFT JOIN purchase_returns pr ON dn.purchase_return_id = pr.purchase_return_id
-             LEFT JOIN suppliers s         ON dn.supplier_id        = s.supplier_id
-                 WHERE dn.status != 'deleted'
-                   AND {$projClause}" . scopeFilterSqlNullable('warehouse', 'pr') . "
-              ORDER BY dn.debit_date DESC, dn.debit_note_id DESC
-            ");
-            $stmt->execute([$id]);
-            $debit_notes = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        }
+        $stmt = $pdo->prepare("
+            SELECT dn.debit_note_id, dn.debit_note_number, dn.debit_date,
+                   dn.grand_total, dn.status, dn.purchase_return_id,
+                   s.supplier_name, pr.return_number,
+                   (SELECT COUNT(*) FROM debit_note_items WHERE debit_note_id = dn.debit_note_id) AS total_items
+              FROM debit_notes dn
+         LEFT JOIN purchase_returns pr ON dn.purchase_return_id = pr.purchase_return_id
+         LEFT JOIN suppliers s         ON dn.supplier_id        = s.supplier_id
+             WHERE dn.status != 'deleted'
+               AND COALESCE(dn.project_id, pr.project_id) = ?" . scopeFilterSqlNullable('warehouse', 'pr') . "
+          ORDER BY dn.debit_date DESC, dn.debit_note_id DESC
+        ");
+        $stmt->execute([$id]);
+        $debit_notes = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) {
         $debit_notes = [];
     }
@@ -200,15 +196,27 @@ try {
     // the later-selected column), using the same status filter as budget.php
     // ('approved','paid' — accrual-basis: a merely-pending expense hasn't been
     // recognised yet and shouldn't count as spent).
+    //
+    // The spent total is summed ONCE, grouped by budget_id, for this project's
+    // budgets only — the old per-row subquery re-read the whole expenses table
+    // for every budget row. Same rule as before (budget_id, approved + paid),
+    // and COALESCE keeps a budget with no expenses at 0, not NULL.
     $stmt = $pdo->prepare("
         SELECT b.*, ec.name AS category_name,
-               (SELECT COALESCE(SUM(amount), 0) FROM expenses WHERE budget_id = b.budget_id AND status IN ('approved','paid')) as actual_amount
+               COALESCE(spent.spent_total, 0) AS actual_amount
         FROM budgets b
         LEFT JOIN expense_categories ec ON b.category_id = ec.id
+        LEFT JOIN (
+            SELECT e.budget_id, SUM(e.amount) AS spent_total
+            FROM expenses e
+            WHERE e.status IN ('approved','paid')
+              AND e.budget_id IN (SELECT bb.budget_id FROM budgets bb WHERE bb.project_id = ?)
+            GROUP BY e.budget_id
+        ) spent ON spent.budget_id = b.budget_id
         WHERE b.project_id = ?
         ORDER BY b.budget_year DESC, b.budget_month DESC
     ");
-    $stmt->execute([$id]);
+    $stmt->execute([$id, $id]);
     $budgets = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     // Inject variance for each budget
@@ -416,8 +424,17 @@ try {
 
     // ===== REAL PERFORMANCE TOTAL FROM MILESTONE REPORTS (GLOBAL CUMULATIVE SUM MODEL) =====
     // Use the centralized sync function to ensure "Overall Progress" matches "Aggregated Milestone Totals"
-    $performance_total = syncProjectProgress($pdo, $id);
+    // Pass the stored value so an unchanged progress is not re-written on
+    // every open (the write still happens when milestones changed it).
+    $progress_computed = false;
+    $performance_total = syncProjectProgress($pdo, $id, $project['progress_percent'] ?? null, $progress_computed);
     $actual_perf_value = (float)$performance_total;
+    // $project was read before the sync, so it still holds the previous value.
+    // Return the one just calculated (and saved) instead — the Executed value
+    // card reads data.progress_percent.
+    if ($progress_computed) {
+        $project['progress_percent'] = $performance_total;
+    }
     
     $progress_analysis['performance_total'] = $actual_perf_value;
     $progress_analysis['has_performance_data'] = true;
