@@ -967,6 +967,7 @@ window.BMS_T = <?= json_encode([
     'Actions' => t('Actions'),
     'Action' => t('Action'),
     'No records found.' => t('No records found.'),
+    'No matching records.' => t('No matching records.'),
     'Download' => t('Download'),
     'Cancel' => t('Cancel'),
     'Record Payment' => t('Record Payment'),

@@ -69,5 +69,20 @@ foreach ($pages as $file => $table) {
     ok($shown !== null && $shown === $len, "$file: Show says $shown, list starts with $len");
 }
 
+head('Show menu on top, back/next below, status buttons and search (2026-12-13)');
+ok(strpos($js, "-phone-len'") !== false && strpos($js, 'bms-phone-len-bar') !== false, 'phone Show menu sits in its own bar above the list');
+ok(strpos($js, 'function pageOwnLengthSelect(') !== false, "no second Show menu when the page has its own");
+ok(strpos($js, 'function statusPillSource(') !== false && strpos($js, 'function applyStatusPill(') !== false, 'status buttons filter the whole list, not just the page');
+ok(strpos($js, 'function sentByList(') !== false, 'status buttons only use a filter the list really sends');
+ok(strpos($js, "cardT('No matching records.')") !== false, 'no-results text is translated');
+ok(strpos($hdr ?? file_get_contents("$root/header.php"), "'No matching records.' => t('No matching records.')") !== false, "BMS_T has 'No matching records.'");
+$tjs = file_get_contents("$root/assets/js/bms-mobile-tables.js");
+ok(strpos($tjs, 'function markPageHeads(') !== false && strpos($tjs, 'if (!MQ.matches) return;') !== false, 'page header tidy-up runs on phones only');
+$css = file_get_contents("$root/assets/css/bms-mobile.css");
+ok(strpos($css, '.bms-page-head') !== false, 'phone CSS stacks the page header');
+foreach (['api/operations/get_assets.php', 'api/operations/get_maintenance_logs.php'] as $api) {
+    ok(strpos(file_get_contents("$root/$api"), "\$_GET['search']['value']") !== false, "$api answers the phone search box");
+}
+
 echo "\n" . ($failures ? "\033[31m$failures failed\033[0m, " : '') . "$passes passed\n";
 exit($failures ? 1 : 0);

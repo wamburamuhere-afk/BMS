@@ -320,23 +320,20 @@ if (typeof window.safeOutput !== 'function') {
 
         var searchInput  = document.getElementById(tableId + '-mobile-search');
         var searchTerm   = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        // A table that holds all its rows in the browser is searched by DataTables itself
-        // (every page, every column), so the cards it draws are already the matches.
-        if (clientSideDt(tableId)) searchTerm = '';
-
-        var activePill   = document.querySelector('#' + tableId + '-filter-pills .bms-filter-pill.active');
-        var statusFilter = activePill ? activePill.getAttribute('data-filter') : 'all';
+        // Once DataTables has searched the whole list for this word (client-side, or the
+        // server), the cards it drew are the matches: no second filter on the card text.
+        var t = document.getElementById(tableId);
+        if (t && $.fn.dataTable && $.fn.dataTable.isDataTable(t) &&
+            ($(t).DataTable().search() || '').toLowerCase().trim() === searchTerm) searchTerm = '';
 
         var items        = container.querySelectorAll('.bms-auto-card-item');
         var visibleCount = 0;
 
         items.forEach(function (item) {
-            var cardStatus  = (item.getAttribute('data-status') || '').toLowerCase();
             var cardText    = item.textContent.toLowerCase();
-            var statusMatch = (statusFilter === 'all') || (cardStatus.indexOf(statusFilter) !== -1);
             var searchMatch = !searchTerm || (cardText.indexOf(searchTerm) !== -1);
 
-            if (statusMatch && searchMatch) {
+            if (searchMatch) {
                 item.style.display = '';
                 visibleCount++;
             } else {
@@ -352,7 +349,7 @@ if (typeof window.safeOutput !== 'function') {
                 var div       = document.createElement('div');
                 div.id        = noResultsId;
                 div.className = 'col-12 text-center py-5 text-muted';
-                div.innerHTML = '<i class="bi bi-search" style="font-size:2.5rem;display:block;margin-bottom:.5rem;opacity:.4;"></i>No matching records.';
+                div.innerHTML = '<i class="bi bi-search" style="font-size:2.5rem;display:block;margin-bottom:.5rem;opacity:.4;"></i>' + cardT('No matching records.');
                 container.appendChild(div);
             }
         } else if (existingMsg) {
@@ -366,40 +363,117 @@ if (typeof window.safeOutput !== 'function') {
         return !$(t).DataTable().settings()[0].oFeatures.bServerSide;
     }
 
-    // ── Collect unique status values from rendered cards ──────────────
+    // ── Status pills: filter the WHOLE list, not only the cards on screen ──
+    // Browser-held list : pills = every status in the Status column; a tap filters
+    //                     that column through DataTables (all pages).
+    // Server list       : pills = the page's own Status filter select (e.g. Invoices'
+    //                     "Status"); a tap sets that select and reloads, so the server
+    //                     filters every record. No such select: no pills (they could only
+    //                     filter the page on screen, which hides records).
 
-    function collectStatusValues(tableId) {
-        var container = document.getElementById(tableId + '-bms-cards');
-        if (!container) return [];
-        var seen = {}, values = [];
-        container.querySelectorAll('.bms-auto-card-item').forEach(function (item) {
-            var s = (item.getAttribute('data-status') || '').trim();
-            if (s && !seen[s]) { seen[s] = true; values.push(s); }
-        });
-        return values;
+    function escRe(v) { return v.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); }
+
+    function statusColumnIndex(tableEl) {
+        var meta = tableEl._bmsCardMeta;
+        if (!meta || meta.statusCol < 0 || !meta.headerCells[meta.statusCol]) return -1;
+        try { return $(tableEl).DataTable().column(meta.headerCells[meta.statusCol]).index(); } catch (e) { return -1; }
     }
 
-    // ── Rebuild filter pills after each card render ───────────────────
+    function pageStatusSelect(tableEl) {
+        var pane = tableEl.closest('.tab-pane');
+        // Only a select this list actually sends to its server (read in its ajax "data"),
+        // so a pill can never change an unrelated form field.
+        var ajax = $(tableEl).DataTable().settings()[0].ajax;
+        var ajaxSrc = typeof ajax === 'function' ? String(ajax) : (ajax && ajax.data ? String(ajax.data) : '');
+        function sentByList(sel) {
+            if (!ajaxSrc) return false;
+            var name = sel.getAttribute('name') || '';
+            return (sel.id && (ajaxSrc.indexOf('#' + sel.id) !== -1)) ||
+                   (name && (ajaxSrc.indexOf('name="' + name + '"') !== -1 || ajaxSrc.indexOf("name='" + name + "'") !== -1)) ||
+                   (sel.form && sel.form.id && ajaxSrc.indexOf(sel.form.id) !== -1);
+        }
+        var cands = Array.prototype.filter.call(document.querySelectorAll('select'), function (sel) {
+            if (sel.closest('.modal, .swal2-container, .bms-mobile-controls, .dataTables_wrapper, table')) return false;
+            if (pane && !pane.contains(sel)) return false;
+            if (!sentByList(sel)) return false;
+            var key = ((sel.id || '') + ' ' + (sel.getAttribute('name') || '')).toLowerCase();
+            if (key.indexOf('status') === -1) return false;
+            return Array.prototype.filter.call(sel.options, function (o) { return o.value !== ''; }).length >= 2;
+        });
+        // "status" before "payment_status"
+        cands.sort(function (x, y) {
+            var px = /payment/i.test((x.id || '') + (x.getAttribute('name') || '')) ? 1 : 0;
+            var py = /payment/i.test((y.id || '') + (y.getAttribute('name') || '')) ? 1 : 0;
+            return px - py;
+        });
+        return cands[0] || null;
+    }
+
+    function statusPillSource(tableId) {
+        var tableEl = document.getElementById(tableId);
+        if (!tableEl || !$.fn.dataTable || !$.fn.dataTable.isDataTable(tableEl)) return null;
+        var dt = $(tableEl).DataTable();
+        if (dt.settings()[0].oFeatures.bServerSide) {
+            var sel = pageStatusSelect(tableEl);
+            if (!sel) return null;
+            var items = Array.prototype.filter.call(sel.options, function (o) { return o.value !== ''; })
+                .map(function (o) { return { value: o.value, label: o.text.trim() }; });
+            return { mode: 'select', select: sel, items: items, current: sel.value };
+        }
+        var col = statusColumnIndex(tableEl);
+        if (col < 0) return null;
+        var seen = {}, list = [];
+        dt.column(col).nodes().each(function (td) {
+            var txt = (td.textContent || '').replace(/\s+/g, ' ').trim();
+            var key = txt.toLowerCase();
+            if (txt && !seen[key]) { seen[key] = true; list.push({ value: key, label: txt.charAt(0).toUpperCase() + txt.slice(1) }); }
+        });
+        if (list.length < 2 || list.length > 15) return null;
+        var cur = dt.column(col).search() || '';
+        var m = /^\(\^\|\\s\)(.*)\(\\s\|\$\)$/.exec(cur);
+        return { mode: 'column', col: col, items: list, current: m ? m[1].replace(/\\(.)/g, '$1') : '' };
+    }
+
+    function applyStatusPill(tableId, value) {
+        var tableEl = document.getElementById(tableId);
+        var src = statusPillSource(tableId);
+        if (!src) return;
+        var dt = $(tableEl).DataTable();
+        if (src.mode === 'column') {
+            dt.column(src.col).search(value ? '(^|\\s)' + escRe(value) + '(\\s|$)' : '', true, false).draw();
+            return;
+        }
+        var sel = src.select;
+        if (!value && !Array.prototype.some.call(sel.options, function (o) { return o.value === ''; })) return;
+        sel.value = value;
+        // Let the page react as if the user had picked it there; make sure the list reloads once.
+        var asked = false;
+        $(tableEl).one('preXhr.dt.bmsPill', function () { asked = true; });
+        $(sel).trigger('change');
+        setTimeout(function () {
+            $(tableEl).off('preXhr.dt.bmsPill');
+            if (!asked) dt.draw();
+        }, 30);
+    }
 
     function updateFilterPills(tableId) {
         var pillsContainer = document.getElementById(tableId + '-filter-pills');
         if (!pillsContainer) return;
 
-        var statuses = collectStatusValues(tableId);
-        if (statuses.length === 0) {
+        var src = statusPillSource(tableId);
+        if (!src || !src.items.length) {
             pillsContainer.style.display = 'none';
+            pillsContainer.innerHTML = '';
             return;
         }
         pillsContainer.style.display = '';
 
-        var activePill    = pillsContainer.querySelector('.bms-filter-pill.active');
-        var currentFilter = activePill ? activePill.getAttribute('data-filter') : 'all';
-
-        var html = '<button class="bms-filter-pill' + (currentFilter === 'all' ? ' active' : '') + '" data-filter="all">All</button>';
-        statuses.forEach(function (s) {
-            var label    = s.charAt(0).toUpperCase() + s.slice(1);
-            var isActive = (currentFilter === s);
-            html += '<button class="bms-filter-pill' + (isActive ? ' active' : '') + '" data-filter="' + s + '">' + label + '</button>';
+        var current = (src.current || '').toLowerCase();
+        var html = '<button type="button" class="bms-filter-pill' + (current === '' ? ' active' : '') + '" data-filter="">' +
+                   safeOutput(cardT('All')) + '</button>';
+        src.items.forEach(function (it) {
+            html += '<button type="button" class="bms-filter-pill' + (current === String(it.value).toLowerCase() ? ' active' : '') +
+                    '" data-filter="' + safeOutput(it.value) + '">' + safeOutput(it.label) + '</button>';
         });
         pillsContainer.innerHTML = html;
 
@@ -407,7 +481,7 @@ if (typeof window.safeOutput !== 'function') {
             pill.addEventListener('click', function () {
                 pillsContainer.querySelectorAll('.bms-filter-pill').forEach(function (p) { p.classList.remove('active'); });
                 pill.classList.add('active');
-                filterCards(tableId);
+                applyStatusPill(tableId, pill.getAttribute('data-filter'));
             });
         });
     }
@@ -434,9 +508,7 @@ if (typeof window.safeOutput !== 'function') {
                                'id="' + tableId + '-mobile-search" autocomplete="off">' +
                     '</div>' +
                 '</div>' +
-                '<div class="bms-filter-pills" id="' + tableId + '-filter-pills" style="display:none;">' +
-                    '<button class="bms-filter-pill active" data-filter="all">All</button>' +
-                '</div>' +
+                '<div class="bms-filter-pills" id="' + tableId + '-filter-pills" style="display:none;"></div>' +
             '</div>';
 
         cardContainer.insertAdjacentHTML('beforebegin', html);
@@ -459,17 +531,6 @@ if (typeof window.safeOutput !== 'function') {
             });
         }
 
-        // Initial pill binding
-        var pillsContainer = document.getElementById(tableId + '-filter-pills');
-        if (pillsContainer) {
-            pillsContainer.querySelectorAll('.bms-filter-pill').forEach(function (pill) {
-                pill.addEventListener('click', function () {
-                    pillsContainer.querySelectorAll('.bms-filter-pill').forEach(function (p) { p.classList.remove('active'); });
-                    pill.classList.add('active');
-                    filterCards(tableId);
-                });
-            });
-        }
     }
 
     // ── Card rendering ────────────────────────────────────────────────
@@ -603,6 +664,7 @@ if (typeof window.safeOutput !== 'function') {
         var titleCol   = detectTitleCol(headers);
         var statusCol  = detectStatusCol(headers);
         var actionsCol = detectActionsCol(headers);
+        tableEl._bmsCardMeta = { headerCells: Array.prototype.slice.call(headerCells), statusCol: statusCol };
 
         // Create card container after the table wrapper
         if (!document.getElementById(tableId + '-bms-cards')) {
@@ -760,9 +822,36 @@ if (typeof window.safeOutput !== 'function') {
     }
 
     function removePhonePager(tableId) {
-        var old = document.getElementById(tableId + '-phone-pager');
-        if (old) old.parentNode.removeChild(old);
+        [tableId + '-phone-pager', tableId + '-phone-len'].forEach(function (id) {
+            var old = document.getElementById(id);
+            if (old) old.parentNode.removeChild(old);
+        });
     }
+
+    // The page's own "Show" select for this table (Projects' #pageLengthSelect, Invoices'
+    // #filter_limit …), when it is on screen. Then the cards need no second one.
+    function pageOwnLengthSelect(tableEl) {
+        var tableId = tableEl.id, onlyTable = $.fn.dataTable.tables().length === 1;
+        var wrap = tableEl.closest('.dataTables_wrapper');
+        return Array.prototype.filter.call(document.querySelectorAll('select'), function (sel) {
+            if (sel.closest('.bms-phone-len-bar, .bms-phone-pager, .modal') || (wrap && wrap.contains(sel))) return false;
+            if (!isShown(sel)) return false;
+            var onch = sel.getAttribute('onchange') || '';
+            if (onch.indexOf('page.len') !== -1) return onch.indexOf(tableId) !== -1 || onlyTable;
+            var key = (sel.id || '') + ' ' + (sel.getAttribute('name') || '');
+            if (!/(page.?len|length|limit|entries|per.?page)/i.test(key)) return false;
+            var vals = Array.prototype.map.call(sel.options, function (o) { return o.value; });
+            return vals.length > 1 && vals.every(function (v) { return /^-?\d+$/.test(v) || /^all$/i.test(v); }) && onlyTable;
+        })[0] || null;
+    }
+
+    function phoneInfoText(info) {
+        return (info.recordsDisplay ? info.start + 1 : 0) + '–' + info.end + ' ' + cardT('of') + ' ' +
+               info.recordsDisplay.toLocaleString();
+    }
+
+    function placeBefore(el, ref) { if (el.nextElementSibling !== ref) ref.parentNode.insertBefore(el, ref); }
+    function placeAfter(el, ref)  { if (el.previousElementSibling !== ref) ref.parentNode.insertBefore(el, ref.nextSibling); }
 
     function renderPhonePager(tableEl) {
         if (!tableEl || !tableEl.id || !$.fn.dataTable || !$.fn.dataTable.isDataTable(tableEl)) return;
@@ -780,53 +869,62 @@ if (typeof window.safeOutput !== 'function') {
 
         var settings = dt.settings()[0];
         var ownLength = document.getElementById(tableId + '_length');
-        // A length menu the page itself tucked away (dom '<"d-none" l>') means the page shows
-        // its own "Show" select, so no second one is added.
+        // A length menu the page itself tucked away (dom '<"d-none" l>'), or a "Show" select of
+        // the page's own on screen, means no second one is added.
         var pageHidLength = ownLength && ownLength.parentElement && ownLength.parentElement.classList.contains('d-none');
-        var menu = (ownLength && !isShown(ownLength) && !pageHidLength && tableEl.getAttribute('data-bms-phone-length') !== 'off')
+        var menu = (ownLength && !isShown(ownLength) && !pageHidLength && !pageOwnLengthSelect(tableEl) &&
+                    tableEl.getAttribute('data-bms-phone-length') !== 'off')
             ? phoneLengthMenu(settings) : [];
         var smallest = menu.reduce(function (a, o) { return o.value > 0 && o.value < a ? o.value : a; }, Infinity);
 
-        if (info.pages <= 1 && !(menu.length && info.recordsDisplay > smallest)) { removePhonePager(tableId); return; }
-
-        var html = '<div class="small text-muted">' + (info.recordsDisplay ? info.start + 1 : 0) + '–' + info.end +
-                   ' ' + cardT('of') + ' ' + info.recordsDisplay.toLocaleString() + '</div>';
-        if (menu.length) {
-            html += '<label class="d-flex align-items-center gap-1 small text-muted mb-0">' + cardT('Show:') +
-                    '<select class="form-select form-select-sm bms-phone-len" style="width:auto;">';
-            menu.forEach(function (o) {
-                html += '<option value="' + o.value + '"' + (o.value === info.length ? ' selected' : '') + '>' + o.label + '</option>';
+        // ── Above the cards: "1–10 of 54 … Show: [10]" (only when there is a Show menu to offer)
+        var bar = document.getElementById(tableId + '-phone-len');
+        if (menu.length && info.recordsDisplay > smallest) {
+            if (!bar) {
+                bar = document.createElement('div');
+                bar.id = tableId + '-phone-len';
+                bar.className = 'bms-phone-len-bar d-flex align-items-center justify-content-between flex-nowrap gap-2 px-2 py-2 d-print-none';
+            }
+            placeBefore(bar, host);
+            var opts = menu.map(function (o) {
+                return '<option value="' + o.value + '"' + (o.value === info.length ? ' selected' : '') + '>' + o.label + '</option>';
+            }).join('');
+            bar.innerHTML = '<div class="small text-muted text-nowrap">' + phoneInfoText(info) + '</div>' +
+                '<label class="d-flex align-items-center gap-1 small text-muted mb-0 text-nowrap">' + cardT('Show:') +
+                '<select class="form-select form-select-sm bms-phone-len" style="width:auto;">' + opts + '</select></label>';
+            bar.querySelector('.bms-phone-len').addEventListener('change', function () {
+                dt.page.len(parseInt(this.value, 10)).draw();
             });
-            html += '</select></label>';
-        }
-        if (info.pages > 1) {
-            html += '<div class="btn-group btn-group-sm" role="group">' +
-                '<button type="button" class="btn btn-outline-secondary bms-phone-prev" aria-label="' + cardT('Previous page') + '"' +
-                    (info.page <= 0 ? ' disabled' : '') + ' style="min-width:40px;min-height:36px;"><i class="bi bi-chevron-left"></i></button>' +
-                '<span class="btn btn-light border disabled" style="min-height:36px;">' + (info.page + 1) + ' / ' + info.pages + '</span>' +
-                '<button type="button" class="btn btn-outline-secondary bms-phone-next" aria-label="' + cardT('Next page') + '"' +
-                    (info.page >= info.pages - 1 ? ' disabled' : '') + ' style="min-width:40px;min-height:36px;"><i class="bi bi-chevron-right"></i></button>' +
-                '</div>';
+        } else if (bar) {
+            bar.parentNode.removeChild(bar);
         }
 
+        // ── Under the cards: "1–10 of 54   ‹ 1 / 6 ›", as on Projects
         var pager = document.getElementById(tableId + '-phone-pager');
+        if (info.pages <= 1) { if (pager) pager.parentNode.removeChild(pager); return; }
         if (!pager) {
             pager = document.createElement('div');
             pager.id = tableId + '-phone-pager';
-            pager.className = 'bms-phone-pager d-flex align-items-center justify-content-between flex-wrap gap-2 px-2 py-2 mb-3 d-print-none';
+            pager.className = 'bms-phone-pager d-flex align-items-center justify-content-between flex-nowrap gap-2 px-2 py-2 mb-3 d-print-none';
         }
-        if (pager.previousElementSibling !== host) host.parentNode.insertBefore(pager, host.nextSibling);
-        pager.innerHTML = html;
+        placeAfter(pager, host);
+        pager.innerHTML =
+            '<div class="small text-muted text-nowrap">' + phoneInfoText(info) + '</div>' +
+            '<div class="btn-group btn-group-sm flex-shrink-0" role="group">' +
+                '<button type="button" class="btn btn-outline-secondary bms-phone-prev" aria-label="' + cardT('Previous page') + '"' +
+                    (info.page <= 0 ? ' disabled' : '') + ' style="min-width:40px;min-height:36px;"><i class="bi bi-chevron-left"></i></button>' +
+                '<span class="btn btn-outline-secondary disabled text-nowrap" style="min-height:36px;opacity:1;">' + (info.page + 1) + ' / ' + info.pages + '</span>' +
+                '<button type="button" class="btn btn-outline-secondary bms-phone-next" aria-label="' + cardT('Next page') + '"' +
+                    (info.page >= info.pages - 1 ? ' disabled' : '') + ' style="min-width:40px;min-height:36px;"><i class="bi bi-chevron-right"></i></button>' +
+            '</div>';
 
         function goTo(where) {
             dt.page(where).draw('page');
-            if (host.scrollIntoView) host.scrollIntoView({ block: 'start', behavior: 'smooth' });
+            var top = document.getElementById(tableId + '-mobile-controls') || bar || host;
+            if (top && top.scrollIntoView) top.scrollIntoView({ block: 'start', behavior: 'smooth' });
         }
-        var prev = pager.querySelector('.bms-phone-prev'), next = pager.querySelector('.bms-phone-next');
-        var len  = pager.querySelector('.bms-phone-len');
-        if (prev) prev.addEventListener('click', function () { goTo('previous'); });
-        if (next) next.addEventListener('click', function () { goTo('next'); });
-        if (len)  len.addEventListener('change', function () { dt.page.len(parseInt(this.value, 10)).draw(); });
+        pager.querySelector('.bms-phone-prev').addEventListener('click', function () { goTo('previous'); });
+        pager.querySelector('.bms-phone-next').addEventListener('click', function () { goTo('next'); });
     }
 
     function schedulePhonePager(tableEl, delay) {
@@ -999,7 +1097,8 @@ if (typeof window.safeOutput !== 'function') {
             if (!settings || !settings.nTable) return;
             var host = phoneCardHost(settings.nTable);
             var pager = document.getElementById(settings.nTable.id + '-phone-pager');
-            [host, pager].forEach(function (el) {
+            var bar   = document.getElementById(settings.nTable.id + '-phone-len');
+            [host, pager, bar].forEach(function (el) {
                 if (!el) return;
                 el.style.opacity = busy ? '0.5' : '';
                 el.style.pointerEvents = busy ? 'none' : '';
