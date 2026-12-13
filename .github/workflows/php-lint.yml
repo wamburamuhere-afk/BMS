@@ -228,3 +228,6 @@ jobs:
 
       - name: Project details page hides Financial Summary and Budget Analysis for now
         run: php tests/test_project_view_hide_financial_reports_cli.php
+
+      - name: Project details page Reports tab prints without the large empty gaps
+        run: php tests/test_project_view_report_print_spacing_cli.php
