@@ -207,3 +207,6 @@ jobs:
 
       - name: Restaurant dashboard profit view
         run: php tests/test_restaurant_profit_chart_cli.php
+
+      - name: Smart BMS phone header as Smart POS
+        run: php tests/test_bms_phone_header_cli.php

@@ -1114,6 +1114,23 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
             </div>
         </div>
 
+        <?php if ($__bms_side): ?>
+        <?php // Full BMS phones/tablets (2026-12-13, as Smart POS): the top bar above keeps logo, company, date and location;
+              // this row under it has ☰ (opens the menu drawer) on the left and only a small EN/SW and Logout on the right.
+              // No help icon here. Shown below 992px only (assets/css/bms-sidebar.css); Smart POS never prints it. ?>
+        <div class="bms-phone-bar">
+            <div class="container-fluid px-4 d-flex align-items-center">
+                <button type="button" class="bms-pb-menu" data-bms-drawer="open" aria-controls="navbarNav" aria-expanded="false" title="<?= htmlspecialchars(t('Menu')) ?>" aria-label="<?= htmlspecialchars(t('Open menu')) ?>"><i class="bi bi-list"></i></button>
+                <div class="bms-pb-right ms-auto d-flex align-items-center">
+                    <?php if ($__bms_org_lang === null): ?>
+                    <button type="button" class="bms-pb-btn bms-pb-lang" onclick="bmsToggleLang()" title="<?= $__bms_lang_pref === 'sw' ? t('Switch to English') : t('Badilisha lugha kuwa Kiswahili') ?>"><i class="bi bi-globe2"></i><?= strtoupper($__bms_lang_pref) ?></button>
+                    <?php endif; ?>
+                    <a class="bms-pb-btn bms-pb-logout" href="<?= getUrl('logout') ?>" title="<?= htmlspecialchars(t('Logout')) ?>"><i class="bi bi-box-arrow-right"></i><?= t('Logout') ?></a>
+                </div>
+            </div>
+        </div>
+        <?php endif; ?>
+
         <!-- BOTTOM NAVIGATION BAR -->
         <nav class="navbar navbar-expand-lg navbar-dark bottom-header">
             <div class="container-fluid px-4">
