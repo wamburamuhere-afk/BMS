@@ -178,7 +178,38 @@ function restoreFromFile($filepath) {
 // ─────────────────────────────────────────────
 // ACTIONS
 // ─────────────────────────────────────────────
+// Long-running actions that never write to the session release its lock now.
+// PHP holds the session file locked for the whole request, so a backup that
+// takes minutes otherwise freezes every other BMS page this user opens
+// meanwhile (each one waits in session_start()). $_SESSION stays readable.
+if (in_array($action, ['create_backup', 'auto_backup', 'db_size'], true)
+    && session_status() === PHP_SESSION_ACTIVE) {
+    session_write_close();
+}
+
 switch ($action) {
+
+    // ── DATABASE SIZE (loaded by the page after it opens) ───────────
+    case 'db_size':
+        echo json_encode([
+            'success' => true,
+            'size_mb' => bms_database_size_mb($pdo, bmsCurrentDbName()),
+        ]);
+        break;
+
+    // ── DAILY FALLBACK BACKUP (started by the page after it opens) ──
+    // Runs only when due (bms_auto_backup_due): no successful daily backup in
+    // 24 h — the scheduled backup also counts — and no attempt in the last
+    // hour. Same full ZIP and retention the page used to run while loading.
+    case 'auto_backup':
+        $r = bms_run_auto_backup($pdo, $backupsDir, ROOT_DIR . '/uploads', $uploadPrefix);
+        echo json_encode([
+            'success'  => $r['ok'],
+            'ran'      => $r['ran'],
+            'filename' => $r['file'],
+            'message'  => $r['error'],
+        ]);
+        break;
 
     // ── CREATE BACKUP (full ZIP: DB + uploads/) ────────────────────
     case 'create_backup':

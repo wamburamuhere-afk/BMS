@@ -287,10 +287,33 @@ check(
     'Important Notes card explains .zip vs .sql backup scope',
     'Important Notes card does not mention .zip — user has no way to know what is restored'
 );
+// The daily fallback backup no longer runs while the page loads (it made the
+// page as slow as a whole backup); the page only asks whether it is due and the
+// browser starts it through api/backup_actions.php once the page is shown.
+$coreSrc = file_get_contents(__DIR__ . '/../core/backup.php');
+$apiSrc2 = file_get_contents(__DIR__ . '/../api/backup_actions.php');
+preg_match('/function bms_run_auto_backup\b.*?\n    \}\n/s', $coreSrc, $autoFn);
 check(
-    str_contains($ui, 'bms_write_zip_backup'),
-    'runAutoBackup() calls bms_write_zip_backup (not bms_write_dump)',
-    'runAutoBackup() still calls bms_write_dump — auto-backups do not include uploaded files'
+    !empty($autoFn) && str_contains($autoFn[0], 'bms_write_zip_backup'),
+    'bms_run_auto_backup() calls bms_write_zip_backup (not bms_write_dump)',
+    'bms_run_auto_backup() does not make a full ZIP — auto-backups do not include uploaded files'
+);
+check(
+    !str_contains($ui, 'bms_write_zip_backup') && !str_contains($ui, 'bms_run_auto_backup')
+        && str_contains($ui, 'bms_auto_backup_due('),
+    'backup page only checks whether the daily backup is due — no backup runs while it loads',
+    'backup page runs a backup while loading — the page opens as slowly as a whole backup'
+);
+check(
+    (bool)preg_match("/case 'auto_backup':.*?bms_run_auto_backup\(/s", $apiSrc2)
+        && str_contains($ui, "action: 'auto_backup'"),
+    'page starts the daily backup through api/backup_actions.php (action auto_backup) after it opens',
+    'nothing starts the daily fallback backup any more'
+);
+check(
+    (bool)preg_match("/in_array\(\\\$action, \[[^\]]*'auto_backup'[^\]]*\].*?session_write_close\(\)/s", $apiSrc2),
+    'long backup actions release the session lock, so other pages are not blocked meanwhile',
+    'backup API holds the session lock during a backup — every other page waits for it'
 );
 
 // ─────────────────────────────────────────────────────────────────────────────

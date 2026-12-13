@@ -287,7 +287,9 @@ ok($a !== $b, 'two tenants resolve to two different directories');
 $pageCode = phpCodeOnly(file_get_contents("$root/app/constant/settings/backup_restore.php"));
 ok(strpos($pageCode, 'bmsBackupDir()') !== false,
    'the settings page lists from bmsBackupDir(), so the glob() cannot see another tenant');
-ok(strpos($pageCode, 'bmsCurrentDbName()') !== false,
+// The size is now loaded after the page opens (api/backup_actions.php db_size).
+$apiCode = phpCodeOnly(file_get_contents("$root/api/backup_actions.php"));
+ok((bool)preg_match("/case 'db_size':.*?bms_database_size_mb\(\\\$pdo, bmsCurrentDbName\(\)\)/s", $apiCode),
    'and reports the size of the database it actually owns');
 ok(!preg_match('/__DIR__\s*\.\s*[\'"][^\'"]*\/backups/', $pageCode),
    'and no longer builds the shared backups path from __DIR__');

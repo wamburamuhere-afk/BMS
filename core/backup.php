@@ -727,3 +727,98 @@ if (!function_exists('bms_write_dump')) {
         @rmdir($dir);
     }
 }
+
+if (!function_exists('bms_auto_backup_due')) {
+
+    /**
+     * Is the Backup page's once-a-day fallback backup due in $dir?
+     *
+     * The page used to RUN that backup while it was loading: a full ZIP of the
+     * database and uploads/, before a single byte reached the browser. On a
+     * server with no scheduled backup (WAMP, any host where the cron is not
+     * installed) that made the first open of the day take as long as a whole
+     * backup, and — because the marker was only written on success — a backup
+     * that kept failing made EVERY open that slow. The page now only asks this
+     * question (two small file reads) and the backup itself runs from a
+     * separate request after the page is shown (api/backup_actions.php,
+     * action auto_backup).
+     *
+     * Due when the last successful daily backup (.last_auto_backup, also
+     * written by the scheduled backup) is 24 h old or more AND the last attempt
+     * (.last_auto_attempt) is an hour old or more, so a failing backup is
+     * retried hourly at most, not on every open.
+     */
+    function bms_auto_backup_due(string $dir, ?int $now = null): bool
+    {
+        $dir = rtrim($dir, '/\\') . '/';
+        $now = $now ?? time();
+        $lastOk      = is_file($dir . '.last_auto_backup')  ? (int)@file_get_contents($dir . '.last_auto_backup')  : 0;
+        $lastAttempt = is_file($dir . '.last_auto_attempt') ? (int)@file_get_contents($dir . '.last_auto_attempt') : 0;
+        if (($now - $lastOk) < 86400) return false;
+        if (($now - $lastAttempt) < 3600) return false;
+        return true;
+    }
+
+    /**
+     * Run the daily fallback backup in $dir if it is due.
+     *
+     * Records the attempt BEFORE starting, so a failure backs off for an hour
+     * and a second admin opening the page meanwhile does not start a second
+     * copy; a non-blocking lock covers two requests arriving together.
+     *
+     * @return array{ran:bool, ok:bool, file:?string, error:?string}
+     */
+    function bms_run_auto_backup(PDO $pdo, string $dir, string $uploadsDir, string $uploadPrefix): array
+    {
+        $dir = rtrim($dir, '/\\') . '/';
+        $out = ['ran' => false, 'ok' => false, 'file' => null, 'error' => null];
+
+        $lock = @fopen($dir . '.auto_backup.lock', 'c');
+        if (!$lock || !flock($lock, LOCK_EX | LOCK_NB)) {
+            if ($lock) fclose($lock);
+            return $out;                       // another request is already on it
+        }
+
+        try {
+            if (!bms_auto_backup_due($dir)) return $out;
+            @file_put_contents($dir . '.last_auto_attempt', time());
+
+            $out['ran'] = true;
+            $filename   = 'auto_backup_' . date('Y-m-d_H-i-s') . '.zip';
+            $filepath   = $dir . $filename;
+            try {
+                bms_write_zip_backup($pdo, $filepath, $uploadsDir, $uploadPrefix);
+                @file_put_contents($dir . '.last_auto_backup', time());
+                bms_apply_retention($dir);
+                $out['ok']   = true;
+                $out['file'] = $filename;
+            } catch (Throwable $e) {
+                if (is_file($filepath)) @unlink($filepath);
+                error_log('Auto backup failed: ' . $e->getMessage());
+                $out['error'] = $e->getMessage();
+            }
+            return $out;
+        } finally {
+            flock($lock, LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    /**
+     * Size in MB of database $dbName (data + indexes), 0 when unknown.
+     * Moved off the page load: information_schema can be slow on MariaDB and
+     * older MySQL, which open every table to answer it.
+     */
+    function bms_database_size_mb(PDO $pdo, string $dbName): float
+    {
+        try {
+            $stmt = $pdo->prepare("SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS size_mb
+                FROM information_schema.TABLES WHERE table_schema = ? GROUP BY table_schema");
+            $stmt->execute([$dbName]);
+            $row = $stmt->fetch(PDO::FETCH_ASSOC);
+            return $row ? (float)$row['size_mb'] : 0.0;
+        } catch (Throwable $e) {
+            return 0.0;
+        }
+    }
+}
