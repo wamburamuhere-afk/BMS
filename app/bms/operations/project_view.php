@@ -1115,10 +1115,18 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <li><button class="dropdown-item py-2 ps-4" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> <?= t('Project Milestones') ?></button></li>
                                 <li><button class="dropdown-item py-2 ps-4" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> <?= t('Reporting') ?></button></li>
                                 <li><button class="dropdown-item py-2 ps-4" onclick="openPerformanceTab()"><i class="bi bi-speedometer2 me-2 text-success"></i> <?= t('Reports') ?></button></li>
+<?php
+                                // Hidden for now (2026-12-13): the Financial Summary and Budget Analysis
+                                // reports are not ready yet. Set this to true to show them again; the
+                                // report pages and the generateFinancialReport() / generateBudgetReport()
+                                // functions are left in place.
+                                $pvShowFinancialReports = false;
+                                if ($pvShowFinancialReports): ?>
                                 <li><hr class="dropdown-divider"></li>
                                 <li class="dropdown-header text-uppercase small fw-bold text-info opacity-75"><?= t('Financial Summary') ?></li>
                                 <li><button class="dropdown-item py-2" onclick="generateFinancialReport()"><i class="bi bi-file-earmark-bar-graph me-2 text-info"></i> <?= t('Financial Summary') ?></button></li>
                                 <li><button class="dropdown-item py-2" onclick="generateBudgetReport()"><i class="bi bi-graph-up-arrow me-2 text-warning"></i> <?= t('Budget Analysis') ?></button></li>
+<?php endif; ?>
                             </ul>
                         </li>
                         <!-- Hidden tab triggers inside the nav so Bootstrap can resolve tab-content -->
