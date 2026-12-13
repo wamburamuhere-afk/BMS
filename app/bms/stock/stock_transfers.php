@@ -686,7 +686,7 @@ $(document).ready(function() {
     logReportAction('Viewed Stock Transfers', 'User viewed the stock transfers history page');
 
     $('#transfersTable').DataTable({
-        pageLength: 20,
+        pageLength: 25,   // start with what the page's "Show" select says
         order: [[2, 'desc']], // Ordered by Date (index 2)
         dom: 'rtip', 
         buttons: [

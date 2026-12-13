@@ -425,6 +425,7 @@ $(document).ready(function() {
     });
 
     const table = $('#maintenanceTable').DataTable({
+        pageLength: 25,   // start with what the page's "Show" select says
         processing: true,
         serverSide: true,
         ajax: {

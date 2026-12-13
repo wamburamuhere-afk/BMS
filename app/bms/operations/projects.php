@@ -623,7 +623,8 @@ $(document).ready(function() {
                 }
             }
         ],
-        lengthMenu: [[10, 25, 50, 100], [10, 25, 50, 100]],
+        lengthMenu: [[10, 25, 50, 100, -1], [10, 25, 50, 100, <?= tj('All') ?>]],
+        pageLength: parseInt($('#pageLengthSelect').val(), 10) || 25,   // start with what the "Show" select says
         dom: '<"d-none" l>rt<"d-flex justify-content-between align-items-center p-4 border-top" ip>',
         initComplete: function() {
             $('#projectsTable_length').appendTo('#tableLengthContainer');

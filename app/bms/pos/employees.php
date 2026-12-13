@@ -1462,7 +1462,7 @@ $(document).ready(function() {
                 }
             }
         ],
-        pageLength: 10,
+        pageLength: 25,   // start with what the page's "Show" select says
         lengthChange: false, // Using custom selector
         order: [[2, 'asc']],
         autoWidth: false,

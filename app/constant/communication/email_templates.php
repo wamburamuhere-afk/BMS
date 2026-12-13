@@ -229,6 +229,7 @@ includeHeader();
 $(document).ready(function() {
     logReportAction('Viewed Email Template Library', 'User viewed the system email templates list');
     const table = $('#templatesTable').DataTable({
+        pageLength: 25,   // start with what the page's "Show" select says
         responsive: true,
         serverSide: true,
         processing: true,

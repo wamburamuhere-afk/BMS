@@ -1010,6 +1010,11 @@ window.BMS_T = <?= json_encode([
     'Cancel GRN' => t('Cancel GRN'),
     'Print GRN' => t('Print GRN'),
     'Delete GRN' => t('Delete GRN'),
+    'Show:' => t('Show:'),
+    'All' => t('All'),
+    'of' => t('of'),
+    'Previous page' => t('Previous page'),
+    'Next page' => t('Next page'),
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 window.bmsT = function (k) { return (window.BMS_T && window.BMS_T[k]) || k; };
 </script>
