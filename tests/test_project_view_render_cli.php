@@ -1,10 +1,11 @@
 <?php
 /**
  * tests/test_project_view_render_cli.php
- * Renders app/bms/operations/project_view.php (22k-line page, JS split across
- * includes/project_view/scripts/pv_js_*.php as of the 2026-08-20 JS-extraction
- * refactor) in admin, sub-contractor-mode, and supplier-mode, asserting each
- * renders with no fatal/parse/SQL error and the key markers are present.
+ * Renders app/bms/operations/project_view.php in admin, sub-contractor-mode,
+ * and supplier-mode, asserting each renders with no fatal/parse/SQL error and
+ * the key markers are present. The page's script is in the static, cached files
+ * assets/js/project_view/pv_js_*.js (moved from includes/project_view/scripts/
+ * on 2026-12-13); PHP values reach it through includes/project_view/pv_js_config_*.php.
  *
  *   php tests/test_project_view_render_cli.php
  */
@@ -32,10 +33,15 @@ function noErr($html) { foreach (['Fatal error','Parse error','Uncaught','Unknow
 echo "── lint main file + all extracted JS includes ──────────────────────────\n";
 $rc=0; exec("php -l ".escapeshellarg("$root/app/bms/operations/project_view.php")." 2>&1",$o,$rc);
 ok($rc===0, 'lint app/bms/operations/project_view.php');
-foreach (glob("$root/includes/project_view/scripts/pv_js_*.php") as $f) {
+foreach (array_merge(glob("$root/includes/project_view/pv_js_config_*.php"), ["$root/includes/project_view/pv_scripts.php"]) as $f) {
     $o2=[]; $rc2=0; exec("php -l ".escapeshellarg($f)." 2>&1",$o2,$rc2);
     ok($rc2===0, 'lint ' . basename($f));
 }
+$pvJs = '';
+foreach (glob("$root/assets/js/project_view/pv_js_*.js") as $f) $pvJs .= "\n" . file_get_contents($f);
+ok(count(glob("$root/assets/js/project_view/pv_js_*.js")) === 16, 'all 16 static script files are present');
+foreach (['function renderProject'=>'JS renderProject fn','function priActions'=>'JS priActions fn','= PV_CFG.projectId;'=>'JS projectId from config'] as $n=>$l)
+    ok(strpos($pvJs,$n)!==false, "static script has: $l");
 
 echo "\n── pick real test project ids ──────────────────────────────────────────\n";
 $projId = (int)$pdo->query("SELECT project_id FROM projects WHERE status != 'deleted' ORDER BY project_id LIMIT 1")->fetchColumn();
@@ -47,8 +53,9 @@ echo "\n── admin mode renders cleanly ────────────�
 $html = render($root, $projId);
 ok(strlen($html) > 5000, 'admin: rendered (' . strlen($html) . ' bytes)');
 ok(noErr($html), 'admin: no fatal/parse/SQL/include error');
-foreach (['id="overview"'=>'overview tab','id="planning"'=>'planning tab','id="sc-payments"'=>'sc-payments tab','const projectId'=>'JS config const','function renderProject'=>'JS renderProject fn','function priActions'=>'JS priActions fn'] as $n=>$l)
+foreach (['id="overview"'=>'overview tab','id="planning"'=>'planning tab','id="sc-payments"'=>'sc-payments tab','PV_CFG.projectId = '=>'JS config (PV_CFG)','assets/js/project_view/pv_js_01.js?v='=>'first script tag','assets/js/project_view/pv_js_16.js?v='=>'last script tag'] as $n=>$l)
     ok(strpos($html,$n)!==false, "admin renders: $l");
+ok(substr_count($html, 'assets/js/project_view/pv_js_') === 16, 'admin renders: 16 script tags, each once');
 
 if ($scRow) {
     echo "\n── sub-contractor (restricted) mode renders cleanly ───────────────────\n";

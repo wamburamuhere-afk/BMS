@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 function enforceDateConstraints(rowId) {
     const $row = $(`#${rowId}`);
     const parentId = $row.attr('data-parent');
@@ -218,7 +220,7 @@ function unlockPhase(rowId) {
     
     // Switch cog text or icon to show it's editing
     $row.find('.dropdown-toggle i').removeClass('bi-gear-fill').addClass('bi-pencil-fill');
-    $row.find('.dropdown-item:first-child').html('<i class="bi bi-lock-fill text-warning me-2"></i>' + <?= tj('Editing Mode Active') ?>).addClass('disabled');
+    $row.find('.dropdown-item:first-child').html('<i class="bi bi-lock-fill text-warning me-2"></i>' + PV_T["Editing Mode Active"]).addClass('disabled');
 }
 
 
@@ -415,27 +417,22 @@ function renderFinalSchedule(report, tasks) {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="min-width: 200px; border-radius: 12px;">
                             <li class="dropdown-header text-uppercase small fw-bold">View Controls</li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(false)"><i class="bi bi-dash-square me-2 text-secondary"></i>${<?= tj('Main Phases') ?>}</a></li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(true)"><i class="bi bi-plus-square me-2 text-secondary"></i>${<?= tj('Full Details') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(false)"><i class="bi bi-dash-square me-2 text-secondary"></i>${PV_T["Main Phases"]}</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="expandCollapseAllSchedule(true)"><i class="bi bi-plus-square me-2 text-secondary"></i>${PV_T["Full Details"]}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li class="dropdown-header text-uppercase small fw-bold">Output Options</li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportScheduleToPDF()"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>${<?= tj('Export PDF') ?>}</a></li>
-                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="window.print()"><i class="bi bi-printer me-2 text-dark"></i>${<?= tj('Print Schedule') ?>}</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="exportScheduleToPDF()"><i class="bi bi-file-earmark-pdf me-2 text-danger"></i>${PV_T["Export PDF"]}</a></li>
+                            <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="window.print()"><i class="bi bi-printer me-2 text-dark"></i>${PV_T["Print Schedule"]}</a></li>
                         </ul>
                     </div>
                 </div>
                 
                 <!-- Print Header (Visible only on print) -->
                 <div class="text-center mb-4 d-none d-print-block" style="padding: 20px 0 10px;">
-                    <?php if(!empty($company_logo)): ?>
-                    <div style="margin-bottom: 10px;">
-                        <img src="<?= getUrl($company_logo) ?>" alt="Logo" style="max-height: 80px; width: auto;">
-                    </div>
-                    <?php endif; ?>
-                    <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;"><?= htmlspecialchars($company_name) ?></h2>
+${PV_CFG.printLogoBlock}                    <h2 style="color: #0d6efd; font-weight: 800; text-transform: uppercase; margin: 0;">${PV_CFG.companyNameHtml_tpl}</h2>
                     <h3 style="color: #000 !important; font-weight: 700; text-transform: uppercase; margin: 4px 0;">${report.title ? report.title.toUpperCase() : 'PROJECT IMPLEMENTATION SCHEDULE'}</h3>
-                    <h6 style="color: #666; font-weight: 600; margin: 4px 0; font-size: 0.95rem; word-break: break-all; white-space: normal;">Contract No: <?= htmlspecialchars($contract_no) ?></h6>
-                    <h5 style="color: #333; font-weight: 600; margin: 4px 0;"><?= htmlspecialchars($project_name) ?></h5>
+                    <h6 style="color: #666; font-weight: 600; margin: 4px 0; font-size: 0.95rem; word-break: break-all; white-space: normal;">Contract No: ${PV_CFG.contractNoHtml}</h6>
+                    <h5 style="color: #333; font-weight: 600; margin: 4px 0;">${PV_CFG.projectNameHtml_tpl}</h5>
                     <div style="width: 60px; height: 3px; background: #0d6efd; border-radius: 2px; margin: 8px auto 0;"></div>
                 </div>
 
@@ -690,8 +687,8 @@ async function exportScheduleToPDF() {
 
         // Function to Draw the Fixed Footer (Repeated on every page)
         const drawPageFooter = (p) => {
-            const userName = "<?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?>";
-            const userRole = "<?= ucwords($_SESSION['user_role'] ?? 'Staff') ?>";
+            const userName = PV_CFG.userFullName;
+            const userRole = PV_CFG.userRole;
             const now = new Date();
             const exportDate = now.toLocaleDateString('en-GB', {day: '2-digit', month: '2-digit', year: 'numeric'}).replace(/\//g, ' ');
             const exportTime = now.toLocaleTimeString('en-GB', {hour: '2-digit', minute: '2-digit'});

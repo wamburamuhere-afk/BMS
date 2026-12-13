@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_3.php as PV_CFG / PV_T.
 function ipcEdit(id) {
     ipcCurrentId = id;
     $.getJSON(APP_URL + '/api/operations/get_ipc.php', { id: id }, function(res) {
@@ -86,7 +88,7 @@ function ipcView(id) {
             + '<div class="d-flex justify-content-between mb-1 small"><span class="text-muted">Subtotal</span><span>' + fmt(subtotal) + '</span></div>'
             + '<div class="d-flex justify-content-between mb-1 small"><span class="text-muted">Tax</span><span>' + fmt(tax_sum) + '</span></div>'
             + '<hr class="my-1">'
-            + '<div class="d-flex justify-content-between fw-bold"><span>Net Payable</span><span class="text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ' + fmt(r.net_payable) + '</span></div>'
+            + ('<div class="d-flex justify-content-between fw-bold"><span>Net Payable</span><span class="text-primary">' + PV_CFG.currencyHtml + ' ') + fmt(r.net_payable) + '</span></div>'
             + '</div></div>'
             + '<div class="row g-2">'
             + '<div class="col-md-3"><small class="text-muted d-block">Status</small><strong>' + ipcEscHtml(r.status) + '</strong></div>'
@@ -657,8 +659,8 @@ function renderProjectAttendanceDay(data) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>${<?= tj('View History') ?>}</a></li>
-                        ${r.existing_record ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectAttendance(${r.employee_id}, '${r.attendance_date}', '${name}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>${PV_T["View History"]}</a></li>
+                        ${r.existing_record ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteProjectAttendance(${r.employee_id}, '${r.attendance_date}', '${name}')"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>` : ''}
                     </ul>
                 </div>
             </td>
@@ -712,7 +714,7 @@ function renderProjectAttendanceRange(data) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>${<?= tj('View History') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="attendance?employee=${r.employee_id}"><i class="bi bi-clock-history me-2"></i>${PV_T["View History"]}</a></li>
                     </ul>
                 </div>
             </td>
@@ -850,12 +852,12 @@ function renderProjectLeaves(data) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewLeaveRecord(${r.leave_id})"><i class="bi bi-eye text-info me-2"></i>${<?= tj('View') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditLeaveModal(${r.leave_id})"><i class="bi bi-pencil text-warning me-2"></i>${<?= tj('Edit') ?>}</a></li>
-                        ${r.status === 'pending' ? `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'approved')"><i class="bi bi-check-circle me-2"></i>${<?= tj('Approve') ?>}</a></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'rejected')"><i class="bi bi-x-circle me-2"></i>${<?= tj('Reject') ?>}</a></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewLeaveRecord(${r.leave_id})"><i class="bi bi-eye text-info me-2"></i>${PV_T["View"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditLeaveModal(${r.leave_id})"><i class="bi bi-pencil text-warning me-2"></i>${PV_T["Edit"]}</a></li>
+                        ${r.status === 'pending' ? `<li><a class="dropdown-item py-2 text-success" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'approved')"><i class="bi bi-check-circle me-2"></i>${PV_T["Approve"]}</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="updateLeaveStatus(${r.leave_id},'rejected')"><i class="bi bi-x-circle me-2"></i>${PV_T["Reject"]}</a></li>` : ''}
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteLeaveRecord(${r.leave_id}, '${name}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteLeaveRecord(${r.leave_id}, '${name}')"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>
                     </ul>
                 </div>
             </td>

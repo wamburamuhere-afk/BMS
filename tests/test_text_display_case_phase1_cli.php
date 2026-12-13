@@ -139,7 +139,7 @@ $touchedFiles = [
     'app/bms/Suppliers/suppliers.php', 'app/bms/Suppliers/supplier_details.php',
     'app/bms/stock/warehouses.php', 'app/bms/stock/warehouse_view.php',
     'app/bms/operations/projects.php', 'app/bms/operations/project_view.php',
-    'includes/project_view/scripts/pv_js_01.php',
+    'includes/project_view/pv_js_config_1.php', 'includes/project_view/pv_js_config_3.php', 'includes/project_view/pv_scripts.php',
     'app/bms/tenders/tenders.php', 'app/bms/tenders/tender_view.php',
     'app/bms/operations/sub_contractors.php', 'app/bms/operations/sub_contractor_details.php',
     'app/bms/pos/employees.php', 'app/bms/pos/employee_details.php', 'api/get_employees.php',

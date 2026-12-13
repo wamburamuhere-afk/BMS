@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 function getFileIcon(ext) {
     ext = (ext || '').toLowerCase();
     const icons = {
@@ -163,14 +165,14 @@ function renderSalesOrdersFull(orders) {
                 <i class="bi bi-gear"></i>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                <li><a class="dropdown-item py-2" href="sales_order_view?id=${o.sales_order_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
-                <li><a class="dropdown-item py-2" href="sales_order_edit?id=${o.sales_order_id}"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit Order') ?>}</a></li>
-                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeOrderStatus(${o.sales_order_id}, '${o.status}')"><i class="bi bi-arrow-repeat text-warning me-2"></i>${<?= tj('Change Status') ?>}</a></li>
-                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="updateOrderStatus(${o.sales_order_id}, 'approved')"><i class="bi bi-check-circle text-success me-2"></i>${<?= tj('Approve Order') ?>}</a></li>
-                <li><a class="dropdown-item py-2" href="invoice_create?id=${o.sales_order_id}"><i class="bi bi-receipt text-success me-2"></i>${<?= tj('Create Invoice') ?>}</a></li>
-                <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateOrderStatus(${o.sales_order_id}, 'cancelled')"><i class="bi bi-x-octagon me-2"></i>${<?= tj('Cancel Order') ?>}</a></li>
+                <li><a class="dropdown-item py-2" href="sales_order_view?id=${o.sales_order_id}"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View Details"]}</a></li>
+                <li><a class="dropdown-item py-2" href="sales_order_edit?id=${o.sales_order_id}"><i class="bi bi-pencil text-info me-2"></i>${PV_T["Edit Order"]}</a></li>
+                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeOrderStatus(${o.sales_order_id}, '${o.status}')"><i class="bi bi-arrow-repeat text-warning me-2"></i>${PV_T["Change Status"]}</a></li>
+                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="updateOrderStatus(${o.sales_order_id}, 'approved')"><i class="bi bi-check-circle text-success me-2"></i>${PV_T["Approve Order"]}</a></li>
+                <li><a class="dropdown-item py-2" href="invoice_create?id=${o.sales_order_id}"><i class="bi bi-receipt text-success me-2"></i>${PV_T["Create Invoice"]}</a></li>
+                <li><a class="dropdown-item py-2 text-warning" href="javascript:void(0)" onclick="updateOrderStatus(${o.sales_order_id}, 'cancelled')"><i class="bi bi-x-octagon me-2"></i>${PV_T["Cancel Order"]}</a></li>
                 <li><hr class="dropdown-divider"></li>
-                <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteOrder(${o.sales_order_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
+                <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteOrder(${o.sales_order_id})"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>
             </ul>
         </div>`;
 
@@ -329,9 +331,9 @@ let projRiLoaded = false;
 
 function loadProjectReceivedInvoices() {
     $('#proj-ri-content').html('<div class="py-5 text-center text-muted"><span class="spinner-border spinner-border-sm me-2"></span> Loading...</div>');
-    const riParams = { action: 'list', project_id: <?= $project_id ?> };
-    <?php if ($supplier_mode): ?>riParams.supplier_id = <?= $view_supplier_id ?>;<?php endif; ?>
-    $.getJSON('<?= buildUrl('api/received_invoices.php') ?>', riParams, function(res) {
+    const riParams = { action: 'list', project_id: PV_CFG.projectId };
+    if (PV_CFG.supplierMode) { riParams.supplier_id = PV_CFG.viewSupplierId; }
+    $.getJSON(PV_CFG.apiReceivedInvoices, riParams, function(res) {
         if (res.success) {
             renderProjectReceivedInvoices(res.data);
             projRiLoaded = true;
@@ -347,15 +349,15 @@ function loadProjectReceivedInvoices() {
 // Columns match the external Bills page; Project is implicit (we are inside one)
 // so it is not shown. Create / Edit / Record Payment delegate to the external
 // page with this project pre-selected and locked.
-const PRI_VIEW_URL    = '<?= getUrl('received_invoices_view') ?>';
-const PRI_PAGE_URL    = '<?= getUrl('received_invoices') ?>';
-const PRI_API_URL     = '<?= buildUrl('api/received_invoices.php') ?>';
-const PRI_CSRF        = '<?= csrf_token() ?>';
-const PRI_PROJECT_ID  = <?= (int)$project_id ?>;
-const PRI_CAN_EDIT    = <?= json_encode($ri_can_edit) ?>;
-const PRI_CAN_DELETE  = <?= json_encode($ri_can_delete) ?>;
-const PRI_CAN_REVIEW  = <?= json_encode($ri_can_review) ?>;
-const PRI_CAN_APPROVE = <?= json_encode($ri_can_approve) ?>;
+const PRI_VIEW_URL    = PV_CFG.urlReceivedInvoicesView;
+const PRI_PAGE_URL    = PV_CFG.urlReceivedInvoices;
+const PRI_API_URL     = PV_CFG.apiReceivedInvoices;
+const PRI_CSRF        = PV_CFG.csrfToken;
+const PRI_PROJECT_ID  = PV_CFG.projectId;
+const PRI_CAN_EDIT    = PV_CFG.riCanEdit;
+const PRI_CAN_DELETE  = PV_CFG.riCanDelete;
+const PRI_CAN_REVIEW  = PV_CFG.riCanReview;
+const PRI_CAN_APPROVE = PV_CFG.riCanApprove;
 
 function priTypeBadge(t) {
     return t === 'supplier'
@@ -385,19 +387,19 @@ function priDueDate(r) {
 
 function priActions(r) {
     const ref = safeOutput(r.invoice_ref);
-    let items = `<li><a class="dropdown-item py-2" href="${PRI_VIEW_URL}?id=${r.id}"><i class="bi bi-eye text-primary me-2"></i> ${<?= tj('View') ?>}</a></li>`;
-    items += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="priViewAttachment('${r.attachment ? safeOutput(r.attachment) : ''}')"><i class="bi bi-paperclip text-secondary me-2"></i> ${<?= tj('View/Download Attachment') ?>}</a></li>`;
+    let items = `<li><a class="dropdown-item py-2" href="${PRI_VIEW_URL}?id=${r.id}"><i class="bi bi-eye text-primary me-2"></i> ${PV_T["View"]}</a></li>`;
+    items += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="priViewAttachment('${r.attachment ? safeOutput(r.attachment) : ''}')"><i class="bi bi-paperclip text-secondary me-2"></i> ${PV_T["View/Download Attachment"]}</a></li>`;
     if (PRI_CAN_REVIEW && r.status === 'pending')
-        items += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="priChangeStatus(${r.id},'reviewed','${ref}')"><i class="bi bi-check2 text-info me-2"></i> ${<?= tj('Mark Reviewed') ?>}</a></li>`;
+        items += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="priChangeStatus(${r.id},'reviewed','${ref}')"><i class="bi bi-check2 text-info me-2"></i> ${PV_T["Mark Reviewed"]}</a></li>`;
     if (PRI_CAN_APPROVE && r.status === 'reviewed')
-        items += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="priChangeStatus(${r.id},'approved','${ref}')"><i class="bi bi-check-circle text-primary me-2"></i> ${<?= tj('Approve') ?>}</a></li>`;
+        items += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="priChangeStatus(${r.id},'approved','${ref}')"><i class="bi bi-check-circle text-primary me-2"></i> ${PV_T["Approve"]}</a></li>`;
     if (PRI_CAN_APPROVE && (r.status === 'approved' || r.status === 'partial'))
-        items += `<li><a class="dropdown-item py-2" href="${PRI_PAGE_URL}?pay=${r.id}"><i class="bi bi-cash-coin text-success me-2"></i> ${<?= tj('Record Payment') ?>}</a></li>`;
+        items += `<li><a class="dropdown-item py-2" href="${PRI_PAGE_URL}?pay=${r.id}"><i class="bi bi-cash-coin text-success me-2"></i> ${PV_T["Record Payment"]}</a></li>`;
     if (PRI_CAN_EDIT)
-        items += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2" href="${PRI_PAGE_URL}?edit=${r.id}&lock_project=${PRI_PROJECT_ID}"><i class="bi bi-pencil text-info me-2"></i> ${<?= tj('Edit') ?>}</a></li>`;
+        items += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2" href="${PRI_PAGE_URL}?edit=${r.id}&lock_project=${PRI_PROJECT_ID}"><i class="bi bi-pencil text-info me-2"></i> ${PV_T["Edit"]}</a></li>`;
     const paid = (parseFloat(r.amount_paid) > 0) || r.status === 'partial' || r.status === 'paid';
     if (PRI_CAN_DELETE && !paid)
-        items += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="priDelete(${r.id},'${ref}')"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>`;
+        items += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="priDelete(${r.id},'${ref}')"><i class="bi bi-trash me-2"></i> ${PV_T["Delete"]}</a></li>`;
     return `<div class="dropdown">
         <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown"><i class="bi bi-gear"></i></button>
         <ul class="dropdown-menu dropdown-menu-end shadow">${items}</ul>
@@ -446,7 +448,7 @@ function renderProjectReceivedInvoices(rows) {
         + '<th>Date Raised</th>'
         + '<th>Due Date</th>'
         + '<th>PO / Project</th>'
-        + '<th class="text-end">Amount (<?= htmlspecialchars(bmsCompanyCurrency()) ?>)</th>'
+        + ('<th class="text-end">Amount (' + PV_CFG.currencyHtml + ')</th>')
         + '<th>Status</th>'
         + '<th class="text-end d-print-none">Actions</th>'
         + '</tr></thead><tbody>';
@@ -510,24 +512,24 @@ function renderVouchersFull(vouchers) {
         // actually accepts, instead of a free-choice dropdown that let you request
         // an invalid move (e.g. pending -> approved) and get a hard error back.
         if (s === 'pending' || s === 'draft') {
-            statusItems += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="pvChangeStatus(${v.id}, 'reviewed', 'Mark as Reviewed?', 'This voucher will be marked as reviewed.')"><i class="bi bi-check2 text-info me-2"></i>${<?= tj('Mark as Reviewed') ?>}</a></li>`;
+            statusItems += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="pvChangeStatus(${v.id}, 'reviewed', 'Mark as Reviewed?', 'This voucher will be marked as reviewed.')"><i class="bi bi-check2 text-info me-2"></i>${PV_T["Mark as Reviewed"]}</a></li>`;
         }
         if (s === 'reviewed') {
-            statusItems += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="pvChangeStatus(${v.id}, 'approved', 'Approve Voucher?', 'Approving will post the expense to the General Ledger.')"><i class="bi bi-check2-all text-success me-2"></i>${<?= tj('Approve') ?>}</a></li>`;
-            statusItems += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="pvChangeStatus(${v.id}, 'cancelled', 'Cancel Voucher?', 'This cannot be undone. The voucher will be cancelled.')"><i class="bi bi-x-circle text-danger me-2"></i>${<?= tj('Cancel Voucher') ?>}</a></li>`;
+            statusItems += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="pvChangeStatus(${v.id}, 'approved', 'Approve Voucher?', 'Approving will post the expense to the General Ledger.')"><i class="bi bi-check2-all text-success me-2"></i>${PV_T["Approve"]}</a></li>`;
+            statusItems += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="pvChangeStatus(${v.id}, 'cancelled', 'Cancel Voucher?', 'This cannot be undone. The voucher will be cancelled.')"><i class="bi bi-x-circle text-danger me-2"></i>${PV_T["Cancel Voucher"]}</a></li>`;
         }
         if (s === 'approved' || s === 'partially_paid') {
             statusItems += `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick='openPayVoucher(${JSON.stringify(v)})'><i class="bi bi-cash-coin text-primary me-2"></i>${s === 'partially_paid' ? 'Pay Remaining' : 'Pay Voucher'}</a></li>`;
         }
         const canDelete = (s === 'pending' || s === 'draft' || s === 'reviewed')
-            ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteVoucher(${v.id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>`
+            ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteVoucher(${v.id})"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>`
             : '';
 
         return `<div class="dropdown">
             <button class="btn btn-sm btn-outline-danger dropdown-toggle" type="button" data-bs-toggle="dropdown"><i class="bi bi-gear"></i></button>
             <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewVoucherDetails('${encodeURIComponent(JSON.stringify(v))}')"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
-                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="printVoucher(${v.id})"><i class="bi bi-printer text-primary me-2"></i>${<?= tj('Print Voucher') ?>}</a></li>
+                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewVoucherDetails('${encodeURIComponent(JSON.stringify(v))}')"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View Details"]}</a></li>
+                <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="printVoucher(${v.id})"><i class="bi bi-printer text-primary me-2"></i>${PV_T["Print Voucher"]}</a></li>
                 ${statusItems ? '<li><hr class="dropdown-divider"></li>' + statusItems : ''}
                 ${canDelete}
             </ul>
@@ -596,11 +598,11 @@ function renderPurchases(purchases) {
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="purchase_order_details?id=${p.purchase_order_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="purchase_order_create?edit=${p.purchase_order_id}&project=<?= $project_id ?>&type=supply_order&back=procurement"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit Order') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="printPurchaseOrder(${p.purchase_order_id})"><i class="bi bi-printer text-dark me-2"></i>${<?= tj('Print Order') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="purchase_order_details?id=${p.purchase_order_id}"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View Details"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="purchase_order_create?edit=${p.purchase_order_id}&project=${PV_CFG.projectId_tpl}&type=supply_order&back=procurement"><i class="bi bi-pencil text-info me-2"></i>${PV_T["Edit Order"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="printPurchaseOrder(${p.purchase_order_id})"><i class="bi bi-printer text-dark me-2"></i>${PV_T["Print Order"]}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePurchase(${p.purchase_order_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePurchase(${p.purchase_order_id})"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>
                     </ul>
                 </div>
             </td>
@@ -637,11 +639,11 @@ function renderPurchasesFull(purchases) {
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="purchase_order_details?id=${p.purchase_order_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="purchase_order_create?edit=${p.purchase_order_id}&project=<?= $project_id ?>&back=procurement"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit Order') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="printPurchaseOrder(${p.purchase_order_id})"><i class="bi bi-printer text-dark me-2"></i>${<?= tj('Print Order') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="purchase_order_details?id=${p.purchase_order_id}"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View Details"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="purchase_order_create?edit=${p.purchase_order_id}&project=${PV_CFG.projectId_tpl}&back=procurement"><i class="bi bi-pencil text-info me-2"></i>${PV_T["Edit Order"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="printPurchaseOrder(${p.purchase_order_id})"><i class="bi bi-printer text-dark me-2"></i>${PV_T["Print Order"]}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePurchase(${p.purchase_order_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePurchase(${p.purchase_order_id})"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>
                     </ul>
                 </div>
             </td>
@@ -656,7 +658,7 @@ function renderPurchasesFull(purchases) {
 function renderDNs(dns) {
     const $list = $('#procDNTable');
     if (!dns || dns.length === 0) {
-        $list.html('<div class="py-5 text-center text-muted"><i class="bi bi-truck-flatbed fs-1 mb-3 d-block"></i><p>No Delivery Notes found for this project.</p><a href="<?= getUrl('dn_create') ?>?project_id=' + projectId + '" class="btn btn-primary btn-sm mt-2"><i class="bi bi-plus-circle me-1"></i> New Delivery Note</a></div>');
+        $list.html(('<div class="py-5 text-center text-muted"><i class="bi bi-truck-flatbed fs-1 mb-3 d-block"></i><p>No Delivery Notes found for this project.</p><a href="' + PV_CFG.urlDnCreate + '?project_id=') + projectId + '" class="btn btn-primary btn-sm mt-2"><i class="bi bi-plus-circle me-1"></i> New Delivery Note</a></div>');
         return;
     }
     const statusColors = { draft:'secondary', review:'warning', approved:'success' };
@@ -681,16 +683,16 @@ function renderDNs(dns) {
         const canDelete  = DN_IS_ADMIN || isDraft || isReview || d.status === 'pending' || d.status === 'cancelled';
 
         const reviewBtn = isDraft
-            ? `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeDNStatus(${d.delivery_id},'review')"><i class="bi bi-send text-warning me-2"></i>${<?= tj('Submit for Review') ?>}</a></li>`
+            ? `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeDNStatus(${d.delivery_id},'review')"><i class="bi bi-send text-warning me-2"></i>${PV_T["Submit for Review"]}</a></li>`
             : '';
         const approveBtn = isReview
-            ? `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeDNStatus(${d.delivery_id},'approved')"><i class="bi bi-check2-all text-success me-2"></i>${<?= tj('Approve') ?>}</a></li>`
+            ? `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeDNStatus(${d.delivery_id},'approved')"><i class="bi bi-check2-all text-success me-2"></i>${PV_T["Approve"]}</a></li>`
             : '';
         const doRef = d.do_id
-            ? `<a href="<?= getUrl('do_view') ?>?id=${d.do_id}" class="badge bg-light text-primary border text-decoration-none">${d.do_number || 'DO#'+d.do_id}</a>`
+            ? `<a href="${PV_CFG.urlDoView}?id=${d.do_id}" class="badge bg-light text-primary border text-decoration-none">${d.do_number || 'DO#'+d.do_id}</a>`
             : `<span class="text-muted small">—</span>`;
         const deleteBtn = canDelete
-            ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteDN(${d.delivery_id},'${d.delivery_number}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>`
+            ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteDN(${d.delivery_id},'${d.delivery_number}')"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>`
             : '';
 
         html += `<tr>
@@ -705,8 +707,8 @@ function renderDNs(dns) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-primary dropdown-toggle px-2" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed"><i class="bi bi-gear"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width:185px;">
-                        <li><a class="dropdown-item py-2" href="<?= getUrl('dn_view') ?>?id=${d.delivery_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View') ?>}</a></li>
-                        ${canEdit ? `<li><a class="dropdown-item py-2" href="<?= getUrl('dn_create') ?>?project_id=${projectId}&edit=${d.delivery_id}"><i class="bi bi-pencil text-warning me-2"></i>${<?= tj('Edit') ?>}</a></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="${PV_CFG.urlDnView}?id=${d.delivery_id}"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View"]}</a></li>
+                        ${canEdit ? `<li><a class="dropdown-item py-2" href="${PV_CFG.urlDnCreate_tpl}?project_id=${projectId}&edit=${d.delivery_id}"><i class="bi bi-pencil text-warning me-2"></i>${PV_T["Edit"]}</a></li>` : ''}
                         ${reviewBtn}
                         ${approveBtn}
                         ${deleteBtn}
@@ -759,7 +761,7 @@ function deleteDN(dnId, dnNumber) {
     .then(r => {
         if (!r.isConfirmed) return;
         Swal.fire({ title:'Deleting...', allowOutsideClick:false, didOpen:()=>Swal.showLoading() });
-        $.post('<?= getUrl("api/delete_dn") ?>', { delivery_id: dnId }, function(res) {
+        $.post(PV_CFG.urlApiDeleteDn, { delivery_id: dnId }, function(res) {
             if (res.success) { Swal.fire({icon:'success', title:'Deleted!', text:res.message}).then(() => loadProjectDetails()); }
             else { Swal.fire({icon:'error', title:'Error', text:res.message}); }
         }, 'json');
@@ -813,10 +815,10 @@ function renderDOs(dos) {
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-primary dropdown-toggle" type="button" data-bs-toggle="dropdown" data-bs-strategy="fixed"><i class="bi bi-gear"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width:190px;">
-                        <li><a class="dropdown-item py-2" href="<?= getUrl('do_view') ?>?id=${d.do_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View / Print') ?>}</a></li>
-                        ${canEdit ? `<li><button class="dropdown-item py-2" onclick="openEditDO(${d.do_id})"><i class="bi bi-pencil text-warning me-2"></i>${<?= tj('Edit') ?>}</button></li>` : ''}
-                        ${isDraft ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeDOStatus(${d.do_id},'pending')"><i class="bi bi-arrow-right-circle text-warning me-2"></i>${<?= tj('Move to Pending') ?>}</a></li>` : ''}
-                        ${canDelete ? `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 text-danger" onclick="deleteDO(${d.do_id},'${d.do_number}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</button></li>` : ''}
+                        <li><a class="dropdown-item py-2" href="${PV_CFG.urlDoView}?id=${d.do_id}"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View / Print"]}</a></li>
+                        ${canEdit ? `<li><button class="dropdown-item py-2" onclick="openEditDO(${d.do_id})"><i class="bi bi-pencil text-warning me-2"></i>${PV_T["Edit"]}</button></li>` : ''}
+                        ${isDraft ? `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="changeDOStatus(${d.do_id},'pending')"><i class="bi bi-arrow-right-circle text-warning me-2"></i>${PV_T["Move to Pending"]}</a></li>` : ''}
+                        ${canDelete ? `<li><hr class="dropdown-divider"></li><li><button class="dropdown-item py-2 text-danger" onclick="deleteDO(${d.do_id},'${d.do_number}')"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</button></li>` : ''}
                     </ul>
                 </div>
             </td>
@@ -874,9 +876,9 @@ function renderGRNs(grns) {
                         <i class="bi bi-gear"></i>
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="grn_view?id=${g.receipt_id}&project_id=<?= $project_id ?>"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="grn_edit?id=${g.receipt_id}&project_id=<?= $project_id ?>"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit GRN') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="grn_print?id=${g.receipt_id}" target="_blank"><i class="bi bi-printer text-dark me-2"></i>${<?= tj('Print GRN') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="grn_view?id=${g.receipt_id}&project_id=${PV_CFG.projectId_tpl}"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View Details"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="grn_edit?id=${g.receipt_id}&project_id=${PV_CFG.projectId_tpl}"><i class="bi bi-pencil text-info me-2"></i>${PV_T["Edit GRN"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="grn_print?id=${g.receipt_id}" target="_blank"><i class="bi bi-printer text-dark me-2"></i>${PV_T["Print GRN"]}</a></li>
                     </ul>
                 </div>
             </td>
@@ -894,7 +896,7 @@ function renderGRNs(grns) {
                 <td><small class="text-muted">${g.receipt_number}</small></td>
                 <td><span class="badge bg-${getStatusBadgeColor(g.status)}">${g.status}</span></td>
                 <td class="text-end d-print-none">
-                    <a href="grn_view?id=${g.receipt_id}&project_id=<?= $project_id ?>" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
+                    <a href="grn_view?id=${g.receipt_id}&project_id=${PV_CFG.projectId_tpl}" class="btn btn-sm btn-outline-info"><i class="bi bi-eye"></i></a>
                 </td>
             </tr>`;
         }

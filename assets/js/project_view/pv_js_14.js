@@ -1,9 +1,11 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_3.php as PV_CFG / PV_T.
 var inspTable = null;
 var inspCurrentId = null;
 var inspInspectorCount = 1;
 
 function inspLoadTable() {
-    $.getJSON(APP_URL + '/api/operations/get_inspections.php', { project_id: <?= $project_id ?> }, function(res) {
+    $.getJSON(APP_URL + '/api/operations/get_inspections.php', { project_id: PV_CFG.projectId }, function(res) {
         if (!res.success) return;
         var data = res.data;
         $('#insp-total').text(data.length);
@@ -25,10 +27,10 @@ function inspLoadTable() {
                 + '<button class="btn btn-light btn-sm dropdown-toggle shadow-sm border" type="button" data-bs-toggle="dropdown" aria-expanded="false">'
                 + '<i class="bi bi-gear-fill text-primary"></i></button>'
                 + '<ul class="dropdown-menu dropdown-menu-end shadow border-0">'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspView(' + r.inspection_id + ')"><i class="bi bi-eye text-primary me-2"></i>' + <?= tj('View Details') ?> + '</a></li>'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspEdit(' + r.inspection_id + ')"><i class="bi bi-pencil text-info me-2"></i>' + <?= tj('Edit') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspView(' + r.inspection_id + ')"><i class="bi bi-eye text-primary me-2"></i>' + PV_T["View Details"] + '</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="inspEdit(' + r.inspection_id + ')"><i class="bi bi-pencil text-info me-2"></i>' + PV_T["Edit"] + '</a></li>'
                 + '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="inspDelete(' + r.inspection_id + ')"><i class="bi bi-trash me-2"></i>' + <?= tj('Delete') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="inspDelete(' + r.inspection_id + ')"><i class="bi bi-trash me-2"></i>' + PV_T["Delete"] + '</a></li>'
                 + '</ul></div>';
             tbody.append('<tr><td>' + (idx + 1) + '</td><td>' + (r.inspection_no || '') + '</td><td>' + (r.inspection_date || '') + '</td><td>' + (r.inspection_type || '') + '</td>'
                 + '<td>' + (r.milestone_description || '-') + '</td><td>' + (r.inspector_name || '') + '</td><td>' + (r.location_area || '-') + '</td>'
@@ -284,7 +286,7 @@ function loadScPayments() {
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
                             <li><a class="dropdown-item py-2 rounded text-danger" href="javascript:void(0)" onclick="deleteScPayment(${p.id})">
-                                <i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}
+                                <i class="bi bi-trash me-2"></i>${PV_T["Delete"]}
                             </a></li>
                         </ul>
                     </div>
@@ -304,7 +306,7 @@ function openScPaymentModal() {
     $('#scPaymentMsg').empty();
     $('#scPayDate').val(new Date().toISOString().split('T')[0]);
     $('#scPayAmount').val('');
-    $('#scPayCurrency').val('<?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#scPayCurrency').val(PV_CFG.currencyHtml);
     $('#scPayMethod').val('');
     $('#scPayAccount').val('');
     $('#scPayRef').val('');
@@ -373,7 +375,7 @@ let suppPayLoaded = false;
 function loadSupplierProjectPayments() {
     $('#suppPaymentsContent').html('<div class="py-5 text-center text-muted"><span class="spinner-border spinner-border-sm me-2"></span> Loading...</div>');
     $('#suppPaymentsTotalBar').addClass('d-none');
-    $.getJSON('<?= buildUrl('api/suppliers/get_project_payments.php') ?>', {
+    $.getJSON(PV_CFG.apiSuppliersGetProjectPayments, {
         supplier_id: viewSupplierId,
         project_id:  projectId
     }, function(res) {
@@ -419,11 +421,11 @@ function renderSupplierProjectPayments(payments) {
         const isApproved = p.status === 'approved';
         const canDel     = !isApproved;
 
-        let actions = `<li><a class="dropdown-item py-2 rounded" href="#" onclick="viewSuppPayment(${p.payment_id});return false;"><i class="bi bi-eye text-info me-2"></i> ${<?= tj('View Details') ?>}</a></li>`;
-        if (isPending)  actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="editSuppPayment(${p.payment_id});return false;"><i class="bi bi-pencil text-primary me-2"></i> ${<?= tj('Edit') ?>}</a></li>`;
-        if (isPending)  actions += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'reviewed');return false;"><i class="bi bi-check2 text-info me-2"></i> ${<?= tj('Mark Reviewed') ?>}</a></li>`;
-        if (isReviewed) actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'approved');return false;"><i class="bi bi-check2-all text-success me-2"></i> ${<?= tj('Approve') ?>}</a></li>`;
-        if (canDel)     actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteSuppPayment(${p.payment_id});return false;"><i class="bi bi-trash text-danger me-2"></i> ${<?= tj('Delete') ?>}</a></li>`;
+        let actions = `<li><a class="dropdown-item py-2 rounded" href="#" onclick="viewSuppPayment(${p.payment_id});return false;"><i class="bi bi-eye text-info me-2"></i> ${PV_T["View Details"]}</a></li>`;
+        if (isPending)  actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="editSuppPayment(${p.payment_id});return false;"><i class="bi bi-pencil text-primary me-2"></i> ${PV_T["Edit"]}</a></li>`;
+        if (isPending)  actions += `<li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'reviewed');return false;"><i class="bi bi-check2 text-info me-2"></i> ${PV_T["Mark Reviewed"]}</a></li>`;
+        if (isReviewed) actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded" href="#" onclick="changeSuppPayStatus(${p.payment_id},'approved');return false;"><i class="bi bi-check2-all text-success me-2"></i> ${PV_T["Approve"]}</a></li>`;
+        if (canDel)     actions += `<li><hr class="dropdown-divider"></li><li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="deleteSuppPayment(${p.payment_id});return false;"><i class="bi bi-trash text-danger me-2"></i> ${PV_T["Delete"]}</a></li>`;
 
         html += `<tr>
             <td class="text-center text-muted">${i + 1}</td>
@@ -450,7 +452,7 @@ function renderSupplierProjectPayments(payments) {
 }
 
 function viewSuppPayment(id) {
-    $.getJSON('<?= buildUrl('api/suppliers/get_project_payment.php') ?>', { id: id }, function(res) {
+    $.getJSON(PV_CFG.apiSuppliersGetProjectPayment, { id: id }, function(res) {
         if (!res.success) { Swal.fire('Error', res.message, 'error'); return; }
         const d = res.data;
         const methodMap  = { cash:'Cash', bank_transfer:'Bank Transfer', cheque:'Cheque', mobile_money:'Mobile Money', credit_card:'Credit Card', other:'Other' };
@@ -479,7 +481,7 @@ function viewSuppPayment(id) {
 }
 
 function editSuppPayment(id) {
-    $.getJSON('<?= buildUrl('api/suppliers/get_project_payment.php') ?>', { id: id }, function(res) {
+    $.getJSON(PV_CFG.apiSuppliersGetProjectPayment, { id: id }, function(res) {
         if (!res.success) { Swal.fire('Error', res.message, 'error'); return; }
         if (res.data.status !== 'pending') { Swal.fire('Not Allowed', 'Only pending payments can be edited.', 'warning'); return; }
         const d = res.data;
@@ -493,7 +495,7 @@ function editSuppPayment(id) {
         $('#editSuppPaymentMsg').empty();
 
         // Load POs for dropdown
-        $.getJSON('<?= buildUrl('api/suppliers/get_project_payments.php') ?>', {
+        $.getJSON(PV_CFG.apiSuppliersGetProjectPayments, {
             action: 'get_pos', supplier_id: viewSupplierId, project_id: projectId
         }, function(poRes) {
             let opts = '<option value="">Select PO...</option>';
@@ -518,8 +520,8 @@ function saveSuppPaymentEdit() {
     const btn = $('#editSuppPaySaveBtn'), orig = btn.html();
     btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
 
-    $.post('<?= buildUrl('api/suppliers/update_project_payment.php') ?>', {
-        _csrf:             '<?= csrf_token() ?>',
+    $.post(PV_CFG.apiSuppliersUpdateProjectPayment, {
+        _csrf:             PV_CFG.csrfToken,
         payment_id:        id,
         purchase_order_id: $('#editSuppPayPO').val(),
         payment_date:      $('#editSuppPayDate').val(),
@@ -546,8 +548,8 @@ function deleteSuppPayment(id) {
         showCancelButton:true, confirmButtonColor:'#dc3545', confirmButtonText:'Delete'
     }).then(function(r) {
         if (!r.isConfirmed) return;
-        $.post('<?= buildUrl('api/suppliers/delete_project_payment.php') ?>', {
-            _csrf: '<?= csrf_token() ?>', payment_id: id
+        $.post(PV_CFG.apiSuppliersDeleteProjectPayment, {
+            _csrf: PV_CFG.csrfToken, payment_id: id
         }, function(res) {
             if (res.success) {
                 Swal.fire({ icon:'success', title:'Deleted', timer:1400, showConfirmButton:false });
@@ -565,8 +567,8 @@ function changeSuppPayStatus(id, newStatus) {
         confirmButtonText: labels[newStatus] || 'Confirm'
     }).then(function(r) {
         if (!r.isConfirmed) return;
-        $.post('<?= buildUrl('api/suppliers/change_payment_status.php') ?>', {
-            _csrf: '<?= csrf_token() ?>', payment_id: id, new_status: newStatus
+        $.post(PV_CFG.apiSuppliersChangePaymentStatus, {
+            _csrf: PV_CFG.csrfToken, payment_id: id, new_status: newStatus
         }, function(res) {
             if (res.success) {
                 Swal.fire({ icon:'success', title:'Done!', text: res.message, timer:1800, showConfirmButton:false });
@@ -580,7 +582,7 @@ function openSuppPaymentModal() {
     $('#suppPaymentMsg').empty();
     $('#suppPayDate').val(new Date().toISOString().split('T')[0]);
     $('#suppPayAmount').val('');
-    $('#suppPayCurrency').val('<?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#suppPayCurrency').val(PV_CFG.currencyHtml);
     $('#suppPayMethod').val('');
     $('#suppPayRef').val('');
     $('#suppPayNotes').val('');
@@ -588,7 +590,7 @@ function openSuppPaymentModal() {
 
     // Load POs for this supplier + project
     $('#suppPayPO').html('<option value="">Loading...</option>').prop('disabled', true);
-    $.getJSON('<?= buildUrl('api/suppliers/get_project_payments.php') ?>', {
+    $.getJSON(PV_CFG.apiSuppliersGetProjectPayments, {
         action: 'get_pos', supplier_id: viewSupplierId, project_id: projectId
     }, function(res) {
         const pos = res.data || [];
@@ -598,7 +600,7 @@ function openSuppPaymentModal() {
             let opts = '<option value="">Select PO...</option>';
             pos.forEach(function(po) {
                 const bal = parseFloat(po.grand_total || 0) - parseFloat(po.paid_amount || 0);
-                opts += `<option value="${po.purchase_order_id}" data-balance="${bal}" data-currency="${po.currency || '<?= htmlspecialchars(bmsCompanyCurrency()) ?>'}">${safeOutput(po.order_number)} — Balance: ${po.currency || '<?= htmlspecialchars(bmsCompanyCurrency()) ?>'} ${bal.toLocaleString('en-US',{minimumFractionDigits:2})}</option>`;
+                opts += `<option value="${po.purchase_order_id}" data-balance="${bal}" data-currency="${po.currency || PV_CFG.currencyHtml}">${safeOutput(po.order_number)} — Balance: ${po.currency || PV_CFG.currencyHtml} ${bal.toLocaleString('en-US',{minimumFractionDigits:2})}</option>`;
             });
             $('#suppPayPO').html(opts);
         }
@@ -614,7 +616,7 @@ function openSuppPaymentModal() {
 $(document).on('change', '#suppPayPO', function() {
     const opt = $(this).find(':selected');
     const bal = parseFloat(opt.data('balance') || 0);
-    const cur = opt.data('currency') || '<?= htmlspecialchars(bmsCompanyCurrency()) ?>';
+    const cur = opt.data('currency') || PV_CFG.currencyHtml;
     if ($(this).val()) {
         $('#suppPayPOBalance').html('<span class="text-success fw-bold">Outstanding balance: ' + cur + ' ' + bal.toLocaleString('en-US',{minimumFractionDigits:2}) + '</span>');
         $('#suppPayCurrency').val(cur);
@@ -645,8 +647,8 @@ function saveSuppPayment() {
     const orig = btn.html();
     btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> Saving...');
 
-    $.post('<?= buildUrl('api/suppliers/add_project_payment.php') ?>', {
-        _csrf:             '<?= csrf_token() ?>',
+    $.post(PV_CFG.apiSuppliersAddProjectPayment, {
+        _csrf:             PV_CFG.csrfToken,
         supplier_id:       viewSupplierId,
         project_id:        projectId,
         purchase_order_id: po_id,
@@ -685,9 +687,9 @@ $(document).on('shown.bs.tab', '#sc-payments-tab', function() {
 // ─────────────────────────────────────────────
 var ipcTable = null;
 var ipcCurrentId = null;
-var IPC_CAN_DELETE     = <?= isAdmin() ? 'true' : 'false' ?>;
-var INVOICE_CAN_DELETE = <?= isAdmin() ? 'true' : 'false' ?>;
-var DN_IS_ADMIN        = <?= isAdmin() ? 'true' : 'false' ?>;
+var IPC_CAN_DELETE     = PV_CFG.isAdmin;
+var INVOICE_CAN_DELETE = PV_CFG.isAdmin;
+var DN_IS_ADMIN        = PV_CFG.isAdmin;
 
 function ipcEscHtml(s) {
     return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -810,7 +812,7 @@ function ipcLoadOrderItems(soId, mode) {
 }
 
 function ipcLoadTable() {
-    $.getJSON(APP_URL + '/api/operations/get_ipcs.php', { project_id: <?= $project_id ?> }, function(res) {
+    $.getJSON(APP_URL + '/api/operations/get_ipcs.php', { project_id: PV_CFG.projectId }, function(res) {
         if (!res.success) return;
         var data = res.data;
         $('#ipc-total').text(data.length);
@@ -834,27 +836,27 @@ function ipcLoadTable() {
             var period = (r.period_from || '') + (r.period_to ? ' – ' + r.period_to : '');
             var reviewItem = r.status === 'Draft'
                 ? '<li><hr class="dropdown-divider"></li>'
-                  + '<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-search me-2"></i>' + <?= tj('Review') ?> + '</a></li>'
+                  + '<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-search me-2"></i>' + PV_T["Review"] + '</a></li>'
                 : '';
             var approveItem = r.status === 'Viewed'
                 ? '<li><hr class="dropdown-divider"></li>'
-                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcUpdateStatus(' + r.ipc_id + ',\'Approved\')"><i class="bi bi-check-circle me-2"></i>' + <?= tj('Approve') ?> + '</a></li>'
+                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcUpdateStatus(' + r.ipc_id + ',\'Approved\')"><i class="bi bi-check-circle me-2"></i>' + PV_T["Approve"] + '</a></li>'
                 : '';
             var createInvoiceItem = (r.status === 'Approved' && !r.invoice_id)
                 ? '<li><hr class="dropdown-divider"></li>'
-                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcCreateInvoice(' + r.ipc_id + ')"><i class="bi bi-receipt me-2"></i>' + <?= tj('Create Invoice') ?> + '</a></li>'
+                  + '<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="ipcCreateInvoice(' + r.ipc_id + ')"><i class="bi bi-receipt me-2"></i>' + PV_T["Create Invoice"] + '</a></li>'
                 : '';
             var editDelete = '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcEdit(' + r.ipc_id + ')"><i class="bi bi-pencil text-info me-2"></i>' + <?= tj('Edit') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcEdit(' + r.ipc_id + ')"><i class="bi bi-pencil text-info me-2"></i>' + PV_T["Edit"] + '</a></li>'
                 + (IPC_CAN_DELETE
                     ? '<li><hr class="dropdown-divider"></li>'
-                      + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="ipcDelete(' + r.ipc_id + ')"><i class="bi bi-trash me-2"></i>' + <?= tj('Delete') ?> + '</a></li>'
+                      + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="ipcDelete(' + r.ipc_id + ')"><i class="bi bi-trash me-2"></i>' + PV_T["Delete"] + '</a></li>'
                     : '');
             var actions = '<div class="dropdown d-print-none">'
                 + '<button class="btn btn-light btn-sm dropdown-toggle shadow-sm border" type="button" data-bs-toggle="dropdown" aria-expanded="false">'
                 + '<i class="bi bi-gear-fill text-primary"></i></button>'
                 + '<ul class="dropdown-menu dropdown-menu-end shadow border-0">'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-eye text-primary me-2"></i>' + <?= tj('View Details') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="ipcView(' + r.ipc_id + ')"><i class="bi bi-eye text-primary me-2"></i>' + PV_T["View Details"] + '</a></li>'
                 + reviewItem + approveItem + createInvoiceItem + editDelete + '</ul></div>';
             tbody.append('<tr><td>' + (idx + 1) + '</td><td>' + (r.ipc_number || '') + '</td><td>' + (r.ipc_date || '-') + '</td><td class="small">' + period + '</td>'
                 + '<td class="small">' + ipcEscHtml(r.customer_name || '-') + '</td>'
@@ -870,7 +872,7 @@ function ipcLoadTable() {
                 + '<div class="small text-muted mb-1"><i class="bi bi-person me-1"></i>' + ipcEscHtml(r.customer_name || '-') + '</div>'
                 + '<div class="small text-muted mb-2"><i class="bi bi-cart me-1"></i>' + ipcEscHtml(r.order_number || '-') + '</div>'
                 + '<div class="d-flex justify-content-between align-items-center">'
-                + '<span class="fw-bold text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ' + fmt(r.net_payable) + '</span>' + actions + '</div>'
+                + ('<span class="fw-bold text-primary">' + PV_CFG.currencyHtml + ' ') + fmt(r.net_payable) + '</span>' + actions + '</div>'
                 + '</div></div></div>';
         });
         if (data.length) { $('#proj-ipc-cards').html(cards); }

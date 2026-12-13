@@ -1,8 +1,10 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_3.php as PV_CFG / PV_T.
 // ══════════════════════════════════════════════════════════════════════════
 // PROJECT NON-INVENTORY PRODUCTS TAB
 // ══════════════════════════════════════════════════════════════════════════
-const PROJ_NIP_URL   = '<?= rtrim(getUrl(''), '/') ?>';
-const PROJ_NIP_WHMAP = <?= json_encode($proj_warehouses) ?>;
+const PROJ_NIP_URL   = PV_CFG.baseUrl;
+const PROJ_NIP_WHMAP = PV_CFG.projWarehouses;
 let _projNipAll      = [];
 let projNipAddIdx    = 0;
 let projNipEditIdx   = 0;
@@ -14,7 +16,7 @@ $(document).on('click', '#proc-nip-products-tab', projNipLoadTable);
 function projNipLoadTable() {
     const $c = $('#projNipContent');
     $c.html('<div class="text-center py-4"><div class="spinner-border text-primary"></div></div>');
-    $.getJSON(PROJ_NIP_URL + '/api/get_project_nip_products.php?project_id=<?= $project_id ?>', function(res) {
+    $.getJSON(PROJ_NIP_URL + ('/api/get_project_nip_products.php?project_id=' + PV_CFG.projectId_sq), function(res) {
         if (!res.success) { $c.html('<div class="alert alert-danger">Failed to load products.</div>'); return; }
         const s = res.stats;
         $('#projNipStats').html(`
@@ -72,17 +74,17 @@ function projNipRenderTable(products) {
                     </div>
                 </div>
             </td>
-            <td class="fw-bold"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${parseFloat(p.selling_price||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
+            <td class="fw-bold">${PV_CFG.currencyHtml_tpl} ${parseFloat(p.selling_price||0).toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2})}</td>
             <td><span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-25">${taxInfo}</span></td>
             <td>${statusBadge}</td>
             <td class="text-end pe-3 d-print-none">
                 <div class="dropdown">
                     <button class="btn btn-sm btn-light border dropdown-toggle px-2" type="button" data-bs-toggle="dropdown"><i class="bi bi-gear"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="${PROJ_NIP_URL}/service_view?id=${p.product_id}&from_project=<?= $project_id ?>"><i class="bi bi-layout-text-window text-primary me-2"></i> ${<?= tj('View Details') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick='projNipOpenEdit(${enc})'><i class="bi bi-pencil text-warning me-2"></i> ${<?= tj('Edit') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="${PROJ_NIP_URL}/service_view?id=${p.product_id}&from_project=${PV_CFG.projectId_tpl}"><i class="bi bi-layout-text-window text-primary me-2"></i> ${PV_T["View Details"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick='projNipOpenEdit(${enc})'><i class="bi bi-pencil text-warning me-2"></i> ${PV_T["Edit"]}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="projNipDelete(${p.product_id},'${safeName}')"><i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="projNipDelete(${p.product_id},'${safeName}')"><i class="bi bi-trash me-2"></i> ${PV_T["Delete"]}</a></li>
                     </ul>
                 </div>
             </td>
@@ -276,7 +278,7 @@ function _projNipDropdown(input, whId, idx, selectFnName) {
                             <small class="text-muted">${p.sku||'No SKU'}</small></div>
                             <div class="text-end ms-2" style="white-space:nowrap;">
                                 <small class="d-block text-muted">Stock: ${parseFloat(p.current_stock)||0}</small>
-                                <span class="fw-bold text-primary" style="font-size:12px;"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${price.toLocaleString()}</span>
+                                <span class="fw-bold text-primary" style="font-size:12px;">${PV_CFG.currencyHtml_tpl} ${price.toLocaleString()}</span>
                             </div>
                         </div></button>`;
                 }).join('');
@@ -511,7 +513,7 @@ function projNipDelete(id, name) {
 // ============================================================
 let projScTable = null;
 
-const PROJ_SC_ID = <?= $project_id ?>;
+const PROJ_SC_ID = PV_CFG.projectId;
 
 function projScStatusBadge(status) {
     const map = { active:'success', inactive:'secondary', suspended:'warning', blacklisted:'danger' };
@@ -538,9 +540,9 @@ function projScLoadTable() {
             const statusLabel = sc.status.charAt(0).toUpperCase() + sc.status.slice(1);
             const addr = (sc.address || '').substring(0, 30) + ((sc.address || '').length > 30 ? '...' : '');
             const locationHidden = [sc.city || '', sc.country || ''].filter(Boolean).join(', ');
-            const activateBtn  = sc.status !== 'active'      ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'active')"><i class="bi bi-play-circle text-success me-2"></i>${<?= tj('Activate') ?>}</a></li>` : '';
-            const suspendBtn   = sc.status !== 'suspended'   ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'suspended')"><i class="bi bi-exclamation-triangle text-warning me-2"></i>${<?= tj('Suspend') ?>}</a></li>` : '';
-            const blacklistBtn = sc.status !== 'blacklisted' ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'blacklisted')"><i class="bi bi-slash-circle text-danger me-2"></i>${<?= tj('Blacklist') ?>}</a></li>` : '';
+            const activateBtn  = sc.status !== 'active'      ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'active')"><i class="bi bi-play-circle text-success me-2"></i>${PV_T["Activate"]}</a></li>` : '';
+            const suspendBtn   = sc.status !== 'suspended'   ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'suspended')"><i class="bi bi-exclamation-triangle text-warning me-2"></i>${PV_T["Suspend"]}</a></li>` : '';
+            const blacklistBtn = sc.status !== 'blacklisted' ? `<li><a class="dropdown-item py-2 rounded" href="#" onclick="projScUpdateStatus(${sc.supplier_id},'blacklisted')"><i class="bi bi-slash-circle text-danger me-2"></i>${PV_T["Blacklist"]}</a></li>` : '';
 
             tbody.append(`<tr>
                 <td class="text-center">${sn++}</td>
@@ -555,15 +557,15 @@ function projScLoadTable() {
                     <div class="dropdown">
                         <button class="btn btn-sm btn-outline-secondary dropdown-toggle px-2" data-bs-toggle="dropdown"><i class="bi bi-gear-fill me-1"></i>Actions</button>
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2">
-                            <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('sub_contractors/view') ?>?id=${sc.supplier_id}&from=project&project_id=<?= $project_id ?>"><i class="bi bi-eye text-info me-2"></i>${<?= tj('View Details') ?>}</a></li>
-                            <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('sub_contractors') ?>?edit=${sc.supplier_id}&project=<?= $project_id ?>&back=sub-contractors"><i class="bi bi-pencil text-primary me-2"></i>${<?= tj('Edit') ?>}</a></li>
-                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/purchase_orders?supplier=${sc.supplier_id}"><i class="bi bi-cart text-success me-2"></i>${<?= tj('View Orders') ?>}</a></li>
-                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/suppliers/payments?id=${sc.supplier_id}"><i class="bi bi-cash-stack text-warning me-2"></i>${<?= tj('View Payments') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="${PV_CFG.urlSubContractorsView}?id=${sc.supplier_id}&from=project&project_id=${PV_CFG.projectId_tpl}"><i class="bi bi-eye text-info me-2"></i>${PV_T["View Details"]}</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="${PV_CFG.urlSubContractors}?edit=${sc.supplier_id}&project=${PV_CFG.projectId_tpl}&back=sub-contractors"><i class="bi bi-pencil text-primary me-2"></i>${PV_T["Edit"]}</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/purchase_orders?supplier=${sc.supplier_id}"><i class="bi bi-cart text-success me-2"></i>${PV_T["View Orders"]}</a></li>
+                            <li><a class="dropdown-item py-2 rounded" href="${APP_URL}/suppliers/payments?id=${sc.supplier_id}"><i class="bi bi-cash-stack text-warning me-2"></i>${PV_T["View Payments"]}</a></li>
                             <li><hr class="dropdown-divider"></li>
                             ${activateBtn}${suspendBtn}${blacklistBtn}
                             <li><hr class="dropdown-divider"></li>
-                            <li><a class="dropdown-item py-2 rounded text-warning" href="#" onclick="projScRemoveFromProject(${sc.supplier_id},'${(sc.supplier_name||'').replace(/'/g,"\\'")}')"><i class="bi bi-x-circle me-2"></i>${<?= tj('Remove from Project') ?>}</a></li>
-                            <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="projScDelete(${sc.supplier_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
+                            <li><a class="dropdown-item py-2 rounded text-warning" href="#" onclick="projScRemoveFromProject(${sc.supplier_id},'${(sc.supplier_name||'').replace(/'/g,"\\'")}')"><i class="bi bi-x-circle me-2"></i>${PV_T["Remove from Project"]}</a></li>
+                            <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="projScDelete(${sc.supplier_id})"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>
                         </ul>
                     </div>
                 </td>
@@ -821,9 +823,9 @@ function projScPrint() {
     const coName     = companyName;
     const logoSrc    = companyLogo ? (APP_URL + '/' + companyLogo.replace(/^\//, '')) : '';
     const logoHtml   = logoSrc ? `<img src="${logoSrc}" style="max-height:70px;width:auto;display:block;margin:0 auto 8px;">` : '';
-    const projName   = <?= json_encode($project_name) ?>;
-    const contractNo = <?= json_encode($contract_no ?? '') ?>;
-    const printedBy  = <?= json_encode(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) . ' — ' . ucwords($_SESSION['user_role'] ?? 'Staff')) ?>;
+    const projName   = PV_CFG.projectNameJson;
+    const contractNo = PV_CFG.contractNoJson;
+    const printedBy  = PV_CFG.printedByJson;
 
     $.getJSON(APP_URL + '/api/get_project_sub_contractors.php', { project_id: PROJ_SC_ID }, function(res) {
         const data = res.success ? res.data : [];
