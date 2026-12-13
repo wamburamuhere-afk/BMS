@@ -286,6 +286,32 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     .bms-phone-bar .bms-pb-btn i { font-size: .8rem; }
     .bms-phone-bar :is(.bms-pb-menu, .bms-pb-btn):hover,
     .bms-phone-bar :is(.bms-pb-menu, .bms-pb-btn):focus-visible { background: rgba(255, 255, 255, .16); color: #fff; }
+
+    /* Top row tidy-up (2026-12-13): the logo never shrinks or gets cut; date and location sit stacked on the right. */
+    body.bms-layout-side .top-header > .container-fluid { min-height: 44px; }
+    body.bms-layout-side .top-header .main-logo { flex: 0 0 auto; height: 30px !important; width: auto; max-width: 84px; }
+    body.bms-layout-side .top-header .date-location-box {
+        flex: 0 1 auto; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px !important;
+        min-width: 0; max-width: 42%;
+    }
+    body.bms-layout-side .top-header .date-location-box :is(.date-text, .location-text) {
+        font-size: .7rem !important; line-height: 1.25; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+}
+/* Phones: logo, then the company name on up to two lines (ends with … if longer; no scrolling text). */
+@media screen and (max-width: 767.98px) {
+    body.bms-layout-side .top-header .container-fluid > a.d-flex { flex: 0 0 auto; margin-right: 0 !important; overflow: visible; }
+    body.bms-layout-side .top-header .marquee-container { flex: 1 1 0; min-width: 0; margin: 0 8px; overflow: hidden; }
+    body.bms-layout-side .top-header .marquee-text {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+        animation: none !important; padding-left: 0 !important; width: auto !important; text-align: left !important;
+        white-space: normal; overflow-wrap: anywhere; font-size: .82rem; font-weight: 700; line-height: 1.15; color: #fff;
+    }
+}
+/* Tablets: logo and the name beside it (the name ends with … if longer). */
+@media screen and (min-width: 768px) and (max-width: 991.98px) {
+    body.bms-layout-side .top-header .container-fluid > a.d-flex { flex: 1 1 0; min-width: 0; }
+    body.bms-layout-side .top-header .container-fluid > a.d-flex > h5 { min-width: 0; }
 }
 
 @media print {
