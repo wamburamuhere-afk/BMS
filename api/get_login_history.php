@@ -97,6 +97,16 @@ $unfamiliarOnly = ($_GET['unfamiliar'] ?? '') === '1';
 $where  = ["1=1"];
 $params = [];
 
+// Area of a device-reported position (core/geo_area.php). Read only once the
+// migration has added the columns, so this page never breaks before it runs.
+$hasArea = false;
+try {
+    $hasArea = in_array('precise_region', $pdo->query("SHOW COLUMNS FROM user_sessions")->fetchAll(PDO::FETCH_COLUMN), true);
+} catch (PDOException $e) { /* table check failed — treat as not migrated */ }
+$areaCols = $hasArea
+    ? "us.precise_country, us.precise_region, us.precise_district"
+    : "NULL AS precise_country, NULL AS precise_region, NULL AS precise_district";
+
 if ($userId > 0) {
     $where[] = "us.user_id = ?";
     $params[] = $userId;
@@ -120,7 +130,8 @@ if (in_array($device, ['Desktop', 'Mobile', 'Tablet'], true)) {
     $params[] = $device;
 }
 if (!empty($country)) {
-    $where[] = "us.country = ?";
+    // The device's country when there is one, else the IP lookup's.
+    $where[] = $hasArea ? "COALESCE(NULLIF(us.precise_country, ''), us.country) = ?" : "us.country = ?";
     $params[] = $country;
 }
 if ($locSrc === 'precise') {
@@ -131,9 +142,11 @@ if ($locSrc === 'precise') {
     $where[] = "us.precise_captured_at IS NULL AND (us.city IS NULL OR us.city = '' OR us.city = 'Local')";
 }
 if (!empty($search)) {
-    $where[] = "(u.username LIKE ? OR u.email LIKE ? OR us.ip_address LIKE ? OR us.city LIKE ? OR us.country LIKE ? OR us.isp LIKE ? OR us.browser LIKE ?)";
+    $areaSearch = $hasArea ? " OR us.precise_region LIKE ? OR us.precise_district LIKE ?" : "";
+    $where[] = "(u.username LIKE ? OR u.email LIKE ? OR us.ip_address LIKE ? OR us.city LIKE ? OR us.region LIKE ? OR us.country LIKE ? OR us.isp LIKE ? OR us.browser LIKE ?$areaSearch)";
     $s = "%$search%";
-    array_push($params, $s, $s, $s, $s, $s, $s, $s);
+    array_push($params, $s, $s, $s, $s, $s, $s, $s, $s);
+    if ($hasArea) array_push($params, $s, $s);
 }
 if ($unfamiliarOnly) {
     $where[] = UNFAMILIAR_SQL;
@@ -181,7 +194,7 @@ try {
         SELECT us.id, us.user_id, us.login_at, us.last_seen_at, us.logout_at, us.duration_seconds,
                us.logout_type, us.revoked_by, us.revoked_at, us.ip_address, us.user_agent,
                us.city, us.region, us.country, us.country_code, us.isp, us.org, us.timezone,
-               us.precise_lat, us.precise_lng, us.precise_accuracy_m, us.precise_captured_at,
+               us.precise_lat, us.precise_lng, us.precise_accuracy_m, us.precise_captured_at, $areaCols,
                us.browser, us.os, us.device_type,
                u.username, u.email, u.is_active AS user_is_active, r.role_name, ru.username AS revoked_by_name,
                " . UNFAMILIAR_SQL . " AS is_unfamiliar
@@ -247,6 +260,10 @@ try {
             'precise_lat'        => $row['precise_lat'] !== null ? (float) $row['precise_lat'] : null,
             'precise_lng'        => $row['precise_lng'] !== null ? (float) $row['precise_lng'] : null,
             'precise_accuracy_m' => $row['precise_accuracy_m'],
+            // Named area of the device position: what the page shows first.
+            'precise_country'    => $row['precise_country']  ?? '',
+            'precise_region'     => $row['precise_region']   ?? '',
+            'precise_district'   => $row['precise_district'] ?? '',
         ];
     }
 
