@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-13 — Smart BMS phone menu: language and Logout scroll at the end of the menu; the menu reaches the screen bottom
+- Files: header.php, assets/css/bms-sidebar.css, assets/js/bms-sidebar.js, tests/test_sidebar_nav_cli.php, tests/test_header_nav_menu_cli.php
+- Phones and tablets (below 992px), full BMS only: the fixed row at the bottom of the menu drawer (EN/SW and Logout) is removed. Both are now the last rows of the scrolling menu, under My Account: "Language" with the current EN/SW on the right (tap to switch), then a red Logout after a thin line.
+- The drawer stopped about 110px above the screen bottom, so the page showed under it. Cause: an older phone rule in header.php caps .navbar-collapse at 100vh - 110px. The drawer now lifts that cap and runs from the top to the bottom of the screen, with room for the phone's home bar.
+- Logout is not offered in the menu search or as a pin. The EN/SW and Logout buttons in the row under the top bar stay as they are.
+- Desktop unchanged (all CSS inside the phone media query; the new rows are hidden on desktop). Smart POS unchanged: it never prints the side menu or loads bms-sidebar.css. No database change.
+
 ## 2026-12-13 — Smart BMS phones: top bar logo no longer cut; long company name fits
 - Files: assets/css/bms-sidebar.css, tests/test_bms_phone_header_cli.php
 - Cause: on phones the logo link was allowed to shrink and hid what overflowed, so a long company name (scrolling text) squeezed it and the logo showed only half.
@@ -786,7 +793,6 @@ Built the same way as the LMS website (its Contact form + Superadmin Enquiries p
 - **Gap, Restaurant Manager:** could not buy food or give out the stock a cook asks for (only the admin could). The role now has the stock right (`pos_restock` view/create/edit), so it also receives the "stock request" alert. Existing companies get it through the migration (our role only, rights only added, a right the owner changed is left alone; idempotent).
 - **Swahili:** role names "Waiter" (Mhudumu wa meza) and "Restaurant Manager" (Meneja wa Mgahawa).
 - **Checked:** new scratch test 28/28 (restaurant: roles made by default, no duplicates, manager stock right, owner's change kept; Cook cooks/closes/asks, cannot change a price, plates-only report; Cashier no cooking form; Manager buys and gives out stock; retail: roles not made and not listed, own roles listed, a role in use stays listed; back to restaurant: made again). Migration run twice on a restaurant DB (adds the right, then nothing) and on a tenant DB with no restaurant shop (nothing). Phase suites p1–p7 all pass; restaurant CI suites pass; role/notification suites show only their known failures.
-
 
 **Changed:** `app/constant/settings/pos_config_settings.php`
 
@@ -3227,7 +3233,6 @@ This account reaches every company on the platform and had **one password** prot
 
 **Not built, and deliberately:** consent-based support access (a tenant granting the operator a time-boxed look at their own system). The capability is the one the user objected to on security grounds, and the codebase has a tested invariant that an operator session and a tenant session never coexist. It is left for an explicit decision rather than built on assumption — so "see what the customer sees" remains unsolved, and support still depends on what a customer can describe.
 
-
 ## 2026-10-05 — feat(tenants) Phase 4: expiry you can actually control
 
 Three problems, all visible on the live panel. Every active tenant showed **"Expires —"** — operator-created tenants go in as `active` with no `subscription_ends_at`, so the cron never touches them and they run free forever. The trial length and the grace period were written into the code, the grace period **twice** (`core/tenant_bootstrap.php` and `api/cron/trial_enforcement.php` each had their own `define(…, 7)`, consulted by the two paths that enforce it, agreeing only because nobody had edited one yet). And "extend" only moved `trial_ends_at`, so for an **active paying customer** who asked for a few more days it changed nothing they would ever notice.
@@ -3242,7 +3247,6 @@ Three problems, all visible on the live panel. Every active tenant showed **"Exp
 - Fixed along the way: `extendTenantAccess()` first wrote a running day-count into `trial_extended_by`. That column's only previous writer put the **operator's id** in it, which is what the name says; the day count belongs in the audit log, and that is where it is.
 - `tests/test_tenant_expiry_policy_cli.php` (new) — **66 assertions**: settings honoured and out-of-range values rejected, 0-vs-NULL grace, the right column per status, extending a trial *and* an active subscription, a lapsed date giving the full days from today, auto-suspended resumed but manually suspended not, `grace_until` cleared, the constants provably gone from all three files (comments stripped before matching, so the explanation can stay), and the deprecated endpoint still answering in its old shape.
 
-
 ## 2026-10-05 — feat(tenants) Phase 3: archive, release an address, purge — deleting finally deletes
 
 The live panel showed **11 tenants, 8 of them Closed** — 73% of the list was tombstones, because `deleteTenant()` destroys the database but keeps the registry row forever, and there was no way to remove it. There was also no middle option between "suspended" (which reads as *we are chasing you for payment* and stays in the working list) and "deleted" (which destroys everything), and a subdomain was burned permanently the moment a company closed.
@@ -3253,7 +3257,6 @@ The live panel showed **11 tenants, 8 of them Closed** — 73% of the list was t
 - `actions/superadmin_tenant_action.php` — `archive`, `release_subdomain`, `purge`. `app/superadmin/tenant_view.php` — a Lifecycle card that now differs by state: live tenants get Archive above Delete; archived tenants get Reactivate and a plain statement that nothing was deleted; deleted tenants get **Release this address** and **Remove from registry**. All three use typed-name confirmation, and the dialogs spell out the consequence — the release dialog says in as many words that old links would then reach a different business.
 - `app/superadmin/tenants.php` — the status filter now defaults to **Open accounts** (everything not closed or archived), with Archived added and "All statuses" one click away. An Archived stat card, a grey badge (not red — nothing was destroyed), and Activate offered for archived rows.
 - `tests/test_tenant_lifecycle_cli.php` (new) — **51 assertions** against real provisioned tenants: archiving leaves the database readable, a mistyped name changes nothing and is logged, purge refuses both active and archived tenants, the audit log outlives the purged row and names the company and address, an address stays claimed until explicitly released, **a new company can then actually claim it**, and releasing or purging twice is refused.
-
 
 ## 2026-10-05 — feat(account-recovery) Phase 2: operator-assisted recovery, and the operator's own way back
 
@@ -3269,7 +3272,6 @@ The user's design, built as specified: **the superadmin never signs in to a tena
 
 Verified over real HTTP as well as in tests: login → forced redirect to `/change-password`, wrong/identical password refused, valid change clears the flag and frees the dashboard; and a typed OTP in lower case with hyphens reaching the reset screen.
 
-
 ## 2026-10-05 — feat(account-recovery) Phase 1: "Forgot password?" finally goes somewhere
 
 The link had been on every tenant's login page for a long time; the page it pointed at was never written. Clicking it returned a bare `404 - Page Not Found` (verified live on `shop.demo`). Self-service recovery now exists, for **administrators only** — ordinary staff already have a route back (their own admin sets a password in Settings › Users), and the admin is the one with nobody above them.
@@ -3284,7 +3286,6 @@ The link had been on every tenant's login page for a long time; the page it poin
 - `core/tenant_admin.php` — `tenantUserDirectory()` now returns **`username`**, `phone` and `has_recovery_email`. It was selecting the username and dropping it on the way out, which made the most common support call unanswerable: an admin rings up saying "I cannot remember my username" and the one place that can see their account could not tell them.
 - `app/superadmin/tenant_view.php` — Users table gains Username and Phone columns, and a warning naming any active admin with **no email on file**: they cannot use "Forgot password?" at all, and the operator should fix that before the lockout, not during it. `app/constant/settings/login_history.php` — a "Password Reset" badge for the new `logout_type`.
 - `tests/test_account_recovery_flow_cli.php` (new) — 66 assertions: who may be sent a reset, identical return values across all four outcomes, hash-only storage, single use, expiry, newer-link-kills-older, the simultaneous-use race, session revocation, the change notice, both throttles, fail-closed, username reminder, and a **regression test that issues a token on a `+03:00` connection and verifies it on a `-07:00` one**. `tests/test_tenant_user_directory_cli.php` — allow-list updated for the three new fields (23/23).
-
 
 ## 2026-10-05 — feat(account-recovery) Phase 0: foundation — the owner's email was never stored
 
@@ -10136,7 +10137,6 @@ both passes on the current tree and actually blocks a deliberately broken tenant
 Docs corrected in the same commit: the runner's own docblock, conventions §11, and `ternant.md`'s
 Phase 8 note and tracker all said the wiring was deliberately absent. Note this shipped
 **independently of the rest of Phase 7** — registering Tenant #1 is still pending.
-
 
 ## 2026-09-02 (test) — Make the multi-tenancy suites hermetic; stop asserting live DB state
 
@@ -26129,7 +26129,6 @@ First phase of the Asset Register / PPE Schedule build (parallel book + tax depr
 - `app/constant/settings/asset_settings.php` — new admin settings screen (breadcrumb + card form, styled to match `asset_categories.php`), gated by `canEdit('assets')`; read-only when the user lacks edit rights.
 - `api/assets/save_asset_settings.php` — new save endpoint following the §9 API template (auth, `canEdit('assets')`, POST-only, CSRF, date/enum validation incl. FY-end-after-start, upsert of the single row, `logActivity`).
 - `roots.php` — added `asset_settings` route.
-
 
 ### fix(quotations): Salesperson now reflects the logged-in user on edit too
 

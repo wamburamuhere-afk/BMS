@@ -2044,13 +2044,18 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                         </li>
                         <?php endif; ?>
                         <?php if ($__bms_side): ?>
-                        <?php // Phones/tablets (side menu drawer): the account pages scroll with the rest of the menu; only the
-                              // language switch and Logout stay fixed at the bottom (bms-sidebar.css). Hidden on desktop. ?>
+                        <?php // Phones/tablets (side menu drawer): the account pages, the language switch and Logout scroll with the
+                              // rest of the menu, at its end; there is no fixed bottom row (bms-sidebar.css). Hidden on desktop. ?>
                         <?php if (!empty($_SESSION['employee_id'])): ?>
                         <li class="nav-item bms-acct-phone"><a class="nav-link" href="<?= getUrl('my_hr') ?>"><i class="bi bi-person-workspace"></i> <?= t('My HR') ?></a></li>
                         <?php endif; ?>
                         <li class="nav-item bms-acct-phone"><a class="nav-link" href="<?= getUrl('my_settings') ?>"><i class="bi bi-person-gear"></i> <?= t('My Profile & Settings') ?></a></li>
                         <li class="nav-item bms-acct-phone"><a class="nav-link" href="<?= getUrl('help') ?>"><i class="bi bi-question-circle"></i> <?= t('Help') ?></a></li>
+                        <?php // 2026-12-13: language and Logout are the last rows of the menu and scroll with it (no fixed bottom row on phones). ?>
+                        <?php if ($__bms_org_lang === null): ?>
+                        <li class="nav-item bms-acct-phone bms-acct-lang"><button type="button" class="nav-link" onclick="bmsToggleLang()" title="<?= $__bms_lang_pref === 'sw' ? t('Switch to English') : t('Badilisha lugha kuwa Kiswahili') ?>"><i class="bi bi-globe2"></i> <?= t('Language') ?> <span class="bms-acct-badge"><?= strtoupper($__bms_lang_pref) ?></span></button></li>
+                        <?php endif; ?>
+                        <li class="nav-item bms-acct-phone bms-acct-logout"><a class="nav-link" href="<?= getUrl('logout') ?>"><i class="bi bi-box-arrow-right"></i> <?= t('Logout') ?></a></li>
                         <?php endif; ?>
                     </ul>
 

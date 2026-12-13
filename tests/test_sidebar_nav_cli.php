@@ -104,17 +104,26 @@ $pos = renderHeader(true, [], true, 'top');
 ok($pos !== '' && strpos($pos, 'bms-layout-side') === false && strpos($pos, 'bms-sb-head') === false && strpos($pos, 'bms-sidebar') === false && strpos($pos, 'bms-acct-phone') === false,
    'Smart POS: none of the side-menu markup, on any screen (its own menu as before)');
 // Phones match the desktop menu (2026-12-13): Settings shows "Admin" (System Settings, whose "All settings" bar lists
-// the admin pages) and no flattened admin list; My HR / Profile / Help scroll in the drawer; the bottom row keeps
-// only the language switch and Logout.
+// the admin pages) and no flattened admin list; My HR / Profile / Help, the language switch and Logout scroll at the
+// end of the drawer; no fixed bottom row (later the same day).
 foreach (['side' => $side, 'top' => $top] as $lay => $hh) {
     ok(strpos($hh, 'bms-sa-phone') === false && strpos($hh, 'bms-sa-desk') === false
        && preg_match('#<li><a class="dropdown-item" href="[^"]*/system_settings"><i class="bi bi-gear"></i> Admin</a></li>#', $hh) === 1, "$lay: Settings › Admin as on desktop, no flattened admin list");
     ok(preg_match('#<li class="nav-item bms-acct-phone"><a class="nav-link" href="[^"]*/my_settings"#', $hh) === 1
        && preg_match('#<li class="nav-item bms-acct-phone"><a class="nav-link" href="[^"]*/help"#', $hh) === 1
        && preg_match('#<li class="bms-acct-move"><a class="dropdown-item py-2" href="[^"]*/my_settings"#', $hh) === 1, "$lay: account pages in the scrolling menu for phones");
+    $pL = strpos($hh, '<li class="nav-item bms-acct-phone bms-acct-lang"><button type="button" class="nav-link" onclick="bmsToggleLang()"');
+    $pO = strpos($hh, '<li class="nav-item bms-acct-phone bms-acct-logout"><a class="nav-link" href="');
+    $pE = strpos($hh, '<!-- User Account (right side of bottom nav');
+    ok($pL !== false && $pO !== false && $pE !== false && $pL < $pO && $pO < $pE, "$lay: language then Logout are the last rows of the scrolling menu on phones");
 }
 ok(strpos($css, '.bms-acct-phone { display: none !important; }') !== false && strpos($css, '.bms-layout-side #navbarNav ul.me-auto > .bms-acct-phone { display: block !important; }') !== false
-   && strpos($css, '.bms-layout-side .bms-nav-account .bms-acct-move { display: none !important; }') !== false, 'CSS: account pages scroll on phones only; bottom row keeps language + Logout');
+   && strpos($css, '.bms-layout-side .bms-nav-account .bms-acct-move { display: none !important; }') !== false, 'CSS: account pages scroll on phones only');
+$phoneCss = substr($css, strpos($css, '/* ── phone and tablet: the sidebar is a drawer'));
+$phoneCss = substr($phoneCss, 0, strpos($phoneCss, "\n}\n"));
+ok(strpos($phoneCss, '.bms-layout-side .bms-nav-account { display: none !important; }') !== false, 'CSS: phones have no fixed bottom row in the drawer');
+ok(strpos($phoneCss, 'max-height: none !important;') !== false, 'CSS: the drawer runs to the screen bottom (the old 100vh - 110px cap is lifted)');
+ok(strpos($js, "if (a.closest('.bms-acct-logout')) return;") !== false, 'JS: Logout is not offered in search or pins');
 ok(strpos($js, "var sectioned = !body.classList.contains('bms-side-phone');") !== false && strpos($js, "if (desktop.matches && a.closest('.bms-acct-phone')) return;") !== false,
    'JS: a top-bar company\'s phones keep the top bar order; desktop menu index unchanged');
 $hs = hrefs(menuOf($side)); $ht = hrefs(menuOf($top));

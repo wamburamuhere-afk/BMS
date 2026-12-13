@@ -22,8 +22,8 @@ body.bms-layout-side {
 /* A "Top bar" company gets this markup too (phones always use the side menu, header.php): on its desktop,
    where <body> has no .bms-layout-side, the side-only parts stay hidden so the top bar looks as before. */
 body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }
-/* Account pages (My HR, My Profile & Settings, Help) in the drawer's scrolling list: phones/tablets only (header.php);
-   there the fixed bottom row keeps only the language switch and Logout. */
+/* Account rows (My HR, My Profile & Settings, Help, language, Logout) at the end of the drawer's scrolling list:
+   phones/tablets only (header.php). The drawer has no fixed bottom row. */
 .bms-acct-phone { display: none !important; }
 @media screen and (max-width: 991.98px) {
     .bms-layout-side #navbarNav ul.me-auto > .bms-acct-phone { display: block !important; }
@@ -233,28 +233,28 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     .bms-layout-side .bms-sb-fold, .bms-layout-side .bms-sb-kbd { display: none !important; }
     .bms-layout-side .top-header .date-location-box { display: none !important; }
     .bms-layout-side #navbarNav {
-        width: min(300px, 86vw); height: auto !important; transform: translateX(-105%); transition: transform .22s ease; z-index: 1061;
-        box-shadow: 8px 0 30px rgba(0, 0, 0, .22); visibility: hidden;
+        width: min(300px, 86vw); height: auto !important; max-height: none !important; transform: translateX(-105%); transition: transform .22s ease; z-index: 1061;
+        box-shadow: 8px 0 30px rgba(0, 0, 0, .22); visibility: hidden; padding-bottom: env(safe-area-inset-bottom, 0px);
     }
+    /* max-height: none: an old phone rule in header.php caps .navbar-collapse at 100vh - 110px, which left the drawer
+       stopping short of the screen bottom. The drawer runs from top to bottom; the menu scrolls inside it. */
     .bms-layout-side.bms-drawer-open #navbarNav { transform: none; visibility: visible; }
     .bms-layout-side .bms-sb-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, .45); z-index: 1060; border: 0; }
     .bms-layout-side #navbarNav ul.me-auto > .nav-item > .nav-link { height: 42px; font-size: 14px; }
     .bms-layout-side #navbarNav ul.me-auto .dropdown-item { min-height: 38px; font-size: 14px; }
     .bms-layout-side .bms-sb-pin { opacity: .55; width: 34px; height: 34px; }
-    /* account: one compact row at the bottom of the drawer (language · logout); the rest scrolls with the menu */
-    .bms-layout-side .bms-nav-account {
-        flex: 0 0 auto; flex-direction: row !important; flex-wrap: wrap; align-items: center !important; border-top: 1px solid var(--sb-line); padding: 8px 12px; gap: 4px; margin: 0;
+    /* no fixed account row in the drawer: language and Logout are the last rows of the scrolling menu (header.php .bms-acct-phone) */
+    .bms-layout-side .bms-nav-account { display: none !important; }
+    .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-lang > .nav-link { width: 100%; border: 0; background: transparent; text-align: left; }
+    .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-lang > .nav-link:hover { background: var(--sb-hover); }
+    .bms-layout-side #navbarNav ul.me-auto .bms-acct-badge {
+        margin-left: auto; padding: 1px 8px; border: 1px solid var(--sb-line); border-radius: 10px;
+        font-size: 11px; font-weight: 700; letter-spacing: .4px; color: var(--sb-muted); background: #fff;
     }
-    .bms-layout-side .bms-nav-account > li { width: auto; margin: 0 !important; }
-    .bms-layout-side .bms-nav-account > li.dropdown { flex: 1 1 auto; }
-    .bms-layout-side .bms-nav-account > li.dropdown > .dropdown-toggle { display: none !important; }
-    .bms-layout-side .bms-nav-account .dropdown-menu {
-        position: static !important; display: flex !important; flex-wrap: wrap; gap: 2px; transform: none !important; box-shadow: none !important;
-        border: 0; padding: 0; margin: 0 !important; background: transparent; min-width: 0;
-    }
-    .bms-layout-side .bms-nav-account .dropdown-menu > li:first-child,
-    .bms-layout-side .bms-nav-account .dropdown-menu > li:has(> .dropdown-divider) { display: none; }
-    .bms-layout-side .bms-nav-account .dropdown-item { padding: 6px 8px !important; font-size: 13px; border-radius: 8px; white-space: nowrap; }
+    .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-logout { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--sb-line); }
+    .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-logout > .nav-link,
+    .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-logout > .nav-link > i { color: #dc3545 !important; }
+    .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-logout > .nav-link:hover { background: #fdecee; }
     body.bms-layout-side.bms-drawer-open { overflow: hidden; }
 }
 
