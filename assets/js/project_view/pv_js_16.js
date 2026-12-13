@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_3.php as PV_CFG / PV_T.
 function openApplyLeaveModal() {
     $('#applyLeaveModalTitle').html('<i class="bi bi-calendar-x me-2"></i>Apply for Leave');
     $('#applyLeaveForm')[0].reset();
@@ -141,7 +143,7 @@ function loadProjectPayroll() {
             $('#prStatActive').text(s.active || 0);
             $('#prStatPaid').text(s.paid || 0);
             $('#prStatPending').text(s.pending || 0);
-            $('#prStatTotal').text(formatMoney(s.total_payout || 0) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+            $('#prStatTotal').text(formatMoney(s.total_payout || 0) + (' ' + PV_CFG.currencyHtml));
             renderProjectPayroll(res.data);
         } else {
             $('#hrPayrollContent').html('<div class="alert alert-danger">' + res.message + '</div>');
@@ -192,19 +194,19 @@ function renderProjectPayroll(data) {
                 <small class="badge bg-light text-primary border border-primary-subtle" style="font-size:0.65rem;">${r.employee_number}</small>
             </td>
             <td><small class="text-muted">${r.department_name || '—'}</small></td>
-            <td class="text-end"><small>${formatMoney(r.basic_salary)} <?= htmlspecialchars(bmsCompanyCurrency()) ?></small></td>
-            <td class="text-end"><small>${formatMoney(r.gross_salary)} <?= htmlspecialchars(bmsCompanyCurrency()) ?></small></td>
-            <td class="text-end"><small class="text-danger">${formatMoney(r.deductions)} <?= htmlspecialchars(bmsCompanyCurrency()) ?></small></td>
-            <td class="text-end fw-bold">${formatMoney(r.net_salary)} <?= htmlspecialchars(bmsCompanyCurrency()) ?></td>
+            <td class="text-end"><small>${formatMoney(r.basic_salary)} ${PV_CFG.currencyHtml_tpl}</small></td>
+            <td class="text-end"><small>${formatMoney(r.gross_salary)} ${PV_CFG.currencyHtml_tpl}</small></td>
+            <td class="text-end"><small class="text-danger">${formatMoney(r.deductions)} ${PV_CFG.currencyHtml_tpl}</small></td>
+            <td class="text-end fw-bold">${formatMoney(r.net_salary)} ${PV_CFG.currencyHtml_tpl}</td>
             <td class="text-center"><span class="badge ${badge}">${stat}</span></td>
             <td class="text-end d-print-none">
                 <div class="dropdown">
                     <button class="btn btn-sm btn-outline-secondary dropdown-toggle shadow-sm" data-bs-toggle="dropdown"><i class="bi bi-gear-fill"></i></button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewPayrollRecord(${r.payroll_id})"><i class="bi bi-receipt text-info me-2"></i>${<?= tj('View Payslip') ?>}</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditPayrollModal(${r.payroll_id})"><i class="bi bi-pencil text-warning me-2"></i>${<?= tj('Edit') ?>}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="viewPayrollRecord(${r.payroll_id})"><i class="bi bi-receipt text-info me-2"></i>${PV_T["View Payslip"]}</a></li>
+                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="openEditPayrollModal(${r.payroll_id})"><i class="bi bi-pencil text-warning me-2"></i>${PV_T["Edit"]}</a></li>
                         <li><hr class="dropdown-divider"></li>
-                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePayrollRecord(${r.payroll_id}, '${name}')"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>
+                        <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deletePayrollRecord(${r.payroll_id}, '${name}')"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>
                     </ul>
                 </div>
             </td>
@@ -308,7 +310,7 @@ function openEditPayrollModal(id) {
         $('#ep_notes').val(r.notes || '');
         // compute initial net preview
         const net = (parseFloat(r.basic_salary)||0) + (parseFloat(r.allowances)||0) - (parseFloat(r.deductions)||0) - (parseFloat(r.tax_amount)||0);
-        $('#ep_net_preview').text(net.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+        $('#ep_net_preview').text(net.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + (' ' + PV_CFG.currencyHtml));
         $('#editPayrollModal').modal('show');
     });
 }
@@ -319,7 +321,7 @@ $(document).on('input change', '.ep-calc', function() {
     const deduct = parseFloat($('#ep_deductions').val())   || 0;
     const tax    = parseFloat($('#ep_tax_amount').val())   || 0;
     const net    = basic + allow - deduct - tax;
-    $('#ep_net_preview').text(net.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#ep_net_preview').text(net.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2}) + (' ' + PV_CFG.currencyHtml));
 });
 
 $('#editPayrollForm').on('submit', function(e) {
@@ -400,7 +402,7 @@ function viewPayrollRecord(id) {
                     <div class="text-muted small">Period: ${period}</div>
                 </div>
                 <div class="text-end">
-                    <div class="fw-bold fs-4 text-primary"><?= htmlspecialchars(bmsCurrencySymbol()) ?>${formatMoney(r.net_salary)}</div>
+                    <div class="fw-bold fs-4 text-primary">${PV_CFG.currencySymbolHtml_tpl}${formatMoney(r.net_salary)}</div>
                 </div>
             </div>`);
     });

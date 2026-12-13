@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 function setPerformanceFilter(filter) {
     currentPerformanceFilter = filter;
     updatePerformanceFilterUI();
@@ -220,7 +222,7 @@ async function exportPerformancePDF() {
 
     // ── Company Logo — fetch full quality, let jsPDF scale it ──
     let logoImgData = null;
-    const logoUrl = "<?= !empty($company_logo) ? getUrl($company_logo) : '' ?>";
+    const logoUrl = PV_CFG.companyLogoUrl;
     if (logoUrl) {
         try {
             logoImgData = await new Promise((resolve) => {
@@ -259,7 +261,7 @@ async function exportPerformancePDF() {
     doc.setFontSize(18);
     doc.setTextColor(primaryBlue[0], primaryBlue[1], primaryBlue[2]);
     doc.setFont('helvetica', 'bold');
-    doc.text("<?= strtoupper($company_name) ?>", pageW / 2, headerY + 10, { align: 'center' });
+    doc.text(PV_CFG.companyNameUpper, pageW / 2, headerY + 10, { align: 'center' });
     headerY += 28;
 
     // 2.5 MAIN HEADING: PROJECT PROGRESS REPORT
@@ -273,7 +275,7 @@ async function exportPerformancePDF() {
     doc.setFontSize(10);
     doc.setTextColor(100, 100, 100);
     doc.setFont('helvetica', 'normal');
-    doc.text("CONTRACT NO: <?= strtoupper($contract_no) ?>", pageW / 2, headerY, { align: 'center' });
+    doc.text(("CONTRACT NO: " + PV_CFG.contractNoUpper), pageW / 2, headerY, { align: 'center' });
     headerY += 22;
 
     // 4. Project Name
@@ -904,10 +906,10 @@ function updatePerformanceTotals() {
     if (projectData && projectData.data) {
         const cs = parseFloat(projectData.data.form_contract_sum) || 0;
         const execVal = (overallProgress / 100) * cs;
-        $('#executedDisplay').text(formatMoney(execVal) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+        $('#executedDisplay').text(formatMoney(execVal) + (' ' + PV_CFG.currencyHtml));
         const fin2 = projectData.financial_summary || {};
         const unBilled2 = execVal - (parseFloat(fin2.total_revenue) || 0);
-        $('#revenueUnbilledDisplay').text(formatMoney(unBilled2) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+        $('#revenueUnbilledDisplay').text(formatMoney(unBilled2) + (' ' + PV_CFG.currencyHtml));
     }
 }
 

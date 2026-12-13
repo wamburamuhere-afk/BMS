@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 function calculateScopeRow(input) {
     const row = $(input).closest('tr');
     const qty = parseFloat(row.find('.s-qty').val()) || 0;
@@ -95,11 +97,11 @@ function refreshProjectGrandTotalNow() {
                 const utilization = currentBudget > 0 ? Math.round((spent / currentBudget) * 100) : 0;
                 
                 // Update Budget Cards
-                $('#budgetDisplay').text(formatMoney(currentBudget) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-                $('#budgetAllocated').text(formatMoney(currentBudget) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+                $('#budgetDisplay').text(formatMoney(currentBudget) + (' ' + PV_CFG.currencyHtml));
+                $('#budgetAllocated').text(formatMoney(currentBudget) + (' ' + PV_CFG.currencyHtml));
                 
                 const remainingClass = remaining >= 0 ? 'text-success' : 'text-danger';
-                $('#budgetRemaining').text(formatMoney(remaining) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>')
+                $('#budgetRemaining').text(formatMoney(remaining) + (' ' + PV_CFG.currencyHtml))
                     .removeClass('text-success text-danger').addClass(remainingClass);
                 
                 const progressWidth = Math.min(utilization, 100);
@@ -121,7 +123,7 @@ function refreshProjectGrandTotalNow() {
                     statusMessage = 'ATTENTION: No approved budget was set for this project in Finance';
                     statusClass = 'alert-secondary';
                 } else if (utilization > 100) {
-                    statusMessage = `⚠️ Over budget by ${formatMoney(Math.abs(remaining))} <?= htmlspecialchars(bmsCompanyCurrency()) ?> (${utilization - 100}% over)`;
+                    statusMessage = `⚠️ Over budget by ${formatMoney(Math.abs(remaining))} ${PV_CFG.currencyHtml_tpl} (${utilization - 100}% over)`;
                     statusClass = 'alert-danger';
                     statusIcon = 'bi-exclamation-triangle-fill';
                 } else if (utilization >= 90) {

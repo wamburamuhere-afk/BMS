@@ -7769,19 +7769,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
 
-<script>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_01.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_02.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_03.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_04.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_05.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_06.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_07.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_08.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_09.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_10.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_11.php'; ?>
-</script>
+<?php require_once __DIR__ . '/../../../includes/project_view/pv_scripts.php'; ?>
+<?php include __DIR__ . '/../../../includes/project_view/pv_js_config_1.php'; ?>
+<?= pvScriptTags(range(1, 11)) ?>
 
 <form id="scopeDocUploadForm" style="display: none;">
     <input type="file" id="scopeDocFileInput" name="scope_file" onchange="handleScopeDocFileSelect()">
@@ -8285,16 +8275,10 @@ function smartPrint() {
             @page { size: auto; margin: 10mm; }
         }
     </style>
-<script>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_12.php'; ?>
-</script>
+<?= pvScriptTags([12]) ?>
 
-<script>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_13.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_14.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_15.php'; ?>
-<?php include __DIR__ . '/../../../includes/project_view/scripts/pv_js_16.php'; ?>
-</script>
+<?php include __DIR__ . '/../../../includes/project_view/pv_js_config_3.php'; ?>
+<?= pvScriptTags(range(13, 16)) ?>
 
 <!-- Location cascade engine (Country → Region → District → Ward → Street/Village).
      Same component the external Suppliers / Employees forms use. Tanzania gets

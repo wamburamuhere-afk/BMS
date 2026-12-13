@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 function printWarehouseStock() {
     if (!_whPrintData) return;
 
@@ -150,7 +152,7 @@ function getMovementTypeBadge(type) {
 
 function viewMovementDetails(id) {
     $.ajax({
-        url: '<?= getUrl("api/get_adjustment") ?>',
+        url: PV_CFG.urlApiGetAdjustment,
         type: 'GET',
         data: { id: id },
         dataType: 'json',
@@ -205,7 +207,7 @@ function viewMovementDetails(id) {
                     width: 700,
                     showCloseButton: true,
                     showConfirmButton: false,
-                    footer: `<a href="<?= getUrl('stock_adjustments') ?>?edit=${id}&project_id=${projectId}" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i> Edit Adjustment</a>`
+                    footer: `<a href="${PV_CFG.urlStockAdjustments}?edit=${id}&project_id=${projectId}" class="btn btn-warning btn-sm"><i class="bi bi-pencil"></i> Edit Adjustment</a>`
                 });
             } else {
                 Swal.fire({ icon: 'error', title: 'Error', text: response.message, confirmButtonColor: '#3085d6', confirmButtonText: 'OK' });
@@ -297,7 +299,7 @@ function loadProjectNotes(reset) {
     if (reset) $t.html('<div class="text-center py-3"><span class="spinner-border spinner-border-sm text-primary"></span></div>');
 
     $.getJSON(APP_URL + '/api/operations/get_project_notes.php', {
-        project_id: <?= $project_id ?>,
+        project_id: PV_CFG.projectId,
         search:    $('#noteSearch').val() || '',
         author:    $('#noteAuthor').val() || '',
         date_from: $('#noteDateFrom').val() || '',
@@ -408,16 +410,16 @@ function formatFileSize(bytes) {
 
 function createInvoice() {
     // Redirect to invoice create page with project pre-selected
-    window.location.href = `<?= getUrl('invoice_create') ?>?project=${projectId}`;
+    window.location.href = `${PV_CFG.urlInvoiceCreate}?project=${projectId}`;
 }
 
 function createSalesOrder() {
     // Redirect to sales order create page with project pre-selected
-    window.location.href = `<?= getUrl('sales_order_create') ?>?project=${projectId}`;
+    window.location.href = `${PV_CFG.urlSalesOrderCreate}?project=${projectId}`;
 }
 
 function createPurchaseOrder() {
-    let url = `<?= getUrl('purchase_order_create') ?>?project=${projectId}`;
+    let url = `${PV_CFG.urlPurchaseOrderCreate}?project=${projectId}`;
     if (supplierMode && viewSupplierId) url += `&supplier=${viewSupplierId}`;
     window.location.href = url;
 }
@@ -425,49 +427,6 @@ function createPurchaseOrder() {
 // ============================================================
 // GOODS RETURN MODAL FUNCTIONS
 // ============================================================
-<?php
-// Fetch items received via GRN (purchase_receipts) linked to this project
-$purchased_items = [];
-if ($project_id > 0) {
-    // GRNs linked directly via PO project_id
-    $grn_stmt = $pdo->prepare("
-        SELECT 
-            p.product_id,
-            p.product_name,
-            SUM(ri.quantity_received) AS total_qty_received,
-            ri.unit
-        FROM receipt_items ri
-        JOIN purchase_receipts pr ON ri.receipt_id = pr.receipt_id
-        JOIN purchase_orders po ON pr.purchase_order_id = po.purchase_order_id
-        JOIN products p ON ri.product_id = p.product_id
-        WHERE po.project_id = ? AND pr.status != 'cancelled'
-        GROUP BY p.product_id, ri.unit
-        ORDER BY p.product_name ASC
-    ");
-    $grn_stmt->execute([$project_id]);
-    $purchased_items = $grn_stmt->fetchAll(PDO::FETCH_ASSOC);
-
-    // Fallback: GRNs not linked to PO but supplier is in project (direct GRNs)
-    if (empty($purchased_items)) {
-        $grn_stmt2 = $pdo->prepare("
-            SELECT 
-                p.product_id,
-                p.product_name,
-                SUM(ri.quantity_received) AS total_qty_received,
-                ri.unit
-            FROM receipt_items ri
-            JOIN purchase_receipts pr ON ri.receipt_id = pr.receipt_id
-            JOIN suppliers s ON pr.supplier_id = s.supplier_id
-            JOIN products p ON ri.product_id = p.product_id
-            WHERE s.project_id = ? AND pr.status != 'cancelled'
-            GROUP BY p.product_id, ri.unit
-            ORDER BY p.product_name ASC
-        ");
-        $grn_stmt2->execute([$project_id]);
-        $purchased_items = $grn_stmt2->fetchAll(PDO::FETCH_ASSOC);
-    }
-}
-?>
 // Return Note Dynamic Loading
 function loadReturnSuppliers(warehouseId) {
     const $sup = $('#returnSupplierId');
@@ -481,7 +440,7 @@ function loadReturnSuppliers(warehouseId) {
 
     $sup.html('<option value="">Loading...</option>').prop('disabled', true);
     
-    $.get('<?= getUrl('api/operations/get_return_suppliers') ?>', { warehouse_id: warehouseId, project_id: '<?= $project_id ?>' }, function(res) {
+    $.get(PV_CFG.urlApiOperationsGetReturnSuppliers, { warehouse_id: warehouseId, project_id: PV_CFG.projectId_sq }, function(res) {
         if (res.success && res.data.length > 0) {
             let html = '<option value="">Select Supplier</option>';
             res.data.forEach(s => {
@@ -508,7 +467,7 @@ function loadReturnGRNs(supplierId) {
 
     $grn.html('<option value="">Loading...</option>').prop('disabled', true);
     
-    $.get('<?= getUrl('api/operations/get_return_grns') ?>', { warehouse_id: warehouseId, supplier_id: supplierId, project_id: '<?= $project_id ?>' }, function(res) {
+    $.get(PV_CFG.urlApiOperationsGetReturnGrns, { warehouse_id: warehouseId, supplier_id: supplierId, project_id: PV_CFG.projectId_sq }, function(res) {
         if (res.success) {
             let html = '<option value="">Select GRN</option>';
             res.data.forEach(g => {
@@ -532,7 +491,7 @@ function loadGRNItems(receiptId) {
     
     $body.html('<tr class="loading-row"><td colspan="7" class="text-center py-3"><span class="spinner-border spinner-border-sm text-primary"></span> Loading items...</td></tr>');
     
-    $.get('<?= getUrl('api/operations/get_grn_items') ?>', { receipt_id: receiptId, warehouse_id: warehouseId }, function(res) {
+    $.get(PV_CFG.urlApiOperationsGetGrnItems, { receipt_id: receiptId, warehouse_id: warehouseId }, function(res) {
         if (res.success && res.data.length > 0) {
             $body.empty();
             res.data.forEach((item, i) => {
@@ -740,7 +699,7 @@ $('#createReturnForm').on('submit', function(e) {
     btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span> Saving...');
 
     $.ajax({
-        url: '<?= getUrl('api/operations/save_goods_return') ?>',
+        url: PV_CFG.urlApiOperationsSaveGoodsReturn,
         type: 'POST',
         data: formData,
         processData: false,
@@ -781,7 +740,7 @@ function createVoucher() {
         if (projectData.expenses && projectData.expenses.length > 0) {
             const $grp = $('<optgroup label="── Registered Project Expenses ──"></optgroup>');
             projectData.expenses.forEach(ex => {
-                $grp.append(`<option value="exp_${ex.expense_id}" data-type="expense" data-id="${ex.expense_id}" data-amount="${ex.amount}" data-cat="${ex.category_id || ''}" data-expaccount="${ex.expense_account_id || ''}">${ex.description || 'Unnamed Expense'} (${formatMoney(ex.amount)} <?= htmlspecialchars(bmsCompanyCurrency()) ?>)</option>`);
+                $grp.append(`<option value="exp_${ex.expense_id}" data-type="expense" data-id="${ex.expense_id}" data-amount="${ex.amount}" data-cat="${ex.category_id || ''}" data-expaccount="${ex.expense_account_id || ''}">${ex.description || 'Unnamed Expense'} (${formatMoney(ex.amount)} ${PV_CFG.currencyHtml_tpl})</option>`);
             });
             $expSel.append($grp);
         }
@@ -833,9 +792,9 @@ function vcOnExpenseChange(val) {
             
         const remaining = Math.max(0, totalAmount - paidSoFar);
         
-        $('#vc_total_exp').text(formatMoney(totalAmount) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-        $('#vc_already_paid').text(formatMoney(paidSoFar) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-        $('#vc_remaining').text(formatMoney(remaining) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+        $('#vc_total_exp').text(formatMoney(totalAmount) + (' ' + PV_CFG.currencyHtml));
+        $('#vc_already_paid').text(formatMoney(paidSoFar) + (' ' + PV_CFG.currencyHtml));
+        $('#vc_remaining').text(formatMoney(remaining) + (' ' + PV_CFG.currencyHtml));
         
         // Update amount field with remaining if it's 0 or empty
         if (!$('#vc_amount').val() || $('#vc_amount').val() == 0) {

@@ -101,11 +101,11 @@ ok(strpos($roots, "'api/operations/get_project_summary'") !== false && strpos($r
 $pl = file_get_contents("$root/app/bms/operations/projects.php");
 ok(substr_count($pl, "buildUrl('api/operations/get_project_summary.php')") === 2, 'Projects list Edit and View modals use the summary endpoint');
 ok(strpos($pl, "buildUrl('api/operations/get_project.php')") === false, 'Projects list no longer loads the whole details page data for a modal');
-$js11 = file_get_contents("$root/includes/project_view/scripts/pv_js_11.php");
+$js11 = file_get_contents("$root/assets/js/project_view/pv_js_11.js");
 ok(strpos($js11, '_projectGrandTotalTimer') !== false && strpos($js11, 'function refreshProjectGrandTotalNow') !== false, 'grand-total refresh is debounced');
 
 echo "\n── Performance tab total ──\n";
-$js08 = file_get_contents("$root/includes/project_view/scripts/pv_js_08.php");
+$js08 = file_get_contents("$root/assets/js/project_view/pv_js_08.js");
 ok(strpos($js08, 'let perfCumulativeReportTotal') !== false, 'cumulative report total is declared');
 ok(strpos($js08, 'perfCumulativeReportTotal = pRes.cumulative_total') !== false, 'it is set from the progress reports it already loaded');
 

@@ -1,3 +1,4 @@
+// Project details page script (static file, cached by the browser).
 $(document).ready(function() {
     // Handle Warehouse Form Submit via AJAX
     $(document).on('submit', '#editProjectWarehouseForm', function(e) {
