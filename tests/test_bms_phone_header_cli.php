@@ -41,6 +41,16 @@ foreach ([
     'body.bms-layout-side .bms-phone-bar { display: block; background: #0d6efd;' => 'row under it in the Smart POS menu-bar blue',
     'font-size: .68rem;' => 'EN/SW and Logout small',
 ] as $needle => $what) ok(strpos($phone, $needle) !== false, "CSS: $what");
+// Top row tidy-up: the logo is never cut, the long company name fits (two lines, then …), date and location stacked.
+foreach ([
+    'body.bms-layout-side .top-header .main-logo { flex: 0 0 auto;' => 'logo keeps its full size',
+    'body.bms-layout-side .top-header .container-fluid > a.d-flex { flex: 0 0 auto; margin-right: 0 !important; overflow: visible; }' => 'phones: the logo link is not squeezed or clipped',
+    'body.bms-layout-side .top-header .marquee-container { flex: 1 1 0; min-width: 0;' => 'phones: the name takes only the space left',
+    '-webkit-line-clamp: 2;' => 'phones: name on up to two lines, then …',
+    'animation: none !important;' => 'phones: no scrolling name',
+    'flex-direction: column; align-items: flex-end;' => 'date above location on the right',
+    'body.bms-layout-side .top-header .container-fluid > a.d-flex { flex: 1 1 0; min-width: 0; }' => 'tablets: name beside the logo ends with …',
+] as $needle => $what) ok(strpos($phone, $needle) !== false, "CSS: $what");
 $desk = substr($css, strpos($css, '@media screen and (min-width: 992px)'));
 $desk = substr($desk, 0, strpos($desk, "\n}\n"));
 ok(strpos($desk, 'bms-phone-bar') === false && strpos($desk, '#0b5ed7') === false, 'desktop block untouched');
