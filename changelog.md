@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-13 — Smart BMS phones: top bar logo no longer cut; long company name fits
+- Files: assets/css/bms-sidebar.css, tests/test_bms_phone_header_cli.php
+- Cause: on phones the logo link was allowed to shrink and hid what overflowed, so a long company name (scrolling text) squeezed it and the logo showed only half.
+- Phones (below 768px), full BMS only: the logo keeps its full size; the company name sits beside it on up to two lines and ends with "…" if longer (no scrolling text); date and location are stacked on the right in small text.
+- Tablets (768–991px): logo full size, the name beside it ends with "…", date and location stacked.
+- Desktop and Smart POS unchanged (every rule needs body.bms-layout-side and a width below 992px). No database change.
+
 ## 2026-12-13 — Settings > Admin > Backup opens at once (the daily backup no longer runs while the page loads)
 - Files: app/constant/settings/backup_restore.php, api/backup_actions.php, core/backup.php, lang/sw.php, tests/test_backup_page_fast_open_cli.php (new), tests/test_backup_zip_cli.php, tests/test_backup_isolation_cli.php, tests/test_backup_retention_cli.php, .github/workflows/php-lint.yml
 - Cause: when no daily backup had been made in 24 h (always the case on a server without the scheduled backup, e.g. WAMP), opening the page first made a full backup (whole database dumped row by row + every uploaded file zipped) and only then showed the page. If that backup failed, nothing recorded the try, so every open made the whole backup again. The page also read the database size from information_schema before showing, and the request held the PHP session lock, so other BMS tabs waited too.
