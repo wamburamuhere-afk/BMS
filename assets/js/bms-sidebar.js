@@ -93,6 +93,7 @@
         if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
         // Account pages listed in the drawer for phones only (header.php .bms-acct-phone): not part of the desktop menu.
         if (desktop.matches && a.closest('.bms-acct-phone')) return;
+        if (a.closest('.bms-acct-logout')) return;                         // Logout is not a page to search or pin
         var li = a.closest('#navbarNav ul.me-auto > .nav-item');
         var tg = li && li.querySelector(':scope > .dropdown-toggle');
         var icon = a.querySelector('i') || (li && li.querySelector(':scope > .nav-link > i'));

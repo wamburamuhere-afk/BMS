@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-13 — Smart BMS phone menu: language and Logout scroll at the end of the menu; the menu reaches the screen bottom
+- Files: header.php, assets/css/bms-sidebar.css, assets/js/bms-sidebar.js, tests/test_sidebar_nav_cli.php, tests/test_header_nav_menu_cli.php
+- Phones and tablets (below 992px), full BMS only: the fixed row at the bottom of the menu drawer (EN/SW and Logout) is removed. Both are now the last rows of the scrolling menu, under My Account: "Language" with the current EN/SW on the right (tap to switch), then a red Logout after a thin line.
+- The drawer stopped about 110px above the screen bottom, so the page showed under it. Cause: an older phone rule in header.php caps .navbar-collapse at 100vh - 110px. The drawer now lifts that cap and runs from the top to the bottom of the screen, with room for the phone's home bar.
+- Logout is not offered in the menu search or as a pin. The EN/SW and Logout buttons in the row under the top bar stay as they are.
+- Desktop unchanged (all CSS inside the phone media query; the new rows are hidden on desktop). Smart POS unchanged: it never prints the side menu or loads bms-sidebar.css. No database change.
+
 ## 2026-12-13 — Smart BMS phones: top bar as Smart POS (logo, date, location), with ☰, EN/SW and Logout in the row under it
 - Files: header.php, assets/css/bms-sidebar.css, tests/test_bms_phone_header_cli.php (new), .github/workflows/php-lint.yml
 - Phones and tablets (below 992px), full BMS only: the top bar is now the blue Smart POS bar with the company logo, company name, date and location (before: a white bar with ☰, logo and name, no date or location).
