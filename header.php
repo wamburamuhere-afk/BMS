@@ -2010,21 +2010,8 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php if ($_set_sys_visible): ?>
                                 <li><h6 class="dropdown-header"><?= t('System Configuration') ?></h6></li>
                                 <?php if (isAdmin()): ?>
-                                <?php
-                                // Phones/tablets (full BMS, side menu drawer): every Settings › Admin page is listed right here, in
-                                // place of "Admin" and of the "All settings" card those pages show on desktop (bms-sidebar.css shows
-                                // .bms-sa-phone only below 992px, and hides .bms-sa-desk there). Desktop menus are unchanged.
-                                $__sa_phone = $__bms_side;
-                                if ($__sa_phone) { require_once __DIR__ . '/includes/settings_admin_nav.php'; $__sa_groups = settingsAdminNavGroups(); }
-                                ?>
-                                <li<?= $__sa_phone ? ' class="bms-sa-desk"' : '' ?>><a class="dropdown-item" href="<?= getUrl('system_settings') ?>"><i class="bi bi-gear"></i> <?= t('Admin') ?></a></li>
-                                <?php if ($__sa_phone): foreach ($__sa_groups as $__gi => [$__sa_g, $__sa_items]): ?>
-                                <?php if ($__gi > 0): ?><li class="bms-sa-phone"><h6 class="dropdown-header"><?= htmlspecialchars($__sa_g) ?></h6></li><?php endif; ?>
-                                <?php foreach ($__sa_items as $__sa_it): $__sa_href = isset($__sa_it['tab']) ? getUrl('system_settings') . '#tab-' . $__sa_it['tab'] : getUrl($__sa_it['key']); ?>
-                                <li class="bms-sa-phone"><a class="dropdown-item" href="<?= htmlspecialchars($__sa_href) ?>" data-sa-key="<?= htmlspecialchars($__sa_it['key']) ?>"><i class="bi <?= htmlspecialchars($__sa_it['icon']) ?>"></i> <?= htmlspecialchars($__sa_it['title']) ?></a></li>
-                                <?php endforeach; endforeach; ?>
-                                <?php if (($__rf && canView('warehouses')) || canView('pos_config_settings') || $_set_color_visible): ?><li class="bms-sa-phone"><h6 class="dropdown-header"><?= t('More settings') ?></h6></li><?php endif; ?>
-                                <?php endif; ?>
+                                <?php // Phones too (2026-12-13): "Admin" opens System Settings, whose "All settings" bar lists every admin page, as on desktop. ?>
+                                <li><a class="dropdown-item" href="<?= getUrl('system_settings') ?>"><i class="bi bi-gear"></i> <?= t('Admin') ?></a></li>
                                 <?php endif; ?>
                                 <?php if ($__rf && canView('warehouses')): ?><li><a class="dropdown-item" href="<?= getUrl('warehouses') ?>"><i class="bi bi-shop"></i> <?= wLabel('Warehouses', 'Shops') ?></a></li><?php endif; ?>
                                 <?php if (canView('pos_config_settings')): ?><li><a class="dropdown-item" href="<?= getUrl('pos_config_settings') ?>"><i class="bi bi-cart"></i> <?= wLabel('POS Settings', 'Selling Settings') ?></a></li><?php endif; ?>
@@ -2032,6 +2019,15 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                 <?php endif; ?>
                             </ul>
                         </li>
+                        <?php endif; ?>
+                        <?php if ($__bms_side): ?>
+                        <?php // Phones/tablets (side menu drawer): the account pages scroll with the rest of the menu; only the
+                              // language switch and Logout stay fixed at the bottom (bms-sidebar.css). Hidden on desktop. ?>
+                        <?php if (!empty($_SESSION['employee_id'])): ?>
+                        <li class="nav-item bms-acct-phone"><a class="nav-link" href="<?= getUrl('my_hr') ?>"><i class="bi bi-person-workspace"></i> <?= t('My HR') ?></a></li>
+                        <?php endif; ?>
+                        <li class="nav-item bms-acct-phone"><a class="nav-link" href="<?= getUrl('my_settings') ?>"><i class="bi bi-person-gear"></i> <?= t('My Profile & Settings') ?></a></li>
+                        <li class="nav-item bms-acct-phone"><a class="nav-link" href="<?= getUrl('help') ?>"><i class="bi bi-question-circle"></i> <?= t('Help') ?></a></li>
                         <?php endif; ?>
                     </ul>
 
@@ -2061,11 +2057,11 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                                     <div class="text-muted" style="font-size:0.72rem;text-transform:uppercase;"><?= htmlspecialchars(t($user_role)) ?></div>
                                 </li>
                                 <?php if (!empty($_SESSION['employee_id'])): // ESS "My HR" — only for users linked to an employee (D24) ?>
-                                <li><a class="dropdown-item py-2" href="<?= getUrl('my_hr') ?>"><i class="bi bi-person-workspace me-2"></i> <?= t('My HR') ?></a></li>
+                                <li class="bms-acct-move"><a class="dropdown-item py-2" href="<?= getUrl('my_hr') ?>"><i class="bi bi-person-workspace me-2"></i> <?= t('My HR') ?></a></li>
                                 <?php endif; ?>
-                                <li><a class="dropdown-item py-2" href="<?= getUrl('my_settings') ?>"><i class="bi bi-person-gear me-2"></i> <?= t('My Profile & Settings') ?></a></li>
+                                <li class="bms-acct-move"><a class="dropdown-item py-2" href="<?= getUrl('my_settings') ?>"><i class="bi bi-person-gear me-2"></i> <?= t('My Profile & Settings') ?></a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item py-2" href="<?= getUrl('help') ?>"><i class="bi bi-question-circle me-2"></i> <?= t('Help') ?></a></li>
+                                <li class="bms-acct-move"><a class="dropdown-item py-2" href="<?= getUrl('help') ?>"><i class="bi bi-question-circle me-2"></i> <?= t('Help') ?></a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item py-2 text-danger fw-bold" href="<?= getUrl('logout') ?>"><i class="bi bi-box-arrow-right me-2"></i> <?= t('Logout') ?></a></li>
                             </ul>
@@ -2485,7 +2481,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
         'i18n' => [
             'pinned' => t('Pinned'), 'more' => t('More'), 'pin' => t('Pin to the top'), 'unpin' => t('Unpin'),
             'results' => t('results'), 'none' => t('No page matches.'), 'fold' => t('Fold menu to icons'), 'unfold' => t('Open the menu'),
-            'pinHint' => t('Hover a page and tap ☆ to pin it here.'), 'open' => t('Open them'),
+            'pinHint' => t('Hover a page and tap ☆ to pin it here.'), 'open' => t('Open them'), 'account' => t('My Account'),
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     </script>

@@ -1,7 +1,8 @@
 /*
  * BMS side menu — behaviour for the layout in assets/css/bms-sidebar.css (Company Profile › Appearance).
  * Works on the header's own menu markup, so it never shows a page the user cannot open.
- *   sections   : groups are filed under Overview · Sell · Buy & stock · Money · People & work · Insights · System
+ *   sections   : groups are filed under Overview · Sell · Buy & stock · Money · People & work · Insights · System;
+ *                a "Top bar" company's phones keep the top bar's own order instead, plus My Account at the end
  *   accordions : a group opens under itself (no floating dropdown); the open page's group opens by itself
  *   search     : filters every page in the menu (Ctrl/⌘ K)
  *   pins       : ☆ on a page pins it to the top — per person, this browser; only pages still in the menu show
@@ -49,8 +50,14 @@
     });
 
     // ── 2. sections ──
+    // A "Top bar" company's phones (body.bms-side-phone) keep the desktop top bar's own order (Core, Finance, …)
+    // with no section titles, so the menu reads the same on a phone as on the computer. A "Side menu" company
+    // keeps the sections its desktop sidebar shows.
+    var sectioned = !body.classList.contains('bms-side-phone');
+    var acct = groups.filter(function (li) { return li.classList.contains('bms-acct-phone'); });   // account pages, phones only
+    groups = groups.filter(function (li) { return !li.classList.contains('bms-acct-phone'); });
     var bySection = {};
-    (CFG.sections || []).forEach(function (s, i) { (s.groups || []).forEach(function (g) { bySection[g] = i; }); });
+    if (sectioned) (CFG.sections || []).forEach(function (s, i) { (s.groups || []).forEach(function (g) { bySection[g] = i; }); });
     var buckets = (CFG.sections || []).map(function () { return []; });
     var rest = [];
     groups.forEach(function (li) {
@@ -68,8 +75,14 @@
         frag.appendChild(el('li', 'bms-sb-rule'));
         items.forEach(function (li) { frag.appendChild(li); });
     };
-    (CFG.sections || []).forEach(function (s, i) { addSection(s.title, buckets[i]); });
-    addSection(T.more || 'More', rest);
+    if (sectioned) {
+        (CFG.sections || []).forEach(function (s, i) { addSection(s.title, buckets[i]); });
+        addSection(T.more || 'More', rest);
+    } else {
+        rest.forEach(function (li) { frag.appendChild(li); });
+    }
+    if (!desktop.matches) addSection(T.account || 'My Account', acct);
+    else acct.forEach(function (li) { frag.appendChild(li); });           // hidden on desktop (bms-sidebar.css)
     list.appendChild(frag);
 
     // ── 3. index of every page in the menu ──
@@ -78,9 +91,8 @@
     items.forEach(function (a) {
         var href = a.getAttribute('href');
         if (!href || href === '#' || href.indexOf('javascript:') === 0) return;
-        // Settings › Admin pages listed for phones only (header.php .bms-sa-phone): not part of the desktop menu.
-        if (desktop.matches && a.closest('.bms-sa-phone')) return;
-        if (!desktop.matches && a.closest('.bms-sa-desk')) return;
+        // Account pages listed in the drawer for phones only (header.php .bms-acct-phone): not part of the desktop menu.
+        if (desktop.matches && a.closest('.bms-acct-phone')) return;
         var li = a.closest('#navbarNav ul.me-auto > .nav-item');
         var tg = li && li.querySelector(':scope > .dropdown-toggle');
         var icon = a.querySelector('i') || (li && li.querySelector(':scope > .nav-link > i'));
@@ -91,11 +103,10 @@
     var here = location.pathname.replace(/\/+$/, '');
     var hit = null;
     pages.forEach(function (p) { if (p.path === here && (!hit || p.a.classList.contains('dropdown-item'))) hit = p; });
-    // Several entries can share one page (System Settings' General / Email / Security tabs): the one naming
-    // this #tab wins, else the first of them (General).
-    var samePage = pages.filter(function (p) { return p.path === here && p.a.closest('.bms-sa-phone'); });
-    if (samePage.length > 1) {
-        hit = samePage.filter(function (p) { return location.hash && p.a.hash === location.hash; })[0] || samePage[0];
+    // A Settings › Admin page (it carries the "All settings" list, includes/settings_admin_nav.php): Settings › Admin
+    // is the open entry, so the menu opens on it as it does for System Settings itself.
+    if (!hit && document.getElementById('saDrawer')) {
+        pages.forEach(function (p) { if (!hit && p.li && p.li.getAttribute('data-nav-group') === 'adminDropdown' && /\/system_settings$/.test(p.path)) hit = p; });
     }
     if (hit) {
         hit.a.classList.add('bms-active');
