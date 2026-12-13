@@ -294,6 +294,7 @@ $(document).ready(function() {
     logReportAction('Viewed Compliance Management', 'User viewed the compliance documents dashboard');
 
     const table = $('#complianceTable').DataTable({
+        pageLength: 25,   // start with what the page's "Show" select says
         processing: true,
         serverSide: true,
         ajax: {

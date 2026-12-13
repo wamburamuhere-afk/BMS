@@ -562,6 +562,7 @@ $(document).ready(function() {
     };
 
     const table = dtDocs = $('#documentsTable').DataTable({
+        pageLength: 25,   // start with what the page's "Show" select says
         responsive: true,
         serverSide: true,
         processing: true,
