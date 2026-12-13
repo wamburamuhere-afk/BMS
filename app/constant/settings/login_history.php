@@ -31,6 +31,13 @@ $countries = $pdo->query("
     WHERE country IS NOT NULL AND country != '' AND country != 'Local'
     ORDER BY country ASC
 ")->fetchAll(PDO::FETCH_COLUMN);
+// Plus the countries of device positions (core/geo_area.php), once migrated.
+try {
+    $countries = array_values(array_unique(array_merge($countries, $pdo->query(
+        "SELECT DISTINCT precise_country FROM user_sessions WHERE precise_country IS NOT NULL AND precise_country != ''"
+    )->fetchAll(PDO::FETCH_COLUMN))));
+    sort($countries);
+} catch (PDOException $e) { /* area columns not migrated yet */ }
 
 // Summary stats — always "today", unaffected by the table's own filters (same
 // as the reference implementation this page matches: these are a snapshot of
@@ -101,7 +108,7 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
          admin never misreads what these numbers mean. -->
     <div class="alert alert-light border small mb-4" style="border-radius:10px;">
         <div class="mb-1"><i class="bi bi-info-circle me-1"></i><?= t('A session ends when the person signs out, or after') ?> <strong><?= t('30 minutes') ?></strong> <?= t('without activity (matching the POS terminal timeout). Nothing runs at the exact moment a session goes idle, so an') ?> <strong><?= t('Expired') ?></strong> <?= t('row shows when the person was') ?> <strong><?= t('last seen') ?></strong> — <?= t('not a logout time, which was never observed. Duration is measured to that same last-seen moment, and ticks live for anyone signed in right now.') ?></div>
-        <div class="mb-1"><i class="bi bi-geo-alt me-1"></i><strong><?= t('Approximate') ?></strong> <?= t('location is inferred from the IP address — city-level at best, and on mobile networks it can report the carrier\'s city rather than the person\'s.') ?> <strong><?= t('Precise') ?></strong> <?= t('means the browser reported its actual position and the person\'s device permission prompt was accepted — the only source accurate to street level, shown with its accuracy radius.') ?></div>
+        <div class="mb-1"><i class="bi bi-geo-alt me-1"></i><strong><?= t('Approximate') ?></strong> <?= t('location is inferred from the IP address — city-level at best, and on mobile networks it can report the carrier\'s city rather than the person\'s.') ?> <strong><?= t('Precise') ?></strong> <?= t('means the browser reported its actual position and the person\'s device permission prompt was accepted — the only source accurate to street level, shown with its accuracy radius.') ?> <?= t('Its district and region are named from the official boundaries kept in the system (nothing is sent out), with a map link; the IP location then follows as "Network".') ?></div>
         <div class="mb-0"><i class="bi bi-exclamation-triangle me-1"></i><strong><?= t('Unfamiliar') ?></strong> <?= t('flags a login the first time a user has ever signed in from that country + device combination — a prompt to look closer, nothing more. It never blocks or restricts anything by itself.') ?> <strong><?= t('Block Account') ?></strong> <?= t("is always a deliberate, manual admin action from the row's own menu: it signs the account out immediately and refuses its next login until an admin activates it") ?> <?= t('again from here or Settings > Users.') ?></div>
         <div class="mb-0 mt-1"><i class="bi bi-people me-1"></i><?= t('Signing in again while an earlier session for the same account is still open no longer force-ends that earlier one — an admin is emailed, and both rows stay') ?> <strong><?= t('Active') ?></strong> <?= t('here side by side until an admin reviews them and uses') ?> <strong><?= t('End Session') ?></strong> <?= t('on whichever shouldn\'t be there.') ?></div>
     </div>
@@ -313,8 +320,24 @@ function tzFormat(tz) {
     return city + (area ? ` (${area})` : '');
 }
 
-function locLine1(r) { return r.city || '—'; }
-function locLine2(r) { return [r.region, r.country].filter(Boolean).join(', '); }
+// A device position named to its district/region (core/geo_area.php) is shown
+// first; the IP lookup's city — often the network operator's, not the
+// person's — then follows as "Network". Without a named area, the IP location.
+function hasArea(r) { return r.location_source === 'precise' && !!r.precise_region; }
+function locLine1(r) { return hasArea(r) ? (r.precise_district || r.precise_region) : (r.city || '—'); }
+function locLine2(r) {
+    if (hasArea(r)) return [r.precise_district ? r.precise_region : '', r.precise_country].filter(Boolean).join(', ');
+    return [r.region, r.country].filter(Boolean).join(', ');
+}
+function networkLine(r) {
+    if (!hasArea(r) || !r.city || r.city === 'Local') return '';
+    return [r.city, r.region, r.country].filter(Boolean).join(', ');
+}
+function mapLink(r) {
+    if (r.location_source !== 'precise' || r.precise_lat === null || r.precise_lng === null) return '';
+    const lat = Number(r.precise_lat).toFixed(5), lng = Number(r.precise_lng).toFixed(5);
+    return `<a class="small text-decoration-none" target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/?mlat=${lat}&mlon=${lng}#map=16/${lat}/${lng}"><i class="bi bi-map me-1"></i>${<?= tj('View on map') ?>}</a>`;
+}
 function ispLine(r)  { return [r.isp, r.org].filter(Boolean).join(' / ') || '—'; }
 
 // The 5 "today" stat cards are rendered server-side once, at page load — a
@@ -383,11 +406,15 @@ function unfamiliarBadge(r) {
 function renderLocDevice(r) {
     const l1  = safeOutput(locLine1(r));
     const l2  = safeOutput(locLine2(r));
+    const net = safeOutput(networkLine(r));
+    const map = mapLink(r);
     const dev = safeOutput(r.device || '—');
     const tz  = tzFormat(r.timezone);
     return `
         <div class="fw-semibold small">${l1}</div>
         ${l2 ? `<div class="text-muted small">${l2}</div>` : ''}
+        ${map ? `<div>${map}</div>` : ''}
+        ${net ? `<div class="text-muted" style="font-size:.75rem" title="${<?= tj('From the IP address — often the network operator\'s city, not the person\'s') ?>.replace(/"/g,'&quot;')}"><i class="bi bi-wifi me-1"></i>${<?= tj('Network') ?>}: ${net}</div>` : ''}
         <div class="text-muted small">${deviceIcon(r.device_type)}${dev}</div>
         ${tz ? `<div class="text-muted" style="font-size:.75rem"><i class="bi bi-clock me-1"></i>${safeOutput(tz)}</div>` : ''}
         <div class="mt-1">${locationBadge(r)}</div>`;
