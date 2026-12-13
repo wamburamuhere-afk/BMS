@@ -33,6 +33,20 @@ if (!function_exists('aiAppSecret')) {
         $file = __DIR__ . '/../includes/ai_app_secret.php';
 
         if (is_file($file)) {
+            // The file is made by the web server (0600). A command-line run as another user (the
+            // deploy's SSH user) cannot read it: require_once then died with "Permission denied"
+            // and the tenant-migration failure email never went (deploy of 2026-12-13). Say why,
+            // as an exception the caller can catch. Never fall through to making a new secret or
+            // the derived key: either would be a different key from the one that encrypted the
+            // stored secrets, so nothing could be decrypted and anything saved would be lost.
+            if (!is_readable($file)) {
+                $who = function_exists('posix_geteuid') && function_exists('posix_getpwuid')
+                    ? (string)(posix_getpwuid(posix_geteuid())['name'] ?? '') : '';
+                throw new RuntimeException(
+                    'includes/ai_app_secret.php exists but is not readable' . ($who !== '' ? " by user '$who'" : '')
+                    . '. Give that user read access (deploy.yml does this on every deploy: group = the SSH user, mode 0640).'
+                );
+            }
             require_once $file;
             if (defined('AI_APP_SECRET') && strlen((string)AI_APP_SECRET) === 64) {
                 return $key = hex2bin(AI_APP_SECRET);

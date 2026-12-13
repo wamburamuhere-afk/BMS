@@ -193,6 +193,16 @@ jobs:
     name: Deploy to Production Servers
     needs: test
     runs-on: ubuntu-latest
+    # ONE DEPLOY AT A TIME (2026-12-13). Two merges to main a minute apart started two runs whose
+    # deploy jobs overlapped on the same server: both ran `git fetch origin main` in
+    # demo.bjptechnologies.co.tz at the same moment, one failed with "cannot lock ref
+    # 'refs/remotes/origin/main'", and both ran the tenant migrations against the same company
+    # databases at once. A later deploy now waits for the running one to finish. Never cancel a
+    # running deploy (it could stop half-way through migrations); a waiting one may be replaced by
+    # a newer one, which is fine because every deploy fetches the newest main anyway.
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
 
     steps:
       - name: Deploy to server
@@ -265,6 +275,14 @@ jobs:
           # make that a no-op-shaped success, not a failure the guard needs to
           # catch.
           #
+          # APP SECRET READABLE BY THE DEPLOY USER, RIGHT BEFORE TENANT MIGRATIONS (2026-12-13).
+          # includes/ai_app_secret.php is made by the web server with mode 0600, so the SSH user
+          # could not read it, and the tenant-migration failure email (which decrypts the SMTP
+          # password with it) died with "Permission denied". The owner is left as it is, so the
+          # web server keeps reading it; the group becomes the SSH user's own group with read
+          # only (0640), nothing for anyone else. Skipped when the file does not exist yet.
+          # Guarded with `|| echo` — a permission problem must never stop a deploy.
+          #
           # TENANT MIGRATIONS RUN NEXT, AND MAY NEVER ABORT THE DEPLOY.
           # `php core/tenant_migration_runner.php` applies migrations/tenant/ to
           # each tenant database. It is deliberately the last migration step per
@@ -323,7 +341,7 @@ jobs:
             BACKUP_OFFSET=0
             reload_fpm() { for s in $(systemctl list-units --type=service --state=active --plain --no-legend 'php*-fpm.service' | awk '{print $1}'); do sudo systemctl reload "$s" || echo "⚠️  $s reload failed — BMS may serve pre-deploy PHP (stale opcache). Run: sudo systemctl reload $s"; done; }
             UPLOAD_DIRS="parties/customers parties/suppliers parties/sub_contractors system/backups hr/employees hr/leaves procurement/purchase_returns procurement/delivery_notes products projects/inspections projects/scopes projects/contracts projects/reports finance/grn finance/vouchers finance/purchase_orders finance/invoices finance/petty_cash finance/customer_lpos loans signatures documents document_library document_templates compliance inspections tenders/submissions tenders/evaluation tenders/awards petty_cash purchase_orders"
-            for h in $HOSTS; do echo "────── Deploying to $h ──────"; cd "/var/www/$h/public_html"; git fetch origin main; git reset --hard origin/main; for d in $UPLOAD_DIRS; do sudo mkdir -p "uploads/$d"; done; sudo chmod -R 777 uploads/ 2>/dev/null || true; { sudo chown "$(id -un):www-data" backups && sudo chgrp -R www-data backups && sudo chmod 2770 backups && sudo find backups -mindepth 1 -type d -exec chmod 2770 {} + && sudo find backups -mindepth 1 -type f -exec chmod 0660 {} + ; } || echo "⚠️  Could not tighten backups/ permissions on $h — backups still work; re-run by hand: sudo chown \$(id -un):www-data backups && sudo chmod 2770 backups"; php migrations/runner.php; sudo systemctl reload apache2 || echo "⚠️  Apache reload failed on $h"; reload_fpm; php scripts/setup_control_db.php || echo "⚠️  CONTROL DB SETUP REPORTED FAILURES on $h — the app deploy still succeeded. Inspect the log above, then re-run by hand: php scripts/setup_control_db.php"; php core/tenant_migration_runner.php || echo "⚠️  TENANT MIGRATIONS REPORTED FAILURES on $h — the app deploy still succeeded. Inspect migrations/tenant_deploy.log and the tenant_migration_log table, then re-run: php core/tenant_migration_runner.php --tenant=<id>"; sudo php scripts/install_backup_cron.php --host="$h" --offset="$BACKUP_OFFSET" || echo "⚠️  BACKUP SCHEDULE NOT INSTALLED on $h — the app deploy still succeeded. Re-run by hand: sudo php scripts/install_backup_cron.php --host=$h --offset=$BACKUP_OFFSET"; BACKUP_OFFSET=$((BACKUP_OFFSET + 30)); done
+            for h in $HOSTS; do echo "────── Deploying to $h ──────"; cd "/var/www/$h/public_html"; git fetch origin main; git reset --hard origin/main; for d in $UPLOAD_DIRS; do sudo mkdir -p "uploads/$d"; done; sudo chmod -R 777 uploads/ 2>/dev/null || true; { sudo chown "$(id -un):www-data" backups && sudo chgrp -R www-data backups && sudo chmod 2770 backups && sudo find backups -mindepth 1 -type d -exec chmod 2770 {} + && sudo find backups -mindepth 1 -type f -exec chmod 0660 {} + ; } || echo "⚠️  Could not tighten backups/ permissions on $h — backups still work; re-run by hand: sudo chown \$(id -un):www-data backups && sudo chmod 2770 backups"; php migrations/runner.php; sudo systemctl reload apache2 || echo "⚠️  Apache reload failed on $h"; reload_fpm; php scripts/setup_control_db.php || echo "⚠️  CONTROL DB SETUP REPORTED FAILURES on $h — the app deploy still succeeded. Inspect the log above, then re-run by hand: php scripts/setup_control_db.php"; { [ ! -f includes/ai_app_secret.php ] || { sudo chgrp "$(id -gn)" includes/ai_app_secret.php && sudo chmod 0640 includes/ai_app_secret.php ; } ; } || echo "⚠️  Could not let $(id -un) read includes/ai_app_secret.php on $h — failure alert emails may not send. Re-run by hand: sudo chgrp \$(id -gn) includes/ai_app_secret.php && sudo chmod 0640 includes/ai_app_secret.php"; php core/tenant_migration_runner.php || echo "⚠️  TENANT MIGRATIONS REPORTED FAILURES on $h — the app deploy still succeeded. Inspect migrations/tenant_deploy.log and the tenant_migration_log table, then re-run: php core/tenant_migration_runner.php --tenant=<id>"; sudo php scripts/install_backup_cron.php --host="$h" --offset="$BACKUP_OFFSET" || echo "⚠️  BACKUP SCHEDULE NOT INSTALLED on $h — the app deploy still succeeded. Re-run by hand: sudo php scripts/install_backup_cron.php --host=$h --offset=$BACKUP_OFFSET"; BACKUP_OFFSET=$((BACKUP_OFFSET + 30)); done
             sudo systemctl reload apache2 || echo "⚠️  Apache reload failed — some workers may keep serving pre-deploy PHP (stale opcache) until the next manual reload or worker recycle. Run: sudo systemctl reload apache2"
             reload_fpm
             echo "BMS deployed at $(date)"
