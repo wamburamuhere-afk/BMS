@@ -334,4 +334,41 @@
         min-width: 0 !important;
         max-width: 100% !important;
     }
+
+    /* Page header (title | buttons), marked .bms-page-head by bms-mobile-tables.js:
+       title on top, buttons underneath on full-width rows, nothing wider than the screen. */
+    .bms-page-head {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        flex-wrap: nowrap !important;
+        gap: .75rem !important;
+        max-width: 100%;
+    }
+    .bms-page-head > * { min-width: 0; max-width: 100%; margin-left: 0 !important; margin-right: 0 !important; }
+    .bms-page-head-title { width: 100%; }
+    .bms-page-head-title h1,
+    .bms-page-head-title .h1 { font-size: 1.5rem; overflow-wrap: anywhere; }
+    .bms-page-head-actions,
+    .bms-page-head-actions > .d-flex {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: .5rem !important;
+        width: 100%;
+        justify-content: stretch;
+    }
+    .bms-page-head-actions > *,
+    .bms-page-head-actions > .d-flex > * { flex: 1 1 auto; min-width: 0; margin: 0 !important; }
+    .bms-page-head-actions .btn {
+        white-space: nowrap;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .bms-page-head-actions > .btn,
+    .bms-page-head-actions > .d-flex > .btn,
+    .bms-page-head-actions > .dropdown > .btn { width: 100%; }
+
+    /* Phone list: "Show" bar above the cards, page buttons under them. */
+    .bms-phone-len-bar,
+    .bms-phone-pager { max-width: 100%; }
 }

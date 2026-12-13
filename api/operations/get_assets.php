@@ -33,7 +33,11 @@ try {
     $category    = $_GET['category'] ?? '';
     $status      = $_GET['status'] ?? '';
     $location    = $_GET['location'] ?? '';
-    $search_term = $_GET['search_term'] ?? '';
+    $search_term = trim((string) ($_GET['search_term'] ?? ''));
+    // Phone card view searches through DataTables (search[value]); use it when the page's own box is empty.
+    if ($search_term === '' && isset($_GET['search']['value']) && is_string($_GET['search']['value'])) {
+        $search_term = trim($_GET['search']['value']);
+    }
 
     $where  = ["a.status != 'deleted'"];
     $params = [];
