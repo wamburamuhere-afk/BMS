@@ -225,3 +225,6 @@ jobs:
 
       - name: Project details page opens with the summary, tab lists load after (same data)
         run: php tests/test_project_view_tab_loading_cli.php
+
+      - name: Project details page hides Financial Summary and Budget Analysis for now
+        run: php tests/test_project_view_hide_financial_reports_cli.php
