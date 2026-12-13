@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-13 — Settings > Admin > Backup opens at once (the daily backup no longer runs while the page loads)
+- Files: app/constant/settings/backup_restore.php, api/backup_actions.php, core/backup.php, lang/sw.php, tests/test_backup_page_fast_open_cli.php (new), tests/test_backup_zip_cli.php, tests/test_backup_isolation_cli.php, tests/test_backup_retention_cli.php, .github/workflows/php-lint.yml
+- Cause: when no daily backup had been made in 24 h (always the case on a server without the scheduled backup, e.g. WAMP), opening the page first made a full backup (whole database dumped row by row + every uploaded file zipped) and only then showed the page. If that backup failed, nothing recorded the try, so every open made the whole backup again. The page also read the database size from information_schema before showing, and the request held the PHP session lock, so other BMS tabs waited too.
+- Now the page only checks two small marker files. When the daily backup is due, the browser starts it through api/backup_actions.php (action auto_backup) after the page is on screen, with a note at the top ("Making today's automatic backup in the background…", then the file name or the reason it failed). A failed try is recorded in .last_auto_attempt and retried after an hour, not on every open; a lock stops two admins starting it together. The database size badge is filled the same way (action db_size).
+- create_backup, auto_backup and db_size release the session lock before working, so other pages stay usable during a backup.
+- Unchanged: what the daily backup contains (full ZIP, retention), the scheduled backup (cron/backup_all_tenants.php still writes .last_auto_backup), restore, delete, download. No database change.
+
 ## 2026-12-13 — Smart BMS phones: top bar as Smart POS (logo, date, location), with ☰, EN/SW and Logout in the row under it
 - Files: header.php, assets/css/bms-sidebar.css, tests/test_bms_phone_header_cli.php (new), .github/workflows/php-lint.yml
 - Phones and tablets (below 992px), full BMS only: the top bar is now the blue Smart POS bar with the company logo, company name, date and location (before: a white bar with ☰, logo and name, no date or location).

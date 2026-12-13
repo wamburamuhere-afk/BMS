@@ -205,7 +205,8 @@ ok(is_file($dir . $ancient), 'a target whose backup failed keeps its old files (
 
 $src = fn($f) => file_get_contents("$root/$f");
 ok(str_contains($src('core/tenant_backups.php'), 'bms_apply_retention($t[\'dir\'])'), 'the scheduled run applies retention per target');
-ok(str_contains($src('app/constant/settings/backup_restore.php'), 'bms_apply_retention($backupsDir)'), "the Backup page's daily fallback uses the same policy");
+// The page's daily fallback now runs after the page opens, through bms_run_auto_backup().
+ok(preg_match('/function bms_run_auto_backup\b.*?bms_apply_retention\(\$dir\)/s', $src('core/backup.php')) === 1, "the Backup page's daily fallback uses the same policy");
 ok(str_contains($src('cron/auto_backup.php'), 'bms_apply_retention($backupsDir)'), 'cron/auto_backup.php uses the same policy');
 $all = '';
 foreach (['core/backup.php', 'core/tenant_backups.php', 'app/constant/settings/backup_restore.php', 'cron/auto_backup.php', 'api/backup_actions.php'] as $f) $all .= $src($f);

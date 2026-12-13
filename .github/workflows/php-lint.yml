@@ -210,3 +210,6 @@ jobs:
 
       - name: Smart BMS phone header as Smart POS
         run: php tests/test_bms_phone_header_cli.php
+
+      - name: Backup page opens without running a backup
+        run: php tests/test_backup_page_fast_open_cli.php

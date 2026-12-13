@@ -26,49 +26,18 @@ if (!isAdmin()) {
 require_once __DIR__ . '/../../../core/tenant_bootstrap.php';
 $backupsDir = bmsBackupDir();
 
-$autoBackupNotice = '';
-
-// ── Auto daily backup (fallback to the cron) ─────────────────────
-// Fires when an admin opens this page and a day has passed since the last
-// auto backup. The authoritative scheduled backup is cron/auto_backup.php
-// (Task Scheduler / crontab at 00:00); this is a best-effort safety net for
-// servers where the cron isn't configured. Creates a full ZIP (DB + uploads/)
-// so the auto backup is also a complete restore point.
-function runAutoBackup($pdo, $backupsDir) {
-    $markerFile = $backupsDir . '.last_auto_backup';
-    $lastRun = file_exists($markerFile) ? (int)file_get_contents($markerFile) : 0;
-    if ((time() - $lastRun) < 86400) return null;
-
-    $filename = 'auto_backup_' . date('Y-m-d_H-i-s') . '.zip';
-    $filepath = $backupsDir . $filename;
-    $uploadsDir = defined('ROOT_DIR') ? ROOT_DIR . '/uploads' : dirname(__DIR__, 3) . '/uploads';
-    try {
-        bms_write_zip_backup($pdo, $filepath, $uploadsDir, bmsTenantPathPrefix());
-        file_put_contents($markerFile, time());
-        bms_apply_retention($backupsDir);
-        return $filename;
-    } catch (Exception $e) {
-        if (file_exists($filepath)) @unlink($filepath);
-        error_log("Auto backup failed: " . $e->getMessage());
-        return null;
-    }
-}
-
-function getDatabaseSize($pdo) {
-    try {
-        $stmt = $pdo->prepare("SELECT ROUND(SUM(data_length + index_length) / 1024 / 1024, 2) AS size_mb
-            FROM information_schema.TABLES WHERE table_schema = ? GROUP BY table_schema");
-        // bmsCurrentDbName(), not DB_NAME — on a tenant request the constant is
-        // the MAIN database, so this reported someone else's size (and, for a
-        // least-privileged tenant user, simply zero).
-        $stmt->execute([bmsCurrentDbName()]);
-        $result = $stmt->fetch(PDO::FETCH_ASSOC);
-        return $result ? $result['size_mb'] : 0;
-    } catch (Exception $e) { return 0; }
-}
-
-$autoResult = runAutoBackup($pdo, $backupsDir);
-if ($autoResult) $autoBackupNotice = $autoResult;
+// ── Nothing heavy runs while this page loads ─────────────────────
+// This page used to make the once-a-day fallback backup (full ZIP: database +
+// uploads/) and read the database size from information_schema BEFORE sending
+// anything to the browser, holding the PHP session lock the whole time. On a
+// server without the scheduled backup that made the first open of each day as
+// slow as a full backup, and every open slow while the backup kept failing.
+// Now the page only checks whether the daily backup is due (two small file
+// reads); the browser then asks api/backup_actions.php to run it and to report
+// the database size of bmsCurrentDbName() — the database this request owns —
+// after the page is already on screen. The authoritative scheduled backup is
+// still cron/backup_all_tenants.php.
+$autoBackupDue = bms_auto_backup_due($backupsDir);
 
 // CSRF — page relies on the global CSRF_TOKEN exposed by header.php (§21).
 // The legacy per-page generateCsrfToken() was removed because the JS below
@@ -78,7 +47,6 @@ $sqlBackups = glob($backupsDir . '*.sql') ?: [];
 $zipBackups = glob($backupsDir . '*.zip') ?: [];
 $backups    = array_filter(array_merge($sqlBackups, $zipBackups), 'is_file');
 rsort($backups);
-$dbSize  = getDatabaseSize($pdo);
 $apiUrl  = getUrl('api/backup_actions.php');
 ?>
 
@@ -91,16 +59,13 @@ $apiUrl  = getUrl('api/backup_actions.php');
                     <h2 class="mb-0"><i class="bi bi-hdd-network"></i> <?= t('Backup & Restore') ?></h2>
                     <p class="text-muted mb-0"><?= t('Manage database backups and system restoration points') ?></p>
                 </div>
-                <span class="badge bg-info p-2 rounded-pill fs-6"><?= t('Database:') ?> <?= htmlspecialchars((string)$dbSize) ?> MB</span>
+                <span class="badge bg-info p-2 rounded-pill fs-6"><?= t('Database:') ?> <span id="dbSizeValue">…</span> MB</span>
             </div>
 
-            <?php if ($autoBackupNotice): ?>
-                <div class="alert alert-info alert-dismissible fade show" role="alert">
-                    <i class="bi bi-clock-history me-2"></i>
-                    <strong><?= t('Auto backup created:') ?></strong> <?= htmlspecialchars($autoBackupNotice) ?>
-                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-                </div>
-            <?php endif; ?>
+            <div id="autoBackupNotice" class="alert alert-info d-none" role="status">
+                <i class="bi bi-clock-history me-2"></i>
+                <span id="autoBackupText"></span>
+            </div>
         </div>
     </div>
 
@@ -249,6 +214,7 @@ $apiUrl  = getUrl('api/backup_actions.php');
 
 <script>
 const BACKUP_API  = '<?= addslashes($apiUrl) ?>';
+const AUTO_BACKUP_DUE = <?= $autoBackupDue ? 'true' : 'false' ?>;
 
 // §UI-2 — DataTable on the backups list (search / sort / paginate; Actions
 // column not sortable). DataTable's emptyTable text handles the no-backups case.
@@ -263,6 +229,35 @@ $(function () {
             language: { emptyTable: <?= json_encode(t('No backups found. Create one to get started.')) ?>, zeroRecords: <?= json_encode(t('No matching backups.')) ?> }
         });
     }
+});
+// ── After the page is shown: database size + daily fallback backup ──
+// Both used to run on the server before the page could open (see the PHP at
+// the top). The backup runs in its own request; the page stays usable.
+$(function () {
+    backupPost({ action: 'db_size' })
+        .then(res => { if (res.success) $('#dbSizeValue').text(res.size_mb); })
+        .catch(() => {});
+
+    if (!AUTO_BACKUP_DUE) return;
+    const $box = $('#autoBackupNotice'), $txt = $('#autoBackupText');
+    $txt.text(<?= json_encode(t("Making today's automatic backup in the background. You can keep working.")) ?>);
+    $box.removeClass('d-none alert-warning alert-success').addClass('alert-info');
+    backupPost({ action: 'auto_backup' })
+        .then(res => {
+            if (!res.ran) { $box.addClass('d-none'); return; }
+            if (res.success) {
+                $box.removeClass('alert-info').addClass('alert-success');
+                $txt.empty()
+                    .append($('<strong>').text(<?= json_encode(t('Auto backup created:')) ?> + ' '))
+                    .append(document.createTextNode(res.filename + ' '))
+                    .append($('<a href="#" class="alert-link ms-1">').text(<?= json_encode(t('Refresh the list')) ?>)
+                        .on('click', e => { e.preventDefault(); location.reload(); }));
+            } else {
+                $box.removeClass('alert-info').addClass('alert-warning');
+                $txt.text(<?= json_encode(t("Today's automatic backup did not finish. It will be tried again in an hour.")) ?> + ' ' + (res.message || ''));
+            }
+        })
+        .catch(() => $box.addClass('d-none'));
 });
 // CSRF_TOKEN is declared globally by header.php — declaring it again here
 // throws "Identifier 'CSRF_TOKEN' has already been declared" and aborts
