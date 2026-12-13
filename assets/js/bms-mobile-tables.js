@@ -187,8 +187,45 @@
         observer.observe(document.body, { childList: true, subtree: true });
     }
 
+    // ── Page header on phones ───────────────────────────────────────────
+    // Most pages open with  <div class="d-flex justify-content-between"> title | buttons </div>.
+    // On a phone the buttons squeeze the title into one word per line, their own text wraps
+    // inside them, and the row runs wider than the screen, so the page slides sideways.
+    // Mark that row (once, on phones only); bms-mobile.css stacks the title above the
+    // buttons and lets the buttons wrap onto full-width rows.
+    var HEAD_SKIP = '.modal, table, form, nav, .navbar, .offcanvas, .dropdown-menu, .dataTables_wrapper, ' +
+                    '.bms-auto-cards, .swal2-container, #sidebar, .sidebar';
+    function markPageHeads(root) {
+        if (!MQ.matches) return;
+        var scope = root && root.querySelectorAll ? root : document;
+        var rows = scope.querySelectorAll('.d-flex.justify-content-between, .d-flex.justify-content-md-between');
+        var done = 0;
+        Array.prototype.forEach.call(rows, function (row) {
+            if (done || row.classList.contains('bms-page-head') || row.closest(HEAD_SKIP)) return;
+            var kids = Array.prototype.slice.call(row.children);
+            if (kids.length < 2 || kids.length > 3) return;
+            var titleKid = kids.filter(function (k) {
+                return k.matches('h1, h2, h3, h4, .h1, .h2, .h3, .h4') || k.querySelector('h1, h2, h3, h4, .h1, .h2, .h3, .h4');
+            })[0];
+            if (!titleKid) return;
+            // Inside a card only a big page title counts (a top "hero" card),
+            // so card headers with a small h4/h5 title stay as they are.
+            if (row.closest('.card') &&
+                !(titleKid.matches('h1, h2, h3, .h1, .h2, .h3') || titleKid.querySelector('h1, h2, h3, .h1, .h2, .h3'))) return;
+            var actionKids = kids.filter(function (k) {
+                return k !== titleKid && (k.matches('.btn, .btn-group, .dropdown') || k.querySelector('.btn'));
+            });
+            if (!actionKids.length) return;
+            row.classList.add('bms-page-head');
+            titleKid.classList.add('bms-page-head-title');
+            actionKids.forEach(function (k) { k.classList.add('bms-page-head-actions'); });
+            done = 1;      // only the page's own header: the first such row
+        });
+    }
+
     function boot() {
         if (MQ.matches) { labelAll(document); startObserver(); }
+        markPageHeads(document);   // returns at once on desktop
     }
     var onChange = function () { boot(); };
     if (MQ.addEventListener) MQ.addEventListener('change', onChange);
@@ -198,5 +235,5 @@
     else boot();
     window.addEventListener('load', function () { if (MQ.matches) labelAll(document); });
 
-    window.bmsMobileTables = { refresh: labelAll, label: labelTable };
+    window.bmsMobileTables = { refresh: labelAll, label: labelTable, pageHeads: markPageHeads };
 })();
