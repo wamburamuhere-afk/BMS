@@ -2,6 +2,7 @@
 // File: payment_create.php
 require_once __DIR__ . '/../../../roots.php';
 require_once __DIR__ . '/../../../core/payment_source.php';
+require_once __DIR__ . '/../../../core/customer_advance.php';   // customerAdvanceAvailable (deposit card)
 
 // Enforce permission BEFORE any output
 autoEnforcePermission('invoices');
@@ -53,6 +54,11 @@ $payment_methods = ['cash' => 'Cash', 'bank_transfer' => 'Bank Account', 'check'
 $bank_accounts = cashBankAccounts($pdo);
 
 // Active WHT rates — customer may withhold WHT from this payment (a receivable/credit).
+// Customer deposit still unused. The deposit card shows only when this is above zero;
+// applying it is a separate, deliberate step (Dr Client Deposits / Cr AR, no new cash).
+$deposit_available = canEdit('invoices') ? customerAdvanceAvailable($pdo, (int)$invoice['customer_id']) : 0.0;
+$deposit_apply_max = round(min($deposit_available, (float)$invoice['balance_due']), 2);
+
 $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                                 FROM tax_rates WHERE tax_kind = 'wht' AND status = 'active'
                             ORDER BY rate_percentage")->fetchAll(PDO::FETCH_ASSOC);
@@ -90,6 +96,33 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
     <div class="row">
         <!-- Payment Details Form -->
         <div class="col-md-7">
+            <?php if ($deposit_available > 0.004 && $deposit_apply_max > 0.004): ?>
+            <!-- Customer deposit: shown only when this customer has unused deposit money. -->
+            <div class="card shadow-sm border-0 mb-3" id="deposit-card" style="border-left:4px solid #0d6efd!important;">
+                <div class="card-body py-3">
+                    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                        <div>
+                            <div class="fw-bold text-primary"><i class="bi bi-piggy-bank me-1"></i><?= htmlspecialchars(t('Customer deposit available')) ?></div>
+                            <div class="small text-muted"><?= htmlspecialchars(t('This customer has deposit money not yet used. You can use it to pay this invoice. No new cash is recorded.')) ?></div>
+                        </div>
+                        <div class="fs-5 fw-bold font-monospace text-primary"><?= number_format($deposit_available, 2) ?> <?= caseFormat($invoice['currency']) ?></div>
+                    </div>
+                    <div class="row g-2 align-items-end">
+                        <div class="col-sm-6">
+                            <label class="form-label fw-bold small mb-1"><?= htmlspecialchars(t('Amount to use from deposit')) ?></label>
+                            <input type="number" class="form-control" id="deposit-amount" step="0.01" min="0.01"
+                                   max="<?= number_format($deposit_apply_max, 2, '.', '') ?>" value="<?= number_format($deposit_apply_max, 2, '.', '') ?>">
+                            <div class="form-text"><?= htmlspecialchars(t('Up to')) ?> <strong><?= number_format($deposit_apply_max, 2) ?></strong> (<?= htmlspecialchars(t('the lower of the deposit left and the balance due')) ?>)</div>
+                        </div>
+                        <div class="col-sm-6 text-sm-end">
+                            <button type="button" class="btn btn-primary" id="btn-apply-deposit">
+                                <i class="bi bi-arrow-down-circle me-1"></i> <?= htmlspecialchars(t('Use deposit for this invoice')) ?>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <?php endif; ?>
             <div class="card shadow-sm border-0">
                 <div class="card-header bg-success text-white">
                     <h5 class="mb-0"><i class="bi bi-credit-card"></i> <?= htmlspecialchars(t('Payment Details')) ?></h5>
@@ -115,7 +148,7 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                             <div class="input-group">
                                 <span class="input-group-text"><?= $invoice['currency'] ?></span>
                                 <input type="number" class="form-control form-control-lg fw-bold" name="amount" id="pay-amount"
-                                       value="<?= $invoice['balance_due'] ?>" step="0.01" required>
+                                       value="<?= $invoice['balance_due'] ?>" step="0.01" min="0.01" max="<?= number_format((float)$invoice['balance_due'], 2, '.', '') ?>" required>
                                 <button type="button" class="btn btn-outline-success" id="btn-full-balance" title="<?= htmlspecialchars(t('Fill full balance due')) ?>">
                                     <i class="bi bi-check-all"></i> <?= htmlspecialchars(t('Full')) ?>
                                 </button>
@@ -131,8 +164,8 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
                                     <span id="preview-pct" class="fw-bold text-success">—</span>
                                 </div>
                             </div>
-                            <div id="overpayment-warn" class="alert alert-warning d-none mt-2 py-2 px-3 mb-0" style="font-size:0.8rem;">
-                                <i class="bi bi-exclamation-triangle me-1"></i> <?= htmlspecialchars(t('Amount exceeds the balance due — overpayment will be recorded as credit.')) ?>
+                            <div id="overpayment-warn" class="alert alert-danger d-none mt-2 py-2 px-3 mb-0" style="font-size:0.8rem;">
+                                <i class="bi bi-x-octagon me-1"></i> <?= htmlspecialchars(t('This amount is more than the balance due. Payment cannot be more than the balance due. Lower the amount to save.')) ?>
                             </div>
                         </div>
 
@@ -246,7 +279,7 @@ $pay_wht_rates = $pdo->query("SELECT rate_id, rate_name, rate_percentage
 
                         <div class="d-flex justify-content-end gap-2">
                             <a href="<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>" class="btn btn-light border"><?= htmlspecialchars(t('Cancel')) ?></a>
-                            <button type="submit" class="btn btn-success shadow-sm px-4">
+                            <button type="submit" class="btn btn-success shadow-sm px-4" id="btn-save-payment">
                                 <i class="bi bi-check-circle me-1"></i> <?= htmlspecialchars(t('Save Payment')) ?>
                             </button>
                         </div>
@@ -362,11 +395,15 @@ function updateAmountPreview(amt) {
     } else {
         $('#settlement-preview').addClass('d-none');
     }
-    if (amt > INV_BALANCE + 0.001) {
-        $('#overpayment-warn').removeClass('d-none');
-    } else {
-        $('#overpayment-warn').addClass('d-none');
-    }
+    // Payment may never exceed the balance due: show the reason and block Save.
+    const over = isOverpaid(amt);
+    $('#overpayment-warn').toggleClass('d-none', !over);
+    $('#pay-amount').toggleClass('is-invalid', over);
+    $('#btn-save-payment').prop('disabled', over);
+}
+
+function isOverpaid(amt) {
+    return amt > INV_BALANCE + 0.001;
 }
 
 function fillFullBalance() {
@@ -446,6 +483,18 @@ $(document).ready(function() {
     $('#paymentForm').on('submit', function(e) {
         e.preventDefault();
 
+        // Block overpayment before anything is sent (the server checks again).
+        const payAmt = parseFloat($('#pay-amount').val()) || 0;
+        if (isOverpaid(payAmt)) {
+            Swal.fire({
+                icon: 'error',
+                title: <?= tj('Amount is more than the balance due') ?>,
+                text: <?= tj('Balance due on this invoice:') ?> + ' ' + f(INV_BALANCE) + '. ' + <?= tj('Enter this amount or less.') ?>,
+                confirmButtonColor: '#198754'
+            });
+            return;
+        }
+
         const $btn = $(this).find('button[type="submit"]');
         $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Saving...') ?>+'');
 
@@ -497,6 +546,64 @@ $(document).ready(function() {
             complete: function() {
                 $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i> '+<?= tj('Save Payment') ?>+'');
             }
+        });
+    });
+
+    // Use the customer's deposit for this invoice (Dr Client Deposits / Cr AR, no cash).
+    const DEPOSIT_MAX = <?= json_encode(isset($deposit_apply_max) ? (float)$deposit_apply_max : 0.0) ?>;
+    $('#btn-apply-deposit').on('click', function() {
+        const amt = Math.round((parseFloat($('#deposit-amount').val()) || 0) * 100) / 100;
+        if (amt <= 0) {
+            Swal.fire({icon:'error', title:<?= tj('Error') ?>, text:<?= tj('Enter the amount to use from the deposit.') ?>});
+            return;
+        }
+        if (amt > DEPOSIT_MAX + 0.001) {
+            Swal.fire({icon:'error', title:<?= tj('Amount too high') ?>, text:<?= tj('You can use at most') ?> + ' ' + f(DEPOSIT_MAX) + ' ' + <?= tj('from the deposit on this invoice.') ?>});
+            return;
+        }
+        Swal.fire({
+            icon: 'question',
+            title: <?= tj('Use deposit?') ?>,
+            html: <?= tj('Use') ?> + ' <strong>' + f(amt) + '</strong> ' + <?= tj('from the customer deposit to pay this invoice? No new cash is recorded.') ?>,
+            showCancelButton: true,
+            confirmButtonText: <?= tj('Yes, use deposit') ?>,
+            cancelButtonText: <?= tj('Cancel') ?>,
+            confirmButtonColor: '#0d6efd'
+        }).then(r => {
+            if (!r.isConfirmed) return;
+            const $b = $('#btn-apply-deposit');
+            $b.prop('disabled', true);
+            $.ajax({
+                url: '<?= buildUrl('api/account/apply_customer_advance.php') ?>',
+                type: 'POST',
+                dataType: 'json',
+                data: {
+                    customer_id: <?= (int)$invoice['customer_id'] ?>,
+                    invoice_id: <?= (int)$invoice_id ?>,
+                    amount: amt.toFixed(2),
+                    apply_date: $('input[name="payment_date"]').val() || '<?= date('Y-m-d') ?>',
+                    _csrf: (typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : '')
+                },
+                success: function(res) {
+                    if (res && res.success) {
+                        Swal.fire({icon:'success', title:<?= tj('Deposit applied') ?>, text:(res.message || '')}).then(() => {
+                            // A fully settled invoice can no longer take a payment: go back to it.
+                            if (res.invoice_status === 'paid') {
+                                window.location.href = '<?= getUrl('invoice_view') ?>?id=<?= $invoice_id ?>';
+                            } else {
+                                window.location.reload();
+                            }
+                        });
+                    } else {
+                        Swal.fire(<?= tj('Error') ?>, (res && res.message) || <?= tj('Could not apply the deposit.') ?>, 'error');
+                        $b.prop('disabled', false);
+                    }
+                },
+                error: function() {
+                    Swal.fire(<?= tj('Error') ?>, <?= tj('Server connection failed') ?>, 'error');
+                    $b.prop('disabled', false);
+                }
+            });
         });
     });
 });
