@@ -320,6 +320,9 @@ if (typeof window.safeOutput !== 'function') {
 
         var searchInput  = document.getElementById(tableId + '-mobile-search');
         var searchTerm   = searchInput ? searchInput.value.toLowerCase().trim() : '';
+        // A table that holds all its rows in the browser is searched by DataTables itself
+        // (every page, every column), so the cards it draws are already the matches.
+        if (clientSideDt(tableId)) searchTerm = '';
 
         var activePill   = document.querySelector('#' + tableId + '-filter-pills .bms-filter-pill.active');
         var statusFilter = activePill ? activePill.getAttribute('data-filter') : 'all';
@@ -355,6 +358,12 @@ if (typeof window.safeOutput !== 'function') {
         } else if (existingMsg) {
             existingMsg.remove();
         }
+    }
+
+    function clientSideDt(tableId) {
+        var t = document.getElementById(tableId);
+        if (!t || !$.fn.dataTable || !$.fn.dataTable.isDataTable(t)) return false;
+        return !$(t).DataTable().settings()[0].oFeatures.bServerSide;
     }
 
     // ── Collect unique status values from rendered cards ──────────────
@@ -435,7 +444,19 @@ if (typeof window.safeOutput !== 'function') {
         // Live search binding
         var searchInput = document.getElementById(tableId + '-mobile-search');
         if (searchInput) {
-            searchInput.addEventListener('input', function () { filterCards(tableId); });
+            var searchTimer = null;
+            searchInput.addEventListener('input', function () {
+                filterCards(tableId);
+                // Search the whole list, not only the cards of the page on screen.
+                var term = searchInput.value.trim();
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(function () {
+                    var t = document.getElementById(tableId);
+                    if (!t || !$.fn.dataTable || !$.fn.dataTable.isDataTable(t)) return;
+                    var dt = $(t).DataTable();
+                    if (dt.search() !== term) dt.search(term).draw();
+                }, 350);
+            });
         }
 
         // Initial pill binding
@@ -681,33 +702,49 @@ if (typeof window.safeOutput !== 'function') {
         return !!(el && (el.offsetWidth || el.offsetHeight || el.getClientRects().length));
     }
 
+    // Ids like #summaryCards / #btnCardView match the card-list selector but are stat tiles or buttons.
+    var NOT_A_CARD_LIST = 'button, a, input, select, label, span, i, .btn, .btn-group';
+
     // Element holding the phone cards of this table, or null.
     function phoneCardHost(tableEl) {
         var auto = document.getElementById(tableEl.id + '-bms-cards');
         if (auto && isShown(auto)) return auto;
 
-        // Page's own cards: the table sits in a hidden block (#tableView …) and the
-        // cards are the next shown sibling of that block.
-        var block = tableEl;
-        while (block.parentElement && block.parentElement !== document.body && !isShown(block.parentElement)) {
-            block = block.parentElement;
-        }
-        if (isShown(block)) return null;                       // table visible: its own pager is there
-        if (block.matches('.tab-pane, .modal, .collapse, .offcanvas, .dropdown-menu')) return null; // hidden for another reason
-        for (var s = block.nextElementSibling; s; s = s.nextElementSibling) {
-            if (!isShown(s) || s.classList.contains('bms-phone-pager')) continue;
-            if (s.matches(CUSTOM_CARD_SEL)) return s;
-            var inner = s.querySelector(CUSTOM_CARD_SEL);
-            return (inner && isShown(inner)) ? inner : null;
+        // Page's own cards (#cardView, #projectsCardGrid …): the nearest shown card list
+        // around the table, preferring the one that comes after it. Never looks outside
+        // the table's own tab, modal or side panel.
+        var FOLLOWS = 4; // Node.DOCUMENT_POSITION_FOLLOWING
+        for (var node = tableEl.parentElement; node && node !== document.body; node = node.parentElement) {
+            var found = Array.prototype.filter.call(node.querySelectorAll(CUSTOM_CARD_SEL), function (el) {
+                return isShown(el) && !el.contains(tableEl) && !tableEl.contains(el) &&
+                       !el.matches(NOT_A_CARD_LIST) && !/summary|stat|btn|button|toggle/i.test(el.id);
+            });
+            if (found.length) {
+                for (var k = 0; k < found.length; k++) {
+                    if (tableEl.compareDocumentPosition(found[k]) & FOLLOWS) return found[k];
+                }
+                return found[0];
+            }
+            if (node.matches('.tab-pane, .modal, .offcanvas')) break;
         }
         return null;
+    }
+
+    // The element whose children are the cards (a list may wrap them in one inner row).
+    function phoneCardList(host) {
+        var el = host;
+        while (el.children.length === 1 && el.firstElementChild.children.length > 1 &&
+               !el.firstElementChild.classList.contains('card')) {
+            el = el.firstElementChild;
+        }
+        return el;
     }
 
     // Cards in the host (one per row of the current page when the page draws them from it).
     function phoneCardCount(host) {
         var auto = host.querySelectorAll('.bms-auto-card-item');
         if (auto.length) return auto.length;
-        return Array.prototype.filter.call(host.children, function (c) {
+        return Array.prototype.filter.call(phoneCardList(host).children, function (c) {
             return !c.classList.contains('bms-phone-pager') && c.tagName !== 'SCRIPT' && c.tagName !== 'TEMPLATE';
         }).length;
     }
@@ -955,6 +992,18 @@ if (typeof window.safeOutput !== 'function') {
         // search, sort, reload) once the page has drawn its own cards.
         $(document).on('draw.dt.bmsPhonePager', function (e, settings) {
             if (settings && settings.nTable) schedulePhonePager(settings.nTable);
+        });
+        // While the next page loads, dim the cards: DataTables' own "Processing…" sits in
+        // the hidden table, so on a phone nothing showed that 25 / 50 / Next was on its way.
+        $(document).on('processing.dt.bmsPhonePager', function (e, settings, busy) {
+            if (!settings || !settings.nTable) return;
+            var host = phoneCardHost(settings.nTable);
+            var pager = document.getElementById(settings.nTable.id + '-phone-pager');
+            [host, pager].forEach(function (el) {
+                if (!el) return;
+                el.style.opacity = busy ? '0.5' : '';
+                el.style.pointerEvents = busy ? 'none' : '';
+            });
         });
         // Pages that switch table/cards with their own buttons or on resize.
         $(document).on('click', '[onclick*="View("], [onclick*="view("]', function () { refreshAllPhonePagers(60); });

@@ -24,6 +24,9 @@ ok(strpos($js, 'dt.page.len(parseInt(this.value, 10)).draw()') !== false, 'Show 
 ok(strpos($js, "phoneCardCount(host) !== dt.rows({ page: 'current' }).count()") !== false, 'no pager when the cards already show every row');
 ok(strpos($js, "_paginate'") !== false && strpos($js, 'isShown(ownPager)') !== false, 'no pager while the table\'s own pager is visible');
 ok(strpos($js, 'pageHidLength') !== false, 'no second Show menu where the page tucked DataTables\' menu away');
+ok(strpos($js, 'NOT_A_CARD_LIST') !== false, 'page row never placed after buttons or summary cards');
+ok(strpos($js, "processing.dt.bmsPhonePager") !== false, 'cards dim while the list loads');
+ok(strpos($js, 'clientSideDt(') !== false && strpos($js, 'dt.search(') !== false, 'phone search goes through DataTables');
 ok(strpos($js, 'schedulePhonePager(table);') !== false, 'pager follows table / card switches');
 ok(strpos($js, 'phonePager:     renderPhonePager') !== false, 'public API bmsMobileCards.phonePager');
 
