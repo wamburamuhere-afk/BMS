@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-13 — Project details page (project_view.php): Financial Summary and Budget Analysis hidden for now
+- Files: app/bms/operations/project_view.php, tests/test_project_view_hide_financial_reports_cli.php (new), .github/workflows/php-lint.yml
+- The Reports menu's "Financial Summary" section (its divider, header and the Financial Summary and Budget Analysis buttons) is no longer shown, because those reports are not ready yet. The same menu serves desktop and phone.
+- To bring it back, set $pvShowFinancialReports to true in project_view.php. The buttons' markup, generateFinancialReport() / generateBudgetReport() and the report pages are left unchanged.
+- Nothing else uses those buttons: they only opened the report pages in a new browser tab, so no tab, deep link, print or export depends on them. The rendered page differs from before only by those four menu lines. The overview's totals cards are unchanged.
+
 ## 2026-12-13 — Deploy fixes: one deploy at a time, company bejus's restaurant migration, failure alert email
 - Files: .github/workflows/deploy.yml, core/restaurant_order_flow_schema.php, core/crypto.php, tests/test_deploy_overlap_and_app_secret_cli.php (new), .github/workflows/php-lint.yml
 - Deploy overlap: PRs #2909 and #2910 were merged a minute apart, so two "Test & Deploy to Production" runs deployed at the same time. Both ran git fetch in demo.bjptechnologies.co.tz together; the second failed with "cannot lock ref 'refs/remotes/origin/main'" (the first run had already put the same release on the demo, so the demo was fine). Both also ran the tenant migrations on the same company databases at once. The deploy job now has a concurrency group (deploy-production): a new deploy waits for the running one; a running deploy is never cancelled.
