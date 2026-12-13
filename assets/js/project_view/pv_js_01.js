@@ -349,23 +349,148 @@ function deleteProjectDocument(id, origin) {
 }
 
 function loadProjectDetails() {
+    // Every reload (open, and after each save) starts the lists afresh, so a
+    // list tab never shows rows from before the save.
+    _pvLists = null;
+    _pvListsDrawn = false;
+    _pvListsSeq++;            // an answer still on its way is from before the save: ignore it
+    _pvListsLoading = false;
+    const $activeListPane = pvActiveListPane();
+    if ($activeListPane) {
+        // The user is on a list tab: load its rows alongside the summary.
+        pvListsSkeleton($activeListPane);
+        pvEnsureLists(true);
+    }
     BMSSkeleton.load({
         loading: '#loading',
         content: '#content',
         skeleton: { cards: 4, rows: 6 },
         ajax: {
             url: '/api/operations/get_project.php',
-            data: { id: projectId },
+            data: { id: projectId, part: 'summary' },
             dataType: 'json'
         },
         onData: function (res) {
             if (!res.success) throw new Error(res.message || 'Failed to load project data.');
             projectData = res;
+            if (_pvLists) PV_LIST_KEYS.forEach(function (k) { projectData[k] = _pvLists[k]; });
             renderProject(res.data, res.financial_summary, res.progress_analysis);
             renderTables(res);
+            // Then fetch the tab-only lists in the background, so their tabs
+            // open at once without the page waiting for them.
+            setTimeout(function () { pvEnsureLists(false); }, 0);
         }
     });
 }
+
+// ---- Tab-only lists, loaded after the page shows (2026-12-13) ----
+// Sales orders, invoices, purchase orders, RFQs, GRNs, delivery notes,
+// delivery orders, purchase returns and debit notes are shown only on their
+// own tabs. They come from get_project.php?part=lists, and their tables are
+// built the first time one of those tabs is shown, in the same order and by
+// the same render functions as before.
+const PV_LIST_KEYS = ['sales_orders', 'invoices', 'rfqs', 'purchase_orders', 'grns', 'dns', 'dos', 'purchase_returns', 'debit_notes'];
+const PV_LIST_BOXES = '#salesOrdersTableFull, #invoicesTableFull, #purchasesTableFull, #procOrdersTable, #procGRNTable, #procDNTable, #procDOTable, #procReturnsTable, #procDebitNotesTable, #procRFQTable';
+let _pvLists = null;          // the last ?part=lists answer for this load
+let _pvListsDrawn = false;    // tables built from _pvLists
+let _pvListsSeq = 0;          // only the newest request counts
+let _pvListsLoading = false;
+let _pvListsWaiters = [];
+
+function pvActiveListPane() {
+    const $p = $('.tab-pane.active').filter(function () { return $(this).find(PV_LIST_BOXES).length > 0; }).first();
+    return $p.length ? $p : null;
+}
+
+function pvListsSkeleton($pane) {
+    $pane.find(PV_LIST_BOXES).each(function () {
+        if (window.BMSSkeleton) this.innerHTML = BMSSkeleton.html({ rows: 5 });
+    });
+}
+
+function pvEnsureLists(force) {
+    if (!force && (_pvLists || _pvListsLoading)) return;
+    const seq = ++_pvListsSeq;
+    _pvListsLoading = true;
+    $.ajax({
+        url: '/api/operations/get_project.php',
+        data: { id: projectId, part: 'lists' },
+        dataType: 'json'
+    }).done(function (res) {
+        if (seq !== _pvListsSeq) return;
+        _pvListsLoading = false;
+        if (!res || !res.success) { pvListsFailed(res && res.message); return; }
+        _pvLists = res;
+        _pvListsDrawn = false;
+        if (projectData) PV_LIST_KEYS.forEach(function (k) { projectData[k] = res[k]; });
+        if (pvActiveListPane()) pvDrawLists();
+    }).fail(function () {
+        if (seq !== _pvListsSeq) return;
+        _pvListsLoading = false;
+        pvListsFailed();
+    });
+}
+
+function pvListsFailed(message) {
+    _pvListsWaiters = []; // a print that was waiting is dropped, not retried
+    const $pane = pvActiveListPane();
+    if (!$pane) return; // tried again when one of these tabs is opened
+    const text = message || (window.bmsT ? bmsT('Network error. Please try again.') : 'Network error. Please try again.');
+    $pane.find(PV_LIST_BOXES).each(function () {
+        $(this).html(
+            '<div class="text-center py-4 text-muted">' +
+            '<i class="bi bi-exclamation-triangle text-warning" style="font-size:1.5rem;"></i>' +
+            '<p class="mt-2 mb-2"></p>' +
+            '<button type="button" class="btn btn-sm btn-outline-primary bms-retry-btn">' +
+            '<i class="bi bi-arrow-clockwise"></i> Retry</button></div>'
+        );
+        $(this).find('p').text(text);
+        $(this).find('.bms-retry-btn').on('click', function () { pvListsSkeleton($pane); pvEnsureLists(true); });
+    });
+}
+
+function pvDrawLists() {
+    const d = _pvLists;
+    _pvListsDrawn = true;
+    try {
+        renderSalesOrdersFull(d.sales_orders);
+        renderInvoicesFull(d.invoices);
+        renderPurchasesFull(d.purchase_orders);
+        renderPurchases(d.purchase_orders);
+        renderGRNs(d.grns);
+        renderDNs(d.dns || []);
+        renderDOs(d.dos || []);
+        renderReturns(d.purchase_returns);
+        renderProjectDebitNotes(d.debit_notes || []);
+        renderRFQs(d.rfqs || []);
+    } catch (e) {
+        console.error('Project lists render error:', e);
+    }
+    const waiters = _pvListsWaiters; _pvListsWaiters = [];
+    waiters.forEach(function (fn) { fn(); });
+}
+
+// Runs fn now if the open tab has what it needs, otherwise once its rows are
+// drawn (used by Print, so a list tab is never printed half loaded).
+function pvWhenListsReady(fn) {
+    if (!pvActiveListPane() || (_pvLists && _pvListsDrawn)) return true;
+    _pvListsWaiters.push(fn);
+    if (_pvLists) pvDrawLists(); else pvEnsureLists(false);
+    return false;
+}
+
+$(document).on('shown.bs.tab', function (e) {
+    const target = $(e.target).attr('data-bs-target') || $(e.target).attr('href') || '';
+    if (target.charAt(0) !== '#') return;
+    const $pane = $(target);
+    if (!$pane.length || !$pane.find(PV_LIST_BOXES).length) return;
+    if (_pvLists) {
+        if (!_pvListsDrawn) pvDrawLists();
+    } else {
+        pvListsSkeleton($pane);
+        pvEnsureLists(false);
+    }
+});
 
 // Inventory tab: the expensive stock_movements aggregation lives in its own
 // endpoint (get_project_inventory.php) and loads only when the tab is opened,

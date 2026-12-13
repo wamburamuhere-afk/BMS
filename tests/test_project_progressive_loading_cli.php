@@ -121,7 +121,8 @@ $pv = @file_get_contents(dirname(__DIR__) . '/app/bms/operations/project_view.ph
 foreach (glob(dirname(__DIR__) . '/assets/js/project_view/pv_js_*.js') as $jsPart) {
     $pv .= "\n" . (@file_get_contents($jsPart) ?: '');
 }
-(preg_match('/function loadProjectDetails\(\)\s*\{\s*BMSSkeleton\.load/', $pv) === 1)
+// It first resets the tab-only lists (2026-12-13), then loads the page with BMSSkeleton.load.
+(preg_match('/function loadProjectDetails\(\)\s*\{(?:(?!\nfunction ).)*?BMSSkeleton\.load/s', $pv) === 1)
     ? ok('loadProjectDetails() uses BMSSkeleton.load')
     : bad('loadProjectDetails() does not use BMSSkeleton.load');
 (strpos($pv, 'function loadProjectInventory') !== false)
