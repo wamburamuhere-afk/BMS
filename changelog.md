@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-13 — Smart BMS phones: top bar as Smart POS (logo, date, location), with ☰, EN/SW and Logout in the row under it
+- Files: header.php, assets/css/bms-sidebar.css, tests/test_bms_phone_header_cli.php (new), .github/workflows/php-lint.yml
+- Phones and tablets (below 992px), full BMS only: the top bar is now the blue Smart POS bar with the company logo, company name, date and location (before: a white bar with ☰, logo and name, no date or location).
+- New row under it (.bms-phone-bar): ☰ on the left opens the same menu drawer as before; on the right only a small EN/SW switch and a small Logout. No help icon in the header (Help is still in the menu drawer).
+- Desktop (992px and up) unchanged: the new row is hidden there and the desktop CSS is untouched. Smart POS unchanged: it never gets the side menu markup or bms-sidebar.css, so it never prints this row.
+- No database change.
+
 ## 2026-12-13 — Phones: "Show" above the list, page buttons as on Projects, status buttons and search cover every record, page headers no longer slide sideways
 - Files: assets/js/bms-mobile-cards.js, assets/js/bms-mobile-tables.js, assets/css/bms-mobile.css, header.php, api/operations/get_assets.php, api/operations/get_maintenance_logs.php, tests/test_mobile_cards_pager_cli.php
 - Show: on phones the "Show 10/25/50" menu now sits in its own row above the cards ("1–10 of 54 · Show: 10"). Under the cards there is only "1–10 of 54" and ‹ 1 / 6 ›, as on Projects. Where the page already has its own Show select (e.g. Invoices' "Show:" next to Copy/Excel/Print), no second one is added.

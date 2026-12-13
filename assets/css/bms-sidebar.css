@@ -258,6 +258,36 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     body.bms-layout-side.bms-drawer-open { overflow: hidden; }
 }
 
+/* ── phone and tablet: top bar as Smart POS (2026-12-13) ───────────────────
+   Top row: the blue bar with logo, company name, date and location (same markup and look as Smart POS).
+   Row under it (.bms-phone-bar, header.php): ☰ on the left opens the drawer; only a small EN/SW and
+   Logout on the right; no help icon. Desktop (992px and up) is unchanged: the row stays hidden there. */
+.bms-phone-bar { display: none; }
+@media screen and (max-width: 991.98px) {
+    body.bms-layout-side .header-wrapper { box-shadow: 0 4px 15px rgba(0, 0, 0, .15); }
+    body.bms-layout-side .top-header { background: #0b5ed7 !important; border-bottom: 1px solid rgba(255, 255, 255, .1); padding: 4px 0; min-height: 0; }
+    body.bms-layout-side .top-header > .container-fluid { min-height: 0; gap: 0; }
+    body.bms-layout-side .top-header .bms-sb-burger { display: none !important; }
+    body.bms-layout-side .top-header a.text-white, body.bms-layout-side .top-header .text-white { color: #fff !important; }
+    body.bms-layout-side .top-header .marquee-text { color: #fff; }
+    body.bms-layout-side .top-header .date-location-box { display: flex !important; }
+    body.bms-layout-side .bms-phone-bar { display: block; background: #0d6efd; padding: 4px 0; }
+    .bms-phone-bar > .container-fluid { gap: 6px; }
+    .bms-phone-bar .bms-pb-right { gap: 6px; }
+    .bms-phone-bar .bms-pb-menu {
+        display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 28px; padding: 0; flex: 0 0 auto;
+        border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; background: transparent; color: #fff; font-size: 1.15rem; line-height: 1;
+    }
+    .bms-phone-bar .bms-pb-btn {
+        display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; flex: 0 0 auto;
+        border: 1px solid rgba(255, 255, 255, .85); border-radius: 14px; background: transparent; color: #fff;
+        font-size: .68rem; font-weight: 700; letter-spacing: .3px; line-height: 1; text-decoration: none; white-space: nowrap;
+    }
+    .bms-phone-bar .bms-pb-btn i { font-size: .8rem; }
+    .bms-phone-bar :is(.bms-pb-menu, .bms-pb-btn):hover,
+    .bms-phone-bar :is(.bms-pb-menu, .bms-pb-btn):focus-visible { background: rgba(255, 255, 255, .16); color: #fff; }
+}
+
 @media print {
     body.bms-layout-side { padding-left: 0 !important; }
     .bms-layout-side #navbarNav, .bms-layout-side .bms-sb-backdrop { display: none !important; }
