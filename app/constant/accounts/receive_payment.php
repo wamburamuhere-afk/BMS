@@ -147,6 +147,33 @@ if ($pre_customer_id > 0) {
         <strong><?= t('Overpayment:') ?></strong> <?= t('the amount entered exceeds this customer\'s total outstanding balance.') ?>
     </div>
 
+    <!-- Customer deposit: shown only when the chosen customer has unused deposit money (> 0). -->
+    <div id="depositCard" class="card border shadow-sm mb-3 d-none" style="border-color:#b6ccfe!important;border-left:4px solid #0d6efd!important;border-radius:12px;">
+        <div class="card-body py-3">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-2">
+                <div>
+                    <div class="fw-bold text-primary"><i class="bi bi-piggy-bank me-1"></i><?= t('Customer deposit available') ?></div>
+                    <div class="small text-muted"><?= t('Use it to pay one invoice at a time. No new cash is recorded, so it is separate from the receipt below.') ?></div>
+                </div>
+                <div class="fs-5 fw-bold text-primary" id="dep-available">—</div>
+            </div>
+            <div class="row g-2 align-items-end">
+                <div class="col-12 col-md-5">
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Invoice') ?></label>
+                    <select id="dep-invoice" class="form-select"></select>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small fw-bold text-muted text-uppercase mb-1"><?= t('Amount to use from deposit') ?></label>
+                    <input type="number" id="dep-amount" class="form-control" step="0.01" min="0.01" placeholder="0.00">
+                    <div class="form-text" id="dep-max-hint"></div>
+                </div>
+                <div class="col-6 col-md-4 text-md-end">
+                    <button type="button" class="btn btn-primary" id="btnApplyDeposit"><i class="bi bi-arrow-down-circle me-1"></i> <?= t('Use deposit for this invoice') ?></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Section 3: Allocation grid -->
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -202,6 +229,9 @@ $(function () {
     const SAVE_URL  = '<?= buildUrl('api/account/save_receipt.php') ?>';
     const CUST_URL  = '<?= buildUrl('api/account/search_customers.php') ?>';
     const PRINT_URL = '<?= buildUrl('api/account/print_receipt.php') ?>';
+    const ADV_URL   = '<?= buildUrl('api/account/get_customer_advances.php') ?>';
+    const APPLY_URL = '<?= buildUrl('api/account/apply_customer_advance.php') ?>';
+    let depositAvailable = 0;
     const TODAY     = new Date().toISOString().split('T')[0];
     const fmt = n => CURRENCY + ' ' + Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const esc = s => $('<div>').text(s == null ? '' : s).html();
@@ -228,6 +258,7 @@ $(function () {
         recompute();
         $('#customerSummary').addClass('d-none');
         $('#overpaymentWarn').addClass('d-none');
+        hideDeposit();
         $('#allocTable tbody').html('<tr><td colspan="9" class="text-center text-muted py-5">'+<?= tj('Select a customer to load their outstanding invoices.') ?>+'</td></tr>');
     };
 
@@ -239,6 +270,7 @@ $(function () {
             invoices = []; totalOutstanding = 0;
             recompute();
             $('#customerSummary').addClass('d-none');
+            hideDeposit();
             return;
         }
         $tb.html('<tr><td colspan="9" class="text-center py-5"><div class="spinner-border text-primary"></div></td></tr>');
@@ -257,6 +289,8 @@ $(function () {
                 const lpd = res.last_payment_date ? new Date(res.last_payment_date).toLocaleDateString() : '—';
                 $('#sum-last-payment').text(lpd);
                 $('#customerSummary').removeClass('d-none');
+
+                loadDeposit(cid);
 
                 if (!invoices.length) {
                     $tb.html('<tr><td colspan="9" class="text-center text-muted py-5">'+<?= tj('This customer has no outstanding invoices.') ?>+'</td></tr>');
@@ -289,6 +323,94 @@ $(function () {
             })
             .fail(() => $tb.html('<tr><td colspan="9" class="text-center text-danger py-4">'+<?= tj('Server error.') ?>+'</td></tr>'));
     };
+
+    // ---- Customer deposit -------------------------------------------------------
+    function hideDeposit() {
+        depositAvailable = 0;
+        $('#depositCard').addClass('d-none');
+    }
+
+    // Show the deposit card only when this customer has deposit left (> 0) AND an
+    // open invoice to use it on; hide it otherwise.
+    function loadDeposit(cid) {
+        hideDeposit();
+        if (!cid || !invoices.length) return;
+        $.getJSON(ADV_URL, { customer_id: cid }).done(function (res) {
+            if (String($('#f-customer').val()) !== String(cid)) return;   // customer changed meanwhile
+            const avail = res && res.success ? (parseFloat(res.totals && res.totals.available) || 0) : 0;
+            if (avail <= 0.004) return;
+            depositAvailable = Math.round(avail * 100) / 100;
+            $('#dep-available').text(fmt(depositAvailable));
+            const $sel = $('#dep-invoice').empty();
+            invoices.forEach(inv => {
+                $sel.append($('<option>').val(inv.invoice_id).attr('data-balance', inv.balance)
+                    .text(inv.invoice_number + ' — ' + <?= tj('Balance') ?> + ' ' + fmt(inv.balance)));
+            });
+            fillDepositAmount();
+            $('#depositCard').removeClass('d-none');
+        });
+    }
+
+    function depositCap() {
+        const bal = parseFloat($('#dep-invoice option:selected').attr('data-balance')) || 0;
+        return Math.round(Math.min(depositAvailable, bal) * 100) / 100;
+    }
+
+    function fillDepositAmount() {
+        const cap = depositCap();
+        $('#dep-amount').attr('max', cap.toFixed(2)).val(cap > 0 ? cap.toFixed(2) : '');
+        $('#dep-max-hint').text(<?= tj('Up to') ?> + ' ' + fmt(cap));
+    }
+
+    $('#dep-invoice').on('change', fillDepositAmount);
+    $('#dep-amount').on('input', function () {
+        const cap = depositCap();
+        const v = parseFloat($(this).val()) || 0;
+        if (v > cap) $(this).val(cap.toFixed(2));
+    });
+
+    $('#btnApplyDeposit').on('click', function () {
+        const cid = $('#f-customer').val();
+        const invId = $('#dep-invoice').val();
+        const invTxt = $('#dep-invoice option:selected').text();
+        const cap = depositCap();
+        const amt = Math.round((parseFloat($('#dep-amount').val()) || 0) * 100) / 100;
+        if (!cid || !invId) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Select an invoice.') ?> }); return; }
+        if (amt <= 0) { Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: <?= tj('Enter the amount to use from the deposit.') ?> }); return; }
+        if (amt > cap + 0.001) {
+            Swal.fire({ icon: 'error', title: <?= tj('Amount too high') ?>, text: <?= tj('You can use at most') ?> + ' ' + fmt(cap) + ' ' + <?= tj('from the deposit on this invoice.') ?> });
+            return;
+        }
+        Swal.fire({
+            icon: 'question',
+            title: <?= tj('Use deposit?') ?>,
+            html: <?= tj('Use') ?> + ' <strong>' + fmt(amt) + '</strong> ' + <?= tj('from the customer deposit to pay') ?> + ' <strong>' + esc(invTxt.split(' — ')[0]) + '</strong>? ' + <?= tj('No new cash is recorded.') ?>,
+            showCancelButton: true,
+            confirmButtonText: <?= tj('Yes, use deposit') ?>,
+            cancelButtonText: <?= tj('Cancel') ?>,
+            confirmButtonColor: '#0d6efd'
+        }).then(r => {
+            if (!r.isConfirmed) return;
+            const $b = $('#btnApplyDeposit'); $b.prop('disabled', true);
+            $.ajax({
+                url: APPLY_URL, type: 'POST', dataType: 'json',
+                data: { customer_id: cid, invoice_id: invId, amount: amt.toFixed(2),
+                        apply_date: $('#f-date').val() || TODAY,
+                        _csrf: $('#receiptForm input[name="_csrf"]').val() },
+                success: function (res) {
+                    if (res && res.success) {
+                        Swal.fire({ icon: 'success', title: <?= tj('Deposit applied') ?>, text: res.message || '' });
+                        amountTyped = false;
+                        window.loadOutstanding();   // refreshes balances and the deposit card
+                    } else {
+                        Swal.fire(<?= tj('Error') ?>, (res && res.message) || <?= tj('Could not apply the deposit.') ?>, 'error');
+                    }
+                },
+                error: () => Swal.fire(<?= tj('Error') ?>, <?= tj('Server error.') ?>, 'error'),
+                complete: () => $b.prop('disabled', false)
+            });
+        });
+    });
 
     function onAllocInput() {
         const $row = $(this).closest('tr');

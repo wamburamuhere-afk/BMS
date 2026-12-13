@@ -89,6 +89,20 @@ try {
 
     $pdo->beginTransaction();
 
+    // NO OVERPAYMENT: the amount settled (gross, WHT included) may not exceed what is
+    // still owed on this invoice. Read under a row lock so two people saving at once
+    // cannot both pass. Owed = grand total − every completed share already on the
+    // invoice (single payments, split receipts and applied deposits alike).
+    $lockInv = $pdo->prepare("SELECT grand_total FROM invoices WHERE invoice_id = ? FOR UPDATE");
+    $lockInv->execute([$invoice_id]);
+    $outstanding = round((float)$lockInv->fetchColumn() - invoicePaidTotal($pdo, (int)$invoice_id), 2);
+    if ($amount > $outstanding + 0.01) {
+        throw new Exception(strtr(
+            t('The amount ({0}) is more than the balance due on this invoice ({1}). Enter {1} or less.'),
+            ['{0}' => number_format($amount, 2), '{1}' => number_format(max(0, $outstanding), 2)]
+        ));
+    }
+
     // Company-prefixed sequential payment number (BFS-PAY-0001), gap-free.
     require_once __DIR__ . '/../../core/code_generator.php';
     $payment_number = nextCode($pdo, 'PAY');

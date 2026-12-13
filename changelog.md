@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-12 — Record Payment: no overpayment; customer deposit can pay an invoice from Record Payment and Receive Payment
+- Files: api/account/record_payment.php, app/bms/invoice/payment_create.php, app/constant/accounts/receive_payment.php, lang/sw.php, tests/test_record_payment_overpay_deposit_cli.php (new)
+- Record Payment: an amount above the invoice's balance due is now refused. The form shows a red message under the amount and disables Save; pressing Save shows the balance and asks for that amount or less. The server refuses it too (checked inside the transaction with the invoice row locked, counting single payments, split-receipt shares and applied deposits). The old note "overpayment will be recorded as credit" is gone: no credit was ever created and the balance could go negative.
+- Customer deposit card on Record Payment and on Receive Payment: it appears only when the customer has unused deposit money above zero, shows how much, and lets the user use it on the invoice (Receive Payment: pick the invoice). The amount starts at, and cannot go above, the lower of the deposit left and the invoice balance. Nothing is applied until the user confirms. It uses the existing apply logic (api/account/apply_customer_advance.php): Dr Client Deposits / Cr Accounts Receivable on the invoice's project and warehouse, no new cash, no Bank Statement line.
+- No database change.
+
 ## 2026-12-12 — Company Profile print: projects.budget_currency on every company database
 - Files: migrations/tenant/2026_12_12_projects_tender_link_ensure.php (new), migrations/2026_12_12_projects_tender_link_ensure_legacy_db.php (new), core/company_profile_print.php
 - The demo company's Company Profile print failed with "Unknown column 'p.budget_currency'". The column (with projects.tender_id, its unique key, and the project_boq_bills / project_boq_items tables) was added on 2026-09-05 by migrations/2026_09_05_tender_award_project_link.php, which sits in the main migrations folder and so only ran on the main database. Companies created from the schema template after 2026-09-08 have it; older company databases never got it.
