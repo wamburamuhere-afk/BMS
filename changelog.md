@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-13 — Project details page (project_view.php): Reports tab prints without the large empty gaps
+- Files: assets/js/project_view/pv_js_08.js, app/bms/operations/project_view.php, tests/test_project_view_report_print_spacing_cli.php (new), .github/workflows/php-lint.yml
+- Top of page 1: header.php keeps room for the menu bar with an inline body padding-top (about 90px) marked !important, which beats the print rule body{padding-top:0 !important}, so about 24mm stayed blank above the report header, under the tab box's top line and the tab's 1.5rem padding. While the Reports tab prints, the padding is set to 0 and put back exactly afterwards; print-only rules (body.perf-print-tight) drop that line and padding.
+- Every page: injectPrintSpacers() repeats a blank band under the table on each printed page so rows never run under the fixed print footer. Its inline 30mm overrode the 0.8cm stylesheet rule. On the Reports tab it is now 14mm (footer about 11mm, so about 3mm clear), and the band has no border (it showed as a stray line under the totals).
+- Unchanged: the report's header, table and footer look; every other tab (spacer still 30mm, no padding change); Export PDF (separate jsPDF layout). Same mm values for portrait and landscape.
+
 ## 2026-12-13 — Project details page (project_view.php): Financial Summary and Budget Analysis hidden for now
 - Files: app/bms/operations/project_view.php, tests/test_project_view_hide_financial_reports_cli.php (new), .github/workflows/php-lint.yml
 - The Reports menu's "Financial Summary" section (its divider, header and the Financial Summary and Budget Analysis buttons) is no longer shown, because those reports are not ready yet. The same menu serves desktop and phone.
