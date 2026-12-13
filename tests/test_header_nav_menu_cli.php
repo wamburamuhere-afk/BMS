@@ -123,6 +123,8 @@ function normNav(string $html): string
     $html = preg_replace('/ data-nav-group="[^"]*"/', '', $html);
     $html = preg_replace('#<li class="bms-sa-phone">.*?</li>#s', '', $html);
     $html = str_replace('<li class="bms-sa-desk">', '<li>', $html);
+    // Phone drawer only (2026-12-13): My HR / My Profile & Settings / Help scroll with the menu; hidden on desktop.
+    $html = preg_replace('#<li class="nav-item bms-acct-phone">.*?</li>#s', '', $html);
     $html = preg_replace('/\s+/', ' ', $html);
     return trim(preg_replace(['/>\s+/', '/\s+</'], ['>', '<'], $html));
 }

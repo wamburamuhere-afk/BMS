@@ -44,8 +44,8 @@ check(!str_contains($list, 'data-bs-toggle="tab"'), 'no tab toggles outside Syst
 $desk = settingsAdminDesktopNav('general', true);
 check(substr_count($desk, 'data-bs-toggle="tab"') === 4 && str_contains($desk, 'id="email-tab"') && str_contains($desk, 'id="settingsTabs"'),
       'System Settings desktop list keeps the 4 tab toggles', 'System Settings tab toggles missing');
-// Full BMS phones/tablets: no "All settings" card — the side menu drawer's Settings group lists these pages
-// (header.php .bms-sa-phone). Smart POS keeps the card (its own menu has no such list).
+// Every product shows the "All settings" card on phones (2026-12-13): the side menu's Settings › Admin opens System
+// Settings, as on desktop, and this card lists the admin pages.
 global $pdo;
 $posWas = $pdo->query("SELECT setting_value FROM system_settings WHERE setting_key = 'pos_simple_mode'")->fetchColumn();
 $setPos = function ($v) use ($pdo) {
@@ -65,7 +65,8 @@ $renderMob = function (string $mode) use ($root, $setPos) {
 };
 try {
     [$mobUsers, $mobGen] = $renderMob('0');
-    check($mobUsers === '' && $mobGen === '', 'full BMS: no "All settings" card on phones (the side menu lists the pages)', 'full BMS still shows the "All settings" card');
+    check(str_contains($mobUsers, 'sa-bar d-lg-none') && str_contains($mobGen, 'id="saDrawer"') && substr_count($mobGen, 'data-sa-tab=') === 4,
+          'full BMS: "All settings" card on phones, as on Smart POS', 'full BMS lost the "All settings" card');
     [$mobUsers, $mob] = $renderMob('1');
     check(substr_count($mob, 'data-sa-tab=') === 4 && !str_contains($mob, 'id="email-tab"'), 'Smart POS drawer uses data-sa-tab, no duplicate tab ids', 'drawer tab items wrong');
     check(str_contains($mob, 'id="saDrawer"') && str_contains($mob, 'offcanvas-start') && str_contains($mob, 'data-bs-target="#saDrawer"'),

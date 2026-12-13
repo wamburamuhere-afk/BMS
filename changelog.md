@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-13 — Smart BMS phones: side menu follows the desktop menu; Settings › Admin as on desktop; bottom row keeps language and Logout
+- Files: header.php, assets/js/bms-sidebar.js, assets/css/bms-sidebar.css, includes/settings_admin_nav.php, tests/test_sidebar_nav_cli.php, tests/test_header_nav_menu_cli.php, tests/test_settings_admin_drawer_cli.php
+- Order: on phones and tablets of a "Top bar" company (body.bms-side-phone) the drawer keeps the desktop top bar's own order (Core, Finance, …) with no Overview / Sell / Buy & stock / Money section titles. A "Side menu" company keeps the sections its desktop sidebar shows.
+- Settings: the flattened list of every admin page in the drawer (2026-12-11) is gone. Settings shows what desktop shows: System Configuration › Admin, then Shops / Selling Settings / Color Setting where they apply. Admin opens System Settings, and every Settings › Admin page shows the "All settings" bar at the top again on phones, which opens the admin list. On those pages the drawer opens on Settings › Admin.
+- Bottom row: only the language switch and Logout stay fixed. My HR (when linked to an employee), My Profile & Settings and Help now scroll with the menu, at its end under "My Account". Desktop account menu unchanged.
+- Desktop and Smart POS unchanged. No database change.
+
 ## 2026-12-12 — Record Payment: no overpayment; customer deposit can pay an invoice from Record Payment and Receive Payment
 - Files: api/account/record_payment.php, app/bms/invoice/payment_create.php, app/constant/accounts/receive_payment.php, lang/sw.php, tests/test_record_payment_overpay_deposit_cli.php (new)
 - Record Payment: an amount above the invoice's balance due is now refused. The form shows a red message under the amount and disables Save; pressing Save shows the balance and asks for that amount or less. The server refuses it too (checked inside the transaction with the invoice row locked, counting single payments, split-receipt shares and applied deposits). The old note "overpayment will be recorded as credit" is gone: no credit was ever created and the balance could go negative.

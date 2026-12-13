@@ -22,11 +22,12 @@ body.bms-layout-side {
 /* A "Top bar" company gets this markup too (phones always use the side menu, header.php): on its desktop,
    where <body> has no .bms-layout-side, the side-only parts stay hidden so the top bar looks as before. */
 body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }
-/* Settings › Admin pages listed in the drawer's Settings group: phones/tablets only (header.php). */
-.bms-sa-phone { display: none !important; }
+/* Account pages (My HR, My Profile & Settings, Help) in the drawer's scrolling list: phones/tablets only (header.php);
+   there the fixed bottom row keeps only the language switch and Logout. */
+.bms-acct-phone { display: none !important; }
 @media screen and (max-width: 991.98px) {
-    .bms-layout-side .bms-sa-phone { display: list-item !important; list-style: none; }
-    .bms-layout-side .bms-sa-desk { display: none !important; }
+    .bms-layout-side #navbarNav ul.me-auto > .bms-acct-phone { display: block !important; }
+    .bms-layout-side .bms-nav-account .bms-acct-move { display: none !important; }
 }
 
 /* ── top bar: white and slim ───────────────────────────────────────────── */
@@ -240,7 +241,7 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     .bms-layout-side #navbarNav ul.me-auto > .nav-item > .nav-link { height: 42px; font-size: 14px; }
     .bms-layout-side #navbarNav ul.me-auto .dropdown-item { min-height: 38px; font-size: 14px; }
     .bms-layout-side .bms-sb-pin { opacity: .55; width: 34px; height: 34px; }
-    /* account: one compact row at the bottom of the drawer (language · profile · help · logout) */
+    /* account: one compact row at the bottom of the drawer (language · logout); the rest scrolls with the menu */
     .bms-layout-side .bms-nav-account {
         flex: 0 0 auto; flex-direction: row !important; flex-wrap: wrap; align-items: center !important; border-top: 1px solid var(--sb-line); padding: 8px 12px; gap: 4px; margin: 0;
     }
