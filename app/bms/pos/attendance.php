@@ -637,7 +637,7 @@ if ($employees) {
                     <span class="small text-muted me-1 d-none d-md-inline"><i class="bi bi-list-ol"></i></span>
                     <select class="form-select form-select-sm border-0 fw-bold p-0" style="width: 50px; box-shadow: none; background: transparent;" onchange="$('#attendanceTable').DataTable().page.len(this.value).draw();">
                         <option value="10">10</option>
-                        <option value="25">25</option>
+                        <option value="25" selected>25</option>
                         <option value="50">50</option>
                         <option value="100">100</option>
                         <option value="-1"><?= htmlspecialchars(t('All')) ?></option>

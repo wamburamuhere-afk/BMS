@@ -259,6 +259,7 @@ $(document).ready(function() {
     logReportAction('Viewed Customer LPOs List', 'User viewed the customer LPO management list');
 
     const table = $('#lposTable').DataTable({
+        pageLength: 25,   // start with what the page's "Show" select says
         dom: 'rtipB',
         buttons: [
             { extend: 'copyHtml5', className: 'd-none', exportOptions: { columns: ':not(:last-child)' } },

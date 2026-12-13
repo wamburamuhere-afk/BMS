@@ -623,7 +623,7 @@ $(document).ready(function() {
         ],
         order: [[2, 'asc']],
         dom: 'rtip',
-        pageLength: 10,
+        pageLength: 25,   // start with what the page's "Show" select says
         lengthChange: false // Controlled by custom selector
     });
 
