@@ -62,6 +62,24 @@ if (!function_exists('parseUserAgent')) {
     }
 }
 
+if (!function_exists('isPrivateOrLocalIp')) {
+    /**
+     * True for loopback, private (10/8, 172.16/12, 192.168/16, fc00::/7),
+     * link-local, carrier-grade NAT (100.64/10) and other reserved addresses —
+     * none of which an IP-location service can place.
+     */
+    function isPrivateOrLocalIp(string $ip): bool
+    {
+        if (filter_var($ip, FILTER_VALIDATE_IP) === false) return true;
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) return true;
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+            $n = ip2long($ip);
+            if ($n >= ip2long('100.64.0.0') && $n <= ip2long('100.127.255.255')) return true;   // CGNAT
+        }
+        return false;
+    }
+}
+
 if (!function_exists('lookupGeoIP')) {
     /**
      * Call ip-api.com to resolve an IP to city/country/ISP/org/timezone.
@@ -70,11 +88,11 @@ if (!function_exists('lookupGeoIP')) {
      */
     function lookupGeoIP(?string $ip): ?array
     {
-        if (empty($ip)) return null;
-        // Skip private/loopback addresses — no geo data available
-        if (in_array($ip, ['127.0.0.1', '::1'], true) || substr($ip, 0, 3) === '10.'
-            || substr($ip, 0, 4) === '192.' || substr($ip, 0, 7) === '172.16.'
-        ) {
+        if (empty($ip) || filter_var($ip, FILTER_VALIDATE_IP) === false) return null;
+        // Skip private/loopback/reserved addresses — no geo data available.
+        // (Was a prefix test: every "192." address counted as local, though
+        // only 192.168.x is private, and only 172.16.x of 172.16–31.x did.)
+        if (isPrivateOrLocalIp($ip)) {
             return ['city' => 'Local', 'region' => '', 'country' => 'Local', 'country_code' => '--',
                     'isp' => 'Internal Network', 'org' => 'Internal', 'timezone' => date_default_timezone_get()];
         }
@@ -500,12 +518,29 @@ if (!function_exists('recordPreciseLocation')) {
         // device-reported position an admin will trust as ground truth.
         if ($lat < -90 || $lat > 90 || $lng < -180 || $lng > 180) return false;
         try {
-            $stmt = $pdo->prepare(
-                "UPDATE user_sessions
-                    SET precise_lat = ?, precise_lng = ?, precise_accuracy_m = ?, precise_captured_at = NOW()
-                  WHERE id = ? AND logout_at IS NULL AND precise_captured_at IS NULL"
-            );
-            $stmt->execute([$lat, $lng, $accuracyM, $sessionRowId]);
+            // The area (region + district) is named here, from the local
+            // boundaries file — this is what Login History shows for the row,
+            // instead of the IP lookup's city (often the operator's, not the
+            // person's). precise_country '' = looked up, not in Tanzania.
+            require_once __DIR__ . '/geo_area.php';
+            $area = geoAreaFor($lat, $lng);
+            try {
+                $stmt = $pdo->prepare(
+                    "UPDATE user_sessions
+                        SET precise_lat = ?, precise_lng = ?, precise_accuracy_m = ?, precise_captured_at = NOW(),
+                            precise_country = ?, precise_region = ?, precise_district = ?
+                      WHERE id = ? AND logout_at IS NULL AND precise_captured_at IS NULL"
+                );
+                $stmt->execute([$lat, $lng, $accuracyM, $area['country'] ?? '', $area['region'] ?? null, $area['district'] ?? null, $sessionRowId]);
+            } catch (PDOException $e) {
+                // Area columns not migrated yet — keep the position anyway.
+                $stmt = $pdo->prepare(
+                    "UPDATE user_sessions
+                        SET precise_lat = ?, precise_lng = ?, precise_accuracy_m = ?, precise_captured_at = NOW()
+                      WHERE id = ? AND logout_at IS NULL AND precise_captured_at IS NULL"
+                );
+                $stmt->execute([$lat, $lng, $accuracyM, $sessionRowId]);
+            }
             return $stmt->rowCount() > 0;
         } catch (Throwable $e) {
             error_log('recordPreciseLocation: ' . $e->getMessage());
