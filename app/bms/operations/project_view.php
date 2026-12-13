@@ -7782,6 +7782,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <script>
 function smartPrint() {
+    // A list tab whose rows are still loading prints once they are drawn.
+    if (typeof pvWhenListsReady === 'function' && !pvWhenListsReady(smartPrint)) return;
     const activePaneId = $('#projectWorkspaceContent > .tab-pane.active').attr('id') || 'overview';
     
     injectPrintSpacers();

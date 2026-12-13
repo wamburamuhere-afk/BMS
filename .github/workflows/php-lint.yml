@@ -219,3 +219,6 @@ jobs:
 
       - name: Project details page script in cached files (same values, same order)
         run: php tests/test_project_view_static_scripts_cli.php
+
+      - name: Project details page opens with the summary, tab lists load after (same data)
+        run: php tests/test_project_view_tab_loading_cli.php

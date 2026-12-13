@@ -6,6 +6,20 @@ require_once __DIR__ . '/../../roots.php';
 global $pdo;
 $id = $_GET['id'] ?? null;
 
+// ?part= lets the project details page load in two steps (2026-12-13):
+//   summary  everything the page needs on open: the project, the totals,
+//            progress, budgets, expenses, vouchers, documents, staff and
+//            suppliers. The nine lists below that only their own tab shows
+//            are left out; their totals and counts come from the same queries
+//            (same WHERE, same scope filter, same PHP sums), reading only the
+//            columns the sums need.
+//   lists    only those nine lists: sales orders, invoices, purchase orders,
+//            RFQs, GRNs, delivery notes, delivery orders, purchase returns and
+//            debit notes. No progress sync.
+//   (none)   everything, exactly as before, for any other caller.
+$part = $_GET['part'] ?? '';
+if ($part !== 'summary' && $part !== 'lists') $part = '';
+
 try {
     // Phase B — project-scope gate: short-circuit if this user isn't
     // assigned to the requested project. Admin bypasses inside userCan().
@@ -30,9 +44,9 @@ try {
         exit;
     }
     
-    // Get Sales Orders
+    // Get Sales Orders (summary: only what the totals and the count need)
     $stmt = $pdo->prepare("
-        SELECT so.*, c.customer_name, c.company_name
+        SELECT " . ($part === 'summary' ? "so.status, so.grand_total" : "so.*, c.customer_name, c.company_name") . "
         FROM sales_orders so
         LEFT JOIN customers c ON so.customer_id = c.customer_id
         WHERE so.project_id = ? AND so.is_quote = 0" . scopeFilterSqlNullable('warehouse', 'so') . "
@@ -41,9 +55,9 @@ try {
     $stmt->execute([$id]);
     $sales_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
-    // Get Invoices
+    // Get Invoices (summary: only what the totals and the count need)
     $stmt = $pdo->prepare("
-        SELECT i.*, c.customer_name, c.company_name
+        SELECT " . ($part === 'summary' ? "i.status, i.grand_total, i.paid_amount" : "i.*, c.customer_name, c.company_name") . "
         FROM invoices i
         LEFT JOIN customers c ON i.customer_id = c.customer_id
         WHERE i.project_id = ?" . scopeFilterSqlNullable('warehouse', 'i') . "
@@ -53,6 +67,8 @@ try {
     $invoices = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
     // Get Payment Vouchers
+    $payment_vouchers = [];
+    if ($part !== 'lists') {
     $stmt = $pdo->prepare("
         SELECT pv.*, ea.account_name AS category_name
         FROM payment_vouchers pv
@@ -62,8 +78,11 @@ try {
     ");
     $stmt->execute([$id]);
     $payment_vouchers = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
     
     // Get RFQs linked to this project
+    $rfqs = [];
+    if ($part !== 'summary') {
     $stmt = $pdo->prepare("
         SELECT r.rfq_id, r.rfq_number, r.rfq_date, r.deadline_date, r.status,
                r.supplier_id, s.supplier_name, w.warehouse_name
@@ -75,10 +94,11 @@ try {
     ");
     $stmt->execute([$id]);
     $rfqs = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 
-    // Get Purchase Orders
+    // Get Purchase Orders (summary: only what the totals and the count need)
     $stmt = $pdo->prepare("
-        SELECT po.*, s.supplier_name
+        SELECT " . ($part === 'summary' ? "po.status, po.grand_total" : "po.*, s.supplier_name") . "
         FROM purchase_orders po
         LEFT JOIN suppliers s ON po.supplier_id = s.supplier_id
         WHERE po.project_id = ?" . scopeFilterSqlNullable('warehouse', 'po') . "
@@ -87,6 +107,10 @@ try {
     $stmt->execute([$id]);
     $purchase_orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // GRNs, delivery notes, delivery orders, purchase returns and debit notes
+    // are shown only on their own tabs and feed no total: the summary skips them.
+    $grns = []; $dns = []; $dos = []; $purchase_returns = []; $debit_notes = [];
+    if ($part !== 'summary') {
     // Get GRNs (Purchase Receipts) linked to this project directly
     $stmt = $pdo->prepare("
         SELECT pr.*, s.supplier_name, po.order_number
@@ -186,6 +210,23 @@ try {
         $debit_notes = $stmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) {
         $debit_notes = [];
+    }
+    } // end of the lists the summary skips
+
+    if ($part === 'lists') {
+        echo json_encode([
+            "success" => true,
+            "sales_orders" => $sales_orders,
+            "invoices" => $invoices,
+            "rfqs" => $rfqs,
+            "purchase_orders" => $purchase_orders,
+            "grns" => $grns,
+            "dns" => $dns,
+            "dos" => $dos,
+            "purchase_returns" => $purchase_returns,
+            "debit_notes" => $debit_notes
+        ]);
+        exit;
     }
 
     // Get Budgets with calculated spent amounts.
@@ -550,6 +591,19 @@ try {
         // tab-open instead of blocking this initial project view render.
     ];
     
+    if ($part === 'summary') {
+        // The nine tab-only lists come from ?part=lists. The page's overview
+        // counts read these numbers instead of the lists' lengths.
+        foreach (['sales_orders', 'invoices', 'rfqs', 'purchase_orders', 'grns', 'dns', 'dos', 'purchase_returns', 'debit_notes'] as $k) {
+            unset($response[$k]);
+        }
+        $response['counts'] = [
+            'sales_orders' => count($sales_orders),
+            'invoices' => count($invoices),
+            'purchase_orders' => count($purchase_orders)
+        ];
+    }
+
     echo json_encode($response);
     
 } catch (Exception $e) {

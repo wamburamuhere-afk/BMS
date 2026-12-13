@@ -72,17 +72,20 @@ function populateEditForm(project) {
 }
 
 function renderTables(data) {
+    // Sales orders, invoices and purchase orders arrive later (part=lists);
+    // the summary carries their counts, from the same queries.
+    const listCount = function (k) { return (data.counts && data.counts[k] !== undefined) ? data.counts[k] : data[k].length; };
     // Update New Summary Counts
-    $('#countSalesOrders').text(data.sales_orders.length);
-    $('#countInvoices').text(data.invoices.length);
-    $('#countPurchases').text(data.purchase_orders.length);
+    $('#countSalesOrders').text(listCount('sales_orders'));
+    $('#countInvoices').text(listCount('invoices'));
+    $('#countPurchases').text(listCount('purchase_orders'));
     $('#countVouchers').text(data.payment_vouchers.length);
     
     // Render Legacy counters (if any)
-    $('#salesCount').text(data.sales_orders.length);
-    $('#invoicesCount').text(data.invoices.length);
+    $('#salesCount').text(listCount('sales_orders'));
+    $('#invoicesCount').text(listCount('invoices'));
     $('#vouchersCount').text(data.payment_vouchers.length);
-    $('#purchasesCount').text(data.purchase_orders.length);
+    $('#purchasesCount').text(listCount('purchase_orders'));
     $('#expensesCount').text(data.expenses.length);
     
     // Render Tab Data (Full Tables & Expenses/Budgets)
@@ -114,17 +117,8 @@ function renderTables(data) {
     renderProjectSuppliers(data.project_suppliers || []);
     $('#suppliers-tab span.badge').remove();
     
-    // Render Full Tab Tables
-    renderSalesOrdersFull(data.sales_orders);
-    renderInvoicesFull(data.invoices);
-    renderPurchasesFull(data.purchase_orders);
-    renderPurchases(data.purchase_orders);
-    renderGRNs(data.grns);
-    renderDNs(data.dns || []);
-    renderDOs(data.dos || []);
-    renderReturns(data.purchase_returns);
-    renderProjectDebitNotes(data.debit_notes || []);
-    renderRFQs(data.rfqs || []);
+    // Render Full Tab Tables. The nine tab-only lists (sales orders through
+    // RFQs) are drawn by pvDrawLists() when one of their tabs is shown.
     renderVouchersFull(data.payment_vouchers);
     renderReports(data.financial_summary, data.progress_analysis);
 }
