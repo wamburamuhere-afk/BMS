@@ -1,12 +1,14 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 function openPayVoucher(v) {
     const balance = parseFloat(v.balance_due ?? v.amount) || 0;
     const alreadyPaid = parseFloat(v.amount_paid ?? 0) || 0;
     $('#pay_voucher_id').val(v.id);
     $('#pay_voucher_no').text(v.voucher_number || ('#' + v.id));
     $('#pay_payee').text(v.payee_name || '—');
-    $('#pay_amount').text(formatMoney(v.amount) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-    $('#pay_already_paid').text(formatMoney(alreadyPaid) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-    $('#pay_balance_due').text(formatMoney(balance) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#pay_amount').text(formatMoney(v.amount) + (' ' + PV_CFG.currencyHtml));
+    $('#pay_already_paid').text(formatMoney(alreadyPaid) + (' ' + PV_CFG.currencyHtml));
+    $('#pay_balance_due').text(formatMoney(balance) + (' ' + PV_CFG.currencyHtml));
     $('#pay_payment_amount').val(balance.toFixed(2)).attr('max', balance.toFixed(2));
     $('#pay_reference').val(v.reference_number || '');
     $('#pay_date').val(new Date().toISOString().split('T')[0]);
@@ -56,7 +58,7 @@ function deleteVoucher(id) {
 }
 
 function printPurchaseOrder(id) {
-    const url = '<?= getUrl("print-purchase-order") ?>?id=' + id;
+    const url = (PV_CFG.urlPrintPurchaseOrder + '?id=') + id;
     window.open(url, '_blank');
 }
 
@@ -69,7 +71,7 @@ function generateProgressReport() {
         showConfirmButton: false,
         timer: 1500
     }).then(() => {
-        const reportUrl = '<?= getUrl("app/bms/operations/project_progress_report.php") ?>?id=' + projectId;
+        const reportUrl = (PV_CFG.urlAppBmsOperationsProjectProgressReport + '?id=') + projectId;
         window.open(reportUrl, '_blank');
     });
 }
@@ -83,7 +85,7 @@ function generateBudgetReport() {
         showConfirmButton: false,
         timer: 1500
     }).then(() => {
-        const reportUrl = '<?= getUrl("project-budget-report") ?>?id=' + projectId;
+        const reportUrl = (PV_CFG.urlProjectBudgetReport + '?id=') + projectId;
         window.open(reportUrl, '_blank');
     });
 }
@@ -111,7 +113,7 @@ function vcUpdateAmountWords(val) {
     const cents = Math.round((num - intPart) * 100);
     let result = words(intPart).trim();
     if (cents > 0) result += ' and ' + words(cents).trim() + ' Cents';
-    $('#vc_amount_words').val(result + ' <?= htmlspecialchars(bmsCurrencyUnitWord()) ?> Only');
+    $('#vc_amount_words').val(result + (' ' + PV_CFG.currencyUnitWordHtml + ' Only'));
 }
 
 // ===== PROGRESS & MILESTONES LOGIC =====
@@ -193,18 +195,18 @@ function addNewMilestoneRow(data = null, parentId = '', level = 0) {
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 170px; border-radius: 10px;">
                         <li>
                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="editMilestoneRow('${rowId}')">
-                                <i class="bi bi-pencil text-info me-2"></i> ${<?= tj('Edit') ?>}
+                                <i class="bi bi-pencil text-info me-2"></i> ${PV_T["Edit"]}
                             </a>
                         </li>
                         <li>
                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="addNewMilestoneRow(null, '${rowId}', ${level + 1})">
-                                <i class="bi bi-plus-circle text-primary me-2"></i> ${<?= tj('Add Sub-Milestone') ?>}
+                                <i class="bi bi-plus-circle text-primary me-2"></i> ${PV_T["Add Sub-Milestone"]}
                             </a>
                         </li>
                         <li><hr class="dropdown-divider"></li>
                         <li>
                             <a href="javascript:void(0)" class="dropdown-item py-2 text-danger" onclick="removeMilestoneRow('${rowId}')">
-                                <i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}
+                                <i class="bi bi-trash me-2"></i> ${PV_T["Delete"]}
                             </a>
                         </li>
                     </ul>
@@ -523,18 +525,18 @@ function loadMilestones(callback = null) {
                                     <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 170px; border-radius: 10px;">
                                         <li>
                                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="editMilestoneRow('${rowId}')">
-                                                <i class="bi bi-pencil text-info me-2"></i> ${<?= tj('Edit') ?>}
+                                                <i class="bi bi-pencil text-info me-2"></i> ${PV_T["Edit"]}
                                             </a>
                                         </li>
                                         <li>
                                             <a href="javascript:void(0)" class="dropdown-item py-2" onclick="addNewMilestoneRow(null, '${rowId}', ${level + 1})">
-                                                <i class="bi bi-plus-circle text-primary me-2"></i> ${<?= tj('Add Sub-Milestone') ?>}
+                                                <i class="bi bi-plus-circle text-primary me-2"></i> ${PV_T["Add Sub-Milestone"]}
                                             </a>
                                         </li>
                                         <li><hr class="dropdown-divider"></li>
                                         <li>
                                             <a href="javascript:void(0)" class="dropdown-item py-2 text-danger" onclick="removeMilestoneRow('${rowId}')">
-                                                <i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}
+                                                <i class="bi bi-trash me-2"></i> ${PV_T["Delete"]}
                                             </a>
                                         </li>
                                     </ul>

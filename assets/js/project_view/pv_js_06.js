@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 var procMlEditRowIdx = 0;
 window._procEditNips = [];
 
@@ -86,7 +88,7 @@ function procMlEditOpen(id, name) {
             + '<textarea class="form-control" name="name" id="procMlEditName" rows="2" required style="resize:vertical;">' + l.name.replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</textarea></div>'
             + '<div class="row g-3 mb-4">'
             + '<div class="col-md-6"><label class="form-label fw-bold small">Project</label>'
-            + '<input type="text" class="form-control form-control-sm bg-light" readonly value="<?= htmlspecialchars($project_name ?? '') ?>"></div>'
+            + ('<input type="text" class="form-control form-control-sm bg-light" readonly value="' + PV_CFG.projectNameHtml + '"></div>')
             + '<div class="col-md-6"><label class="form-label fw-bold small">Warehouse</label>'
             + '<select name="warehouse_id" id="procMlEditWarehouse" class="form-select form-select-sm" onchange="procMlEditWarehouseChanged()">' + whOpts + '</select></div>'
             + '</div>'
@@ -306,7 +308,7 @@ async function procExportMatPDF() {
             doc.setFontSize(8); doc.setTextColor(150); doc.setFont('helvetica','normal');
             doc.text('This document was printed by ' + PROC_ML_USER + ' - ' + PROC_ML_ROLE + ' on ' + exportTime, pw/2, ph-35, {align:'center'});
             doc.setTextColor(13,110,253); doc.setFont('helvetica','bold');
-            doc.text('Powered by BJP Technologies © <?= date('Y') ?>', pw/2, ph-20, {align:'center'});
+            doc.text(('Powered by BJP Technologies © ' + PV_CFG.currentYear), pw/2, ph-20, {align:'center'});
             doc.setFont('helvetica','normal'); doc.setTextColor(150);
             doc.text('Page ' + data.pageNumber, pw-50, ph-20);
         }
@@ -328,7 +330,7 @@ function viewProcNipDetails(productId) {
     $('#viewProcNipFooter').html('<button class="btn btn-light border" data-bs-dismiss="modal">Close</button>');
     new bootstrap.Modal(document.getElementById('viewProcNipModal')).show();
 
-    $.getJSON('<?= getUrl('api/get_nip_components') ?>?id=' + productId, function(res) {
+    $.getJSON((PV_CFG.urlApiGetNipComponents + '?id=') + productId, function(res) {
         const p    = res.parent_product || {};
         const comps = res.components || res.data || [];
 
@@ -374,7 +376,7 @@ function viewProcNipDetails(productId) {
                     <div class="text-muted small">Warehouse</div><div class="fw-bold">${p.warehouse_name || '—'}</div>
                 </div>
                 <div class="col-md-3 text-center border rounded p-3">
-                    <div class="text-muted small">Selling Price</div><div class="fw-bold text-primary"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${parseFloat(p.selling_price||0).toLocaleString()}</div>
+                    <div class="text-muted small">Selling Price</div><div class="fw-bold text-primary">${PV_CFG.currencyHtml_tpl} ${parseFloat(p.selling_price||0).toLocaleString()}</div>
                 </div>
                 <div class="col-md-3 text-center border rounded p-3">
                     <div class="text-muted small">Tax</div><div class="fw-bold">${p.tax_name ? p.tax_name + ' (' + p.tax_rate + '%)' : 'No Tax'}</div>
@@ -418,7 +420,7 @@ function changeProcNipStatus(productId, current) {
         preConfirm: () => document.getElementById('swal-proc-nip-status').value
     }).then(r => {
         if (!r.isConfirmed) return;
-        $.post('<?= getUrl('api/update_nip_status') ?>', { product_id: productId, status: r.value }, function(res) {
+        $.post(PV_CFG.urlApiUpdateNipStatus, { product_id: productId, status: r.value }, function(res) {
             if (res.success) {
                 Swal.fire({icon:'success', title:'Updated', text:res.message, timer:1500, showConfirmButton:false});
                 setTimeout(() => loadProcMaterials(), 1600);
@@ -442,23 +444,23 @@ function editProcNipProduct(productId) {
     $('#editProcNipWarehouse').html('<option value="">— Select Warehouse —</option>');
     new bootstrap.Modal(document.getElementById('editProcNipModal')).show();
 
-    const projectId = <?= intval($project_id) ?>;
+    const projectId = PV_CFG.projectId;
 
     // Load tax rates and warehouses from form data API
-    $.getJSON('<?= getUrl('api/get_nip_materials_form_data') ?>?project_id=' + projectId, function(fData) {
+    $.getJSON((PV_CFG.urlApiGetNipMaterialsFormData + '?project_id=') + projectId, function(fData) {
         if (fData.success) {
             (fData.warehouses || []).forEach(w => {
                 $('#editProcNipWarehouse').append(new Option(w.warehouse_name, w.warehouse_id));
             });
         }
         // Load tax rates inline
-        <?php foreach ($tax_rates as $t): ?>
-        $('#editProcNipTax').append($('<option>', {value:'<?= $t['rate_id'] ?>', 'data-rate':'<?= $t['rate_percentage'] ?>', text:'<?= htmlspecialchars($t['rate_name']) ?> (<?= $t['rate_percentage'] ?>%)'}));
-        <?php endforeach; ?>
+        PV_CFG.taxRates.forEach(function (t) {
+        $('#editProcNipTax').append($('<option>', {value:t.id, 'data-rate':t.rate, text:t.text}));
+        });
     });
 
     // Fetch product details + components
-    $.getJSON('<?= getUrl('api/get_nip_components') ?>?id=' + productId, function(res) {
+    $.getJSON((PV_CFG.urlApiGetNipComponents + '?id=') + productId, function(res) {
         const p    = res.parent_product || {};
         const comps = res.components || res.data || [];
 
@@ -562,7 +564,7 @@ function editProcNipSearch(input, idx) {
                         <div class="d-flex justify-content-between align-items-start">
                             <div><div class="fw-bold small">${p.product_name}</div>
                             <div class="text-muted" style="font-size:11px;">${p.sku||''}</div></div>
-                            <span class="fw-bold text-primary small"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${cost.toLocaleString()}</span>
+                            <span class="fw-bold text-primary small">${PV_CFG.currencyHtml_tpl} ${cost.toLocaleString()}</span>
                         </div></button>`;
                 }).join('');
                 $res.html(`<div class="list-group list-group-flush">${rows}</div>`).removeClass('d-none');
@@ -611,7 +613,7 @@ $('#editProcNipForm').on('submit', function(e) {
     const fd = new FormData(this);
 
     $.ajax({
-        url: '<?= getUrl('api/update_nip_product') ?>',
+        url: PV_CFG.urlApiUpdateNipProduct,
         type: 'POST', data: fd, processData: false, contentType: false, dataType: 'json',
         success: function(res) {
             $btn.prop('disabled', false).html('<i class="bi bi-check-circle me-1"></i>Save Changes');
@@ -710,9 +712,9 @@ function editExpenseInline(encodedData) {
 }
 
 // Add Expense modal — unified paid-to dropdown (supplier/staff/sub_contractor)
-const projSubContractorsData = <?= json_encode(array_map(fn($s) => ['id' => $s['supplier_id'], 'name' => $s['supplier_name']], $sub_contractors)) ?>;
-const projSuppliersData      = <?= json_encode(array_map(fn($s) => ['id' => $s['supplier_id'], 'name' => $s['supplier_name']], $all_suppliers)) ?>;
-const projStaffData          = <?= json_encode(array_map(fn($e) => ['id' => $e['employee_id'], 'name' => trim($e['first_name'] . ' ' . $e['last_name'])], $all_employees)) ?>;
+const projSubContractorsData = PV_CFG.subContractorsList;
+const projSuppliersData      = PV_CFG.suppliersList;
+const projStaffData          = PV_CFG.staffList;
 
 $('#ex_paid_to_type').on('change', function() {
     const type     = $(this).val();
@@ -762,7 +764,7 @@ $('#expenseActionForm').on('submit', function(e) {
 
 
 
-    $.post('<?= buildUrl('api/account/update_expense.php') ?>', $(this).serialize(), res => {
+    $.post(PV_CFG.apiAccountUpdateExpense, $(this).serialize(), res => {
         if (res.success) {
             $('#expenseActionModal').modal('hide');
             showActionSuccess(res.message);
@@ -836,7 +838,7 @@ function deletePurchase(id) {
 
 // Voucher Actions
 function printVoucher(id) {
-    window.open('<?= getUrl('payment_voucher_print') ?>?id=' + id, '_blank').focus();
+    window.open((PV_CFG.urlPaymentVoucherPrint + '?id=') + id, '_blank').focus();
 }
 
 // Mirrors payment_vouchers.php's viewVoucherDetails() — same modal content/fields,
@@ -854,7 +856,7 @@ function viewVoucherDetails(encodedData) {
     $('#pv_detail_method_badge').html(`<span class="badge bg-light text-dark border text-uppercase px-3">${safeOutput((v.payment_method || '').replace(/_/g, ' '))}</span>`);
     $('#pv_detail_payee').text(v.payee_name || 'N/A');
     $('#pv_detail_category').text(v.expense_account_name || v.category_name || 'Uncategorized');
-    $('#pv_detail_amount').text(formatMoney(v.amount) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#pv_detail_amount').text(formatMoney(v.amount) + (' ' + PV_CFG.currencyHtml));
     $('#pv_detail_words').text(v.amount_in_words ? 'In Words: ' + v.amount_in_words : '');
     $('#pv_detail_reference').text(v.reference_number || 'None');
     $('#pv_detail_description').text(v.description || 'No description provided');
@@ -864,7 +866,7 @@ function viewVoucherDetails(encodedData) {
 
     $('#pv_detail_payments_section').hide();
     if (['approved', 'partially_paid', 'paid'].includes(v.status)) {
-        $.getJSON('<?= buildUrl('api/account/get_voucher_payments.php') ?>', { voucher_id: v.id }, function(res) {
+        $.getJSON(PV_CFG.apiAccountGetVoucherPayments, { voucher_id: v.id }, function(res) {
             if (res.success && res.payments.length) {
                 let rows = res.payments.map((p, i) => `
                     <div class="d-flex justify-content-between align-items-start py-2 ${i > 0 ? 'border-top' : ''}">
@@ -873,11 +875,11 @@ function viewVoucherDetails(encodedData) {
                             <div class="text-muted" style="font-size:.75rem;">${safeOutput((p.payment_method || '').replace(/_/g, ' '))} ${p.reference_number ? '· ' + safeOutput(p.reference_number) : ''}</div>
                             <div class="text-muted" style="font-size:.75rem;">${safeOutput(p.bank_code ? p.bank_code + ' — ' : '')}${safeOutput(p.bank_name || '—')}</div>
                         </div>
-                        <strong class="text-primary">${formatMoney(p.amount)} <?= htmlspecialchars(bmsCompanyCurrency()) ?></strong>
+                        <strong class="text-primary">${formatMoney(p.amount)} ${PV_CFG.currencyHtml_tpl}</strong>
                     </div>`).join('');
                 rows += `<div class="d-flex justify-content-between border-top pt-2 mt-1">
                             <strong class="small text-muted">Total Paid</strong>
-                            <strong class="text-success">${formatMoney(res.total_paid)} <?= htmlspecialchars(bmsCompanyCurrency()) ?></strong>
+                            <strong class="text-success">${formatMoney(res.total_paid)} ${PV_CFG.currencyHtml_tpl}</strong>
                          </div>`;
                 $('#pv_detail_payments_list').html(rows);
                 $('#pv_detail_payments_section').show();

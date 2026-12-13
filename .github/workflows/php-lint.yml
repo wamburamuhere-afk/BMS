@@ -216,3 +216,6 @@ jobs:
 
       - name: Project details page opens faster (indexes, one budget sum, no needless progress write)
         run: php tests/test_project_view_fast_open_cli.php
+
+      - name: Project details page script in cached files (same values, same order)
+        run: php tests/test_project_view_static_scripts_cli.php

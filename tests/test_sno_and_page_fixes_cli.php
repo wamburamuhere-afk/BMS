@@ -87,9 +87,9 @@ $serial = [
     'assets/js/tables/bms-purchase-returns-table.js' => 1,
     'assets/js/tables/bms-rfq-table.js' => 1,
     'assets/js/warehouse-batches.js' => 1,
-    'includes/project_view/scripts/pv_js_02.php' => 6,
-    'includes/project_view/scripts/pv_js_03.php' => 3,
-    'includes/project_view/scripts/pv_js_09.php' => 1,
+    'assets/js/project_view/pv_js_02.js' => 6,
+    'assets/js/project_view/pv_js_03.js' => 3,
+    'assets/js/project_view/pv_js_09.js' => 1,
 ];
 foreach ($serial as $rel => $min) {
     $n = substr_count(src($rel), 'BMSSerial.column');

@@ -114,11 +114,11 @@ $nodeCheck = shell_exec('node --check ' . escapeshellarg(dirname(__DIR__) . '/as
     : bad('loading.js syntax error: ' . trim((string)$nodeCheck));
 
 head('Source — project_view.php wired to BMSSkeleton.load + lazy Inventory tab');
-// project_view.php's inline <script> body was split into includes/project_view/scripts/pv_js_*.php
-// (2026-08-20 size-reduction refactor) — the logic these checks look for now lives across both
-// the main file and those includes, reassembled in the browser exactly as before.
+// project_view.php's script lives in assets/js/project_view/pv_js_*.js (moved there from
+// includes/project_view/scripts/ on 2026-12-13 so the browser can cache it) — the logic these
+// checks look for now lives across both the main file and those files, loaded in the same order.
 $pv = @file_get_contents(dirname(__DIR__) . '/app/bms/operations/project_view.php') ?: '';
-foreach (glob(dirname(__DIR__) . '/includes/project_view/scripts/pv_js_*.php') as $jsPart) {
+foreach (glob(dirname(__DIR__) . '/assets/js/project_view/pv_js_*.js') as $jsPart) {
     $pv .= "\n" . (@file_get_contents($jsPart) ?: '');
 }
 (preg_match('/function loadProjectDetails\(\)\s*\{\s*BMSSkeleton\.load/', $pv) === 1)

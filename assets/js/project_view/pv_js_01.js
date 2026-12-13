@@ -1,12 +1,14 @@
-const projectId    = <?= $project_id ?>;
-const scId         = <?= $sc_id ?>;
-const scMode       = <?= $sc_mode ? 'true' : 'false' ?>;
-const supplierMode = <?= $supplier_mode ? 'true' : 'false' ?>;
-const viewSupplierId = <?= $view_supplier_id ?>;
-const currentUserName = "<?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?>";
-const currentUserRole = "<?= ucwords($_SESSION['user_role'] ?? 'Staff') ?>";
-const companyName = "<?= htmlspecialchars($company_name) ?>";
-const companyLogo = "<?= htmlspecialchars($company_logo) ?>";
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
+const projectId    = PV_CFG.projectId;
+const scId         = PV_CFG.scId;
+const scMode       = PV_CFG.scMode;
+const supplierMode = PV_CFG.supplierMode;
+const viewSupplierId = PV_CFG.viewSupplierId;
+const currentUserName = PV_CFG.userFullName;
+const currentUserRole = PV_CFG.userRole;
+const companyName = PV_CFG.companyNameHtml;
+const companyLogo = PV_CFG.companyLogoHtml;
 let projectData = null;
 
 $(document).ready(function() {
@@ -32,7 +34,7 @@ $(document).ready(function() {
             text: 'Redirecting...',
             timer: 2000,
             showConfirmButton: false
-        }).then(() => { window.location.href = '<?= getUrl("projects") ?>'; });
+        }).then(() => { window.location.href = PV_CFG.urlProjects; });
     }
 
     // Initialize Select2 for modals
@@ -326,7 +328,7 @@ function deleteProjectDocument(id, origin) {
     }).then((result) => {
         if (result.isConfirmed) {
             $.ajax({
-                url: '<?= getUrl("api/operations/delete_project_doc") ?>',
+                url: PV_CFG.urlApiOperationsDeleteProjectDoc,
                 type: 'POST',
                 dataType: 'json',
                 data: { id: id, origin: origin },
@@ -378,7 +380,7 @@ function loadProjectInventory(force, onDone) {
         content: '#projectWarehousesSummaryTable',
         skeleton: { rows: 5 },
         ajax: {
-            url: '<?= buildUrl('api/operations/get_project_inventory.php') ?>',
+            url: PV_CFG.apiOperationsGetProjectInventory,
             data: { id: projectId },
             dataType: 'json'
         },
@@ -425,24 +427,24 @@ function renderProject(d, fin, progress) {
     else priBadge.addClass('bg-secondary text-white');
 
     // Financial Summary
-    $('#revenueDisplay').text(formatMoney(fin.total_revenue) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-    $('#expectedDisplay').text(formatMoney(d.contract_sum) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-    $('#paidDisplay').text(formatMoney(fin.total_paid || 0) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-    $('#expenseDisplay').text(formatMoney(fin.total_expense) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-    $('#budgetDisplay').text(formatMoney(fin.budget) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#revenueDisplay').text(formatMoney(fin.total_revenue) + (' ' + PV_CFG.currencyHtml));
+    $('#expectedDisplay').text(formatMoney(d.contract_sum) + (' ' + PV_CFG.currencyHtml));
+    $('#paidDisplay').text(formatMoney(fin.total_paid || 0) + (' ' + PV_CFG.currencyHtml));
+    $('#expenseDisplay').text(formatMoney(fin.total_expense) + (' ' + PV_CFG.currencyHtml));
+    $('#budgetDisplay').text(formatMoney(fin.budget) + (' ' + PV_CFG.currencyHtml));
     
     const profit = fin.profit;
     const profitClass = profit >= 0 ? 'text-success' : 'text-danger';
     const profitIconClass = profit >= 0 ? 'text-success' : 'text-danger';
-    $('#profitDisplay').text(formatMoney(profit) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>').removeClass('text-success text-danger').addClass(profitClass);
+    $('#profitDisplay').text(formatMoney(profit) + (' ' + PV_CFG.currencyHtml)).removeClass('text-success text-danger').addClass(profitClass);
     $('#profitIcon').removeClass('text-success text-danger').addClass(profitIconClass);
     $('#profitMarginDisplay').text(fin.profit_margin + '% margin');
 
     const executedProgress = parseFloat(d.progress_percent) || 0;
     const executedValue = (executedProgress / 100) * parseFloat(d.form_contract_sum || 0);
-    $('#executedDisplay').text(formatMoney(executedValue) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#executedDisplay').text(formatMoney(executedValue) + (' ' + PV_CFG.currencyHtml));
     const revenueUnbilled = executedValue - (parseFloat(fin.total_revenue) || 0);
-    $('#revenueUnbilledDisplay').text(formatMoney(revenueUnbilled) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#revenueUnbilledDisplay').text(formatMoney(revenueUnbilled) + (' ' + PV_CFG.currencyHtml));
     
     // Budget Performance
     const budget = parseFloat(fin.budget) || 0;
@@ -450,12 +452,12 @@ function renderProject(d, fin, progress) {
     const remaining = budget - spent;
     const utilization = budget > 0 ? Math.round((spent / budget) * 100) : 0;
     
-    $('#budgetAllocated').text(formatMoney(budget) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
-    $('#budgetSpent').text(formatMoney(spent) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>');
+    $('#budgetAllocated').text(formatMoney(budget) + (' ' + PV_CFG.currencyHtml));
+    $('#budgetSpent').text(formatMoney(spent) + (' ' + PV_CFG.currencyHtml));
     
     // Remaining budget color
     const remainingClass = remaining >= 0 ? 'text-success' : 'text-danger';
-    $('#budgetRemaining').text(formatMoney(Math.abs(remaining)) + ' <?= htmlspecialchars(bmsCompanyCurrency()) ?>').removeClass('text-success text-danger').addClass(remainingClass);
+    $('#budgetRemaining').text(formatMoney(Math.abs(remaining)) + (' ' + PV_CFG.currencyHtml)).removeClass('text-success text-danger').addClass(remainingClass);
     
     // Progress bar
     const progressWidth = Math.min(utilization, 100);
@@ -484,7 +486,7 @@ function renderProject(d, fin, progress) {
         statusClass = 'alert-secondary';
     } else if (utilization > 100) {
         const overBudget = spent - budget;
-        statusMessage = `⚠️ Over budget by ${formatMoney(overBudget)} <?= htmlspecialchars(bmsCompanyCurrency()) ?> (${utilization - 100}% over)`;
+        statusMessage = `⚠️ Over budget by ${formatMoney(overBudget)} ${PV_CFG.currencyHtml_tpl} (${utilization - 100}% over)`;
         statusClass = 'alert-danger';
         statusIcon = 'bi-exclamation-triangle-fill';
     } else if (utilization >= 90) {
@@ -647,7 +649,7 @@ function renderProject(d, fin, progress) {
                 </div>
                 <div class="min-w-0" style="min-width:0; flex:1;">
                     <small class="text-muted d-block text-uppercase fw-bold" style="font-size: 0.6rem;">Contract Sum </small>
-                    <strong class="text-dark d-block" style="word-break:break-word; white-space:normal; line-height:1.3; font-size:clamp(0.75rem,2vw,0.9rem);"><span id="contractSumDisplay">${formatMoney(d.form_contract_sum || 0)}</span> <?= htmlspecialchars(bmsCompanyCurrency()) ?></strong>
+                    <strong class="text-dark d-block" style="word-break:break-word; white-space:normal; line-height:1.3; font-size:clamp(0.75rem,2vw,0.9rem);"><span id="contractSumDisplay">${formatMoney(d.form_contract_sum || 0)}</span> ${PV_CFG.currencyHtml_tpl}</strong>
                 </div>
             </div>
         </div>
@@ -867,29 +869,29 @@ function renderDocs(data) {
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0" style="min-width: 151px; border-radius: 10px;">
                             <li>
                                 <a href="${APP_URL}/${doc.path}" target="_blank" class="dropdown-item py-2">
-                                    <i class="bi bi-eye text-primary me-2"></i> ${<?= tj('View') ?>}
+                                    <i class="bi bi-eye text-primary me-2"></i> ${PV_T["View"]}
                                 </a>
                             </li>
                             <li>
                                 <a href="${APP_URL}/${doc.path}" download class="dropdown-item py-2">
-                                    <i class="bi bi-download text-success me-2"></i> ${<?= tj('Download') ?>}
+                                    <i class="bi bi-download text-success me-2"></i> ${PV_T["Download"]}
                                 </a>
                             </li>
                             ${doc.isManual ? `
                             <li>
                                 <a href="javascript:void(0)" class="dropdown-item py-2" onclick="editProjectDocument(${doc.id}, '${doc.origin}', '${doc.name.replace(/'/g, "\\'")}', '${doc.source.replace(/'/g, "\\'")}')">
-                                    <i class="bi bi-pencil text-info me-2"></i> ${<?= tj('Edit') ?>}
+                                    <i class="bi bi-pencil text-info me-2"></i> ${PV_T["Edit"]}
                                 </a>
                             </li>
                             <li>
                                 <a href="javascript:void(0)" class="dropdown-item py-2" onclick="openDocActivity(${doc.id}, '${doc.name.replace(/'/g, "\\'")}')">
-                                    <i class="bi bi-chat-square-text text-secondary me-2"></i> ${<?= tj('Comments & Access') ?>}
+                                    <i class="bi bi-chat-square-text text-secondary me-2"></i> ${PV_T["Comments & Access"]}
                                 </a>
                             </li>` : ''}
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <a href="javascript:void(0)" class="dropdown-item py-2 text-danger" onclick="deleteProjectDocument(${doc.id}, '${doc.origin}')">
-                                    <i class="bi bi-trash me-2"></i> ${<?= tj('Delete') ?>}
+                                    <i class="bi bi-trash me-2"></i> ${PV_T["Delete"]}
                                 </a>
                             </li>
                         </ul>

@@ -1,3 +1,5 @@
+// Project details page script (static file, cached by the browser). Values from
+// PHP come from includes/project_view/pv_js_config_1.php as PV_CFG / PV_T.
 function createBudgetItem() {
     $('#addBudgetForm')[0].reset();
     $('#budget_id_field').val('');
@@ -477,7 +479,7 @@ function addNote() {
         }
     }).then((result) => {
         if (!result.isConfirmed) return;
-        $.post(APP_URL + '/api/operations/add_project_note.php', { project_id: <?= $project_id ?>, note: result.value }, function(res) {
+        $.post(APP_URL + '/api/operations/add_project_note.php', { project_id: PV_CFG.projectId, note: result.value }, function(res) {
             if (res && res.success) {
                 Swal.fire({ icon: 'success', title: 'Saved!', text: 'Your note has been added.', timer: 1500, showConfirmButton: false });
                 clearNoteFilters();
@@ -505,7 +507,7 @@ function generateFinancialReport() {
         showConfirmButton: false,
         timer: 1500
     }).then(() => {
-        const reportUrl = '<?= getUrl("project-financial-report") ?>?id=' + projectId;
+        const reportUrl = (PV_CFG.urlProjectFinancialReport + '?id=') + projectId;
         window.open(reportUrl, '_blank');
     });
 }
@@ -548,29 +550,29 @@ function changeInvoiceStatus(id, current) {
 }
 
 function buildInvoiceActions(i) {
-    let a = `<li><a class="dropdown-item py-2" href="invoice_view?id=${i.invoice_id}"><i class="bi bi-eye text-primary me-2"></i>${<?= tj('View Details') ?>}</a></li>`;
+    let a = `<li><a class="dropdown-item py-2" href="invoice_view?id=${i.invoice_id}"><i class="bi bi-eye text-primary me-2"></i>${PV_T["View Details"]}</a></li>`;
 
     if (i.status === 'pending') {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="reviewInvoice(${i.invoice_id})"><i class="bi bi-search me-2"></i>${<?= tj('Review') ?>}</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-warning fw-bold" href="javascript:void(0)" onclick="reviewInvoice(${i.invoice_id})"><i class="bi bi-search me-2"></i>${PV_T["Review"]}</a></li>`;
     }
     if (i.status === 'reviewed') {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveInvoice(${i.invoice_id})"><i class="bi bi-check-circle me-2"></i>${<?= tj('Approve') ?>}</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="javascript:void(0)" onclick="approveInvoice(${i.invoice_id})"><i class="bi bi-check-circle me-2"></i>${PV_T["Approve"]}</a></li>`;
     }
     if (['pending', 'reviewed'].includes(i.status)) {
-        a += `<li><a class="dropdown-item py-2" href="invoice_edit?id=${i.invoice_id}"><i class="bi bi-pencil text-info me-2"></i>${<?= tj('Edit Invoice') ?>}</a></li>`;
+        a += `<li><a class="dropdown-item py-2" href="invoice_edit?id=${i.invoice_id}"><i class="bi bi-pencil text-info me-2"></i>${PV_T["Edit Invoice"]}</a></li>`;
     }
 
-    a += `<li><a class="dropdown-item py-2" href="invoice_print?id=${i.invoice_id}" target="_blank"><i class="bi bi-printer text-secondary me-2"></i>${<?= tj('Print Invoice') ?>}</a></li>`;
+    a += `<li><a class="dropdown-item py-2" href="invoice_print?id=${i.invoice_id}" target="_blank"><i class="bi bi-printer text-secondary me-2"></i>${PV_T["Print Invoice"]}</a></li>`;
 
     if (i.status === 'approved' && parseFloat(i.balance_due) > 0) {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="payment_create?invoice=${i.invoice_id}"><i class="bi bi-cash-coin me-2"></i>${<?= tj('Record Payment') ?>}</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-success fw-bold" href="payment_create?invoice=${i.invoice_id}"><i class="bi bi-cash-coin me-2"></i>${PV_T["Record Payment"]}</a></li>`;
     }
     if (INVOICE_CAN_DELETE) {
         a += `<li><hr class="dropdown-divider opacity-50"></li>`;
-        a += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteInvoice(${i.invoice_id})"><i class="bi bi-trash me-2"></i>${<?= tj('Delete') ?>}</a></li>`;
+        a += `<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteInvoice(${i.invoice_id})"><i class="bi bi-trash me-2"></i>${PV_T["Delete"]}</a></li>`;
     }
     return a;
 }
@@ -709,8 +711,8 @@ let nipMatWarehouseList = [];
 
 // Load form data when modal opens
 document.getElementById('addNipMaterialsModal')?.addEventListener('show.bs.modal', function() {
-    const projectId = <?= intval($project_id) ?>;
-    $.getJSON('<?= getUrl('api/get_nip_materials_form_data') ?>?project_id=' + projectId, function(res) {
+    const projectId = PV_CFG.projectId;
+    $.getJSON((PV_CFG.urlApiGetNipMaterialsFormData + '?project_id=') + projectId, function(res) {
         if (!res.success) return;
         nipMatProductList = res.nip_products || [];
         nipMatWarehouseList = res.warehouses || [];
@@ -741,7 +743,7 @@ $('#nipMatProductId').on('change', function() {
     const opt = $(this).find('option:selected');
     const cost = parseFloat(opt.data('cost')) || 0;
     const sku  = opt.data('sku') || '';
-    $('#nipMatProductInfo').text(sku ? 'SKU: ' + sku + ' | Current Cost: <?= htmlspecialchars(bmsCurrencySymbol()) ?>' + cost.toLocaleString() : '');
+    $('#nipMatProductInfo').text(sku ? 'SKU: ' + sku + (' | Current Cost: ' + PV_CFG.currencySymbolHtml) + cost.toLocaleString() : '');
 });
 
 // Tax rate custom toggle
@@ -814,7 +816,7 @@ function searchNipMatProduct(input, idx) {
                         <div class="d-flex justify-content-between align-items-center">
                             <div><div class="fw-bold small">${p.product_name}</div>
                             <div class="text-muted" style="font-size:11px;">${p.sku || ''}</div></div>
-                            <span class="fw-bold text-primary small"><?= htmlspecialchars(bmsCompanyCurrency()) ?> ${cost.toLocaleString()}</span>
+                            <span class="fw-bold text-primary small">${PV_CFG.currencyHtml_tpl} ${cost.toLocaleString()}</span>
                         </div></button>`;
                 }).join('');
                 $results.html(`<div class="list-group list-group-flush rounded-3">${rows}</div>`).removeClass('d-none');
@@ -839,14 +841,14 @@ $(document).on('click', function(e) {
 });
 
 // ── PROC MATERIALS: JS constants ─────────────────────────────────────────
-const PROC_PROJECT_ID   = <?= intval($project_id) ?>;
-const PROC_ML_BASE_URL  = '<?= rtrim(getUrl(''), '/') ?>';
-const PROC_ML_CO_NAME   = '<?= addslashes($company_name) ?>';
-const PROC_ML_CO_LOGO   = '<?= !empty($company_logo) ? addslashes(getUrl($company_logo)) : '' ?>';
-const PROC_ML_USER      = '<?= addslashes(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''))) ?>';
-const PROC_ML_ROLE      = '<?= addslashes(ucwords($_SESSION['user_role'] ?? 'Staff')) ?>';
-const PROC_PROJECT_NIPS  = <?= json_encode(array_values($proj_nip_products)) ?>;
-const PROC_VIEW_ML_URL   = '<?= getUrl('view_material_list') ?>';
+const PROC_PROJECT_ID   = PV_CFG.projectId;
+const PROC_ML_BASE_URL  = PV_CFG.baseUrl;
+const PROC_ML_CO_NAME   = PV_CFG.companyNameSlashed;
+const PROC_ML_CO_LOGO   = PV_CFG.companyLogoUrlSlashed;
+const PROC_ML_USER      = PV_CFG.userFullNameSlashed;
+const PROC_ML_ROLE      = PV_CFG.userRoleSlashed;
+const PROC_PROJECT_NIPS  = PV_CFG.projNipProducts;
+const PROC_VIEW_ML_URL   = PV_CFG.urlViewMaterialList;
 
 // ── Load / render ─────────────────────────────────────────────────────────
 var procMatAllData = [];
@@ -879,11 +881,11 @@ function loadProcMaterials() {
                 + '<div class="dropdown">'
                 + '<button class="btn btn-sm btn-light border dropdown-toggle px-2" type="button" data-bs-toggle="dropdown"><i class="bi bi-gear"></i></button>'
                 + '<ul class="dropdown-menu dropdown-menu-end shadow border-0">'
-                + '<li><a class="dropdown-item py-2" href="' + PROC_VIEW_ML_URL + '?id=' + r.id + '"><i class="bi bi-eye text-primary me-2"></i> ' + <?= tj('View') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2" href="' + PROC_VIEW_ML_URL + '?id=' + r.id + '"><i class="bi bi-eye text-primary me-2"></i> ' + PV_T["View"] + '</a></li>'
                 + '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="procMlEditOpen(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-pencil text-primary me-2"></i> ' + <?= tj('Edit') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="procMlEditOpen(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-pencil text-primary me-2"></i> ' + PV_T["Edit"] + '</a></li>'
                 + '<li><hr class="dropdown-divider"></li>'
-                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="procMlDeleteList(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-trash me-2"></i> ' + <?= tj('Delete') ?> + '</a></li>'
+                + '<li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="procMlDeleteList(' + r.id + ', \'' + safeName + '\')"><i class="bi bi-trash me-2"></i> ' + PV_T["Delete"] + '</a></li>'
                 + '</ul></div></td>'
                 + '</tr>';
         });
