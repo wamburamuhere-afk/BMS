@@ -739,7 +739,7 @@ $(document).ready(function() {
 function refreshTable() { $('#projectsTable').DataTable().ajax.reload(); }
 
 function viewProject(id) {
-    $.get('<?= buildUrl('api/operations/get_project.php') ?>', { id: id }, function(res) {
+    $.get('<?= buildUrl('api/operations/get_project_summary.php') ?>', { id: id }, function(res) {
         if (res.success) {
             const d = res.data;
             const disc = d.discipline === 'Other' ? d.discipline_other : d.discipline;
@@ -792,7 +792,7 @@ function viewProject(id) {
 
 function editProject(id) {
     logReportAction('Initiated Project Edit', 'User clicked edit for project ID: ' + id);
-    $.get('<?= buildUrl('api/operations/get_project.php') ?>', { id: id }, function(res) {
+    $.get('<?= buildUrl('api/operations/get_project_summary.php') ?>', { id: id }, function(res) {
         if (res.success) {
             const d = res.data;
             $('#project_id').val(d.project_id);
