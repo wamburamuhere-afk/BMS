@@ -59,18 +59,25 @@ try {
     // Paginate
     $slice = $per_page > 0 ? array_slice($all, ($page - 1) * $per_page, $per_page) : $all;
 
-    // Get actual expenses for each budget item
-    $exp_stmt = $pdo->prepare("
-        SELECT COALESCE(SUM(e.amount), 0)
-        FROM expenses e
-        JOIN expense_category_map ecm ON e.expense_id = ecm.expense_id
-        WHERE ecm.category_id = ?
-          AND e.status IN ('approved','paid')
-          AND e.project_id = ?
-    ");
+    // Get actual expenses for each budget item — same rule as before (this
+    // project's approved + paid expenses, matched to the budget by category
+    // through expense_category_map), but summed in ONE grouped query instead
+    // of one query per budget row.
+    $spent_by_category = [];
+    if (!empty($slice)) {
+        $exp_stmt = $pdo->prepare("
+            SELECT ecm.category_id, COALESCE(SUM(e.amount), 0) AS spent_total
+            FROM expenses e
+            JOIN expense_category_map ecm ON e.expense_id = ecm.expense_id
+            WHERE e.status IN ('approved','paid')
+              AND e.project_id = ?
+            GROUP BY ecm.category_id
+        ");
+        $exp_stmt->execute([$project_id]);
+        $spent_by_category = $exp_stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
     foreach ($slice as &$b) {
-        $exp_stmt->execute([$b['category_id'], $project_id]);
-        $b['actual_amount'] = floatval($exp_stmt->fetchColumn());
+        $b['actual_amount'] = floatval($spent_by_category[$b['category_id']] ?? 0);
     }
     unset($b);
 

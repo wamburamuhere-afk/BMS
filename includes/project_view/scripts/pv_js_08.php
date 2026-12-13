@@ -113,6 +113,13 @@ function updateWeeklyRange() {
     loadPerformanceData();
 }
 
+// Overall cumulative progress from the latest get_progress_reports.php reply.
+// Kept here as well as on projectData: the Performance tab can load before
+// get_project.php has answered (projectData still null), and the summary row
+// must still show the all-time total rather than falling back to a sum of the
+// period's rows.
+let perfCumulativeReportTotal;
+
 function loadPerformanceData() {
     let dateParam = '';
     let subtitle = '';
@@ -160,6 +167,7 @@ function loadPerformanceData() {
                 date: dateParam
             }, function(pRes) {
                 // INTEL: Always sync the global state with the latest overall progress from the server
+                perfCumulativeReportTotal = pRes.cumulative_total;
                 if (pRes.overall_progress !== undefined && projectData) {
                     if (projectData.data) projectData.data.progress_percent = pRes.overall_progress;
                     if (projectData.progress_analysis) {
@@ -862,7 +870,9 @@ function updatePerformanceTotals() {
     let overallProgress = 0;
     
     // SYNC: We now always prioritize the global total calculated and synced from the latest API response
-    if (projectData && projectData.progress_analysis && projectData.progress_analysis.cumulative_report_total !== undefined) {
+    if (perfCumulativeReportTotal !== undefined && perfCumulativeReportTotal !== null) {
+        overallProgress = parseFloat(perfCumulativeReportTotal);
+    } else if (projectData && projectData.progress_analysis && projectData.progress_analysis.cumulative_report_total !== undefined) {
         overallProgress = parseFloat(projectData.progress_analysis.cumulative_report_total);
     } else if (projectData && projectData.progress_analysis && projectData.progress_analysis.performance_total !== null) {
         overallProgress = parseFloat(projectData.progress_analysis.performance_total);

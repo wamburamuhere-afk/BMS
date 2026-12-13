@@ -659,9 +659,23 @@ if (!function_exists('registerFileInLibrary')) {
 
 /**
  * Recalculate and synchronize project progress based on milestone performance reports.
+ *
+ * $storedValue (optional): the projects.progress_percent the caller already
+ * read. When given, the UPDATE is skipped if the recalculated value is the
+ * same — opening the project details page then no longer writes on every
+ * view. The write itself must stay: milestone edits (save_milestones.php,
+ * save_scopes.php, delete_scope_addendum.php) don't re-sync, and this is what
+ * brings the stored value — read by the Projects list, export, print and the
+ * Company Profile — up to date. Callers that pass nothing (save_progress_report)
+ * keep the old always-write behaviour.
+ *
+ * $computed (optional, by reference): set to true when a value was calculated
+ * from milestones, false on the early "no project / no milestones" return
+ * (which writes nothing, as before).
  */
 if (!function_exists('syncProjectProgress')) {
-    function syncProjectProgress(PDO $pdo, $projectId) {
+    function syncProjectProgress(PDO $pdo, $projectId, $storedValue = null, &$computed = null) {
+        $computed = false;
         if (!$projectId) return 0;
         
         $stmtAct = $pdo->prepare("
@@ -718,8 +732,13 @@ if (!function_exists('syncProjectProgress')) {
         }
 
         $finalP = round(min(100, $finalP), 2);
-        
-        $pdo->prepare("UPDATE projects SET progress_percent = ? WHERE project_id = ?")->execute([$finalP, $projectId]);
+        $computed = true;
+
+        $unchanged = ($storedValue !== null && $storedValue !== ''
+            && round((float)$storedValue, 2) === (float)$finalP);
+        if (!$unchanged) {
+            $pdo->prepare("UPDATE projects SET progress_percent = ? WHERE project_id = ?")->execute([$finalP, $projectId]);
+        }
         
         return $finalP;
     }
