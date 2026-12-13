@@ -41,6 +41,30 @@ if (!function_exists('rofsHasTable')) {
     }
 }
 
+if (!function_exists('rofsEnsureHeldSalesColumns')) {
+    /**
+     * pos_held_sales.warehouse_id + table_id (table-addressable holds). They come from
+     * 2026_09_11_pos_restaurant_module, but company bejus (#59) reached this migration without
+     * table_id, so rofsCloseStaleTickets() failed with "Unknown column 'h.table_id'" and every
+     * later migration for that company stopped (deploy of 2026-12-13). Added here too, with the
+     * same definitions, so this migration never depends on that column being there. A company that
+     * already has both columns is untouched. No pos_held_sales table → nothing to do.
+     */
+    function rofsEnsureHeldSalesColumns(PDO $pdo, callable $log): void
+    {
+        if (!rofsHasTable($pdo, 'pos_held_sales')) return;
+        if (!rofsHasColumn($pdo, 'pos_held_sales', 'warehouse_id')) {
+            $after = rofsHasColumn($pdo, 'pos_held_sales', 'customer_id') ? ' AFTER `customer_id`' : '';
+            $pdo->exec("ALTER TABLE pos_held_sales ADD COLUMN `warehouse_id` INT NULL DEFAULT NULL$after");
+            $log('  + pos_held_sales.warehouse_id added.');
+        }
+        if (!rofsHasColumn($pdo, 'pos_held_sales', 'table_id')) {
+            $pdo->exec("ALTER TABLE pos_held_sales ADD COLUMN `table_id` INT NULL DEFAULT NULL AFTER `warehouse_id`");
+            $log('  + pos_held_sales.table_id added.');
+        }
+    }
+}
+
 if (!function_exists('rofsEnsureTicketSchema')) {
     /** Ticket statuses + who/when columns + cancellations table. Returns false when the restaurant tables are absent. */
     function rofsEnsureTicketSchema(PDO $pdo, callable $log): bool
@@ -90,6 +114,7 @@ if (!function_exists('rofsEnsureTicketSchema')) {
             $pdo->exec("ALTER TABLE kitchen_tickets ADD INDEX idx_kt_table_open (table_id, closed_at)");
             $log('  + index kitchen_tickets(table_id, closed_at).');
         }
+        rofsEnsureHeldSalesColumns($pdo, $log);
 
         $pdo->exec("
             CREATE TABLE IF NOT EXISTS `restaurant_order_cancellations` (
@@ -339,14 +364,21 @@ if (!function_exists('rofsCloseStaleTickets')) {
     {
         if (!rofsHasColumn($pdo, 'kitchen_tickets', 'closed_at')) return 0;
         $n = 0;
-        $n += $pdo->exec("UPDATE kitchen_tickets kt
-                             SET kt.closed_at = NOW()
-                           WHERE kt.closed_at IS NULL AND kt.table_id IS NOT NULL
-                             AND NOT EXISTS (SELECT 1 FROM pos_held_sales h WHERE h.table_id = kt.table_id AND h.status = 'held')");
-        $n += $pdo->exec("UPDATE kitchen_tickets kt
-                             SET kt.closed_at = NOW()
-                           WHERE kt.closed_at IS NULL AND kt.table_id IS NULL AND kt.hold_id IS NOT NULL
-                             AND NOT EXISTS (SELECT 1 FROM pos_held_sales h WHERE h.hold_id = kt.hold_id AND h.status = 'held')");
+        // The two "order is over" checks read pos_held_sales; skip each one whose columns are not
+        // there rather than fail the whole migration (rofsEnsureHeldSalesColumns() normally adds them).
+        $held = rofsHasTable($pdo, 'pos_held_sales');
+        if ($held && rofsHasColumn($pdo, 'pos_held_sales', 'table_id') && rofsHasColumn($pdo, 'kitchen_tickets', 'table_id')) {
+            $n += $pdo->exec("UPDATE kitchen_tickets kt
+                                 SET kt.closed_at = NOW()
+                               WHERE kt.closed_at IS NULL AND kt.table_id IS NOT NULL
+                                 AND NOT EXISTS (SELECT 1 FROM pos_held_sales h WHERE h.table_id = kt.table_id AND h.status = 'held')");
+        }
+        if ($held && rofsHasColumn($pdo, 'kitchen_tickets', 'hold_id') && rofsHasColumn($pdo, 'kitchen_tickets', 'table_id')) {
+            $n += $pdo->exec("UPDATE kitchen_tickets kt
+                                 SET kt.closed_at = NOW()
+                               WHERE kt.closed_at IS NULL AND kt.table_id IS NULL AND kt.hold_id IS NOT NULL
+                                 AND NOT EXISTS (SELECT 1 FROM pos_held_sales h WHERE h.hold_id = kt.hold_id AND h.status = 'held')");
+        }
         $n += $pdo->exec("UPDATE kitchen_tickets
                              SET status = 'cancelled', cancelled_at = NOW(), cancel_reason = 'Not confirmed within 12 hours', closed_at = COALESCE(closed_at, NOW())
                            WHERE status = 'pending' AND created_at < NOW() - INTERVAL 12 HOUR");

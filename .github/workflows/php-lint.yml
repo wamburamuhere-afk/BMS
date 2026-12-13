@@ -199,6 +199,9 @@ jobs:
       - name: Restaurant online menu & ordering (security + flow)
         run: php tests/test_restaurant_online_menu_cli.php
 
+      - name: Deploy runs one at a time; deploy user can read the app secret
+        run: php tests/test_deploy_overlap_and_app_secret_cli.php
+
       - name: Restaurant forms - one layout, no field removed
         run: php tests/test_restaurant_form_layout_cli.php
 
