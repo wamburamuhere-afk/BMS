@@ -101,17 +101,22 @@ ok(strpos($side, "document.body.classList.add('bms-layout-side', 'bms-side-phone
 ok(strpos($css, 'body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }') !== false,
    'CSS: on a top-bar desktop the side-only parts stay hidden');
 $pos = renderHeader(true, [], true, 'top');
-ok($pos !== '' && strpos($pos, 'bms-layout-side') === false && strpos($pos, 'bms-sb-head') === false && strpos($pos, 'bms-sidebar') === false && strpos($pos, 'bms-sa-phone') === false,
+ok($pos !== '' && strpos($pos, 'bms-layout-side') === false && strpos($pos, 'bms-sb-head') === false && strpos($pos, 'bms-sidebar') === false && strpos($pos, 'bms-acct-phone') === false,
    'Smart POS: none of the side-menu markup, on any screen (its own menu as before)');
-// Settings › Admin pages in the drawer's Settings group, phones only (replaces the "All settings" card).
+// Phones match the desktop menu (2026-12-13): Settings shows "Admin" (System Settings, whose "All settings" bar lists
+// the admin pages) and no flattened admin list; My HR / Profile / Help scroll in the drawer; the bottom row keeps
+// only the language switch and Logout.
 foreach (['side' => $side, 'top' => $top] as $lay => $hh) {
-    ok(preg_match('#<li class="bms-sa-phone"><a class="dropdown-item" href="[^"]*/company_profile"#', $hh) === 1
-       && preg_match('#<li class="bms-sa-phone"><a class="dropdown-item" href="[^"]*/system_settings\#tab-email"#', $hh) === 1
-       && strpos($hh, '<li class="bms-sa-desk"><a class="dropdown-item" href="') !== false, "$lay: Settings group lists every admin page for phones; \"Admin\" kept for desktop");
+    ok(strpos($hh, 'bms-sa-phone') === false && strpos($hh, 'bms-sa-desk') === false
+       && preg_match('#<li><a class="dropdown-item" href="[^"]*/system_settings"><i class="bi bi-gear"></i> Admin</a></li>#', $hh) === 1, "$lay: Settings › Admin as on desktop, no flattened admin list");
+    ok(preg_match('#<li class="nav-item bms-acct-phone"><a class="nav-link" href="[^"]*/my_settings"#', $hh) === 1
+       && preg_match('#<li class="nav-item bms-acct-phone"><a class="nav-link" href="[^"]*/help"#', $hh) === 1
+       && preg_match('#<li class="bms-acct-move"><a class="dropdown-item py-2" href="[^"]*/my_settings"#', $hh) === 1, "$lay: account pages in the scrolling menu for phones");
 }
-ok(strpos($css, '.bms-sa-phone { display: none !important; }') !== false && strpos($css, '.bms-layout-side .bms-sa-phone { display: list-item !important;') !== false
-   && strpos($css, '.bms-layout-side .bms-sa-desk { display: none !important; }') !== false, 'CSS: those items show only on phones/tablets');
-ok(strpos($js, "if (desktop.matches && a.closest('.bms-sa-phone')) return;") !== false && strpos($js, 'samePage') !== false, 'JS: desktop menu index unchanged; the open settings page (and tab) is marked on phones');
+ok(strpos($css, '.bms-acct-phone { display: none !important; }') !== false && strpos($css, '.bms-layout-side #navbarNav ul.me-auto > .bms-acct-phone { display: block !important; }') !== false
+   && strpos($css, '.bms-layout-side .bms-nav-account .bms-acct-move { display: none !important; }') !== false, 'CSS: account pages scroll on phones only; bottom row keeps language + Logout');
+ok(strpos($js, "var sectioned = !body.classList.contains('bms-side-phone');") !== false && strpos($js, "if (desktop.matches && a.closest('.bms-acct-phone')) return;") !== false,
+   'JS: a top-bar company\'s phones keep the top bar order; desktop menu index unchanged');
 $hs = hrefs(menuOf($side)); $ht = hrefs(menuOf($top));
 ok(count($hs) > 30, count($hs) . ' pages in the side menu');
 ok($hs === $ht, 'side menu has exactly the same pages as the top bar (' . count($ht) . ')' . ($hs === $ht ? '' : ' — missing: ' . implode(', ', array_slice(array_diff($ht, $hs), 0, 5)) . ' extra: ' . implode(', ', array_slice(array_diff($hs, $ht), 0, 5))));
