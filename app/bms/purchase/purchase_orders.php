@@ -265,7 +265,7 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="purchaseOrdersTable" style="width: 100%;">
+                    <table class="table table-hover align-middle mb-0" id="purchaseOrdersTable" data-print-band="always" style="width: 100%;">
                         <thead class="bg-light text-uppercase small fw-bold">
                             <tr>
                                 <th style="width:50px;" class="ps-4"><?= t('S/NO') ?></th>

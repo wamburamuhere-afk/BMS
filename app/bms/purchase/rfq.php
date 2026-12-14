@@ -212,7 +212,7 @@ $c_vrn   = getSetting('company_vrn', '');
     </div>
 
     <!-- ===== DATA TABLE ===== -->
-    <div class="card border-0 shadow-sm" id="rfqReportContainer">
+    <div class="card border-0 shadow-sm" id="rfqReportContainer" data-print-band="always">
         <div class="card-body p-0">
             <?php
             // Shared RFQ table — same code path as the RFQs tab in supplier_details.

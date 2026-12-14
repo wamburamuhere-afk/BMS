@@ -82,7 +82,7 @@ $can_delete = canDelete('debit_notes');
         </div>
     </div>
 
-    <div class="card border-0 shadow-sm" id="dnTableWrap">
+    <div class="card border-0 shadow-sm" id="dnTableWrap" data-print-band="always">
         <?php
         // Shared Debit Notes table — same code path as the Debit Notes tab in
         // supplier_details.
