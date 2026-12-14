@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-14 — Warehouse "View stock and history" print: no empty first page, rows clear of the footer
+- Files: app/bms/operations/warehouse_stock_view.php, tests/test_warehouse_stock_view_print_cli.php (new), .github/workflows/php-lint.yml
+- responsive.css keeps every `.card` from breaking across pages, so when a section's table did not fit under the print header Chrome moved the whole table to page 2 and page 1 printed with only the heading. The printed section now flows from page 1 (same override as sales_orders.php and warehouse_view.php); rows still never split and the column headings repeat on each page.
+- The shared print footer is fixed to the bottom of every page, so the last row of a full page sat half under it. doPrint() now adds an empty 14mm table footer that repeats on every page (the same gap as the project details tabs) and removes it after printing.
+- Unchanged: the print header, section heading, table look, page margins and the screen view.
+
 ## 2026-12-14 — IPC tab never stuck on "Loading..."; printed lists without the large blank spaces
 - Files: assets/js/project_view/pv_js_14.js, api/operations/get_ipcs.php, header.php, assets/js/project_view/pv_js_08.js, app/bms/operations/project_view.php, tests/test_project_view_ipc_load_error_cli.php (new), tests/test_project_view_report_print_spacing_cli.php, .github/workflows/php-lint.yml
 - IPC tab (Project details > Sales > IPC): ipcLoadTable() returned quietly when get_ipcs.php failed (error page, 403, empty answer or success:false) or when drawing a row threw, so the tab kept showing "Loading..." for ever. It now shows the reason in the table and the phone cards, with a Retry button. get_ipcs.php answers with a JSON message on a database error (the technical detail for admins only, and in the PHP error log) and uses JSON_INVALID_UTF8_SUBSTITUTE so one badly encoded character no longer empties the whole answer. The list, its access check and its actions are unchanged. On a local copy the tab loads and shows its rows, also while the other lists are still loading.
