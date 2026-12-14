@@ -892,7 +892,8 @@ ok($bd10 !== false && $hd10 !== false && strpos($pg10, 'navbar-dark bottom-heade
 $bm10 = strpos($pg10, 'id="rdBellM"');
 // The bell is now a dropdown (its list sits inside it), so measure from the end of the bell's list.
 $be10 = $bm10 === false ? false : strpos($pg10, '</div></div>', $bm10);
-ok($bm10 !== false && $be10 !== false && strpos(substr($pg10, $be10, 900), 'bms-help-btn-round') !== false, 'phone: the bell comes just before Help');
+// Phone row (2026-12-14, as Smart BMS): ☰ left; bell, EN/SW and Logout right; no help icon (Help is in the side menu).
+ok($bm10 !== false && $be10 !== false && strpos(substr($pg10, $be10, 900), 'bms-pb-lang') !== false && strpos($pg10, 'bms-help-btn-round') === false, 'phone: the bell comes just before EN/SW; no help icon in the phone row');
 // nothing leaks to others
 foreach (['retail company' => [$retailAll, '1'], 'mixed company' => [$mixed, '1'], 'full BMS' => [$onlyRest, '0']] as $nm => [$m10, $s10]) {
     $h = body(runWorker(['page' => 'app/dashboard.php', 'get' => ['rd_period' => 'year']], $ON, $m10, $s10));

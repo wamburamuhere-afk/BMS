@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-14 — Smart POS phones: header as Smart BMS; Smart BMS desktop: blue top bar with date and location
+- Files: header.php, assets/css/bms-sidebar.css, assets/js/bms-sidebar.js, tests/test_bms_phone_header_cli.php, tests/test_restaurant_focus_cli.php
+- Smart POS, phones and tablets (below 992px): the row under the top bar now has ☰ on the left (opens the side menu as before) and, on the right, the restaurant bell (if any), a small EN/SW and Logout. The help icon is gone from the header; Help stays in the side menu (My Account › Help). The top row matches Smart BMS: full logo, company name on up to two lines, date above location. Smart POS <body> gets class "bms-pos" for these rules. Smart POS desktop unchanged.
+- The ☰ / EN/SW / Logout button styles moved from bms-sidebar.css to header.php so Smart BMS and Smart POS share them.
+- Smart BMS desktop with the side menu: the top bar is blue again (#0b5ed7) with the date and location on the right, just left of the help, language and user buttons (now white on blue); the page name in the bar is white. bms-sidebar.js keeps --bms-acct-w equal to the width of those buttons. The sidebar and everything else are unchanged. "Top bar" companies and Smart POS desktop unchanged.
+- Tablets: no stray "|" between the stacked date and location.
+- No database change.
+
 ## 2026-12-14 — Company Profile print: current projects as a table, standard footer, no duplicate contacts
 - Files: app/constant/settings/company_profile_print.php, tests/test_company_profile_print_cli.php
 - Current projects print as a table (like Completed projects) starting with S/No: project and client (with a short description), discipline and role, value and contract no., period, manager (only when any project has one) and progress (percent, bar, "On hold" where it applies). Before: two cards per row.

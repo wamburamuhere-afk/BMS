@@ -1039,6 +1039,49 @@ window.BMS_PRICE_CHECK_T = <?= json_encode([
 window.BMS_PRICE_BLOCK_BUY_ABOVE_RETAIL = <?php require_once __DIR__ . '/core/price_check.php'; echo json_encode(($GLOBALS['pdo'] ?? null) instanceof PDO && priceBuyingGuardActive($GLOBALS['pdo'])); ?>;
 </script>
 <script src="<?= getUrl('assets/js/bms-price-check.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-price-check.js') ?>"></script>
+<style>
+/* Phone/tablet header row (2026-12-14): the same ☰, EN/SW and Logout buttons for Smart BMS (.bms-phone-bar)
+   and Smart POS (.bms-mobile-actions). Smart POS also gets the Smart BMS top row: full logo, the company
+   name on up to two lines, date above location. Desktop (992px and up) is not touched. */
+@media screen and (max-width: 991.98px) {
+    .bms-pb-right { gap: 6px; }
+    .bms-pb-menu {
+        display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 28px; padding: 0; flex: 0 0 auto;
+        border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; background: transparent; color: #fff; font-size: 1.15rem; line-height: 1;
+    }
+    .bms-pb-btn {
+        display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; flex: 0 0 auto;
+        border: 1px solid rgba(255, 255, 255, .85); border-radius: 14px; background: transparent; color: #fff;
+        font-size: .68rem; font-weight: 700; letter-spacing: .3px; line-height: 1; text-decoration: none; white-space: nowrap;
+    }
+    .bms-pb-btn i { font-size: .8rem; }
+    :is(.bms-pb-menu, .bms-pb-btn):hover, :is(.bms-pb-menu, .bms-pb-btn):focus-visible { background: rgba(255, 255, 255, .16); color: #fff; }
+
+    body.bms-pos .bottom-header > .container-fluid { padding-top: 4px; padding-bottom: 4px; }
+    body.bms-pos .top-header > .container-fluid { min-height: 44px; }
+    body.bms-pos .top-header .main-logo { flex: 0 0 auto; height: 30px !important; width: auto; max-width: 84px; }
+    body.bms-pos .top-header .date-location-box {
+        flex: 0 1 auto; flex-direction: column; align-items: flex-end; justify-content: center; gap: 1px !important; min-width: 0; max-width: 42%;
+    }
+    body.bms-pos .top-header .date-location-box :is(.date-text, .location-text) {
+        font-size: .7rem !important; line-height: 1.25; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    body.bms-pos .top-header .date-location-box > span.opacity-25 { display: none !important; }
+}
+@media screen and (max-width: 767.98px) {
+    body.bms-pos .top-header .container-fluid > a.d-flex { flex: 0 0 auto; margin-right: 0 !important; overflow: visible; }
+    body.bms-pos .top-header .marquee-container { flex: 1 1 0; min-width: 0; margin: 0 8px; overflow: hidden; }
+    body.bms-pos .top-header .marquee-text {
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+        animation: none !important; padding-left: 0 !important; width: auto !important; text-align: left !important;
+        white-space: normal; overflow-wrap: anywhere; font-size: .82rem; font-weight: 700; line-height: 1.15; color: #fff;
+    }
+}
+@media screen and (min-width: 768px) and (max-width: 991.98px) {
+    body.bms-pos .top-header .container-fluid > a.d-flex { flex: 1 1 0; min-width: 0; }
+    body.bms-pos .top-header .container-fluid > a.d-flex > h5 { min-width: 0; }
+}
+</style>
 <?php
 // Menu layout (Company Profile › Appearance): full BMS gets the side menu by default; Smart POS
 // always keeps its own menu (core/nav_layout.php). The side menu re-lays out the SAME markup below.
@@ -1052,7 +1095,8 @@ if ($__bms_side): ?>
 <link rel="stylesheet" href="<?= getUrl('assets/css/bms-sidebar.css') ?>?v=<?= @filemtime(__DIR__ . '/assets/css/bms-sidebar.css') ?>">
 <?php endif; ?>
 </head>
-<body<?= $__bms_side_desk ? ' class="bms-layout-side"' : '' ?>>
+<?php $__bms_pos_body = function_exists('posSimpleModeEnabled') && posSimpleModeEnabled(); // Smart POS: phone header styles below ?>
+<body<?= $__bms_side_desk ? ' class="bms-layout-side"' : ($__bms_pos_body ? ' class="bms-pos"' : '') ?>>
 <?php if ($__bms_side_phone): ?>
 <script>
 // Phones and tablets always get the side menu (drawer); a "Top bar" company keeps the top bar on desktop.
@@ -1229,24 +1273,19 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <?php if (posSimpleModeEnabled()): ?>
-                <!-- Simple POS mobile: Language + ☰ (opens the left side menu). Desktop: hidden. -->
-                <div class="bms-mobile-actions d-flex d-lg-none align-items-center gap-1 ms-auto">
-                    <?php if ($__bell_on) $__bell('rdBellM'); ?>
-                    <?php helpPanelButton('mobile'); ?>
-                    <?php if ($__bms_org_lang === null): ?>
-                    <button type="button" class="btn btn-outline-light"
-                        onclick="event.stopPropagation();bmsToggleLang();"
-                        title="<?= $__bms_lang_pref === 'sw' ? t('Switch to English') : t('Badilisha lugha kuwa Kiswahili') ?>"
-                        style="font-size:0.65rem;padding:1px 7px;border-radius:14px;font-weight:700;letter-spacing:0.3px;line-height:1.4;">
-                        <i class="bi bi-globe2 me-1"></i><?= strtoupper($__bms_lang_pref) ?>
-                    </button>
-                    <?php endif; ?>
-                    <button type="button" class="btn btn-outline-light"
+                <!-- Smart POS phones/tablets (2026-12-14, as Smart BMS): ☰ on the left opens the side menu; on the right the
+                     restaurant bell (if any), a small EN/SW and Logout. No help icon here: Help is in the side menu. Desktop: hidden. -->
+                <div class="bms-mobile-actions d-flex d-lg-none align-items-center w-100">
+                    <button type="button" class="bms-pb-menu"
                         data-bs-toggle="offcanvas" data-bs-target="#bmsSideMenu" aria-controls="bmsSideMenu"
-                        title="<?= htmlspecialchars(t('Menu')) ?>" aria-label="<?= htmlspecialchars(t('Open menu')) ?>"
-                        style="font-size:0.8rem;padding:2px 6px;line-height:1.4;">
-                        <i class="bi bi-list"></i>
-                    </button>
+                        title="<?= htmlspecialchars(t('Menu')) ?>" aria-label="<?= htmlspecialchars(t('Open menu')) ?>"><i class="bi bi-list"></i></button>
+                    <div class="bms-pb-right ms-auto d-flex align-items-center">
+                        <?php if ($__bell_on) $__bell('rdBellM'); ?>
+                        <?php if ($__bms_org_lang === null): ?>
+                        <button type="button" class="bms-pb-btn bms-pb-lang" onclick="event.stopPropagation();bmsToggleLang();" title="<?= $__bms_lang_pref === 'sw' ? t('Switch to English') : t('Badilisha lugha kuwa Kiswahili') ?>"><i class="bi bi-globe2"></i><?= strtoupper($__bms_lang_pref) ?></button>
+                        <?php endif; ?>
+                        <a class="bms-pb-btn bms-pb-logout" href="<?= getUrl('logout') ?>" title="<?= htmlspecialchars(t('Logout')) ?>"><i class="bi bi-box-arrow-right"></i><?= t('Logout') ?></a>
+                    </div>
                 </div>
                 <?php endif; ?>
 

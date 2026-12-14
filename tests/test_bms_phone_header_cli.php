@@ -39,8 +39,11 @@ foreach ([
     'body.bms-layout-side .top-header .date-location-box { display: flex !important; }' => 'date and location shown on the top bar',
     'body.bms-layout-side .top-header .bms-sb-burger { display: none !important; }' => '☰ moves from the top bar to the row under it',
     'body.bms-layout-side .bms-phone-bar { display: block; background: #0d6efd;' => 'row under it in the Smart POS menu-bar blue',
-    'font-size: .68rem;' => 'EN/SW and Logout small',
 ] as $needle => $what) ok(strpos($phone, $needle) !== false, "CSS: $what");
+// ☰, EN/SW and Logout buttons: shared by Smart BMS and Smart POS, in header.php, phones/tablets only.
+$shared = substr($h, strpos($h, '/* Phone/tablet header row (2026-12-14)'), 6000);
+ok(strpos($shared, "@media screen and (max-width: 991.98px) {\n    .bms-pb-right { gap: 6px; }") !== false && strpos($shared, 'font-size: .68rem;') !== false, 'CSS: EN/SW and Logout small, phones/tablets only');
+ok(strpos($phone, 'body.bms-layout-side .top-header .date-location-box > span.opacity-25 { display: none !important; }') !== false, 'CSS: no stray "|" between the stacked date and location');
 // Top row tidy-up: the logo is never cut, the long company name fits (two lines, then …), date and location stacked.
 foreach ([
     'body.bms-layout-side .top-header .main-logo { flex: 0 0 auto;' => 'logo keeps its full size',
@@ -53,16 +56,39 @@ foreach ([
 ] as $needle => $what) ok(strpos($phone, $needle) !== false, "CSS: $what");
 $desk = substr($css, strpos($css, '@media screen and (min-width: 992px)'));
 $desk = substr($desk, 0, strpos($desk, "\n}\n"));
-ok(strpos($desk, 'bms-phone-bar') === false && strpos($desk, '#0b5ed7') === false, 'desktop block untouched');
+echo "\n── 2b. Smart BMS desktop: blue top bar with date and location (2026-12-14) ──\n";
+foreach ([
+    'body.bms-layout-side .top-header { background: #0b5ed7 !important;' => 'top bar blue',
+    'body.bms-layout-side .top-header .date-location-box {' => 'date and location shown',
+    'margin-right: var(--bms-acct-w, 330px);' => 'they sit just left of the account buttons',
+    'body.bms-layout-side .bms-nav-account .btn-outline-light { color: #fff !important;' => 'account buttons white on blue',
+    'body.bms-layout-side .bms-sb-crumb b { color: #fff; }' => 'page name white on blue',
+] as $needle => $what) ok(strpos($desk, $needle) !== false, "CSS: $what");
+ok(strpos($desk, 'bms-phone-bar') === false && strpos($desk, '#navbarNav { background') === false, 'desktop: no phone row; the sidebar is not recoloured');
+$js = file_get_contents("$root/assets/js/bms-sidebar.js");
+ok(strpos($js, "body.style.setProperty('--bms-acct-w', (acct.offsetWidth + 8) + 'px')") !== false, 'JS: keeps --bms-acct-w = account buttons width');
 ok(strpos($css, 'Nothing here applies unless <body> has .bms-layout-side, which Smart POS never has.') !== false
    && strpos($h, "if (\$__bms_side): ?>\n<link rel=\"stylesheet\" href=\"<?= getUrl('assets/css/bms-sidebar.css') ?>") !== false, 'stylesheet is loaded for full BMS only');
 
-echo "\n── 3. Smart POS untouched ──\n";
+echo "\n── 3. Smart POS ──\n";
 ok(strpos($nav, "if (function_exists('posSimpleModeEnabled') && posSimpleModeEnabled()) return 'top';") !== false
-   && strpos($nav, 'return !posSimpleModeEnabled();') !== false, 'Smart POS never gets the side menu, so never the new row');
-$pos = substr($h, strpos($h, '<div class="bms-mobile-actions d-flex d-lg-none align-items-center gap-1 ms-auto">'), 1200);
-ok(strpos($pos, "helpPanelButton('mobile');") !== false && strpos($pos, 'bmsToggleLang();') !== false && strpos($pos, 'data-bs-target="#bmsSideMenu"') !== false,
-   'Smart POS phone row (help, EN, ☰) as before');
+   && strpos($nav, 'return !posSimpleModeEnabled();') !== false, 'Smart POS never gets the side menu or bms-sidebar.css (so desktop stays as it is)');
+ok(strpos($h, '<body<?= $__bms_side_desk ? \' class="bms-layout-side"\' : ($__bms_pos_body ? \' class="bms-pos"\' : \'\') ?>>') !== false, 'Smart POS <body> has class bms-pos');
+$ps = strpos($h, '<div class="bms-mobile-actions d-flex d-lg-none align-items-center w-100">');
+ok($ps !== false, 'Smart POS phone row is printed (phones/tablets only: d-lg-none)');
+$pos = substr($h, $ps, strpos($h, '<?php endif; ?>', strpos($h, 'bms-pb-logout', $ps)) - $ps);
+ok(strpos($pos, '<button type="button" class="bms-pb-menu"') !== false && strpos($pos, '<button type="button" class="bms-pb-menu"') < strpos($pos, 'bms-pb-right'), 'Smart POS phone: ☰ first, on the left');
+ok(strpos($pos, 'data-bs-target="#bmsSideMenu"') !== false, 'Smart POS phone: ☰ opens its side menu as before');
+ok(strpos($pos, "\$__bell('rdBellM')") !== false && strpos($pos, 'bmsToggleLang();') !== false && strpos($pos, "getUrl('logout')") !== false, 'Smart POS phone: bell (restaurant), EN/SW and Logout on the right');
+ok(strpos($pos, 'helpPanelButton') === false, 'Smart POS phone: no help icon in the header');
+$sm = substr($h, strpos($h, 'id="bmsSideMenu"'));
+ok(preg_match("#getUrl\\('help'\\) \\?>\"><i class=\"bi bi-question-circle\"></i><\\?= t\\('Help'\\) \\?>#", $sm) === 1, 'Smart POS side menu has Help');
+foreach ([
+    'body.bms-pos .top-header .main-logo { flex: 0 0 auto;' => 'logo full size',
+    'body.bms-pos .top-header .marquee-container { flex: 1 1 0; min-width: 0;' => 'name takes the space left',
+    'body.bms-pos .top-header .date-location-box {' => 'date above location',
+] as $needle => $what) ok(strpos($shared, $needle) !== false, "Smart POS phone top row as Smart BMS: $what");
+ok(strpos($h, "helpPanelButton('desktop')") !== false, 'desktop Help button stays');
 
 echo "\n" . ($failures ? "\033[31m$failures failed\033[0m, " : '') . "$passes passed\n";
 exit($failures ? 1 : 0);
