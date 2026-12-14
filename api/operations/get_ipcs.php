@@ -9,6 +9,7 @@ $project_id = $_GET['project_id'] ?? null;
 if (!$project_id) { echo json_encode(['success'=>false,'message'=>t('Project ID required')]); exit(); }
 assertScopeForRecord('projects', 'project_id', intval($project_id));
 
+try {
 $stmt = $pdo->prepare("
     SELECT ipc.*, m.description as milestone_description, i.invoice_number,
         so.order_number,
@@ -24,4 +25,14 @@ $stmt = $pdo->prepare("
     ORDER BY ipc.created_at DESC
 ");
 $stmt->execute([$project_id]);
-echo json_encode(['success'=>true,'data'=>$stmt->fetchAll(PDO::FETCH_ASSOC)]);
+// JSON_INVALID_UTF8_SUBSTITUTE: one badly encoded character in a row must not
+// turn the whole answer into an empty response (the tab then showed "Loading..."
+// for ever).
+$out = json_encode(['success'=>true,'data'=>$stmt->fetchAll(PDO::FETCH_ASSOC)], JSON_INVALID_UTF8_SUBSTITUTE);
+if ($out === false) throw new RuntimeException('JSON: ' . json_last_error_msg());
+echo $out;
+} catch (Throwable $e) {
+    // Answer with a message the IPC tab can show, instead of a PHP error page.
+    error_log('get_ipcs.php project ' . (int)$project_id . ': ' . $e->getMessage());
+    echo json_encode(['success'=>false,'message'=>t('Could not load IPCs.') . (isAdmin() ? ' ' . $e->getMessage() : '')], JSON_INVALID_UTF8_SUBSTITUTE);
+}

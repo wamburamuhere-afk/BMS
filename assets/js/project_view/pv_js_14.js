@@ -811,9 +811,20 @@ function ipcLoadOrderItems(soId, mode) {
     });
 }
 
+// When the IPC list cannot be loaded or shown, say so in the table (with a
+// Retry button) instead of leaving "Loading..." on screen with no way out.
+function ipcShowLoadError(message) {
+    if (ipcTable) { ipcTable.destroy(); ipcTable = null; }
+    var msg = ipcEscHtml(message || 'Could not load IPCs.');
+    var retry = '<button type="button" class="btn btn-sm btn-outline-primary ms-2" onclick="ipcLoadTable()"><i class="bi bi-arrow-clockwise"></i> Retry</button>';
+    $('#proj-ipc-table tbody').html('<tr><td colspan="9" class="text-center text-danger py-4"><i class="bi bi-exclamation-triangle me-1"></i>' + msg + retry + '</td></tr>');
+    $('#proj-ipc-cards').html('<div class="col-12"><div class="py-4 text-center text-danger"><i class="bi bi-exclamation-triangle me-1"></i>' + msg + retry + '</div></div>');
+}
+
 function ipcLoadTable() {
     $.getJSON(APP_URL + '/api/operations/get_ipcs.php', { project_id: PV_CFG.projectId }, function(res) {
-        if (!res.success) return;
+        if (!res || !res.success) { ipcShowLoadError(res && res.message); return; }
+        try {
         var data = res.data;
         $('#ipc-total').text(data.length);
         $('#ipc-draft').text(data.filter(r => r.status === 'Draft' || r.status === 'Viewed').length);
@@ -877,6 +888,15 @@ function ipcLoadTable() {
         });
         if (data.length) { $('#proj-ipc-cards').html(cards); }
         ipcTable = $('#proj-ipc-table').DataTable({ pageLength: 25, autoWidth: false, dom: 'frtip', columnDefs: [{ orderable: false, targets: [0, 8] }] });
+        } catch (err) {
+            if (window.console) console.error('IPC list:', err);
+            ipcShowLoadError('Could not show IPCs: ' + (err && err.message ? err.message : err));
+        }
+    }).fail(function(xhr) {
+        var msg = (xhr && xhr.responseJSON && xhr.responseJSON.message) || '';
+        if (!msg && xhr && xhr.status) msg = 'Could not load IPCs (server answered ' + xhr.status + ').';
+        if (!msg) msg = 'Could not load IPCs. Check the connection and try again.';
+        ipcShowLoadError(msg);
     });
 }
 
