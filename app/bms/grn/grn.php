@@ -713,7 +713,7 @@ function generate_grn_number() {
     </div>
 
     <!-- Table -->
-    <div class="card border-0 shadow-sm" id="grnTableCard">
+    <div class="card border-0 shadow-sm" id="grnTableCard" data-print-band="always">
         <div class="card-header bg-white py-3 border-bottom d-print-none">
             <h5 class="mb-0 fw-bold"><?= t('Goods Received Notes List') ?></h5>
         </div>

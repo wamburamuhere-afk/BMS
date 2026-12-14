@@ -203,7 +203,7 @@ $company_logo = getSetting('company_logo', '');
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 bms-cards-mobile">
+                <table class="table table-hover align-middle mb-0 bms-cards-mobile" data-print-band="always">
                     <thead class="bg-light">
                         <tr class="small text-uppercase">
                             <th class="ps-3" width="60"><?= t('S/NO') ?></th>

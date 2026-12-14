@@ -1,5 +1,18 @@
 # BMS Changelog
 
+## 2026-12-14 — Procurement pages print clear of the footer
+- Files: footer.php, assets/css/responsive.css, app/bms/Suppliers/suppliers.php, app/bms/Suppliers/supplier_details.php, app/bms/purchase/rfq.php, app/bms/purchase/purchase_orders.php, app/bms/grn/delivery_notes.php, app/bms/grn/grn.php, app/bms/grn/grn_view.php, app/bms/invoice/received_invoices.php, app/bms/purchase/purchase_returns.php, app/bms/purchase/debit_notes/debit_notes.php, app/bms/purchase/nip_materials.php, app/bms/purchase/view_material_list.php, app/bms/tenders/tenders.php, app/bms/tenders/tender_view.php, tests/test_procurement_print_footer_gap_cli.php (new), tests/test_print_list_breaks_and_footer_band_cli.php, .github/workflows/php-lint.yml
+- Wambura: inside a project the printouts are fine, but from the Procurement menu most of them ran under the footer. Causes found after the shared fix of PR 2923:
+  - A list of 10 rows or fewer (the default Show 10 on RFQ, GRN and Purchase Orders) got no gap above the footer, yet still reached the bottom of the page, mostly in landscape.
+  - RFQ, Delivery Notes, Purchase Returns and Tenders hide the last cell of every row when printing (the Actions column). The gap row was one cell, so it was hidden too.
+  - RFQ and Tenders had their own thin empty footer row, so the gap was skipped there.
+  - Materials, a materials list and Tenders printed a second footer of their own on top of the standard one; Tenders also had a 75mm bottom page margin.
+- footer.php: a table marked `data-print-band="always"` (on the table or an element around it) gets the 14mm gap whatever its row count; there a page's own empty spacer footer is hidden while printing and the standard gap shows instead. The gap row now has two cells, so hiding the Actions cell keeps the gap (this also helps any other list that hides its last column). Unmarked tables behave as before (more than 10 rows).
+- responsive.css (print only): `tfoot.bms-print-band-host` shows and repeats; its own thin rows are hidden while printing.
+- Marked: Suppliers list and supplier details tabs, RFQ, Purchase Orders, DN, GRN list and GRN view items, Bills, Return Notes, Debit Notes, Materials, materials list view, Tenders list and tender view items.
+- One footer only (the standard one) on Materials, materials list view and Tenders; Tenders bottom page margin 16mm like the others. The materials list "More details" print window gets the same 14mm gap under its table.
+- Unchanged: the project details page (its own gap), other modules' pages, and the single printed documents (PO, RFQ, DN, Return Note, Debit Note, Bill, GRN print), which shrink to fit one page. Same mm values for portrait and landscape. No database change.
+
 ## 2026-12-14 — Smart BMS desktop header: Design B (two layers)
 - Files: header.php, assets/css/bms-sidebar.css, assets/js/bms-sidebar.js, tests/test_bms_phone_header_cli.php
 - Smart BMS desktop with the side menu (992px and up), chosen from four designs:

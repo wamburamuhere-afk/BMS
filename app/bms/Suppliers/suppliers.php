@@ -450,7 +450,7 @@ function supplier_status_label($status) {
             <?php if (count($suppliers) > 0): ?>
                 <!-- Table View -->
                 <div id="tableView" class="table-responsive">
-                    <table id="suppliersTable" class="table table-striped table-hover" style="width: 100% !important;">
+                    <table id="suppliersTable" data-print-band="always" class="table table-striped table-hover" style="width: 100% !important;">
                         <thead>
                             <tr>
                                 <th class="align-middle text-center col-sno"><?= t('S/NO') ?></th>

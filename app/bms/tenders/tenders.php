@@ -296,7 +296,7 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     <div class="card border-0 shadow-sm">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 text-nowrap" id="tenderTable" style="width: 100%; min-width: 800px;">
+                <table class="table table-hover align-middle mb-0 text-nowrap" id="tenderTable" data-print-band="always" style="width: 100%; min-width: 800px;">
                     <thead class="bg-light d-print-table-header">
                         <tr class="text-nowrap">
                             <th class="ps-2 text-center" style="font-size:0.78rem;"><?= t('S/NO') ?></th>
@@ -320,15 +320,6 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
                 </table>
             </div>
         </div>
-    </div>
-    <!-- Professional Fixed Print Footer - Logic from projects.php -->
-    <div class="print-footer d-none d-print-block">
-        <p class="mb-1 text-muted" style="font-size: 8pt;">
-            <?= t('This document was Printed by') ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
-        </p>
-        <p class="mb-0 fw-bold text-primary" style="font-size: 10pt; letter-spacing: 0.5px;">
-            <?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
-        </p>
     </div>
 </div>
 
@@ -1842,7 +1833,11 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
     /* Standardized Printer/PDF Page Margins */
     @page {
         size: auto;
-        margin: 0.5in 0.5in 75mm 0.5in !important; /* MASSIVE 75mm protection zone */
+        /* Bottom 16mm like the other Procurement lists (was 75mm, which left
+           about 6cm empty under the footer on every page). The last row is
+           kept clear of the footer by the band footer.php adds under the list
+           (data-print-band="always"), 2026-12-14. */
+        margin: 0.5in 0.5in 16mm 0.5in !important;
     }
 
     /* Force headers and specific text to stay on one row */
@@ -1887,25 +1882,9 @@ logAudit($pdo, $_SESSION['user_id'], 'VIEW', [
         font-size: inherit !important;
     }
 
-    /* Fixed Printing Footer - Implementation from projects.php */
-    .print-footer {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0;
-        right: 0;
-        height: 1.5cm; /* Shorter than the 1in (2.54cm) margin to guarantee clear space */
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        text-align: center;
-        background: white !important; /* Masking layer */
-        padding: 0;
-        border-top: 1px solid #ddd !important; 
-        font-size: 10px;
-        z-index: 999999 !important;
-        -webkit-print-color-adjust: exact;
-        pointer-events: none;
-    }
+    /* One footer only: the standard print footer from footer.php. The page's
+       own 15mm footer (printed on top of the standard one) was removed
+       (2026-12-14). */
 
     /* Table footer spacer reserved for the fixed footer on each page */
     .d-print-table-footer {

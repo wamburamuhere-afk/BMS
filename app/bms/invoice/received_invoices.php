@@ -164,7 +164,7 @@ $ri_pay_id     = intval($_GET['pay'] ?? 0);
         <div class="card border-0 shadow-sm">
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table id="invoiceTable" class="table table-hover align-middle mb-0 w-100">
+                    <table id="invoiceTable" data-print-band="always" class="table table-hover align-middle mb-0 w-100">
                         <thead class="bg-white small text-uppercase" style="border-bottom:2px solid #dee2e6;">
                             <tr>
                                 <th class="ps-3"><?= t('S/No') ?></th>

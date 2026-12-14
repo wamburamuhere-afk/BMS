@@ -846,7 +846,7 @@ global $company_name, $company_logo;
         </div>
     </div>
 
-    <div class="tab-content" id="supplierSectionTabContent">
+    <div class="tab-content" id="supplierSectionTabContent" data-print-band="always">
 
         <?php if ($show_received_tab): ?>
         <!-- Stock Received — every POS "Receive Stock" batch from this supplier (pos_detail_pages_plan.md C1) -->

@@ -34,6 +34,11 @@ echo '
 // after printing. Lists that already have their own empty band (project
 // details, warehouse stock and history, payroll and others) are left as they
 // are. A table can opt out with data-no-print-band.
+// data-print-band="always" (on a table or any element around it, 2026-12-14):
+// the band is added whatever the row count, because a short list can still
+// reach the bottom of a page (landscape, or tall rows under the header and
+// summary boxes). There, a page's own empty spacer footer (too thin for the
+// shared footer) is hidden while printing and the standard band used instead.
 echo <<<'BMSBAND'
 <script>
 (function () {
@@ -53,18 +58,26 @@ echo <<<'BMSBAND'
     function isEmptyFoot(tfoot) {
         return tfoot.rows.length > 0 && (tfoot.textContent || '').replace(/\u00a0/g, ' ').trim() === '';
     }
-    function bandRow(table) {
-        var tr = document.createElement('tr');
-        tr.className = 'bms-print-band-row';
+    function bandCell(span) {
         var td = document.createElement('td');
-        td.colSpan = colCount(table);
+        td.colSpan = span;
         td.innerHTML = '&nbsp;';
         td.style.setProperty('height', BAND, 'important');
         td.style.setProperty('padding', '0', 'important');
         td.style.setProperty('border', '0', 'important');
         td.style.setProperty('background', 'transparent', 'important');
         td.style.setProperty('box-shadow', 'none', 'important');
-        tr.appendChild(td);
+        return td;
+    }
+    function bandRow(table) {
+        var tr = document.createElement('tr');
+        tr.className = 'bms-print-band-row';
+        var n = colCount(table);
+        // Two cells: several lists hide the last cell of every row when printing
+        // (the Actions column, e.g. RFQ, DN, Tenders). With one cell that rule
+        // hid the whole band; now only the small cell under Actions is hidden.
+        tr.appendChild(bandCell(n > 1 ? n - 1 : 1));
+        if (n > 1) { var end = bandCell(1); end.innerHTML = ''; tr.appendChild(end); }   // empty: takes no width
         return tr;
     }
     function addBands() {
@@ -72,21 +85,29 @@ echo <<<'BMSBAND'
         for (var i = 0; i < tables.length; i++) {
             var t = tables[i];
             if (t.hasAttribute('data-no-print-band') || t.closest('.bms-print-header, .bms-print-footer')) continue;
-            if (bodyRows(t) <= 10) continue;
+            var always = !!t.closest('[data-print-band="always"]');
+            if (always ? bodyRows(t) < 1 : bodyRows(t) <= 10) continue;
             var foot = t.tFoot;
             if (!foot) {
                 foot = document.createElement('tfoot');
                 foot.className = 'bms-print-band';
                 foot.appendChild(bandRow(t));
                 t.appendChild(foot);
-            } else if (!isEmptyFoot(foot) && !foot.querySelector('.bms-print-band-row')) {
+            } else if (foot.querySelector('.bms-print-band-row')) {
+                continue;
+            } else if (!isEmptyFoot(foot)) {
                 foot.appendChild(bandRow(t));   // after the totals, repeats with them
+            } else if (always) {
+                foot.classList.add('bms-print-band-host');   // its own rows hidden while printing
+                foot.appendChild(bandRow(t));
             }
         }
     }
     function removeBands() {
         var made = document.querySelectorAll('tfoot.bms-print-band, tr.bms-print-band-row');
         for (var i = 0; i < made.length; i++) made[i].parentNode && made[i].parentNode.removeChild(made[i]);
+        var hosts = document.querySelectorAll('tfoot.bms-print-band-host');
+        for (var j = 0; j < hosts.length; j++) hosts[j].classList.remove('bms-print-band-host');
     }
     window.addEventListener('beforeprint', addBands);
     window.addEventListener('afterprint', removeBands);

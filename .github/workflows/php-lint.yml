@@ -240,3 +240,6 @@ jobs:
 
       - name: Printed lists start on page 1 and keep clear of the footer (shared)
         run: php tests/test_print_list_breaks_and_footer_band_cli.php
+
+      - name: Procurement pages print clear of the footer
+        run: php tests/test_procurement_print_footer_gap_cli.php
