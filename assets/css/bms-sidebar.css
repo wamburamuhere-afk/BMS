@@ -195,6 +195,19 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     .bms-layout-side .bms-nav-account > li { width: auto; }
     .bms-layout-side .bms-nav-account .dropdown-menu { top: 100% !important; }
 
+    /* Top bar blue again, with the date and location (2026-12-14). The sidebar and everything else stay as they are.
+       The account buttons (help, language, user) sit fixed at the right; bms-sidebar.js keeps --bms-acct-w = their width. */
+    body.bms-layout-side .top-header { background: #0b5ed7 !important; border-bottom: 1px solid rgba(255, 255, 255, .1); }
+    body.bms-layout-side .bms-sb-crumb { padding-right: 0; color: rgba(255, 255, 255, .75); }
+    body.bms-layout-side .bms-sb-crumb b { color: #fff; }
+    body.bms-layout-side .top-header .date-location-box {
+        display: flex !important; flex: 0 0 auto; margin-right: var(--bms-acct-w, 330px); padding-left: 16px; color: #fff !important;
+    }
+    body.bms-layout-side .bms-nav-account .btn-outline-light { color: #fff !important; border-color: rgba(255, 255, 255, .75) !important; background: transparent !important; }
+    body.bms-layout-side .bms-nav-account .btn-outline-light:hover { color: #fff !important; border-color: #fff !important; background: rgba(255, 255, 255, .16) !important; }
+    body.bms-layout-side .bms-nav-account > li > .nav-link { color: #fff !important; }
+    body.bms-layout-side .bms-nav-account > li > .nav-link .text-white-50 { color: rgba(255, 255, 255, .6) !important; }
+
     /* folded to icons */
     .bms-side-folded #navbarNav { width: var(--sb-rail); overflow: visible; }
     .bms-side-folded .bms-sb-head { flex-direction: column; padding: 12px 0 8px; gap: 8px; }
@@ -281,20 +294,7 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     body.bms-layout-side .top-header .marquee-text { color: #fff; }
     body.bms-layout-side .top-header .date-location-box { display: flex !important; }
     body.bms-layout-side .bms-phone-bar { display: block; background: #0d6efd; padding: 4px 0; }
-    .bms-phone-bar > .container-fluid { gap: 6px; }
-    .bms-phone-bar .bms-pb-right { gap: 6px; }
-    .bms-phone-bar .bms-pb-menu {
-        display: inline-flex; align-items: center; justify-content: center; width: 38px; height: 28px; padding: 0; flex: 0 0 auto;
-        border: 1px solid rgba(255, 255, 255, .85); border-radius: 8px; background: transparent; color: #fff; font-size: 1.15rem; line-height: 1;
-    }
-    .bms-phone-bar .bms-pb-btn {
-        display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px; flex: 0 0 auto;
-        border: 1px solid rgba(255, 255, 255, .85); border-radius: 14px; background: transparent; color: #fff;
-        font-size: .68rem; font-weight: 700; letter-spacing: .3px; line-height: 1; text-decoration: none; white-space: nowrap;
-    }
-    .bms-phone-bar .bms-pb-btn i { font-size: .8rem; }
-    .bms-phone-bar :is(.bms-pb-menu, .bms-pb-btn):hover,
-    .bms-phone-bar :is(.bms-pb-menu, .bms-pb-btn):focus-visible { background: rgba(255, 255, 255, .16); color: #fff; }
+    /* its ☰, EN/SW and Logout buttons are styled in header.php (shared with the Smart POS phone row) */
 
     /* Top row tidy-up (2026-12-13): the logo never shrinks or gets cut; date and location sit stacked on the right. */
     body.bms-layout-side .top-header > .container-fluid { min-height: 44px; }
@@ -306,6 +306,7 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     body.bms-layout-side .top-header .date-location-box :is(.date-text, .location-text) {
         font-size: .7rem !important; line-height: 1.25; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
+    body.bms-layout-side .top-header .date-location-box > span.opacity-25 { display: none !important; }
 }
 /* Phones: logo, then the company name on up to two lines (ends with … if longer; no scrolling text). */
 @media screen and (max-width: 767.98px) {
