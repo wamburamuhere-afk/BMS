@@ -1,9 +1,9 @@
 # BMS Changelog
 
-## 2026-12-14 — Smart BMS phone menu: no group headings inside the sections
+## 2026-12-14 — Smart BMS phone menu: group headings inside the sections read as labels, not links
 - Files: assets/css/bms-sidebar.css, tests/test_sidebar_nav_cli.php
-- Phones and tablets (below 992px), full BMS only: the small grey headings inside each menu section are hidden, so the pages follow each other directly. These are the 23 dropdown headings in header.php, e.g. "Business Core" (Msingi wa Biashara) under Core, "Sales Operations" (Shughuli za Mauzo) and "Returns" under Sales, "Accounting", "Banking & Cash" and "Payments" under Finance, and the HR, Stock, Operations, Documents and Settings ones.
-- Unchanged: every page link, the section names, the Reports column titles, desktop (rule is inside the phone media query) and Smart POS (never loads bms-sidebar.css). No database change.
+- Phones and tablets (below 992px), full BMS only: the small headings inside each menu section (the 23 dropdown headings in header.php, e.g. "Business Core" / Msingi wa Biashara under Core, "Sales Operations" / Shughuli za Mauzo under Sales) stay, as on desktop, but now look like labels: smaller and lighter grey, a thin line after the text, more space above, no tap highlight and no pointer, and taps pass through them.
+- Unchanged: the headings' text, every page link, the Reports column titles, desktop (rule is inside the phone media query) and Smart POS (never loads bms-sidebar.css). No database change.
 
 ## 2026-12-13 — Project details page (project_view.php): Reports tab prints without the large empty gaps
 - Files: assets/js/project_view/pv_js_08.js, app/bms/operations/project_view.php, tests/test_project_view_report_print_spacing_cli.php (new), .github/workflows/php-lint.yml

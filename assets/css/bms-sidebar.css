@@ -243,9 +243,15 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     .bms-layout-side #navbarNav ul.me-auto > .nav-item > .nav-link { height: 42px; font-size: 14px; }
     .bms-layout-side #navbarNav ul.me-auto .dropdown-item { min-height: 38px; font-size: 14px; }
     .bms-layout-side .bms-sb-pin { opacity: .55; width: 34px; height: 34px; }
-    /* no small grey group headings inside the sections on phones (e.g. "Business Core" under Core, "Sales Operations" under
-       Sales, 2026-12-14): the items follow each other as in the desktop menu. Reports' column titles stay. */
-    .bms-layout-side #navbarNav ul.me-auto .dropdown-menu > li > .dropdown-header { display: none !important; }
+    /* group headings inside the sections (e.g. "Business Core" under Core, "Sales Operations" under Sales; 2026-12-14):
+       kept as on desktop, but drawn as plain labels so nobody takes them for a link: smaller, lighter, a thin line after
+       the text, more space above, no tap highlight and no pointer. The page links below them are unchanged. */
+    .bms-layout-side #navbarNav ul.me-auto .dropdown-menu > li > .dropdown-header {
+        display: flex; align-items: center; gap: 8px; padding: 12px 10px 4px; font-size: 10px; font-weight: 700;
+        letter-spacing: .8px; color: #94a3b8; cursor: default; pointer-events: none; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .bms-layout-side #navbarNav ul.me-auto .dropdown-menu > li > .dropdown-header::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sb-line); }
+    .bms-layout-side #navbarNav ul.me-auto .dropdown-menu > li:first-child > .dropdown-header { padding-top: 6px; }
     /* no fixed account row in the drawer: language and Logout are the last rows of the scrolling menu (header.php .bms-acct-phone) */
     .bms-layout-side .bms-nav-account { display: none !important; }
     .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-lang > .nav-link { width: 100%; border: 0; background: transparent; text-align: left; }
