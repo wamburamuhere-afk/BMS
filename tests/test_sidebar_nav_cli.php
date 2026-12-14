@@ -122,6 +122,10 @@ ok(strpos($css, '.bms-acct-phone { display: none !important; }') !== false && st
 $phoneCss = substr($css, strpos($css, '/* ── phone and tablet: the sidebar is a drawer'));
 $phoneCss = substr($phoneCss, 0, strpos($phoneCss, "\n}\n"));
 ok(strpos($phoneCss, '.bms-layout-side .bms-nav-account { display: none !important; }') !== false, 'CSS: phones have no fixed bottom row in the drawer');
+ok(strpos($phoneCss, '.dropdown-header { display: none') === false
+   && strpos($phoneCss, 'letter-spacing: .8px; color: #94a3b8; cursor: default; pointer-events: none;') !== false
+   && strpos($phoneCss, '.dropdown-menu > li > .dropdown-header::after { content: ""; flex: 1 1 auto; height: 1px;') !== false,
+   'CSS: phones keep the group headings (as on desktop), drawn as plain labels that cannot be tapped');
 ok(strpos($phoneCss, 'max-height: none !important;') !== false, 'CSS: the drawer runs to the screen bottom (the old 100vh - 110px cap is lifted)');
 ok(strpos($js, "if (a.closest('.bms-acct-logout')) return;") !== false, 'JS: Logout is not offered in search or pins');
 ok(strpos($js, "var sectioned = !body.classList.contains('bms-side-phone');") !== false && strpos($js, "if (desktop.matches && a.closest('.bms-acct-phone')) return;") !== false,
