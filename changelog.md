@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-14 — Smart BMS desktop header: Design B (two layers)
+- Files: header.php, assets/css/bms-sidebar.css, assets/js/bms-sidebar.js, tests/test_bms_phone_header_cli.php
+- Smart BMS desktop with the side menu (992px and up), chosen from four designs:
+  - Layer 1, blue: the date and location together in one soft pill on the left. On the right, Help as a round icon (its label stays as the tooltip), the one language button (shows the current language, a click switches EN/SW, as before), a thin line, then the user name and role.
+  - Layer 2, white: the page name in bold, then where it sits (e.g. Settings › Admin). bms-sidebar.js fills it from the open menu entry; a page not in the menu shows its own title. The crumb moved here from the blue bar.
+- Phones, tablets, Smart POS, the "Top bar" layout and the sidebar are unchanged. No database change.
+
 ## 2026-12-14 — Smart POS phones: header as Smart BMS; Smart BMS desktop: blue top bar with date and location
 - Files: header.php, assets/css/bms-sidebar.css, assets/js/bms-sidebar.js, tests/test_bms_phone_header_cli.php, tests/test_restaurant_focus_cli.php
 - Smart POS, phones and tablets (below 992px): the row under the top bar now has ☰ on the left (opens the side menu as before) and, on the right, the restaurant bell (if any), a small EN/SW and Logout. The help icon is gone from the header; Help stays in the side menu (My Account › Help). The top row matches Smart BMS: full logo, company name on up to two lines, date above location. Smart POS <body> gets class "bms-pos" for these rules. Smart POS desktop unchanged.

@@ -56,14 +56,30 @@ foreach ([
 ] as $needle => $what) ok(strpos($phone, $needle) !== false, "CSS: $what");
 $desk = substr($css, strpos($css, '@media screen and (min-width: 992px)'));
 $desk = substr($desk, 0, strpos($desk, "\n}\n"));
-echo "\n── 2b. Smart BMS desktop: blue top bar with date and location (2026-12-14) ──\n";
+echo "\n── 2b. Smart BMS desktop: header Design B, two layers (2026-12-14) ──\n";
 foreach ([
-    'body.bms-layout-side .top-header { background: #0b5ed7 !important;' => 'top bar blue',
+    'body.bms-layout-side .top-header { background: #0b5ed7 !important;' => 'layer 1 blue',
     'body.bms-layout-side .top-header .date-location-box {' => 'date and location shown',
-    'margin-right: var(--bms-acct-w, 330px);' => 'they sit just left of the account buttons',
+    'border-radius: 999px;' => 'date and location in one pill',
+    'margin: 0 auto 0 0 !important;' => 'the pill sits on the left',
+    'padding-right: var(--bms-acct-w, 330px) !important;' => 'nothing runs under the account buttons',
     'body.bms-layout-side .bms-nav-account .btn-outline-light { color: #fff !important;' => 'account buttons white on blue',
-    'body.bms-layout-side .bms-sb-crumb b { color: #fff; }' => 'page name white on blue',
+    'body.bms-layout-side .bms-nav-account .bms-help-btn { width: 34px; height: 34px;' => 'Help is a round icon',
+    'body.bms-layout-side .bms-nav-account .bms-help-btn > .ms-1 { display: none; }' => 'Help label hidden (title and aria-label stay)',
+    'body.bms-layout-side .bms-nav-account > li.dropdown { border-left:' => 'thin line before the user',
+    'body.bms-layout-side .bms-desk-pagebar {' => 'layer 2: white page strip shown',
+    'body.bms-layout-side .bms-desk-title:empty { display: none; }' => 'layer 2: empty title takes no room',
 ] as $needle => $what) ok(strpos($desk, $needle) !== false, "CSS: $what");
+ok(strpos($css, ".bms-desk-pagebar { display: none; }") !== false && strpos($css, ".bms-desk-pagebar { display: none; }") < strpos($css, '@media screen and (min-width: 992px)'), 'CSS: page strip hidden on phones and the top bar layout');
+$langBtns = substr_count($h, 'onclick="bmsToggleLang()"');
+ok(strpos($h, '<div class="bms-desk-pagebar">') !== false && strpos($h, '<div class="bms-desk-title"></div>') !== false, 'HTML: page strip with title and crumb');
+$top = substr($h, strpos($h, '<div class="top-header">'), strpos($h, '<div class="bms-desk-pagebar">') - strpos($h, '<div class="top-header">'));
+ok(strpos($top, 'bms-sb-crumb') === false, 'HTML: crumb moved out of the blue bar into the page strip');
+$acctHtml = substr($h, strpos($h, "bms-nav-account' : ''"), 1200);
+ok(substr_count($acctHtml, 'bmsToggleLang()') === 1 && strpos($acctHtml, '>SW<') === false, 'one language button on desktop (shows the current language only)');
+$js = file_get_contents("$root/assets/js/bms-sidebar.js");
+ok(strpos($js, "if (ttl) ttl.textContent = hit.label;") !== false, 'JS: page strip title = the open page');
+ok(strpos($js, "if (ttl0) ttl0.textContent = (document.title") !== false, 'JS: a page not in the menu shows its own title');
 ok(strpos($desk, 'bms-phone-bar') === false && strpos($desk, '#navbarNav { background') === false, 'desktop: no phone row; the sidebar is not recoloured');
 $js = file_get_contents("$root/assets/js/bms-sidebar.js");
 ok(strpos($js, "body.style.setProperty('--bms-acct-w', (acct.offsetWidth + 8) + 'px')") !== false, 'JS: keeps --bms-acct-w = account buttons width');
