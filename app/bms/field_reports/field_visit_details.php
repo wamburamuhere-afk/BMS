@@ -82,7 +82,7 @@ if ($allowed) logActivity($pdo, (int)$_SESSION['user_id'], 'View field visit', "
                 <div class="card-header bg-light border-bottom"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-journal-text me-1"></i><?= te('Visits to this customer') ?> <span class="badge bg-primary ms-1" id="visitCount">0</span></h6></div>
                 <div class="card-body p-2">
                     <div id="visitsTableWrap">
-                    <table class="table table-hover align-middle w-100" id="custVisits" data-bms-cards="off"><!-- own phone cards: #custVisitCards -->
+                    <table data-print-band="always" class="table table-hover align-middle w-100" id="custVisits" data-bms-cards="off"><!-- own phone cards: #custVisitCards -->
                         <thead class="fvd-thead"><tr>
                             <th><?= te('Date') ?></th><th><?= te('Time') ?></th><?php if ($is_admin): ?><th><?= te('Staff') ?></th><?php endif; ?>
                             <th><?= te('Place visited') ?></th><th><?= te('Response') ?></th><th><?= te('Follow-up') ?></th><th class="text-end no-print"><?= te('Actions') ?></th>

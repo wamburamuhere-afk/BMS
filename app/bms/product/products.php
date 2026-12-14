@@ -833,7 +833,7 @@ function get_quick_actions($product) {
             
             <?php if (count($products) > 0): ?>
                 <div class="table-responsive">
-                    <table class="table table-striped table-hover align-middle mb-0" id="productsTable" style="width: 100% !important;">
+                    <table data-print-band="always" class="table table-striped table-hover align-middle mb-0" id="productsTable" style="width: 100% !important;">
                         <thead class="table-light">
                             <tr>
                                 <th class="px-2 px-md-3" width="5%"><?= t('S/NO:') ?></th>

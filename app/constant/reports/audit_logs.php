@@ -74,7 +74,7 @@ $users = $pdo->query("SELECT user_id, username FROM users ORDER BY username ASC"
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-list-columns-reverse me-2"></i><?= t('Audit Trail') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="auditTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="auditTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Date &amp; Time') ?></th><th><?= t('User') ?></th>
                     <th class="text-center"><?= t('Type') ?></th><th><?= t('Action') ?></th><th><?= t('Details') ?></th><th class="pe-3"><?= t('IP Address') ?></th>

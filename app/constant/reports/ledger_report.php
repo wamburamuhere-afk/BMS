@@ -374,7 +374,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
             <div class="table-responsive">
                 <?php if ($account_id): ?>
                 <!-- Single-account T-ledger: date | ref | description | debit | credit | running balance -->
-                <table class="table align-middle mb-0 gl-table gl-table-detail" id="ledgerTable">
+                <table data-print-band="always" class="table align-middle mb-0 gl-table gl-table-detail" id="ledgerTable">
                     <thead class="bg-light">
                         <tr style="font-size: 0.78rem;">
                             <th class="ps-4 py-2 text-muted text-uppercase"><?= t('Date') ?></th>
@@ -471,7 +471,7 @@ function gl_balance_label(float $amount, ?string $normalSide): string {
                 </table>
                 <?php else: ?>
                 <!-- No-account view: per-account summary (opening | debits | credits | closing) -->
-                <table class="table align-middle mb-0 gl-table gl-table-summary" id="ledgerTable">
+                <table data-print-band="always" class="table align-middle mb-0 gl-table gl-table-summary" id="ledgerTable">
                     <thead class="bg-light">
                         <tr style="font-size: 0.78rem;">
                             <th class="ps-4 py-2 text-muted text-uppercase"><?= t('Code') ?></th>

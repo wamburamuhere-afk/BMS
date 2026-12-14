@@ -422,7 +422,7 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
     <div class="main-card">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="invoicesTable">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="invoicesTable">
                     <thead class="bg-light text-uppercase small fw-bold text-muted">
                         <tr>
                             <th style="width:50px;" class="ps-4 py-3"><?= htmlspecialchars(t('S/NO')) ?></th>

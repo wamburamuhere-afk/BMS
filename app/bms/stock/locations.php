@@ -576,7 +576,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="card-body">
             <div class="table-responsive d-none d-md-block">
-                <table class="table table-hover align-middle" id="locationsTable">
+                <table data-print-band="always" class="table table-hover align-middle" id="locationsTable">
                     <thead class="table-light">
                         <tr>
                             <th style="width:50px;"><?= t('S/NO') ?></th>

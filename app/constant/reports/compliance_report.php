@@ -49,7 +49,7 @@ autoEnforcePermission('admin'); // compliance oversight is admin-only
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-exclamation-triangle me-2"></i><?= t('Exceptions Requiring Attention') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="compTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="compTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Category') ?></th><th><?= t('Reference') ?></th><th><?= t('Detail') ?></th><th><?= t('Value') ?></th><th class="pe-3 text-center"><?= t('Severity') ?></th>
                 </tr></thead>

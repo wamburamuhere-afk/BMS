@@ -507,7 +507,7 @@ $company_logo = getSetting('company_logo', '');
                             <small class="opacity-75"><?= count($price_terms) ?> <?= count($price_terms) === 1 ? t('term') : t('terms') ?></small>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0">
+                            <table data-print-band="always" class="table table-hover align-middle mb-0">
                                 <thead class="bg-light">
                                     <tr class="small text-uppercase">
                                         <th class="ps-4 py-3" style="width:6%;"><?= t('S/No') ?></th>
@@ -561,7 +561,7 @@ $company_logo = getSetting('company_logo', '');
                             </div>
                         </div>
                         <div class="table-responsive">
-                            <table class="table table-hover align-middle mb-0" id="svcViewCompTable">
+                            <table data-print-band="always" class="table table-hover align-middle mb-0" id="svcViewCompTable">
                                 <thead class="bg-light">
                                     <tr class="small text-uppercase">
                                         <th class="ps-4 py-3" style="width:6%;"><?= t('S/No') ?></th>
@@ -610,7 +610,7 @@ $company_logo = getSetting('company_logo', '');
         <div class="card-body p-0">
             <?php if ($svc_recent): ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="svcRecentSales">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="svcRecentSales">
                     <thead class="bg-light small text-uppercase"><tr>
                         <th style="width:50px;"><?= t('S/NO') ?></th><th><?= t('Date') ?></th><th><?= t('Receipt') ?></th><th><?= t('Customer') ?></th>
                         <th class="text-end"><?= t('Quantity') ?></th><th class="text-end"><?= t('Total') ?></th></tr></thead>
@@ -652,7 +652,7 @@ $company_logo = getSetting('company_logo', '');
             <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-receipt me-2"></i><?= t('Recent Invoices (Last 10)') ?></h6></div>
             <div class="card-body p-0">
                 <?php if ($svc_inv_recent): ?>
-                <div class="table-responsive"><table class="table table-hover align-middle mb-0" id="svcRecentInvoices">
+                <div class="table-responsive"><table data-print-band="always" class="table table-hover align-middle mb-0" id="svcRecentInvoices">
                     <thead class="bg-light small text-uppercase"><tr>
                         <th style="width:50px;"><?= t('S/NO') ?></th><th><?= t('Date') ?></th><th><?= t('Invoice') ?></th><th><?= t('Customer') ?></th>
                         <th class="text-end"><?= t('Quantity') ?></th><th class="text-end"><?= t('Net') ?></th></tr></thead>
@@ -678,7 +678,7 @@ $company_logo = getSetting('company_logo', '');
             <div class="card-header bg-white py-3"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-file-text me-2"></i><?= t('Open Quotations') ?></h6></div>
             <div class="card-body p-0">
                 <?php if ($svc_open_quotes): ?>
-                <div class="table-responsive"><table class="table table-hover align-middle mb-0" id="svcOpenQuotes">
+                <div class="table-responsive"><table data-print-band="always" class="table table-hover align-middle mb-0" id="svcOpenQuotes">
                     <thead class="bg-light small text-uppercase"><tr>
                         <th><?= t('Quotation') ?></th><th><?= t('Customer') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Value') ?></th></tr></thead>
                     <tbody>

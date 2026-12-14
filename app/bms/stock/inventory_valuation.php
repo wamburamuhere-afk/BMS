@@ -320,7 +320,7 @@ $total_quantity = array_sum(array_column($inventory_items, 'total_quantity'));
         <div class="card-body">
             <?php if (count($inventory_items) > 0): ?>
                 <div class="table-responsive">
-                    <table class="table table-hover" id="inventoryTable">
+                    <table data-print-band="always" class="table table-hover" id="inventoryTable">
                         <thead class="table-light">
                             <tr>
                                 <th><?= t('S/NO') ?></th>

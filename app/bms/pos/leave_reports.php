@@ -343,7 +343,7 @@ $departments = $pdo->query("SELECT department_id, department_name FROM departmen
                 </div>
                 <div class="p-4">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle table-premium">
+                        <table data-print-band="always" class="table table-hover align-middle table-premium">
                             <thead>
                                 <tr>
                                     <th><?= htmlspecialchars(t('Department')) ?></th>

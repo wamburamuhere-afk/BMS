@@ -397,7 +397,7 @@ try {
 
         <div class="px-4">
             <div class="table-responsive">
-                <table class="table table-sm cf-table">
+                <table data-print-band="always" class="table table-sm cf-table">
                         <!-- OPERATING -->
                         <tr class="bg-light bg-opacity-50">
                             <td colspan="2" class="ps-3 py-3 fw-bold text-primary text-uppercase ls-1">

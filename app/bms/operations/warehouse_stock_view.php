@@ -367,7 +367,7 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0" id="tblStockSummary">
+                        <table data-print-band="always" class="table table-sm table-hover align-middle mb-0" id="tblStockSummary">
                             <thead class="table-light text-uppercase small fw-bold">
                                 <tr>
                                     <th class="ps-3" style="width:50px;">#</th>
@@ -420,7 +420,7 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0" id="tblReceived">
+                        <table data-print-band="always" class="table table-sm table-hover align-middle mb-0" id="tblReceived">
                             <thead class="table-light text-uppercase small fw-bold">
                                 <tr>
                                     <th class="ps-3" style="width:50px;">#</th>
@@ -478,7 +478,7 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0" id="tblIssued">
+                        <table data-print-band="always" class="table table-sm table-hover align-middle mb-0" id="tblIssued">
                             <thead class="table-light text-uppercase small fw-bold">
                                 <tr>
                                     <th class="ps-3" style="width:50px;">#</th>
@@ -536,7 +536,7 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0" id="tblAdjustments">
+                        <table data-print-band="always" class="table table-sm table-hover align-middle mb-0" id="tblAdjustments">
                             <thead class="table-light text-uppercase small fw-bold">
                                 <tr>
                                     <th class="ps-3" style="width:50px;">#</th>
@@ -596,7 +596,7 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
                     </div>
                 <?php else: ?>
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover align-middle mb-0" id="tblMovements">
+                        <table data-print-band="always" class="table table-sm table-hover align-middle mb-0" id="tblMovements">
                             <thead class="table-light text-uppercase small fw-bold">
                                 <tr>
                                     <th class="ps-3" style="width:50px;">#</th>

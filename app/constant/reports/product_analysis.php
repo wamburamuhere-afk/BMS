@@ -103,7 +103,7 @@ $profitView = ($_GET['view'] ?? '') === 'profit';
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-box-seam me-2"></i><?= t('Products') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="prodTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="prodTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Code') ?></th><th><?= t('Product') ?></th><th><?= t('Category') ?></th>
                     <th class="text-end"><?= t('Orders') ?></th><th class="text-end"><?= t('Units Sold') ?></th>

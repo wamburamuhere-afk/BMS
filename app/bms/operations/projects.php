@@ -31,24 +31,6 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
             width: 100% !important;
         }
 
-        .fixed-print-footer {
-            position: fixed !important;
-            bottom: 0 !important;
-            left: 0;
-            right: 0;
-            height: 1.5cm; 
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            text-align: center;
-            background: white !important;
-            padding: 0;
-            border-top: 1px solid #ddd !important; 
-            font-size: 10px;
-            z-index: 999999 !important;
-            -webkit-print-color-adjust: exact;
-            pointer-events: none;
-        }
 
         table#projectsTable { 
             width: 100% !important; 
@@ -95,10 +77,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
     }
 </style>
 
-<div class="fixed-print-footer d-none d-print-block">
-    <p class="mb-1"><?= t('This document was') ?> <strong><?= t('Printed') ?></strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? t('Staff') ?></span> on <span class="text-dark fw-bold"><?= date('d M, Y \a\t H:i:s') ?></span></p>
-    <p class="mb-0 fw-bold text-primary"><?= t('Powered By BJP Technologies @ 2026, All Rights Reserved') ?></p>
-</div>
+<!-- One footer only: the standard print footer from footer.php prints on every page. -->
 
 <!-- Print Only Header: company logo + name come from the global renderPrintHeader() in header.php; do NOT repeat them here or they print twice. -->
 <div class="header-section text-center mb-4 d-none d-print-block">
@@ -262,7 +241,7 @@ $customers = $pdo->query("SELECT customer_id, customer_name, company_name FROM c
     <div class="card shadow-sm border-0 mb-4" id="projectsTableView" style="border-radius: 12px; overflow: hidden;">
         <div class="card-body p-0 p-md-3">
             <div>
-                <table id="projectsTable" data-bms-toggle="off" class="table table-hover align-middle mb-0" style="width:100% !important;">
+                <table data-print-band="always" id="projectsTable" data-bms-toggle="off" class="table table-hover align-middle mb-0" style="width:100% !important;">
                     <thead class="bg-light text-muted small text-uppercase">
                         <tr>
                             <th style="width:20px;"></th> <!-- Control Column -->

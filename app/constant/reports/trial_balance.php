@@ -314,7 +314,7 @@ $can_close = (function_exists('isAdmin') && isAdmin())
 
         <div class="px-4">
             <div class="table-responsive">
-                <table class="table table-sm account-table">
+                <table data-print-band="always" class="table table-sm account-table">
                     <thead>
                         <tr class="bg-dark text-white">
                             <th class="ps-3 py-3 border-0" style="width:14%">CODE</th>

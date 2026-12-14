@@ -433,7 +433,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     <div class="card-body p-0">
                         <div id="scProjectsTableView">
                             <div class="table-responsive" style="overflow:visible">
-                                <table class="table table-hover table-bordered mb-0" id="scProjectsTable">
+                                <table data-print-band="always" class="table table-hover table-bordered mb-0" id="scProjectsTable">
                                     <thead class="bg-light">
                                         <tr>
                                             <th style="width:50px"><?= t('S/No') ?></th>
@@ -525,7 +525,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     <div class="card-body p-0">
                         <div id="scRiTableView">
                             <div class="table-responsive">
-                                <table class="table table-hover table-bordered mb-0" id="scRiTable">
+                                <table data-print-band="always" class="table table-hover table-bordered mb-0" id="scRiTable">
                                     <thead class="bg-light">
                                         <tr>
                                             <th style="width:50px"><?= t('S/No') ?></th>
@@ -568,7 +568,7 @@ $contract_value = array_sum(array_column($sc_projects, 'contract_sum'));
                     <div class="card-body p-0">
                         <div id="scPaymentsTableView">
                             <div class="table-responsive" style="overflow:visible">
-                                <table class="table table-hover table-bordered mb-0" id="scPaymentsTable">
+                                <table data-print-band="always" class="table table-hover table-bordered mb-0" id="scPaymentsTable">
                                     <thead class="bg-light">
                                         <tr>
                                             <th style="width:50px"><?= t('S/No') ?></th>

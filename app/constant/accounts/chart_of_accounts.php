@@ -277,7 +277,7 @@ try {
 
                     <!-- Accounts Table -->
                     <div class="table-responsive">
-                        <table id="accountsTable" class="table table-striped table-hover align-middle" style="width:100%">
+                        <table data-print-band="always" id="accountsTable" class="table table-striped table-hover align-middle" style="width:100%">
                             <thead>
                                 <tr>
                                     <th style="width:20px;"></th> <!-- Control Column -->
@@ -306,17 +306,7 @@ try {
         </div>
     </div>
 
-    <!-- Fixed Branded Print Footer (Employees Style) -->
-    <div class="fixed-print-footer d-none d-print-block">
-        <div class="mx-auto" style="width: 90%; border-top: 1px solid #eee; padding-top: 10px;">
-            <p class="mb-0 text-muted" style="font-size: 10pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-                 <?= t('This document was Printed by') ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> on <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
-            </p>
-            <p class="mb-0 fw-bold text-primary" style="font-size: 10pt; letter-spacing: 0.5px; white-space: nowrap;">
-                <?= t('Powered By BJP Technologies ©') ?> <?= date('Y') ?><?= t(', All Rights Reserved') ?>
-            </p>
-        </div>
-    </div>
+    <!-- One footer only: the standard print footer from footer.php prints on every page. -->
 </div>
 
 <!-- DataTables CSS/JS -->
@@ -758,20 +748,6 @@ try {
         font-weight: bold !important;
     }
 
-    /* Fixed Branded Footer logic */
-    .fixed-print-footer { 
-        position: fixed; 
-        bottom: 0; 
-        left: 0; 
-        right: 0; 
-        width: 100%;
-        text-align: center;
-        background: white !important;
-        padding-bottom: 10px;
-        z-index: 9999;
-        border-top: 1px solid #eee;
-        display: block !important;
-    }
 
     @page {
         margin: 10mm 10mm 20mm 10mm;

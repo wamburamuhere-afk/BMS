@@ -245,7 +245,7 @@ try {
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="bankAccountsTable">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="bankAccountsTable">
                     <thead class="bg-light">
                         <tr>
                             <th style="width:75px;" class="ps-4 fw-bold"><?= t('S/NO') ?></th>

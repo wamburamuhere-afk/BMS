@@ -671,7 +671,7 @@ foreach ($orders as $order) {
     <!-- Sales Orders Table Card -->
     <div class="card shadow-sm border-0" id="salesOrdersTableCard">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="salesOrdersTable" style="width:100%">
+            <table data-print-band="always" class="table table-hover align-middle mb-0" id="salesOrdersTable" style="width:100%">
                 <thead class="bg-light text-uppercase small fw-bold">
                     <tr>
                         <th style="width:50px;" class="ps-4"><?= htmlspecialchars(t('S/NO')) ?></th>

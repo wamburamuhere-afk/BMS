@@ -87,7 +87,7 @@ $currency = get_setting('currency', 'TZS');
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-table me-2"></i><?= t('Monthly Trend') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="trendTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="trendTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Month') ?></th>
                     <th class="text-end"><?= t('Sales') ?></th><th class="text-end"><?= t('Expenses') ?></th><th class="pe-3 text-end"><?= t('Profit / Loss') ?></th>

@@ -84,7 +84,7 @@ $currency  = get_setting('currency', 'TZS');
             <span class="badge" style="background:#cfe2ff;color:#084298;"><?= t('ACCRUAL BASIS') ?></span>
         </div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="taxTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="taxTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Tax Period') ?></th><th><?= t('Tax Type') ?></th>
                     <th class="text-end"><?= t('Tax Out (A)') ?></th><th class="text-end"><?= t('Tax In (B)') ?></th><th class="pe-3 text-end"><?= t('Net (A&minus;B)') ?></th>

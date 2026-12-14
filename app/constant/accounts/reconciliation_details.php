@@ -309,7 +309,7 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                     </div>
 
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 bms-cards-mobile" id="matchTable">
+                        <table data-print-band="always" class="table table-hover align-middle mb-0 bms-cards-mobile" id="matchTable">
                             <thead class="table-light">
                                 <tr>
                                     <th class="text-center" style="width:46px;"><?= t('Clear') ?></th>
@@ -364,7 +364,7 @@ $diffClass = $diff == 0 ? 'success' : 'danger';
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0 bms-cards-mobile" id="adjTable">
+                        <table data-print-band="always" class="table table-sm align-middle mb-0 bms-cards-mobile" id="adjTable">
                             <thead class="table-light">
                                 <tr>
                                     <th><?= t('Date') ?></th>
