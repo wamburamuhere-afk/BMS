@@ -256,7 +256,7 @@ $can_approve = canApprove('sales_orders');
                 <small class="text-muted"><?= t('A company chose a plan on its Subscription page. Create the quotation — it fills in from the request.') ?></small>
             </div>
             <div class="card-body p-2">
-                <div class="d-none d-md-block"><table id="srTable" class="table table-hover align-middle w-100" data-bms-cards="off">
+                <div class="d-none d-md-block"><table data-print-band="always" id="srTable" class="table table-hover align-middle w-100" data-bms-cards="off">
                     <thead class="table-light"><tr><th><?= htmlspecialchars(t('S/NO')) ?></th><th><?= t('Request') ?></th><th><?= t('Company') ?></th><th><?= t('Phone') ?></th><th><?= t('Asked for') ?></th><th class="text-end"><?= t('Total') ?></th><th><?= t('Date') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                     <tbody></tbody></table></div>
                 <div class="d-md-none row g-2" id="srCards"></div>
@@ -442,7 +442,7 @@ $can_approve = canApprove('sales_orders');
     <!-- Quotations Table Card -->
     <div class="card shadow-sm border-0" id="quotationsTableCard">
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0" id="quotationsTable" style="width:100%">
+            <table data-print-band="always" class="table table-hover align-middle mb-0" id="quotationsTable" style="width:100%">
                 <thead class="bg-light text-uppercase small fw-bold">
                     <tr>
                         <th style="width:50px;" class="ps-4"><?= htmlspecialchars(t('S/NO')) ?></th>

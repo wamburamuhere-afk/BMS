@@ -140,7 +140,7 @@ $statusBadge = function ($s) {
         <div class="card-header bg-white py-3 border-bottom d-print-none"><h5 class="mb-0 fw-bold"><?= t('PAYE by Employee') ?> — <?= caseFormat($rangeLabel) ?></h5></div>
         <div class="card-body">
             <div class="table-responsive">
-                <table id="payeTable" class="table table-hover align-middle" style="width:100%">
+                <table data-print-band="always" id="payeTable" class="table table-hover align-middle" style="width:100%">
                     <thead class="table-light">
                         <tr>
                             <th class="ps-3" style="width:60px;"><?= t('S/NO') ?></th>

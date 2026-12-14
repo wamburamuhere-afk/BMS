@@ -103,7 +103,7 @@ $currency = get_setting('currency', 'TZS');
     <div id="tableView">
         <div class="card border-0 shadow-sm">
             <div class="table-responsive">
-                <table id="stmtTable" class="table table-hover align-middle mb-0 w-100">
+                <table data-print-band="always" id="stmtTable" class="table table-hover align-middle mb-0 w-100">
                     <thead class="table-light">
                         <tr>
                             <th class="ps-3" style="width:50px;"><?= t('S/No') ?></th>

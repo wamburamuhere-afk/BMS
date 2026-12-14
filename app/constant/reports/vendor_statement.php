@@ -142,7 +142,7 @@ if ($preVendId > 0) {
 
         <div id="tableView">
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0" id="stmtTable">
+                <table data-print-band="always" class="table table-sm align-middle mb-0" id="stmtTable">
                     <thead class="table-light">
                         <tr>
                             <th class="ps-3"><?= t('S/No') ?></th>

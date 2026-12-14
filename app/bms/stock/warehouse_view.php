@@ -345,7 +345,7 @@ $recent_movements = $stmt_recent->fetchAll(PDO::FETCH_ASSOC);
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-sm table-hover mb-0">
+                        <table data-print-band="always" class="table table-sm table-hover mb-0">
                             <thead class="table-light">
                                 <tr>
                                     <th class="ps-3"><?= htmlspecialchars(t('Area Name')) ?></th>
@@ -502,7 +502,7 @@ $recent_movements = $stmt_recent->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                     </div>
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle" id="warehouseStockTable">
+                        <table data-print-band="always" class="table table-hover align-middle" id="warehouseStockTable">
                             <thead class="table-light">
                                 <tr>
                                     <th><?= htmlspecialchars(t('S/NO')) ?></th>

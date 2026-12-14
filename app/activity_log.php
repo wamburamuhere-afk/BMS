@@ -1134,7 +1134,7 @@ $page_title = "Activity Log";
                                 </div>
                             </div>
                             <div class="table-responsive">
-                                <table class="table table-sm table-hover align-middle mb-0" id="uarTable">
+                                <table data-print-band="always" class="table table-sm table-hover align-middle mb-0" id="uarTable">
                                     <thead class="bg-light">
                                         <tr>
                                             <th class="ps-3">User</th>
@@ -1263,7 +1263,7 @@ $page_title = "Activity Log";
 
             <?php if (!empty($session_rows)): ?>
             <div class="table-responsive mt-3">
-                <table class="table table-sm table-hover align-middle mb-0">
+                <table data-print-band="always" class="table table-sm table-hover align-middle mb-0">
                     <thead class="bg-light">
                         <tr>
                             <th class="ps-3">Login</th>
@@ -1390,7 +1390,7 @@ $page_title = "Activity Log";
     <div class="card mb-4 shadow-sm border-0 report-card">
         <div class="card-body p-0">
             <div style="overflow-x: hidden;">
-                <table class="table table-hover align-middle mb-0" id="activityTable">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="activityTable">
                     <thead class="bg-light">
                         <tr>
                             <th class="text-center" style="width: 5%;">S/NO</th>

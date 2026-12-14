@@ -140,7 +140,7 @@ if ($product_id > 0) {
     <div class="card shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 w-100" id="movementsTable">
+                <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="movementsTable">
                     <thead class="bg-light">
                         <tr>
                             <th class="ps-3"><?= t('Date') ?></th>

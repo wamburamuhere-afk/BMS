@@ -189,7 +189,7 @@ $sc = $status_map[$row['status']] ?? 'status-badge-draft';
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="nipComponentTable">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="nipComponentTable">
                     <thead class="bg-light">
                         <tr class="small text-uppercase fw-bold">
                             <th class="ps-4 py-3" style="width: 8%;"><?= t('S/No') ?></th>

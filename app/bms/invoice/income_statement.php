@@ -175,7 +175,7 @@ $is_admin_user = isAdmin();
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table align-middle mb-0 pl-table" id="reportTable">
+                <table data-print-band="always" class="table align-middle mb-0 pl-table" id="reportTable">
                     <thead class="bg-light">
                         <tr class="text-muted text-uppercase" style="font-size: 0.78rem;">
                             <th class="ps-4 py-2"><?= htmlspecialchars(t('Account Description')) ?></th>

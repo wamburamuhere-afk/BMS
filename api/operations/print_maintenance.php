@@ -106,7 +106,7 @@ foreach($logs as $l) {
     </div>
 
     <!-- Data Table -->
-    <table class="table table-bordered align-middle">
+    <table data-print-band="always" class="table table-bordered align-middle">
         <thead class="table-light text-uppercase small fw-bold">
             <tr>
                 <th class="text-center" style="width: 50px;">S/N</th>

@@ -1269,7 +1269,7 @@ global $company_name, $company_logo;
                     <button class="nav-link <?= $default_tab_id === 'pane-sysinfo' ? 'active' : '' ?>" data-bs-toggle="pill" data-bs-target="#pane-sysinfo" type="button" role="tab"><i class="bi bi-clock-history me-1"></i> <?= t('System Info') ?></button>
                 </li>
             </ul>
-            <div class="tab-content" id="customerDetailTabContent">
+            <div class="tab-content" id="customerDetailTabContent" data-print-band="always">
 
             <?php if (!$hideSalesTabs): ?>
             <div class="tab-pane fade <?= $default_tab_id === 'pane-orders' ? 'show active' : '' ?>" id="pane-orders" role="tabpanel">

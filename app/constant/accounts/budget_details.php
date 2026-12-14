@@ -257,7 +257,7 @@ global $company_name, $company_logo;
             <div class="mt-4 mb-3">
                 <h6 class="fw-bold text-primary mb-3"><i class="bi bi-list-nested"></i> <?= t('Planned Items Breakdown') ?></h6>
                 <div class="table-responsive border rounded bg-white shadow-sm">
-                    <table class="table table-sm table-striped mb-0 align-middle">
+                    <table data-print-band="always" class="table table-sm table-striped mb-0 align-middle">
                         <thead class="bg-light bg-opacity-75">
                             <tr>
                                 <th class="ps-3" style="width: 45px;">#</th>
@@ -346,7 +346,7 @@ global $company_name, $company_logo;
         <div class="card-body">
             <?php if (count($expenses) > 0): ?>
                 <div class="table-responsive border-0 w-100">
-                    <table id="expensesTable" class="table table-hover align-middle nowrap w-100" style="width:100%">
+                    <table data-print-band="always" id="expensesTable" class="table table-hover align-middle nowrap w-100" style="width:100%">
                         <thead class="bg-light">
                             <tr>
                                 <th style="width: 20px;"></th> <!-- Control Column -->

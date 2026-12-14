@@ -418,7 +418,7 @@ try {
                 <h4 class="section-title"><?= t('ASSETS') ?></h4>
                 <div class="subsection">
                     <h5 class="subsection-header"><?= t('Current Assets') ?></h5>
-                    <table class="table table-borderless table-sm account-table">
+                    <table data-print-band="always" class="table table-borderless table-sm account-table">
                         <?php foreach ($sections['assets']['current'] as $acc): ?>
                         <tr>
                             <td><?= htmlspecialchars((string)($acc['account_name'] ?? '')) ?></td>
@@ -433,7 +433,7 @@ try {
                 </div>
                 <div class="subsection mt-4">
                     <h5 class="subsection-header"><?= t('Non-Current Assets') ?></h5>
-                    <table class="table table-borderless table-sm account-table">
+                    <table data-print-band="always" class="table table-borderless table-sm account-table">
                         <?php foreach ($sections['assets']['non_current'] as $acc): ?>
                         <tr>
                             <td><?= htmlspecialchars($acc['account_name']) ?></td>
@@ -459,7 +459,7 @@ try {
                 <h4 class="section-title"><?= t('LIABILITIES & EQUITY') ?></h4>
                 <div class="subsection">
                     <h5 class="subsection-header"><?= t('Current Liabilities') ?></h5>
-                    <table class="table table-borderless table-sm account-table">
+                    <table data-print-band="always" class="table table-borderless table-sm account-table">
                         <?php foreach ($sections['liabilities']['current'] as $acc): ?>
                         <tr>
                             <td><?= htmlspecialchars($acc['account_name']) ?></td>
@@ -475,7 +475,7 @@ try {
                 <?php if (!empty($sections['liabilities']['non_current'])): ?>
                 <div class="subsection mt-4">
                     <h5 class="subsection-header"><?= t('Non-Current Liabilities') ?></h5>
-                    <table class="table table-borderless table-sm account-table">
+                    <table data-print-band="always" class="table table-borderless table-sm account-table">
                         <?php foreach ($sections['liabilities']['non_current'] as $acc): ?>
                         <tr>
                             <td><?= htmlspecialchars($acc['account_name']) ?></td>
@@ -491,7 +491,7 @@ try {
                 <?php endif; ?>
                 <div class="subsection mt-4">
                     <h5 class="subsection-header"><?= t('Equity') ?></h5>
-                    <table class="table table-borderless table-sm account-table">
+                    <table data-print-band="always" class="table table-borderless table-sm account-table">
                         <?php foreach ($sections['equity']['accounts'] as $acc): ?>
                         <tr>
                             <td><?= htmlspecialchars($acc['account_name']) ?></td>
@@ -534,7 +534,7 @@ try {
         ?>
         <!-- ══════════ BRITISH (vertical / report form) ══════════ -->
         <div class="px-4 british-format" style="max-width: 780px; margin: 0 auto;">
-            <table class="table table-borderless account-table mb-0">
+            <table data-print-band="always" class="table table-borderless account-table mb-0">
                 <colgroup><col><col style="width:140px;"><col style="width:160px;"></colgroup>
 
                 <!-- Fixed (Non-current) Assets -->

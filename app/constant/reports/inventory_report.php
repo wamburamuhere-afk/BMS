@@ -200,7 +200,7 @@ foreach ($warehouses as $w) {
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 w-100" id="snapTable">
+                    <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="snapTable">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3"><?= t('S/No') ?></th>
@@ -317,7 +317,7 @@ foreach ($warehouses as $w) {
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 w-100" id="mvTable">
+                    <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="mvTable">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3"><?= t('S/No') ?></th>
@@ -424,7 +424,7 @@ foreach ($warehouses as $w) {
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 w-100" id="tfTable">
+                    <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="tfTable">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3"><?= t('S/No') ?></th>
@@ -530,7 +530,7 @@ foreach ($warehouses as $w) {
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0 w-100" id="ajTable">
+                    <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="ajTable">
                         <thead class="table-light">
                             <tr>
                                 <th class="ps-3"><?= t('S/No') ?></th>

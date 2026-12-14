@@ -426,7 +426,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
             <?php if (!empty($employees)): // Show table/cards if employees exist ?>
                 <!-- Table View -->
                 <div id="tableView" class="table-responsive w-100">
-                    <table id="employeesTable" class="table table-striped table-hover align-middle" style="width: 100%;" width="100%">
+                    <table data-print-band="always" id="employeesTable" class="table table-striped table-hover align-middle" style="width: 100%;" width="100%">
                         <thead>
                             <tr>
                                 <th style="width: 50px;"><?= t('S/NO') ?></th>

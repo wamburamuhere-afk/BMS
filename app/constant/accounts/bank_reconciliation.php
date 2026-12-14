@@ -254,7 +254,7 @@ if ($bank_account_id) {
             <div id="form-message" class="mb-3"></div>
             
             <div class="table-responsive">
-                <table id="reconciliationsTable" class="table table-hover align-middle" style="width:100%">
+                <table data-print-band="always" id="reconciliationsTable" class="table table-hover align-middle" style="width:100%">
                     <thead class="bg-light">
                         <tr>
                             <th style="width:50px;" class="ps-4"><?= t('S/NO') ?></th>
