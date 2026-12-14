@@ -184,50 +184,31 @@ function loadPerformanceData() {
     });
 }
 
-// Blank band repeated under the table on every printed page, so no row runs
-// under the fixed print footer (.bms-print-footer, about 11mm tall).
-// Reports tab (#performance): 14mm (about 3mm clear of the footer), so pages
-// are not left with a large empty gap. Every other tab keeps 30mm as before.
+// Blank band repeated under each table on every printed page, so no row runs
+// under the fixed print footer (.bms-print-footer, about 11mm tall). 14mm
+// (about 3mm clear of the footer) on every tab; it was 30mm on all tabs but
+// Reports, which left a large empty gap above the footer on each page.
+const PV_PRINT_BAND = '14mm';
 function injectPrintSpacers() {
-    const spacerHeight = _perfReportsTabActive() ? '14mm' : '30mm';
     $('.tab-pane.active table, .tab-pane.active .table').each(function() {
-        if ($(this).find('.print-buffer-foot').length === 0) {
-            $(this).append('<tfoot class="print-buffer-foot d-none d-print-table-footer-group"><tr><td colspan="100" style="height: ' + spacerHeight + ' !important;">&nbsp;</td></tr></tfoot>');
+        const $foot = $(this).find('.print-buffer-foot');
+        if ($foot.length === 0) {
+            $(this).append('<tfoot class="print-buffer-foot d-none d-print-table-footer-group"><tr><td colspan="100" style="height: ' + PV_PRINT_BAND + ' !important;">&nbsp;</td></tr></tfoot>');
+        } else {
+            // A band added by an older print of this page keeps the same height.
+            $foot.find('td').each(function () { this.style.setProperty('height', PV_PRINT_BAND, 'important'); });
         }
     });
 }
 
-function _perfReportsTabActive() {
-    const tab = document.getElementById('performance');
-    return !!(tab && (tab.classList.contains('active') || tab.classList.contains('show')));
-}
-
-// Reports tab print: drop the empty band at the top of page 1.
-// header.php keeps room for the menu bar with an inline
-// "padding-top: <header height>px !important" on <body>; an inline !important
-// beats the print stylesheet, so that room (about 24mm) stayed blank above the
-// report header. It is removed only while printing the Reports tab and put
-// back exactly as it was afterwards. The body class turns on the print-only
-// rules in project_view.php (no tab-box line, no extra padding at the top).
-let _perfPrintSavedPad = null;
+// While any tab prints, turn on the print-only rules in project_view.php
+// (no tab-box line, no extra padding at the top). The top band that
+// header.php keeps for the menu bar is removed for every page by header.php.
 window.addEventListener('beforeprint', function () {
-    if (!_perfReportsTabActive()) return;
-    _perfPrintSavedPad = {
-        value: document.body.style.getPropertyValue('padding-top'),
-        priority: document.body.style.getPropertyPriority('padding-top')
-    };
-    document.body.style.setProperty('padding-top', '0px', 'important');
-    document.body.classList.add('perf-print-tight');
+    document.body.classList.add('pv-print-tight');
 });
 window.addEventListener('afterprint', function () {
-    if (!document.body.classList.contains('perf-print-tight')) return;
-    document.body.classList.remove('perf-print-tight');
-    if (_perfPrintSavedPad && _perfPrintSavedPad.value) {
-        document.body.style.setProperty('padding-top', _perfPrintSavedPad.value, _perfPrintSavedPad.priority);
-    } else {
-        document.body.style.removeProperty('padding-top');
-    }
-    _perfPrintSavedPad = null;
+    document.body.classList.remove('pv-print-tight');
 });
 
 function printPerformanceReport() {
