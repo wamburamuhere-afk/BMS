@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-14 — Company Profile print: current projects as a table, standard footer, no duplicate contacts
+- Files: app/constant/settings/company_profile_print.php, tests/test_company_profile_print_cli.php
+- Current projects print as a table (like Completed projects) starting with S/No: project and client (with a short description), discipline and role, value and contract no., period, manager (only when any project has one) and progress (percent, bar, "On hold" where it applies). Before: two cards per row.
+- Footer on every page is now the standard one used by Sales and Procurement prints: same wording, 7px, centred, grey line above, name and role in bold, blue bold "Powered By BJP Technologies" line. It still prints in the page's bottom margin (drawn as a small image there, since a margin box takes one colour), so it never covers tables. The cover's footer has the same look. The page number moved next to "Company Profile" at the top right.
+- Removed the contact list on the cover (the QR code stays) and the "Contact us" box at the end; Company information already lists phone, email, website and addresses.
+- Clients we have served, the signature lines and every other section are unchanged. No database change.
+
 ## 2026-12-14 — Printed lists everywhere: start on page 1, last row clear of the footer (shared fix)
 - Files: assets/css/responsive.css, footer.php, tests/test_print_list_breaks_and_footer_band_cli.php (new), .github/workflows/php-lint.yml
 - Print check (read only) found 96 lists with the faults seen on View stock and history: an empty first page and/or the last row of a full page under the print footer. Wambura approved one shared fix.

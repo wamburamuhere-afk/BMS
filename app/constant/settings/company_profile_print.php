@@ -89,12 +89,6 @@ $info = array_filter([
     t('Postal address')   => $S['company_postal_address'],
     t('Physical address') => $S['company_physical_address'],
 ], fn($v) => trim((string)$v) !== '');
-$contacts = array_filter([
-    t('Phone')   => $S['company_phone'],
-    t('Email')   => $S['company_email'],
-    t('Website') => $S['company_website'],
-    t('Address') => trim(implode(', ', array_filter([$S['company_postal_address'], $S['company_physical_address']]))),
-], fn($v) => trim((string)$v) !== '');
 
 // QR code to the website (drawn on the server, no network).
 $qr = '';
@@ -114,14 +108,35 @@ $prefix = companyCodePrefix($pdo);
 $docNo  = ($prefix !== '' ? $prefix . '-' : '') . 'CP-' . date('Y-m');
 $logo   = ($S['company_logo'] !== '' && is_file(ROOT_DIR . '/' . ltrim($S['company_logo'], '/'))) ? getUrl($S['company_logo']) : '';
 
-// The standard print footer wording (includes/print_footer_html.php), printed in the
-// page's bottom margin: a fixed-position footer lands mid-page in a multi-page
-// document whose cover has different margins, covering tables and headings.
+// The standard print footer (includes/print_footer_html.php + print_footer_css.php,
+// as on Sales and Procurement prints): same wording, 7px, centred, grey top rule,
+// dark first line with the name and role in bold, blue bold "Powered By" line.
+// Printed in the page's bottom margin, not position:fixed: a fixed footer lands
+// mid-page in a multi-page document whose cover has different margins, covering
+// tables and headings. A margin box takes one colour, so the two-colour footer is
+// drawn as a small SVG image there. The cover keeps it as HTML (.cover .foot).
 $printed_by = trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''));
 if ($printed_by === '') $printed_by = $_SESSION['username'] ?? 'System';
 $printed_role = $_SESSION['user_role'] ?? $_SESSION['role'] ?? 'User';
-$printedLine  = t('This document was Printed by') . ' ' . caseFormat($printed_by) . ' — ' . ucfirst((string)$printed_role) . ' on ' . date('d M, Y') . ' at ' . date('H:i:s');
-$brandLine    = t('Powered By BJP Technologies') . ' © ' . date('Y') . t(', All Rights Reserved');
+$printed_at   = date('d M, Y') . ' at ' . date('H:i:s');
+$fpBy    = t('This document was Printed by') . ' ';
+$fpName  = caseFormat($printed_by);
+$fpRole  = ucfirst((string)$printed_role);
+$fpOn    = ' on ' . $printed_at;
+$brandLine = t('Powered By BJP Technologies') . ' © ' . date('Y') . t(', All Rights Reserved');
+$footerSvg = function (float $widthMm) use ($fpBy, $fpName, $fpRole, $fpOn, $brandLine): string {
+    $x = fn($v) => htmlspecialchars((string)$v, ENT_XML1 | ENT_QUOTES, 'UTF-8');
+    $w = round($widthMm * 96 / 25.4, 1);
+    $c = round($w / 2, 1);
+    $font = "font-family=\"'Segoe UI', Tahoma, Geneva, Verdana, sans-serif\" font-size=\"7\" text-anchor=\"middle\"";
+    $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $w . '" height="17" viewBox="0 0 ' . $w . ' 17">'
+         . '<line x1="0" y1="0.5" x2="' . $w . '" y2="0.5" stroke="#dee2e6" stroke-width="1"/>'
+         . '<text x="' . $c . '" y="8.5" ' . $font . ' fill="#2c3e50">' . $x($fpBy)
+         . '<tspan font-weight="700">' . $x($fpName) . '</tspan> — <tspan font-weight="700">' . $x($fpRole) . '</tspan>' . $x($fpOn) . '</text>'
+         . '<text x="' . $c . '" y="15.5" ' . $font . ' font-weight="600" fill="#3498db">' . $x($brandLine) . '</text>'
+         . '</svg>';
+    return 'url("data:image/svg+xml,' . rawurlencode($svg) . '")';
+};
 
 $showWho      = $S['company_about'] !== '' || $S['company_mission'] !== '' || $S['company_vision'] !== '' || $S['company_core_values'];
 $showCompany  = !empty($on['company']) && ($info || $S['company_licences']);
@@ -152,11 +167,10 @@ $cssStr = fn($s) => '"' . str_replace(['\\', '"', "\n"], ['\\\\', '\\"', ' '], $
         size: <?= $opt['paper'] === 'letter' ? 'letter' : 'A4' ?>;
         margin: 16mm 15mm 18mm;
         @top-left    { content: <?= $cssStr($company) ?>; font: 700 9pt Inter, Arial, sans-serif; color: #1F3A5F; }
-        @top-right   { content: <?= $cssStr(t('Company Profile')) ?>; font: 600 8pt Inter, Arial, sans-serif; color: #9A6B12; letter-spacing: .08em; text-transform: uppercase; }
-        @bottom-left  { content: <?= $cssStr($printedLine) ?> "\A" <?= $cssStr($brandLine) ?>; white-space: pre; font: 6.5pt Inter, Arial, sans-serif; color: #2c3e50; vertical-align: top; padding-top: 3mm; }
-        @bottom-right { content: <?= $cssStr(t('Page')) ?> " " counter(page) " " <?= $cssStr(t('of')) ?> " " counter(pages); font: 8pt Inter, Arial, sans-serif; color: #4A5363; vertical-align: top; padding-top: 3mm; }
+        @top-right   { content: <?= $cssStr(t('Company Profile')) ?> "  ·  " <?= $cssStr(t('Page')) ?> " " counter(page) " " <?= $cssStr(t('of')) ?> " " counter(pages); font: 600 8pt Inter, Arial, sans-serif; color: #9A6B12; letter-spacing: .08em; text-transform: uppercase; }
+        @bottom-center { content: <?= $footerSvg($opt['paper'] === 'letter' ? 185.9 : 180) ?>; vertical-align: bottom; text-align: center; padding-bottom: 6mm; }
     }
-    @page :first { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-left { content: none; } @bottom-right { content: none; } }
+    @page :first { margin: 0; @top-left { content: none; } @top-right { content: none; } @bottom-center { content: none; } }
     * { box-sizing: border-box; }
     html, body { margin: 0; background: #fff; }
     body { font-family: Inter, "Segoe UI", Arial, sans-serif; color: #1A1F29; font-size: 10pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -218,7 +232,8 @@ $cssStr = fn($s) => '"' . str_replace(['\\', '"', "\n"], ['\\\\', '\\"', ' '], $
     .cover h1 { font-family: "Source Serif 4", Georgia, serif; font-size: 34pt; line-height: 1.08; margin: 0; }
     .cover .body { padding: 12mm 18mm 0; display: flex; flex-direction: column; gap: 9mm; }
     .cover .stats .n { font-family: "Source Serif 4", Georgia, serif; font-size: 22pt; }
-    .cover .foot { margin-top: auto; padding: 0 18mm 9mm; text-align: center; font-size: 6.5pt; line-height: 1.5; color: #2c3e50; border-top: 1px solid #dee2e6; margin-left: 18mm; margin-right: 18mm; padding-left: 0; padding-right: 0; padding-top: 2mm; }
+    .cover .foot { margin-top: auto; padding: 0 18mm 9mm; text-align: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 7px; line-height: 1; color: #2c3e50; border-top: 1px solid #dee2e6; margin-left: 18mm; margin-right: 18mm; padding-left: 0; padding-right: 0; padding-top: 2mm; }
+    .cover .foot > div + div { margin-top: 1px; }
     .cover .foot .brand { color: #3498db; font-weight: 600; }
     .closing { break-inside: avoid; page-break-inside: avoid; }
     .toolbar { position: sticky; top: 0; background: #F4F6F9; border-bottom: 1px solid #D9DEE6; padding: 10px 16px; display: flex; gap: 8px; justify-content: flex-end; z-index: 10; }
@@ -272,18 +287,13 @@ $cssStr = fn($s) => '"' . str_replace(['\\', '"', "\n"], ['\\\\', '\\"', ' '], $
             <?php endforeach; ?>
         </div>
         <?php endif; ?>
-        <?php if ($contacts || $qr): ?>
-        <div style="display: flex; gap: 20px; align-items: center">
-            <div style="flex: 1; display: grid; grid-template-columns: repeat(<?= count($contacts) > 1 ? 2 : 1 ?>, minmax(0, 1fr)); gap: 6px 20px; font-size: 9.5pt">
-                <?php foreach ($contacts as $l => $v): ?>
-                <div style="display: flex; gap: 8px"><span class="k" style="width: 62px; flex: none"><?= $e($l) ?></span><span style="font-weight: 500"><?= $e($v) ?></span></div>
-                <?php endforeach; ?>
-            </div>
-            <?php if ($qr): ?><div style="text-align: center; flex: none"><?= $qr ?><div class="k" style="font-size: 8pt"><?= $e(t('Scan to visit')) ?></div></div><?php endif; ?>
+        <?php if ($qr): ?>
+        <div style="display: flex; justify-content: flex-end">
+            <div style="text-align: center; flex: none"><?= $qr ?><div class="k" style="font-size: 8pt"><?= $e(t('Scan to visit')) ?></div></div>
         </div>
         <?php endif; ?>
     </div>
-    <div class="foot"><div><?= $e($printedLine) ?></div><div class="brand"><?= $e($brandLine) ?></div></div>
+    <div class="foot"><div><?= $e($fpBy) ?><strong><?= $e($fpName) ?></strong> — <strong><?= $e($fpRole) ?></strong><?= $e($fpOn) ?></div><div class="brand"><?= $e($brandLine) ?></div></div>
 </section>
 
 <div class="flow">
@@ -479,29 +489,27 @@ $cssStr = fn($s) => '"' . str_replace(['\\', '"', "\n"], ['\\\\', '\\"', ' '], $
 <div class="section">
     <h2><?= $e(t('Current projects')) ?></h2>
     <p class="sub"><?= $e(t("Percentages are each project's Overall Progress from its reports.")) ?></p>
-    <div class="grid g2">
-        <?php foreach ($current as $p): $hold = $p['status'] === 'on_hold'; $pc = strtoupper((string)($p['budget_currency'] ?: $cur)); ?>
-        <div class="card" style="display: flex; flex-direction: column; gap: 4px">
-            <div style="display: flex; justify-content: space-between; gap: 8px; align-items: baseline">
-                <b style="font-size: 10.5pt"><?= $e($p['project_name']) ?></b>
-                <span style="font-weight: 700; font-size: 9pt; color: <?= $hold ? 'var(--muted)' : 'var(--goldt)' ?>; white-space: nowrap"><?= $hold ? $e(t('On hold')) . ' · ' : '' ?><?= rtrim(rtrim(number_format($p['progress'], 2), '0'), '.') ?>%</span>
-            </div>
-            <?php if ($p['client']): ?><div class="k" style="font-size: 9pt"><?= $e($p['client']) ?></div><?php endif; ?>
-            <?php if (trim((string)$p['description']) !== ''): ?><div style="font-size: 9pt; line-height: 1.45"><?= $e(mb_strimwidth(trim($p['description']), 0, 220, '…')) ?></div><?php endif; ?>
-            <div class="bar"><i style="width: <?= $p['progress'] ?>%; <?= $hold ? 'background: #6B7686' : '' ?>"></i></div>
-            <div style="font-size: 8.5pt; display: flex; flex-direction: column; gap: 1px">
-                <?php if ($p['discipline_label'] !== '' || $p['role_label'] !== ''): ?><div><span class="k"><?= $e(t('Discipline')) ?></span> <?= $e(implode(' · ', array_filter([$p['discipline_label'], $p['role_label']]))) ?></div><?php endif; ?>
-                <?php if ($p['start_date']): ?><div><span class="k"><?= $e(t('Period')) ?></span> <?= $e($d($p['start_date'])) ?><?= $p['deadline'] ? ' → ' . $e($d($p['deadline'])) : '' ?></div><?php endif; ?>
-                <?php if ((float)$p['contract_sum'] > 0 || $p['contract_number']): ?><div><span class="k"><?= $e(t('Contract')) ?></span> <?= (float)$p['contract_sum'] > 0 ? $e($pc . ' ' . $m($p['contract_sum'])) : '' ?><?= ((float)$p['contract_sum'] > 0 && $p['contract_number']) ? ' · ' : '' ?><?= $e($p['contract_number']) ?></div><?php endif; ?>
-                <?php if (trim((string)$p['project_manager']) !== ''): ?><div><span class="k"><?= $e(t('Manager')) ?></span> <?= $e($p['project_manager']) ?></div><?php endif; ?>
-            </div>
-        </div>
+    <?php $hasMgr = array_filter($current, fn($p) => trim((string)$p['project_manager']) !== ''); ?>
+    <table class="t">
+        <thead><tr><th style="width: 30px"><?= $e(t('S/No')) ?></th><th><?= $e(t('Project & client')) ?></th><th style="width: 92px"><?= $e(t('Discipline · role')) ?></th><th class="r" style="width: 96px"><?= $e(t('Value')) ?> (<?= $e($cur) ?>)</th><th style="width: 100px"><?= $e(t('Period')) ?></th><?php if ($hasMgr): ?><th style="width: 84px"><?= $e(t('Manager')) ?></th><?php endif; ?><th style="width: 74px"><?= $e(t('Progress')) ?></th></tr></thead>
+        <tbody>
+        <?php foreach ($current as $i => $p): $hold = $p['status'] === 'on_hold'; $pc = strtoupper((string)($p['budget_currency'] ?: $cur)); ?>
+        <tr>
+            <td><?= $i + 1 ?></td>
+            <td><b><?= $e($p['project_name']) ?></b><?php if ($p['client']): ?><br><span class="k"><?= $e($p['client']) ?></span><?php endif; ?><?php if (trim((string)$p['description']) !== ''): ?><div style="font-size: 8.5pt; line-height: 1.4; margin-top: 2px"><?= $e(mb_strimwidth(trim($p['description']), 0, 220, '…')) ?></div><?php endif; ?></td>
+            <td><?= $e($p['discipline_label']) ?><?php if ($p['role_label'] !== ''): ?><br><span class="k"><?= $e($p['role_label']) ?></span><?php endif; ?></td>
+            <td class="r"><?= (float)$p['contract_sum'] > 0 ? ($pc !== $cur ? $e($pc) . ' ' : '') . $m($p['contract_sum']) : '' ?><?php if ($p['contract_number']): ?><br><span class="k"><?= $e($p['contract_number']) ?></span><?php endif; ?></td>
+            <td><?= $e($d($p['start_date'])) ?><?php if ($p['deadline']): ?><br><span class="k">→ <?= $e($d($p['deadline'])) ?></span><?php endif; ?></td>
+            <?php if ($hasMgr): ?><td><?= $e($p['project_manager']) ?></td><?php endif; ?>
+            <td><span style="font-weight: 700; color: <?= $hold ? 'var(--muted)' : 'var(--goldt)' ?>; white-space: nowrap"><?= rtrim(rtrim(number_format($p['progress'], 2), '0'), '.') ?>%</span><?php if ($hold): ?><br><span class="k"><?= $e(t('On hold')) ?></span><?php endif; ?><div class="bar" style="margin-top: 3px"><i style="width: <?= $p['progress'] ?>%; <?= $hold ? 'background: #6B7686' : '' ?>"></i></div></td>
+        </tr>
         <?php endforeach; ?>
-    </div>
+        </tbody>
+    </table>
 </div>
 <?php endif; ?>
 
-<!-- ═════ CLIENTS & CONTACT ═════ -->
+<!-- ═════ CLIENTS & SIGNATURE ═════ -->
 <div class="section">
     <?php if ($showClients): ?>
     <h2><?= $e(t('Clients we have served')) ?></h2>
@@ -515,12 +523,6 @@ $cssStr = fn($s) => '"' . str_replace(['\\', '"', "\n"], ['\\\\', '\\"', ' '], $
     </table>
     <?php endif; ?>
     <div class="closing">
-    <?php if ($contacts): ?>
-    <div class="navybox" style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 10px">
-        <div><div class="cap"><?= $e(t('Contact us')) ?></div><div class="serif" style="font-size: 14pt; font-weight: 700; margin-top: 4px; line-height: 1.25"><?= $e($company) ?></div></div>
-        <div style="font-size: 9.5pt; line-height: 1.75; color: #E6ECF4"><?php foreach ($contacts as $v): ?><div><?= $e($v) ?></div><?php endforeach; ?></div>
-    </div>
-    <?php endif; ?>
     <div class="sign">
         <div><div></div><div style="margin-top: 4px; font-weight: 600"><?= $e(t('Authorised signature')) ?></div><div class="k"><?= $e(t('Name & title')) ?></div></div>
         <div><div></div><div style="margin-top: 4px; font-weight: 600"><?= $e(t('Company stamp')) ?></div><div class="k"><?= $e(t('Date')) ?></div></div>
