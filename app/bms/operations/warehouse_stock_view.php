@@ -243,7 +243,38 @@ $out_types = ['sale_out','adjustment_out','transfer_out','return_out',
     body.wh-printing .table-responsive { overflow: visible !important; }
     body.wh-printing .card { box-shadow: none !important; border: 1px solid #dee2e6 !important; }
     body.wh-printing .card-header { display: none !important; }
+
+    /* Empty first page and last row under the footer (2026-12-14).
+       responsive.css sets `.card { break-inside: avoid }` for every page, so
+       when a section's card did not fit under the header, Chrome moved the
+       whole table to page 2 and page 1 printed with only its heading. Let the
+       section flow from page 1, as sales_orders.php and warehouse_view.php
+       already do. Rows still never split (the `tr` rule above). */
+    body.wh-printing .section-panel,
+    body.wh-printing .section-panel .card,
+    body.wh-printing .section-panel .card-body,
+    body.wh-printing .section-panel .table-responsive,
+    body.wh-printing .section-panel .dataTables_wrapper {
+        break-inside: auto !important;
+        page-break-inside: auto !important;
+        overflow: visible !important;
+    }
+    body.wh-printing .section-heading { break-after: avoid; page-break-after: avoid; }
+    body.wh-printing .section-panel thead { display: table-header-group !important; }
+    /* The shared print footer (.bms-print-footer) is fixed to the bottom of
+       each page, inside the printed area, so the last row of a full page sat
+       under it. doPrint() adds this empty table footer, which repeats on every
+       page and keeps the same 14mm gap above the footer as the project
+       details tabs. */
+    body.wh-printing .wh-print-band { display: table-footer-group !important; }
+    body.wh-printing .wh-print-band td {
+        height: 14mm !important;
+        padding: 0 !important;
+        border: 0 !important;
+        background: transparent !important;
+    }
 }
+.wh-print-band { display: none; }
 </style>
 
 <!-- Print header/footer (hidden on screen, printed via JS) -->
@@ -687,10 +718,17 @@ function doPrint() {
     // The print FOOTER is the shared one from footer.php (.bms-print-footer);
     // responsive.css fixes it to the bottom of every printed page.
     document.body.insertBefore(hdr, document.body.firstChild);
+    // 14mm band above the shared footer on every printed page (see the print CSS).
+    $('#' + panelId + ' table').each(function () {
+        if (!$(this).children('tfoot.wh-print-band').length) {
+            $(this).append('<tfoot class="wh-print-band"><tr><td colspan="100">&nbsp;</td></tr></tfoot>');
+        }
+    });
     document.body.classList.add('wh-printing');
 
     window.addEventListener('afterprint', function restore() {
         document.body.classList.remove('wh-printing');
+        $('.wh-print-band').remove();
         hdr.style.display = 'none';
         window.removeEventListener('afterprint', restore);
     });

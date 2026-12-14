@@ -234,3 +234,6 @@ jobs:
 
       - name: Project details page IPC tab shows an error with Retry instead of loading for ever
         run: php tests/test_project_view_ipc_load_error_cli.php
+
+      - name: Warehouse stock and history print starts on page 1 and keeps rows clear of the footer
+        run: php tests/test_warehouse_stock_view_print_cli.php
