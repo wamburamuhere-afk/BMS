@@ -237,3 +237,6 @@ jobs:
 
       - name: Warehouse stock and history print starts on page 1 and keeps rows clear of the footer
         run: php tests/test_warehouse_stock_view_print_cli.php
+
+      - name: Printed lists start on page 1 and keep clear of the footer (shared)
+        run: php tests/test_print_list_breaks_and_footer_band_cli.php

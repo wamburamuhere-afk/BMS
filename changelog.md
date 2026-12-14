@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-14 — Printed lists everywhere: start on page 1, last row clear of the footer (shared fix)
+- Files: assets/css/responsive.css, footer.php, tests/test_print_list_breaks_and_footer_band_cli.php (new), .github/workflows/php-lint.yml
+- Print check (read only) found 96 lists with the faults seen on View stock and history: an empty first page and/or the last row of a full page under the print footer. Wambura approved one shared fix.
+- responsive.css: `.card:has(table), section:has(table), .glass-card:has(table)` may break across pages, so a list no longer jumps whole to page 2. Cards without a table stay whole; rows still never split. Same CSS for portrait and landscape.
+- footer.php: on beforeprint, every table with more than 10 rows gets an empty 14mm band (tfoot.bms-print-band, or a row after the totals in an existing totals footer) that repeats at the bottom of each page, the same gap as the project details tabs; removed on afterprint. Tables that already have an empty band of their own (project details, warehouse stock and history, payroll, leaves, employees and others) are skipped; `data-no-print-band` opts a table out.
+- Unchanged: headers, footer text, fonts, columns, page margins, the screen view, and standalone printed documents (invoices, quotations, delivery notes and similar), which use their own small footer.
+
 ## 2026-12-14 — Warehouse "View stock and history" print: no empty first page, rows clear of the footer
 - Files: app/bms/operations/warehouse_stock_view.php, tests/test_warehouse_stock_view_print_cli.php (new), .github/workflows/php-lint.yml
 - responsive.css keeps every `.card` from breaking across pages, so when a section's table did not fit under the print header Chrome moved the whole table to page 2 and page 1 printed with only the heading. The printed section now flows from page 1 (same override as sales_orders.php and warehouse_view.php); rows still never split and the column headings repeat on each page.

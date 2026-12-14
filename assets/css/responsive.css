@@ -395,6 +395,7 @@ table thead th {
 
 /* Print footer: hidden on screen, shown on print via @media print */
 .bms-print-footer { display: none; }
+.bms-print-band, .bms-print-band-row { display: none; }
 
 @media print {
 
@@ -475,6 +476,23 @@ table thead th {
         page-break-after: avoid !important;
         break-after: avoid !important;
     }
+
+    /* Lists start on page 1 (2026-12-14). The rule above keeps a card in one
+       piece, so a card holding a list that did not fit under the header was
+       moved whole to page 2, leaving page 1 empty. A card or section that holds
+       a table may break across pages; rows still never split (the tr rule
+       above) and summary cards without a table stay whole. */
+    .card:has(table), section:has(table), .glass-card:has(table) {
+        page-break-inside: auto !important;
+        break-inside: auto !important;
+    }
+
+    /* Gap above the footer (2026-12-14). .bms-print-footer is fixed to the
+       bottom of every printed page, inside the printed area, so it covered the
+       last row of a full page. footer.php adds this empty band to each long
+       list while printing; it repeats at the bottom of every page. */
+    .bms-print-band { display: table-footer-group !important; }
+    tr.bms-print-band-row { display: table-row !important; }
 
     /* ─── STANDARDIZED PRINT HEADER ─── */
     .bms-print-header {
