@@ -41,7 +41,12 @@ section('A. product view');
 $h = page('app/bms/product/product_view.php', $pid);
 [$btn, $items] = gear($h);
 ok($btn !== null, 'phone gear button: the gear icon and the triangle only (no "Actions" text)');
-foreach (['Print Details', 'Print Barcode', 'Edit Product', 'Duplicate Product', 'Adjust Stock', 'Generate Movement Report'] as $want) {
+// Smart POS has no Quick Actions tab, so no "Adjust Stock" either (2026-12-14).
+require_once "$root/core/pos_nav.php";
+$wantItems = ['Print Details', 'Print Barcode', 'Edit Product', 'Duplicate Product', 'Generate Movement Report'];
+if (!posSimpleModeEnabled()) $wantItems[] = 'Adjust Stock';
+else ok(!in_array('Adjust Stock', $items, true), 'Smart POS: gear menu has no "Adjust Stock"');
+foreach ($wantItems as $want) {
     ok(in_array($want, $items, true), "gear menu has \"$want\"");
 }
 ok((bool)array_intersect(['Deactivate Product', 'Activate Product'], $items), 'gear menu has Activate / Deactivate');
