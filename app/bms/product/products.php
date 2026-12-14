@@ -24,6 +24,15 @@ $simpleProductForm = posSimpleModeEnabled() && !advancedProductEnabled();
 $can_po_link       = bmsRouteAvailable('purchase_order_create');
 $can_receive_stock = canView('pos') && canView('pos_restock');
 
+// Row Actions menu split by product line (2026-12-14 request):
+//   Smart POS (retail) — no "Adjust Stock", no "Duplicate Product".
+//   Smart BMS          — no "Receive Stock", no "Duplicate Product", no "Create Purchase Order".
+// Both keep View / Edit / Transfer Stock / Activate-Deactivate / Delete as before.
+$isSmartPos         = posSimpleModeEnabled();
+$menu_receive_stock = $can_receive_stock && $isSmartPos;
+$menu_adjust_stock  = $can_adjust_stock && !$isSmartPos;
+$menu_po_link       = $can_po_link && $isSmartPos;
+
 // Use global company name
 $display_company_name = $GLOBALS['DISPLAY_COMPANY_NAME'] ?? 'BUSINESS MANAGEMENT SYSTEM';
 
@@ -534,6 +543,9 @@ function get_quick_actions($product) {
                     // Online shop (retail_online_shop_plan.md): Smart POS, owners / managers who may edit shops.
                     require_once __DIR__ . '/../../../core/retail_online.php';
                     $canShareShop = posSimpleModeEnabled() && canEdit('warehouses') && rsSchemaReady($pdo);
+                    // "Hide from / Show in online shop" only once a shop has its online shop switched on
+                    // (same check as the header's "Online orders" link) — 2026-12-14 request.
+                    $canToggleOnline = $canShareShop && rsAnyShopOnline($pdo);
                     ?>
                     <?php if ($canShareShop): ?>
                     <button type="button" class="btn btn-outline-primary btn-sm px-1 px-md-2 shadow-sm ms-1" style="border-radius: 6px;" onclick="openShareShop()" title="<?= htmlspecialchars(t('Share shop')) ?>">
@@ -909,7 +921,7 @@ function get_quick_actions($product) {
                                             <li><a class="dropdown-item" href="<?= getUrl('product_edit') ?>?id=<?= $product['product_id'] ?>"><i class="bi bi-pencil text-warning"></i> <?= t('Edit Product') ?></a></li>
                                             <?php endif; ?>
 
-                                            <?php if ($can_receive_stock && !empty($product['track_inventory'])): ?>
+                                            <?php if ($menu_receive_stock && !empty($product['track_inventory'])): ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <!-- POS "Receive Stock" with this product pre-selected (pos_detail_pages_plan.md A2) -->
@@ -921,11 +933,13 @@ function get_quick_actions($product) {
 
                                             <?php if ($can_adjust_stock): ?>
                                             <li><hr class="dropdown-divider"></li>
+                                            <?php if ($menu_adjust_stock): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="adjustStock(<?= $product['product_id'] ?>); return false;">
                                                     <i class="bi bi-box-arrow-in-down text-info"></i> <?= t('Adjust Stock') ?>
                                                 </a>
                                             </li>
+                                            <?php endif; ?>
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?product=<?= $product['product_id'] ?>">
                                                     <i class="bi bi-arrow-left-right text-info"></i> <?= t('Transfer Stock') ?>
@@ -933,20 +947,13 @@ function get_quick_actions($product) {
                                             </li>
                                             <?php endif; ?>
 
-                                            <?php if ($can_edit_products): ?>
+                                            <?php if ($can_edit_products && $menu_po_link): ?>
                                             <li><hr class="dropdown-divider"></li>
-                                            <li>
-                                                <a class="dropdown-item" href="#" onclick="duplicateProduct(<?= $product['product_id'] ?>); return false;">
-                                                    <i class="bi bi-copy"></i> <?= t('Duplicate Product') ?>
-                                                </a>
-                                            </li>
-                                            <?php if ($can_po_link): ?>
                                             <li>
                                                 <a class="dropdown-item" href="<?= getUrl('purchase_order_create') ?>?product=<?= $product['product_id'] ?>">
                                                     <i class="bi bi-truck"></i> <?= t('Create Purchase Order') ?>
                                                 </a>
                                             </li>
-                                            <?php endif; ?>
                                             <!-- <li>
                                                 <a class="dropdown-item" href="#" onclick="printBarcode(<?= $product['product_id'] ?>); return false;">
                                                     <i class="bi bi-upc-scan"></i> Print Barcode
@@ -954,7 +961,7 @@ function get_quick_actions($product) {
                                             </li> -->
                                             <?php endif; ?>
                                             
-                                            <?php if ($canShareShop && empty($product['is_service'])): ?>
+                                            <?php if ($canToggleOnline && empty($product['is_service'])): ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="setOnlineVisibility(<?= (int)$product['product_id'] ?>, <?= !empty($product['online_hidden']) ? 0 : 1 ?>); return false;">
@@ -1105,7 +1112,7 @@ function get_quick_actions($product) {
                                     <?php if ($can_edit_products): ?>
                                     <li><a class="dropdown-item" href="<?= getUrl('product_edit') ?>?id=<?= $product['product_id'] ?>"><i class="bi bi-pencil text-warning"></i> <?= t('Edit') ?></a></li>
                                     <?php endif; ?>
-                                    <?php if ($canShareShop && empty($product['is_service'])): ?>
+                                    <?php if ($canToggleOnline && empty($product['is_service'])): ?>
                                     <li><a class="dropdown-item" href="#" onclick="setOnlineVisibility(<?= (int)$product['product_id'] ?>, <?= !empty($product['online_hidden']) ? 0 : 1 ?>); return false;">
                                         <i class="bi <?= !empty($product['online_hidden']) ? 'bi-eye' : 'bi-eye-slash' ?> text-secondary"></i> <?= htmlspecialchars(!empty($product['online_hidden']) ? t('Show in online shop') : t('Hide from online shop')) ?></a></li>
                                     <?php endif; ?>
@@ -1120,7 +1127,7 @@ function get_quick_actions($product) {
                                 <?php if ($can_edit_products): ?>
                                 <a href="<?= getUrl('product_edit') ?>?id=<?= $product['product_id'] ?>" class="btn btn-sm btn-outline-warning flex-grow-1 shadow-sm"><i class="bi bi-pencil"></i> <?= t('Edit') ?></a>
                                 <?php endif; ?>
-                                <?php if ($canShareShop && empty($product['is_service'])): ?>
+                                <?php if ($canToggleOnline && empty($product['is_service'])): ?>
                                 <button class="btn btn-sm btn-outline-secondary shadow-sm px-2" onclick="setOnlineVisibility(<?= (int)$product['product_id'] ?>, <?= !empty($product['online_hidden']) ? 0 : 1 ?>); return false;"
                                         title="<?= htmlspecialchars(!empty($product['online_hidden']) ? t('Show in online shop') : t('Hide from online shop')) ?>">
                                     <i class="bi <?= !empty($product['online_hidden']) ? 'bi-eye' : 'bi-eye-slash' ?>"></i>
