@@ -19,6 +19,10 @@ requireViewPermission('products');
 $can_edit_products = canEdit('products');
 $can_delete_products = canDelete('products');
 $can_adjust_stock = hasPermission('adjust_stock') || isAdmin();
+// Smart POS (2026-12-14 request): no "Quick Actions" tab on this page. Its Adjust Stock
+// form lives in that tab, so the header's "Adjust Stock" buttons go with it here;
+// Transfer Stock stays. Smart BMS keeps everything as before.
+$show_quick_actions = $can_adjust_stock && !posSimpleModeEnabled();
 
 // Simple POS (products_simple_pos_plan.md §6): whatever is hidden on
 // Create/Edit is hidden here too, for the exact same reason — a Simple POS
@@ -519,7 +523,7 @@ global $company_logo, $company_name;
                         <i class="bi bi-pencil"></i> <?= $product['is_service'] == 1 ? t('Edit Service') : t('Edit Product') ?>
                     </a>
                     <?php endif; ?>
-                    <?php if ($can_adjust_stock): ?>
+                    <?php if ($show_quick_actions): ?>
                     <button type="button" class="btn btn-outline-primary btn-sm shadow-sm" onclick="adjustStock(<?= $product_id ?>)">
                         <i class="bi bi-arrow-left-right"></i> <?= t('Adjust Stock') ?>
                     </button>
@@ -551,9 +555,11 @@ global $company_logo, $company_name;
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="toggleProductStatus(<?= $product_id ?>, 'active')"><i class="bi bi-play text-success me-2"></i><?= t('Activate Product') ?></button></li>
                             <?php endif; ?>
                             <?php endif; ?>
-                            <?php if ($can_adjust_stock): ?>
+                            <?php if ($can_adjust_stock && ($show_quick_actions || $product['track_inventory'])): ?>
                             <li><hr class="dropdown-divider"></li>
+                            <?php if ($show_quick_actions): ?>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="adjustStock(<?= $product_id ?>)"><i class="bi bi-arrow-left-right text-primary me-2"></i><?= t('Adjust Stock') ?></button></li>
+                            <?php endif; ?>
                             <?php if ($product['track_inventory']): ?>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="transferStock(<?= $product_id ?>)"><i class="bi bi-truck text-dark me-2"></i><?= t('Transfer Stock') ?></button></li>
                             <?php endif; ?>
@@ -799,7 +805,7 @@ global $company_logo, $company_name;
                             </button>
                         </li>
                         <?php endif; ?>
-                        <?php if ($can_adjust_stock && $product['is_service'] == 0): ?>
+                        <?php if ($show_quick_actions && $product['is_service'] == 0): ?>
                         <li class="nav-item" role="presentation">
                             <button class="nav-link" id="actions-tab" data-bs-toggle="tab" 
                                     data-bs-target="#actions" type="button" role="tab">
@@ -1406,7 +1412,7 @@ global $company_logo, $company_name;
                         </div>
                         <?php endif; ?>
 
-                        <?php if ($can_adjust_stock): ?>
+                        <?php if ($show_quick_actions): ?>
                         <!-- Quick Actions Tab -->
                         <div class="tab-pane fade" id="actions" role="tabpanel">
                             <div class="row">

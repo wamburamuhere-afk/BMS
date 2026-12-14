@@ -112,7 +112,15 @@ try {
     }
     foreach ($H['FULL'] as $k => [$code]) ok($code === 200, "FULL: $k renders (200)");
     ok(strpos($H['FULL']['suppliers'][1], 'href="/vendor_statement?') !== false, 'FULL: suppliers still offer View Account');
-    ok(strpos($H['FULL']['products'][1], 'href="/purchase_order_create?') !== false, 'FULL: products still offer Create Purchase Order');
+    // 2026-12-14: Smart BMS product row menu drops Receive Stock, Duplicate Product and Create Purchase Order;
+    // Smart POS drops Adjust Stock and Duplicate Product, and its product page has no Quick Actions tab.
+    ok(strpos($H['FULL']['products'][1], 'href="/purchase_order_create?') === false, 'FULL: products row menu has no Create Purchase Order');
+    ok(strpos($H['FULL']['products'][1], 'restock=1&amp;product_id=') === false, 'FULL: products row menu has no Receive Stock');
+    ok(strpos($H['FULL']['products'][1], 'onclick="adjustStock(') !== false, 'FULL: products row menu keeps Adjust Stock');
+    ok(strpos($H['POS']['products'][1], 'onclick="adjustStock(') === false, 'POS: products row menu has no Adjust Stock');
+    foreach (['POS', 'FULL'] as $m) ok(strpos($H[$m]['products'][1], 'onclick="duplicateProduct(') === false, "$m: products row menu has no Duplicate Product");
+    ok(strpos($H['POS']['product_view'][1], 'id="actions-tab"') === false, 'POS: product page has no Quick Actions tab');
+    ok(strpos($H['FULL']['product_view'][1], 'id="actions-tab"') !== false, 'FULL: product page keeps its Quick Actions tab');
     ok(strpos($H['POS']['products'][1], 'href="/pos?restock=1&amp;product_id=') !== false, 'POS: products offer "Receive Stock" (POS restock, product pre-selected)');
     ok(strpos($H['POS']['products'][1], '/purchase_order_create') === false, 'POS: no "Create Purchase Order"');
     ok(strpos($H['POS']['suppliers'][1], '/vendor_statement') === false, 'POS: no "View Account"');
