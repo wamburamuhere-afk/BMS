@@ -145,15 +145,10 @@ $export_role = ucwords($_SESSION['user_role'] ?? t('Staff'));
     td { font-size:9px!important; }
     thead { display:table-header-group; }
     .container-fluid { padding:0!important; }
-    .print-footer {
-        display:flex!important; flex-direction:column; justify-content:center;
-        align-items:center; text-align:center;
-        position:fixed; bottom:0; left:0; right:0;
-        height:1cm; background:#fff;
-        border-top:1px solid #ccc; font-size:8px; z-index:9999;
-        -webkit-print-color-adjust:exact; print-color-adjust:exact;
-    }
-    body { padding-bottom:1.2cm; }
+    /* One footer only: the standard print footer from footer.php. The page's
+       own second footer was removed (2026-12-14); it printed under the
+       standard one. The empty band footer.php adds under the list
+       (data-print-band="always") keeps the last row clear of it. */
 }
 </style>
 
@@ -246,7 +241,7 @@ $export_role = ucwords($_SESSION['user_role'] ?? t('Staff'));
     <div class="card shadow-sm border-0">
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0 bms-cards-mobile" id="viewMatTable">
+                <table class="table table-hover align-middle mb-0 bms-cards-mobile" id="viewMatTable" data-print-band="always">
                     <thead>
                         <tr>
                             <th class="text-center ps-3" style="width:6%"><?= t('S/NO') ?></th>
@@ -287,15 +282,6 @@ $export_role = ucwords($_SESSION['user_role'] ?? t('Staff'));
                 </table>
             </div>
         </div>
-    </div>
-
-    <!-- Print footer — shown only when printing -->
-    <div class="print-footer d-none">
-        <p style="margin:0 0 1px;color:#888;font-size:8px;">
-            <?= t('This document was Printed by') ?> <strong style="color:#212529;"><?= htmlspecialchars($export_user) ?></strong>
-            on <strong style="color:#212529;"><?= date('d M, Y \a\t H:i') ?></strong>
-        </p>
-        <p style="margin:0;font-weight:bold;color:#0d6efd;font-size:8px;"><?= t('Powered By BJP Technologies') ?> &copy; <?= date('Y') ?><?= t(', All Rights Reserved') ?></p>
     </div>
 </div>
 
@@ -423,6 +409,14 @@ function mlPrintDetails() {
     var tableHtml = document.getElementById('detailsTable')
         ? document.getElementById('detailsTable').outerHTML
         : '<p>'+<?= tj('No details available.') ?>+'</p>';
+    // Empty 14mm band that repeats at the foot of every printed page, so the
+    // last row of a full page stays clear of the fixed footer below (2026-12-14).
+    if (document.getElementById('detailsTable')) {
+        var cut = tableHtml.lastIndexOf('</table>');
+        tableHtml = tableHtml.slice(0, cut)
+            + '<tfoot class="ml-print-band"><tr><td colspan="99">&nbsp;</td></tr></tfoot>'
+            + tableHtml.slice(cut);
+    }
 
     var d = new Date();
     var months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -447,6 +441,8 @@ function mlPrintDetails() {
         + 'th{font-size:10px;text-align:center;white-space:nowrap;}'
         + 'td{font-size:11px;}'
         + '.nip-cell{background:#e7f0ff!important;font-weight:bold;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+        + 'tfoot.ml-print-band{display:table-footer-group;}'
+        + 'tfoot.ml-print-band td{height:14mm;padding:0!important;border:0!important;background:transparent!important;}'
         + '.footer{position:fixed!important;bottom:0!important;left:0;right:0;height:1cm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#fff!important;border-top:1px solid #ddd!important;font-size:9px;z-index:9999;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
         + '</style></head><body>'
         + '<div class="header">' + logoHtml

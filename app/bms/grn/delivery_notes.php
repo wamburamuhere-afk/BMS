@@ -345,7 +345,7 @@ $initial_stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
         </div>
         <div class="card-body p-0">
             <!-- Table View Container -->
-            <div id="table-view-container">
+            <div id="table-view-container" data-print-band="always">
                 <?php
                 // Shared Delivery Notes table — same code path as the Delivery
                 // Notes tab in supplier_details.

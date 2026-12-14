@@ -41,9 +41,9 @@ if (($a = strpos($f, "<script>\n(function () {\n    var BAND")) !== false) {
 ok($js !== '', 'footer.php has the band script');
 ok(strpos($f, "echo <<<'BMSBAND'") !== false, 'printed as-is (nowdoc), no PHP inside');
 ok(strpos($js, "var BAND = '14mm';") !== false, 'band is 14mm, as on the project details tabs');
-ok(strpos($js, "if (bodyRows(t) <= 10) continue;") !== false, 'only lists with more than 10 rows');
+ok(strpos($js, "if (always ? bodyRows(t) < 1 : bodyRows(t) <= 10) continue;") !== false, 'only lists with more than 10 rows (unless marked data-print-band="always")');
 ok(strpos($js, "t.hasAttribute('data-no-print-band') || t.closest('.bms-print-header, .bms-print-footer')") !== false, 'skips the print header/footer and opted-out tables');
-ok(strpos($js, "} else if (!isEmptyFoot(foot) && !foot.querySelector('.bms-print-band-row')) {") !== false, 'skips tables that already have an empty band; adds once');
+ok(strpos($js, "} else if (foot.querySelector('.bms-print-band-row')) {\n                continue;\n            } else if (!isEmptyFoot(foot)) {") !== false, 'skips tables that already have an empty band; adds once');
 ok(strpos($js, "td.style.setProperty('height', BAND, 'important');") !== false && strpos($js, "td.style.setProperty('border', '0', 'important');") !== false, 'band cell has no border and cannot be resized by page styles');
 ok(strpos($js, "window.addEventListener('beforeprint', addBands);") !== false && strpos($js, "window.addEventListener('afterprint', removeBands);") !== false, 'added before printing, removed after');
 ok(strpos($js, "document.querySelectorAll('tfoot.bms-print-band, tr.bms-print-band-row')") !== false, 'removes only what it added');

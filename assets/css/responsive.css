@@ -493,6 +493,12 @@ table thead th {
        list while printing; it repeats at the bottom of every page. */
     .bms-print-band { display: table-footer-group !important; }
     tr.bms-print-band-row { display: table-row !important; }
+    /* A list marked data-print-band="always" whose own empty spacer footer is
+       too thin (RFQ, Tenders): footer.php marks that footer as the host, its
+       own rows are hidden while printing and the standard band shows instead,
+       also where that footer is otherwise hidden (d-none). */
+    tfoot.bms-print-band-host { display: table-footer-group !important; }
+    tfoot.bms-print-band-host > tr:not(.bms-print-band-row) { display: none !important; }
 
     /* ─── STANDARDIZED PRINT HEADER ─── */
     .bms-print-header {

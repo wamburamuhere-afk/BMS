@@ -120,15 +120,10 @@ $nip_for_form = $pdo->query("
     td { font-size:9px!important; }
     thead { display:table-header-group; }
     .container-fluid { padding:0!important; }
-    .print-footer {
-        display:flex!important; flex-direction:column; justify-content:center;
-        align-items:center; text-align:center;
-        position:fixed; bottom:0; left:0; right:0;
-        height:1cm; background:#fff;
-        border-top:1px solid #ccc; font-size:8px; z-index:9999;
-        -webkit-print-color-adjust:exact; print-color-adjust:exact;
-    }
-    body { padding-bottom:1.2cm; }
+    /* One footer only: the standard print footer from footer.php. The page's
+       own second footer was removed (2026-12-14); it printed under the
+       standard one. The empty band footer.php adds under the list
+       (data-print-band="always") keeps the last row clear of it. */
 }
 </style>
 
@@ -239,7 +234,7 @@ $nip_for_form = $pdo->query("
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="mlMainTable">
+                <table class="table table-hover align-middle mb-0" id="mlMainTable" data-print-band="always">
                     <thead>
                         <tr>
                             <th class="text-center ps-3" style="width:5%"><?= t('S/NO') ?></th>
@@ -312,15 +307,6 @@ $nip_for_form = $pdo->query("
                 </table>
             </div>
         </div>
-    </div>
-
-    <!-- Print footer — hidden on screen, shown only when printing -->
-    <div class="print-footer d-none">
-        <p style="margin:0 0 1px;color:#888;font-size:8px;">
-            <?= t('Printed by') ?> <strong style="color:#212529;"><?= htmlspecialchars(trim(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? ''))) ?></strong>
-            on <strong style="color:#212529;"><?= date('d M, Y \a\t H:i') ?></strong>
-        </p>
-        <p style="margin:0;font-weight:bold;color:#0d6efd;font-size:8px;"><?= t('Powered By BJP Technologies') ?> &copy; <?= date('Y') ?><?= t(', All Rights Reserved') ?></p>
     </div>
 </div>
 

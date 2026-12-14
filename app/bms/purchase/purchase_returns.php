@@ -465,7 +465,7 @@ $initial_stats = [
             <h5 class="mb-0 fw-bold"><?= t('Purchase Returns List') ?></h5>
         </div>
         <div class="card-body">
-            <div id="prTableView">
+            <div id="prTableView" data-print-band="always">
                 <?php
                 // Shared Purchase Returns table — same code path as the Purchase
                 // Returns tab in supplier_details.
