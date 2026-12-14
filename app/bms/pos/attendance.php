@@ -678,7 +678,7 @@ if ($employees) {
             
             <?php if (count($attendance_data) > 0): ?>
                 <div class="table-responsive">
-                    <table id="attendanceTable" class="table table-hover align-middle mb-0" style="width:100%">
+                    <table data-print-band="always" id="attendanceTable" class="table table-hover align-middle mb-0" style="width:100%">
                         <thead>
                             <tr class="text-uppercase small text-muted">
                                 <th style="width: 50px;"><?= t('S/NO') ?></th>
@@ -961,15 +961,8 @@ if ($employees) {
         </div>
     </div>
 
-    <!-- Professional Branded Print Footer -->
-    <div class="print-footer d-none d-print-block mt-5 pt-3 border-top text-center">
-        <p class="mb-1 text-muted" style="font-size: 9pt;">
-             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
-        </p>
-        <p class="mb-0 fw-bold text-primary" style="font-size: 11pt; letter-spacing: 0.5px;">
-            <?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
-        </p>
-    </div>
+    <!-- One footer only: the standard print footer from footer.php prints on every page
+         (made visible in the print rules below, which hide everything else). -->
 </div>
 
 <!-- Mark Attendance Modal -->
@@ -2064,10 +2057,10 @@ function downloadAttendanceTemplate() {
         /* Target ONLY the essential report elements */
         #attendanceReportCard, 
         .print-header, 
-        .print-footer, 
+        .bms-print-footer, 
         #attendanceReportCard *, 
         .print-header *, 
-        .print-footer * {
+        .bms-print-footer * {
             visibility: visible !important;
         }
 
@@ -2101,21 +2094,6 @@ function downloadAttendanceTemplate() {
             margin-bottom: 20px;
         }
 
-        .print-footer {
-            position: fixed !important;
-            bottom: 0 !important;
-            left: 0;
-            right: 0;
-            height: 1.5cm;
-            display: flex !important;
-            flex-direction: column;
-            justify-content: center;
-            text-align: center;
-            background: white !important;
-            border-top: 1px solid #ddd !important;
-            z-index: 9999;
-            -webkit-print-color-adjust: exact;
-        }
 
         @page {
             size: auto;

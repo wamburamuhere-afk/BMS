@@ -77,7 +77,7 @@ $currency = get_setting('currency', 'TZS');
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-pc-display-horizontal me-2"></i><?= t('Asset Register') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="assetTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="assetTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Code') ?></th><th><?= t('Asset') ?></th><th><?= t('Category') ?></th><th><?= t('Purchased') ?></th>
                     <th class="text-end"><?= t('Cost') ?></th><th class="text-end"><?= t('Accum. Dep.') ?></th><th class="text-end"><?= t('NBV') ?></th><th class="pe-3 text-center"><?= t('Status') ?></th>

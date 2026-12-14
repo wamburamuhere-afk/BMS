@@ -509,7 +509,7 @@ $period_entry_count = count($transactions);
 
                     <!-- Breakdown table -->
                     <div class="table-responsive">
-                        <table class="table table-sm align-middle mb-0 bms-cards-mobile">
+                        <table data-print-band="always" class="table table-sm align-middle mb-0 bms-cards-mobile">
                             <thead>
                                 <tr class="text-muted text-uppercase" style="font-size:.7rem;">
                                     <th style="width:26px;"></th>
@@ -622,7 +622,7 @@ $period_entry_count = count($transactions);
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 bms-cards-mobile">
+                        <table data-print-band="always" class="table table-hover align-middle mb-0 bms-cards-mobile">
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4">#</th>
@@ -695,7 +695,7 @@ $period_entry_count = count($transactions);
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0 bms-cards-mobile">
+                        <table data-print-band="always" class="table table-hover align-middle mb-0 bms-cards-mobile">
                             <thead class="bg-light">
                                 <tr>
                                     <th class="ps-4">#</th>
@@ -776,7 +776,7 @@ $period_entry_count = count($transactions);
                 </div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table class="table table-hover align-middle mb-0" id="ledgerTable">
+                        <table data-print-band="always" class="table table-hover align-middle mb-0" id="ledgerTable">
                             <thead class="bg-light">
                                 <tr>
                                     <th style="width: 20px;"></th> <!-- Control Column -->

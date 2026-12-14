@@ -196,7 +196,7 @@ $upload_base  = getUrl('uploads/inspections/' . $inspection_id . '/');
             <h6 class="mb-0 fw-bold"><i class="bi bi-people me-2"></i><?= t('Inspectors') ?></h6>
         </div>
         <div class="card-body p-0">
-            <table class="table table-bordered table-sm align-middle mb-0">
+            <table data-print-band="always" class="table table-bordered table-sm align-middle mb-0">
                 <thead class="table-light small fw-bold text-muted">
                     <tr>
                         <th width="50" class="text-center"><?= t('S/No') ?></th>
@@ -225,7 +225,7 @@ $upload_base  = getUrl('uploads/inspections/' . $inspection_id . '/');
         </div>
         <div class="card-body p-0">
             <div class="table-responsive" style="overflow:visible;">
-                <table class="table table-bordered table-sm align-middle mb-0" id="attachmentsTable">
+                <table data-print-band="always" class="table table-bordered table-sm align-middle mb-0" id="attachmentsTable">
                     <thead class="table-light small fw-bold text-muted">
                         <tr>
                             <th width="50" class="text-center"><?= t('S/No') ?></th>

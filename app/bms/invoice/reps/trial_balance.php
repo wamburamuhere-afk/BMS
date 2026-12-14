@@ -343,7 +343,7 @@ try {
         </div>
         <div class="card-body p-0">
             <div class="table-responsive">
-                <table class="table table-sm tb-table mb-0 align-middle">
+                <table data-print-band="always" class="table table-sm tb-table mb-0 align-middle">
                     <thead class="bg-dark text-white">
                         <tr>
                             <th class="ps-4 py-2" style="width:12%; font-size: 0.85rem;"><?= t('Code') ?></th>

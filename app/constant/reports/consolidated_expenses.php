@@ -173,7 +173,7 @@ if (function_exists('logActivity')) {
                 <div class="card-header bg-white fw-bold"><i class="bi bi-list-ul me-1 text-primary"></i> <?= t('Disbursements') ?></div>
                 <div class="card-body p-0">
                     <div class="table-responsive">
-                        <table id="ceTable" class="table table-hover align-middle mb-0 w-100">
+                        <table data-print-band="always" id="ceTable" class="table table-hover align-middle mb-0 w-100">
                             <thead class="bg-light text-uppercase small fw-bold text-muted">
                                 <tr>
                                     <th class="ps-3"><?= t('Date') ?></th>

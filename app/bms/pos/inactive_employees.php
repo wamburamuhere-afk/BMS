@@ -238,7 +238,7 @@ require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
     </div>
 
     <div id="tableView" class="table-responsive">
-        <table id="inactiveTable" class="table table-hover align-middle" style="width: 100% !important;">
+        <table data-print-band="always" id="inactiveTable" class="table table-hover align-middle" style="width: 100% !important;">
             <thead class="table-light">
                 <tr>
                     <th><?= t('Employee #') ?></th>

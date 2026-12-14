@@ -88,7 +88,7 @@ $currency = get_setting('currency', 'TZS');
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
         <div class="card-header bg-white border-0"><h6 class="mb-0 fw-bold text-primary"><i class="bi bi-people me-2"></i><?= t('Employees') ?></h6></div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="empTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="empTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Name') ?></th><th><?= t('Department') ?></th><th><?= t('Position') ?></th>
                     <th><?= t('Hire Date') ?></th><th class="text-center"><?= t('Status') ?></th><th class="pe-3 text-end"><?= t('Basic Salary') ?></th>

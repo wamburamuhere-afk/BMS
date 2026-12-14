@@ -120,7 +120,7 @@ $depLines = [
                 };
             ?>
             <div class="table-responsive">
-                <table class="table table-bordered table-sm mb-0 align-middle" style="min-width:680px">
+                <table data-print-band="always" class="table table-bordered table-sm mb-0 align-middle" style="min-width:680px">
                     <thead class="table-light">
                         <tr>
                             <th rowspan="2" class="ps-3 align-middle text-start" style="min-width:200px"><?= htmlspecialchars(bmsCompanyCurrency()) ?></th>

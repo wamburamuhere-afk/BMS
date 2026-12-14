@@ -108,7 +108,7 @@ $posOn     = function_exists('tenantFeatureEnabled') ? tenantFeatureEnabled('pos
             <span class="small text-muted"><?= t('Invoices count once posted to the ledger; cancelled invoices are excluded.') ?></span>
         </div>
         <div class="card-body p-0"><div class="table-responsive">
-            <table class="table table-hover align-middle mb-0 w-100" id="svcTable">
+            <table data-print-band="always" class="table table-hover align-middle mb-0 w-100" id="svcTable">
                 <thead class="table-light"><tr>
                     <th class="ps-3"><?= t('S/No') ?></th><th><?= t('Code') ?></th><th><?= t('Service') ?></th><th><?= t('Category') ?></th>
                     <th class="text-end"><?= t('Qty') ?></th><th class="text-end"><?= t('Documents') ?></th><th class="text-end"><?= t('Customers') ?></th>

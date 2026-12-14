@@ -922,7 +922,7 @@ global $company_logo, $company_name;
                                         <div class="card-body">
                                             <?php if (!empty($warehouse_stock)): ?>
                                             <div class="table-responsive">
-                                                <table class="table table-sm">
+                                                <table data-print-band="always" class="table table-sm">
                                                     <thead>
                                                         <tr>
                                                             <th><?= t('S/NO') ?></th>
@@ -970,7 +970,7 @@ global $company_logo, $company_name;
                                         </div>
                                         <div class="card-body">
                                             <div class="table-responsive">
-                                                <table class="table table-sm">
+                                                <table data-print-band="always" class="table table-sm">
                                                     <thead>
                                                         <tr>
                                                             <th><?= t('Batch #') ?></th>
@@ -1043,7 +1043,7 @@ global $company_logo, $company_name;
                                         <div class="card-body">
                                             <?php if (!empty($sales_trend)): ?>
                                             <div class="table-responsive">
-                                                <table class="table table-sm">
+                                                <table data-print-band="always" class="table table-sm">
                                                     <thead>
                                                         <tr>
                                                             <th><?= t('Month') ?></th>
@@ -1134,7 +1134,7 @@ global $company_logo, $company_name;
                                 <div class="card-body">
                                     <?php if (!empty($recent_sales)): ?>
                                     <div class="table-responsive">
-                                        <table class="table table-sm">
+                                        <table data-print-band="always" class="table table-sm">
                                             <thead>
                                                 <tr>
                                                     <th><?= t('Date') ?></th>
@@ -1191,7 +1191,7 @@ global $company_logo, $company_name;
                                 <div class="card-body">
                                     <?php if (!empty($recent_movements)): ?>
                                     <div class="table-responsive">
-                                        <table class="table table-sm table-hover">
+                                        <table data-print-band="always" class="table table-sm table-hover">
                                             <thead>
                                                 <tr>
                                                     <th><?= t('Date') ?></th>

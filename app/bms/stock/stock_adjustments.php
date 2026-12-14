@@ -190,15 +190,7 @@ function get_pagination_url($page) {
         </div>
     </div>
 
-    <!-- ===== PRINT FOOTER ===== -->
-    <div class="print-footer d-none d-print-block">
-        <p class="mb-1" style="font-size:8pt;">
-            <?= t('This document was Printed by') ?>
-            <strong><?= caseFormat($print_user) ?> - <?= caseFormat($print_role) ?></strong>
-            on <strong><?= $print_date ?></strong>
-        </p>
-        <p class="mb-0 fw-bold text-primary" style="font-size:9pt;letter-spacing:0.5px;"><?= str_replace('%d', date('Y'), t('Powered by BJP Technologies © %d, All Rights Reserved.')) ?></p>
-    </div>
+    <!-- One footer only: the standard print footer from footer.php prints on every page. -->
 
     <!-- ===== BREADCRUMB ===== -->
     <nav aria-label="breadcrumb" class="mb-3 d-print-none">
@@ -337,7 +329,7 @@ function get_pagination_url($page) {
         <div class="card-body p-0">
             <?php if (count($adjustments) > 0): ?>
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="adjustmentsTable">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="adjustmentsTable">
                     <thead class="bg-light text-uppercase small fw-bold">
                         <tr>
                             <th class="ps-3" style="width:45px;"><?= t('S/NO') ?></th>
@@ -1239,14 +1231,6 @@ $(document).keydown(function(e) {
     #adjustmentsTable th:nth-child(6),#adjustmentsTable td:nth-child(6){width:11%;}
     #adjustmentsTable th:nth-child(7),#adjustmentsTable td:nth-child(7){width:9%;}
     #adjustmentsTable th:nth-child(8),#adjustmentsTable td:nth-child(8){width:12%;}
-    .print-footer {
-        position:fixed !important; bottom:0 !important; left:0; right:0;
-        height:1.4cm; display:flex !important; flex-direction:column;
-        justify-content:center; text-align:center;
-        background:#fff !important; border-top:1px solid #ccc !important;
-        font-size:8px; z-index:999999 !important;
-        -webkit-print-color-adjust:exact; pointer-events:none;
-    }
     .dataTables_length,.dataTables_info,.dataTables_paginate,.dataTables_filter { display:none !important; }
 }
 </style>

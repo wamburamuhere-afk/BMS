@@ -291,7 +291,7 @@ if (!$is_admin && isset($_GET['debug'])) {
             </div>
 
             <div class="table-responsive">
-                <table class="table table-hover align-middle mb-0" id="shiftsTable">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="shiftsTable">
                     <thead>
                         <tr class="text-uppercase small fw-bold text-muted border-bottom">
                             <th style="width:50px;" class="ps-3 py-3"><?= t('S/NO') ?></th>

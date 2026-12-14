@@ -117,21 +117,9 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
 <style>
     @media print {
         @page { size: auto; margin: 15mm; }
-        .fixed-print-footer {
-            display: block !important;
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            width: 100%;
-            text-align: center;
-            padding: 10px;
-            border-top: 1px solid #eee;
-            background: white;
-        }
         tfoot { display: table-footer-group !important; }
         body { -webkit-print-color-adjust: exact; }
     }
-    .fixed-print-footer { display: none; }
 </style>
 
 <div class="container-fluid mt-4">
@@ -434,7 +422,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
             
             <?php if (count($leaves) > 0): ?>
                 <div id="tableView" class="table-responsive">
-                    <table id="leavesTable" class="table table-striped table-hover">
+                    <table data-print-band="always" id="leavesTable" class="table table-striped table-hover">
                         <thead>
                             <tr>
                                 <th style="width: 30px;" class="d-md-none d-print-none no-sort"></th> <!-- Chevron -->
@@ -2021,21 +2009,6 @@ function downloadLeaveTemplate() {
         display: table-footer-group !important;
     }
 
-    /* Fixed Branded Footer */
-    .fixed-print-footer {
-        position: fixed !important;
-        bottom: 0 !important;
-        left: 0 !important;
-        width: 100% !important;
-        height: 1.2cm !important;
-        display: flex !important;
-        flex-direction: column;
-        justify-content: center;
-        text-align: center;
-        background: white !important;
-        border-top: 1px solid #333 !important;
-        z-index: 99999 !important;
-    }
 
     @page {
         size: auto;
@@ -2155,15 +2128,7 @@ function downloadLeaveTemplate() {
 }
 </style>
 
-    <!-- Professional Branded Print Footer -->
-    <div class="fixed-print-footer d-none d-print-block">
-        <p class="mb-1 text-muted" style="font-size: 9pt;">
-             <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
-        </p>
-        <p class="mb-0 fw-bold text-primary" style="font-size: 11pt; letter-spacing: 0.5px;">
-            <?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
-        </p>
-    </div>
+    <!-- One footer only: the standard print footer from footer.php prints on every page. -->
 
 <?php
 // Include the footer

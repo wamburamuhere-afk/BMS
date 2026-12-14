@@ -497,7 +497,7 @@ function generate_svc_barcode() { return '69' . (rand(1000000000, 9999999999)); 
         <div class="card border-0 shadow-sm rounded-4">
         <div class="card-body p-0">
             <div>
-                <table class="table table-hover align-middle mb-0" id="servicesTable" style="width:100%; table-layout:fixed;">
+                <table data-print-band="always" class="table table-hover align-middle mb-0" id="servicesTable" style="width:100%; table-layout:fixed;">
                     <thead class="table-light text-uppercase small fw-bold">
                         <tr>
                             <th class="ps-3" style="width:50px;"><?= t('S/NO') ?></th>

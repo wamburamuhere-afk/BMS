@@ -223,7 +223,7 @@ if (isAdmin()) {
             </div>
             <div class="card-body p-0">
                 <div class="table-responsive">
-                    <table class="table table-hover align-middle mb-0" id="lposTable" style="width: 100%;">
+                    <table data-print-band="always" class="table table-hover align-middle mb-0" id="lposTable" style="width: 100%;">
                         <thead class="bg-light text-uppercase small fw-bold">
                             <tr>
                                 <th style="width:50px;" class="ps-4"><?= htmlspecialchars(t('S/NO')) ?></th>

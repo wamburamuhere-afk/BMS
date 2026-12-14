@@ -267,7 +267,7 @@ $selected_status = $_GET['status'] ?? '';
         </div>
         <div class="card-body">
             <div class="table-responsive">
-                <table id="payrollTable" class="table table-hover align-middle mb-0" style="width:100%">
+                <table data-print-band="always" id="payrollTable" class="table table-hover align-middle mb-0" style="width:100%">
                     <thead>
                         <tr>
                             <th style="width: 40px;" class="ps-3"><input type="checkbox" id="selectAll" class="form-check-input"></th>
