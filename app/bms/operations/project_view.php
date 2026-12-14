@@ -8066,17 +8066,17 @@ function smartPrint() {
                 background: transparent !important;
             }
 
-            /* --- Reports tab (#performance) print: no wasted space at the top ---
-               body.perf-print-tight is set by pv_js_08.js only while the Reports
-               tab prints. It removes the tab box's top line and the tab's top
-               padding that sat above the report header, and keeps the blank
-               band under the table free of lines (Bootstrap .table-bordered
-               draws a border on that row, which showed as a stray line under
-               the totals). The report's own look is unchanged. */
-            body.perf-print-tight #projectWorkspaceContent { border-top: 0 !important; }
-            body.perf-print-tight #performance.tab-pane { padding-top: 0 !important; }
-            body.perf-print-tight #performance .print-buffer-foot tr,
-            body.perf-print-tight #performance .print-buffer-foot td { border: 0 !important; }
+            /* --- Every tab's print: no wasted space (2026-12-13, all tabs 2026-12-14) ---
+               body.pv-print-tight is set by pv_js_08.js while any tab of this
+               page prints (it was the Reports tab only). It removes the tab box's
+               top line and the tab's top padding above the printed header, and
+               keeps the blank band under each table free of lines (Bootstrap
+               .table-bordered draws a border on that row). The page's top band
+               left for the menu bar is removed for every page in header.php. */
+            body.pv-print-tight #projectWorkspaceContent { border-top: 0 !important; }
+            body.pv-print-tight .tab-pane.active { padding-top: 0 !important; }
+            body.pv-print-tight .print-buffer-foot tr,
+            body.pv-print-tight .print-buffer-foot td { border: 0 !important; }
 
             .tab-pane.active, .card, .container-fluid {
                 overflow: visible !important;

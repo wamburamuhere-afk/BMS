@@ -2521,13 +2521,28 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
     (function() {
         var h = document.querySelector('.header-wrapper');
         if (!h) return;
+        var printing = false;
         var setpad = function() {
+            if (printing) return;
             var height = h.offsetHeight;
             document.body.style.setProperty('padding-top', height + 'px', 'important');
             document.documentElement.style.scrollPaddingTop = (height + 8) + 'px';
         };
         setpad();
         window.addEventListener('resize', setpad);
+        // Printing: the menu bar is hidden, so its room at the top must go too.
+        // This inline "!important" padding beats the print stylesheet's
+        // body { padding-top: 0 !important }, which left a blank band (about
+        // 24mm) at the top of page 1 on every printed page. It is set again
+        // from the header's height once printing ends.
+        window.addEventListener('beforeprint', function () {
+            printing = true;
+            document.body.style.setProperty('padding-top', '0px', 'important');
+        });
+        window.addEventListener('afterprint', function () {
+            printing = false;
+            setpad();
+        });
     })();
     </script>
 
