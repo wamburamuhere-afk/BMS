@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-14 — Smart BMS phone menu: no group headings inside the sections
+- Files: assets/css/bms-sidebar.css, tests/test_sidebar_nav_cli.php
+- Phones and tablets (below 992px), full BMS only: the small grey headings inside each menu section are hidden, so the pages follow each other directly. These are the 23 dropdown headings in header.php, e.g. "Business Core" (Msingi wa Biashara) under Core, "Sales Operations" (Shughuli za Mauzo) and "Returns" under Sales, "Accounting", "Banking & Cash" and "Payments" under Finance, and the HR, Stock, Operations, Documents and Settings ones.
+- Unchanged: every page link, the section names, the Reports column titles, desktop (rule is inside the phone media query) and Smart POS (never loads bms-sidebar.css). No database change.
+
 ## 2026-12-13 — Project details page (project_view.php): Reports tab prints without the large empty gaps
 - Files: assets/js/project_view/pv_js_08.js, app/bms/operations/project_view.php, tests/test_project_view_report_print_spacing_cli.php (new), .github/workflows/php-lint.yml
 - Top of page 1: header.php keeps room for the menu bar with an inline body padding-top (about 90px) marked !important, which beats the print rule body{padding-top:0 !important}, so about 24mm stayed blank above the report header, under the tab box's top line and the tab's 1.5rem padding. While the Reports tab prints, the padding is set to 0 and put back exactly afterwards; print-only rules (body.perf-print-tight) drop that line and padding.

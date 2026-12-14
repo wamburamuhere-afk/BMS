@@ -122,6 +122,7 @@ ok(strpos($css, '.bms-acct-phone { display: none !important; }') !== false && st
 $phoneCss = substr($css, strpos($css, '/* ── phone and tablet: the sidebar is a drawer'));
 $phoneCss = substr($phoneCss, 0, strpos($phoneCss, "\n}\n"));
 ok(strpos($phoneCss, '.bms-layout-side .bms-nav-account { display: none !important; }') !== false, 'CSS: phones have no fixed bottom row in the drawer');
+ok(strpos($phoneCss, '.bms-layout-side #navbarNav ul.me-auto .dropdown-menu > li > .dropdown-header { display: none !important; }') !== false, 'CSS: phones show no group headings inside the menu sections');
 ok(strpos($phoneCss, 'max-height: none !important;') !== false, 'CSS: the drawer runs to the screen bottom (the old 100vh - 110px cap is lifted)');
 ok(strpos($js, "if (a.closest('.bms-acct-logout')) return;") !== false, 'JS: Logout is not offered in search or pins');
 ok(strpos($js, "var sectioned = !body.classList.contains('bms-side-phone');") !== false && strpos($js, "if (desktop.matches && a.closest('.bms-acct-phone')) return;") !== false,
