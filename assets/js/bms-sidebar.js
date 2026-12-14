@@ -305,6 +305,13 @@
     });
     window.addEventListener('popstate', function () { if (pushed) { pushed = false; setDrawer(false); } });
     nav.addEventListener('click', function (e) { var a = e.target.closest('a[href]'); if (a && a.getAttribute('href') !== '#' && !desktop.matches) leaving = true; });
-    var mq = function () { if (desktop.matches) setDrawer(false); else closeFly(); };
+    // ── 10. desktop top bar (2026-12-14): date and location sit just left of the account buttons (fixed at the right) ──
+    var acct = document.querySelector('.bms-nav-account');
+    function acctW() { if (acct && desktop.matches && acct.offsetWidth) body.style.setProperty('--bms-acct-w', (acct.offsetWidth + 8) + 'px'); }
+    acctW();
+    window.addEventListener('resize', acctW);
+    window.addEventListener('load', acctW);
+
+    var mq = function () { if (desktop.matches) { setDrawer(false); acctW(); } else closeFly(); };
     if (desktop.addEventListener) desktop.addEventListener('change', mq); else if (desktop.addListener) desktop.addListener(mq);
 })();
