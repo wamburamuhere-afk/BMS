@@ -19,6 +19,7 @@ body.bms-layout-side {
     --sb-blue: #0d6efd;
 }
 .bms-layout-side .bms-sb-burger, .bms-layout-side .bms-sb-crumb, .bms-layout-side .bms-sb-close { display: none; }
+.bms-desk-pagebar { display: none; } /* desktop only: shown in the 992px block below */
 /* A "Top bar" company gets this markup too (phones always use the side menu, header.php): on its desktop,
    where <body> has no .bms-layout-side, the side-only parts stay hidden so the top bar looks as before. */
 body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }
@@ -195,18 +196,46 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     .bms-layout-side .bms-nav-account > li { width: auto; }
     .bms-layout-side .bms-nav-account .dropdown-menu { top: 100% !important; }
 
-    /* Top bar blue again, with the date and location (2026-12-14). The sidebar and everything else stay as they are.
-       The account buttons (help, language, user) sit fixed at the right; bms-sidebar.js keeps --bms-acct-w = their width. */
-    body.bms-layout-side .top-header { background: #0b5ed7 !important; border-bottom: 1px solid rgba(255, 255, 255, .1); }
-    body.bms-layout-side .bms-sb-crumb { padding-right: 0; color: rgba(255, 255, 255, .75); }
-    body.bms-layout-side .bms-sb-crumb b { color: #fff; }
+    /* Header Design B (2026-12-14): two layers. Sidebar and everything else stay as they are.
+       Layer 1, blue: the date and location together in one soft pill on the left; on the right a round Help,
+       the one language button, a thin line, then the user. The account buttons sit fixed at the right;
+       bms-sidebar.js keeps --bms-acct-w = their width so nothing runs under them.
+       Layer 2, white: the page name and where it sits (Settings › Admin). */
+    body.bms-layout-side .top-header { background: #0b5ed7 !important; border-bottom: 0; }
+    body.bms-layout-side .top-header > .container-fluid { padding-right: var(--bms-acct-w, 330px) !important; }
     body.bms-layout-side .top-header .date-location-box {
-        display: flex !important; flex: 0 0 auto; margin-right: var(--bms-acct-w, 330px); padding-left: 16px; color: #fff !important;
+        display: flex !important; flex: 0 1 auto; min-width: 0; margin: 0 auto 0 0 !important; gap: 12px !important;
+        background: rgba(255, 255, 255, .12); border: 1px solid rgba(255, 255, 255, .25); border-radius: 999px;
+        padding: 6px 16px; color: #fff !important;
     }
-    body.bms-layout-side .bms-nav-account .btn-outline-light { color: #fff !important; border-color: rgba(255, 255, 255, .75) !important; background: transparent !important; }
+    body.bms-layout-side .top-header .date-location-box :is(.date-text, .location-text) {
+        font-size: .82rem !important; font-weight: 500 !important; color: #fff !important; white-space: nowrap;
+    }
+    body.bms-layout-side .top-header .date-location-box .location-text { overflow: hidden; text-overflow: ellipsis; }
+    body.bms-layout-side .top-header .date-location-box i { color: #fff !important; opacity: .85; }
+    body.bms-layout-side .top-header .date-location-box > span.opacity-25 {
+        display: inline-block !important; width: 1px; height: 16px; background: rgba(255, 255, 255, .35); opacity: 1 !important; font-size: 0; overflow: hidden;
+    }
+    body.bms-layout-side .bms-nav-account { gap: 10px; }
+    body.bms-layout-side .bms-nav-account .btn-outline-light { color: #fff !important; border-color: rgba(255, 255, 255, .45) !important; background: transparent !important; }
     body.bms-layout-side .bms-nav-account .btn-outline-light:hover { color: #fff !important; border-color: #fff !important; background: rgba(255, 255, 255, .16) !important; }
+    body.bms-layout-side .bms-nav-account button[onclick^="bmsToggleLang"] { padding: 5px 12px !important; }
+    body.bms-layout-side .bms-nav-account .bms-help-btn { width: 34px; height: 34px; padding: 0 !important; border-radius: 50% !important; justify-content: center; position: relative; }
+    body.bms-layout-side .bms-nav-account .bms-help-btn > .ms-1 { display: none; }
+    body.bms-layout-side .bms-nav-account .bms-help-btn > i { font-size: 1rem; }
+    body.bms-layout-side .bms-nav-account > li.dropdown { border-left: 1px solid rgba(255, 255, 255, .3); padding-left: 6px; margin-left: 2px; }
     body.bms-layout-side .bms-nav-account > li > .nav-link { color: #fff !important; }
-    body.bms-layout-side .bms-nav-account > li > .nav-link .text-white-50 { color: rgba(255, 255, 255, .6) !important; }
+    body.bms-layout-side .bms-nav-account > li > .nav-link .text-white-50 { color: rgba(255, 255, 255, .75) !important; }
+    body.bms-layout-side .bms-nav-account #userDrop > .bi-person-circle { font-size: 1.6rem !important; }
+
+    body.bms-layout-side .bms-desk-pagebar {
+        display: flex; align-items: center; gap: 12px; height: 48px; padding: 0 24px;
+        background: #fff; border-bottom: 1px solid var(--sb-line); box-shadow: 0 1px 3px rgba(15, 23, 42, .04);
+    }
+    body.bms-layout-side .bms-desk-title { font-size: 1.05rem; font-weight: 700; color: var(--sb-strong); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 45%; }
+    body.bms-layout-side .bms-desk-title:empty { display: none; }
+    body.bms-layout-side .bms-desk-pagebar .bms-sb-crumb { padding-right: 0; font-size: 12.5px; color: var(--sb-muted); flex: 1 1 auto; }
+    body.bms-layout-side .bms-desk-pagebar .bms-sb-crumb b { color: var(--sb-muted); font-weight: 500; }
 
     /* folded to icons */
     .bms-side-folded #navbarNav { width: var(--sb-rail); overflow: visible; }

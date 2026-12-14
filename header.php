@@ -1118,7 +1118,6 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
             <div class="container-fluid px-4 d-flex align-items-center">
                 <?php if ($__bms_side): ?>
                 <button type="button" class="bms-sb-burger" data-bms-drawer="open" aria-controls="navbarNav" aria-expanded="false" aria-label="<?= htmlspecialchars(t('Open menu')) ?>"><i class="bi bi-list"></i></button>
-                <nav class="bms-sb-crumb" aria-label="<?= htmlspecialchars(t('You are here')) ?>"></nav>
                 <?php endif; ?>
 
                 <!-- Logo + company name (desktop) -->
@@ -1157,6 +1156,15 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
 
             </div>
         </div>
+
+        <?php if ($__bms_side): ?>
+        <?php // Full BMS desktop, second layer (2026-12-14, header Design B): a white strip under the blue bar with the
+              // page name and where it sits (Settings › Admin). bms-sidebar.js fills both. Shown from 992px only. ?>
+        <div class="bms-desk-pagebar">
+            <div class="bms-desk-title"></div>
+            <nav class="bms-sb-crumb" aria-label="<?= htmlspecialchars(t('You are here')) ?>"></nav>
+        </div>
+        <?php endif; ?>
 
         <?php if ($__bms_side): ?>
         <?php // Full BMS phones/tablets (2026-12-13, as Smart POS): the top bar above keeps logo, company, date and location;
