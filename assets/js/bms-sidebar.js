@@ -122,7 +122,15 @@
             if (hit.group) { crumb.appendChild(el('span', '', hit.group)); var ic = el('i', 'bi bi-chevron-right'); ic.setAttribute('aria-hidden', 'true'); crumb.appendChild(ic); }
             crumb.appendChild(el('b', '', hit.label));
         }
+        var ttl = document.querySelector('.bms-desk-title');
+        if (ttl) ttl.textContent = hit.label;
         setTimeout(function () { try { hit.a.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
+    }
+
+    // Desktop page strip (header Design B): a page that is not in the menu shows its own title.
+    if (!hit) {
+        var ttl0 = document.querySelector('.bms-desk-title');
+        if (ttl0) ttl0.textContent = (document.title || '').split(/\s[|\u2013\u2014-]\s/)[0].trim();
     }
 
     // ── 5. counts ──
