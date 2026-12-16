@@ -166,6 +166,17 @@ $simpleSupplierForm = posSimpleModeEnabled() && !advancedSupplierEnabled();
 $can_view_account_link = bmsRouteAvailable('vendor_statement');
 $can_new_order_link    = bmsRouteAvailable('purchase_order_create');
 $can_view_orders_link  = bmsRouteAvailable('purchase_orders');
+// Smart BMS: no View Account here, and View Orders (desktop + mobile) only for a
+// supplier with at least one purchase order this user can see — same permission
+// and project/warehouse scope as the Purchase Orders list it opens.
+// Smart POS keeps its previous menus.
+$isSmartBms = !posSimpleModeEnabled();
+$viewableOrderCounts = [];
+if ($isSmartBms && $can_view_orders_link && canView('purchase_orders')) {
+    $viewableOrderCounts = $pdo->query("SELECT po.supplier_id, COUNT(*) FROM purchase_orders po WHERE 1=1"
+        . scopeFilterSqlNullable('project', 'po') . scopeFilterSqlNullable('warehouse', 'po')
+        . " GROUP BY po.supplier_id")->fetchAll(PDO::FETCH_KEY_PAIR);
+}
 // Suspend/Blacklist are Procurement vendor-management states: Simple mode shows them
 // (cards, filter) only when some supplier is already in one, so no data is hidden (B1).
 $showRiskStatuses = !$simpleSupplierForm || count($suspended_suppliers) > 0 || count($blacklisted_suppliers) > 0;
@@ -543,14 +554,12 @@ function supplier_status_label($status) {
                                             <?php if ($can_edit_suppliers): ?>
                                             <li><a class="dropdown-item py-2 rounded" href="#" onclick="editSupplier(<?= $supplier['supplier_id'] ?>)"><i class="bi bi-pencil text-primary me-2"></i> <?= t('Edit Supplier') ?></a></li>
                                             <?php endif; ?>
-                                            <!-- View Orders / View Payments removed (2026-08-29): both are already
-                                                 tabs inside suppliers/view (Recent Purchase Orders, Recent Payments) —
-                                                 reachable one click after "View Details" instead of duplicated here.
-                                                 View Account is kept: it opens the full vendor statement, which is a
-                                                 separate report, not one of that page's tabs.
-                                                 Both links only when their page's module is on
-                                                 (bmsRouteAvailable — otherwise the router 404s them). -->
-                                            <?php if ($can_view_account_link): ?>
+                                            <!-- Smart BMS: View Orders only when there is at least one order; no View Account.
+                                                 Smart POS: View Account when its page's module is on (bmsRouteAvailable). -->
+                                            <?php if ($isSmartBms && !empty($viewableOrderCounts[$supplier['supplier_id']])): ?>
+                                            <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('purchase_orders') ?>?supplier=<?= $supplier['supplier_id'] ?>"><i class="bi bi-cart text-success me-2"></i> <?= t('View Orders') ?></a></li>
+                                            <?php endif; ?>
+                                            <?php if (!$isSmartBms && $can_view_account_link): ?>
                                             <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('vendor_statement') ?>?vendor_id=<?= $supplier['supplier_id'] ?>&vendor_type=supplier"><i class="bi bi-file-earmark-text text-primary me-2"></i> <?= t('View Account') ?></a></li>
                                             <?php endif; ?>
                                             <?php if (!$simpleSupplierForm && $company_type != 'microfinance' && $can_edit_suppliers && $can_new_order_link): ?>
@@ -673,7 +682,7 @@ function supplier_status_label($status) {
                                         <?php if ($can_edit_suppliers): ?>
                                         <li><button type="button" class="dropdown-item py-2 px-3 rounded d-flex align-items-center" onclick="editSupplier(<?= $supplier['supplier_id'] ?>)"><i class="bi bi-pencil text-warning me-3" style="width:1.1rem;"></i><?= t('Edit') ?></button></li>
                                         <?php endif; ?>
-                                        <?php if ($can_view_orders_link): ?>
+                                        <?php if ($isSmartBms ? !empty($viewableOrderCounts[$supplier['supplier_id']]) : $can_view_orders_link): ?>
                                         <li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="<?= getUrl('purchase_orders') ?>?supplier=<?= $supplier['supplier_id'] ?>"><i class="bi bi-cart text-success me-3" style="width:1.1rem;"></i><?= t('View Orders') ?></a></li>
                                         <?php endif; ?>
                                         <?php if ($company_type != 'microfinance' && $can_edit_suppliers && $can_new_order_link): ?>

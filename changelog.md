@@ -1,5 +1,16 @@
 # BMS Changelog
 
+## 2026-12-16 — Suppliers & Sub-Contractors: View options only when there is something to view (Smart BMS)
+
+- `app/bms/Suppliers/suppliers.php`: View Orders on desktop and mobile, only if the supplier has at least one purchase order the user can see (permission + project/warehouse scope). View Account removed.
+- `app/bms/operations/sub_contractors.php`: View Orders and View Account removed. View Payments on desktop and mobile, only if the sub-contractor has at least one payment, and now opens the sub-contractor's own payments (previously opened supplier payments by the same numeric id).
+- `app/bms/operations/sub_contractor_details.php`: `#payments` opens the Recent Payments tab.
+- `app/bms/purchase/purchase_orders.php`: a `?supplier=` link for a supplier missing from the filter dropdown (e.g. inactive) keeps its filter instead of showing all orders.
+- `tests/test_pos_detail_pages_cli.php`: assertion updated for the removed View Account.
+- Smart POS unchanged.
+
+---
+
 ## 2026-12-16 — Customers: View Orders / View Invoices only when there is something to view
 - Files: app/bms/customer/customers.php, api/get_customers_paged.php
 - View Orders shows only if the customer has at least one sales order (quotations excluded) and the user can view orders. View Invoices shows only if there is at least one non-cancelled invoice and the user can view invoices. Counts use the same project/warehouse scope as those lists.

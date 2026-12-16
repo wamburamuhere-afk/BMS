@@ -40,6 +40,23 @@ if (isAdmin()) {
     }
 }
 
+// Smart BMS: a "View Orders" link can point at a supplier this dropdown does not list
+// (inactive, or linked through another project). The table filters by the dropdown's
+// value, so without its option the filter would be empty and show every order.
+require_once __DIR__ . '/../../../core/pos_nav.php';
+$_po_link_supplier = is_string($supplier_id) && ctype_digit($supplier_id) ? (int)$supplier_id : 0;
+if (!posSimpleModeEnabled() && $_po_link_supplier > 0
+    && !in_array($_po_link_supplier, array_map('intval', array_column($suppliers, 'supplier_id')), true)) {
+    // Name only when the user can see at least one of this supplier's orders.
+    $_po_name_stmt = $pdo->prepare("SELECT s.supplier_name FROM suppliers s
+        WHERE s.supplier_id = ? AND EXISTS (SELECT 1 FROM purchase_orders po WHERE po.supplier_id = s.supplier_id"
+        . scopeFilterSqlNullable('project', 'po') . scopeFilterSqlNullable('warehouse', 'po') . ")");
+    $_po_name_stmt->execute([$_po_link_supplier]);
+    $_po_name = $_po_name_stmt->fetchColumn();
+    $suppliers[] = ['supplier_id' => $_po_link_supplier,
+                    'supplier_name' => $_po_name !== false ? $_po_name : '#' . $_po_link_supplier];
+}
+
 // Check projects setting — $enable_projects reflects BOTH the superadmin's
 // platform grant AND the tenant's own "Enable Projects Module" setting; see
 // projectsModuleActive() (core/project_scope.php).

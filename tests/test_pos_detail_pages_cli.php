@@ -111,7 +111,7 @@ try {
         ok(!$dead, "POS: $k links only to pages that open" . ($dead ? ' — dead: ' . implode(', ', $dead) : ''));
     }
     foreach ($H['FULL'] as $k => [$code]) ok($code === 200, "FULL: $k renders (200)");
-    ok(strpos($H['FULL']['suppliers'][1], 'href="/vendor_statement?') !== false, 'FULL: suppliers still offer View Account');
+    ok(strpos($H['FULL']['suppliers'][1], 'href="/vendor_statement?') === false, 'FULL: suppliers row menu has no View Account');
     // 2026-12-14: Smart BMS product row menu drops Receive Stock, Duplicate Product and Create Purchase Order;
     // Smart POS drops Adjust Stock and Duplicate Product, and its product page has no Quick Actions tab.
     ok(strpos($H['FULL']['products'][1], 'href="/purchase_order_create?') === false, 'FULL: products row menu has no Create Purchase Order');
