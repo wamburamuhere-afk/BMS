@@ -72,6 +72,17 @@ $query = "
 $stmt = $pdo->query($query);
 $sub_contractors = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+// Smart BMS: the row menus offer only View Payments, and only for a sub-contractor
+// with at least one payment in sc_payments (the rows its details page lists).
+// No View Orders (purchase orders belong to suppliers; the two tables number their
+// ids independently) and no View Account. Smart POS keeps its previous menus.
+require_once __DIR__ . '/../../../core/pos_nav.php';
+$isSmartBms = !posSimpleModeEnabled();
+$scPaymentCounts = [];
+if ($isSmartBms) {
+    $scPaymentCounts = $pdo->query("SELECT supplier_id, COUNT(*) FROM sc_payments WHERE status != 'deleted' GROUP BY supplier_id")->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
 // ── Project context (clean deep-link from Project Details) ───────────────────
 // Arriving as ?project=<id>&back=<tab> pre-selects & locks the project, shows a
 // "Back to Project" affordance, and returns there after save — mirroring the
@@ -405,9 +416,15 @@ function sc_status_label($status) {
                                                 <?php if ($can_edit_sc): ?>
                                                 <li><a class="dropdown-item py-2 rounded" href="#" onclick="editSC(<?= $sc['supplier_id'] ?>)"><i class="bi bi-pencil text-primary me-2"></i> <?= t('Edit Sub-Contractor') ?></a></li>
                                                 <?php endif; ?>
+                                                <?php if ($isSmartBms): ?>
+                                                <?php if (!empty($scPaymentCounts[$sc['supplier_id']])): ?>
+                                                <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('sub_contractors/view') ?>?id=<?= $sc['supplier_id'] ?>#payments"><i class="bi bi-cash-stack text-warning me-2"></i> <?= t('View Payments') ?></a></li>
+                                                <?php endif; ?>
+                                                <?php else: ?>
                                                 <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('purchase_orders') ?>?supplier=<?= $sc['supplier_id'] ?>"><i class="bi bi-cart text-success me-2"></i> <?= t('View Orders') ?></a></li>
                                                 <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('suppliers/payments') ?>?id=<?= $sc['supplier_id'] ?>"><i class="bi bi-cash-stack text-warning me-2"></i> <?= t('View Payments') ?></a></li>
                                                 <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('vendor_statement') ?>?vendor_id=<?= $sc['supplier_id'] ?>&vendor_type=sub_contractor"><i class="bi bi-file-earmark-text text-primary me-2"></i> <?= t('View Account') ?></a></li>
+                                                <?php endif; ?>
 
                                                 <li><hr class="dropdown-divider"></li>
 
@@ -476,7 +493,11 @@ function sc_status_label($status) {
                                         <?php if ($can_edit_sc): ?>
                                         <button class="btn btn-sm btn-outline-primary" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" onclick="editSC(<?= $sc['supplier_id'] ?>)" title="<?= t('Edit') ?>"><i class="bi bi-pencil"></i></button>
                                         <?php endif; ?>
+                                        <?php if (!$isSmartBms): ?>
                                         <a href="<?= getUrl('purchase_orders') ?>?supplier=<?= $sc['supplier_id'] ?>" class="btn btn-sm btn-outline-success" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" title="<?= t('Orders') ?>"><i class="bi bi-cart"></i></a>
+                                        <?php elseif (!empty($scPaymentCounts[$sc['supplier_id']])): ?>
+                                        <a href="<?= getUrl('sub_contractors/view') ?>?id=<?= $sc['supplier_id'] ?>#payments" class="btn btn-sm btn-outline-warning" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" title="<?= t('View Payments') ?>" aria-label="<?= t('View Payments') ?>"><i class="bi bi-cash-stack"></i></a>
+                                        <?php endif; ?>
                                         <?php if ($can_delete_sc): ?>
                                         <button class="btn btn-sm btn-outline-danger" style="flex:1;min-width:0;padding:3px 4px;font-size:0.72rem" onclick="confirmDeleteSC(<?= $sc['supplier_id'] ?>)" title="<?= t('Delete') ?>"><i class="bi bi-trash"></i></button>
                                         <?php endif; ?>

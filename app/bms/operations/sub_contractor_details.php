@@ -1479,6 +1479,11 @@ function switchScTab(tab) {
     }
 }
 
+// "View Payments" on the sub-contractors list links here with #payments.
+$(function () {
+    if (window.location.hash === '#payments') switchScTab('payments');
+});
+
 function applyProjectsView() {
     if (window.innerWidth < 768) {
         $('#scProjectsTableView').addClass('d-none');
