@@ -1,5 +1,10 @@
 # BMS Changelog
 
+## 2026-12-16 — Customers: View Orders / View Invoices only when there is something to view
+- Files: app/bms/customer/customers.php, api/get_customers_paged.php
+- View Orders shows only if the customer has at least one sales order (quotations excluded) and the user can view orders. View Invoices shows only if there is at least one non-cancelled invoice and the user can view invoices. Counts use the same project/warehouse scope as those lists.
+- Mobile Actions menu now has the same View Orders, View Invoices and New Order options as desktop. Smart BMS only; Smart POS unchanged (including with Advanced Customer on).
+
 ## 2026-12-16 — Login History: explanation hidden behind "View details"
 - Files: app/constant/settings/login_history.php
 - The explanation box at the top is collapsed by default on mobile and desktop and opens with a "View details" button. Text unchanged.
