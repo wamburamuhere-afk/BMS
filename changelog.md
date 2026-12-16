@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-16 — Products: Smart POS retail phone Actions menu matches desktop
+- Files: app/bms/product/products.php
+- Retail Smart POS only: added Receive Stock, Transfer Stock and Activate/Deactivate to the phone (card) menu, with the desktop menu's conditions. Delete in that menu shows only for inactive products, as on desktop.
+- Smart POS and Smart BMS: "Transfer Stock" shows only when the user has two or more active shops/warehouses (products list, product page, shops list, shop page, project warehouses). New helper transferStockAvailable() in core/warehouse_scope.php.
+- Products list "Transfer Stock" now opens the transfer form on that product (stock_transfers.php read a different URL parameter than the menu sent).
+- Tests updated for the new rule: test_view_gear_and_expiry_banner_cli.php, test_pos_simple_mode_nav_hide_cli.php
+
 ## 2026-12-16 — Print: summary card values fit inside their cards
 - Files: app/bms/product/products.php, app/constant/accounts/bank_accounts.php, app/constant/accounts/petty_cash.php
 - Large amounts overflowed the summary cards when printing. Added print-only CSS + a beforeprint handler that scales the value font to the printed card width. No change on screen.

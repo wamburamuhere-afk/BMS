@@ -751,6 +751,32 @@ $(document).ready(function() {
         }
         $('#newTransferModal').modal('show');
     }
+
+    // "Transfer Stock" from the Products list: open the form and point at that product.
+    // The source is pre-selected only when exactly one shop/warehouse holds the product.
+    const transferProduct = parseInt(urlParams.get('transfer_product'), 10);
+    if (!fromWhId && transferProduct > 0 && $('#newTransferModal').length) {
+        const highlightProduct = function () {
+            const input = $(`#productSelectionBody input[name="products[${transferProduct}]"]`);
+            if (!input.length) return;
+            input.closest('tr').addClass('table-warning border-warning');
+            setTimeout(() => {
+                input[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+                input.focus();
+            }, 500);
+        };
+        const sources = [...new Set(productsData
+            .filter(p => p.product_id == transferProduct)
+            .map(p => String(p.warehouse_id)))]
+            .filter(id => $(`#from_wh option[value="${id}"]`).length > 0);
+        $('#from_wh').on('change', highlightProduct);
+        if (sources.length === 1) {
+            $('#from_wh').val(sources[0]);
+            filterAvailableProducts();
+            highlightProduct();
+        }
+        $('#newTransferModal').modal('show');
+    }
 });
 </script>
 

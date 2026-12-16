@@ -57,6 +57,20 @@ if (!function_exists('warehousesForSelect')) {
     }
 }
 
+if (!function_exists('transferStockAvailable')) {
+    /**
+     * A stock transfer needs a source and a different destination, so the
+     * "Transfer Stock" actions are shown only when the current user can pick
+     * from at least two active shops/warehouses. Cached per request.
+     */
+    function transferStockAvailable(PDO $pdo): bool
+    {
+        static $available = null;
+        if ($available === null) $available = count(warehousesForSelect($pdo)) > 1;
+        return $available;
+    }
+}
+
 if (!function_exists('hasAllWarehouseAccess')) {
     /**
      * True for admins and for users explicitly granted "all warehouses"

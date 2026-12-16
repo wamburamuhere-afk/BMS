@@ -1220,11 +1220,13 @@ function get_primary_badge($is_primary) {
                                                     </a>
                                                 </li>
                                                 <?php endif; ?>
+                                                <?php require_once ROOT_DIR . '/core/warehouse_scope.php'; if (transferStockAvailable($pdo)): ?>
                                                 <li>
                                                     <a class="dropdown-item" href="#" onclick="transferStock(<?= $warehouse['warehouse_id'] ?>)">
                                                         <i class="bi bi-truck text-success"></i> <?= t('Transfer Stock') ?>
                                                     </a>
                                                 </li>
+                                                <?php endif; ?>
                                                 <?php if ($can_delete_warehouses): ?>
                                                 <li><hr class="dropdown-divider"></li>
                                                 <li>

@@ -12,6 +12,7 @@
 <script>
 window.PV_CFG = window.PV_CFG || {};
 window.PV_T = window.PV_T || {};
+PV_CFG.canTransferStock = <?php require_once ROOT_DIR . '/core/warehouse_scope.php'; echo transferStockAvailable($pdo) ? 'true' : 'false'; ?>;
 PV_T["View"] = <?= tj('View') ?>;
 PV_T["Download"] = <?= tj('Download') ?>;
 PV_T["Edit"] = <?= tj('Edit') ?>;

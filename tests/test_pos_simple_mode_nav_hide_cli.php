@@ -160,7 +160,8 @@ PHP);
         ok($hasManageLoc === $expectPresent, "warehouses.php $verb the Manage Locations row action ($modeLabel)");
 
         // Regression: unaffected content must stay exactly as it always was.
-        ok(str_contains($whHtml, 'onclick="transferStock(') || str_contains($whHtml, '>Transfer Stock<') || str_contains($whHtml, 'Hamisha Ghala'),
+        require_once __DIR__ . '/../core/warehouse_scope.php';
+        ok(!transferStockAvailable($pdo) || str_contains($whHtml, 'onclick="transferStock(') || str_contains($whHtml, '>Transfer Stock<') || str_contains($whHtml, 'Hamisha Ghala'),
            "warehouses.php: Transfer Stock action unaffected ($modeLabel)");
         ok(preg_match('/data-view="(snapshot|movements|transfers)"/', $invHtml) === 1,
            "inventory_report.php: other tabs (Snapshot/Movements/Transfers) unaffected ($modeLabel)");
