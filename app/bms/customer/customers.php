@@ -127,6 +127,9 @@ if (projectsModuleActive()) {
 // while Simple Mode is on.
 require_once __DIR__ . '/../../../core/pos_nav.php';
 $simpleCustomerForm = posSimpleModeEnabled() && !advancedCustomerEnabled();
+// Actions-menu rules for View Orders / View Invoices are Smart BMS only. Not the
+// same as !$simpleCustomerForm: Smart POS with "Advanced Customer" on has that too.
+$isSmartBms = !posSimpleModeEnabled();
 
 ?>
 
@@ -1279,9 +1282,20 @@ $(document).ready(function() {
                         <?php if (!$simpleCustomerForm): ?>
                         actions += `
                                     <li><hr class="dropdown-divider"></li>
+                        `;
+                        <?php if ($isSmartBms): ?>
+                        if (row.viewable_orders > 0 && <?= json_encode(canView('sales_orders')) ?>) {
+                            actions += `<li><a class="dropdown-item" href="<?= getUrl('sales_orders') ?>?customer=${row.customer_id}"><i class="bi bi-cart text-success"></i> <?= t('View Orders') ?></a></li>`;
+                        }
+                        if (row.viewable_invoices > 0 && <?= json_encode(canView('invoices')) ?>) {
+                            actions += `<li><a class="dropdown-item" href="<?= getUrl('invoices') ?>?customer=${row.customer_id}"><i class="bi bi-receipt text-warning"></i> <?= t('View Invoices') ?></a></li>`;
+                        }
+                        <?php else: ?>
+                        actions += `
                                     <li><a class="dropdown-item" href="<?= getUrl('sales_orders') ?>?customer=${row.customer_id}"><i class="bi bi-cart text-success"></i> <?= t('View Orders') ?></a></li>
                                     <li><a class="dropdown-item" href="<?= getUrl('invoices') ?>?customer=${row.customer_id}"><i class="bi bi-receipt text-warning"></i> <?= t('View Invoices') ?></a></li>
                         `;
+                        <?php endif; ?>
                         if (row.total_invoices > 0 && <?= json_encode(canView('financial_reports')) ?>) {
                             actions += `<li><a class="dropdown-item" href="<?= getUrl('customer_statement') ?>?customer_id=${row.customer_id}"><i class="bi bi-file-earmark-text text-primary"></i> <?= t('View Account') ?></a></li>`;
                         }
@@ -1353,7 +1367,14 @@ $(document).ready(function() {
                                             <li><button type="button" class="dropdown-item py-2 px-3 rounded d-flex align-items-center" onclick="editCustomer(${customer.customer_id})"><i class="bi bi-pencil text-warning me-3" style="width:1.1rem;"></i><?= t('Edit') ?></button></li>
                                             <?php endif; ?>
                                             <?php if (!$simpleCustomerForm): ?>
+                                            <?php if ($isSmartBms): ?>
+                                            ${customer.viewable_orders > 0 && <?= json_encode(canView('sales_orders')) ?> ? `<li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="<?= getUrl('sales_orders') ?>?customer=${customer.customer_id}"><i class="bi bi-cart text-success me-3" style="width:1.1rem;"></i><?= t('View Orders') ?></a></li>` : ''}
+                                            ${customer.viewable_invoices > 0 && <?= json_encode(canView('invoices')) ?> ? `<li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="<?= getUrl('invoices') ?>?customer=${customer.customer_id}"><i class="bi bi-receipt text-warning me-3" style="width:1.1rem;"></i><?= t('View Invoices') ?></a></li>` : ''}
+                                            <?php endif; ?>
                                             ${customer.total_invoices > 0 && <?= json_encode(canView('financial_reports')) ?> ? `<li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="<?= getUrl('customer_statement') ?>?customer_id=${customer.customer_id}"><i class="bi bi-file-earmark-text text-primary me-3" style="width:1.1rem;"></i><?= t('View Account') ?></a></li>` : ''}
+                                            <?php if ($isSmartBms && $company_type != 'microfinance' && $can_edit_customers): ?>
+                                            <li><a class="dropdown-item py-2 px-3 rounded d-flex align-items-center" href="<?= getUrl('sales_order_create') ?>?customer=${customer.customer_id}"><i class="bi bi-file-plus text-primary me-3" style="width:1.1rem;"></i><?= t('New Order') ?></a></li>
+                                            <?php endif; ?>
                                             <?php endif; ?>
                                             <?php if ($can_delete_customers): ?>
                                             <li><hr class="dropdown-divider opacity-50 my-1"></li>
