@@ -162,6 +162,40 @@ try {
     $stmt->execute();
     $customers = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // Actions menu: "View Orders" / "View Invoices" show only when the page they
+    // open has something for this user. Same rules as those two lists: real
+    // orders only (no quotations), no cancelled invoices, same scope filters.
+    // total_orders / total_invoices above are column figures and stay as they are.
+    $order_counts = $invoice_counts = [];
+    $ids = implode(',', array_map('intval', array_column($customers, 'customer_id')));
+    require_once __DIR__ . '/../core/pos_nav.php';
+    if ($ids !== '' && !posSimpleModeEnabled()) {   // Smart BMS only
+        if (canView('sales_orders')) {
+            $order_scope = scopeFilterSqlNullable('project', 'so');
+            if (!empty($_SESSION['scope']['warehouse_explicit'])) {
+                $order_scope .= scopeFilterSqlNullable('warehouse', 'so');
+            }
+            $order_counts = $pdo->query(
+                "SELECT so.customer_id, COUNT(*) FROM sales_orders so
+                  WHERE so.is_quote = 0 AND so.customer_id IN ($ids) $order_scope
+                  GROUP BY so.customer_id"
+            )->fetchAll(PDO::FETCH_KEY_PAIR);
+        }
+        if (canView('invoices')) {
+            $invoice_scope = scopeFilterSqlNullable('project', 'i') . scopeFilterSqlNullable('warehouse', 'i');
+            $invoice_counts = $pdo->query(
+                "SELECT i.customer_id, COUNT(*) FROM invoices i
+                  WHERE i.status != 'cancelled' AND i.customer_id IN ($ids) $invoice_scope
+                  GROUP BY i.customer_id"
+            )->fetchAll(PDO::FETCH_KEY_PAIR);
+        }
+    }
+    foreach ($customers as &$customer_row) {
+        $customer_row['viewable_orders']   = (int)($order_counts[$customer_row['customer_id']] ?? 0);
+        $customer_row['viewable_invoices'] = (int)($invoice_counts[$customer_row['customer_id']] ?? 0);
+    }
+    unset($customer_row);
+
     echo json_encode([
         'success' => true,
         'draw' => $draw,
