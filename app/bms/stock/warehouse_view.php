@@ -184,7 +184,9 @@ $recent_movements = $stmt_recent->fetchAll(PDO::FETCH_ASSOC);
                         <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2" style="z-index: 1060;">
                             <li><a class="dropdown-item py-2 rounded" href="<?= $project_id > 0 ? getUrl('project_view') . '?id=' . $project_id . '#procurements' : getUrl('warehouses') ?>"><i class="bi bi-arrow-left text-secondary me-2"></i><?= htmlspecialchars($project_id > 0 ? t('Back to Project') : wLabel('Back to Warehouses', 'Back to Shops')) ?></a></li>
                             <li><hr class="dropdown-divider"></li>
+                            <?php if (transferStockAvailable($pdo)): ?>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="transferStock(<?= (int)$warehouse_id ?>)"><i class="bi bi-truck text-success me-2"></i><?= htmlspecialchars(t('Transfer Stock')) ?></button></li>
+                            <?php endif; ?>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="manageLocations(<?= (int)$warehouse_id ?>)"><i class="bi bi-grid-3x3-gap text-primary me-2"></i><?= htmlspecialchars(t('Manage Storage Areas')) ?></button></li>
                             <?php if ($rsOnline && $can_edit_warehouse): ?><li><button type="button" class="dropdown-item py-2 rounded" onclick="openShareShop(<?= (int)$warehouse_id ?>)"><i class="bi bi-share text-primary me-2"></i><?= htmlspecialchars(t('Share shop')) ?></button></li><?php endif; ?>
                             <li><hr class="dropdown-divider"></li>
@@ -460,9 +462,11 @@ $recent_movements = $stmt_recent->fetchAll(PDO::FETCH_ASSOC);
                 <div class="card-header bg-white d-flex justify-content-between align-items-center py-3 d-print-none">
                     <h5 class="mb-0 fw-bold"><i class="bi bi-box-seam text-success"></i> <?= htmlspecialchars(t('Current Stock')) ?></h5>
                     <div class="d-flex gap-2">
+                        <?php if (transferStockAvailable($pdo)): ?>
                         <button class="btn btn-sm btn-outline-success" onclick="transferStock(<?= $warehouse_id ?>)">
                             <i class="bi bi-truck"></i> <?= htmlspecialchars(t('Transfer Stock')) ?>
                         </button>
+                        <?php endif; ?>
                     </div>
                 </div>
                 <div class="card-body">

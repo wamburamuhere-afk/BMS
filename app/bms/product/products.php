@@ -32,6 +32,11 @@ $isSmartPos         = posSimpleModeEnabled();
 $menu_receive_stock = $can_receive_stock && $isSmartPos;
 $menu_adjust_stock  = $can_adjust_stock && !$isSmartPos;
 $menu_po_link       = $can_po_link && $isSmartPos;
+// Retail Smart POS: the phone (card) menu offers the same actions as the desktop row menu.
+require_once __DIR__ . '/../../../core/restaurant_scope.php';
+require_once __DIR__ . '/../../../core/warehouse_scope.php';
+$menu_transfer_stock = $can_adjust_stock && transferStockAvailable($pdo);
+$isRetailPos        = $isSmartPos && !(canView('restaurant_pos') && restaurantOnlyCompany($pdo));
 
 // Use global company name
 $display_company_name = $GLOBALS['DISPLAY_COMPANY_NAME'] ?? 'BUSINESS MANAGEMENT SYSTEM';
@@ -948,8 +953,9 @@ function get_quick_actions($product) {
                                             </li>
                                             <?php endif; ?>
 
-                                            <?php if ($can_adjust_stock): ?>
+                                            <?php if ($menu_adjust_stock || $menu_transfer_stock): ?>
                                             <li><hr class="dropdown-divider"></li>
+                                            <?php endif; ?>
                                             <?php if ($menu_adjust_stock): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="adjustStock(<?= $product['product_id'] ?>); return false;">
@@ -957,8 +963,9 @@ function get_quick_actions($product) {
                                                 </a>
                                             </li>
                                             <?php endif; ?>
+                                            <?php if ($menu_transfer_stock): ?>
                                             <li>
-                                                <a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?product=<?= $product['product_id'] ?>">
+                                                <a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?transfer_product=<?= (int)$product['product_id'] ?>">
                                                     <i class="bi bi-arrow-left-right text-info"></i> <?= t('Transfer Stock') ?>
                                                 </a>
                                             </li>
@@ -1129,11 +1136,27 @@ function get_quick_actions($product) {
                                     <?php if ($can_edit_products): ?>
                                     <li><a class="dropdown-item" href="<?= getUrl('product_edit') ?>?id=<?= $product['product_id'] ?>"><i class="bi bi-pencil text-warning"></i> <?= t('Edit') ?></a></li>
                                     <?php endif; ?>
+                                    <?php if ($isRetailPos): ?>
+                                    <?php if ($menu_receive_stock && !empty($product['track_inventory'])): ?>
+                                    <li><a class="dropdown-item" href="<?= getUrl('receive_stock') ?>?product_id=<?= (int)$product['product_id'] ?>"><i class="bi bi-box-arrow-in-down text-primary"></i> <?= t('Receive Stock') ?></a></li>
+                                    <?php endif; ?>
+                                    <?php if ($menu_transfer_stock): ?>
+                                    <li><a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?transfer_product=<?= (int)$product['product_id'] ?>"><i class="bi bi-arrow-left-right text-info"></i> <?= t('Transfer Stock') ?></a></li>
+                                    <?php endif; ?>
+                                    <?php endif; ?>
                                     <?php if ($canToggleOnline && empty($product['is_service'])): ?>
                                     <li><a class="dropdown-item" href="#" onclick="setOnlineVisibility(<?= (int)$product['product_id'] ?>, <?= !empty($product['online_hidden']) ? 0 : 1 ?>); return false;">
                                         <i class="bi <?= !empty($product['online_hidden']) ? 'bi-eye' : 'bi-eye-slash' ?> text-secondary"></i> <?= htmlspecialchars(!empty($product['online_hidden']) ? t('Show in online shop') : t('Hide from online shop')) ?></a></li>
                                     <?php endif; ?>
-                                    <?php if ($can_delete_products): ?>
+                                    <?php if ($isRetailPos && $can_edit_products): ?>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <?php if ($product['status'] == 'active'): ?>
+                                    <li><a class="dropdown-item text-warning" href="#" onclick="changeStatus(<?= $product['product_id'] ?>, 'inactive'); return false;"><i class="bi bi-slash-circle"></i> <?= t('Deactivate Product') ?></a></li>
+                                    <?php else: ?>
+                                    <li><a class="dropdown-item text-success" href="#" onclick="changeStatus(<?= $product['product_id'] ?>, 'active'); return false;"><i class="bi bi-check-circle"></i> <?= t('Activate Product') ?></a></li>
+                                    <?php endif; ?>
+                                    <?php endif; ?>
+                                    <?php if ($can_delete_products && (!$isRetailPos || $product['status'] == 'inactive')): ?>
                                     <li><hr class="dropdown-divider"></li>
                                     <li><a class="dropdown-item text-danger" href="#" onclick="deleteProduct(<?= $product['product_id'] ?>); return false;"><i class="bi bi-trash"></i> <?= t('Delete Product') ?></a></li>
                                     <?php endif; ?>
