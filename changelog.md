@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-16 — Login History: explanation hidden behind "View details"
+- Files: app/constant/settings/login_history.php
+- The explanation box at the top is collapsed by default on mobile and desktop and opens with a "View details" button. Text unchanged.
+
 ## 2026-12-16 — Products: Smart POS retail phone Actions menu matches desktop
 - Files: app/bms/product/products.php
 - Retail Smart POS only: added Receive Stock, Transfer Stock and Activate/Deactivate to the phone (card) menu, with the desktop menu's conditions. Delete in that menu shows only for inactive products, as on desktop.

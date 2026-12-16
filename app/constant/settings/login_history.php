@@ -106,11 +106,18 @@ $current_session_row_id = (int) ($_SESSION['session_row_id'] ?? 0);
 
     <!-- Methodology — how "Ended"/duration/location are actually computed, so an
          admin never misreads what these numbers mean. -->
+    <div class="mb-3 d-print-none">
+        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="collapse" data-bs-target="#loginHistoryDetails" aria-expanded="false" aria-controls="loginHistoryDetails">
+            <i class="bi bi-info-circle me-1"></i><?= t('View details') ?>
+        </button>
+    </div>
+    <div class="collapse" id="loginHistoryDetails">
     <div class="alert alert-light border small mb-4" style="border-radius:10px;">
         <div class="mb-1"><i class="bi bi-info-circle me-1"></i><?= t('A session ends when the person signs out, or after') ?> <strong><?= t('30 minutes') ?></strong> <?= t('without activity (matching the POS terminal timeout). Nothing runs at the exact moment a session goes idle, so an') ?> <strong><?= t('Expired') ?></strong> <?= t('row shows when the person was') ?> <strong><?= t('last seen') ?></strong> — <?= t('not a logout time, which was never observed. Duration is measured to that same last-seen moment, and ticks live for anyone signed in right now.') ?></div>
         <div class="mb-1"><i class="bi bi-geo-alt me-1"></i><strong><?= t('Approximate') ?></strong> <?= t('location is inferred from the IP address — city-level at best, and on mobile networks it can report the carrier\'s city rather than the person\'s.') ?> <strong><?= t('Precise') ?></strong> <?= t('means the browser reported its actual position and the person\'s device permission prompt was accepted — the only source accurate to street level, shown with its accuracy radius.') ?> <?= t('Its district and region are named from the official boundaries kept in the system (nothing is sent out), with a map link; the IP location then follows as "Network".') ?></div>
         <div class="mb-0"><i class="bi bi-exclamation-triangle me-1"></i><strong><?= t('Unfamiliar') ?></strong> <?= t('flags a login the first time a user has ever signed in from that country + device combination — a prompt to look closer, nothing more. It never blocks or restricts anything by itself.') ?> <strong><?= t('Block Account') ?></strong> <?= t("is always a deliberate, manual admin action from the row's own menu: it signs the account out immediately and refuses its next login until an admin activates it") ?> <?= t('again from here or Settings > Users.') ?></div>
         <div class="mb-0 mt-1"><i class="bi bi-people me-1"></i><?= t('Signing in again while an earlier session for the same account is still open no longer force-ends that earlier one — an admin is emailed, and both rows stay') ?> <strong><?= t('Active') ?></strong> <?= t('here side by side until an admin reviews them and uses') ?> <strong><?= t('End Session') ?></strong> <?= t('on whichever shouldn\'t be there.') ?></div>
+    </div>
     </div>
 
     <!-- Filters -->
