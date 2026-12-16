@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-16 — Smart POS suppliers: restore Delete in Actions
+
+- `app/bms/Suppliers/suppliers.php`: Delete is back in the Smart POS Actions menu (desktop), as before. It had been removed by mistake in #2949; only Activate/Deactivate was requested. Smart BMS unchanged.
+- `tests/test_pos_detail_pages_cli.php`: B1 assertion updated to match.
+
+---
+
 ## 2026-12-16 — Smart POS suppliers: no Activate/Deactivate or Delete in Actions
 
 - `app/bms/Suppliers/suppliers.php`: Activate/Deactivate and Delete are shown only in Smart BMS. Smart BMS unchanged.

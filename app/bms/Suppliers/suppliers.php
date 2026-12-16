@@ -585,7 +585,7 @@ function supplier_status_label($status) {
                                             <?php endif; // !$simpleSupplierForm ?>
                                             <?php endif; ?>
 
-                                            <?php if ($isSmartBms && $can_delete_suppliers): // Smart POS has no Delete here ?>
+                                            <?php if ($can_delete_suppliers): ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="confirmDelete(<?= $supplier['supplier_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= t('Delete') ?></a></li>
                                             <?php endif; ?>
