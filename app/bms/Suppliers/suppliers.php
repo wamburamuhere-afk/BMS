@@ -566,15 +566,15 @@ function supplier_status_label($status) {
                                             <li><a class="dropdown-item py-2 rounded" href="<?= getUrl('purchase_order_create') ?>?supplier=<?= $supplier['supplier_id'] ?>"><i class="bi bi-file-plus me-2"></i> <?= t('New Order') ?></a></li>
                                             <?php endif; ?>
 
-                                            <?php if ($can_edit_suppliers): ?>
+                                            <?php if ($can_edit_suppliers && ($isSmartBms || !$simpleSupplierForm)): ?>
                                             <li><hr class="dropdown-divider"></li>
+                                            <?php if ($isSmartBms): // Smart POS has no Activate / Deactivate ?>
                                             <?php if ($supplier['status'] == 'active'): ?>
                                             <li><a class="dropdown-item py-2 rounded" href="#" onclick="updateStatus(<?= $supplier['supplier_id'] ?>, 'inactive')"><i class="bi bi-pause-circle text-warning me-2"></i> <?= t('Deactivate') ?></a></li>
-                                            <?php elseif ($supplier['status'] == 'inactive' || $simpleSupplierForm): ?>
-                                            <!-- Simple mode has no Suspend/Blacklist, so a supplier already in one of
-                                                 those states must still be re-activatable (pos_detail_pages_plan.md B1). -->
+                                            <?php elseif ($supplier['status'] == 'inactive'): ?>
                                             <li><a class="dropdown-item py-2 rounded" href="#" onclick="updateStatus(<?= $supplier['supplier_id'] ?>, 'active')"><i class="bi bi-play-circle text-success me-2"></i> <?= t('Activate') ?></a></li>
                                             <?php endif; ?>
+                                            <?php endif; // $isSmartBms ?>
                                             <?php if (!$simpleSupplierForm): ?>
                                             <?php if ($supplier['status'] !== 'suspended'): ?>
                                             <li><a class="dropdown-item py-2 rounded" href="#" onclick="updateStatus(<?= $supplier['supplier_id'] ?>, 'suspended')"><i class="bi bi-exclamation-triangle text-warning me-2"></i> <?= t('Suspend') ?></a></li>
@@ -585,7 +585,7 @@ function supplier_status_label($status) {
                                             <?php endif; // !$simpleSupplierForm ?>
                                             <?php endif; ?>
 
-                                            <?php if ($can_delete_suppliers): ?>
+                                            <?php if ($isSmartBms && $can_delete_suppliers): // Smart POS has no Delete here ?>
                                             <li><hr class="dropdown-divider"></li>
                                             <li><a class="dropdown-item py-2 rounded text-danger" href="#" onclick="confirmDelete(<?= $supplier['supplier_id'] ?>)"><i class="bi bi-trash me-2"></i> <?= t('Delete') ?></a></li>
                                             <?php endif; ?>

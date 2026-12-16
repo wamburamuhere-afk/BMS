@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-16 — Smart POS suppliers: no Activate/Deactivate or Delete in Actions
+
+- `app/bms/Suppliers/suppliers.php`: Activate/Deactivate and Delete are shown only in Smart BMS. Smart BMS unchanged.
+- `tests/test_pos_detail_pages_cli.php`: B1 assertions updated to match.
+
+---
+
 ## 2026-12-16 — Suppliers & Sub-Contractors: View options only when there is something to view (Smart BMS)
 
 - `app/bms/Suppliers/suppliers.php`: View Orders on desktop and mobile, only if the supplier has at least one purchase order the user can see (permission + project/warehouse scope). View Account removed.
