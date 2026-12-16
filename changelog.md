@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-16 — Print: summary card values fit inside their cards
+- Files: app/bms/product/products.php, app/constant/accounts/bank_accounts.php, app/constant/accounts/petty_cash.php
+- Large amounts overflowed the summary cards when printing. Added print-only CSS + a beforeprint handler that scales the value font to the printed card width. No change on screen.
+
 ## 2026-12-14 — Products: Actions menu split between Smart POS and Smart BMS
 - Files: app/bms/product/products.php, app/bms/product/product_view.php, tests/test_pos_detail_pages_cli.php, tests/test_view_gear_and_expiry_banner_cli.php
 - Wambura: make the products Actions menu clear for each product line.
