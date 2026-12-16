@@ -1,5 +1,9 @@
 # BMS Changelog
 
+## 2026-12-16 — Products: Smart POS retail phone Actions menu matches desktop
+- Files: app/bms/product/products.php
+- Retail Smart POS only: added Receive Stock, Transfer Stock, Create Purchase Order and Activate/Deactivate to the phone (card) menu, with the desktop menu's conditions. Delete shows only for inactive products, as on desktop. Smart BMS and restaurant-only companies unchanged.
+
 ## 2026-12-16 — Print: summary card values fit inside their cards
 - Files: app/bms/product/products.php, app/constant/accounts/bank_accounts.php, app/constant/accounts/petty_cash.php
 - Large amounts overflowed the summary cards when printing. Added print-only CSS + a beforeprint handler that scales the value font to the printed card width. No change on screen.
