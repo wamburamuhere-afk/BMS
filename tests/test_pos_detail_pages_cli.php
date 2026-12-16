@@ -167,12 +167,12 @@ try {
     ok(strpos($H['POS']['customer_details'][1], 'Nobody owes you anything right now') === false, 'customer page no longer uses the list wording');
 
     // ═════════════════════════════════════════════════════════════════
-    section('B1. Suppliers — Smart POS: no Activate/Deactivate/Delete; full BMS keeps them');
+    section('B1. Suppliers — Smart POS: no Activate/Deactivate, Delete stays; full BMS keeps both');
     $sup = $H['POS']['suppliers'][1];
     ok(!preg_match("/updateStatus\(\d+, 'suspended'\)/", $sup) && !preg_match("/updateStatus\(\d+, 'blacklisted'\)/", $sup), 'POS: no Suspend / Blacklist actions');
     $stuck = $pdo->query("SELECT supplier_id FROM suppliers WHERE status IN ('suspended','blacklisted') ORDER BY supplier_id")->fetchAll(PDO::FETCH_COLUMN);
     ok(!preg_match("/updateStatus\(\d+, '(active|inactive)'\)/", $sup), 'POS: no Activate / Deactivate actions');
-    ok(!preg_match('/onclick="confirmDelete\(\d+\)"/', $sup), 'POS: no Delete action');
+    ok(preg_match('/onclick="confirmDelete\(\d+\)"/', $sup) === 1, 'POS: Delete still offered');
     ok(preg_match("/updateStatus\(\d+, '(active|inactive)'\)/", $H['FULL']['suppliers'][1]) === 1, 'FULL: Activate / Deactivate still offered');
     ok(preg_match('/onclick="confirmDelete\(\d+\)"/', $H['FULL']['suppliers'][1]) === 1, 'FULL: Delete still offered');
     if ($stuck) ok(strpos($sup, 'id="stat-blacklisted-suppliers"') !== false, 'POS: Suspended/Blacklisted cards still shown while such suppliers exist (no data hidden)');
