@@ -15,6 +15,7 @@ $product_id = intval($_GET['id']);
 
 // Check user role for product viewing permissions
 requireViewPermission('products');
+require_once ROOT_DIR . '/core/warehouse_scope.php'; // transferStockAvailable()
 
 $can_edit_products = canEdit('products');
 $can_delete_products = canDelete('products');
@@ -555,12 +556,12 @@ global $company_logo, $company_name;
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="toggleProductStatus(<?= $product_id ?>, 'active')"><i class="bi bi-play text-success me-2"></i><?= t('Activate Product') ?></button></li>
                             <?php endif; ?>
                             <?php endif; ?>
-                            <?php if ($can_adjust_stock && ($show_quick_actions || $product['track_inventory'])): ?>
+                            <?php if ($can_adjust_stock && ($show_quick_actions || ($product['track_inventory'] && transferStockAvailable($pdo)))): ?>
                             <li><hr class="dropdown-divider"></li>
                             <?php if ($show_quick_actions): ?>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="adjustStock(<?= $product_id ?>)"><i class="bi bi-arrow-left-right text-primary me-2"></i><?= t('Adjust Stock') ?></button></li>
                             <?php endif; ?>
-                            <?php if ($product['track_inventory']): ?>
+                            <?php if ($product['track_inventory'] && transferStockAvailable($pdo)): ?>
                             <li><button type="button" class="dropdown-item py-2 rounded" onclick="transferStock(<?= $product_id ?>)"><i class="bi bi-truck text-dark me-2"></i><?= t('Transfer Stock') ?></button></li>
                             <?php endif; ?>
                             <?php endif; ?>
@@ -1497,7 +1498,7 @@ global $company_logo, $company_name;
                                                     <i class="bi bi-copy"></i> <?= t('Duplicate Product') ?>
                                                 </button>
 
-                                                <?php if ($product['track_inventory']): ?>
+                                                <?php if ($product['track_inventory'] && transferStockAvailable($pdo)): ?>
                                                 <button type="button" class="btn btn-outline-dark" onclick="transferStock(<?= $product_id ?>)">
                                                     <i class="bi bi-truck"></i> <?= t('Transfer Stock') ?>
                                                 </button>

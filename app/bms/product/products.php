@@ -34,6 +34,8 @@ $menu_adjust_stock  = $can_adjust_stock && !$isSmartPos;
 $menu_po_link       = $can_po_link && $isSmartPos;
 // Retail Smart POS: the phone (card) menu offers the same actions as the desktop row menu.
 require_once __DIR__ . '/../../../core/restaurant_scope.php';
+require_once __DIR__ . '/../../../core/warehouse_scope.php';
+$menu_transfer_stock = $can_adjust_stock && transferStockAvailable($pdo);
 $isRetailPos        = $isSmartPos && !(canView('restaurant_pos') && restaurantOnlyCompany($pdo));
 
 // Use global company name
@@ -951,8 +953,9 @@ function get_quick_actions($product) {
                                             </li>
                                             <?php endif; ?>
 
-                                            <?php if ($can_adjust_stock): ?>
+                                            <?php if ($menu_adjust_stock || $menu_transfer_stock): ?>
                                             <li><hr class="dropdown-divider"></li>
+                                            <?php endif; ?>
                                             <?php if ($menu_adjust_stock): ?>
                                             <li>
                                                 <a class="dropdown-item" href="#" onclick="adjustStock(<?= $product['product_id'] ?>); return false;">
@@ -960,8 +963,9 @@ function get_quick_actions($product) {
                                                 </a>
                                             </li>
                                             <?php endif; ?>
+                                            <?php if ($menu_transfer_stock): ?>
                                             <li>
-                                                <a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?product=<?= $product['product_id'] ?>">
+                                                <a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?transfer_product=<?= (int)$product['product_id'] ?>">
                                                     <i class="bi bi-arrow-left-right text-info"></i> <?= t('Transfer Stock') ?>
                                                 </a>
                                             </li>
@@ -1136,11 +1140,8 @@ function get_quick_actions($product) {
                                     <?php if ($menu_receive_stock && !empty($product['track_inventory'])): ?>
                                     <li><a class="dropdown-item" href="<?= getUrl('receive_stock') ?>?product_id=<?= (int)$product['product_id'] ?>"><i class="bi bi-box-arrow-in-down text-primary"></i> <?= t('Receive Stock') ?></a></li>
                                     <?php endif; ?>
-                                    <?php if ($can_adjust_stock): ?>
-                                    <li><a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?product=<?= $product['product_id'] ?>"><i class="bi bi-arrow-left-right text-info"></i> <?= t('Transfer Stock') ?></a></li>
-                                    <?php endif; ?>
-                                    <?php if ($can_edit_products && $menu_po_link): ?>
-                                    <li><a class="dropdown-item" href="<?= getUrl('purchase_order_create') ?>?product=<?= $product['product_id'] ?>"><i class="bi bi-truck"></i> <?= t('Create Purchase Order') ?></a></li>
+                                    <?php if ($menu_transfer_stock): ?>
+                                    <li><a class="dropdown-item" href="<?= getUrl('stock_transfers') ?>?transfer_product=<?= (int)$product['product_id'] ?>"><i class="bi bi-arrow-left-right text-info"></i> <?= t('Transfer Stock') ?></a></li>
                                     <?php endif; ?>
                                     <?php endif; ?>
                                     <?php if ($canToggleOnline && empty($product['is_service'])): ?>

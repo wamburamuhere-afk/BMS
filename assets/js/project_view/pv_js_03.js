@@ -577,7 +577,7 @@ function renderInventory(inventory) {
                         <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="loadWarehouseEditData(${w.warehouse_id})"><i class="bi bi-pencil text-warning me-2"></i>${PV_T["Edit Warehouse"]}</a></li>
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="manageWarehouseLocations(${w.warehouse_id})"><i class="bi bi-map text-info me-2"></i>${PV_T["Manage Locations"]}</a></li>
-                        <li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="transferWarehouseStock(${w.warehouse_id})"><i class="bi bi-truck text-success me-2"></i>${PV_T["Transfer Stock"]}</a></li>
+                        ${PV_CFG.canTransferStock ? `<li><a class="dropdown-item py-2" href="javascript:void(0)" onclick="transferWarehouseStock(${w.warehouse_id})"><i class="bi bi-truck text-success me-2"></i>${PV_T["Transfer Stock"]}</a></li>` : ''}
                         <li><hr class="dropdown-divider"></li>
                         <li><a class="dropdown-item py-2 text-danger" href="javascript:void(0)" onclick="deleteWarehouse(${w.warehouse_id}, '${w.warehouse_name.replace(/'/g, "\\'")}')"><i class="bi bi-trash text-danger me-2"></i>${PV_T["Delete"]}</a></li>
                     </ul>
