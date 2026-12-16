@@ -127,6 +127,22 @@ try {
     </script>
 
     <!-- Stats Cards -->
+    <!-- Print only: scale summary card values to the printed card width, however many digits they have -->
+    <style>
+        @media print {
+            #print-stats-cards .custom-stat-card .overflow-hidden.flex-grow-1 { container-type: inline-size; min-width: 0; }
+            #print-stats-cards .custom-stat-card h4.auto-resize {
+                font-size: min(1.3rem, calc(100cqi / (var(--print-chars, 20) * 0.54))) !important;
+            }
+        }
+    </style>
+    <script>
+        window.addEventListener('beforeprint', function () {
+            document.querySelectorAll('#print-stats-cards h4.auto-resize').forEach(function (el) {
+                el.style.setProperty('--print-chars', Math.max(el.textContent.trim().length, 1));
+            });
+        });
+    </script>
     <div class="row mb-4" id="print-stats-cards">
         <div class="col-md-4 mb-3">
             <div class="card custom-stat-card h-100 shadow-sm border-0">
