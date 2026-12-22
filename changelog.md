@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-22 — Service Sales Report print: no Generated line, no Services note
+
+- `app/constant/reports/service_sales_report.php`: the printed header no longer shows "Generated: date, time" (the print footer already shows when it was printed), and the Services title with its note about posted invoices and Paid/Unpaid no longer prints. The screen view is unchanged.
+- `app/constant/reports/service_sales_report.php`: printed column headings and figures no longer break inside a word (the site-wide print CSS split "Qty" into "Qt / y" and "Customers" over three lines in Portrait); Code and Service still wrap.
+- `tests/test_service_sales_paid_print_cli.php`: checks for it.
+
+---
+
 ## 2026-12-22 — Invoices list print: footer on one line
 
 - `app/bms/invoice/invoices.php`: the printed list's footer shows "This document was Printed by … on …" and "Powered By BJP Technologies © …, All Rights Reserved" side by side on one line instead of two, with the same wording, size and colours. It is also drawn above the table (z-index), so a page's content can't cover it.

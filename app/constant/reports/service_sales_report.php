@@ -27,7 +27,6 @@ $posOn     = function_exists('tenantFeatureEnabled') ? tenantFeatureEnabled('pos
     <div class="print-header d-none d-print-block text-center mb-2">
         <h2 style="color:#0d6efd;font-weight:700;text-transform:uppercase;margin:5px 0;font-size:16pt;letter-spacing:2px;"><?= t('Service Sales Report') ?></h2>
         <p style="color:#444;margin:4px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Period') ?>: <?= date('d M Y', strtotime($date_from)) ?> &ndash; <?= date('d M Y', strtotime($date_to)) ?></p>
-        <p style="color:#444;margin:3px 0 0;font-size:9pt;font-weight:600;text-transform:uppercase;"><?= t('Generated') ?>: <?= date('d M Y, h:i A') ?></p>
         <div style="border-bottom:3px solid #0d6efd;margin:10px 0 16px;"></div>
     </div>
 
@@ -110,7 +109,8 @@ $posOn     = function_exists('tenantFeatureEnabled') ? tenantFeatureEnabled('pos
     </div>
 
     <div class="card border shadow-sm" style="border-color:#b6ccfe!important;border-radius:12px;overflow:hidden;">
-        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center flex-wrap gap-2">
+        <?php /* Screen only: the Services title and its note do not print (2026-12-22). */ ?>
+        <div class="card-header bg-white border-0 d-flex justify-content-between align-items-center flex-wrap gap-2 d-print-none">
             <h6 class="mb-0 fw-bold text-primary"><i class="bi bi-list-ul me-2"></i><?= t('Services') ?></h6>
             <span class="small text-muted"><?= t('Invoices count once posted to the ledger; cancelled invoices are excluded.') ?>
                 <?= t('Paid is what customers have paid to date on those invoices, shared across their services; Unpaid is the rest of the net revenue.') ?></span>
@@ -172,7 +172,11 @@ $posOn     = function_exists('tenantFeatureEnabled') ? tenantFeatureEnabled('pos
                        vertical-align: bottom; width: auto !important; }
         #svcTable thead th:before, #svcTable thead th:after { display: none !important; }
         #svcTable td { border: 1px solid #dee2e6 !important; padding: 2px 2px !important; font-size: 7pt !important; }
-        #svcTable td:nth-child(2), #svcTable td:nth-child(3) { white-space: normal !important; word-break: break-word; }
+        /* The site-wide print CSS (responsive.css) lets every cell break inside a
+           word, which split headings like "Qty" into "Qt / y". Here headings and
+           figures break only between words; Code and Service may still wrap. */
+        #svcTable th, #svcTable td { word-break: normal !important; overflow-wrap: normal !important; }
+        #svcTable td:nth-child(2), #svcTable td:nth-child(3) { white-space: normal !important; word-break: break-word !important; overflow-wrap: anywhere !important; }
         #svcTable td:nth-child(3) { min-width: 22mm; }
         #svcTable .cur { display: none !important; }
         tr, img { break-inside: avoid; page-break-inside: avoid; }
