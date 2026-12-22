@@ -1787,10 +1787,14 @@ function printGRN() {
     th,td{border:1px solid #dee2e6!important;padding:6px 4px!important;font-size:8.5pt!important;}
     thead th{background:#f8f9fa!important;-webkit-print-color-adjust:exact;}
     .print-footer{position:fixed!important;bottom:0!important;left:0;right:0;
-        height:1.5cm;display:flex;flex-direction:column;justify-content:center;
+        height:1.5cm;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:center;
+        white-space:nowrap;
         text-align:center;background:#fff!important;padding:0;
         border-top:1px solid #ddd!important;font-size:10px;
         z-index:999999!important;-webkit-print-color-adjust:exact;pointer-events:none;}
+    /* Footer on one line (2026-12-22): both parts side by side, same size. */
+    .print-footer p{display:inline!important;margin:0!important;font-size:8pt!important;white-space:nowrap!important;}
+    .print-footer p + p::before{content:"|";color:#adb5bd;font-weight:400;margin:0 6px;}
 }
 </style>
 

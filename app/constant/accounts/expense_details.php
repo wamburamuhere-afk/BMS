@@ -528,8 +528,9 @@ $(document).ready(function() {
             .pv-sig-label { font-size:8pt; text-transform:uppercase; color:#555; font-weight:700; }
             .pv-sig-name { font-size:8pt; color:#333; margin-top:2px; }
             .pv-note { background:#fffbee; border-left:3px solid #ffc107; padding:6px 10px; font-size:8.5pt; color:#555; margin-bottom:14px; border-radius:0 4px 4px 0; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-            .pv-footer { position:fixed; bottom:0; left:0; right:0; padding:3mm 15mm; border-top:1px solid #ccc; background:#fff; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
-            .pv-footer p { font-size:10pt; margin:0; line-height:1.4; }
+            .pv-footer { position:fixed; bottom:0; left:0; right:0; padding:3mm 15mm; border-top:1px solid #ccc; background:#fff; text-align:center; white-space:nowrap; z-index:9999; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+            .pv-footer p { font-size:7px; margin:0; line-height:1.4; display:inline; white-space:nowrap; }
+            .pv-footer .pv-powered::before { content:'|'; color:#adb5bd; font-weight:400; margin:0 6px; }
             .pv-powered { color:#0d6efd; font-weight:700; }
             .pv-spacer { height:15mm; }
             @media print { body { padding:10mm 12mm 18mm 12mm; } .pv-footer { position:fixed; bottom:0; } }

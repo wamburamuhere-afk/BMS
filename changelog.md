@@ -1,5 +1,17 @@
 # BMS Changelog
 
+## 2026-12-22 — Printed documents: footer on one line everywhere
+
+The print footer ("This document was Printed by … on …" and "Powered By BJP Technologies © …, All Rights Reserved") now prints on one line on every printed document, with a light "|" between the two parts, instead of two stacked lines. Wording and colours are unchanged. Where a larger size would not fit an A4 Portrait line, the footer uses the standard 7px document-footer size. Fixed footers are drawn above the page content so they show on every page.
+
+- `includes/print_footer_css.php` (shared footer of about 95 printed documents, field reports included): one row, no wrapping, z-index while printing.
+- `assets/css/responsive.css` (footer of every printed list page, from `footer.php`): one row, both parts 7px (was 8pt and 7.5pt, too wide for one line).
+- Pages with their own footer: `app/constant/accounts/budget.php`, `expenses.php`, `expense_details.php`, `assets/js/tables/bms-expenses-table.js`, `app/bms/operations/project_progress_report.php`, `project_financial_report.php`, `project_budget_report.php`, `app/bms/grn/grn_create.php`, `grn_edit.php`, `app/bms/pos/payslip.php`, `pos_dashboard.php` (sales history print), `app/bms/purchase/view_material_list.php`, `assets/js/project_view/pv_js_04.js`, `pv_js_13.js`, `app/constant/settings/company_profile_print.php` (page footer and cover).
+- Not changed: downloaded PDF files drawn in code (jsPDF/TCPDF: project view PDF exports, tenders, NIP materials, letters PDF).
+- `i_e_print.md`: footer standard updated to one line. `tests/test_print_footer_one_line_cli.php` (new, in CI); `tests/test_company_profile_print_cli.php` message wording.
+
+---
+
 ## 2026-12-22 — Service Sales Report print: no Generated line, no Services note
 
 - `app/constant/reports/service_sales_report.php`: the printed header no longer shows "Generated: date, time" (the print footer already shows when it was printed), and the Services title with its note about posted invoices and Paid/Unpaid no longer prints. The screen view is unchanged.

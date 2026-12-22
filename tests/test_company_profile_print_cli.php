@@ -100,7 +100,7 @@ ok(strpos($h, 'Powered By BJP Technologies') !== false, 'full: standard footer w
 ok(preg_match('/-CP-\d{4}-\d{2}/', $h) === 1, 'full: document number PREFIX-CP-YYYY-MM');
 ok(preg_match('~<h2>Current projects</h2>.*?<table class="t">.*?<th[^>]*>S/No</th>~s', $h) === 1, 'full: current projects printed as a table starting with S/No');
 ok(strpos($h, 'Contact us') === false, 'full: no "Contact us" box (Company information lists the contacts)');
-ok(strpos($h, '@bottom-center { content: url("data:image/svg+xml,') !== false && strpos($h, rawurlencode('#3498db')) !== false, 'full: standard two-line footer in the bottom margin of every page');
+ok(strpos($h, '@bottom-center { content: url("data:image/svg+xml,') !== false && strpos($h, rawurlencode('#3498db')) !== false, 'full: standard one-line footer in the bottom margin of every page');
 ok(strpos($h, '<strong>') !== false && strpos($h, 'class="brand"') !== false, 'full: cover footer uses the standard look (bold name and role, blue brand line)');
 
 [$h] = runPage(['mode' => 'print', 'fill' => true, 'get' => ['s' => 'company,current,onhold', 'paper' => 'letter']]);
