@@ -82,8 +82,9 @@ function printWarehouseStock() {
             ${sec('4. Adjustments', s4)}
             ${sec('5. Movement History', s5)}
             <!-- Footer -->
-            <div style="margin-top:24px;padding-top:10px;border-top:1px solid #dee2e6;text-align:center;font-size:7px;color:#495057;white-space:nowrap;">
-                <span>This document was <strong>Printed</strong> by <strong>${currentUserName} - ${currentUserRole}</strong> on <strong>${dateStr}</strong></span><span style="color:#adb5bd;margin:0 6px;">|</span><span style="font-weight:700;color:#0d6efd;">Powered By BJP Technologies &copy; 2026, All Rights Reserved</span>
+            <div style="margin-top:24px;padding-top:10px;border-top:1px solid #dee2e6;text-align:center;font-size:8.5pt;color:#495057;">
+                <p style="margin:0 0 2px;">This document was <strong>Printed</strong> by <strong>${currentUserName} - ${currentUserRole}</strong> on <strong>${dateStr}</strong></p>
+                <p style="margin:0;font-weight:700;color:#0d6efd;">Powered By BJP Technologies &copy; 2026, All Rights Reserved</p>
             </div>
         </div>`;
 

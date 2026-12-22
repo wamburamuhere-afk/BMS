@@ -136,11 +136,11 @@ str_contains($src, '#invoicesTable td.inv-col-balance > div { min-width: 0 !impo
     ? ok('Type badge prints on one line, or two at most')
     : bad('Type badge is no longer limited to two lines');
 
-head('2026-12-22: print footer on one line, always drawn above the table');
-(preg_match('/\.print-footer\s*\{[^}]*flex-direction:\s*row\s*!important;[^}]*z-index:\s*9999\s*!important;/s', $src) === 1)
-    ? ok('the shared footer prints its two parts side by side, above the table')
-    : bad('the print footer is stacked again or has no z-index');
-str_contains($src, '.print-footer p { display: inline !important; white-space: nowrap !important; }')
-    ? ok('footer text stays on one line')
-    : bad('footer text may wrap onto a second line');
-
+head('2026-12-22: footer stays two lines (as before) and is drawn above the page');
+$fcss = (string)file_get_contents($root . '/includes/print_footer_css.php');
+(preg_match('/\.print-footer\s*\{[^}]*flex-direction:\s*column;/s', $fcss) === 1)
+    ? ok('shared footer keeps "Powered By BJP Technologies" on its own line under "Printed by"')
+    : bad('shared footer is no longer stacked on two lines');
+str_contains($fcss, '.print-footer { z-index: 9999 !important; }')
+    ? ok('shared footer is drawn above the page content when printing')
+    : bad('shared footer has no print z-index — a table could cover it');

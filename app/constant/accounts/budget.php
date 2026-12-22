@@ -1054,19 +1054,15 @@ $(document).ready(function() {
                                         padding: 1mm 10mm !important;
                                         border-top: 1px solid #ddd !important;
                                         background: #fff !important;
-                                        flex-direction: row !important;
-                                        flex-wrap: nowrap !important;
-                                        justify-content: center !important;
-                                        white-space: nowrap !important;
+                                        flex-direction: column !important;
                                         align-items: center !important;
                                         text-align: center !important;
                                         z-index: 9999 !important;
                                         -webkit-print-color-adjust: exact !important;
                                         print-color-adjust: exact !important;
                                     }
-                                    .bpf-text { font-size: 7px !important; color: #444 !important; margin: 0 !important; line-height: 1.2 !important; display: inline !important; white-space: nowrap !important; }
+                                    .bpf-text { font-size: 8.5pt !important; color: #444 !important; margin: 0 !important; line-height: 1.2 !important; display: block !important; }
                                     .bpf-blue { color: #0d6efd !important; font-weight: 700 !important; }
-                                    .bpf-blue::before { content: "|"; color: #adb5bd; font-weight: 400; margin: 0 6px; }
                                 }
                             </style>
                             <div class="bms-print-footer">
