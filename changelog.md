@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-22 — Printed documents: footer back on two lines
+
+Wambura asked for the footer as it was: "Powered By BJP Technologies © …, All Rights Reserved" on its own line under "This document was Printed by … on …", with its earlier colour and size. The one-line layout from PR 2969 (Invoices list) and PR 2973 (all printed documents) is reverted on every page it touched, including the payslip, expense voucher and list footer sizes, and `i_e_print.md`.
+
+- Kept: the footer is drawn above the page content so a table can't cover it (`z-index`), in `includes/print_footer_css.php` (print only), the expense voucher footers (`app/constant/accounts/expense_details.php`, `assets/js/tables/bms-expenses-table.js`) and the POS sales history print (`app/bms/pos/pos_dashboard.php`). This doesn't change how the footer looks.
+- Removed: `tests/test_print_footer_one_line_cli.php` and its CI step. `tests/test_invoices_print_layout_cli.php` checks the two-line footer and the z-index.
+
+---
+
 ## 2026-12-22 — Customer Visits report: Download button, five cards, per-staff chart
 
 - `app/bms/field_reports/field_visits.php`: a **Download report** button beside the Report menu downloads the PDF for the dates and staff chosen in the filters (same as Report > Download PDF).

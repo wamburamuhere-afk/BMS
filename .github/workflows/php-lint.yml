@@ -245,5 +245,3 @@ jobs:
         run: php tests/test_procurement_print_footer_gap_cli.php
       - name: Every page prints clear of the footer
         run: php tests/test_all_pages_print_footer_gap_cli.php
-      - name: Printed documents keep the footer on one line
-        run: php tests/test_print_footer_one_line_cli.php

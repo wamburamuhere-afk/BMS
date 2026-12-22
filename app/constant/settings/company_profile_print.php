@@ -131,11 +131,9 @@ $footerSvg = function (float $widthMm) use ($fpBy, $fpName, $fpRole, $fpOn, $bra
     $font = "font-family=\"'Segoe UI', Tahoma, Geneva, Verdana, sans-serif\" font-size=\"7\" text-anchor=\"middle\"";
     $svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' . $w . '" height="17" viewBox="0 0 ' . $w . ' 17">'
          . '<line x1="0" y1="0.5" x2="' . $w . '" y2="0.5" stroke="#dee2e6" stroke-width="1"/>'
-         // One line (2026-12-22): printed-by and brand side by side, not stacked.
-         . '<text x="' . $c . '" y="12" ' . $font . ' fill="#2c3e50">' . $x($fpBy)
-         . '<tspan font-weight="700">' . $x($fpName) . '</tspan> — <tspan font-weight="700">' . $x($fpRole) . '</tspan>' . $x($fpOn)
-         . '<tspan fill="#adb5bd" dx="5">|</tspan>'
-         . '<tspan font-weight="600" fill="#3498db" dx="5">' . $x($brandLine) . '</tspan></text>'
+         . '<text x="' . $c . '" y="8.5" ' . $font . ' fill="#2c3e50">' . $x($fpBy)
+         . '<tspan font-weight="700">' . $x($fpName) . '</tspan> — <tspan font-weight="700">' . $x($fpRole) . '</tspan>' . $x($fpOn) . '</text>'
+         . '<text x="' . $c . '" y="15.5" ' . $font . ' font-weight="600" fill="#3498db">' . $x($brandLine) . '</text>'
          . '</svg>';
     return 'url("data:image/svg+xml,' . rawurlencode($svg) . '")';
 };
@@ -237,8 +235,6 @@ $cssStr = fn($s) => '"' . str_replace(['\\', '"', "\n"], ['\\\\', '\\"', ' '], $
     .cover .foot { margin-top: auto; padding: 0 18mm 9mm; text-align: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; font-size: 7px; line-height: 1; color: #2c3e50; border-top: 1px solid #dee2e6; margin-left: 18mm; margin-right: 18mm; padding-left: 0; padding-right: 0; padding-top: 2mm; }
     .cover .foot > div + div { margin-top: 1px; }
     .cover .foot .brand { color: #3498db; font-weight: 600; }
-    .cover .foot { white-space: nowrap; }
-    .cover .foot .sep { color: #adb5bd; margin: 0 5px; }
     .closing { break-inside: avoid; page-break-inside: avoid; }
     .toolbar { position: sticky; top: 0; background: #F4F6F9; border-bottom: 1px solid #D9DEE6; padding: 10px 16px; display: flex; gap: 8px; justify-content: flex-end; z-index: 10; }
     .toolbar a, .toolbar button { font: 600 13px Inter, Arial, sans-serif; border-radius: 6px; padding: 9px 16px; cursor: pointer; text-decoration: none; }
@@ -297,7 +293,7 @@ $cssStr = fn($s) => '"' . str_replace(['\\', '"', "\n"], ['\\\\', '\\"', ' '], $
         </div>
         <?php endif; ?>
     </div>
-    <div class="foot"><span><?= $e($fpBy) ?><strong><?= $e($fpName) ?></strong> — <strong><?= $e($fpRole) ?></strong><?= $e($fpOn) ?></span><span class="sep">|</span><span class="brand"><?= $e($brandLine) ?></span></div>
+    <div class="foot"><div><?= $e($fpBy) ?><strong><?= $e($fpName) ?></strong> — <strong><?= $e($fpRole) ?></strong><?= $e($fpOn) ?></div><div class="brand"><?= $e($brandLine) ?></div></div>
 </section>
 
 <div class="flow">
