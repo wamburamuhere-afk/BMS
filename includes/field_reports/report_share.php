@@ -209,7 +209,7 @@ if (!function_exists('frRenderShareKit')) {
         });
         y += sbH + 4;
 
-        // ── Chart: per staff member — customers visited, joined, follow-ups done ──
+        // ── Chart: per staff member — customers visited, invoiced after trial, follow-ups done ──
         // Same layout and colours as the print page: three bars per person, one scale,
         // the number at the end of each bar. Never split across pages.
         y = drawChart(doc, d.chart, y, { M, IW, H, ink, c });
@@ -282,7 +282,7 @@ if (!function_exists('frRenderShareKit')) {
 
     function drawChart(doc, ch, y, o) {
         const { M, IW, H, ink, c } = o;
-        const cols = [[37, 125, 224], [0, 184, 148], [244, 114, 48]];   // visited, joined, follow-ups
+        const cols = [[37, 125, 224], [0, 184, 148], [244, 114, 48]];   // visited, invoiced after trial, follow-ups
         const rows = ch.rows || [], L = ch.labels;
         // Many staff: shrink the bars so the whole chart still fits on one page.
         const k = Math.min(1, Math.max(0.35, (H - 17 - 10 - 14) / Math.max(1, rows.length * 12)));
@@ -297,7 +297,7 @@ if (!function_exists('frRenderShareKit')) {
         // legend
         let lx = M + 3; const ly = y + 9.5;
         doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
-        ['visited', 'joined', 'follow_ups'].forEach((k, i) => {
+        ['visited', 'invoiced', 'follow_ups'].forEach((k, i) => {
             doc.setFillColor(...cols[i]); doc.roundedRect(lx, ly - 2.4, 2.8, 2.8, 0.5, 0.5, 'F');
             doc.setTextColor(...ink); doc.text(c(L[k]), lx + 4, ly);
             lx += 4 + doc.getTextWidth(c(L[k])) + 6;
