@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-22 — Project details > Planning > Review: phone layout fixed
+
+On phones the Review (Kagua) tab's buttons sat in one long row that ran off the screen, so the page slid left and right, the labels broke mid-word ("AWAM U KUU") and Delete Plan / Approve & Activate were out of reach. Phones only (below 768px); desktop and tablet look exactly as before, and no logic changed.
+
+- `app/bms/operations/project_view.php`: the buttons sit in a 2-column grid on phones (Main Phases | Full Details, Edit Plan | Delete Plan, Approve & Activate full width), with whole-word labels. The phases table fits the screen: smaller text and padding, 12px indent per level instead of 40px, the expand arrow no longer takes the global 85px button width, "27 Feb" stays together with the year under it when space is short. The phase indent moved from an inline style to the `.pv-review-task-cell` rule (same 40px + 20px on desktop).
+- `assets/js/project_view/pv_js_10.js` (`renderReviewContent`): classes for the table, phase cell (`--pv-level`), duration and date cells; day and month wrapped in a span. Same values and order.
+- Checked with headless Chrome at 360, 390 and 412px (no sideways scroll, table fits) and at 768, 1024 and 1366px (same picture as before).
+
+---
+
 ## 2026-12-22 — Field reports: footer back on two lines
 
 PR 2974 (Customer Visits report download) was built while the one-line footer was in develop and added its own one-line footer, which PR 2977 didn't cover. It is now the standard two lines again: "This document was Printed by … on …", with "Powered By BJP Technologies © …, All Rights Reserved" under it, in the earlier colour and size.

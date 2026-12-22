@@ -831,6 +831,71 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 -webkit-overflow-scrolling: touch;
                 max-width: 100%;
             }
+
+            /* ===== Planning > Review (Kagua) tab =====
+               Phase indent: the same 40px per level + 20px on every screen (was an inline style). */
+            #reviewPlanContent .pv-review-task-cell {
+                padding-left: calc(var(--pv-level, 0) * 40px + 20px) !important;
+            }
+            /* Phones only: the desktop layout is unchanged. The header buttons sit in a
+               2-column grid instead of one long row that ran off the screen and made the
+               page slide sideways; the phases table fits the screen width. */
+            @media (max-width: 767.98px) {
+                #review { padding: .75rem !important; }
+                #review .pv-review-head {
+                    padding: .85rem !important;
+                    gap: .75rem !important;
+                }
+                #review .pv-review-head > h5 {
+                    width: 100%;
+                    text-align: center;
+                    font-size: 1rem;
+                }
+                #review .pv-review-actions {
+                    display: grid !important;
+                    grid-template-columns: 1fr 1fr;
+                    gap: .5rem !important;
+                    width: 100%;
+                }
+                #review .pv-review-actions > .vr { display: none !important; }
+                #review .pv-review-actions > .btn {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    gap: .3rem;
+                    min-width: 0;
+                    padding: .45rem .5rem;
+                    font-size: .78rem;
+                    line-height: 1.2;
+                    white-space: normal;
+                    word-break: normal;
+                    overflow-wrap: normal;
+                }
+                #review .pv-review-actions > .btn > i { margin-right: 0 !important; }
+                #review .pv-review-actions > .btn-success { grid-column: 1 / -1; }
+
+                #reviewPlanContent .pv-review-table { font-size: .78rem; }
+                #reviewPlanContent .pv-review-table th {
+                    width: auto !important;
+                    padding: .5rem .3rem;
+                    font-size: .72rem;
+                    white-space: normal;
+                }
+                #reviewPlanContent .pv-review-table td { padding: .5rem .3rem; }
+                #reviewPlanContent .pv-review-task-cell {
+                    padding-left: calc(var(--pv-level, 0) * 12px + 4px) !important;
+                    word-break: normal;
+                    overflow-wrap: break-word;
+                }
+                #reviewPlanContent .toggle-review-subtasks {
+                    width: 16px !important;
+                    min-width: 0 !important;
+                    flex: 0 0 16px;
+                }
+                #reviewPlanContent .pv-review-nowrap { white-space: nowrap; }
+                /* "27 Feb" stays together; the year may go to a second line. */
+                #reviewPlanContent .pv-review-dm { white-space: nowrap; }
+            }
         </style>
 
         <!-- Header -->
@@ -1322,9 +1387,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                     <div class="tab-pane fade p-4" id="review" role="tabpanel">
                         <div id="reviewContainer">
                             <div class="card border-0 shadow-sm" style="border-radius: 12px;">
-                                <div class="card-header bg-white p-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3">
+                                <div class="card-header bg-white p-4 border-bottom d-flex justify-content-between align-items-center flex-wrap gap-3 pv-review-head">
                                     <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-search me-2"></i><?= t('Review Project Plan') ?></h5>
-                                    <div class="d-flex gap-2 align-items-center">
+                                    <div class="d-flex gap-2 align-items-center pv-review-actions">
                                         <button class="btn btn-outline-secondary btn-sm" onclick="expandCollapseAllReview(false)" title="<?= htmlspecialchars(t('Main Phases')) ?>">
                                             <i class="bi bi-dash-square me-1"></i> <?= t('MAIN PHASES') ?>
                                         </button>
