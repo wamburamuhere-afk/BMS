@@ -318,12 +318,12 @@ logAudit($pdo, $_SESSION['user_id'], 'view_payslip', [
 
     <!-- Fixed Branded Print Footer -->
     <div class="fixed-print-footer d-none d-print-block">
-        <div class="mx-auto" style="width: 85%; border-top: 1px solid #eee; padding-top: 10px; text-align: center;">
-            <p class="mb-0 text-muted" style="font-size: 8.5pt; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+        <div class="mx-auto" style="width: 85%; border-top: 1px solid #eee; padding-top: 10px; text-align: center; display: flex; justify-content: center; align-items: baseline; white-space: nowrap;">
+            <p class="mb-0 text-muted" style="font-size: 7px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
                  <?= htmlspecialchars(t('This document was Printed by')) ?> <span class="fw-bold text-dark"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= ucwords($_SESSION['user_role'] ?? t('Staff')) ?></span> <?= htmlspecialchars(t('on')) ?> <span class="fw-bold text-dark"><?= date('d M, Y \a\t h:i A') ?></span>
             </p>
-            <p class="mb-0 fw-bold text-primary" style="font-size: 10.5pt; letter-spacing: 0.5px; white-space: nowrap;">
-                <?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
+            <p class="mb-0 fw-bold text-primary" style="font-size: 7px; white-space: nowrap;">
+                <span style="color: #adb5bd; font-weight: 400; margin: 0 6px;">|</span><?= t('Powered By BJP Technologies © 2026, All Rights Reserved') ?>
             </p>
         </div>
     </div>

@@ -1058,9 +1058,10 @@ function initHistoryTable() {
                         </div>`
                     );
                     $(win.document.body).append(
-                        `<div style="position:fixed;bottom:0;left:0;right:0;width:100%;padding:1mm 10mm;border-top:1px solid #ddd;background:#fff;display:flex;flex-direction:column;align-items:center;text-align:center;">
-                            <span style="font-size:8pt;color:#444;">${T.printedByFooter} <strong>${T.printedWord}</strong> <?= htmlspecialchars(t('by')) ?> <strong>${PRINT_USER} - ${PRINT_ROLE}</strong> on ${new Date().toLocaleString()}</span>
-                            <span style="font-size:7.5pt;font-weight:700;color:#0d6efd;">${T.poweredByFooter.replace('%d', PRINT_YEAR)}</span>
+                        `<div style="position:fixed;bottom:0;left:0;right:0;width:100%;padding:1mm 10mm;border-top:1px solid #ddd;background:#fff;display:flex;flex-direction:row;flex-wrap:nowrap;justify-content:center;align-items:baseline;white-space:nowrap;text-align:center;z-index:9999;">
+                            <span style="font-size:7px;color:#444;">${T.printedByFooter} <strong>${T.printedWord}</strong> <?= htmlspecialchars(t('by')) ?> <strong>${PRINT_USER} - ${PRINT_ROLE}</strong> on ${new Date().toLocaleString()}</span>
+                            <span style="font-size:7px;color:#adb5bd;margin:0 6px;">|</span>
+                            <span style="font-size:7px;font-weight:700;color:#0d6efd;">${T.poweredByFooter.replace('%d', PRINT_YEAR)}</span>
                         </div>`
                     );
                 }
