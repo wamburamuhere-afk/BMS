@@ -896,6 +896,60 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                 /* "27 Feb" stays together; the year may go to a second line. */
                 #reviewPlanContent .pv-review-dm { white-space: nowrap; }
             }
+
+            /* ===== Every project details tab: header row on phones =====
+               Phones only, desktop unchanged. The title and the buttons used to share one
+               row, so the title was squeezed into a narrow column and every button broke
+               onto 2-3 lines (the global .btn is 16px with 20px side padding). On a phone
+               the title gets its own line, the buttons sit under it at a smaller size. */
+            @media (max-width: 767.98px) {
+                #projectWorkspaceContent > .tab-pane > .d-flex.justify-content-between:not(.flex-column) {
+                    flex-wrap: wrap;
+                    gap: .75rem;
+                }
+                #projectWorkspaceContent > .tab-pane > .d-flex.justify-content-between:not(.flex-column) > * {
+                    flex: 1 1 100%;
+                    min-width: 0;
+                }
+                #projectWorkspaceContent > .tab-pane > .d-flex.justify-content-between:not(.flex-column) > div:not(:first-child) {
+                    display: flex;
+                    flex-wrap: wrap;
+                    align-items: center;
+                    gap: .5rem;
+                }
+                #projectWorkspaceContent > .tab-pane > .d-flex.justify-content-between > div:not(:first-child) {
+                    flex-wrap: wrap;
+                }
+                #projectWorkspaceContent > .tab-pane > .d-flex.justify-content-between .btn {
+                    white-space: nowrap;
+                    min-width: 0;
+                    padding: .45rem .75rem;
+                    font-size: .82rem;
+                    line-height: 1.25;
+                }
+                #projectWorkspaceContent > .tab-pane > .d-flex.justify-content-between:not(.flex-column) > div:not(:first-child) > .btn {
+                    flex: 1 1 auto;
+                    margin: 0 !important;
+                }
+                /* Plan editor: "Add Phase" and "Actions" under the phases table stay on one line each. */
+                #planning .d-md-none > .btn,
+                #planning .d-md-none > .dropdown > .btn {
+                    min-width: 0;
+                    padding: .5rem .75rem !important;
+                    font-size: .85rem;
+                    white-space: nowrap;
+                }
+                /* Progress reports: the five period buttons share the width; a long label
+                   ("Kila Robo Mwaka") goes onto two lines instead of running into the next one. */
+                #performance .btn-group > .btn {
+                    white-space: normal !important;
+                    font-size: .72rem !important;
+                    line-height: 1.15;
+                    padding: 6px 2px !important;
+                    text-align: center;
+                    letter-spacing: 0;
+                }
+            }
         </style>
 
         <!-- Header -->

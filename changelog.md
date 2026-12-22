@@ -1,12 +1,17 @@
 # BMS Changelog
 
-## 2026-12-22 — Project details > Planning > Review: phone layout fixed
+## 2026-12-22 — Project details: phone layout fixed (Review tab and every tab's header)
 
 On phones the Review (Kagua) tab's buttons sat in one long row that ran off the screen, so the page slid left and right, the labels broke mid-word ("AWAM U KUU") and Delete Plan / Approve & Activate were out of reach. Phones only (below 768px); desktop and tablet look exactly as before, and no logic changed.
 
 - `app/bms/operations/project_view.php`: the buttons sit in a 2-column grid on phones (Main Phases | Full Details, Edit Plan | Delete Plan, Approve & Activate full width), with whole-word labels. The phases table fits the screen: smaller text and padding, 12px indent per level instead of 40px, the expand arrow no longer takes the global 85px button width, "27 Feb" stays together with the year under it when space is short. The phase indent moved from an inline style to the `.pv-review-task-cell` rule (same 40px + 20px on desktop).
 - `assets/js/project_view/pv_js_10.js` (`renderReviewContent`): classes for the table, phase cell (`--pv-level`), duration and date cells; day and month wrapped in a span. Same values and order.
 - Checked with headless Chrome at 360, 390 and 412px (no sideways scroll, table fits) and at 768, 1024 and 1366px (same picture as before).
+- All other project details tabs checked on phones too (42 tabs at 320, 360 and 412px): none slides sideways. Fixed on phones only:
+  - Every tab's header row (Expenses, Invoices, Sales, Purchases, RFQ, Orders, DN, GRN, Returns, Debit Notes, Materials, Non-inventory Products, Vouchers, Inventory, Variation Archive, Reporting and the rest): the title gets its own line and the buttons sit under it at a smaller size on one line each, instead of a squeezed title and buttons broken onto 2-3 lines.
+  - Progress Reports: the five period buttons ("Kila Siku" … "Kila Mwaka") no longer run into each other; a long label goes onto two lines.
+  - Plan editor: "Add Phase" and "Actions" under the phases table stay on one line each.
+  - Desktop: every tab compared at 768, 1024 and 1366px against develop, same picture.
 
 ---
 
