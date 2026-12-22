@@ -245,3 +245,6 @@ jobs:
         run: php tests/test_procurement_print_footer_gap_cli.php
       - name: Every page prints clear of the footer
         run: php tests/test_all_pages_print_footer_gap_cli.php
+
+      - name: Super admin tenants PDF download
+        run: php tests/test_superadmin_tenants_pdf_cli.php
