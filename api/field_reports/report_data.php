@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 // GET date_from, date_to (or date), user_id (admins only), lang (sw|en) — the report as
 // data, for the downloadable / shareable PDF (includes/field_reports/report_share.php).
-// Same rows, columns, summary and wording as the print page and the Excel export.
+// Same rows, columns, cards, chart and wording as the print page.
 require_once __DIR__ . '/_common.php';
 require_once ROOT_DIR . '/core/field_reports_report.php';
 
@@ -14,16 +14,18 @@ try {
     $visits = frFetchVisits($pdo, $from, $to, $userId);
     $day = ($from === $to && $userId !== null) ? frDayStatus($pdo, $userId, $from) : null;
     $subject = frReportSubject($pdo, $userId);
+    $followUps = frFollowUpsDone($pdo, $from, $to, $userId);
 } catch (PDOException $e) {
     error_log('field_reports/report_data: ' . $e->getMessage());
     frJson(['success' => false, 'message' => t('Server error')], 500);
 }
 
 loadLanguage($lang);   // everything below is in the report's language
-$columns = frReportColumns($from !== $to, $userId === null, true);
-$rows    = frReportRows($visits, $columns);
-$summary = frReportSummary(frStats($visits));
+$columns = frReportPrintColumns($from !== $to, $userId === null);   // the visits page's columns
+$rows    = frReportPrintRows($visits, $columns);
+$cards   = frReportCards(frStats($visits));
 $weights = frReportLandscapeWeights();
+$chart   = frReportStaffChart($visits, $followUps);
 
 $company = getSetting('company_name', 'BUSINESS MANAGEMENT SYSTEM');
 $logo    = getSetting('company_logo', '');
@@ -55,7 +57,10 @@ frJson([
     'subject'  => $subject,
     'range'    => $rangeLabel,
     'status'   => ($from === $to && $userId !== null) ? frReportStatusText($day) : '',
-    'summary'  => array_map(fn($l, $v) => [$l, (int)$v], array_keys($summary), array_values($summary)),
+    'cards'    => array_map(fn($l, $v) => [$l, (int)$v], array_keys($cards), array_values($cards)),
+    // Per staff: [name, customers visited, joined, follow-ups done] (frReportStaffChart)
+    'chart'    => ['labels' => frReportChartLabels(),
+                   'rows'   => array_map(fn($r) => [$r['staff_name'], $r['visited'], $r['joined'], $r['follow_ups']], $chart)],
     'columns'  => array_map(fn($k, $l) => ['key' => $k, 'label' => $l, 'weight' => $weights[$k] ?? 8], array_keys($columns), array_values($columns)),
     'rows'     => array_map('array_values', $rows),
     'footer'   => $footer,

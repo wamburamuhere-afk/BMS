@@ -21,14 +21,18 @@ logActivity($pdo, $me, 'Print field report', "Opened field report $from..$to (" 
 
 loadLanguage($lang);   // everything below is in the report's language
 // Every column for BOTH orientations; CSS shows the right set (see the <style> below).
+// The visits page's own columns (frReportPrintColumns): Joined is in the cards and the chart.
 $columns = [];
-foreach (frReportColumns($from !== $to, $userId === null, true) as $k => $label) {
+foreach (frReportPrintColumns($from !== $to, $userId === null) as $k => $label) {
     $columns[$k] = $label;
     if ($k === 'training') $columns['given'] = t('Given');
 }
-$rows    = frReportRows($visits, $columns);
-$summary = frReportSummary(frStats($visits));
+$rows    = frReportPrintRows($visits, $columns);
+$cards   = frReportCards(frStats($visits));
 $subject = frReportSubject($pdo, $userId);
+// Chart: per staff member — customers visited, joined, follow-ups done (2026-12-22).
+$chart   = frReportStaffChart($visits, frFollowUpsDone($pdo, $from, $to, $userId));
+$chartL  = frReportChartLabels();
 
 // Relative column widths per orientation, normalised to 100% of the columns shown in it.
 // Yes/No columns must fit "Hapana"; the long-text columns give way.
@@ -58,6 +62,41 @@ $printedAt   = frDateLabel(date('Y-m-d'), $lang) . ' ' . ($lang === 'sw' ? 'saa'
 $q = fn(array $over) => '?' . http_build_query(array_merge(
     ['date_from' => $from, 'date_to' => $to, 'user_id' => $userId ?? '', 'lang' => $lang], $over));
 $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
+
+// The chart as plain SVG (no script, no CDN): prints sharp in either orientation.
+// Horizontal bars, three per staff member, one scale; each bar carries its number.
+$chartColors = ['visited' => '#257de0', 'joined' => '#00b894', 'follow_ups' => '#f47230'];
+$chartSvg = function (array $chart) use ($e, $chartColors): string {
+    $W = 1000; $labelW = 230; $valW = 46; $gap = 2; $top = 4;
+    // Up to ~10 staff: full-size bars. More: thinner bars, so the chart stays about one page high.
+    $rowH = min(59, max(20, intdiv(600, max(1, count($chart)))));
+    $groupGap = (int)round($rowH * 0.24);
+    $barH = round(($rowH - $groupGap - 2 * $gap) / 3, 1);
+    $valStyle = $barH < 10 ? ' style="font-size:' . max(6, round($barH * 1.15, 1)) . 'px"' : '';   // numbers stay apart on thin bars
+    $plotW = $W - $labelW - $valW;
+    $max = 1;
+    foreach ($chart as $r) $max = max($max, $r['visited'], $r['joined'], $r['follow_ups']);
+    $groupH = 3 * $barH + 2 * $gap;
+    $H = $top + count($chart) * ($groupH + $groupGap);
+    $o = '<svg class="fr-chart-svg" viewBox="0 0 ' . $W . ' ' . $H . '" width="100%" preserveAspectRatio="xMinYMin meet" role="img" xmlns="http://www.w3.org/2000/svg">';
+    $y = $top;
+    foreach ($chart as $r) {
+        $name = $r['staff_name'];
+        if (mb_strlen($name) > 28) $name = mb_substr($name, 0, 27) . '…';
+        $o .= '<text x="' . ($labelW - 10) . '" y="' . ($y + $groupH / 2 + 5) . '" text-anchor="end" class="fr-ch-name">' . $e($name) . '</text>';
+        // the axis line each group's bars start from
+        $o .= '<line x1="' . $labelW . '" y1="' . ($y - 3) . '" x2="' . $labelW . '" y2="' . ($y + $groupH + 3) . '" stroke="#adb5bd" stroke-width="1"/>';
+        foreach (['visited', 'joined', 'follow_ups'] as $i => $k) {
+            $v = (int)$r[$k];
+            $by = $y + $i * ($barH + $gap);
+            $w = $v > 0 ? max(3, round($plotW * $v / $max, 1)) : 0;
+            if ($w > 0) $o .= '<rect x="' . $labelW . '" y="' . $by . '" width="' . $w . '" height="' . $barH . '" rx="2" fill="' . $chartColors[$k] . '"/>';
+            $o .= '<text x="' . ($labelW + $w + 5) . '" y="' . round($by + $barH / 2 + min(4, $barH * 0.4), 1) . '" class="fr-ch-val"' . $valStyle . '>' . $v . '</text>';
+        }
+        $y += $groupH + $groupGap;
+    }
+    return $o . '</svg>';
+};
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -84,10 +123,20 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
         .title-box h2 { font-size: 15px; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 6px; }
         .title-box p { font-size: 11.5px; margin: 2px 0; }
         .status { margin: 0 0 12px; font-size: 11.5px; padding: 6px 10px; border-radius: 6px; background: #e7f0ff; border: 1px solid #b6ccfe; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-        .summary { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 14px; }
+        .summary { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 12px; }
         .summary div { background: #e7f0ff; border: 1px solid #b6ccfe; border-radius: 6px; padding: 6px 8px; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .summary b { display: block; font-size: 16px; color: #0d6efd; }
         .summary span { font-size: 10px; color: #1a252f; }
+        /* Per-staff chart (2026-12-22): customers visited, joined, follow-ups done */
+        .fr-chart { border: 1px solid #dee2e6; border-radius: 6px; padding: 8px 10px 4px; margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; }
+        .fr-chart h3 { font-size: 12px; color: #1a252f; margin-bottom: 4px; }
+        .fr-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10.5px; margin-bottom: 6px; }
+        .fr-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: -1px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .fr-chart-svg { display: block; max-width: 100%; height: auto; }
+        .fr-chart-svg rect { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+        .fr-ch-name { font-size: 13px; fill: #1a252f; }
+        .fr-ch-val { font-size: 12px; fill: #495057; }
+        .fr-chart .empty { padding: 8px; font-size: 11px; }
         table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-bottom: 14px; }
         thead { display: table-header-group; }   /* header repeats on every printed page */
         th { background: #34495e; color: #fff; font-weight: 600; font-size: 10px; padding: 7px 5px; text-align: left; vertical-align: bottom; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
@@ -112,7 +161,8 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
             .k-card, .k-trial, .k-training { display: none; }
             .k-given { display: table-cell; }
             <?= $widthCss($pct($wPort)) ?>
-            .summary { grid-template-columns: repeat(4, 1fr); }
+            .summary { grid-template-columns: repeat(5, 1fr); }
+            .fr-ch-name { font-size: 15px; } .fr-ch-val { font-size: 14px; }
         }
         @media print and (orientation: portrait) {
             td { font-size: 9.5px; padding: 4px 3px; }
@@ -121,6 +171,11 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
         @page { size: A4; margin: 10mm 8mm 14mm 8mm; }   /* orientation: the print dialog's Layout */
         @media print { .toolbar { display: none !important; } body { padding: 0; } }
         @media (max-width: 700px) { .header { flex-direction: column; } .title-box { text-align: left; width: 100%; } .summary { grid-template-columns: repeat(2, 1fr); } }
+        /* The footer on ONE line, as on the other printed documents: "Printed by … | Powered By …" */
+        .print-footer { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: center !important; align-items: flex-end !important; white-space: nowrap !important; }
+        .print-footer p { display: inline !important; white-space: nowrap !important; }
+        .print-footer p.brand::before { content: "|"; color: #adb5bd; font-weight: 400; margin: 0 5px; }
+        @media print { .print-footer { z-index: 9999 !important; } }
     </style>
     <?php require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
 </head>
@@ -170,9 +225,23 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 <?php endif; ?>
 
 <div class="summary">
-    <?php foreach ($summary as $label => $value): ?>
+    <?php foreach ($cards as $label => $value): ?>
     <div><b><?= (int)$value ?></b><span><?= $e($label) ?></span></div>
     <?php endforeach; ?>
+</div>
+
+<div class="fr-chart">
+    <h3><?= $e($chartL['title']) ?></h3>
+    <div class="fr-legend">
+        <?php foreach (['visited', 'joined', 'follow_ups'] as $k): ?>
+        <span><i style="background:<?= $chartColors[$k] ?>"></i><?= $e($chartL[$k]) ?></span>
+        <?php endforeach; ?>
+    </div>
+    <?php if ($chart): ?>
+        <?= $chartSvg($chart) ?>
+    <?php else: ?>
+        <p class="empty"><?= $e($chartL['empty']) ?></p>
+    <?php endif; ?>
 </div>
 
 <p class="scroll-hint">&#8596; <?= $e(t('Swipe sideways to see every column. The printout fits the page.')) ?></p>

@@ -114,6 +114,108 @@ if (!function_exists('frReportColumns')) {
         ];
     }
 
+    /**
+     * The print / PDF table (2026-12-22): the visits page's own columns — S/No, Date, Time,
+     * Staff, Place visited, Client name, Phone, Business, Services offered, Card, Trial,
+     * Training, Response, Follow-up. Joined is in the cards and the chart (and marked after
+     * the client's name); Notes stay in the Excel export. Date only for a multi-day range,
+     * Staff only for an all-staff report, as before.
+     */
+    function frReportPrintColumns(bool $multiDay, bool $allStaff): array
+    {
+        return array_diff_key(frReportColumns($multiDay, $allStaff, true), ['joined' => 1, 'notes' => 1]);
+    }
+
+    /** frReportRows() for the print / PDF table: a joined client is marked "(Joined)". */
+    function frReportPrintRows(array $visits, array $columns): array
+    {
+        $rows = frReportRows($visits, $columns);
+        if (!isset($columns['client'])) return $rows;
+        $mark = ' (' . t('Joined') . ')';
+        foreach (array_values($visits) as $i => $v) {
+            if ((int)$v['joined'] === 1) $rows[$i]['client'] .= $mark;
+        }
+        return $rows;
+    }
+
+    /**
+     * The report's five cards [label => value], in the order the user asked for (2026-12-22).
+     * People visited and Joined count a client once (same phone), as frStats() does.
+     */
+    function frReportCards(array $stats): array
+    {
+        return [
+            t('People visited')       => $stats['people'],
+            t('Business cards given') => $stats['cards'],
+            t('Trainings given')      => $stats['trainings'],
+            t('Trial links given')    => $stats['trials'],
+            t('Joined (count)', 'Joined') => $stats['joined'],
+        ];
+    }
+
+    /**
+     * Follow-ups DONE in [from, to] (by the day they were marked done), per staff member who
+     * owns the visit: [user_id => ['staff_name' => ..., 'count' => n]]. Same scope as the
+     * visits: $userId (null = every staff member) and, for admins, only submitted days.
+     * A follow-up re-opened later is 'pending' again and no longer counts.
+     */
+    function frFollowUpsDone(PDO $pdo, string $from, string $to, ?int $userId): array
+    {
+        $sql = "SELECT v.user_id, u.first_name, u.last_name, u.username, COUNT(*) AS n
+                  FROM field_visit_follow_ups f
+                  JOIN field_visits v ON v.visit_id = f.visit_id
+                  LEFT JOIN users u ON u.user_id = v.user_id
+                 WHERE f.status = 'done' AND v.status = 'active'
+                   AND f.done_at >= ? AND f.done_at < DATE_ADD(?, INTERVAL 1 DAY)";
+        $params = [$from . ' 00:00:00', $to];
+        if ($userId !== null) { $sql .= " AND v.user_id = ?"; $params[] = $userId; }
+        $sql .= frSubmittedOnlySql('v', $params);
+        $sql .= " GROUP BY v.user_id, u.first_name, u.last_name, u.username";
+        try {
+            $s = $pdo->prepare($sql);
+            $s->execute($params);
+            $rows = $s->fetchAll(PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            return [];   // follow-ups table not created yet on this tenant
+        }
+        $out = [];
+        foreach ($rows as $r) $out[(int)$r['user_id']] = ['staff_name' => frStaffName($r), 'count' => (int)$r['n']];
+        return $out;
+    }
+
+    /**
+     * The chart: one line per staff member — customers visited (a client once), joined,
+     * follow-ups done — most visited first. A staff member with follow-ups but no visits in
+     * the range is still listed.
+     */
+    function frReportStaffChart(array $visits, array $followUps): array
+    {
+        $out = [];
+        foreach (frStaffSummary($visits) as $s) {
+            $uid = (int)$s['user_id'];
+            $out[$uid] = ['staff_name' => $s['staff_name'], 'visited' => (int)$s['people'], 'joined' => (int)$s['joined'],
+                          'follow_ups' => (int)($followUps[$uid]['count'] ?? 0)];
+        }
+        foreach ($followUps as $uid => $f) {
+            if (!isset($out[$uid])) $out[$uid] = ['staff_name' => $f['staff_name'], 'visited' => 0, 'joined' => 0, 'follow_ups' => (int)$f['count']];
+        }
+        $out = array_values($out);
+        usort($out, fn($a, $b) => $b['visited'] <=> $a['visited'] ?: $b['follow_ups'] <=> $a['follow_ups'] ?: strcasecmp($a['staff_name'], $b['staff_name']));
+        return $out;
+    }
+
+    /** The chart's title and its three series' names (shared by the print page and the PDF). */
+    function frReportChartLabels(): array
+    {
+        return [
+            'title'      => t('Customers visited, joined and follow-ups by staff'),
+            'visited'    => t('Customers visited'),
+            'joined'     => t('Joined (count)', 'Joined'),
+            'follow_ups' => t('Follow-ups done'),
+            'empty'      => t('No visits or follow-ups for this period.'),
+        ];
+    }
+
     /** Who the report is about: "Asha Juma" or "All staff". */
     function frReportSubject(PDO $pdo, ?int $userId): string
     {
