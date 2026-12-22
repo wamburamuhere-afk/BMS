@@ -443,7 +443,7 @@ function mlPrintDetails() {
         + '.nip-cell{background:#e7f0ff!important;font-weight:bold;vertical-align:middle;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
         + 'tfoot.ml-print-band{display:table-footer-group;}'
         + 'tfoot.ml-print-band td{height:14mm;padding:0!important;border:0!important;background:transparent!important;}'
-        + '.footer{position:fixed!important;bottom:0!important;left:0;right:0;height:1cm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;background:#fff!important;border-top:1px solid #ddd!important;font-size:9px;z-index:9999;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
+        + '.footer{position:fixed!important;bottom:0!important;left:0;right:0;height:1cm;display:flex;flex-direction:row;flex-wrap:nowrap;white-space:nowrap;justify-content:center;align-items:center;text-align:center;background:#fff!important;border-top:1px solid #ddd!important;font-size:9px;z-index:9999;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
         + '</style></head><body>'
         + '<div class="header">' + logoHtml
         + '<div class="co-name">' + ML_COMPANY_NAME.toUpperCase() + '</div>'
@@ -455,8 +455,9 @@ function mlPrintDetails() {
         + '</div>'
         + tableHtml
         + '<div class="footer">'
-        + '<p style="margin:0 0 2px;color:#888;">'+<?= tj('This document was Printed by') ?>+' <strong style="color:#212529;">' + ML_EXPORT_USER + ' - ' + ML_EXPORT_ROLE + '</strong>'
+        + '<p style="margin:0;color:#888;">'+<?= tj('This document was Printed by') ?>+' <strong style="color:#212529;">' + ML_EXPORT_USER + ' - ' + ML_EXPORT_ROLE + '</strong>'
         + ' on <strong style="color:#212529;">' + now + '</strong></p>'
+        + '<span style="color:#adb5bd;margin:0 6px;">|</span>'
         + '<p style="margin:0;font-weight:bold;color:#0d6efd;">'+<?= tj('Powered By BJP Technologies') ?>+' &copy; ' + yr + ''+<?= tj(', All Rights Reserved') ?>+'</p>'
         + '</div></body></html>';
 
@@ -507,10 +508,11 @@ function mlExportPdf() {
         + '</tr></thead>'
         + '<tbody>' + tbodyHtml + '</tbody>'
         + '</table>'
-        + '<div style="margin-top:20px;border-top:1px solid #ddd;padding-top:8px;text-align:center;font-size:9px;color:#888;">'
-        + '<div style="margin-bottom:2px;">'+<?= tj('Exported by') ?>+' <strong style="color:#212529;">' + ML_EXPORT_USER + ' — ' + ML_EXPORT_ROLE + '</strong>'
-        + ' on <strong style="color:#212529;">' + now + '</strong></div>'
-        + '<div style="font-weight:bold;color:#0d6efd;">'+<?= tj('Powered By BJP Technologies') ?>+' &copy; ' + yr + ''+<?= tj(', All Rights Reserved') ?>+'</div>'
+        + '<div style="margin-top:20px;border-top:1px solid #ddd;padding-top:8px;text-align:center;font-size:9px;color:#888;white-space:nowrap;">'
+        + '<span>'+<?= tj('Exported by') ?>+' <strong style="color:#212529;">' + ML_EXPORT_USER + ' — ' + ML_EXPORT_ROLE + '</strong>'
+        + ' on <strong style="color:#212529;">' + now + '</strong></span>'
+        + '<span style="color:#adb5bd;margin:0 6px;">|</span>'
+        + '<span style="font-weight:bold;color:#0d6efd;">'+<?= tj('Powered By BJP Technologies') ?>+' &copy; ' + yr + ''+<?= tj(', All Rights Reserved') ?>+'</span>'
         + '</div>';
 
     document.body.appendChild(container);

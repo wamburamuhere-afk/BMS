@@ -71,18 +71,22 @@ individual print pages — always include the shared files.
     border-top: 1px solid #dee2e6;
     padding: 0 22px;                       /* side padding ≈ 5.8 mm */
     text-align: center;
-    display: flex; flex-direction: column; justify-content: flex-end;
+    display: flex; flex-direction: row; flex-wrap: nowrap;   /* ONE line */
+    justify-content: center; align-items: flex-end; white-space: nowrap;
 }
-.print-footer p      { font-size: 7px; line-height: 1; color: #2c3e50; margin: 0; }
+.print-footer p      { font-size: 7px; line-height: 1; color: #2c3e50; margin: 0; display: inline; }
 .print-footer .brand { font-size: 7px; color: #3498db; font-weight: 600; }
+.print-footer p.brand::before { content: "|"; color: #adb5bd; margin: 0 5px; }
+@media print { .print-footer { z-index: 9999; } }   /* drawn above the page content */
 ```
 
 ### Content (auto-filled from session)
 
 ```
-This document was Printed by {first_name last_name} — {role} on {dd MMM yyyy at HH:mm:ss}
-Powered By BJP Technologies © {year}, All Rights Reserved
+This document was Printed by {first_name last_name} — {role} on {dd MMM yyyy at HH:mm:ss} | Powered By BJP Technologies © {year}, All Rights Reserved
 ```
+
+Both parts print side by side on **one line** (2026-12-22), on every BMS print.
 
 ### Footer rules
 

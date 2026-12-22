@@ -538,19 +538,32 @@ table thead th {
         padding: 1mm 10mm !important; 
         border-top: 1px solid #ddd !important;
         background: #fff !important;
-        flex-direction: column !important;
-        align-items: center !important;
+        /* One line (2026-12-22): "This document was Printed by … on …" and
+           "Powered by BJP Technologies …" side by side, not stacked. */
+        flex-direction: row !important;
+        flex-wrap: nowrap !important;
+        justify-content: center !important;
+        align-items: baseline !important;
+        white-space: nowrap !important;
         text-align: center !important;
         z-index: 9999 !important;
         -webkit-print-color-adjust: exact !important;
         print-color-adjust: exact !important;
     }
+    /* 7px, the size of the standard document footer, so both parts fit on
+       one line in Portrait (at 8pt the line ran wider than an A4 page). */
     .bms-print-footer .bpf-line1 {
-        font-size: 8pt !important;
+        font-size: 7px !important;
         color: #444 !important;
     }
+    .bms-print-footer .bpf-line2::before {
+        content: "|";
+        color: #adb5bd !important;
+        font-weight: 400 !important;
+        margin: 0 6px;
+    }
     .bms-print-footer .bpf-line2 {
-        font-size: 7.5pt !important;
+        font-size: 7px !important;
         font-weight: 700 !important;
         color: #0d6efd !important;
         -webkit-print-color-adjust: exact !important;
