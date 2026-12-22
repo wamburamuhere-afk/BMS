@@ -22,10 +22,11 @@ try {
 
 loadLanguage($lang);   // everything below is in the report's language
 $columns = frReportPrintColumns($from !== $to, $userId === null);   // the visits page's columns
-$rows    = frReportPrintRows($visits, $columns);
-$cards   = frReportCards(frStats($visits));
+$invoiced = frInvoicedAfterTrial($pdo, $visits);   // trial clients given an invoice afterwards
+$rows    = frReportPrintRows($visits, $columns, $invoiced['visit_ids']);
+$cards   = frReportCards(frStats($visits), count($invoiced['clients']));
 $weights = frReportLandscapeWeights();
-$chart   = frReportStaffChart($visits, $followUps);
+$chart   = frReportStaffChart($visits, $followUps, $invoiced['by_staff']);
 
 $company = getSetting('company_name', 'BUSINESS MANAGEMENT SYSTEM');
 $logo    = getSetting('company_logo', '');
@@ -58,9 +59,9 @@ frJson([
     'range'    => $rangeLabel,
     'status'   => ($from === $to && $userId !== null) ? frReportStatusText($day) : '',
     'cards'    => array_map(fn($l, $v) => [$l, (int)$v], array_keys($cards), array_values($cards)),
-    // Per staff: [name, customers visited, joined, follow-ups done] (frReportStaffChart)
+    // Per staff: [name, customers visited, invoiced after trial, follow-ups done] (frReportStaffChart)
     'chart'    => ['labels' => frReportChartLabels(),
-                   'rows'   => array_map(fn($r) => [$r['staff_name'], $r['visited'], $r['joined'], $r['follow_ups']], $chart)],
+                   'rows'   => array_map(fn($r) => [$r['staff_name'], $r['visited'], $r['invoiced'], $r['follow_ups']], $chart)],
     'columns'  => array_map(fn($k, $l) => ['key' => $k, 'label' => $l, 'weight' => $weights[$k] ?? 8], array_keys($columns), array_values($columns)),
     'rows'     => array_map('array_values', $rows),
     'footer'   => $footer,

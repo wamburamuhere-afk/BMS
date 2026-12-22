@@ -117,8 +117,9 @@ if (!function_exists('frReportColumns')) {
     /**
      * The print / PDF table (2026-12-22): the visits page's own columns — S/No, Date, Time,
      * Staff, Place visited, Client name, Phone, Business, Services offered, Card, Trial,
-     * Training, Response, Follow-up. Joined is in the cards and the chart (and marked after
-     * the client's name); Notes stay in the Excel export. Date only for a multi-day range,
+     * Training, Response, Follow-up. Trial clients invoiced afterwards are counted in the
+     * cards and the chart (and marked after the client's name); Joined and Notes stay in
+     * the Excel export. Date only for a multi-day range,
      * Staff only for an all-staff report, as before.
      */
     function frReportPrintColumns(bool $multiDay, bool $allStaff): array
@@ -126,30 +127,114 @@ if (!function_exists('frReportColumns')) {
         return array_diff_key(frReportColumns($multiDay, $allStaff, true), ['joined' => 1, 'notes' => 1]);
     }
 
-    /** frReportRows() for the print / PDF table: a joined client is marked "(Joined)". */
-    function frReportPrintRows(array $visits, array $columns): array
+    /**
+     * frReportRows() for the print / PDF table: a trial visit whose client was invoiced
+     * afterwards is marked "(Invoiced)" — the visits counted by the card (frInvoicedAfterTrial).
+     */
+    function frReportPrintRows(array $visits, array $columns, array $invoicedVisitIds = []): array
     {
         $rows = frReportRows($visits, $columns);
-        if (!isset($columns['client'])) return $rows;
-        $mark = ' (' . t('Joined') . ')';
+        if (!isset($columns['client']) || !$invoicedVisitIds) return $rows;
+        $mark = ' (' . t('Invoiced') . ')';
         foreach (array_values($visits) as $i => $v) {
-            if ((int)$v['joined'] === 1) $rows[$i]['client'] .= $mark;
+            if (isset($invoicedVisitIds[(int)$v['visit_id']])) $rows[$i]['client'] .= $mark;
         }
         return $rows;
     }
 
+    /** The key frStats() counts a client by: the normalised phone, else the name. */
+    function frClientKey(array $v): string
+    {
+        return ($v['phone_normalized'] ?? '') !== '' ? $v['phone_normalized'] : 'n:' . mb_strtolower(trim((string)$v['client_name']));
+    }
+
+    /**
+     * "Invoiced after trial" (user, 2026-12-22): of the visits where a free trial link was
+     * given, those whose client was later given an invoice — paid or not. Returns
+     * ['visit_ids' => [visit_id => true], 'clients' => [client key => user_id], 'by_staff' => [user_id => n]].
+     * A client counts once (same phone), for the staff member who gave the trial.
+     *
+     * The client is the customer linked to the visit ("Make real customer"), or any customer
+     * whose phone or mobile ends in the same 9 digits as the visit's phone. An invoice counts
+     * when it is dated on or after the trial visit and is not a draft or cancelled.
+     */
+    function frInvoicedAfterTrial(PDO $pdo, array $visits): array
+    {
+        $none = ['visit_ids' => [], 'clients' => [], 'by_staff' => []];
+        $trials = array_values(array_filter($visits, fn($v) => (int)$v['gave_trial_link'] === 1));
+        if (!$trials) return $none;
+        $tailOf = function ($phone): string {
+            $d = preg_replace('/\D+/', '', (string)$phone);
+            return strlen($d) >= 9 ? substr($d, -9) : '';
+        };
+        try {
+            // Customers by phone (last 9 digits), as "Make real customer" matches them.
+            $tails = array_values(array_unique(array_filter(array_map(fn($v) => $tailOf($v['phone_normalized'] ?: $v['client_phone']), $trials))));
+            $byTail = [];
+            if ($tails) {
+                $ph = implode(',', array_fill(0, count($tails), '?'));
+                $s = $pdo->prepare("SELECT customer_id, RIGHT(REGEXP_REPLACE(COALESCE(phone,''), '[^0-9]', ''), 9) AS t1,
+                                           RIGHT(REGEXP_REPLACE(COALESCE(mobile,''), '[^0-9]', ''), 9) AS t2
+                                      FROM customers
+                                     WHERE status <> 'deleted'
+                                       AND (RIGHT(REGEXP_REPLACE(COALESCE(phone,''), '[^0-9]', ''), 9) IN ($ph)
+                                            OR RIGHT(REGEXP_REPLACE(COALESCE(mobile,''), '[^0-9]', ''), 9) IN ($ph))");
+                $s->execute(array_merge($tails, $tails));
+                foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $c) {
+                    foreach ([$c['t1'], $c['t2']] as $t) if (strlen((string)$t) === 9) $byTail[$t][(int)$c['customer_id']] = true;
+                }
+            }
+            $custOf = [];
+            $all = [];
+            foreach ($trials as $v) {
+                $ids = $byTail[$tailOf($v['phone_normalized'] ?: $v['client_phone'])] ?? [];
+                if (!empty($v['customer_id'])) $ids[(int)$v['customer_id']] = true;
+                $custOf[(int)$v['visit_id']] = array_keys($ids);
+                $all += $ids;
+            }
+            if (!$all) return $none;
+            // Each customer's latest real invoice: a trial visit on or before it counts.
+            $ids = array_keys($all);
+            $ph = implode(',', array_fill(0, count($ids), '?'));
+            $s = $pdo->prepare("SELECT customer_id, MAX(invoice_date) AS last_date FROM invoices
+                                 WHERE customer_id IN ($ph) AND status NOT IN ('draft', 'cancelled')
+                                 GROUP BY customer_id");
+            $s->execute($ids);
+            $last = [];
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) $last[(int)$r['customer_id']] = (string)$r['last_date'];
+        } catch (PDOException $e) {
+            error_log('frInvoicedAfterTrial: ' . $e->getMessage());
+            return $none;
+        }
+        $out = $none;
+        foreach ($trials as $v) {
+            $hit = false;
+            foreach ($custOf[(int)$v['visit_id']] as $cid) {
+                if (isset($last[$cid]) && $last[$cid] >= $v['visit_date']) { $hit = true; break; }
+            }
+            if (!$hit) continue;
+            $out['visit_ids'][(int)$v['visit_id']] = true;
+            $key = frClientKey($v);
+            if (!isset($out['clients'][$key])) {
+                $out['clients'][$key] = (int)$v['user_id'];
+                $out['by_staff'][(int)$v['user_id']] = ($out['by_staff'][(int)$v['user_id']] ?? 0) + 1;
+            }
+        }
+        return $out;
+    }
+
     /**
      * The report's five cards [label => value], in the order the user asked for (2026-12-22).
-     * People visited and Joined count a client once (same phone), as frStats() does.
+     * People visited and Invoiced after trial count a client once (same phone), as frStats() does.
      */
-    function frReportCards(array $stats): array
+    function frReportCards(array $stats, int $invoicedAfterTrial = 0): array
     {
         return [
             t('People visited')       => $stats['people'],
             t('Business cards given') => $stats['cards'],
             t('Trainings given')      => $stats['trainings'],
             t('Trial links given')    => $stats['trials'],
-            t('Joined (count)', 'Joined') => $stats['joined'],
+            t('Invoiced after trial') => $invoicedAfterTrial,
         ];
     }
 
@@ -184,20 +269,20 @@ if (!function_exists('frReportColumns')) {
     }
 
     /**
-     * The chart: one line per staff member — customers visited (a client once), joined,
-     * follow-ups done — most visited first. A staff member with follow-ups but no visits in
-     * the range is still listed.
+     * The chart: one line per staff member — customers visited (a client once), invoiced
+     * after trial (frInvoicedAfterTrial()['by_staff']), follow-ups done — most visited first.
+     * A staff member with follow-ups but no visits in the range is still listed.
      */
-    function frReportStaffChart(array $visits, array $followUps): array
+    function frReportStaffChart(array $visits, array $followUps, array $invoicedByStaff = []): array
     {
         $out = [];
         foreach (frStaffSummary($visits) as $s) {
             $uid = (int)$s['user_id'];
-            $out[$uid] = ['staff_name' => $s['staff_name'], 'visited' => (int)$s['people'], 'joined' => (int)$s['joined'],
+            $out[$uid] = ['staff_name' => $s['staff_name'], 'visited' => (int)$s['people'], 'invoiced' => (int)($invoicedByStaff[$uid] ?? 0),
                           'follow_ups' => (int)($followUps[$uid]['count'] ?? 0)];
         }
         foreach ($followUps as $uid => $f) {
-            if (!isset($out[$uid])) $out[$uid] = ['staff_name' => $f['staff_name'], 'visited' => 0, 'joined' => 0, 'follow_ups' => (int)$f['count']];
+            if (!isset($out[$uid])) $out[$uid] = ['staff_name' => $f['staff_name'], 'visited' => 0, 'invoiced' => 0, 'follow_ups' => (int)$f['count']];
         }
         $out = array_values($out);
         usort($out, fn($a, $b) => $b['visited'] <=> $a['visited'] ?: $b['follow_ups'] <=> $a['follow_ups'] ?: strcasecmp($a['staff_name'], $b['staff_name']));
@@ -208,9 +293,9 @@ if (!function_exists('frReportColumns')) {
     function frReportChartLabels(): array
     {
         return [
-            'title'      => t('Customers visited, joined and follow-ups by staff'),
+            'title'      => t('Customers visited, invoiced after trial and follow-ups by staff'),
             'visited'    => t('Customers visited'),
-            'joined'     => t('Joined (count)', 'Joined'),
+            'invoiced'   => t('Invoiced after trial'),
             'follow_ups' => t('Follow-ups done'),
             'empty'      => t('No visits or follow-ups for this period.'),
         ];

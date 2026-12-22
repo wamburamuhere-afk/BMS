@@ -2,8 +2,9 @@
 /**
  * tests/test_field_reports_download_cli.php — Customer Visits: the downloadable report
  * (2026-12-22). User request: a Download button on the visits page; the report shows
- *   - five cards: People visited, Business cards given, Trainings given, Trial links given, Joined
- *   - a chart per staff member: customers visited, joined, follow-ups done
+ *   - five cards: People visited, Business cards given, Trainings given, Trial links given,
+ *     Invoiced after trial (was "Joined" until the user's follow-up the same day)
+ *   - a chart per staff member: customers visited, invoiced after trial, follow-ups done
  *   - below it, the visits table with the visits page's own columns
  * in both the print page and the downloadable PDF, with the one-line print footer.
  *
@@ -53,7 +54,7 @@ ok(strpos($kit, "sep = '|'") === false && strpos($kit, "doc.text(c(d.brand), W /
 $pp = $src('app/bms/field_reports/field_report_print.php');
 ok(strpos($pp, 'flex-direction: row !important') === false && strpos($pp, 'p.brand::before') === false && strpos($pp, "print_footer_css.php") !== false, 'print page: the standard two-line footer (shared print_footer_css.php, no one-line override)');
 $sw = require $root . '/lang/sw.php';
-foreach (['Download report', 'Joined (count)', 'Customers visited', 'Follow-ups done', 'Customers visited, joined and follow-ups by staff', 'No visits or follow-ups for this period.'] as $k)
+foreach (['Download report', 'Invoiced after trial', 'Customers visited, invoiced after trial and follow-ups by staff', 'Customers visited', 'Follow-ups done', 'Customers visited, joined and follow-ups by staff', 'No visits or follow-ups for this period.'] as $k)
     ok(!empty($sw[$k]), "sw has '$k'");
 
 section('Pure helpers');
@@ -63,18 +64,18 @@ ok(array_keys($cols) === ['sno', 'date', 'time', 'staff', 'location', 'client', 
 ok(array_keys(frReportPrintColumns(false, false)) === ['sno', 'time', 'location', 'client', 'phone', 'business', 'services', 'card', 'trial', 'training', 'interest', 'follow_up'],
    'one person, one day: no Date or Staff column (both are in the heading)');
 ok(isset(frReportColumns(true, true)['notes']) && isset(frReportColumns(true, true)['joined']), 'Excel export columns unchanged (Joined + Notes kept)');
-$cards = frReportCards(['visits' => 9, 'people' => 7, 'places' => 5, 'cards' => 5, 'trials' => 4, 'trainings' => 3, 'joined' => 2]);
-ok(array_keys($cards) === ['People visited', 'Business cards given', 'Trainings given', 'Trial links given', 'Joined'] && array_values($cards) === [7, 5, 3, 4, 2],
+$cards = frReportCards(['visits' => 9, 'people' => 7, 'places' => 5, 'cards' => 5, 'trials' => 4, 'trainings' => 3, 'joined' => 2], 1);
+ok(array_keys($cards) === ['People visited', 'Business cards given', 'Trainings given', 'Trial links given', 'Invoiced after trial'] && array_values($cards) === [7, 5, 3, 4, 1],
    'cards in the order asked for, with the right numbers');
 $v = fn($uid, $name, $phone, $joined) => ['user_id' => $uid, 'staff_name' => $name, 'phone_normalized' => $phone, 'client_name' => 'c' . $phone,
      'location' => 'x', 'gave_business_card' => 0, 'gave_trial_link' => 0, 'gave_training' => 0, 'joined' => $joined];
 $chart = frReportStaffChart([$v(1, 'Asha', '1', 1), $v(1, 'Asha', '1', 1), $v(1, 'Asha', '2', 0), $v(2, 'Baraka', '3', 0)],
-                            [2 => ['staff_name' => 'Baraka', 'count' => 4], 9 => ['staff_name' => 'Zuhura', 'count' => 1]]);
+                            [2 => ['staff_name' => 'Baraka', 'count' => 4], 9 => ['staff_name' => 'Zuhura', 'count' => 1]], [1 => 1]);
 ok($chart === [
-    ['staff_name' => 'Asha', 'visited' => 2, 'joined' => 1, 'follow_ups' => 0],
-    ['staff_name' => 'Baraka', 'visited' => 1, 'joined' => 0, 'follow_ups' => 4],
-    ['staff_name' => 'Zuhura', 'visited' => 0, 'joined' => 0, 'follow_ups' => 1],
-], 'chart: a client counted once; follow-ups per staff; staff with only follow-ups still listed');
+    ['staff_name' => 'Asha', 'visited' => 2, 'invoiced' => 1, 'follow_ups' => 0],
+    ['staff_name' => 'Baraka', 'visited' => 1, 'invoiced' => 0, 'follow_ups' => 4],
+    ['staff_name' => 'Zuhura', 'visited' => 0, 'invoiced' => 0, 'follow_ups' => 1],
+], 'chart: a client counted once; invoiced and follow-ups per staff; staff with only follow-ups still listed');
 
 // ── Fixtures ────────────────────────────────────────────────────────────
 $adminId = (int)$pdo->query("SELECT u.user_id FROM users u JOIN roles r ON r.role_id = u.role_id WHERE r.is_admin = 1 AND u.is_active = 1 ORDER BY u.user_id LIMIT 1")->fetchColumn();
@@ -95,11 +96,37 @@ $mk = function (int $uid, string $date, string $who, string $phone, int $card, i
 };
 $fu = $pdo->prepare("INSERT INTO field_visit_follow_ups (visit_id, due_date, status, done_at, done_by, created_by) VALUES (?, ?, ?, ?, ?, ?)");
 
+$custIds = []; $invIds = [];
+$cust = function (string $name, string $phone) use ($pdo, $tag, &$custIds): int {
+    $pdo->prepare("INSERT INTO customers (customer_name, phone, status) VALUES (?, ?, 'active')")->execute(["$name $tag", $phone]);
+    return $custIds[] = (int)$pdo->lastInsertId();
+};
+$inv = function (int $cid, string $date, string $status) use ($pdo, $tag, &$invIds): int {
+    $pdo->prepare("INSERT INTO invoices (invoice_number, customer_id, invoice_date, status, grand_total, paid_amount) VALUES (?, ?, ?, ?, 100000, 0)")
+        ->execute(['T' . $tag . '-' . count($invIds), $cid, $date, $status]);
+    return $invIds[] = (int)$pdo->lastInsertId();
+};
+
 try {
     $a1 = $mk($A, $d1, 'Mama Neema', '0712990001', 1, 1, 0, 1);
-    $a2 = $mk($A, $d2, 'Mama Neema again', '0712990001', 0, 0, 1, 1);   // same client: counted once
+    $a2 = $mk($A, $d2, 'Mama Neema again', '0712990001', 0, 1, 1, 1);   // same client: counted once
     $a3 = $mk($A, $d2, 'Juma Hardware', '0712990002', 1, 0, 0, 0);
     $b1 = $mk($B, $d1, 'Tumaini Wholesale', '0712990003', 1, 1, 1, 0);
+    $a4 = $mk($A, $d2, 'Upendo Salon', '0712990004', 0, 1, 0, 0);
+    $a5 = $mk($A, $d2, 'Zawadi Fashion', '', 0, 1, 0, 0);               // no phone: linked customer only
+    // Mama Neema: customer by phone (+255 form), unpaid invoice AFTER the trial → counts (twice visited, once counted)
+    $inv($cust('Mama Neema Ltd', '+255 712 990 001'), $d2, 'sent');
+    // Tumaini (B): invoice BEFORE the trial and a draft after → does not count
+    $cT = $cust('Tumaini Ltd', '0712990003');
+    $inv($cT, date('Y-m-d', strtotime('-30 days')), 'paid'); $inv($cT, $d2, 'draft');
+    // Upendo: only a cancelled invoice → does not count
+    $inv($cust('Upendo Ltd', '0712990004'), $d2, 'cancelled');
+    // Zawadi: no phone, but the visit is linked to its customer ("Make real customer") → counts
+    $cZ = $cust('Zawadi Ltd', '0699000000');
+    $pdo->prepare("UPDATE field_visits SET customer_id = ? WHERE visit_id = ?")->execute([$cZ, $a5]);
+    $inv($cZ, $d2, 'partial');
+    // Juma Hardware: invoiced, but no trial link was given → does not count
+    $inv($cust('Juma Hardware Ltd', '0712990002'), $d2, 'sent');
     $fu->execute([$a3, $d2, 'done', "$d2 15:00:00", $A, $A]);
     $fu->execute([$a1, $d2, 'done', "$d2 16:00:00", $A, $A]);
     $fu->execute([$a3, $d2, 'pending', null, null, $A]);                                        // not done: not counted
@@ -111,15 +138,28 @@ try {
     $f = frFollowUpsDone($pdo, $d1, $d2, $A);
     ok(($f[$A]['count'] ?? 0) === 2 && count($f) === 1, 'A: 2 follow-ups done in the dates (pending and out-of-range ones left out)');
 
+    section('Invoiced after trial');
+    $_SESSION['user_id'] = $A; $_SESSION['is_admin'] = false;
+    $res = frInvoicedAfterTrial($pdo, frFetchVisits($pdo, $d1, $d2, $A));
+    ok(count($res['clients']) === 2 && ($res['by_staff'][$A] ?? 0) === 2, 'A: 2 clients (Mama Neema once, Zawadi by linked customer)');
+    ok(isset($res['visit_ids'][$a1], $res['visit_ids'][$a2], $res['visit_ids'][$a5]) && !isset($res['visit_ids'][$a3]) && !isset($res['visit_ids'][$a4]),
+       'unpaid invoice counts; cancelled or no trial link does not');
+    $_SESSION['user_id'] = $B;
+    $res = frInvoicedAfterTrial($pdo, frFetchVisits($pdo, $d1, $d2, $B));
+    ok($res['clients'] === [], 'B: an invoice before the trial, or a draft, does not count');
+    $_SESSION['user_id'] = $A;
+
     section('PDF data (report_data.php)');
     [$c, , $j] = call('api/field_reports/report_data.php', $A, false, $range + ['lang' => 'en']);
     ok($c === 200 && !empty($j['success']), 'answers');
-    ok(array_column($j['cards'] ?? [], 1) === [2, 2, 1, 1, 1], 'cards: 2 people, 2 cards, 1 training, 1 trial link, 1 joined');
-    ok(($j['chart']['rows'] ?? null) === [[frReportSubject($pdo, $A), 2, 1, 2]], 'chart: A — 2 customers visited, 1 joined, 2 follow-ups');
+    ok(array_column($j['cards'] ?? [], 1) === [4, 2, 1, 4, 2], 'cards: 4 people, 2 cards, 1 training, 4 trial links, 2 invoiced after trial');
+    ok(($j['chart']['rows'] ?? null) === [[frReportSubject($pdo, $A), 4, 2, 2]], 'chart: A — 4 customers visited, 2 invoiced after trial, 2 follow-ups');
     ok(($j['chart']['labels']['follow_ups'] ?? '') === 'Follow-ups done', 'chart legend labels');
     $keys = array_column($j['columns'] ?? [], 'key');
     ok(!in_array('notes', $keys, true) && !in_array('joined', $keys, true) && in_array('follow_up', $keys, true), 'table: no Notes/Joined columns; Follow-up kept');
-    ok(strpos(json_encode($j['rows'] ?? []), "Mama Neema $tag (Joined)") !== false, 'a joined client is marked after the name');
+    $flat = json_encode($j['rows'] ?? [], JSON_UNESCAPED_UNICODE);
+    ok(strpos($flat, "Mama Neema $tag (Invoiced)") !== false && strpos($flat, "Zawadi Fashion $tag (Invoiced)") !== false && strpos($flat, "Juma Hardware $tag (Invoiced)") === false,
+       'counted visits are marked "(Invoiced)" after the name');
     ok(strpos(json_encode($j['rows'] ?? []), "Tumaini Wholesale $tag") === false, "A never sees B's visits");
 
     section('Admin: all staff, only submitted days');
@@ -131,23 +171,25 @@ try {
     [, , $j] = call('api/field_reports/report_data.php', $adminId, true, $range + ['lang' => 'sw']);
     $byName = [];
     foreach ($j['chart']['rows'] ?? [] as $r) $byName[$r[0]] = array_slice($r, 1);
-    ok(($byName[frReportSubject($pdo, $A)] ?? null) === [2, 1, 2] && ($byName[frReportSubject($pdo, $B)] ?? null) === [1, 0, 0], 'after submitting: A 2/1/2, B 1/0/0 (B\'s old follow-up is outside the dates)');
-    ok(($j['cards'][4][0] ?? '') === 'Waliojiunga' && ($j['chart']['labels']['visited'] ?? '') === 'Wateja waliotembelewa', 'Swahili card and legend');
+    ok(($byName[frReportSubject($pdo, $A)] ?? null) === [4, 2, 2] && ($byName[frReportSubject($pdo, $B)] ?? null) === [1, 0, 0], 'after submitting: A 4/2/2, B 1/0/0 (B\'s old follow-up is outside the dates)');
+    ok(($j['cards'][4][0] ?? '') === 'Waliotolewa ankara baada ya majaribio' && ($j['chart']['labels']['invoiced'] ?? '') === 'Waliotolewa ankara baada ya majaribio', 'Swahili card and legend');
 
     section('Print page');
     [$c, $html] = call('app/bms/field_reports/field_report_print.php', $adminId, true, $range + ['lang' => 'en']);
     ok($c === 200, 'renders (200)');
-    ok(substr_count($html, '<div><b>') === 5 && strpos($html, '<span>People visited</span>') !== false && strpos($html, '<span>Joined</span>') !== false, 'five cards');
+    ok(substr_count($html, '<div><b>') === 5 && strpos($html, '<span>People visited</span>') !== false && strpos($html, '<span>Invoiced after trial</span>') !== false, 'five cards');
     ok(strpos($html, 'class="fr-chart-svg"') !== false && substr_count($html, '<rect ') === 4, 'per-staff chart drawn as SVG bars');
-    ok(strpos($html, 'Customers visited, joined and follow-ups by staff') !== false && strpos($html, 'Follow-ups done') !== false, 'chart title and legend');
+    ok(strpos($html, 'Customers visited, invoiced after trial and follow-ups by staff') !== false && strpos($html, 'Follow-ups done') !== false, 'chart title and legend');
     ok(strpos($html, 'class="k-notes') === false && strpos($html, 'class="k-joined') === false && strpos($html, 'class="k-follow_up') !== false, 'table: page columns, no Notes/Joined');
     ok(strpos($html, '>Date<') !== false && strpos($html, '>Staff<') !== false, 'all staff, several days: Date and Staff columns');
-    ok(strpos($html, "Mama Neema $tag (Joined)") !== false, 'joined client marked in the table');
+    ok(strpos($html, "Mama Neema $tag (Invoiced)") !== false, 'counted client marked in the table');
     [, $empty] = call('app/bms/field_reports/field_report_print.php', $A, false, ['date_from' => date('Y-m-d', strtotime('-40 days')), 'date_to' => date('Y-m-d', strtotime('-40 days')), 'lang' => 'sw']);
     ok(strpos($empty, 'Hakuna ziara wala ufuatiliaji kwa kipindi hiki.') !== false, 'no visits: the chart says so (sw)');
 } finally {
     $pdo->exec("DELETE f FROM field_visit_follow_ups f JOIN field_visits v ON v.visit_id = f.visit_id WHERE v.client_name LIKE " . $pdo->quote("%$tag%"));
     $pdo->prepare("DELETE FROM field_visits WHERE client_name LIKE ?")->execute(["%$tag%"]);
+    if ($invIds) $pdo->exec("DELETE FROM invoices WHERE invoice_id IN (" . implode(',', $invIds) . ")");
+    if ($custIds) $pdo->exec("DELETE FROM customers WHERE customer_id IN (" . implode(',', $custIds) . ")");
     $pdo->prepare("DELETE FROM field_report_days WHERE user_id IN (?, ?)" . ($daysBefore ? ' AND day_id NOT IN (' . implode(',', array_map('intval', $daysBefore)) . ')' : ''))
         ->execute([$A, $B]);
     $left = (int)$pdo->query("SELECT COUNT(*) FROM field_visits WHERE client_name LIKE " . $pdo->quote("%$tag%"))->fetchColumn();

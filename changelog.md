@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-22 — Customer Visits report: "Invoiced after trial" card replaces Joined
+
+- `core/field_reports_report.php`: new `frInvoicedAfterTrial()`. Of the visits where a free trial link was given, it counts the clients later given an invoice, paid or not: the customer linked to the visit ("Make real customer"), or any customer whose phone or mobile ends in the same 9 digits as the visit's phone, with an invoice dated on or after the trial visit that is not a draft or cancelled. A client counts once (same phone), for the staff member who gave the trial.
+- The fifth card is now "Invoiced after trial" / "Waliotolewa ankara baada ya majaribio" (was Joined, which only counted visits where staff pressed the Joined button). The staff chart's green bar shows the same count. In the table, a counted visit is marked "(Invoiced)" after the client's name instead of "(Joined)".
+- `app/bms/field_reports/field_report_print.php`, `api/field_reports/report_data.php`, `includes/field_reports/report_share.php`: print page and downloaded PDF use it. The Joined button and the Excel export are unchanged.
+- `lang/sw.php`: the new words. `tests/test_field_reports_download_cli.php`: checks for it (unpaid invoice counts; draft, cancelled, before the trial or no trial link do not; linked customer without a phone counts).
+
+---
+
 ## 2026-12-22 — Project details: phone layout fixed (Review tab and every tab's header)
 
 On phones the Review (Kagua) tab's buttons sat in one long row that ran off the screen, so the page slid left and right, the labels broke mid-word ("AWAM U KUU") and Delete Plan / Approve & Activate were out of reach. Phones only (below 768px); desktop and tablet look exactly as before, and no logic changed.
