@@ -3,7 +3,7 @@
  * Style "A · Clean Light": white sidebar, BMS blue (#0d6efd) for the open page, slim white top bar.
  * It lays out the SAME header markup as the top bar (header.php), so every permission, feature and
  * mode is identical. Nothing here applies unless <body> has .bms-layout-side, which Smart POS never has.
- * assets/js/bms-sidebar.js adds the sections, accordions, search, pins, counts, fold and phone drawer.
+ * assets/js/bms-sidebar.js shows one menu at a time and adds the search, pins, counts, fold and phone drawer.
  */
 body.bms-layout-side {
     --sb-w: 264px;
@@ -22,7 +22,7 @@ body.bms-layout-side {
 .bms-desk-pagebar { display: none; } /* desktop only: shown in the 992px block below */
 /* A "Top bar" company gets this markup too (phones always use the side menu, header.php): on its desktop,
    where <body> has no .bms-layout-side, the side-only parts stay hidden so the top bar looks as before. */
-body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }
+body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results, .bms-ws-bar) { display: none !important; }
 /* Account rows (My HR, My Profile & Settings, Help, language, Logout) at the end of the drawer's scrolling list:
    phones/tablets only (header.php). The drawer has no fixed bottom row. */
 .bms-acct-phone { display: none !important; }
@@ -112,7 +112,7 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     font-size: 10.5px; font-weight: 700; letter-spacing: .7px; text-transform: uppercase; color: var(--sb-muted);
     padding: 12px 10px 4px; list-style: none;
 }
-.bms-layout-side .bms-sb-pinempty { font-size: 12px; color: var(--sb-muted); padding: 0 10px 4px; list-style: none; }
+.bms-layout-side .bms-sb-pinempty { font-size: 12px; color: var(--sb-muted); padding: 0 10px 4px; }
 .bms-layout-side #navbarNav ul.me-auto > .nav-item > .nav-link {
     display: flex !important; align-items: center; gap: 10px; height: 36px; padding: 0 10px !important; border-radius: 9px;
     color: var(--sb-text) !important; font-size: 13.5px; font-weight: 500; white-space: nowrap; background: transparent;
@@ -157,6 +157,36 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
 .bms-layout-side #navbarNav ul.me-auto .mega-dropdown-menu .row { display: block; margin: 0; }
 .bms-layout-side #navbarNav ul.me-auto .mega-dropdown-menu .mega-column { width: 100%; max-width: none; padding: 0; flex: none; border: 0; }
 .bms-layout-side .bms-sb-item { position: relative; display: block; }
+
+/* ── one menu at a time (bms-sidebar.js) ─────────────────────────────────
+   .bms-ws-all = every menu is shown to choose from; .bms-ws-one = only the chosen menu's pages.
+   Folded to icons has neither: every menu keeps its icon, as before. */
+.bms-layout-side .bms-ws-bar { flex: 0 0 auto; padding: 0 14px 8px; }
+.bms-layout-side:not(.bms-ws-all, .bms-ws-one) .bms-ws-bar, .bms-layout-side.bms-sb-searching .bms-ws-bar { display: none; }
+.bms-layout-side .bms-ws-bar button { font-family: inherit; cursor: pointer; }
+.bms-layout-side .bms-ws-bar button:focus-visible, .bms-layout-side .bms-part-h:focus-visible { outline: 2px solid var(--sb-blue); outline-offset: 2px; }
+.bms-ws-one #navbarNav ul.me-auto > .nav-item:not(.bms-open, .bms-sb-pinned) { display: none !important; }
+.bms-ws-one #navbarNav ul.me-auto > .nav-item.bms-open > .dropdown-toggle { display: none !important; }
+.bms-ws-all #navbarNav ul.me-auto > .nav-item > .dropdown-menu { display: none !important; }
+.bms-ws-one #navbarNav ul.me-auto > .nav-item.bms-open > .dropdown-menu { margin: 0 !important; padding: 0; border: 0; }
+.bms-ws-one #navbarNav ul.me-auto .dropdown-item { min-height: 36px; gap: 10px; font-size: 13.5px; font-weight: 500; }
+.bms-ws-one #navbarNav ul.me-auto .dropdown-item > i { display: block; font-size: 16px; width: 20px; text-align: center; color: var(--sb-muted) !important; flex: 0 0 auto; margin: 0 !important; }
+.bms-ws-one #navbarNav ul.me-auto .dropdown-item.bms-active > i { color: var(--sb-blue) !important; }
+.bms-ws-one #navbarNav ul.me-auto .dropdown-divider { display: none; }
+.bms-ws-one #navbarNav > ul.me-auto > .bms-acct-phone { display: none !important; }
+/* a long menu: its headings are buttons, one open at a time */
+:is(.bms-ws-one, .bms-ws-all) #navbarNav .bms-part:not(.is-open) { display: none !important; }
+.bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 40px; padding: 6px 14px 6px 10px; margin: 0;
+    font-size: 13.5px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--sb-text); border: 0; border-radius: 9px;
+    cursor: pointer; pointer-events: auto; user-select: none; line-height: 1.25;
+}
+.bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h::after {
+    content: ''; width: 7px; height: 7px; flex: 0 0 auto; background: none; border-right: 2px solid var(--sb-muted); border-bottom: 2px solid var(--sb-muted); transform: rotate(-45deg);
+}
+.bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h.is-open::after { transform: rotate(45deg); }
+.bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h.is-open { background: var(--sb-hover); color: var(--sb-strong); }
+.bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h:hover { background: var(--sb-hover); }
 
 /* pins and counts */
 .bms-layout-side .bms-sb-pin {
@@ -237,6 +267,36 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     body.bms-layout-side .bms-desk-pagebar .bms-sb-crumb { padding-right: 0; font-size: 12.5px; color: var(--sb-muted); flex: 1 1 auto; }
     body.bms-layout-side .bms-desk-pagebar .bms-sb-crumb b { color: var(--sb-muted); font-weight: 500; }
 
+    /* the blue button names the open menu; it opens every menu as boxes */
+    .bms-layout-side .bms-ws-back, .bms-layout-side .bms-ws-title { display: none; }
+    .bms-layout-side .bms-ws-pick {
+        display: flex; align-items: center; gap: 11px; width: 100%; min-height: 54px; padding: 7px 14px 7px 9px;
+        border: 0; border-radius: 12px; background: var(--sb-active); color: #fff; text-align: left;
+    }
+    .bms-layout-side .bms-ws-pick:hover { background: #0a52bd; }
+    .bms-layout-side .bms-ws-pick > i:first-child { width: 38px; height: 38px; border-radius: 9px; background: rgba(255, 255, 255, .16); display: grid; place-items: center; font-size: 18px; flex: 0 0 auto; }
+    .bms-layout-side .bms-ws-pick > span { min-width: 0; flex: 1 1 auto; }
+    .bms-layout-side .bms-ws-pick b { display: block; font-size: 15px; font-weight: 700; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; }
+    .bms-layout-side .bms-ws-pick small { display: block; font-size: 11.5px; color: #dbe7ff; }
+    .bms-layout-side .bms-ws-pick > i:last-child { font-size: 13px; }
+    .bms-layout-side.bms-ws-all #navbarNav > ul.navbar-nav.me-auto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; align-content: start; padding: 2px 14px 14px; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item { margin: 0; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item:not(.bms-sb-pinned) > .nav-link {
+        position: relative; flex-direction: column; justify-content: center; gap: 7px; height: 78px; padding: 6px 2px !important;
+        border: 1px solid var(--sb-line); border-radius: 11px; font-size: 11.5px; font-weight: 600; line-height: 1.15; text-align: center; white-space: normal; overflow-wrap: anywhere;
+    }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item:not(.bms-sb-pinned) > .nav-link > i { font-size: 21px; width: auto; color: var(--sb-blue); }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item:not(.bms-sb-pinned) > .nav-link:hover { background: var(--sb-active-bg); border-color: #b6ccfe; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item.bms-open:not(.bms-sb-pinned) > .nav-link { background: var(--sb-active) !important; border-color: var(--sb-active); color: #fff !important; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item.bms-open:not(.bms-sb-pinned) > .nav-link > i { color: #fff; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item > .dropdown-toggle::after { display: none; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item:not(.bms-sb-pinned) > .nav-link > .bms-sb-pin { display: none; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item:not(.bms-sb-pinned) > .bms-sb-pin { top: 4px; right: 4px; transform: none; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item > .dropdown-toggle > .bms-sb-dot { position: absolute; top: 8px; right: 8px; margin: 0; }
+    .bms-layout-side .bms-sb-alltitle { display: none; }
+    /* pinned pages: under the menus or under the open menu's pages */
+    .bms-layout-side:is(.bms-ws-one, .bms-ws-all) #navbarNav ul.me-auto > :is(.bms-sb-pintitle, .bms-sb-pinned) { order: 5; grid-column: 1 / -1; }
+
     /* folded to icons */
     .bms-side-folded #navbarNav { width: var(--sb-rail); overflow: visible; }
     .bms-side-folded .bms-sb-head { flex-direction: column; padding: 12px 0 8px; gap: 8px; }
@@ -294,6 +354,23 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     }
     .bms-layout-side #navbarNav ul.me-auto .dropdown-menu > li > .dropdown-header::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sb-line); }
     .bms-layout-side #navbarNav ul.me-auto .dropdown-menu > li:first-child > .dropdown-header { padding-top: 6px; }
+    /* phone: "← All menus", then the menu's name; without a chosen menu the list of menus starts at once */
+    .bms-layout-side .bms-ws-pick { display: none; }
+    .bms-layout-side.bms-ws-all .bms-ws-bar { display: none; }
+    .bms-layout-side .bms-ws-back {
+        display: flex; align-items: center; gap: 10px; width: 100%; min-height: 44px; padding: 0 14px; border: 1px solid #b6ccfe; border-radius: 10px;
+        background: #fff; color: var(--sb-active); font-size: 14.5px; font-weight: 600; text-align: left;
+    }
+    .bms-layout-side .bms-ws-back:active { background: var(--sb-active-bg); }
+    .bms-layout-side .bms-ws-title { display: flex; align-items: center; gap: 11px; padding: 14px 2px 2px; }
+    .bms-layout-side .bms-ws-title > i { width: 36px; height: 36px; border-radius: 9px; background: var(--sb-blue); color: #fff; display: grid; place-items: center; font-size: 17px; flex: 0 0 auto; }
+    .bms-layout-side .bms-ws-title > b { font-size: 17px; font-weight: 700; color: var(--sb-strong); }
+    .bms-ws-one #navbarNav ul.me-auto > :is(.bms-sb-pintitle, .bms-sb-pinned, .bms-sb-alltitle) { display: none !important; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item > .nav-link { height: 46px; font-size: 14.5px; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item.bms-open > .dropdown-toggle { background: transparent; color: var(--sb-text) !important; }
+    .bms-ws-all #navbarNav ul.me-auto > .nav-item.bms-open > .dropdown-toggle::after { transform: rotate(-45deg); }
+    .bms-ws-one #navbarNav ul.me-auto .dropdown-item { min-height: 44px; font-size: 14.5px; }
+    .bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h { min-height: 46px; font-size: 14.5px; padding: 6px 14px 6px 10px !important; }
     /* no fixed account row in the drawer: language and Logout are the last rows of the scrolling menu (header.php .bms-acct-phone) */
     .bms-layout-side .bms-nav-account { display: none !important; }
     .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-lang > .nav-link { width: 100%; border: 0; background: transparent; text-align: left; }

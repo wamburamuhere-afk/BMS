@@ -1,5 +1,16 @@
 # BMS Changelog
 
+## 2026-12-22 — Smart BMS: side menu and phone menu show one menu at a time
+
+Only the side menu (computers of companies that chose "Side menu") and the phone/tablet drawer. The header menu on computers, the phone's blue top (logo, name, date, menu button, EN, Logout) and Smart POS are unchanged. No page, permission, form, report or database change.
+
+- `assets/js/bms-sidebar.js`: choose a menu and only its pages show. On a phone "← All menus" goes back; on a computer a blue button names the open menu and opens all menus as boxes. The Dashboard starts with every menu; any other page starts at its own menu; a page that is not in the menu stays on the menu used last in that tab. Menus with more than 10 pages and two or more headings (Finance, Operations, Reports) open one heading at a time. Pinned pages sit with the list of menus, and on computers also under the open menu. The old side-menu sections (Overview, Sell, Buy & stock…) are gone: menus keep the header's own order.
+- `assets/css/bms-sidebar.css`: styles for the above. Folded to icons works as before.
+- `header.php`: the three new words go to the script; the section list is removed. `lang/sw.php`: All menus, Change menu, Choose a menu. `core/nav_menu.php`: comment only.
+- `tests/test_sidebar_nav_cli.php`: updated for one menu at a time.
+
+---
+
 ## 2026-12-21 — PHP 8.5 deprecation warnings (Sentry)
 
 - `header.php`: the signed-in name falls back to the username, then to "User", so it is never null when the user row is missing or every name column is empty (dashboard "Welcome back", top-bar name).
