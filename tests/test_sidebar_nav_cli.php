@@ -151,6 +151,27 @@ foreach (['.bms-ws-one #navbarNav ul.me-auto > .nav-item:not(.bms-open, .bms-sb-
           '.bms-layout-side.bms-ws-all #navbarNav > ul.navbar-nav.me-auto { display: grid;' => 'computers show the menus as boxes'] as $n => $what) ok(strpos($css, $n) !== false, "CSS: $what");
 ok(strpos($top, 'bms-ws-') === false && strpos($pos, 'bms-ws-') === false, 'the page itself carries no new menu markup (header menu on computers and Smart POS unchanged)');
 
+ok(strpos($top, 'class="bms-pb-title"') !== false && strpos($side, 'class="bms-pb-title"') !== false && strpos($pos, 'bms-pb-title') === false,
+   'phones: a place for the menu name beside the menu button (Smart POS has none)');
+ok(strpos($js, "document.querySelector('.bms-pb-title')") !== false && strpos($css, '.bms-layout-side .bms-pb-title {') !== false, 'the name is filled in and styled');
+
+head('2b. Inside a project');
+$pv = (string)file_get_contents("$root/app/bms/operations/project_view.php");
+ok(preg_match('/data-nav-group="projects"/', $side) === 1 || get_setting('enable_projects') != '1', 'the Projects menu carries the name the project menu is built on');
+$row = substr($pv, (int)strpos($pv, 'id="projectWorkspaceTabs"'), (int)strpos($pv, 'id="projectWorkspaceContent"') - (int)strpos($pv, 'id="projectWorkspaceTabs"'));
+preg_match_all('/<button class="(?:dropdown-item|nav-link)[^>]*>/', $row, $btns);
+$orphans = [];
+foreach ($btns[0] as $b) {
+    if (strpos($b, 'data-bs-toggle="dropdown"') !== false || strpos($b, 'generateFinancialReport') !== false || strpos($b, 'generateBudgetReport') !== false) continue;
+    $ids = preg_match('/data-pane="([^"]+)"/', $b, $m) ? explode(' ', $m[1]) : (preg_match('/data-bs-target="#([^"]+)"/', $b, $m) ? [$m[1]] : []);
+    foreach ($ids ?: ['?'] as $id) if (strpos($pv, 'id="' . $id . '" role="tabpanel"') === false) $orphans[] = $b;
+}
+ok(count($btns[0]) > 40 && !$orphans, 'every entry of the project page row names the part of the page it opens' . ($orphans ? ': ' . $orphans[0] : ''));
+ok(strpos($js, 'e.src.click();') !== false, "the side menu presses the page's own button (same loading, same rights)");
+ok(strpos($css, '.bms-layout-side.bms-in-project:not(.bms-side-folded) .bms-pj-tabs { display: none !important; }') !== false, 'the page row hides only with the side menu, and returns when it is folded to icons');
+ok(strpos($top, 'bms-in-project') === false && strpos($pos, 'bms-in-project') === false && strpos($pos, 'bms-sidebar.js') === false, 'top bar pages and Smart POS print none of it');
+ok(strpos($js, 'a menu that is one page') === false, 'a menu with one page (Projects) shows itself, not the menu used before');
+
 head('3. Limited role: still exactly its own pages');
 $grants = ['quotations', 'invoices', 'customers', 'leaves', 'employees', 'expenses'];
 $sideL = renderHeader(false, $grants, false, 'side'); $topL = renderHeader(false, $grants, false, 'top');

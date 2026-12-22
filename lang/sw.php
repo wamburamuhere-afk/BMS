@@ -18218,6 +18218,8 @@ return [
     'All menus' => 'Menyu zote',
     'Change menu' => 'Badilisha menyu',
     'Choose a menu' => 'Chagua menyu',
+    'All projects' => 'Miradi yote',
+    'Project menu' => 'Menyu ya mradi',
     'Pin to the top' => 'Bandika juu',
     'Unpin' => 'Ondoa kubandika',
     'No page matches.' => 'Hakuna ukurasa unaolingana.',

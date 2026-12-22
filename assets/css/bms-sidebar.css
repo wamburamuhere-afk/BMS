@@ -188,6 +188,34 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
 .bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h.is-open { background: var(--sb-hover); color: var(--sb-strong); }
 .bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h:hover { background: var(--sb-hover); }
 
+/* ── inside a project: its sections, then one section's pages (bms-sidebar.js 7b) ──
+   The page's tab row hides only while this menu can be used: always on a phone, and on a desktop unless folded to icons. */
+.bms-pj { display: none; }
+.bms-layout-side.bms-in-project.bms-ws-one #navbarNav ul.me-auto > .nav-item.bms-open > :is(.nav-link, .bms-sb-pin) { display: none !important; }
+.bms-layout-side.bms-in-project.bms-ws-one .bms-pj { display: block; }
+.bms-layout-side.bms-in-project:not(.bms-side-folded) .bms-pj-tabs { display: none !important; }
+.bms-pj .bms-pj-top { display: flex; justify-content: space-between; gap: 6px; }
+.bms-pj :is(.bms-pj-row, .bms-pj-back) {
+    display: flex; align-items: center; gap: 10px; min-height: 38px; padding: 5px 10px; border: 0; border-radius: 9px; background: transparent;
+    color: var(--sb-text); font: inherit; font-size: 13.5px; font-weight: 500; line-height: 1.25; text-align: left; text-decoration: none; cursor: pointer;
+}
+.bms-pj .bms-pj-row { width: 100%; }
+.bms-pj .bms-pj-row > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.bms-pj .bms-pj-row > i:first-child { font-size: 16px; width: 20px; text-align: center; color: var(--sb-muted); flex: 0 0 auto; }
+.bms-pj .bms-pj-row > i:last-child { font-size: 12px; color: var(--sb-muted); flex: 0 0 auto; }
+.bms-pj .bms-pj-row:hover { background: var(--sb-hover); }
+.bms-pj .bms-pj-row.bms-active { background: var(--sb-active-bg); color: var(--sb-active); font-weight: 600; }
+.bms-pj .bms-pj-row.bms-active > i:first-child { color: var(--sb-blue); }
+.bms-pj .bms-pj-back { color: var(--sb-active); font-weight: 600; }
+.bms-pj .bms-pj-back:hover { background: var(--sb-active-bg); }
+.bms-pj .bms-pj-menus { display: none; }
+.bms-pj :is(.bms-pj-row, .bms-pj-back):focus-visible { outline: 2px solid var(--sb-blue); outline-offset: -2px; }
+.bms-pj .bms-pj-card { margin: 4px 0 8px; padding: 10px 12px; min-height: 58px; border-radius: 10px; background: #f1f5f9; }
+.bms-pj .bms-pj-card > b { display: block; margin-bottom: 5px; font-size: 14px; font-weight: 700; line-height: 1.3; color: var(--sb-strong); overflow-wrap: anywhere; }
+.bms-pj .bms-pj-title { display: flex; align-items: center; gap: 10px; padding: 8px 6px; }
+.bms-pj .bms-pj-title > i { width: 32px; height: 32px; border-radius: 8px; background: var(--sb-blue); color: #fff; display: grid; place-items: center; font-size: 16px; flex: 0 0 auto; }
+.bms-pj .bms-pj-title > b { font-size: 15px; font-weight: 700; color: var(--sb-strong); }
+
 /* pins and counts */
 .bms-layout-side .bms-sb-pin {
     position: absolute; top: 50%; right: 4px; transform: translateY(-50%); width: 24px; height: 24px; padding: 0;
@@ -371,6 +399,11 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     .bms-ws-all #navbarNav ul.me-auto > .nav-item.bms-open > .dropdown-toggle::after { transform: rotate(-45deg); }
     .bms-ws-one #navbarNav ul.me-auto .dropdown-item { min-height: 44px; font-size: 14.5px; }
     .bms-layout-side.bms-ws-one #navbarNav ul.me-auto .dropdown-menu .bms-part-h { min-height: 46px; font-size: 14.5px; padding: 6px 14px 6px 10px !important; }
+    /* inside a project the project's own menu has its way back */
+    .bms-layout-side.bms-in-project .bms-ws-bar { display: none; }
+    .bms-layout-side.bms-in-project .bms-pj-tabs { display: none !important; }
+    .bms-pj .bms-pj-menus { display: flex; }
+    .bms-pj :is(.bms-pj-row, .bms-pj-back) { min-height: 46px; font-size: 14.5px; }
     /* no fixed account row in the drawer: language and Logout are the last rows of the scrolling menu (header.php .bms-acct-phone) */
     .bms-layout-side .bms-nav-account { display: none !important; }
     .bms-layout-side #navbarNav ul.me-auto > .nav-item.bms-acct-lang > .nav-link { width: 100%; border: 0; background: transparent; text-align: left; }
@@ -401,6 +434,10 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     body.bms-layout-side .top-header .date-location-box { display: flex !important; }
     body.bms-layout-side .bms-phone-bar { display: block; background: #0d6efd; padding: 4px 0; }
     /* its ☰, EN/SW and Logout buttons are styled in header.php (shared with the Smart POS phone row) */
+    body.bms-layout-side .bms-pb-title {
+        flex: 1 1 0; min-width: 0; margin: 0 8px; color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
 
     /* Top row tidy-up (2026-12-13): the logo never shrinks or gets cut; date and location sit stacked on the right. */
     body.bms-layout-side .top-header > .container-fluid { min-height: 44px; }

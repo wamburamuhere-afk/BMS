@@ -1,5 +1,22 @@
 # BMS Changelog
 
+## 2026-12-22 — Smart BMS: inside a project the side menu is the project's menu
+
+- `assets/js/bms-sidebar.js`, `assets/css/bms-sidebar.css`: on the project page the side menu (and the phone menu) shows the project's name and its own sections; a section such as Sales shows only its own pages, with "Project menu" to go back and "All projects" to leave. Each entry presses the page's own button, so content, loading and permissions are unchanged. The page's row of tabs is hidden only while this menu is shown; it stays for the header menu on computers and when the side menu is folded to icons.
+- `assets/js/bms-sidebar.js`: Projects (and any menu with one page) now shows itself at the side instead of the menu used before.
+- `app/bms/operations/project_view.php`: the Scope and Reports entries carry `data-pane` (the part of the page they open). No visible change.
+- `header.php`, `lang/sw.php`: the words "All projects" and "Project menu".
+- `tests/test_sidebar_nav_cli.php`: checks for it. Smart POS is unchanged.
+
+---
+
+## 2026-12-22 — Smart BMS phones: menu name beside the menu button
+
+- `header.php`, `assets/js/bms-sidebar.js`, `assets/css/bms-sidebar.css`: the blue row shows the open page's menu (Sales, Finance, …) beside the menu button, as in the approved design. Nothing shows on the Dashboard. A long name ends with "…". Colours, buttons and sizes are unchanged; Smart POS is unchanged.
+- `tests/test_sidebar_nav_cli.php`: checks for it.
+
+---
+
 ## 2026-12-22 — Superadmin tenants list: "Last Active" counts web use, not only sign-in
 
 Any user's web sign-in already updated a company's Last Active (admin or not), but working in BMS afterwards did not, so a company whose staff stayed signed in looked idle. No change to sign-in, permissions, alerts or the database.

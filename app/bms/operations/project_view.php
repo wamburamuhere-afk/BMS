@@ -933,10 +933,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <i class="bi bi-compass"></i> <?= t('Scope') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Original Scope') ?></button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> <?= t('Revised Scopes') ?></button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> <?= t('Variation Scope') ?></button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> <?= t('Additional Scopes') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-original" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Original Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-revised" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> <?= t('Revised Scopes') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-variation scope-variation-history" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> <?= t('Variation Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-additional" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> <?= t('Additional Scopes') ?></button></li>
                             </ul>
                         </li>
                         <li class="d-none"><button id="trigger-scope-original" data-bs-toggle="tab" data-bs-target="#scope-original" type="button"></button></li>
@@ -973,8 +973,8 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <i class="bi bi-graph-up"></i> <?= t('Reports') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0" style="min-width:200px;">
-                                <li><button class="dropdown-item py-2" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> <?= t('Project Milestones') ?></button></li>
-                                <li><button class="dropdown-item py-2" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> <?= t('Reporting') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="milestones" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> <?= t('Project Milestones') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="reporting" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> <?= t('Reporting') ?></button></li>
                             </ul>
                         </li>
                         <li class="d-none"><button id="trigger-milestones" data-bs-toggle="tab" data-bs-target="#milestones" type="button"></button></li>
@@ -1001,10 +1001,10 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 <i class="bi bi-compass"></i> <?= t('Scope') ?>
                             </button>
                             <ul class="dropdown-menu shadow border-0">
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Original Scope') ?></button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> <?= t('Revised Scopes') ?></button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> <?= t('Variation Scope') ?></button></li>
-                                <li><button class="dropdown-item py-2" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> <?= t('Additional Scopes') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-original" onclick="openScopeTab('original')"><i class="bi bi-file-earmark-text me-2"></i> <?= t('Original Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-revised" onclick="openScopeTab('revised')"><i class="bi bi-pencil-square me-2"></i> <?= t('Revised Scopes') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-variation scope-variation-history" onclick="openScopeTab('variation')"><i class="bi bi-layers me-2 text-warning"></i> <?= t('Variation Scope') ?></button></li>
+                                <li><button class="dropdown-item py-2" data-pane="scope-additional" onclick="openScopeTab('additional')"><i class="bi bi-plus-square me-2 text-success"></i> <?= t('Additional Scopes') ?></button></li>
                             </ul>
                         </li>
                         <li class="d-none"><button id="trigger-scope-original" data-bs-toggle="tab" data-bs-target="#scope-original" type="button"></button></li>
@@ -1112,9 +1112,9 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                             </button>
                             <ul class="dropdown-menu shadow border-0" style="min-width: 220px;">
                                 <li class="dropdown-header text-uppercase small fw-bold text-primary opacity-75"><?= t('Project Progress Report') ?></li>
-                                <li><button class="dropdown-item py-2 ps-4" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> <?= t('Project Milestones') ?></button></li>
-                                <li><button class="dropdown-item py-2 ps-4" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> <?= t('Reporting') ?></button></li>
-                                <li><button class="dropdown-item py-2 ps-4" onclick="openPerformanceTab()"><i class="bi bi-speedometer2 me-2 text-success"></i> <?= t('Reports') ?></button></li>
+                                <li><button class="dropdown-item py-2 ps-4" data-pane="milestones" onclick="openMilestonesTab()"><i class="bi bi-flag me-2 text-primary"></i> <?= t('Project Milestones') ?></button></li>
+                                <li><button class="dropdown-item py-2 ps-4" data-pane="reporting" onclick="openReportingTab()"><i class="bi bi-pencil-square me-2 text-info"></i> <?= t('Reporting') ?></button></li>
+                                <li><button class="dropdown-item py-2 ps-4" data-pane="performance" onclick="openPerformanceTab()"><i class="bi bi-speedometer2 me-2 text-success"></i> <?= t('Reports') ?></button></li>
 <?php
                                 // Hidden for now (2026-12-13): the Financial Summary and Budget Analysis
                                 // reports are not ready yet. Set this to true to show them again; the
