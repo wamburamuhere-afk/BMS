@@ -930,22 +930,6 @@ function exportExcel() {
        otherwise render a duplicate here. */
     .bms-print-footer { display: none !important; }
 
-    /* Footer on ONE line (2026-12-22): "This document was Printed by ... on ..."
-       and "Powered By BJP Technologies ..." side by side, not stacked, same
-       wording, size and colours. z-index keeps it drawn above the table so it
-       shows on every page (the stacked footer had none). */
-    .print-footer {
-        display: flex !important;
-        flex-direction: row !important;
-        flex-wrap: nowrap !important;
-        justify-content: center !important;
-        align-items: flex-end !important;
-        white-space: nowrap !important;
-        z-index: 9999 !important;
-    }
-    .print-footer p { display: inline !important; white-space: nowrap !important; }
-    .print-footer p.brand::before { content: "|"; color: #adb5bd; font-weight: 400; margin: 0 5px; }
-
     body { background: white !important; padding: 0 !important; }
     .invoice-dashboard { background: white !important; padding: 0 !important; }
 
