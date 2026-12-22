@@ -171,11 +171,6 @@ $chartSvg = function (array $chart) use ($e, $chartColors): string {
         @page { size: A4; margin: 10mm 8mm 14mm 8mm; }   /* orientation: the print dialog's Layout */
         @media print { .toolbar { display: none !important; } body { padding: 0; } }
         @media (max-width: 700px) { .header { flex-direction: column; } .title-box { text-align: left; width: 100%; } .summary { grid-template-columns: repeat(2, 1fr); } }
-        /* The footer on ONE line, as on the other printed documents: "Printed by … | Powered By …" */
-        .print-footer { flex-direction: row !important; flex-wrap: nowrap !important; justify-content: center !important; align-items: flex-end !important; white-space: nowrap !important; }
-        .print-footer p { display: inline !important; white-space: nowrap !important; }
-        .print-footer p.brand::before { content: "|"; color: #adb5bd; font-weight: 400; margin: 0 5px; }
-        @media print { .print-footer { z-index: 9999 !important; } }
     </style>
     <?php require_once ROOT_DIR . '/includes/print_footer_css.php'; ?>
 </head>

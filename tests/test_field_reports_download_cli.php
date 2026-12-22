@@ -49,9 +49,9 @@ ok(strpos($page, 'id="btnDownloadReport" data-frs="download"') !== false, 'visit
 $kit = $src('includes/field_reports/report_share.php');
 ok(strpos($kit, 'd.cards.forEach') !== false && strpos($kit, 'd.summary') === false, 'PDF: the five cards (no old 7-box summary)');
 ok(strpos($kit, 'function drawChart(') !== false && strpos($kit, 'drawChart(doc, d.chart') !== false, 'PDF: the per-staff chart');
-ok(strpos($kit, "sep = '|'") !== false, 'PDF: footer on one line ("Printed by … | Powered By …")');
+ok(strpos($kit, "sep = '|'") === false && strpos($kit, "doc.text(c(d.brand), W / 2, H - 6, { align: 'center' });") !== false, 'PDF: the standard two-line footer ("Printed by …", then "Powered By …" under it)');
 $pp = $src('app/bms/field_reports/field_report_print.php');
-ok(strpos($pp, 'flex-direction: row !important') !== false && strpos($pp, '.print-footer p.brand::before { content: "|";') !== false, 'print page: footer on one line');
+ok(strpos($pp, 'flex-direction: row !important') === false && strpos($pp, 'p.brand::before') === false && strpos($pp, "print_footer_css.php") !== false, 'print page: the standard two-line footer (shared print_footer_css.php, no one-line override)');
 $sw = require $root . '/lang/sw.php';
 foreach (['Download report', 'Joined (count)', 'Customers visited', 'Follow-ups done', 'Customers visited, joined and follow-ups by staff', 'No visits or follow-ups for this period.'] as $k)
     ok(!empty($sw[$k]), "sw has '$k'");

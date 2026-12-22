@@ -269,16 +269,13 @@ if (!function_exists('frRenderShareKit')) {
         for (let p = 1; p <= pages; p++) {
             doc.setPage(p);
             doc.setDrawColor(222, 226, 230); doc.setLineWidth(0.2); doc.line(M, H - 13, W - M, H - 13);
-            // ONE line, as on the other printed documents: "Printed by … | Powered By …"
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(7);
-            const f1 = c(d.footer), sep = '|', f2 = c(d.brand), sg = 1.8;   // sg: space around the "|" (mm)
-            const fw = doc.getTextWidth(f1) + 2 * sg + doc.getTextWidth(sep) + doc.getTextWidth(f2);
-            let fx = W / 2 - fw / 2;
-            doc.setTextColor(73, 80, 87); doc.text(f1, fx, H - 7); fx += doc.getTextWidth(f1) + sg;
-            doc.setTextColor(173, 181, 189); doc.text(sep, fx, H - 7); fx += doc.getTextWidth(sep) + sg;
-            doc.setTextColor(...blue); doc.text(f2, fx, H - 7);
-            doc.setTextColor(73, 80, 87);
-            doc.text(c(d.labels.page + ' ' + p + ' ' + d.labels.of + ' ' + pages), W - M, H - 7, { align: 'right' });
+            // The standard two lines: "This document was Printed by …", then "Powered By …" under it
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(73, 80, 87);
+            doc.text(doc.splitTextToSize(c(d.footer), IW - 40), W / 2, H - 9.5, { align: 'center' });
+            doc.setFontSize(6.5); doc.setTextColor(...blue);
+            doc.text(c(d.brand), W / 2, H - 6, { align: 'center' });
+            doc.setFontSize(7); doc.setTextColor(73, 80, 87);
+            doc.text(c(d.labels.page + ' ' + p + ' ' + d.labels.of + ' ' + pages), W - M, H - 6, { align: 'right' });
         }
         return doc.output('blob');
     }
