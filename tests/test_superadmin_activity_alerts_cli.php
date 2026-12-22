@@ -54,6 +54,8 @@ foreach (['core/tenant_activity_alerts.php', 'core/superadmin_notifications.php'
 }
 check(str_contains(file_get_contents("$root/actions/login.php"), "taaMarkActive(\$__tenantId, 'web')"), 'web sign-in uses taaMarkActive');
 check(str_contains(file_get_contents("$root/core/mobile_auth.php"), "taaMarkActive(\$tid, 'app')"), 'app sign-in / use uses taaMarkActive');
+check(str_contains(file_get_contents("$root/header.php"), "taaMarkActive(\$__taaTenantId, 'web')")
+      && str_contains(file_get_contents("$root/header.php"), "taa_web_last_stamp"), 'web page use stamps Last Active, throttled');
 check(str_contains(file_get_contents("$root/api/cron/trial_enforcement.php"), 'runTenantActivityAlerts()'), 'daily cron runs the scan');
 check(str_contains(file_get_contents("$root/core/superadmin_ui.php"), "/actions/superadmin_activity_scan.php"), 'superadmin pages beacon the scan');
 $enum = (string)$c->query("SELECT COLUMN_TYPE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'superadmin_notifications' AND COLUMN_NAME = 'type'")->fetchColumn();
