@@ -74,7 +74,7 @@ try {
         t('Access Level'),
         t('Uploaded By'),
         t('Uploaded At')
-    ]);
+    ], escape: '\\');
     
     // CSV Data
     foreach ($records as $record) {
@@ -89,7 +89,7 @@ try {
             ucfirst($record['access_level']),
             $record['uploaded_by_name'] ?? t('System'),
             $record['uploaded_at']
-        ]);
+        ], escape: '\\');
     }
     
     fclose($output);

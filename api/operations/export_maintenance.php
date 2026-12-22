@@ -36,10 +36,10 @@ try {
     header('Content-Disposition: attachment; filename="' . $filename . '"');
     
     $output = fopen('php://output', 'w');
-    fputcsv($output, [t('Asset Name'), t('Asset Code'), t('Date'), t('Type'), t('Performed By'), t('Cost'), t('Status'), t('Description')]);
+    fputcsv($output, [t('Asset Name'), t('Asset Code'), t('Date'), t('Type'), t('Performed By'), t('Cost'), t('Status'), t('Description')], escape: '\\');
     
     foreach ($logs as $log) {
-        fputcsv($output, $log);
+        fputcsv($output, $log, escape: '\\');
     }
     fclose($output);
     exit;

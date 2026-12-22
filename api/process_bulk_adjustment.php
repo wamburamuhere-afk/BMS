@@ -43,7 +43,7 @@ try {
         rewind($handle);
     }
     
-    $headers = fgetcsv($handle);
+    $headers = fgetcsv($handle, escape: '\\');
     if (!$headers) {
         throw new Exception(t('Empty or invalid CSV file'));
     }
@@ -56,7 +56,7 @@ try {
     $failed_count = 0;
     $errors = [];
 
-    while (($row = fgetcsv($handle)) !== false) {
+    while (($row = fgetcsv($handle, escape: '\\')) !== false) {
         if (empty(array_filter($row))) continue; // Skip empty rows
         
         $processed++;

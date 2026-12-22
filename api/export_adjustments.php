@@ -30,7 +30,7 @@ try {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, ['Date', 'Reference #', 'SKU', t('Product Name'), wLabel('Warehouse', 'Shop'), 'Location', 'Type', 'Quantity', 'Unit', 'Unit Cost', t('Total Value'), 'Reason', t('Adjusted By'), 'Notes']);
+    fputcsv($output, ['Date', 'Reference #', 'SKU', t('Product Name'), wLabel('Warehouse', 'Shop'), 'Location', 'Type', 'Quantity', 'Unit', 'Unit Cost', t('Total Value'), 'Reason', t('Adjusted By'), 'Notes'], escape: '\\');
 
     // Build query
     $query = "
@@ -118,7 +118,7 @@ try {
     $stmt->execute();
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        fputcsv($output, $row);
+        fputcsv($output, $row, escape: '\\');
     }
 
     fclose($output);

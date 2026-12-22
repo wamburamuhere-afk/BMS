@@ -62,10 +62,11 @@ if (!$user) {
 }
 
 // Set initial form values
-$username = $user['username'];
-$email = $user['email'];
-$first_name = $user['first_name'];
-$last_name = $user['last_name'];
+// Nullable columns — cast so null never reaches htmlspecialchars() below.
+$username = (string)($user['username'] ?? '');
+$email = (string)($user['email'] ?? '');
+$first_name = (string)($user['first_name'] ?? '');
+$last_name = (string)($user['last_name'] ?? '');
 $role_id = $user['role_id'];
 $current_role_name = $user['role_name'];
 // Tier 4 D24 — current ESS link + its display name (nullable column)
@@ -214,7 +215,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <li class="breadcrumb-item active" aria-current="page"><?= t('Edit User') ?></li>
                 </ol>
             </nav>
-            <h2><i class="bi bi-person-gear"></i> <?= t('Edit User:') ?> <?php echo htmlspecialchars($user['username']); ?></h2>
+            <h2><i class="bi bi-person-gear"></i> <?= t('Edit User:') ?> <?php echo htmlspecialchars((string)($user['username'] ?? '')); ?></h2>
             <p class="text-muted"><?= t('Edit user information and permissions') ?></p>
         </div>
     </div>

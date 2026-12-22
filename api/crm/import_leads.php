@@ -64,7 +64,7 @@ $col_map = [
 ];
 
 $handle = fopen($_FILES['csv_file']['tmp_name'], 'r');
-$headers = fgetcsv($handle);
+$headers = fgetcsv($handle, escape: '\\');
 if (!$headers) { fclose($handle); echo json_encode(['success' => false, 'message' => t('Could not read CSV headers')]); exit; }
 
 // If no mapping provided yet, return headers for mapping step
@@ -83,7 +83,7 @@ $getCol = function(array $row, int $idx, string $default = ''): string {
     return ($idx >= 0 && isset($row[$idx])) ? trim($row[$idx]) : $default;
 };
 
-while (($row = fgetcsv($handle)) !== false) {
+while (($row = fgetcsv($handle, escape: '\\')) !== false) {
     $row_num++;
     $first_name = $getCol($row, $col_map['first_name']);
     $company    = $getCol($row, $col_map['company_name']);

@@ -43,35 +43,35 @@ $asAt       = strtoupper(date('j F Y', strtotime($pe)));
 
 // Statutory layout: asset classes ACROSS the columns, movement lines DOWN the
 // rows. Disposals shown as negatives so each section reads as a running total.
-fputcsv($out, ['SCHEDULE OF PROPERTY, PLANT AND EQUIPMENT AS AT ' . $asAt . ' (' . ucfirst($area) . ' area, ' . bmsCompanyCurrency() . ')']);
-fputcsv($out, []);
+fputcsv($out, ['SCHEDULE OF PROPERTY, PLANT AND EQUIPMENT AS AT ' . $asAt . ' (' . ucfirst($area) . ' area, ' . bmsCompanyCurrency() . ')'], escape: '\\');
+fputcsv($out, [], escape: '\\');
 
 // Header: TZS | each Category | TOTAL.
 $header = [bmsCompanyCurrency()];
 foreach ($rows as $r) $header[] = $r['category'] . ($r['is_depreciable'] ? '' : ' (Land)');
 $header[] = 'TOTAL';
-fputcsv($out, $header);
+fputcsv($out, $header, escape: '\\');
 
 $emit = function ($label, $key, $negate = false) use ($out, $rows, $totals) {
     $line = [$label];
     foreach ($rows as $r) $line[] = round($negate ? -$r[$key] : $r[$key], 2) + 0; // +0 avoids "-0"
     $line[] = round($negate ? -$totals[$key] : $totals[$key], 2) + 0;
-    fputcsv($out, $line);
+    fputcsv($out, $line, escape: '\\');
 };
 
-fputcsv($out, ['COST']);
+fputcsv($out, ['COST'], escape: '\\');
 $emit('At ' . $openLabel,        'cost_opening');
 $emit('Additions ' . $yearLabel, 'cost_additions');
 $emit('Disposal',                'cost_disposals', true);
 $emit('At ' . $closeLabel,       'cost_closing');
 
-fputcsv($out, ['DEPRECIATION']);
+fputcsv($out, ['DEPRECIATION'], escape: '\\');
 $emit('At ' . $openLabel,           'dep_opening');
 $emit(t('Charges for the Year'),       'dep_charge');
 $emit(t('Less Acc Depr on Disposal'),  'dep_disposal', true);
 $emit('At ' . $closeLabel,          'dep_closing');
 
-fputcsv($out, ['NET BOOK VALUE']);
+fputcsv($out, ['NET BOOK VALUE'], escape: '\\');
 $emit('At ' . $closeLabel, 'nbv');
 
 fclose($out);

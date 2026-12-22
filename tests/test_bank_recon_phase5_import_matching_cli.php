@@ -112,8 +112,8 @@ $testDate = '2026-01-20';
 function writeCsvFixture(array $rows, array $headers = ['transaction_date','value_date','description','reference','transaction_type','amount','balance_after','category','counterparty_name','counterparty_account']): string {
     $path = tempnam(sys_get_temp_dir(), 'bankstmt_');
     $fh = fopen($path, 'w');
-    fputcsv($fh, $headers);
-    foreach ($rows as $r) fputcsv($fh, $r);
+    fputcsv($fh, $headers, escape: '\\');
+    foreach ($rows as $r) fputcsv($fh, $r, escape: '\\');
     fclose($fh);
     return $path;
 }

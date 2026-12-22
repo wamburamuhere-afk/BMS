@@ -35,7 +35,7 @@ $output = fopen('php://output', 'w');
 fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
 
 // Add headers
-fputcsv($output, ['Date', 'Reference', 'Description', t('Total Debits'), t('Total Credits'), 'Status', t('Created By')]);
+fputcsv($output, ['Date', 'Reference', 'Description', t('Total Debits'), t('Total Credits'), 'Status', t('Created By')], escape: '\\');
 
 // Add data
 foreach ($journals as $row) {
@@ -47,7 +47,7 @@ foreach ($journals as $row) {
         number_format($row['total_credits'], 2, '.', ''),
         ucfirst($row['status']),
         $row['created_by_name']
-    ]);
+    ], escape: '\\');
 }
 
 fclose($output);

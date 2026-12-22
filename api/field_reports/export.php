@@ -26,16 +26,16 @@ logActivity($pdo, (int)$_SESSION['user_id'], 'Export field report', "Exported fi
 
 $out = fopen('php://output', 'w');
 fwrite($out, "\xEF\xBB\xBF"); // BOM so Excel reads UTF-8
-fputcsv($out, [getSetting('company_name', 'BMS')]);
-fputcsv($out, [t('CUSTOMER VISITS REPORT')]);
-fputcsv($out, [t('Staff') . ': ' . $subject]);
-fputcsv($out, [t('Date') . ': ' . frRangeLabel($from, $to, $lang)]);
-fputcsv($out, []);
-foreach (frReportSummary(frStats($visits)) as $label => $value) fputcsv($out, [$label, $value]);
-fputcsv($out, []);
-fputcsv($out, array_values($columns));
+fputcsv($out, [getSetting('company_name', 'BMS')], escape: '\\');
+fputcsv($out, [t('CUSTOMER VISITS REPORT')], escape: '\\');
+fputcsv($out, [t('Staff') . ': ' . $subject], escape: '\\');
+fputcsv($out, [t('Date') . ': ' . frRangeLabel($from, $to, $lang)], escape: '\\');
+fputcsv($out, [], escape: '\\');
+foreach (frReportSummary(frStats($visits)) as $label => $value) fputcsv($out, [$label, $value], escape: '\\');
+fputcsv($out, [], escape: '\\');
+fputcsv($out, array_values($columns), escape: '\\');
 // Typed text starting with = + - @ would run as a formula in Excel.
 $safe = fn($c) => preg_match('/^[=+\-@\t\r]/', (string)$c) ? "'" . $c : $c;
-foreach ($rows as $r) fputcsv($out, array_map($safe, array_values($r)));
-if (!$rows) fputcsv($out, [t('No visits recorded for this period.')]);
+foreach ($rows as $r) fputcsv($out, array_map($safe, array_values($r)), escape: '\\');
+if (!$rows) fputcsv($out, [t('No visits recorded for this period.')], escape: '\\');
 fclose($out);

@@ -51,7 +51,7 @@ if (!function_exists('piColumns')) {
         $fh = fopen('php://temp', 'r+');
         fwrite($fh, $raw);
         rewind($fh);
-        $header = fgetcsv($fh, 0, $sep);
+        $header = fgetcsv($fh, 0, $sep, escape: '\\');
         $header = array_map(fn($h) => strtolower(trim((string)$h)), $header ?: []);
         foreach (['product_name', 'cost_price', 'selling_price'] as $need) {
             if (!in_array($need, $header, true)) {
@@ -61,7 +61,7 @@ if (!function_exists('piColumns')) {
         }
         $rows = [];
         $line = 1;
-        while (($cells = fgetcsv($fh, 0, $sep)) !== false) {
+        while (($cells = fgetcsv($fh, 0, $sep, escape: '\\')) !== false) {
             $line++;
             if (count(array_filter($cells, fn($c) => trim((string)$c) !== '')) === 0) continue; // blank line
             $row = ['line' => $line];

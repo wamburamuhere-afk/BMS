@@ -21,7 +21,11 @@ $stmt = $pdo->prepare("SELECT username, first_name, last_name FROM users WHERE u
 $stmt->execute([$_SESSION['user_id']]);
 $user = $stmt->fetch();
 $username = trim(($user['first_name'] ?? '') . ' ' . ($user['last_name'] ?? ''));
-if (empty($username)) $username = $user['username'];
+if ($username === '') $username = trim((string)($user['username'] ?? ''));
+// users.username is nullable and the row can be missing (e.g. a user deleted
+// while still signed in), so never leave $username null — PHP 8.1+ warns when
+// null reaches htmlspecialchars() (dashboard greeting, top-bar name).
+if ($username === '') $username = t('User');
 
 // Get user role information — include is_admin flag (column may not exist on older DBs)
 try {

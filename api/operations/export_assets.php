@@ -35,10 +35,10 @@ try {
     $output = fopen('php://output', 'w');
     
     // Header
-    fputcsv($output, [t('Asset Code'), t('Asset Name'), t('Category'), t('Location'), t('Purchase Date'), t('Cost'), t('Status'), t('Description')]);
+    fputcsv($output, [t('Asset Code'), t('Asset Name'), t('Category'), t('Location'), t('Purchase Date'), t('Cost'), t('Status'), t('Description')], escape: '\\');
     
     foreach ($assets as $asset) {
-        fputcsv($output, $asset);
+        fputcsv($output, $asset, escape: '\\');
     }
     
     fclose($output);

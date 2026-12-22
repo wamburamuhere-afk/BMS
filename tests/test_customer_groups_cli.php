@@ -218,8 +218,8 @@ $importCsv = function (array $rows, string $action, bool $skip = false) use ($ro
     $hdr = ['supplier_name', 'company_name', 'contact_person', 'contact_title', 'email', 'phone', 'mobile', 'fax', 'website', 'address', 'city',
             'state', 'country', 'postal_code', 'tax_id', 'vat_number', 'payment_terms', 'currency', 'bank_name', 'bank_account', 'bank_address', 'description', 'status'];
     $csv = tempnam(sys_get_temp_dir(), 'bms_imp');
-    $fh = fopen($csv, 'w'); fputcsv($fh, $hdr);
-    foreach ($rows as $row) fputcsv($fh, array_map(fn($h) => $row[$h] ?? '', $hdr));
+    $fh = fopen($csv, 'w'); fputcsv($fh, $hdr, escape: '\\');
+    foreach ($rows as $row) fputcsv($fh, array_map(fn($h) => $row[$h] ?? '', $hdr), escape: '\\');
     fclose($fh);
     $stub = <<<'PHP'
 <?php
