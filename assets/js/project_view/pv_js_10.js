@@ -228,7 +228,7 @@ function unlockPhase(rowId) {
 function renderReviewContent(tasks) {
     let html = `
         <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
+            <table class="table table-hover align-middle mb-0 pv-review-table">
                 <thead class="bg-light">
                     <tr>
                         <th class="text-center" style="width: 60px;">S/NO</th>
@@ -250,7 +250,7 @@ function renderReviewContent(tasks) {
                                 data-level="${level}"
                                 style="${level === 0 ? 'font-weight: 800; background-color: #f8f9ff;' : 'font-weight: 400;'}">
                                 <td class="text-center fw-bold review-id-cell text-dark">-</td>
-                                <td style="padding-left: ${level * 40 + 20}px !important;">
+                                <td class="pv-review-task-cell" style="--pv-level: ${level};">
                                     <div class="d-flex align-items-center">
                                         <button class="btn btn-sm p-0 border-0 me-1 toggle-review-subtasks" 
                                                 onclick="toggleReviewSubtasks(${t.id})" 
@@ -260,9 +260,9 @@ function renderReviewContent(tasks) {
                                         <span style="${level === 0 ? 'text-transform: uppercase;' : 'color: #666;'}">${t.task_name}</span>
                                     </div>
                                 </td>
-                                <td class="text-center">${t.duration_days} days</td>
-                                <td class="text-center">${new Date(t.start_date).toLocaleDateString('en-GB', f)}</td>
-                                <td class="text-center">${new Date(t.finish_date).toLocaleDateString('en-GB', f)}</td>
+                                <td class="text-center pv-review-nowrap">${t.duration_days} days</td>
+                                <td class="text-center pv-review-date">${new Date(t.start_date).toLocaleDateString('en-GB', f).replace(/^(\S+ \S+)/, '<span class="pv-review-dm">$1</span>')}</td>
+                                <td class="text-center pv-review-date">${new Date(t.finish_date).toLocaleDateString('en-GB', f).replace(/^(\S+ \S+)/, '<span class="pv-review-dm">$1</span>')}</td>
                             </tr>
                         `;
                     }).join('')}
