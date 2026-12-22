@@ -104,3 +104,34 @@ head('Existing proportional column widths untouched (already correct before this
 str_contains($src, 'inv_print_widths')
     ? ok('the existing content-proportional column-width scheme is unchanged')
     : bad('the existing column-width scheme was unexpectedly removed');
+
+head('2026-12-22: Project column only when a printed invoice has one; Portrait fit; Type max two lines; date-range header');
+(!str_contains($src, "t('Generated on:')"))
+    ? ok('the "Generated on" line is gone from the print header')
+    : bad('the "Generated on" line is still in the print header');
+str_contains($src, 'id="invPrintPeriod"')
+    ? ok('the print header has the invoice date-range line')
+    : bad('the invoice date-range line is missing from the print header');
+(preg_match('/fFrom\s*\|\|\s*dates\[0\]/', $src) === 1 && preg_match('/fTo\s*\|\|\s*dates\[dates\.length - 1\]/', $src) === 1)
+    ? ok('the range uses the filtered From/To, else the earliest/latest printed invoice date')
+    : bad('the range no longer falls back from the filter to the printed invoice dates');
+str_contains($src, "window.addEventListener('beforeprint', invPreparePrint);")
+    ? ok('the print is prepared on the browser\'s own print too (Ctrl+P)')
+    : bad('invPreparePrint is not run before the browser\'s own print');
+(preg_match('/anyProject\s*=\s*rows\.some\(/', $src) === 1 && str_contains($src, "toggleClass('inv-print-no-project', !anyProject)"))
+    ? ok('Project column is hidden in print when no printed invoice has a project')
+    : bad('the Project column is no longer hidden when no printed invoice has a project');
+str_contains($src, '#invoicesTable.inv-print-no-project .inv-col-project { display: none !important; }')
+    ? ok('the hidden Project cells are removed from the printed table')
+    : bad('the Project cells are not hidden by the no-project print class');
+preg_match('/\$inv_print_widths = \$enable_projects\s*\?\s*\[([^\]]*)\]\s*\/\/[^\n]*\n\s*:\s*\[([^\]]*)\][^\n]*\n.*?\$inv_print_widths_no_project = \[([^\]]*)\]/s', $src, $wm);
+$sum = function ($list) { $t = 0; foreach (explode(',', $list) as $part) { $part = trim($part); if ($part === '') continue; $v = strpos($part, '=>') !== false ? trim(explode('=>', $part)[1]) : $part; $t += (int)$v; } return $t; };
+($wm && $sum($wm[1]) === 100 && $sum($wm[2]) === 100 && $sum($wm[3]) === 100)
+    ? ok('all three printed column-width sets sum to 100% (fits Portrait)')
+    : bad('a printed column-width set no longer sums to 100% — columns may spill off the page');
+str_contains($src, '#invoicesTable td.inv-col-balance > div { min-width: 0 !important; }')
+    ? ok('Balance progress block drops its 100px screen min-width in print')
+    : bad('Balance block still keeps its screen min-width in print — can spill off a Portrait page');
+(preg_match('/td\.inv-col-type \.badge\s*\{[^}]*-webkit-line-clamp:\s*2;/s', $src) === 1)
+    ? ok('Type badge prints on one line, or two at most')
+    : bad('Type badge is no longer limited to two lines');
