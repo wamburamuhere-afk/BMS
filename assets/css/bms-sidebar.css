@@ -401,6 +401,10 @@ body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms
     body.bms-layout-side .top-header .date-location-box { display: flex !important; }
     body.bms-layout-side .bms-phone-bar { display: block; background: #0d6efd; padding: 4px 0; }
     /* its ☰, EN/SW and Logout buttons are styled in header.php (shared with the Smart POS phone row) */
+    body.bms-layout-side .bms-pb-title {
+        flex: 1 1 0; min-width: 0; margin: 0 8px; color: #fff; font-size: 1rem; font-weight: 700; line-height: 1.2;
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
 
     /* Top row tidy-up (2026-12-13): the logo never shrinks or gets cut; date and location sit stacked on the right. */
     body.bms-layout-side .top-header > .container-fluid { min-height: 44px; }

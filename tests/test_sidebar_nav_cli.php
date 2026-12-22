@@ -151,6 +151,10 @@ foreach (['.bms-ws-one #navbarNav ul.me-auto > .nav-item:not(.bms-open, .bms-sb-
           '.bms-layout-side.bms-ws-all #navbarNav > ul.navbar-nav.me-auto { display: grid;' => 'computers show the menus as boxes'] as $n => $what) ok(strpos($css, $n) !== false, "CSS: $what");
 ok(strpos($top, 'bms-ws-') === false && strpos($pos, 'bms-ws-') === false, 'the page itself carries no new menu markup (header menu on computers and Smart POS unchanged)');
 
+ok(strpos($top, 'class="bms-pb-title"') !== false && strpos($side, 'class="bms-pb-title"') !== false && strpos($pos, 'bms-pb-title') === false,
+   'phones: a place for the menu name beside the menu button (Smart POS has none)');
+ok(strpos($js, "document.querySelector('.bms-pb-title')") !== false && strpos($css, '.bms-layout-side .bms-pb-title {') !== false, 'the name is filled in and styled');
+
 head('3. Limited role: still exactly its own pages');
 $grants = ['quotations', 'invoices', 'customers', 'leaves', 'employees', 'expenses'];
 $sideL = renderHeader(false, $grants, false, 'side'); $topL = renderHeader(false, $grants, false, 'top');

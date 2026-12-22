@@ -1,5 +1,12 @@
 # BMS Changelog
 
+## 2026-12-22 — Smart BMS phones: menu name beside the menu button
+
+- `header.php`, `assets/js/bms-sidebar.js`, `assets/css/bms-sidebar.css`: the blue row shows the open page's menu (Sales, Finance, …) beside the menu button, as in the approved design. Nothing shows on the Dashboard. A long name ends with "…". Colours, buttons and sizes are unchanged; Smart POS is unchanged.
+- `tests/test_sidebar_nav_cli.php`: checks for it.
+
+---
+
 ## 2026-12-22 — Smart BMS: side menu and phone menu show one menu at a time
 
 Only the side menu (computers of companies that chose "Side menu") and the phone/tablet drawer. The header menu on computers, the phone's blue top (logo, name, date, menu button, EN, Logout) and Smart POS are unchanged. No page, permission, form, report or database change.

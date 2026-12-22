@@ -273,6 +273,11 @@
         if (hit) setTimeout(function () { try { if (hit.a.offsetParent) hit.a.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
     }
     startMenu();
+    // Phones: the name of the open page's menu, beside ☰ in the blue row. Nothing on the Dashboard or account pages.
+    // Set once, so looking through other menus in the drawer does not change it.
+    var barName = document.querySelector('.bms-pb-title');
+    var here1 = hit && groups.indexOf(hit.li) !== -1 && hit.path !== pathOf(CFG.home || '') ? hit.li : null;   // a one-page menu too
+    if (barName) barName.textContent = (chosen || here1) ? (chosen || here1).bmsName : '';
 
     // ── 8. search ──
     var q = nav.querySelector('.bms-sb-q'), results = nav.querySelector('.bms-sb-results');
