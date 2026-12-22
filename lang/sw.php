@@ -5183,6 +5183,8 @@ return [
     'Downloads the report for the dates and staff chosen below' => 'Inapakua ripoti ya tarehe na wafanyakazi uliowachagua hapa chini',
     'Joined (count)' => 'Waliojiunga',
     'Customers visited, joined and follow-ups by staff' => 'Wateja waliotembelewa, waliojiunga na ufuatiliaji kwa kila mfanyakazi',
+    'Invoiced after trial' => 'Waliotolewa ankara baada ya majaribio',
+    'Customers visited, invoiced after trial and follow-ups by staff' => 'Wateja waliotembelewa, waliotolewa ankara baada ya majaribio na ufuatiliaji kwa kila mfanyakazi',
     'Customers visited' => 'Wateja waliotembelewa',
     'Follow-ups done' => 'Ufuatiliaji uliofanyika',
     'No visits or follow-ups for this period.' => 'Hakuna ziara wala ufuatiliaji kwa kipindi hiki.',

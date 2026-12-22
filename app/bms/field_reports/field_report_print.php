@@ -21,17 +21,18 @@ logActivity($pdo, $me, 'Print field report', "Opened field report $from..$to (" 
 
 loadLanguage($lang);   // everything below is in the report's language
 // Every column for BOTH orientations; CSS shows the right set (see the <style> below).
-// The visits page's own columns (frReportPrintColumns): Joined is in the cards and the chart.
+// The visits page's own columns (frReportPrintColumns): Invoiced after trial is in the cards and the chart.
 $columns = [];
 foreach (frReportPrintColumns($from !== $to, $userId === null) as $k => $label) {
     $columns[$k] = $label;
     if ($k === 'training') $columns['given'] = t('Given');
 }
-$rows    = frReportPrintRows($visits, $columns);
-$cards   = frReportCards(frStats($visits));
+$invoiced = frInvoicedAfterTrial($pdo, $visits);   // trial clients given an invoice afterwards
+$rows    = frReportPrintRows($visits, $columns, $invoiced['visit_ids']);
+$cards   = frReportCards(frStats($visits), count($invoiced['clients']));
 $subject = frReportSubject($pdo, $userId);
-// Chart: per staff member — customers visited, joined, follow-ups done (2026-12-22).
-$chart   = frReportStaffChart($visits, frFollowUpsDone($pdo, $from, $to, $userId));
+// Chart: per staff member — customers visited, invoiced after trial, follow-ups done (2026-12-22).
+$chart   = frReportStaffChart($visits, frFollowUpsDone($pdo, $from, $to, $userId), $invoiced['by_staff']);
 $chartL  = frReportChartLabels();
 
 // Relative column widths per orientation, normalised to 100% of the columns shown in it.
@@ -65,7 +66,7 @@ $e = fn($s) => htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 
 // The chart as plain SVG (no script, no CDN): prints sharp in either orientation.
 // Horizontal bars, three per staff member, one scale; each bar carries its number.
-$chartColors = ['visited' => '#257de0', 'joined' => '#00b894', 'follow_ups' => '#f47230'];
+$chartColors = ['visited' => '#257de0', 'invoiced' => '#00b894', 'follow_ups' => '#f47230'];
 $chartSvg = function (array $chart) use ($e, $chartColors): string {
     $W = 1000; $labelW = 230; $valW = 46; $gap = 2; $top = 4;
     // Up to ~10 staff: full-size bars. More: thinner bars, so the chart stays about one page high.
@@ -75,7 +76,7 @@ $chartSvg = function (array $chart) use ($e, $chartColors): string {
     $valStyle = $barH < 10 ? ' style="font-size:' . max(6, round($barH * 1.15, 1)) . 'px"' : '';   // numbers stay apart on thin bars
     $plotW = $W - $labelW - $valW;
     $max = 1;
-    foreach ($chart as $r) $max = max($max, $r['visited'], $r['joined'], $r['follow_ups']);
+    foreach ($chart as $r) $max = max($max, $r['visited'], $r['invoiced'], $r['follow_ups']);
     $groupH = 3 * $barH + 2 * $gap;
     $H = $top + count($chart) * ($groupH + $groupGap);
     $o = '<svg class="fr-chart-svg" viewBox="0 0 ' . $W . ' ' . $H . '" width="100%" preserveAspectRatio="xMinYMin meet" role="img" xmlns="http://www.w3.org/2000/svg">';
@@ -86,7 +87,7 @@ $chartSvg = function (array $chart) use ($e, $chartColors): string {
         $o .= '<text x="' . ($labelW - 10) . '" y="' . ($y + $groupH / 2 + 5) . '" text-anchor="end" class="fr-ch-name">' . $e($name) . '</text>';
         // the axis line each group's bars start from
         $o .= '<line x1="' . $labelW . '" y1="' . ($y - 3) . '" x2="' . $labelW . '" y2="' . ($y + $groupH + 3) . '" stroke="#adb5bd" stroke-width="1"/>';
-        foreach (['visited', 'joined', 'follow_ups'] as $i => $k) {
+        foreach (['visited', 'invoiced', 'follow_ups'] as $i => $k) {
             $v = (int)$r[$k];
             $by = $y + $i * ($barH + $gap);
             $w = $v > 0 ? max(3, round($plotW * $v / $max, 1)) : 0;
@@ -127,7 +128,7 @@ $chartSvg = function (array $chart) use ($e, $chartColors): string {
         .summary div { background: #e7f0ff; border: 1px solid #b6ccfe; border-radius: 6px; padding: 6px 8px; text-align: center; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
         .summary b { display: block; font-size: 16px; color: #0d6efd; }
         .summary span { font-size: 10px; color: #1a252f; }
-        /* Per-staff chart (2026-12-22): customers visited, joined, follow-ups done */
+        /* Per-staff chart (2026-12-22): customers visited, invoiced after trial, follow-ups done */
         .fr-chart { border: 1px solid #dee2e6; border-radius: 6px; padding: 8px 10px 4px; margin-bottom: 14px; break-inside: avoid; page-break-inside: avoid; }
         .fr-chart h3 { font-size: 12px; color: #1a252f; margin-bottom: 4px; }
         .fr-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 10.5px; margin-bottom: 6px; }
@@ -228,7 +229,7 @@ $chartSvg = function (array $chart) use ($e, $chartColors): string {
 <div class="fr-chart">
     <h3><?= $e($chartL['title']) ?></h3>
     <div class="fr-legend">
-        <?php foreach (['visited', 'joined', 'follow_ups'] as $k): ?>
+        <?php foreach (['visited', 'invoiced', 'follow_ups'] as $k): ?>
         <span><i style="background:<?= $chartColors[$k] ?>"></i><?= $e($chartL[$k]) ?></span>
         <?php endforeach; ?>
     </div>
