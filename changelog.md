@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-22 — Superadmin tenants list: "Last Active" counts web use, not only sign-in
+
+Any user's web sign-in already updated a company's Last Active (admin or not), but working in BMS afterwards did not, so a company whose staff stayed signed in looked idle. No change to sign-in, permissions, alerts or the database.
+
+- `header.php`: every signed-in page load stamps the company's Last Active (control DB `tenants.last_active_at`, via `taaMarkActive()`), at most once per 15 minutes per session, the same throttle the mobile app uses. No-op in single-tenant mode; never blocks the page.
+- `tests/test_superadmin_activity_alerts_cli.php`: checks that web page use stamps Last Active with the throttle.
+
+---
+
 ## 2026-12-22 — Smart BMS: side menu and phone menu show one menu at a time
 
 Only the side menu (computers of companies that chose "Side menu") and the phone/tablet drawer. The header menu on computers, the phone's blue top (logo, name, date, menu button, EN, Logout) and Smart POS are unchanged. No page, permission, form, report or database change.

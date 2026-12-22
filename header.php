@@ -115,6 +115,26 @@ if (!empty($_SESSION['user_id'])) {
     }
 }
 
+// Superadmin "Last Active" (control DB tenants.last_active_at). Web sign-in
+// stamps it in actions/login.php, but someone who stays signed in and keeps
+// working never signed in again, so the company looked idle. Page use now
+// counts too, at most once per 15 minutes per session — the same throttle the
+// mobile app uses (core/mobile_auth.php). Same guards as actions/login.php: a
+// no-op in single-tenant mode, and never blocks the page.
+if (!empty($_SESSION['user_id']) && function_exists('bmsCurrentTenantId')
+    && (time() - (int)($_SESSION['taa_web_last_stamp'] ?? 0)) >= 900) {
+    $_SESSION['taa_web_last_stamp'] = time();
+    try {
+        $__taaTenantId = bmsCurrentTenantId();
+        if ($__taaTenantId !== null && function_exists('getControlPdo')) {
+            require_once __DIR__ . '/core/tenant_activity_alerts.php';
+            taaMarkActive($__taaTenantId, 'web');
+        }
+    } catch (Throwable $e) {
+        error_log('last_active_at page-use update failed: ' . $e->getMessage());
+    }
+}
+
 // Login History — precise location (one-shot, consent-based). Only ask the
 // browser once per session: check here whether THIS session's row already has
 // a fix, and skip emitting the JS entirely if so, rather than relying only on
