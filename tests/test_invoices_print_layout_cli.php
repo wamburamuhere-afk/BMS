@@ -135,3 +135,12 @@ str_contains($src, '#invoicesTable td.inv-col-balance > div { min-width: 0 !impo
 (preg_match('/td\.inv-col-type \.badge\s*\{[^}]*-webkit-line-clamp:\s*2;/s', $src) === 1)
     ? ok('Type badge prints on one line, or two at most')
     : bad('Type badge is no longer limited to two lines');
+
+head('2026-12-22: print footer on one line, always drawn above the table');
+(preg_match('/\.print-footer\s*\{[^}]*flex-direction:\s*row\s*!important;[^}]*z-index:\s*9999\s*!important;/s', $src) === 1)
+    ? ok('the shared footer prints its two parts side by side, above the table')
+    : bad('the print footer is stacked again or has no z-index');
+str_contains($src, '.print-footer p { display: inline !important; white-space: nowrap !important; }')
+    ? ok('footer text stays on one line')
+    : bad('footer text may wrap onto a second line');
+
