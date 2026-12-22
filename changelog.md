@@ -1,5 +1,16 @@
 # BMS Changelog
 
+## 2026-12-22 — Field reports: footer back on two lines
+
+PR 2974 (Customer Visits report download) was built while the one-line footer was in develop and added its own one-line footer, which PR 2977 didn't cover. It is now the standard two lines again: "This document was Printed by … on …", with "Powered By BJP Technologies © …, All Rights Reserved" under it, in the earlier colour and size.
+
+- `app/bms/field_reports/field_report_print.php`: removed the page's one-line footer override; the shared `includes/print_footer_css.php` footer (two lines, drawn above the page when printing) applies.
+- `includes/field_reports/report_share.php`: the downloaded PDF draws the footer on two lines again, exactly as before PR 2974.
+- `tests/test_field_reports_download_cli.php`: checks the two-line footer.
+- Checked the rest of develop (including the new tenants PDF from PR 2979, already two lines): no other one-line footer is left.
+
+---
+
 ## 2026-12-22 — Super admin: download the tenants list as a PDF
 
 - `app/superadmin/tenants.php`: a **Download PDF** button beside CSV. The PDF lists exactly the tenants the page shows: the status, industry, country and size filters and the search box all apply, across every page of the table, in the table's order. The heading names the filters used.
