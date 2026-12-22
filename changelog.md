@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-22 — Invoices list print: footer on one line
+
+- `app/bms/invoice/invoices.php`: the printed list's footer shows "This document was Printed by … on …" and "Powered By BJP Technologies © …, All Rights Reserved" side by side on one line instead of two, with the same wording, size and colours. It is also drawn above the table (z-index), so a page's content can't cover it.
+- Only the Invoices list print changes; the shared footer (`includes/print_footer_*.php`) and every other page are unchanged.
+- `tests/test_invoices_print_layout_cli.php`: checks for it.
+
+---
+
 ## 2026-12-22 — Service Sales Report: Paid and Unpaid per service, cleaner print
 
 - `api/account/get_service_sales_report.php`: each service now has Paid and Unpaid. Payments are kept per invoice, so each invoice line takes its invoice's paid share (paid_amount / grand_total, held between 0 and 1) of its net revenue; POS sales use their payments (or payment_status = paid) and POS returns count as settled. Paid + Unpaid = Net Revenue. Paid is to date. The summary and the top-services chart data carry Paid and Unpaid too. Every other figure is unchanged.
