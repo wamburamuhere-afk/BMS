@@ -10,6 +10,13 @@
  * one "Not linked" row instead of disappearing.
  *
  * Net revenue = quantity x price - line discount, before VAT.
+ *
+ * Paid / unpaid (2026-12-22): payments are recorded against a whole invoice
+ * (invoices.paid_amount, kept by core/invoice_payments.php), not per line. Each
+ * line gets its invoice's paid share (paid_amount / grand_total, 0..1) applied
+ * to its net revenue, so paid + unpaid = net revenue for every service. POS
+ * sales use their payments (pos_sale_payments, or payment_status = 'paid');
+ * POS returns count as settled. Paid is to date, not only within the period.
  */
 require_once __DIR__ . '/../../roots.php';
 require_once __DIR__ . '/../../core/permissions.php';
@@ -48,6 +55,12 @@ try {
     $invSql = implode(' AND ', $invWhere) . ($project_id === null ? scopeFilterSqlNullable('project', 'i') : '') . scopeFilterSqlNullable('warehouse', 'i');
     $hasLineDiscount = (bool)$pdo->query("SHOW COLUMNS FROM invoice_items LIKE 'discount_amount'")->fetch();
     $invDisc = $hasLineDiscount ? 'COALESCE(ii.discount_amount, 0)' : '0';
+    $invPaidFrac = "CASE WHEN COALESCE(i.grand_total, 0) <= 0 THEN 1
+                         ELSE LEAST(GREATEST(COALESCE(i.paid_amount, 0) / i.grand_total, 0), 1) END";
+    $posHasPayTable = (bool)$pdo->query("SHOW TABLES LIKE 'pos_sale_payments'")->fetch();
+    $posPaidSum  = $posHasPayTable ? "COALESCE((SELECT SUM(psp.amount) FROM pos_sale_payments psp WHERE psp.sale_id = ps.sale_id), 0)" : "0";
+    $posPaidFrac = "CASE WHEN ps.is_return_sale = 1 OR ps.payment_status = 'paid' OR COALESCE(ps.grand_total, 0) <= 0 THEN 1
+                         ELSE LEAST(GREATEST($posPaidSum / ps.grand_total, 0), 1) END";
 
     $posWhere  = ["DATE(ps.sale_date) BETWEEN ? AND ?", "ps.invoice_id IS NULL", "p.is_service = 1",
                   "((ps.is_return_sale = 0 AND ps.sale_status IN ('completed','partially_refunded','refunded'))
@@ -62,7 +75,7 @@ try {
         $parts[] = "SELECT 'invoice' AS src, i.invoice_id AS doc_id, i.invoice_date AS doc_date, i.customer_id,
                            COALESCE(ii.product_id, 0) AS product_id, CONVERT(ii.product_name USING utf8mb4) COLLATE utf8mb4_unicode_ci AS line_name,
                            ii.quantity AS qty, ii.quantity * ii.unit_price AS gross, $invDisc AS discount,
-                           COALESCE(ii.tax_amount, 0) AS vat
+                           COALESCE(ii.tax_amount, 0) AS vat, $invPaidFrac AS paid_frac
                       FROM invoice_items ii
                       JOIN invoices i ON i.invoice_id = ii.invoice_id
                       LEFT JOIN products p ON p.product_id = ii.product_id
@@ -75,7 +88,8 @@ try {
                            CASE WHEN ps.is_return_sale = 1 THEN -psi.quantity ELSE psi.quantity END AS qty,
                            CASE WHEN ps.is_return_sale = 1 THEN -1 ELSE 1 END * psi.quantity * psi.unit_price AS gross,
                            CASE WHEN ps.is_return_sale = 1 THEN -1 ELSE 1 END * COALESCE(psi.discount_amount, 0) AS discount,
-                           CASE WHEN ps.is_return_sale = 1 THEN -1 ELSE 1 END * COALESCE(psi.tax_amount, 0) AS vat
+                           CASE WHEN ps.is_return_sale = 1 THEN -1 ELSE 1 END * COALESCE(psi.tax_amount, 0) AS vat,
+                           $posPaidFrac AS paid_frac
                       FROM pos_sale_items psi
                       JOIN pos_sales ps ON ps.sale_id = psi.sale_id
                       JOIN products p ON p.product_id = psi.product_id
@@ -100,7 +114,8 @@ try {
                COUNT(DISTINCT CONCAT(l.src, ':', l.doc_id)) AS documents,
                COUNT(DISTINCT l.customer_id) AS customers,
                SUM(l.qty) AS qty, SUM(l.gross) AS gross, SUM(l.discount) AS discount,
-               SUM(l.gross - l.discount) AS net, SUM(l.vat) AS vat, MAX(l.doc_date) AS last_sold
+               SUM(l.gross - l.discount) AS net, SUM((l.gross - l.discount) * l.paid_frac) AS paid,
+               SUM(l.vat) AS vat, MAX(l.doc_date) AS last_sold
           FROM $lines l
           $catJoin
           $catWhere
@@ -113,7 +128,8 @@ try {
 
     $totalNet = array_sum(array_map(fn($r) => (float)$r['net'], $rows));
     foreach ($rows as &$r) {
-        foreach (['qty', 'gross', 'discount', 'net', 'vat'] as $k) $r[$k] = round((float)$r[$k], 2);
+        foreach (['qty', 'gross', 'discount', 'net', 'paid', 'vat'] as $k) $r[$k] = round((float)$r[$k], 2);
+        $r['unpaid']     = round($r['net'] - $r['paid'], 2);
         $r['product_id'] = (int)$r['product_id'];
         $r['documents']  = (int)$r['documents'];
         $r['customers']  = (int)$r['customers'];
@@ -126,7 +142,8 @@ try {
     // ── summary (one pass over the same lines) ──────────────────────────
     $sm = $pdo->prepare("
         SELECT COUNT(DISTINCT CONCAT(l.src, ':', l.doc_id)) AS documents, COUNT(DISTINCT l.customer_id) AS customers,
-               COALESCE(SUM(l.gross - l.discount), 0) AS net, COALESCE(SUM(l.vat), 0) AS vat, COALESCE(SUM(l.discount), 0) AS discount
+               COALESCE(SUM(l.gross - l.discount), 0) AS net, COALESCE(SUM((l.gross - l.discount) * l.paid_frac), 0) AS paid,
+               COALESCE(SUM(l.vat), 0) AS vat, COALESCE(SUM(l.discount), 0) AS discount
           FROM $lines l $catJoin $catWhere");
     $sm->execute(array_merge($params, $catParams));
     $sum = $sm->fetch(PDO::FETCH_ASSOC) ?: [];
@@ -199,6 +216,8 @@ try {
         'success' => true,
         'summary' => [
             'net_revenue'  => round((float)($sum['net'] ?? 0), 2),
+            'paid'         => round((float)($sum['paid'] ?? 0), 2),
+            'unpaid'       => round((float)($sum['net'] ?? 0) - (float)($sum['paid'] ?? 0), 2),
             'vat'          => round((float)($sum['vat'] ?? 0), 2),
             'discount'     => round((float)($sum['discount'] ?? 0), 2),
             'documents'    => (int)($sum['documents'] ?? 0),
@@ -207,7 +226,7 @@ try {
             'top_service'  => $top ? ['name' => $top['name'], 'net' => $top['net']] : null,
         ],
         'charts' => [
-            'top_services' => array_map(fn($r) => ['name' => $r['name'], 'net' => $r['net']], array_slice($rows, 0, 10)),
+            'top_services' => array_map(fn($r) => ['name' => $r['name'], 'net' => $r['net'], 'paid' => $r['paid'], 'unpaid' => $r['unpaid']], array_slice($rows, 0, 10)),
             'trend'        => $trend,
             'by_category'  => array_map(fn($k, $v) => ['label' => $k, 'value' => round($v, 2)], array_keys($byCat), array_values($byCat)),
             'conversion'   => array_slice($conversion, 0, 10),

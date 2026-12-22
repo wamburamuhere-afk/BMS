@@ -5394,6 +5394,9 @@ return [
     'Quoted' => 'Iliyonukuliwa',
     'Conversion %' => 'Ufanisi %',
     'Not linked to a service' => 'Haijaunganishwa na huduma',
+    'Services Invoiced: Paid vs Unpaid' => 'Huduma Zilizotozwa Ankara: Zilizolipwa dhidi ya Zisizolipwa',
+    'top 10 by net revenue' => '10 za juu kwa mapato halisi',
+    'Paid is what customers have paid to date on those invoices, shared across their services; Unpaid is the rest of the net revenue.' => 'Iliyolipwa ni kiasi wateja walicholipa hadi sasa kwenye ankara hizo, kikigawanywa kwa huduma zake; Isiyolipwa ni kinachobaki cha mapato halisi.',
 
     'Products and Services' => 'Bidhaa na Huduma',
     'Products only' => 'Bidhaa pekee',
