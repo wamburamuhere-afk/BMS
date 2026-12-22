@@ -4,6 +4,7 @@
  *   one menu   : choose a menu (Sales, Finance, …) and only its pages show. A blue button on a computer and
  *                "← All menus" on a phone bring the menus back, in the top bar's own order
  *   headings   : a long menu (Finance, Operations, Reports) opens one of its headings at a time
+ *   project    : inside a project the side shows that project's own sections (the page's tab row moves here)
  *   search     : filters every page in the menu (Ctrl/⌘ K)
  *   pins       : ☆ on a page keeps it under "Pinned" — per person, this browser; only pages still in the menu show
  *   counts     : red numbers from header.php (window.BMS_SIDE.counts); clicking one opens exactly those rows
@@ -255,19 +256,124 @@
     pick.addEventListener('click', function () { if (picking && chosen) { picking = false; showMenu(); } else allMenus(); });
     back.addEventListener('click', function () { allMenus(); var a = chosen && chosen.querySelector(':scope > .nav-link'); if (a) a.focus({ preventScroll: true }); });
 
+    // ── 7b. inside a project ──
+    // The project page's own tab row (#projectWorkspaceTabs) is shown here: first its sections, then only the pages of
+    // the chosen section. Every entry clicks the page's own button, so what opens, what loads and who sees it is
+    // decided by that page alone. The tab row itself is hidden by the CSS while this menu is on the screen.
+    var project = (function () {
+        var tabs = document.getElementById('projectWorkspaceTabs');
+        var li = groups.filter(function (g) { return g.getAttribute('data-nav-group') === 'projects'; })[0];
+        if (!tabs || !li) return null;
+        function iconOf(node) {
+            var i = node.querySelector('i'), c = i ? [].filter.call(i.classList, function (x) { return x.indexOf('bi-') === 0; })[0] : '';
+            return 'bi ' + (!c || c === 'bi-file-invoice-dollar' ? 'bi-inbox' : c);       // that name is not in the icon set
+        }
+        function entry(node) {
+            return { src: node, name: txt(node), icon: iconOf(node), panes: (node.getAttribute('data-pane') || (node.getAttribute('data-bs-target') || '').slice(1)).split(' ') };
+        }
+        var secs = [];
+        [].forEach.call(tabs.children, function (item) {
+            var b = item.querySelector(':scope > .nav-link'), menu = item.querySelector(':scope > .dropdown-menu');
+            if (!b) return;                                                              // the page's hidden helper buttons
+            var s = entry(b);
+            s.pages = menu ? [].map.call(menu.querySelectorAll('.dropdown-item'), entry) : null;
+            secs.push(s);
+        });
+        if (!secs.length) return null;
+
+        var box = el('div', 'bms-pj'), rows = [], level = null;                          // level = the open section, null = all sections
+        li.appendChild(box);
+        tabs.parentElement.classList.add('bms-pj-tabs');
+        body.classList.add('bms-in-project');
+        function icon(cls) { var i = el('i', cls); i.setAttribute('aria-hidden', 'true'); return i; }
+        function row(cls, ic, name, fn, href) {
+            var b = el(href ? 'a' : 'button', cls);
+            if (href) b.href = href; else b.type = 'button';
+            b.appendChild(icon(ic)); b.appendChild(el('span', '', name));
+            if (fn) b.addEventListener('click', fn);
+            return b;
+        }
+        function current() {
+            var p = document.querySelector('#projectWorkspaceContent > .tab-pane.active'), id = p ? p.id : '', r = {};
+            secs.forEach(function (s) { (s.pages || [s]).forEach(function (e) { if (id && !r.page && e.panes.indexOf(id) !== -1) { r.page = e; r.sec = s; } }); });
+            return r;
+        }
+        function mark() {
+            var c = current();
+            rows.forEach(function (r) {
+                var on = r.of === c.page || r.of === c.sec;
+                r.el.classList.toggle('bms-active', !!on);
+                if (on) r.el.setAttribute('aria-current', 'true'); else r.el.removeAttribute('aria-current');
+            });
+            var t = document.querySelector('.bms-desk-title'), cr = document.querySelector('.bms-sb-crumb');
+            if (t && c.page) t.textContent = c.page.name;
+            if (cr && c.page) {
+                cr.textContent = '';
+                cr.appendChild(el('span', '', li.bmsName)); cr.appendChild(icon('bi bi-chevron-right'));
+                cr.appendChild(el('b', '', c.sec.name));
+            }
+        }
+        function openPage(e) {
+            e.src.click();
+            var top = function () { window.scrollTo(0, 0); };
+            top();
+            if (!desktop.matches) { setDrawer(false); setTimeout(top, 180); }            // closing the drawer goes Back, which restores the old scroll
+        }
+        // the project's name and status, copied from the page (it loads them a moment later)
+        var card = el('div', 'bms-pj-card'), cName = el('b'), cBadge = el('span');
+        card.appendChild(cName); card.appendChild(cBadge);
+        var pName = document.getElementById('projectNameDisplay'), pBadge = document.getElementById('projectStatusBadge');
+        function fillCard() {
+            cName.textContent = txt(pName); cName.title = cName.textContent;
+            cBadge.textContent = txt(pBadge); cBadge.className = pBadge ? pBadge.className : '';
+        }
+        fillCard();
+        [pName, pBadge].forEach(function (n) { if (n) new MutationObserver(fillCard).observe(n, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['class'] }); });
+
+        function draw(sec) {
+            level = sec; rows = []; box.textContent = '';
+            if (!sec) {
+                var top = el('div', 'bms-pj-top'), home = li.querySelector(':scope > .nav-link');
+                top.appendChild(row('bms-pj-back', 'bi bi-arrow-left', T.allProjects || 'All projects', null, home.href));
+                top.appendChild(row('bms-pj-back bms-pj-menus', 'bi bi-grid', T.allMenus || 'All menus', function () { back.click(); }));
+                box.appendChild(top); box.appendChild(card);
+                secs.forEach(function (s) {
+                    var b = row('bms-pj-row', s.icon, s.name, function () { if (s.pages) { draw(s); list.scrollTop = 0; box.querySelector('.bms-pj-back').focus({ preventScroll: true }); } else openPage(s); });
+                    if (s.pages) b.appendChild(icon('bi bi-chevron-right'));
+                    rows.push({ el: b, of: s }); box.appendChild(b);
+                });
+            } else {
+                box.appendChild(card);
+                box.appendChild(row('bms-pj-back', 'bi bi-arrow-left', T.projectMenu || 'Project menu', function () {
+                    draw(null); rows.forEach(function (r) { if (r.of === sec) r.el.focus({ preventScroll: true }); });
+                }));
+                var h = el('div', 'bms-pj-title'); h.appendChild(icon(sec.icon)); h.appendChild(el('b', '', sec.name)); box.appendChild(h);
+                sec.pages.forEach(function (e) {
+                    var href = e.src.getAttribute('href');                               // "Create Doc" is a page of its own
+                    var b = row('bms-pj-row', e.icon, e.name, href ? null : function () { openPage(e); }, href ? e.src.href : '');
+                    rows.push({ el: b, of: e }); box.appendChild(b);
+                });
+            }
+            mark();
+        }
+        function follow() { var c = current(), s = c.sec && c.sec.pages ? c.sec : null; if (s !== level || !rows.length) draw(s); else mark(); }
+        document.addEventListener('shown.bs.tab', function (e) { if (tabs.contains(e.target)) follow(); });
+        return { li: li, follow: follow };
+    })();
+
     // Where the menu starts: the Dashboard shows every menu; any other page shows its own menu. A page that is
     // not in the menu (one invoice, a form) stays on the menu used last in this tab.
     function startMenu() {
         var atHome = !!hit && hit.path === pathOf(CFG.home || '');
         var li = null, last = '';
-        if (hit && !atHome) li = hit.li;
+        if (project) { li = project.li; project.follow(); }
+        else if (hit && !atHome) li = hit.li;
         else if (!hit) {
             try { last = sessionStorage.getItem(wsKey) || ''; } catch (e) {}
             groups.forEach(function (g) { if (last && g.getAttribute('data-nav-group') === last) li = g; });
         }
         if (li && groups.indexOf(li) === -1) li = null;                              // an account page
-        if (li && !li.querySelector(':scope > .dropdown-menu')) li = null;            // a menu that is one page
-        if (hit && li) { try { sessionStorage.setItem(wsKey, li.getAttribute('data-nav-group') || ''); } catch (e) {} }
+        if ((hit || project) && li) { try { sessionStorage.setItem(wsKey, li.getAttribute('data-nav-group') || ''); } catch (e) {} }
         chosen = li; picking = !li;
         showMenu();
         if (hit) setTimeout(function () { try { if (hit.a.offsetParent) hit.a.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
@@ -276,8 +382,7 @@
     // Phones: the name of the open page's menu, beside ☰ in the blue row. Nothing on the Dashboard or account pages.
     // Set once, so looking through other menus in the drawer does not change it.
     var barName = document.querySelector('.bms-pb-title');
-    var here1 = hit && groups.indexOf(hit.li) !== -1 && hit.path !== pathOf(CFG.home || '') ? hit.li : null;   // a one-page menu too
-    if (barName) barName.textContent = (chosen || here1) ? (chosen || here1).bmsName : '';
+    if (barName) barName.textContent = chosen ? chosen.bmsName : '';
 
     // ── 8. search ──
     var q = nav.querySelector('.bms-sb-q'), results = nav.querySelector('.bms-sb-results');

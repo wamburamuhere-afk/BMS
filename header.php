@@ -2554,6 +2554,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
             'results' => t('results'), 'none' => t('No page matches.'), 'fold' => t('Fold menu to icons'), 'unfold' => t('Open the menu'),
             'open' => t('Open them'), 'account' => t('My Account'),
             'allMenus' => t('All menus'), 'changeMenu' => t('Change menu'), 'chooseMenu' => t('Choose a menu'),
+            'allProjects' => t('All projects'), 'projectMenu' => t('Project menu'),
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     </script>
