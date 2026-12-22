@@ -61,7 +61,7 @@ if (!function_exists('bmsNavMenu')) {
 
     /**
      * ' data-nav-group="…"' while the side menu is on (header.php sets $GLOBALS['__bms_nav_side']),
-     * so assets/js/bms-sidebar.js can file each group under its section; '' otherwise, which keeps
+     * so assets/js/bms-sidebar.js can remember which menu was open; '' otherwise, which keeps
      * the top bar's markup — and Smart POS's — exactly as before.
      */
     function bmsNavGroupAttr(string $id): string

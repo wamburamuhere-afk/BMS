@@ -2548,19 +2548,11 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
         'pins'    => !empty($__bms_nav_prefs['allow_pins']),
         'counts'  => !empty($__bms_nav_prefs['show_counts']) ? bmsNavCounts($pdo) : (object)[],
         'home'    => getUrl('dashboard'),
-        'sections' => [
-            ['title' => t('Overview'),      'groups' => ['coreDropdown']],
-            ['title' => t('Sell'),          'groups' => ['salesDropdown', 'pos', 'crmDropdown', 'field_visits', 'restaurantDropdown']],
-            ['title' => t('Buy & stock'),   'groups' => ['purchasesDropdown', 'inventoryDropdown']],
-            ['title' => t('Money'),         'groups' => ['financeDropdown']],
-            ['title' => t('People & work'), 'groups' => ['operationsDropdown', 'projects', 'communicationDropdown', 'documentsDropdown']],
-            ['title' => t('Insights'),      'groups' => ['reportsDropdown']],
-            ['title' => t('System'),        'groups' => ['subscription', 'adminDropdown']],
-        ],
         'i18n' => [
-            'pinned' => t('Pinned'), 'more' => t('More'), 'pin' => t('Pin to the top'), 'unpin' => t('Unpin'),
+            'pinned' => t('Pinned'), 'pin' => t('Pin to the top'), 'unpin' => t('Unpin'),
             'results' => t('results'), 'none' => t('No page matches.'), 'fold' => t('Fold menu to icons'), 'unfold' => t('Open the menu'),
-            'pinHint' => t('Hover a page and tap ☆ to pin it here.'), 'open' => t('Open them'), 'account' => t('My Account'),
+            'open' => t('Open them'), 'account' => t('My Account'),
+            'allMenus' => t('All menus'), 'changeMenu' => t('Change menu'), 'chooseMenu' => t('Choose a menu'),
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     </script>
