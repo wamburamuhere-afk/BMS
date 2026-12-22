@@ -170,7 +170,9 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
 
         <div class="mt-3">
             <h2 style="color: #495057; font-weight: 600; text-transform: uppercase; margin: 5px 0; font-size: 16pt; letter-spacing: 2px;"><?= $payment_filter == 'paid' ? t('Payments Report') : t('Invoices Report') ?></h2>
-            <p style="color: #6c757d; margin: 0; font-size: 10pt;"><?= htmlspecialchars(t('Generated on:')) ?> <?= date('F j, Y, g:i a') ?></p>
+            <?php /* Invoice date range of the printed list (filled in just before printing, see invPreparePrint()):
+                     the From/To the user filtered by, or the earliest to latest invoice date on the printed list. */ ?>
+            <p id="invPrintPeriod" style="color: #6c757d; margin: 0; font-size: 10pt;"></p>
         </div>
         <div style="border-bottom: 3px solid #0d6efd; margin-top: 10px; margin-bottom: 20px;"></div>
     </div>
@@ -429,10 +431,10 @@ $enable_projects = projectsModuleActive() ? 1 : 0;
                             <th class="ps-4 py-3"><?= htmlspecialchars(t('Invoice #')) ?></th>
                             <th class="py-3"><?= htmlspecialchars(t('Date')) ?></th>
                             <th class="py-3"><?= htmlspecialchars(t('Customer')) ?></th>
-                            <?php if ($enable_projects): ?><th class="py-3"><?= htmlspecialchars(t('Project')) ?></th><?php endif; ?>
-                            <th class="py-3" style="width:110px;"><?= htmlspecialchars(t('Type')) ?></th>
+                            <?php if ($enable_projects): ?><th class="py-3 inv-col-project"><?= htmlspecialchars(t('Project')) ?></th><?php endif; ?>
+                            <th class="py-3 inv-col-type" style="width:110px;"><?= htmlspecialchars(t('Type')) ?></th>
                             <th class="text-end py-3"><?= htmlspecialchars(t('Amount')) ?></th>
-                            <th class="text-end py-3"><?= htmlspecialchars(t('Balance')) ?></th>
+                            <th class="text-end py-3 inv-col-balance"><?= htmlspecialchars(t('Balance')) ?></th>
                             <th class="py-3"><?= htmlspecialchars(t('Status')) ?></th>
                             <th class="text-end pe-4 py-3 d-print-none"><?= htmlspecialchars(t('Actions')) ?></th>
                         </tr>
@@ -537,12 +539,14 @@ $(document).ready(function() {
             <?php if ($enable_projects): ?>
             { 
                 data: 'project_name',
+                className: 'inv-col-project',
                 defaultContent: '-',
                 render: (data) => data ? `<span class="text-primary fw-bold" style="font-size: 0.85rem;">${caseFormatJs(data)}</span>` : '-'
             },
             <?php endif; ?>
             {
                 data: 'invoice_type',
+                className: 'inv-col-type',
                 render: (data) => {
                     const isService = data === 'Non-Inventory';
                     return `<span class="badge ${isService ? 'bg-info bg-opacity-10 text-info border border-info border-opacity-25' : 'bg-success bg-opacity-10 text-success border border-success border-opacity-25'}" style="font-size:0.65rem;">${data || <?= tj('Inventory') ?>}</span>`;
@@ -555,7 +559,7 @@ $(document).ready(function() {
             },
             {
                 data: 'balance_due',
-                className: 'text-end',
+                className: 'text-end inv-col-balance',
                 render: function(data, type, row) {
                     const total   = parseFloat(row.grand_total) || 0;
                     const paid    = parseFloat(row.paid_amount)  || 0;
@@ -682,8 +686,46 @@ function formatCurrency(v) {
     return new Intl.NumberFormat('en-TZ', { style: 'decimal', minimumFractionDigits: 2 }).format(v);
 }
 
+// Runs just before every print of the list (Print button or the browser's own Ctrl+P):
+//  - Project column: printed only when at least one printed invoice has a project.
+//  - Header: the invoice date range instead of "Generated on" -- the From/To the user
+//    filtered by, or else the earliest to latest invoice date on the printed list.
+function invFormatPrintDate(ymd) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(ymd || '');
+    if (!m) return ymd || '';
+    const d = new Date(+m[1], +m[2] - 1, +m[3]);
+    try {
+        return d.toLocaleDateString(document.documentElement.lang || 'en', { day: 'numeric', month: 'long', year: 'numeric' });
+    } catch (e) {
+        return d.toLocaleDateString('en', { day: 'numeric', month: 'long', year: 'numeric' });
+    }
+}
+function invPreparePrint() {
+    if (!$.fn.DataTable.isDataTable('#invoicesTable')) return;
+    const rows = $('#invoicesTable').DataTable().rows({ page: 'current' }).data().toArray();
+
+    <?php if ($enable_projects): ?>
+    const anyProject = rows.some(r => r && r.project_name && String(r.project_name).trim() !== '');
+    $('#invoicesTable').toggleClass('inv-print-no-project', !anyProject);
+    <?php endif; ?>
+
+    const dates = rows.map(r => String((r && r.invoice_date) || '').slice(0, 10))
+                      .filter(d => /^\d{4}-\d{2}-\d{2}$/.test(d)).sort();
+    const fFrom = ($('#filterForm [name="date_from"]').val() || '').trim();
+    const fTo   = ($('#filterForm [name="date_to"]').val() || '').trim();
+    const from  = fFrom || dates[0] || '';
+    const to    = fTo   || dates[dates.length - 1] || '';
+    let text = '';
+    if (from && to)  text = <?= tj('Period:') ?> + ' ' + invFormatPrintDate(from) + ' ' + <?= tj('to') ?> + ' ' + invFormatPrintDate(to);
+    else if (from)   text = <?= tj('From') ?> + ': ' + invFormatPrintDate(from);
+    else if (to)     text = <?= tj('To') ?> + ': ' + invFormatPrintDate(to);
+    $('#invPrintPeriod').text(text).toggle(text !== '');
+}
+window.addEventListener('beforeprint', invPreparePrint);
+
 function printInvoicesList() {
     logReportAction('Printed Invoices List', 'User printed the invoices list');
+    invPreparePrint();
     const oldTitle = document.title;
     document.title = "";
     window.print();
@@ -967,13 +1009,44 @@ function exportExcel() {
     <?php
     // Printed columns: S/NO, Invoice#, Date, Customer, [Project], Type, Amount, Balance, Status
     // (Actions + the hidden placeholder column are excluded from print via d-print-none.)
+    // Widths sum to 100 so Portrait fits the paper (Balance/Status no longer pushed off
+    // the edge); Type is wide enough for "Non-Inventory" on at most two lines.
+    // Keys = the cell's position in the row (nth-child counts hidden cells too).
     $inv_print_widths = $enable_projects
-        ? [4, 12, 10, 15, 10, 8, 12, 14, 15]   // + Project column, sums to 100
-        : [4, 14, 11, 20, 9, 14, 14, 14];       // no Project column, sums to 100
+        ? [1 => 4, 12, 10, 14, 10, 11, 14, 13, 12]   // + Project column, sums to 100
+        : [1 => 4, 14, 11, 18, 11, 15, 14, 13];       // no Project column, sums to 100
+    // Projects module on, but no printed invoice has a project: the Project
+    // cell (position 5) is hidden, the other columns share its width.
+    $inv_print_widths_no_project = [1 => 4, 14, 11, 18, 6 => 11, 15, 14, 13];
     foreach ($inv_print_widths as $i => $w):
     ?>
-    #invoicesTable th:nth-child(<?= $i + 1 ?>), #invoicesTable td:nth-child(<?= $i + 1 ?>) { width: <?= $w ?>% !important; }
+    #invoicesTable th:nth-child(<?= $i ?>), #invoicesTable td:nth-child(<?= $i ?>) { width: <?= $w ?>% !important; }
     <?php endforeach; ?>
+    <?php if ($enable_projects): ?>
+    #invoicesTable.inv-print-no-project .inv-col-project { display: none !important; }
+    <?php foreach ($inv_print_widths_no_project as $i => $w): ?>
+    #invoicesTable.inv-print-no-project th:nth-child(<?= $i ?>), #invoicesTable.inv-print-no-project td:nth-child(<?= $i ?>) { width: <?= $w ?>% !important; }
+    <?php endforeach; ?>
+    <?php endif; ?>
+
+    /* Balance: the progress block's on-screen min-width (100px) is wider than
+       the column in Portrait, which pushed the figure past the paper edge. */
+    #invoicesTable td.inv-col-balance > div { min-width: 0 !important; }
+
+    /* Type: one line, or two when the name is long -- never more. */
+    #invoicesTable td.inv-col-type .badge {
+        display: -webkit-box !important;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden !important;
+        padding: 2px 4px !important;
+        line-height: 1.25 !important;
+        text-align: center;
+    }
+
+    /* Status badge: drop the screen letter-spacing so "CANCELLED" fits one line. */
+    #invoicesTable td .badge-premium { letter-spacing: 0 !important; padding: 2px 5px !important; }
 
     .badge-premium { border: 1px solid #666 !important; color: #000 !important; background: transparent !important; }
     .d-print-none { display: none !important; }

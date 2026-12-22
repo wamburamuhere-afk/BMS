@@ -1,5 +1,17 @@
 # BMS Changelog
 
+## 2026-12-22 — Invoices list print: Project column only when used, fits Portrait, date range in the header
+
+Printing the list from the Invoices page (Print button or the browser's own print). Screen view, filters, data and totals are unchanged.
+
+- `app/bms/invoice/invoices.php`: the Project column prints only when at least one printed invoice has a project; otherwise it is left out and the other columns share its width.
+- `app/bms/invoice/invoices.php`: Portrait fits the paper. The Balance figure no longer runs past the page edge (its progress block kept a 100px screen minimum width), and the column widths were rebalanced so Type and Status fit.
+- `app/bms/invoice/invoices.php`: Type prints on one line, or two when long (e.g. "Non-" / "Inventory"), never more.
+- `app/bms/invoice/invoices.php`: the header's "Generated on: date, time" line is replaced by the invoices' date range: the From/To the user filtered by, or the earliest to latest invoice date on the printed list.
+- `tests/test_invoices_print_layout_cli.php`: checks for the above.
+
+---
+
 ## 2026-12-22 — Smart BMS: inside a project the side menu is the project's menu
 
 - `assets/js/bms-sidebar.js`, `assets/css/bms-sidebar.css`: on the project page the side menu (and the phone menu) shows the project's name and its own sections; a section such as Sales shows only its own pages, with "Project menu" to go back and "All projects" to leave. Each entry presses the page's own button, so content, loading and permissions are unchanged. The page's row of tabs is hidden only while this menu is shown; it stays for the header menu on computers and when the side menu is folded to icons.
