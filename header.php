@@ -1197,6 +1197,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
         <div class="bms-phone-bar">
             <div class="container-fluid px-4 d-flex align-items-center">
                 <button type="button" class="bms-pb-menu" data-bms-drawer="open" aria-controls="navbarNav" aria-expanded="false" title="<?= htmlspecialchars(t('Menu')) ?>" aria-label="<?= htmlspecialchars(t('Open menu')) ?>"><i class="bi bi-list"></i></button>
+                <span class="bms-pb-title"></span><?php // the open page's menu (Sales, Finance, …), filled by bms-sidebar.js ?>
                 <div class="bms-pb-right ms-auto d-flex align-items-center">
                     <?php if ($__bms_org_lang === null): ?>
                     <button type="button" class="bms-pb-btn bms-pb-lang" onclick="bmsToggleLang()" title="<?= $__bms_lang_pref === 'sw' ? t('Switch to English') : t('Badilisha lugha kuwa Kiswahili') ?>"><i class="bi bi-globe2"></i><?= strtoupper($__bms_lang_pref) ?></button>
@@ -2573,6 +2574,7 @@ try { var __f = localStorage.getItem('bms_side_folded:<?= (int)($_SESSION['user_
             'results' => t('results'), 'none' => t('No page matches.'), 'fold' => t('Fold menu to icons'), 'unfold' => t('Open the menu'),
             'open' => t('Open them'), 'account' => t('My Account'),
             'allMenus' => t('All menus'), 'changeMenu' => t('Change menu'), 'chooseMenu' => t('Choose a menu'),
+            'allProjects' => t('All projects'), 'projectMenu' => t('Project menu'),
         ],
     ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
     </script>
