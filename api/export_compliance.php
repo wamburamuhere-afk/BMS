@@ -77,7 +77,7 @@ try {
         'Created By',
         'Created At',
         'Updated At'
-    ]);
+    ], escape: '\\');
     
     // CSV Data
     foreach ($records as $record) {
@@ -92,7 +92,7 @@ try {
             $record['created_by'] ?? 'System',
             $record['created_at'],
             $record['updated_at']
-        ]);
+        ], escape: '\\');
     }
     
     fclose($output);

@@ -61,7 +61,7 @@ if (!$handle) {
 }
 
 // Get header row
-$headers = fgetcsv($handle);
+$headers = fgetcsv($handle, escape: '\\');
 if (!$headers) {
     header('Content-Type: application/json');
     echo json_encode(['success' => false, 'message' => t('Empty CSV file')]);
@@ -137,7 +137,7 @@ if (!function_exists('clean_phone')) {
 }
 
 $row_number = 0;
-while (($row = fgetcsv($handle)) !== false) {
+while (($row = fgetcsv($handle, escape: '\\')) !== false) {
     $row_number++;
     $results['total_rows']++;
     

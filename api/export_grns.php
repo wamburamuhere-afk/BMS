@@ -31,7 +31,7 @@ try {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, [t('DN Number'), t('GRN Number'), t('Date'), t('Supplier'), t('PO Number'), wLabel('Warehouse', 'Shop'), t('Items Count'), t('Total Value'), t('Received By'), t('Status'), t('Notes')]);
+    fputcsv($output, [t('DN Number'), t('GRN Number'), t('Date'), t('Supplier'), t('PO Number'), wLabel('Warehouse', 'Shop'), t('Items Count'), t('Total Value'), t('Received By'), t('Status'), t('Notes')], escape: '\\');
 
     // Build query with filters
     $query = "
@@ -97,7 +97,7 @@ try {
     ]);
 
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        fputcsv($output, $row);
+        fputcsv($output, $row, escape: '\\');
     }
 
     fclose($output);

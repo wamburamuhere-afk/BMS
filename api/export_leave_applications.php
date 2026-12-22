@@ -69,7 +69,7 @@ fputcsv($output, [
     'Reason', 
     'Status', 
     'Applied Date'
-]);
+], escape: '\\');
 
 foreach ($leaves as $leave) {
     fputcsv($output, [
@@ -84,7 +84,7 @@ foreach ($leaves as $leave) {
         $leave['reason'],
         ucfirst($leave['status']),
         $leave['created_at']
-    ]);
+    ], escape: '\\');
 }
 
 fclose($output);

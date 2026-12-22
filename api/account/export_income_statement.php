@@ -19,9 +19,9 @@ header('Content-Type: text/csv');
 header('Content-Disposition: attachment; filename="income_statement_' . $start_date . '_to_' . $end_date . '.csv"');
 
 $output = fopen('php://output', 'w');
-fputcsv($output, ['Income Statement', $start_date, 'to', $end_date]);
-fputcsv($output, []);
-fputcsv($output, ['Category', 'Account', 'Amount']);
+fputcsv($output, ['Income Statement', $start_date, 'to', $end_date], escape: '\\');
+fputcsv($output, [], escape: '\\');
+fputcsv($output, ['Category', 'Account', 'Amount'], escape: '\\');
 
 // You would fetch data here similar to get_income_statement.php
 // ...

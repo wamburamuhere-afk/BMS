@@ -97,11 +97,11 @@ header('Content-Type: text/csv');
 header('Content-Disposition: attachment; filename="ledger_' . preg_replace('/[^A-Za-z0-9_-]/', '_', $account['account_code']) . '_' . $date_from . '_to_' . $date_to . '.csv"');
 $out = fopen('php://output', 'w');
 
-fputcsv($out, ['General Ledger', $account['account_code'] . ' - ' . $account['account_name']]);
-fputcsv($out, ['Period', $date_from . ' to ' . $date_to]);
-fputcsv($out, []);
-fputcsv($out, ['Date', 'Reference', 'Description', 'Contra Account', 'Debit', 'Credit', 'Balance']);
-fputcsv($out, [date('Y-m-d', strtotime($date_from)), 'OPENING', 'Balance Brought Forward', '', '', '', number_format($run, 2, '.', '')]);
+fputcsv($out, ['General Ledger', $account['account_code'] . ' - ' . $account['account_name']], escape: '\\');
+fputcsv($out, ['Period', $date_from . ' to ' . $date_to], escape: '\\');
+fputcsv($out, [], escape: '\\');
+fputcsv($out, ['Date', 'Reference', 'Description', 'Contra Account', 'Debit', 'Credit', 'Balance'], escape: '\\');
+fputcsv($out, [date('Y-m-d', strtotime($date_from)), 'OPENING', 'Balance Brought Forward', '', '', '', number_format($run, 2, '.', '')], escape: '\\');
 
 $td = 0.0; $tc = 0.0;
 foreach ($rows as $r) {
@@ -117,10 +117,10 @@ foreach ($rows as $r) {
         $debit  > 0 ? number_format($debit, 2, '.', '')  : '',
         $credit > 0 ? number_format($credit, 2, '.', '') : '',
         number_format($run, 2, '.', ''),
-    ]);
+    ], escape: '\\');
 }
 
-fputcsv($out, []);
-fputcsv($out, ['', '', 'PERIOD TOTALS', '', number_format($td, 2, '.', ''), number_format($tc, 2, '.', ''), number_format($run, 2, '.', '')]);
+fputcsv($out, [], escape: '\\');
+fputcsv($out, ['', '', 'PERIOD TOTALS', '', number_format($td, 2, '.', ''), number_format($tc, 2, '.', ''), number_format($run, 2, '.', '')], escape: '\\');
 fclose($out);
 exit;

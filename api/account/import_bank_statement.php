@@ -80,7 +80,7 @@ try {
     if (!$handle) throw new Exception(t('Unable to read the uploaded file'));
 
     try {
-        $headers = fgetcsv($handle);
+        $headers = fgetcsv($handle, escape: '\\');
         if (!$headers) throw new Exception(t('Empty CSV file'));
         $headers[0] = preg_replace('/^[\xEF\xBB\xBF\xFF\xFE]+/', '', $headers[0]);
         $headers = array_map('trim', $headers);
@@ -96,7 +96,7 @@ try {
 
         $rows = [];
         $rowNum = 1; // header was row 1
-        while (($row = fgetcsv($handle)) !== false) {
+        while (($row = fgetcsv($handle, escape: '\\')) !== false) {
             $rowNum++;
             if (empty(array_filter($row, fn($v) => $v !== null && $v !== ''))) continue; // blank line
             $rows[] = ['n' => $rowNum, 'row' => $row];

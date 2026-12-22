@@ -25,7 +25,7 @@ try {
         throw new Exception(t("Could not open file"));
     }
 
-    $header = fgetcsv($handle);
+    $header = fgetcsv($handle, escape: '\\');
     $imported_count = 0;
     
     // Process rows... (Simplified for brevity, assuming standard format or skipping complex logic for now)
