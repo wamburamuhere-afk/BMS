@@ -5178,6 +5178,14 @@ return [
     // Customer Visits — PDF / WhatsApp / email (2026-10-03)
     'Report' => 'Ripoti',
     'Download PDF' => 'Pakua PDF',
+    // Customer Visits report: download button, cards and per-staff chart (2026-12-22)
+    'Download report' => 'Pakua ripoti',
+    'Downloads the report for the dates and staff chosen below' => 'Inapakua ripoti ya tarehe na wafanyakazi uliowachagua hapa chini',
+    'Joined (count)' => 'Waliojiunga',
+    'Customers visited, joined and follow-ups by staff' => 'Wateja waliotembelewa, waliojiunga na ufuatiliaji kwa kila mfanyakazi',
+    'Customers visited' => 'Wateja waliotembelewa',
+    'Follow-ups done' => 'Ufuatiliaji uliofanyika',
+    'No visits or follow-ups for this period.' => 'Hakuna ziara wala ufuatiliaji kwa kipindi hiki.',
     'Share on WhatsApp' => 'Shiriki kwa WhatsApp',
     'Send by email' => 'Tuma kwa Email',
     'Preparing the report...' => 'Inaandaa ripoti...',

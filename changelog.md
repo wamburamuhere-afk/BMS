@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-22 — Customer Visits report: Download button, five cards, per-staff chart
+
+- `app/bms/field_reports/field_visits.php`: a **Download report** button beside the Report menu downloads the PDF for the dates and staff chosen in the filters (same as Report > Download PDF).
+- `core/field_reports_report.php`: new `frReportCards()` (People visited, Business cards given, Trainings given, Trial links given, Joined), `frFollowUpsDone()` (follow-ups marked done in the dates, per staff member who owns the visit, same scope as the visits: own visits for staff, submitted days for admins), `frReportStaffChart()` (per staff: customers visited, joined, follow-ups done; a client counted once by phone) and `frReportPrintColumns()` / `frReportPrintRows()` (the visits page columns: S/No, Date, Time, Staff, Place visited, Client name, Phone, Business, Services offered, Card, Trial, Training, Response, Follow-up; a joined client is marked "(Joined)" after the name).
+- `app/bms/field_reports/field_report_print.php`: the 7 summary boxes become the 5 cards; a bar chart per staff member (SVG, prints sharp in Portrait and Landscape); the table uses the visits page columns; the footer prints on one line.
+- `api/field_reports/report_data.php` + `includes/field_reports/report_share.php`: the downloadable PDF gets the same cards, chart and table, and a one-line footer ("Printed by … | Powered By …").
+- The Excel export is unchanged (it keeps Joined and Notes). `lang/sw.php`: the new words. `tests/test_field_reports_download_cli.php`: new checks; `tests/test_field_reports_cli.php`: expectations updated for the cards.
+
+---
+
 ## 2026-12-22 — Service Sales Report print: no Generated line, no Services note
 
 - `app/constant/reports/service_sales_report.php`: the printed header no longer shows "Generated: date, time" (the print footer already shows when it was printed), and the Services title with its note about posted invoices and Paid/Unpaid no longer prints. The screen view is unchanged.

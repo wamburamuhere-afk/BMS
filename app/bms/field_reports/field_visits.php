@@ -40,6 +40,9 @@ $interestStyles = ['interested' => ['success', 'bi-emoji-smile'], 'thinking' => 
             <button class="btn btn-primary fw-bold" id="btnAddVisit"><i class="bi bi-plus-circle me-1"></i><?= t('Record a visit') ?></button>
             <button class="btn btn-outline-primary" id="btnSubmitDay"><i class="bi bi-send-check me-1"></i><?= t("Submit Today's Report") ?></button>
             <?php endif; ?>
+            <!-- One tap: the report as a PDF — cards, per-staff chart and the visits table —
+                 for the dates and staff chosen below (includes/field_reports/report_share.php) -->
+            <button class="btn btn-primary" type="button" id="btnDownloadReport" data-frs="download" title="<?= t('Downloads the report for the dates and staff chosen below') ?>"><i class="bi bi-download me-1"></i><?= t('Download report') ?></button>
             <!-- Report: PDF / WhatsApp / email / print — for the dates and staff chosen below -->
             <div class="dropdown fr-report-menu">
                 <button class="btn btn-outline-primary dropdown-toggle w-100" type="button" id="btnReportMenu" data-bs-toggle="dropdown" aria-expanded="false" title="<?= t('Opens the report for the dates and staff chosen below') ?>"><i class="bi bi-file-earmark-text me-1"></i><?= t('Report') ?></button>
