@@ -17,7 +17,7 @@
  * params = { date_from, date_to, user_id, lang } — the same as the print page.
  *
  * The PDF is real text (jsPDF + AutoTable, loaded only when first needed): A4 landscape,
- * the print page's heading, summary and columns; headings repeat on every page, a row is
+ * the print page's heading, cards, per-staff chart and columns; headings repeat on every page, a row is
  * never split across pages, and column widths are measured so no word is cut.
  * Framework-free (the print page has no jQuery/Bootstrap).
  */
@@ -193,21 +193,26 @@ if (!function_exists('frRenderShareKit')) {
             y += sh + 3;
         }
 
-        // ── Summary boxes ──
-        const n = d.summary.length, gap = 2, bw = (IW - gap * (n - 1)) / n;
-        doc.setFontSize(7);
-        const lab = d.summary.map(s => doc.splitTextToSize(c(s[0]), bw - 3));
-        const sbH = 8.5 + Math.max(...lab.map(l => l.length)) * 2.9 + 1.5;
-        d.summary.forEach((s, i) => {
+        // ── The five cards, in the order frReportCards() gives them ──
+        const n = d.cards.length, gap = 2, bw = (IW - gap * (n - 1)) / n;
+        doc.setFontSize(7.5);
+        const lab = d.cards.map(s => doc.splitTextToSize(c(s[0]), bw - 3));
+        const sbH = 8.5 + Math.max(...lab.map(l => l.length)) * 3.1 + 1.5;
+        d.cards.forEach((s, i) => {
             const x = M + i * (bw + gap);
             doc.setFillColor(231, 240, 255); doc.setDrawColor(182, 204, 254); doc.setLineWidth(0.25);
             doc.roundedRect(x, y, bw, sbH, 1.5, 1.5, 'FD');
             doc.setFont('helvetica', 'bold'); doc.setFontSize(12); doc.setTextColor(...blue);
             doc.text(String(s[1]), x + bw / 2, y + 6, { align: 'center' });
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(...ink);
-            doc.text(lab[i], x + bw / 2, y + 9.8, { align: 'center' });
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5); doc.setTextColor(...ink);
+            doc.text(lab[i], x + bw / 2, y + 10, { align: 'center' });
         });
         y += sbH + 4;
+
+        // ── Chart: per staff member — customers visited, joined, follow-ups done ──
+        // Same layout and colours as the print page: three bars per person, one scale,
+        // the number at the end of each bar. Never split across pages.
+        y = drawChart(doc, d.chart, y, { M, IW, H, ink, c });
 
         // ── Table: widths measured so no word is ever cut ──
         const cols = d.columns, rows = d.rows.map(r => r.map(c));
@@ -264,14 +269,65 @@ if (!function_exists('frRenderShareKit')) {
         for (let p = 1; p <= pages; p++) {
             doc.setPage(p);
             doc.setDrawColor(222, 226, 230); doc.setLineWidth(0.2); doc.line(M, H - 13, W - M, H - 13);
-            doc.setFont('helvetica', 'normal'); doc.setFontSize(7); doc.setTextColor(73, 80, 87);
-            doc.text(doc.splitTextToSize(c(d.footer), IW - 40), W / 2, H - 9.5, { align: 'center' });
-            doc.setFontSize(6.5); doc.setTextColor(...blue);
-            doc.text(c(d.brand), W / 2, H - 6, { align: 'center' });
-            doc.setFontSize(7); doc.setTextColor(73, 80, 87);
-            doc.text(c(d.labels.page + ' ' + p + ' ' + d.labels.of + ' ' + pages), W - M, H - 6, { align: 'right' });
+            // ONE line, as on the other printed documents: "Printed by … | Powered By …"
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(7);
+            const f1 = c(d.footer), sep = '|', f2 = c(d.brand), sg = 1.8;   // sg: space around the "|" (mm)
+            const fw = doc.getTextWidth(f1) + 2 * sg + doc.getTextWidth(sep) + doc.getTextWidth(f2);
+            let fx = W / 2 - fw / 2;
+            doc.setTextColor(73, 80, 87); doc.text(f1, fx, H - 7); fx += doc.getTextWidth(f1) + sg;
+            doc.setTextColor(173, 181, 189); doc.text(sep, fx, H - 7); fx += doc.getTextWidth(sep) + sg;
+            doc.setTextColor(...blue); doc.text(f2, fx, H - 7);
+            doc.setTextColor(73, 80, 87);
+            doc.text(c(d.labels.page + ' ' + p + ' ' + d.labels.of + ' ' + pages), W - M, H - 7, { align: 'right' });
         }
         return doc.output('blob');
+    }
+
+    function drawChart(doc, ch, y, o) {
+        const { M, IW, H, ink, c } = o;
+        const cols = [[37, 125, 224], [0, 184, 148], [244, 114, 48]];   // visited, joined, follow-ups
+        const rows = ch.rows || [], L = ch.labels;
+        // Many staff: shrink the bars so the whole chart still fits on one page.
+        const k = Math.min(1, Math.max(0.35, (H - 17 - 10 - 14) / Math.max(1, rows.length * 12)));
+        const barH = 2.8 * k, gap = 0.5 * k, groupGap = 2.6 * k, labelW = 52, valW = 12, plotW = IW - labelW - valW - 4;
+        const groupH = 3 * barH + 2 * gap, fsName = Math.max(5.5, 7.5 * Math.sqrt(k)), fsVal = Math.max(5, 7 * Math.sqrt(k));
+        const boxH = 12 + (rows.length ? rows.length * (groupH + groupGap) : 6) + 1;
+        if (y + boxH > H - 17 && boxH < H - 17 - 10) { doc.addPage(); y = 10; }
+        doc.setDrawColor(222, 226, 230); doc.setLineWidth(0.25);
+        doc.roundedRect(M, y, IW, boxH, 1.5, 1.5, 'S');
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(9); doc.setTextColor(...ink);
+        doc.text(c(L.title), M + 3, y + 5);
+        // legend
+        let lx = M + 3; const ly = y + 9.5;
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(7.5);
+        ['visited', 'joined', 'follow_ups'].forEach((k, i) => {
+            doc.setFillColor(...cols[i]); doc.roundedRect(lx, ly - 2.4, 2.8, 2.8, 0.5, 0.5, 'F');
+            doc.setTextColor(...ink); doc.text(c(L[k]), lx + 4, ly);
+            lx += 4 + doc.getTextWidth(c(L[k])) + 6;
+        });
+        let gy = y + 13;
+        if (!rows.length) {
+            doc.setTextColor(108, 117, 125); doc.text(c(L.empty), M + IW / 2, gy + 3, { align: 'center' });
+            return y + boxH + 4;
+        }
+        const max = Math.max(1, ...rows.map(r => Math.max(r[1], r[2], r[3])));
+        const x0 = M + 3 + labelW;
+        rows.forEach(r => {
+            doc.setFontSize(fsName); doc.setTextColor(...ink);
+            let name = c(r[0]);
+            while (name.length > 3 && doc.getTextWidth(name) > labelW - 4) name = name.slice(0, -2);
+            if (name !== c(r[0])) name = name.replace(/\s+$/, '') + '...';
+            doc.text(name, x0 - 3, gy + groupH / 2 + 1, { align: 'right' });
+            doc.setDrawColor(173, 181, 189); doc.setLineWidth(0.25); doc.line(x0, gy - 0.6, x0, gy + groupH + 0.6);
+            [r[1], r[2], r[3]].forEach((v, i) => {
+                const by = gy + i * (barH + gap), w = v > 0 ? Math.max(0.8, plotW * v / max) : 0;
+                if (w > 0) { doc.setFillColor(...cols[i]); doc.roundedRect(x0, by, w, barH, 0.5, 0.5, 'F'); }
+                doc.setFontSize(fsVal); doc.setTextColor(73, 80, 87);
+                doc.text(String(v), x0 + w + 1.2, by + barH - 0.5 * k);
+            });
+            gy += groupH + groupGap;
+        });
+        return y + boxH + 4;
     }
 
     // Build once per (dates, staff, language); the promise is cached so a menu tap can start it early.

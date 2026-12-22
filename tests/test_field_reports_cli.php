@@ -302,7 +302,7 @@ try {
     section('6. Print report — Kiswahili & English, landscape & portrait');
     [$c, $sw] = call('app/bms/field_reports/field_report_print.php', $A, false, 'GET', $range + ['lang' => 'sw', 'orient' => 'portrait']);
     ok($c === 200, 'Kiswahili print renders (200)');
-    foreach (['RIPOTI YA ZIARA ZA WATEJA', 'Mahali alipotembelea', 'Jina la mteja', '>Alichopewa<', 'Amejiunga', 'Waliojiunga na mfumo wetu', 'Duka la rejareja', 'Ana nia', 'Ndiyo', 'Hapana', 'Chapisha / Hifadhi kama PDF', 'Ripoti hii imechapishwa na'] as $s)
+    foreach (['RIPOTI YA ZIARA ZA WATEJA', 'Mahali alipotembelea', 'Jina la mteja', '>Alichopewa<', 'Amejiunga', 'Waliojiunga', 'Wateja waliotembelewa', 'Ufuatiliaji uliofanyika', 'Duka la rejareja', 'Ana nia', 'Ndiyo', 'Hapana', 'Chapisha / Hifadhi kama PDF', 'Ripoti hii imechapishwa na'] as $s)
         ok(strpos($sw, $s) !== false, "sw contains '$s'");
     $swDate = frDateLabel($day1, 'sw');
     ok(strpos($sw, $swDate) !== false, "sw date written in Swahili ('$swDate')");
@@ -315,7 +315,7 @@ try {
 
     [$c, $en] = call('app/bms/field_reports/field_report_print.php', $A, false, 'GET', $range + ['lang' => 'en', 'orient' => 'landscape']);
     ok($c === 200, 'English print renders (200)');
-    foreach (['CUSTOMER VISITS REPORT', 'S/No', 'Place visited', 'Client name', '>Card<', '>Trial<', 'Joined our system', 'Retail shop', 'Interested', 'This document was Printed by'] as $s)
+    foreach (['CUSTOMER VISITS REPORT', 'S/No', 'Place visited', 'Client name', '>Card<', '>Trial<', '>Joined<', 'Customers visited', 'Follow-ups done', 'Retail shop', 'Interested', 'This document was Printed by'] as $s)
         ok(strpos($en, $s) !== false, "en contains '$s'");
     ok(strpos($en, 'RIPOTI YA MATEMBEZI') === false && strpos($en, 'Ripoti hii imechapishwa') === false, 'en has no Swahili headings/footer');
     ok(strpos($en, 'class="k-card c"') !== false && strpos($en, 'class="k-given"') !== false, 'both column sets are in the page; CSS shows the right one');
@@ -584,7 +584,7 @@ try {
     $flat = json_encode($j['rows'] ?? [], JSON_UNESCAPED_UNICODE);
     ok(strpos($flat, "Asha A $tag") !== false && strpos($flat, "Baraka B $tag") === false, "A asking ?user_id=B gets only A's rows in the PDF");
     ok(preg_match('/^Ripoti_ya_Ziara_.+_' . $day1 . '\.pdf$/', $j['filename'] ?? '') === 1 && !array_key_exists('share_text', $j), 'PDF file name; no WhatsApp text summary any more');
-    ok(($j['status'] ?? '') !== '' && count($j['summary'] ?? []) === 7 && count($j['columns'] ?? []) === count($j['rows'][0] ?? []), 'status line, 7 summary boxes, a cell per column');
+    ok(($j['status'] ?? '') !== '' && count($j['cards'] ?? []) === 5 && count($j['columns'] ?? []) === count($j['rows'][0] ?? []), 'status line, 5 cards, a cell per column');
     ok(array_sum(array_column($j['columns'] ?? [], 'weight')) > 0 && ($j['columns'][0]['weight'] ?? 0) === frReportLandscapeWeights()['sno'], 'PDF uses the print page widths');
 
     $pdf = base64_encode("%PDF-1.4\n1 0 obj<<>>endobj\n%%EOF\n");
