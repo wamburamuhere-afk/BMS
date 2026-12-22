@@ -28,7 +28,7 @@ function outputCSV($data, $filename = "export.csv") {
     fprintf($output, chr(0xEF).chr(0xBB).chr(0xBF));
     
     foreach ($data as $row) {
-        fputcsv($output, $row);
+        fputcsv($output, $row, escape: '\\');
     }
     fclose($output);
 }

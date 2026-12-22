@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-21 — PHP 8.5 deprecation warnings (Sentry)
+
+- `header.php`: the signed-in name falls back to the username, then to "User", so it is never null when the user row is missing or every name column is empty (dashboard "Welcome back", top-bar name).
+- `app/constant/settings/edit_user.php`: username, email, first and last name (all nullable columns) are cast to text before they reach `htmlspecialchars()`, including the page heading.
+- Every `fputcsv()` / `fgetcsv()` call (90 calls in 35 export and import files) now passes `escape: '\\'`. This is PHP's current default, so CSV files download and import byte-for-byte the same; PHP 8.4+ only warned because it was left implicit.
+- `tests/test_php85_deprecations_cli.php` (new): scans all tracked PHP for CSV calls without the escape, checks that the output is identical, and checks the null-name fallbacks.
+
+---
+
 ## 2026-12-16 — Smart POS suppliers: restore Delete in Actions
 
 - `app/bms/Suppliers/suppliers.php`: Delete is back in the Smart POS Actions menu (desktop), as before. It had been removed by mistake in #2949; only Activate/Deactivate was requested. Smart BMS unchanged.

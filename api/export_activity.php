@@ -31,14 +31,14 @@ try {
     header('Content-Disposition: attachment; filename="' . $filename . '"');
 
     $out = fopen('php://output', 'w');
-    fputcsv($out, ['Date & Time', 'Action', 'Resource', 'IP Address']);
+    fputcsv($out, ['Date & Time', 'Action', 'Resource', 'IP Address'], escape: '\\');
     foreach ($rows as $r) {
         fputcsv($out, [
             $r['timestamp'] ?? '',
             $r['action'] ?? '',
             $r['resource'] ?? '',
             $r['ip_address'] ?? '',
-        ]);
+        ], escape: '\\');
     }
     fclose($out);
 

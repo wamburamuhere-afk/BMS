@@ -23,7 +23,7 @@ fputcsv($output, [
     'Lead Code', t('First Name'), t('Last Name'), 'Company', 'Email', 'Phone', 'Mobile',
     'City', 'Country', 'Source', 'Stage', 'Lead Value', 'Probability (%)',
     'Expected Close', t('Assigned To'), 'Status', 'Converted', t('Created By'), t('Created At')
-]);
+], escape: '\\');
 
 try {
     $sql = "
@@ -89,12 +89,12 @@ try {
             $row['converted'] ? 'Yes' : 'No',
             $row['created_by_name'],
             $row['created_at'],
-        ]);
+        ], escape: '\\');
     }
 
 } catch (PDOException $e) {
     error_log("export_leads error: " . $e->getMessage());
-    fputcsv($output, ['Error exporting data']);
+    fputcsv($output, ['Error exporting data'], escape: '\\');
 }
 
 fclose($output);

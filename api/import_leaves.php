@@ -35,7 +35,7 @@ try {
 
     $file = $_FILES['bulk_file']['tmp_name'];
     $handle = fopen($file, 'r');
-    $header = fgetcsv($handle);
+    $header = fgetcsv($handle, escape: '\\');
     
     // Expected headers: employee_id, leave_type, start_date, end_date, reason
     $results = [
@@ -48,7 +48,7 @@ try {
 
     $pdo->beginTransaction();
 
-    while (($row = fgetcsv($handle)) !== false) {
+    while (($row = fgetcsv($handle, escape: '\\')) !== false) {
         $results['total_rows']++;
         
         try {

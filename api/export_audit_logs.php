@@ -89,7 +89,7 @@ try {
         'Description',
         'IP Address',
         'Status'
-    ]);
+    ], escape: '\\');
     
     // CSV Data
     foreach ($records as $record) {
@@ -101,7 +101,7 @@ try {
             $record['description'] ?? '',
             $record['ip_address'] ?? 'N/A',
             $record['status'] ?? 'N/A'
-        ]);
+        ], escape: '\\');
     }
     
     fclose($output);

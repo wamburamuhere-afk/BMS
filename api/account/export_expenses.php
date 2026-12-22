@@ -33,7 +33,7 @@ fputcsv($output, [
     'Categories',
     'Created By',
     'Created At'
-]);
+], escape: '\\');
 
 try {
     // Build query with filters
@@ -106,12 +106,12 @@ try {
             $row['created_at']
         ];
         
-        fputcsv($output, $csv_row);
+        fputcsv($output, $csv_row, escape: '\\');
     }
 
 } catch (PDOException $e) {
     error_log("Export error: " . $e->getMessage());
-    fputcsv($output, ['Error exporting data']);
+    fputcsv($output, ['Error exporting data'], escape: '\\');
 }
 
 fclose($output);

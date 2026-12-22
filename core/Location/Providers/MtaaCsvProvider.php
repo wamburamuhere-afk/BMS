@@ -49,8 +49,8 @@ class MtaaCsvProvider implements LocationProviderInterface
             if (!$h) {
                 throw new RuntimeException("MtaaCsvProvider: cannot open $file");
             }
-            fgetcsv($h); // header row
-            while (($row = fgetcsv($h)) !== false) {
+            fgetcsv($h, escape: '\\'); // header row
+            while (($row = fgetcsv($h, escape: '\\')) !== false) {
                 if (count($row) < 7) {
                     continue; // malformed line
                 }

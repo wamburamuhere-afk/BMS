@@ -42,8 +42,8 @@ header('Content-Type: text/csv; charset=utf-8');
 header('Content-Disposition: attachment; filename="' . $filename . '"');
 $out = fopen('php://output', 'w');
 fwrite($out, "\xEF\xBB\xBF");   // UTF-8 BOM so Excel reads names correctly
-fputcsv($out, ['Code', 'Customer', 'Company', 'Type', 'Phone', 'Mobile', 'Email', 'Occupation / Business', 'City', 'Country', t('Added On'), t('Added By')]);
+fputcsv($out, ['Code', 'Customer', 'Company', 'Type', 'Phone', 'Mobile', 'Email', 'Occupation / Business', 'City', 'Country', t('Added On'), t('Added By')], escape: '\\');
 foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-    fputcsv($out, array_map($cell, array_values($r)));
+    fputcsv($out, array_map($cell, array_values($r)), escape: '\\');
 }
 fclose($out);

@@ -20,7 +20,7 @@ try {
     $output = fopen('php://output', 'w');
 
     // CSV Headers
-    fputcsv($output, ['SKU', t('Product Name'), 'Category', 'Brand', 'Cost Price', 'Selling Price', 'Stock Quantity', 'Unit', 'Status']);
+    fputcsv($output, ['SKU', t('Product Name'), 'Category', 'Brand', 'Cost Price', 'Selling Price', 'Stock Quantity', 'Unit', 'Status'], escape: '\\');
 
     // Fetch products joining with categories and brands
     $query = "
@@ -43,7 +43,7 @@ try {
 
     $stmt = $pdo->query($query);
     while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
-        fputcsv($output, $row);
+        fputcsv($output, $row, escape: '\\');
     }
 
     fclose($output);
