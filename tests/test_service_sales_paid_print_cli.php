@@ -92,8 +92,14 @@ check(str_contains($src, 'autoWidth: false'), 'DataTables does not fix the table
 check(str_contains($src, '#svcTable { width: 100% !important; table-layout: auto !important;'), 'the printed table takes the page width', 'printed table width not set to the page');
 check(str_contains($src, '#svcTable thead th:before, #svcTable thead th:after { display: none !important; }'), 'sort arrows take no room in print', 'sort arrows still take room in print');
 check(str_contains($src, '#svcTable .cur { display: none !important; }') && str_contains($src, 'd-print-inline"> ('), 'money prints without the currency in each cell (it is in the heading)', 'currency still repeated in each printed cell');
+check(str_contains($src, '#svcTable th, #svcTable td { word-break: normal !important; overflow-wrap: normal !important; }'), 'headings and figures do not break inside a word (site print CSS would split "Qty" into "Qt / y")', 'table cells may still break inside words');
 check(str_contains($src, '@media print and (orientation: landscape)'), 'in Landscape the two charts sit side by side', 'landscape chart layout missing');
 check(str_contains($src, '@page { margin: 10mm 8mm 16mm 8mm; }'), 'canonical I/E print margins kept', 'canonical @page margin changed');
+
+head('Print header and Services note');
+check(!str_contains($src, "t('Generated')"), 'the print header has no Generated date (the footer already shows it)', 'Generated line still in the print header');
+check(str_contains($src, "t('Period')"), 'the print header still shows the period', 'Period line missing from the print header');
+check(preg_match('#card-header[^"]*d-print-none">\s*<h6[^>]*>.*?t\(\'Services\'\)#s', $src) === 1, 'the Services title and its note do not print', 'Services title/note would still print');
 
 head('Swahili');
 $sw = file_get_contents($root . '/lang/sw.php') ?: '';
