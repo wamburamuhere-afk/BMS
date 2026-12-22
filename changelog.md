@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-22 — Super admin: download the tenants list as a PDF
+
+- `app/superadmin/tenants.php`: a **Download PDF** button beside CSV. The PDF lists exactly the tenants the page shows: the status, industry, country and size filters and the search box all apply, across every page of the table, in the table's order. The heading names the filters used.
+- The PDF (A4 landscape, real text): the BMS print heading (platform name, website and support email from platform settings, logo if set; blue title box "Tenants Report" with what is shown and the date), six cards (Tenants in this report, Active (paying), On trial, Suspended, Closed & archived, New this month), two charts side by side (Tenants by plan; Last used BMS: in the last 7 days / 8 to 30 days / over 30 days / never, the same limits as the Last Active badge), then the table (No., Company and industry, Subdomain, Plan, Status, Owner and email, Phone, Country, Expires, Last Active, Created) sized to the page width, headings on every page, rows never split. The standard two-line footer ("This document was Printed by … on …" / "Powered By BJP Technologies © …, All Rights Reserved") and the page number on every page.
+- Fix: the "Open accounts" filter was selected when the page opened but not applied, so closed and archived tenants still showed. It is now applied on open, so the list, its count, CSV and PDF match the filter. Choose "All statuses" to see every tenant.
+- New `core/superadmin_tenants_report.php` (each tenant as plain text for the PDF; plan names from the control database), `assets/js/superadmin_tenants_pdf.js` (the PDF builder, jsPDF + AutoTable as in the Customer Visits report). `lang/sw.php`: the new words. `tests/test_superadmin_tenants_pdf_cli.php` (new, in CI, needs no database).
+
+---
+
 ## 2026-12-22 — Printed documents: footer back on two lines
 
 Wambura asked for the footer as it was: "Powered By BJP Technologies © …, All Rights Reserved" on its own line under "This document was Printed by … on …", with its earlier colour and size. The one-line layout from PR 2969 (Invoices list) and PR 2973 (all printed documents) is reverted on every page it touched, including the payslip, expense voucher and list footer sizes, and `i_e_print.md`.

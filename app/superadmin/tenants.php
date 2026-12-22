@@ -10,6 +10,8 @@ require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/
 require_once __DIR__ . '/../../core/tenant_admin.php';
 require_once __DIR__ . '/../../core/superadmin_ui.php';
 require_once __DIR__ . '/../../helpers.php';
+require_once __DIR__ . '/../../core/platform_settings.php';
+require_once __DIR__ . '/../../core/superadmin_tenants_report.php';
 
 requireSuperadmin();
 
@@ -124,6 +126,57 @@ function saBadge(string $status): string
     return '<span class="badge" style="background:' . $bg . ';color:' . $fg . '">'
          . htmlspecialchars(ucfirst($status), ENT_QUOTES, 'UTF-8') . '</span>';
 }
+
+// ── Download PDF (2026-12-22): every tenant as plain text, keyed by id. The browser
+// picks the ones the filters and search are showing (assets/js/superadmin_tenants_pdf.js).
+$planNames  = $tenants ? saTenantPlanNames() : [];
+$pdfRows    = [];
+foreach ($tenants as $t) {
+    $expires = expiresBadge($t['trial_ends_at'] ?? null, $t['subscription_ends_at'] ?? null, (string)$t['status'],
+                            $t['suspension_reason'] ?? null, $t['grace_until'] ?? null);
+    $pdfRows[(int)$t['id']] = saTenantReportRow($t, $planNames, $expires);
+}
+$logoSetting = getPlatformSetting('platform_logo_url', '');
+$pdfReport = [
+    'platform' => [
+        'name'    => getPlatformSetting('platform_name', 'BMS Platform'),
+        'tagline' => getPlatformSetting('platform_tagline', ''),
+        'website' => getPlatformSetting('platform_public_url', ''),
+        'email'   => getPlatformSetting('support_email', getPlatformSetting('from_email', '')),
+        // Same origin (relative) or a full https address; anything else is left out.
+        'logo'    => preg_match('#^https://#i', $logoSetting) ? $logoSetting
+                   : ($logoSetting !== '' && !preg_match('#^[a-z]+:#i', $logoSetting) ? '/' . ltrim($logoSetting, '/') : ''),
+    ],
+    'printed_by'   => trim((string)($me['name'] ?? '')) ?: (string)($me['email'] ?? t('System')),
+    'printed_role' => t('Superadmin'),
+    'brand'        => t('Powered By BJP Technologies') . ' © ' . date('Y') . t(', All Rights Reserved'),
+    'today'        => date('d M Y'),
+    'this_month'   => date('Y-m'),
+    'filename'     => 'Tenants_Report_' . date('Y-m-d') . '.pdf',
+    'labels'       => [
+        'title' => t('Tenants Report'), 'showing' => t('Showing'), 'all' => t('All statuses'),
+        'date' => t('Date'), 'website' => t('Website'), 'email' => t('Email'),
+        'printed_by' => t('This document was Printed by'), 'on' => 'on',
+        'page' => t('Page'), 'of' => t('of'), 'empty' => t('No matching records.'), 'no_data' => t('No data'),
+        'other_plans' => t('Other plans'),
+        'chart_plan' => t('Tenants by plan'), 'chart_activity' => t('Last used BMS'),
+        'cards' => [
+            'total' => t('Tenants in this report'), 'active' => t('Active (paying)'), 'trial' => t('On trial'),
+            'suspended' => t('Suspended'), 'closed' => t('Closed & archived'), 'new_month' => t('New this month'),
+        ],
+        'activity' => [
+            'week' => t('In the last 7 days'), 'month' => t('8 to 30 days ago'),
+            'dormant' => t('Over 30 days ago'), 'never' => t('Never used'),
+        ],
+        'cols' => [
+            'sno' => t('No.'), 'company' => t('Company'), 'subdomain' => t('Subdomain'), 'plan' => t('Plan'),
+            'status' => t('Status'), 'owner' => t('Owner'), 'phone' => t('Phone'), 'country' => t('Country'),
+            'expires' => t('Expires'), 'last_active' => t('Last Active'), 'created' => t('Created'),
+        ],
+        'industry' => t('Industry'), 'country' => t('Country'), 'size' => t('Size'), 'search' => t('Search'),
+        'preparing' => t('Preparing the PDF...'), 'failed' => t('The PDF could not be prepared. Check your internet and try again.'),
+    ],
+];
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -215,6 +268,11 @@ function saBadge(string $status): string
             <button class="btn btn-sm btn-outline-secondary" id="btnExportCsv" title="<?= htmlspecialchars(t('Export filtered view to CSV')) ?>">
                 <i class="bi bi-download me-1"></i> CSV
             </button>
+            <?php if ($tenants): ?>
+            <button class="btn btn-sm btn-outline-primary text-nowrap" id="btnDownloadPdf" title="<?= htmlspecialchars(t('Download the tenants shown as a PDF')) ?>">
+                <i class="bi bi-file-earmark-pdf me-1"></i> <?= t('Download PDF') ?>
+            </button>
+            <?php endif; ?>
             <a href="<?= saUrl('tenants/new') ?>" class="btn btn-sm btn-primary text-nowrap">
                 <i class="bi bi-plus-circle me-1"></i> <?= t('New company') ?>
             </a>
@@ -375,6 +433,7 @@ function tenantActionMenu(array $t): string
 <script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.7/js/dataTables.bootstrap5.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="<?= htmlspecialchars(saUrl('assets/js/superadmin_tenants_pdf.js'), ENT_QUOTES, 'UTF-8') ?>?v=<?= @filemtime(__DIR__ . '/../../assets/js/superadmin_tenants_pdf.js') ?>"></script>
 <script>
 // Named SA_CSRF_TOKEN, not CSRF_TOKEN: header.php is the canonical
 // declarer of the latter, and tests/test_csrf_token_redeclaration_cli.php
@@ -440,6 +499,9 @@ if (document.getElementById('tenantTable')) {
     }
 
     $('#filterStatus, #filterIndustry, #filterCountry, #filterSize').on('change', applyFilters);
+    // Apply the selected default ("Open accounts") when the page opens, so the list,
+    // its count, the CSV and the PDF all match what the filter says (2026-12-22).
+    applyFilters();
 
     // CSV Export — only visible (non-hidden) rows
     $('#btnExportCsv').on('click', function () {
@@ -471,6 +533,46 @@ if (document.getElementById('tenantTable')) {
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
+    });
+
+    // Download PDF (2026-12-22) — every tenant the filters and search are showing,
+    // on every page of the table, in the table's current order.
+    const SA_TENANT_PDF = <?= json_encode(['report' => $pdfReport, 'rows' => (object)$pdfRows], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
+    $('#btnDownloadPdf').on('click', function () {
+        const R = SA_TENANT_PDF.report, L = R.labels;
+        const rows = [];
+        table.rows({ search: 'applied', order: 'applied' }).nodes().each(function (node) {
+            if (node.style.display === 'none') return;           // hidden by the filters above
+            const r = SA_TENANT_PDF.rows[$(node).data('id')];
+            if (r) rows.push(r);
+        });
+        const pick = function (sel) {
+            const $s = $(sel);
+            return $s.length && $s.val() ? $s.find('option:selected').text().trim() : '';
+        };
+        const filters = [L.showing + ': ' + (pick('#filterStatus') || L.all)];
+        const extra = [];
+        if (pick('#filterIndustry')) extra.push(L.industry + ': ' + pick('#filterIndustry'));
+        if (pick('#filterCountry'))  extra.push(L.country + ': ' + pick('#filterCountry'));
+        if (pick('#filterSize'))     extra.push(L.size + ': ' + pick('#filterSize'));
+        const q = ($('#tblSearch').val() || '').trim();
+        if (q) extra.push(L.search + ': "' + q + '"');
+        if (extra.length) filters.push(extra.join(' · '));
+
+        // Same wording as the printed footer: "22 Dec, 2026 at 14:51:32"
+        const d = new Date(), p2 = function (n) { return String(n).padStart(2, '0'); };
+        const mon = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()];
+        R.printed_at = p2(d.getDate()) + ' ' + mon + ', ' + d.getFullYear() + ' at '
+                     + p2(d.getHours()) + ':' + p2(d.getMinutes()) + ':' + p2(d.getSeconds());
+
+        const $btn = $(this).prop('disabled', true);
+        Swal.fire({ title: L.preparing, allowOutsideClick: false, didOpen: function () { Swal.showLoading(); } });
+        window.SaTenantsPdf.download(R, rows, filters).then(function () {
+            Swal.close();
+        }).catch(function (e) {
+            console.error(e);
+            Swal.fire({ icon: 'error', title: <?= tj('Error') ?>, text: L.failed });
+        }).finally(function () { $btn.prop('disabled', false); });
     });
 }
 
