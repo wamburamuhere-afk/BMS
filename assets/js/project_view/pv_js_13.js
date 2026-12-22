@@ -865,7 +865,7 @@ function projScPrint() {
                 .prt-table { width:100%; border-collapse:collapse; margin-bottom:18px; font-size:12px; }
                 .prt-table th { background:#f8f9fa; border-bottom:2px solid #dee2e6; padding:7px 10px; text-align:left; font-size:11.5px; }
                 .prt-table td { padding:7px 10px; border-bottom:1px solid #f0f0f0; vertical-align:top; }
-                .prt-footer { border-top:1px solid #eee; padding-top:8px; text-align:center; font-size:10px; color:#888; margin-top:24px; }
+                .prt-footer { border-top:1px solid #eee; padding-top:8px; text-align:center; font-size:10px; color:#888; margin-top:24px; white-space:nowrap; }
                 .prt-footer strong { color:#0d6efd; }
                 @page { margin:16mm; }
             </style>
@@ -890,8 +890,7 @@ function projScPrint() {
                 <tbody>${rows}</tbody>
             </table>
             <div class="prt-footer">
-                Printed by <strong>${printedBy}</strong> on ${now}<br>
-                <strong>Powered by BJP Technologies &copy; ${new Date().getFullYear()}</strong>
+                Printed by <strong>${printedBy}</strong> on ${now}<span style="color:#adb5bd;margin:0 6px;">|</span><strong>Powered by BJP Technologies &copy; ${new Date().getFullYear()}</strong>
             </div>
             <script>window.onload=function(){ window.print(); window.onafterprint=function(){ window.close(); }; }<\/script>
         </body></html>`);

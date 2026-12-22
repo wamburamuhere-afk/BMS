@@ -167,6 +167,7 @@ try {
 
             /* Fixed print footer on every page */
             .fixed-print-footer {
+                white-space: nowrap; /* one line (2026-12-22) */
                 position: fixed;
                 bottom: 0px;
                 left: 0;
@@ -316,7 +317,7 @@ try {
     <div class="fixed-print-footer d-none d-print-block">
         <?= t('This report was') ?> <strong><?= t('Printed') ?></strong> by <span class="text-dark fw-bold"><?= ucwords(($_SESSION['first_name'] ?? '') . ' ' . ($_SESSION['last_name'] ?? '')) ?> - <?= $_SESSION['username'] ?? t('Staff') ?></span> 
         on <span class="text-dark fw-bold"><?= date('d M, Y \a\t H:i:s') ?></span>
-        <div class="mt-1 fw-bold text-primary"><?= t('Powered By BJP Technologies') ?></div>
+        <span style="color:#adb5bd;margin:0 6px;">|</span><span class="fw-bold text-primary"><?= t('Powered By BJP Technologies') ?></span>
     </div>
 </div>
 
