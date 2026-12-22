@@ -1,11 +1,11 @@
 /*
  * BMS side menu — behaviour for the layout in assets/css/bms-sidebar.css (Company Profile › Appearance).
  * Works on the header's own menu markup, so it never shows a page the user cannot open.
- *   sections   : groups are filed under Overview · Sell · Buy & stock · Money · People & work · Insights · System;
- *                a "Top bar" company's phones keep the top bar's own order instead, plus My Account at the end
- *   accordions : a group opens under itself (no floating dropdown); the open page's group opens by itself
+ *   one menu   : choose a menu (Sales, Finance, …) and only its pages show. A blue button on a computer and
+ *                "← All menus" on a phone bring the menus back, in the top bar's own order
+ *   headings   : a long menu (Finance, Operations, Reports) opens one of its headings at a time
  *   search     : filters every page in the menu (Ctrl/⌘ K)
- *   pins       : ☆ on a page pins it to the top — per person, this browser; only pages still in the menu show
+ *   pins       : ☆ on a page keeps it under "Pinned" — per person, this browser; only pages still in the menu show
  *   counts     : red numbers from header.php (window.BMS_SIDE.counts); clicking one opens exactly those rows
  *   fold       : icons only on a desktop, a panel beside an icon shows its pages; remembered per person
  *   drawer     : on a phone/tablet the sidebar slides in from the left (☰), closes with ✕, a tap outside, Back or Esc
@@ -21,6 +21,7 @@
     if (!list) return;
     var T = CFG.i18n || {};
     var desktop = window.matchMedia('(min-width: 992px)');
+    var wsKey = 'bms_side_menu:' + (CFG.tenant || '') + ':' + (CFG.uid || 0);
     var foldKey = 'bms_side_folded:' + (CFG.uid || 0);
     var pinKey = 'bms_side_pins:' + (CFG.tenant || '') + ':' + (CFG.uid || 0);
 
@@ -33,6 +34,9 @@
     // ── 1. groups: own the toggles (no Bootstrap dropdown inside the sidebar) ──
     var groups = [].slice.call(list.children).filter(function (li) { return li.classList && li.classList.contains('nav-item'); });
     groups.forEach(function (li) {
+        var link = li.querySelector(':scope > .nav-link'), li_i = link && link.querySelector('i');
+        li.bmsName = txt(link);
+        li.bmsIcon = li_i ? li_i.className : 'bi bi-file-earmark';
         var t = li.querySelector(':scope > .dropdown-toggle');
         if (!t) return;
         t.removeAttribute('data-bs-toggle');
@@ -43,46 +47,23 @@
         t.addEventListener('click', function (e) {
             e.preventDefault();
             if (desktop.matches && body.classList.contains('bms-side-folded')) { toggleFly(li, t); return; }
-            var open = !li.classList.contains('bms-open');
-            li.classList.toggle('bms-open', open);
-            t.setAttribute('aria-expanded', open ? 'true' : 'false');
+            chooseMenu(li);
         });
     });
 
-    // ── 2. sections ──
-    // A "Top bar" company's phones (body.bms-side-phone) keep the desktop top bar's own order (Core, Finance, …)
-    // with no section titles, so the menu reads the same on a phone as on the computer. A "Side menu" company
-    // keeps the sections its desktop sidebar shows.
-    var sectioned = !body.classList.contains('bms-side-phone');
+    // ── 2. order: pinned, the menus, then My Account (phones) ──
     var acct = groups.filter(function (li) { return li.classList.contains('bms-acct-phone'); });   // account pages, phones only
     groups = groups.filter(function (li) { return !li.classList.contains('bms-acct-phone'); });
-    var bySection = {};
-    if (sectioned) (CFG.sections || []).forEach(function (s, i) { (s.groups || []).forEach(function (g) { bySection[g] = i; }); });
-    var buckets = (CFG.sections || []).map(function () { return []; });
-    var rest = [];
-    groups.forEach(function (li) {
-        var g = li.getAttribute('data-nav-group');
-        if (g != null && bySection[g] != null) buckets[bySection[g]].push(li); else rest.push(li);
-    });
-    var pinTitle = el('li', 'bms-sb-section', T.pinned || 'Pinned');
+    var pinTitle = el('li', 'bms-sb-section bms-sb-pintitle', T.pinned || 'Pinned');
+    var allTitle = el('li', 'bms-sb-section bms-sb-alltitle', T.allMenus || 'All menus');       // phones: between the pinned pages and the menus
     var pinBox = [];
     var frag = document.createDocumentFragment();
     frag.appendChild(pinTitle);
     var pinAnchor = el('li', 'bms-sb-rule'); frag.appendChild(pinAnchor);
-    var addSection = function (title, items) {
-        if (!items.length) return;
-        frag.appendChild(el('li', 'bms-sb-section', title));
-        frag.appendChild(el('li', 'bms-sb-rule'));
-        items.forEach(function (li) { frag.appendChild(li); });
-    };
-    if (sectioned) {
-        (CFG.sections || []).forEach(function (s, i) { addSection(s.title, buckets[i]); });
-        addSection(T.more || 'More', rest);
-    } else {
-        rest.forEach(function (li) { frag.appendChild(li); });
-    }
-    if (!desktop.matches) addSection(T.account || 'My Account', acct);
-    else acct.forEach(function (li) { frag.appendChild(li); });           // hidden on desktop (bms-sidebar.css)
+    frag.appendChild(allTitle);
+    groups.forEach(function (li) { frag.appendChild(li); });
+    if (acct.length) frag.appendChild(el('li', 'bms-sb-section bms-acct-phone', T.account || 'My Account'));
+    acct.forEach(function (li) { frag.appendChild(li); });                // hidden on desktop (bms-sidebar.css)
     list.appendChild(frag);
 
     // ── 3. index of every page in the menu ──
@@ -114,8 +95,6 @@
         hit.a.setAttribute('aria-current', 'page');
         if (hit.li) {
             hit.li.classList.add('bms-has-active');
-            var ht = hit.li.querySelector(':scope > .dropdown-toggle');
-            if (ht) { hit.li.classList.add('bms-open'); ht.setAttribute('aria-expanded', 'true'); }
         }
         var crumb = document.querySelector('.bms-sb-crumb');
         if (crumb) {
@@ -124,7 +103,6 @@
         }
         var ttl = document.querySelector('.bms-desk-title');
         if (ttl) ttl.textContent = hit.label;
-        setTimeout(function () { try { hit.a.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
     }
 
     // Desktop page strip (header Design B): a page that is not in the menu shows its own title.
@@ -190,12 +168,7 @@
             pinAnchor.parentNode.insertBefore(li, pinAnchor);
             pinBox.push(li); shown++;
         });
-        if (!shown && CFG.pins) {
-            var h = el('li', 'bms-sb-pinempty', T.pinHint || 'Hover a page and tap ☆ to pin it here.');
-            pinAnchor.parentNode.insertBefore(h, pinAnchor); pinBox.push(h);
-        }
-        var any = shown > 0 || CFG.pins;
-        pinTitle.style.display = any ? '' : 'none';
+        pinTitle.style.display = allTitle.style.display = shown ? '' : 'none';
     }
     if (CFG.pins) {
         pages.forEach(function (p) {
@@ -208,7 +181,100 @@
     }
     renderPins();
 
-    // ── 7. search ──
+    // ── 7. one menu at a time ──
+    // Long menus: their own headings (header.php) become buttons and one is open at a time.
+    groups.forEach(function (li) {
+        var menu = li.querySelector(':scope > .dropdown-menu');
+        if (!menu || menu.querySelectorAll('.dropdown-item').length <= 10) return;
+        var heads = [].slice.call(menu.querySelectorAll('.dropdown-header, .mega-column > h6'));
+        if (heads.length < 2) return;
+        li.bmsParts = heads.map(function (h) {
+            var start = h.parentElement.tagName === 'LI' ? h.parentElement : h, box = [];
+            for (var n = start.nextElementSibling; n && !(n.matches('h6') || n.querySelector(':scope > .dropdown-header')); n = n.nextElementSibling) { n.classList.add('bms-part'); box.push(n); }
+            var part = { h: h, box: box };
+            h.classList.add('bms-part-h');
+            h.tabIndex = 0;
+            h.setAttribute('role', 'button');
+            h.addEventListener('click', function (e) { e.stopPropagation(); openPart(li, h.classList.contains('is-open') ? null : part); });
+            h.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); h.click(); } });
+            return part;
+        });
+        openPart(li, li.bmsParts.filter(function (p) { return p.box.some(function (n) { return hit && n.contains(hit.a); }); })[0] || li.bmsParts[0]);
+    });
+    function openPart(li, part) {
+        li.bmsParts.forEach(function (p) {
+            var on = p === part;
+            p.h.classList.toggle('is-open', on);
+            p.h.setAttribute('aria-expanded', on ? 'true' : 'false');
+            p.box.forEach(function (n) { n.classList.toggle('is-open', on); });
+        });
+    }
+
+    var chosen = null, picking = true;                // the menu shown now; picking = all menus are shown
+    var bar = el('div', 'bms-ws-bar');
+    var pick = el('button', 'bms-ws-pick'), pickIcon = el('i'), pickText = el('span'), pickName = el('b'), pickHint = el('small'), pickArrow = el('i');
+    pick.type = 'button';
+    [pickIcon, pickArrow].forEach(function (i) { i.setAttribute('aria-hidden', 'true'); });
+    pickText.appendChild(pickName); pickText.appendChild(pickHint);
+    pick.appendChild(pickIcon); pick.appendChild(pickText); pick.appendChild(pickArrow);
+    var back = el('button', 'bms-ws-back'), backIcon = el('i', 'bi bi-arrow-left');
+    back.type = 'button'; backIcon.setAttribute('aria-hidden', 'true');
+    back.appendChild(backIcon); back.appendChild(document.createTextNode(T.allMenus || 'All menus'));
+    var title = el('div', 'bms-ws-title'), titleIcon = el('i'), titleName = el('b');
+    titleIcon.setAttribute('aria-hidden', 'true');
+    title.appendChild(titleIcon); title.appendChild(titleName);
+    bar.appendChild(pick); bar.appendChild(back); bar.appendChild(title);
+    nav.insertBefore(bar, list);
+
+    function showMenu() {
+        var folded = desktop.matches && body.classList.contains('bms-side-folded');   // icons only: every menu keeps its icon
+        var one = chosen && !picking;
+        body.classList.toggle('bms-ws-all', !folded && !one);
+        body.classList.toggle('bms-ws-one', !folded && !!one);
+        groups.forEach(function (li) {
+            var on = li === chosen, t = li.querySelector(':scope > .dropdown-toggle');
+            li.classList.toggle('bms-open', on);
+            if (t) t.setAttribute('aria-expanded', on && one && !folded ? 'true' : 'false');
+        });
+        pickIcon.className = chosen ? chosen.bmsIcon : 'bi bi-grid-3x3-gap-fill';
+        pickName.textContent = chosen ? chosen.bmsName : (T.allMenus || 'All menus');
+        pickHint.textContent = one ? (T.changeMenu || 'Change menu') : (T.chooseMenu || 'Choose a menu');
+        pickArrow.className = one ? 'bi bi-chevron-down' : (chosen ? 'bi bi-x-lg' : '');
+        pick.setAttribute('aria-expanded', one ? 'false' : 'true');
+        titleIcon.className = pickIcon.className;
+        titleName.textContent = chosen ? chosen.bmsName : '';
+    }
+    function chooseMenu(li) {
+        chosen = li; picking = false;
+        try { sessionStorage.setItem(wsKey, li.getAttribute('data-nav-group') || ''); } catch (e) {}
+        showMenu();
+        list.scrollTop = 0;
+        (desktop.matches ? pick : back).focus({ preventScroll: true });
+    }
+    function allMenus() { picking = true; showMenu(); list.scrollTop = 0; }
+    pick.addEventListener('click', function () { if (picking && chosen) { picking = false; showMenu(); } else allMenus(); });
+    back.addEventListener('click', function () { allMenus(); var a = chosen && chosen.querySelector(':scope > .nav-link'); if (a) a.focus({ preventScroll: true }); });
+
+    // Where the menu starts: the Dashboard shows every menu; any other page shows its own menu. A page that is
+    // not in the menu (one invoice, a form) stays on the menu used last in this tab.
+    function startMenu() {
+        var atHome = !!hit && hit.path === pathOf(CFG.home || '');
+        var li = null, last = '';
+        if (hit && !atHome) li = hit.li;
+        else if (!hit) {
+            try { last = sessionStorage.getItem(wsKey) || ''; } catch (e) {}
+            groups.forEach(function (g) { if (last && g.getAttribute('data-nav-group') === last) li = g; });
+        }
+        if (li && groups.indexOf(li) === -1) li = null;                              // an account page
+        if (li && !li.querySelector(':scope > .dropdown-menu')) li = null;            // a menu that is one page
+        if (hit && li) { try { sessionStorage.setItem(wsKey, li.getAttribute('data-nav-group') || ''); } catch (e) {} }
+        chosen = li; picking = !li;
+        showMenu();
+        if (hit) setTimeout(function () { try { if (hit.a.offsetParent) hit.a.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 60);
+    }
+    startMenu();
+
+    // ── 8. search ──
     var q = nav.querySelector('.bms-sb-q'), results = nav.querySelector('.bms-sb-results');
     function runSearch() {
         var term = (q.value || '').trim().toLowerCase();
@@ -251,12 +317,13 @@
         }
     });
 
-    // ── 8. fold + panel beside an icon ──
+    // ── 9. fold + panel beside an icon ──
     var foldBtn = nav.querySelector('.bms-sb-fold');
     function setFolded(on) {
         body.classList.toggle('bms-side-folded', on);
         store(foldKey, on ? '1' : '0');
         closeFly();
+        showMenu();
         if (foldBtn) { var l = on ? (T.unfold || 'Open the menu') : (T.fold || 'Fold menu to icons'); foldBtn.title = l; foldBtn.setAttribute('aria-label', l); }
         window.dispatchEvent(new Event('resize'));   // tables / charts re-measure their width
     }
@@ -284,7 +351,7 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeFly(); setDrawer(false); } });
     list.addEventListener('scroll', closeFly, { passive: true });
 
-    // ── 9. phone / tablet drawer ──
+    // ── 10. phone / tablet drawer ──
     var backdrop = null, pushed = false, leaving = false;
     function setDrawer(open) {
         if (desktop.matches) open = false;
@@ -293,13 +360,15 @@
         body.classList.toggle('bms-drawer-open', open);
         document.querySelectorAll('[data-bms-drawer="open"]').forEach(function (b) { b.setAttribute('aria-expanded', open ? 'true' : 'false'); });
         if (open) {
+            startMenu();
             backdrop = el('button', 'bms-sb-backdrop'); backdrop.type = 'button'; backdrop.setAttribute('aria-label', (window.bmsT ? bmsT('Close menu') : 'Close menu'));
             backdrop.addEventListener('click', function () { setDrawer(false); });
             // Same stacking layer as the sidebar (inside the fixed header), just under it.
             (document.querySelector('.header-wrapper') || document.body).appendChild(backdrop);
             if (window.history && history.pushState) { history.pushState({ bmsDrawer: true }, ''); pushed = true; }
             var cur = nav.querySelector('.bms-active');
-            setTimeout(function () { try { (cur || q || nav).focus({ preventScroll: true }); if (cur) cur.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 230);
+            var first = groups[0] && groups[0].querySelector(':scope > .nav-link');   // not the search box: that opens the phone keyboard
+            setTimeout(function () { try { if (cur && !cur.offsetParent) cur = null; (cur || (picking ? first : back) || nav).focus({ preventScroll: true }); if (cur) cur.scrollIntoView({ block: 'nearest' }); } catch (e) {} }, 230);
         } else {
             if (backdrop) { backdrop.remove(); backdrop = null; }
             if (pushed && !leaving) { pushed = false; history.back(); }
@@ -313,13 +382,13 @@
     });
     window.addEventListener('popstate', function () { if (pushed) { pushed = false; setDrawer(false); } });
     nav.addEventListener('click', function (e) { var a = e.target.closest('a[href]'); if (a && a.getAttribute('href') !== '#' && !desktop.matches) leaving = true; });
-    // ── 10. desktop top bar (2026-12-14): date and location sit just left of the account buttons (fixed at the right) ──
+    // ── 11. desktop top bar (2026-12-14): date and location sit just left of the account buttons (fixed at the right) ──
     var acct = document.querySelector('.bms-nav-account');
     function acctW() { if (acct && desktop.matches && acct.offsetWidth) body.style.setProperty('--bms-acct-w', (acct.offsetWidth + 8) + 'px'); }
     acctW();
     window.addEventListener('resize', acctW);
     window.addEventListener('load', acctW);
 
-    var mq = function () { if (desktop.matches) { setDrawer(false); acctW(); } else closeFly(); };
+    var mq = function () { if (desktop.matches) { setDrawer(false); acctW(); } else closeFly(); showMenu(); };
     if (desktop.addEventListener) desktop.addEventListener('change', mq); else if (desktop.addListener) desktop.addListener(mq);
 })();

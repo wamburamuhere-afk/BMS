@@ -3,7 +3,7 @@
  * BMS — side menu (Company Profile › Appearance) guard.
  *
  * Proves: full BMS gets the side menu by default with EXACTLY the same pages as the top bar
- * (same permissions, nothing lost, nothing extra); every menu group is filed under a section;
+ * (same permissions, nothing lost, nothing extra); one menu is shown at a time (all menus → that menu's pages);
  * full BMS has no bottom bar; Smart POS (retail and restaurant) is untouched; the Company
  * Profile setting saves only valid values; the waiting-counts open exactly their rows.
  *
@@ -98,7 +98,7 @@ ok(strpos($top, '<body>') !== false && strpos($top, '<body class="bms-layout-sid
 ok(strpos($top, "matchMedia('(max-width: 991.98px)').matches) document.body.classList.add('bms-layout-side', 'bms-side-phone')") !== false
    && strpos($top, 'class="bms-sb-head"') !== false && strpos($top, 'assets/js/bms-sidebar.js') !== false, 'top bar: on phones/tablets the side menu (drawer) is switched on');
 ok(strpos($side, "document.body.classList.add('bms-layout-side', 'bms-side-phone')") === false, 'side: no phone switch needed (already the side menu)');
-ok(strpos($css, 'body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results) { display: none !important; }') !== false,
+ok(strpos($css, 'body:not(.bms-layout-side) :is(.bms-sb-burger, .bms-sb-crumb, .bms-sb-head, .bms-sb-search, .bms-sb-results, .bms-ws-bar) { display: none !important; }') !== false,
    'CSS: on a top-bar desktop the side-only parts stay hidden');
 $pos = renderHeader(true, [], true, 'top');
 ok($pos !== '' && strpos($pos, 'bms-layout-side') === false && strpos($pos, 'bms-sb-head') === false && strpos($pos, 'bms-sidebar') === false && strpos($pos, 'bms-acct-phone') === false,
@@ -128,19 +128,28 @@ ok(strpos($phoneCss, '.dropdown-header { display: none') === false
    'CSS: phones keep the group headings (as on desktop), drawn as plain labels that cannot be tapped');
 ok(strpos($phoneCss, 'max-height: none !important;') !== false, 'CSS: the drawer runs to the screen bottom (the old 100vh - 110px cap is lifted)');
 ok(strpos($js, "if (a.closest('.bms-acct-logout')) return;") !== false, 'JS: Logout is not offered in search or pins');
-ok(strpos($js, "var sectioned = !body.classList.contains('bms-side-phone');") !== false && strpos($js, "if (desktop.matches && a.closest('.bms-acct-phone')) return;") !== false,
-   'JS: a top-bar company\'s phones keep the top bar order; desktop menu index unchanged');
+ok(strpos($js, 'CFG.sections') === false && strpos($js, "if (desktop.matches && a.closest('.bms-acct-phone')) return;") !== false,
+   'JS: menus keep the top bar order; account pages are not in the desktop index');
 $hs = hrefs(menuOf($side)); $ht = hrefs(menuOf($top));
 ok(count($hs) > 30, count($hs) . ' pages in the side menu');
 ok($hs === $ht, 'side menu has exactly the same pages as the top bar (' . count($ht) . ')' . ($hs === $ht ? '' : ' — missing: ' . implode(', ', array_slice(array_diff($ht, $hs), 0, 5)) . ' extra: ' . implode(', ', array_slice(array_diff($hs, $ht), 0, 5))));
 $cfg = sideCfg($side);
-ok(!empty($cfg['sections']) && isset($cfg['uid']), 'window.BMS_SIDE handed to the script (sections, user)');
-$mapped = []; foreach ($cfg['sections'] ?? [] as $s) foreach ($s['groups'] as $g) $mapped[$g] = $s['title'];
+ok(isset($cfg['uid']) && !isset($cfg['sections']), 'window.BMS_SIDE handed to the script (no section list any more)');
+ok(($cfg['i18n']['allMenus'] ?? '') !== '' && ($cfg['i18n']['changeMenu'] ?? '') !== '' && ($cfg['i18n']['chooseMenu'] ?? '') !== '', 'the words "All menus", "Change menu" and "Choose a menu" reach the script');
+$swWords = (function () use ($root) { $w = require "$root/lang/sw.php"; return is_array($w) ? $w : []; })();
+if ($swWords) ok(isset($swWords['All menus'], $swWords['Change menu'], $swWords['Choose a menu']), 'the three words have Swahili');
 preg_match_all('#<li class="nav-item[^"]*" data-nav-group="([^"]+)"#', menuOf($side), $gm);
-preg_match_all('#<li class="nav-item[^"]*"(?! data-nav-group)[^>]*>#', menuOf($side), $untagged);
-$topLevel = (int)preg_match_all('#<ul class="navbar-nav me-auto">#', $side);
-ok($gm[1] && !array_diff($gm[1], array_keys($mapped)), 'every menu group (' . count($gm[1]) . ') is filed under a section — none falls into "More": ' . implode(', ', array_unique(array_diff($gm[1], array_keys($mapped)))));
+ok(count($gm[1]) >= 10 && count($gm[1]) === count(array_unique($gm[1])), 'every menu (' . count($gm[1]) . ') has its own name, so the open one can be remembered');
 ok(strpos($side, 'bn-item') === false && strpos($side, 'id="bmsSideMenu"') === false, 'full BMS: no bottom bar (Home / Sell / POS / Reports / Menu) and no Smart POS phone menu');
+
+// One menu at a time (2026-12-22): choose a menu and only its pages show; phones "← All menus", computers the blue button.
+foreach (["body.classList.toggle('bms-ws-one', !folded && !!one)" => 'one menu, or all menus; folded to icons has neither', "hit.path === pathOf(CFG.home || '')" => 'the Dashboard starts with every menu',
+          'sessionStorage.getItem(wsKey)' => 'a page outside the menu stays on the menu used last', "querySelectorAll('.dropdown-item').length <= 10" => 'long menus open one heading at a time',
+          '(cur || (picking ? first : back) || nav).focus' => 'opening the phone menu does not jump into the search box'] as $n => $what) ok(strpos($js, $n) !== false, "JS: $what");
+foreach (['.bms-ws-one #navbarNav ul.me-auto > .nav-item:not(.bms-open, .bms-sb-pinned) { display: none !important; }' => 'only the chosen menu shows',
+          '.bms-sb-results, .bms-ws-bar) { display: none !important; }' => 'a top-bar desktop never shows the new parts',
+          '.bms-layout-side.bms-ws-all #navbarNav > ul.navbar-nav.me-auto { display: grid;' => 'computers show the menus as boxes'] as $n => $what) ok(strpos($css, $n) !== false, "CSS: $what");
+ok(strpos($top, 'bms-ws-') === false && strpos($pos, 'bms-ws-') === false, 'the page itself carries no new menu markup (header menu on computers and Smart POS unchanged)');
 
 head('3. Limited role: still exactly its own pages');
 $grants = ['quotations', 'invoices', 'customers', 'leaves', 'employees', 'expenses'];
