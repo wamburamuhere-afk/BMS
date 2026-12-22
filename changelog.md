@@ -1,5 +1,16 @@
 # BMS Changelog
 
+## 2026-12-22 — Service Sales Report: Paid and Unpaid per service, cleaner print
+
+- `api/account/get_service_sales_report.php`: each service now has Paid and Unpaid. Payments are kept per invoice, so each invoice line takes its invoice's paid share (paid_amount / grand_total, held between 0 and 1) of its net revenue; POS sales use their payments (or payment_status = paid) and POS returns count as settled. Paid + Unpaid = Net Revenue. Paid is to date. The summary and the top-services chart data carry Paid and Unpaid too. Every other figure is unchanged.
+- `app/constant/reports/service_sales_report.php`: the Category and Documents columns are removed from the table (screen, print and Excel); Paid and Unpaid columns and totals are added. The Documents summary box is replaced by Paid and Unpaid boxes.
+- `app/constant/reports/service_sales_report.php`: "Top Services by Revenue" becomes "Services Invoiced: Paid vs Unpaid", one bar per service with paid at the bottom in blue and unpaid on top in orange.
+- `app/constant/reports/service_sales_report.php`: print keeps only Paid vs Unpaid and Monthly Trend; Revenue by Category and Quoted vs Invoiced show on screen only. The printed charts are fixed-size pictures, so they are never cut off (full width in Portrait, side by side in Landscape).
+- `app/constant/reports/service_sales_report.php`: the printed table fits the page in Portrait and Landscape: DataTables no longer fixes its screen width, sort arrows take no room, Code and Service may wrap, and money prints without "TZS" in each cell (it is in the column heading).
+- `lang/sw.php`: the new words. `tests/test_service_sales_paid_print_cli.php`: checks for the above.
+
+---
+
 ## 2026-12-22 — Invoices list print: Project column only when used, fits Portrait, date range in the header
 
 Printing the list from the Invoices page (Print button or the browser's own print). Screen view, filters, data and totals are unchanged.
