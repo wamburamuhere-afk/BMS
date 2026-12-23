@@ -138,7 +138,7 @@ global $pdo;
     </div>
 
     <!-- Mobile cards -->
-    <div id="cardView" class="row g-2 d-none"></div>
+    <div id="cardView" class="row g-2 d-none" data-bms-card-pager="25"></div>
 </div>
 
 <script>

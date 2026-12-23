@@ -624,12 +624,15 @@ $can_approve = canApprove('sales_orders');
 $(document).ready(function() {
     logReportAction('Viewed Quotations List', 'User viewed the list of customer quotations');
 
-    // §UI-2 — DataTable for search + sort. paging:false keeps ALL rows in the
-    // DOM so the existing copyTable()/exportExcel() (which read the table DOM)
-    // still capture every row, not just one page.
+    // §UI-2 — DataTable for search + sort. On desktop paging stays off so ALL rows
+    // are in the DOM for copyTable()/exportExcel() (which read the table DOM).
+    // On a phone the list is cards, 25 a page with next / previous under them;
+    // copy/export show every row for a moment first (qtAllRows below).
     if (!$.fn.DataTable.isDataTable('#quotationsTable')) {
+        const qtPhone = window.matchMedia('(max-width: 767.98px)').matches && !window.BMS_SMART_POS;
         $('#quotationsTable').DataTable({
-            paging: false,
+            paging: qtPhone,
+            pageLength: 25,
             responsive: false,
             scrollX: true,
             order: [],
@@ -789,7 +792,19 @@ function printQuote(id, template) {
     window.open(base + '?id=' + id, '_blank');
 }
 
-function copyTable() {
+// Phone only (paging is on there): show every row while copy/export read the table, then go back.
+function qtAllRows(fn) {
+    const dt = $.fn.DataTable.isDataTable('#quotationsTable') ? $('#quotationsTable').DataTable() : null;
+    const paged = dt && dt.settings()[0].oFeatures.bPaginate;
+    const len = paged ? dt.page.len() : null, pg = paged ? dt.page() : null;
+    if (paged) dt.page.len(-1).draw(false);
+    try { fn(); } finally { if (paged) dt.page.len(len).page(pg).draw(false); }
+}
+
+function copyTable() { qtAllRows(copyTableNow); }
+function exportExcel() { qtAllRows(exportExcelNow); }
+
+function copyTableNow() {
     let table = document.getElementById('quotationsTable');
     let range = document.createRange();
     range.selectNode(table);
@@ -801,7 +816,7 @@ function copyTable() {
     Swal.fire({ icon: 'success', title: <?= tj('Copied!') ?>, text: <?= tj('Table data copied to clipboard') ?>, timer: 1500, showConfirmButton: false });
 }
 
-function exportExcel() {
+function exportExcelNow() {
     let table = document.getElementById('quotationsTable');
     let rows = table.querySelectorAll('tr');
     let csv = [];

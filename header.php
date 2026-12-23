@@ -1042,6 +1042,9 @@ window.BMS_T = <?= json_encode([
     'Next page' => t('Next page'),
 ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;
 window.bmsT = function (k) { return (window.BMS_T && window.BMS_T[k]) || k; };
+// Smart POS (Simple Mode) keeps its phone screens as the owner approved them; the newer phone
+// fixes in bms-mobile-cards.js (card pager, second-jQuery pages) run only in Smart BMS.
+window.BMS_SMART_POS = <?= (function_exists('posSimpleModeEnabled') && posSimpleModeEnabled()) ? 'true' : 'false' ?>;
 </script>
 <script src="<?= getUrl('assets/js/bms-mobile-cards.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-mobile-cards.js') ?>"></script>
 <script src="<?= getUrl('assets/js/bms-mobile-tables.js') ?>?v=<?= @filemtime(__DIR__ . '/assets/js/bms-mobile-tables.js') ?>"></script>

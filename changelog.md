@@ -1,5 +1,23 @@
 # BMS Changelog
 
+## 2026-12-23 — Smart BMS on phones: next / previous on every list in batch one, cards for sliding tables
+
+Phones only (below 768px) and Smart BMS only: in Smart POS (Simple Mode) and on desktop nothing changes. No logic, saving or totals changed.
+
+- `assets/js/bms-mobile-cards.js`:
+  - Bank Statement and Payment Vouchers load their own copy of DataTables before the footer loads the shared one, so the phone pager never saw their table and a phone showed only the first 25 cards. The pager now finds the table from its own draw event (`dtApiFor`).
+  - Bank Reconciliation and Transactions load jQuery a second time, so the phone script never heard from their tables and they stayed sliding tables. On a phone the script now also installs on that second jQuery (cards plus next / previous).
+  - New card pager: a card list marked `data-bms-card-pager="25"` shows 25 cards at a time with the same "1–25 of 60  ‹ 1 / 3 ›" line as the DataTable lists. Cards the page's own search or filter hides are not counted. On a `<table>` the attribute is passed to its automatic cards.
+- `assets/css/bms-mobile.css` (phone media query): `.bms-cp-off` hides cards outside the current page.
+- `header.php`: `window.BMS_SMART_POS` so the new phone behaviour skips Smart POS.
+- Card pager added to the lists that loaded every card at once: Huduma (`services.php`), Maeneo (`locations.php`), Wafanyakazi (`employees.php`), Likizo (`leaves.php`), PO vs Invoice report (`po_invoice_report.php`), Taarifa ya Mteja tabs LPOs, Quotations, Payments, Deliveries, Credit Notes & Advances and Sales History (`customer_details.php`), and in Maelezo ya Mradi: Sales Orders, Invoices, Vouchers, Expenses, Budget, IPC, Docs, Staff, Leaves, Milestones, Reporting and Performance (`project_view.php`, `pv_js_01/02/03/09/15.js`).
+- `app/bms/sales/quotations/quotations.php`: on a Smart BMS phone the list pages 25 at a time (desktop keeps every row on one page); Copy and Excel show every row for a moment so they still take the whole list.
+- `app/constant/communication/sms.php`: "Recent bulk messages" (Send bulk SMS) and "Your requests" (SMS Settings) are cards on a phone in Smart BMS; no desktop toggle is added.
+- `tests/test_smart_bms_phone_paging_cli.php` (new, in CI); `tests/test_ui_constants_group_a_cli.php` expects the new Quotations paging line.
+- Checked in headless Chrome at 390px and 1280px with test pages using the real scripts: own-copy DataTables, second jQuery, card pager with a jQuery fade filter, table rows and auto cards. Not checked on the real pages with data (no database here).
+
+---
+
 ## 2026-12-22 — Customer Visits report: "Invoiced after trial" card replaces Joined
 
 - `core/field_reports_report.php`: new `frInvoicedAfterTrial()`. Of the visits where a free trial link was given, it counts the clients later given an invoice, paid or not: the customer linked to the visit ("Make real customer"), or any customer whose phone or mobile ends in the same 9 digits as the visit's phone, with an invoice dated on or after the trial visit that is not a draft or cancelled. A client counts once (same phone), for the staff member who gave the trial.

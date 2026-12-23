@@ -948,7 +948,7 @@ function renderDocs(data) {
     let html = `
         <div class="col-12">
             <div class="table-responsive">
-                <table id="projectDocsTable" class="table table-hover table-sm align-middle border" style="border-radius: 12px; min-width: 500px;">
+                <table id="projectDocsTable" class="table table-hover table-sm align-middle border" style="border-radius: 12px; min-width: 500px;" data-bms-card-pager="25">
                     <thead class="table-light">
                         <tr>
                             <th width="45" class="text-center">S/NO</th>

@@ -569,7 +569,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
 
                 <!-- Card View -->
                 <div id="cardView" style="display:none;">
-                    <div class="row g-3">
+                    <div class="row g-3" data-bms-card-pager="25">
                         <?php foreach ($leaves as $leave):
                             $sc_map = ['pending'=>'warning','approved'=>'success','rejected'=>'danger','cancelled'=>'secondary','taken'=>'info'];
                             $sc = $sc_map[$leave['status']] ?? 'secondary';

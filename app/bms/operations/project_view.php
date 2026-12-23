@@ -2536,7 +2536,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                     </table>
                                 </div>
                                 <!-- Cards (mobile) -->
-                                <div id="proj-ipc-cards" class="d-lg-none row g-2 p-2"></div>
+                                <div id="proj-ipc-cards" class="d-lg-none row g-2 p-2" data-bms-card-pager="25"></div>
                             </div>
                         </div>
 
@@ -3018,7 +3018,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
 
                         <div class="card border-0 shadow-sm overflow-hidden" style="border-radius: 12px;">
                             <div class="table-responsive">
-                                <table class="table table-hover align-middle mb-0" id="milestonesTable">
+                                <table class="table table-hover align-middle mb-0" id="milestonesTable" data-bms-card-pager="25">
                                     <thead class="bg-light">
                                         <tr>
                                             <th class="ps-4 text-center" style="width: 80px;"><?= t('S/NO') ?></th>
@@ -3440,7 +3440,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                         </div>
                         <div id="reportingContent">
                             <div class="table-responsive">
-                                <table class="table table-hover align-middle border mb-0" id="reportingTable">
+                                <table class="table table-hover align-middle border mb-0" id="reportingTable" data-bms-card-pager="25">
                                     <thead class="bg-light">
                                         <tr>
                                             <th class="ps-4 text-center" style="width: 80px;"><?= t('S/NO') ?></th>
@@ -3562,7 +3562,7 @@ $ipc_customers = $ipc_cust_stmt->fetchAll(PDO::FETCH_ASSOC);
                                 </div>
 
                                 <div class="table-responsive">
-                                    <table class="table table-bordered align-middle mb-0" id="performanceTable" style="min-width: 560px;">
+                                    <table class="table table-bordered align-middle mb-0" id="performanceTable" style="min-width: 560px;" data-bms-card-pager="25">
                                         <thead class="bg-light" id="performanceTableHead">
                                             <tr>
                                                 <th class="ps-4 text-center" style="width: 60px;"><?= t('S/NO') ?></th>
