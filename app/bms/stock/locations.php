@@ -635,7 +635,7 @@ $stats = $stats_stmt->fetch(PDO::FETCH_ASSOC);
             </div>
 
             <!-- Mobile Card View -->
-            <div class="d-md-none" id="locationsCards">
+            <div class="d-md-none" id="locationsCards" data-bms-card-pager="25">
                 <?php foreach ($locations as $loc): ?>
                 <div class="border rounded mb-2 p-2" style="font-size:0.85rem;">
                     <div class="d-flex justify-content-between align-items-center mb-1">

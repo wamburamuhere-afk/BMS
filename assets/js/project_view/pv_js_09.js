@@ -445,7 +445,7 @@ function renderProjectStaff(staff) {
                         <th class="text-end d-print-none">Actions</th>
                     </tr>
                 </thead>
-                <tbody>`;
+                <tbody data-bms-card-pager="25">`;
 
     staff.forEach((s, idx) => {
         const name = `${s.first_name} ${s.last_name}`;

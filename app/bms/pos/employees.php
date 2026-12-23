@@ -459,7 +459,7 @@ $next_employee_number = peekNextCode($pdo, 'EMP');
                 </div>
                 
                 <!-- Card View (Hidden by default) -->
-                <div id="cardView" class="row d-none">
+                <div id="cardView" class="row d-none" data-bms-card-pager="25">
                     <?php foreach ($employees as $employee): ?>
                     <div class="col-xl-3 col-lg-4 col-md-6 mb-3 employee-card" 
                          data-status="<?= $employee['employment_status'] ?>" 

@@ -188,7 +188,7 @@ function renderSalesOrdersFull(orders) {
     html += '</tbody></table></div>';
 
     // Mobile: card view (matches the rest of the system). Shown below lg.
-    html += '<div class="d-lg-none row g-2">';
+    html += '<div class="d-lg-none row g-2" data-bms-card-pager="25">';
     orders.forEach((o) => {
         html += `<div class="col-12">
             <div class="card border-0 shadow-sm">
@@ -273,7 +273,7 @@ function renderInvoicesFull(invoices) {
     html += '</tbody></table></div>';
 
     // Mobile: card view (matches the rest of the system). Shown below lg.
-    html += '<div class="d-lg-none row g-2">';
+    html += '<div class="d-lg-none row g-2" data-bms-card-pager="25">';
     invoices.forEach((i) => {
         html += `<div class="col-12">
             <div class="card border-0 shadow-sm">
@@ -547,7 +547,7 @@ function renderVouchersFull(vouchers) {
     html += '</tbody></table></div>';
 
     // Mobile: card view
-    html += '<div class="d-lg-none row g-2">';
+    html += '<div class="d-lg-none row g-2" data-bms-card-pager="25">';
     vouchers.forEach((v) => {
         html += `<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body p-3">
             <div class="d-flex justify-content-between align-items-start mb-2">

@@ -380,7 +380,7 @@ function generate_svc_barcode() { return '69' . (rand(1000000000, 9999999999)); 
     <div id="cardView" class="view-section">
         <h5 class="fw-bold mb-3 d-md-none text-primary"><i class="bi bi-grid-3x3-gap me-2"></i><?= t('Product Cards') ?></h5>
         <?php if (!empty($all_nip_services)): ?>
-            <div class="row g-3">
+            <div class="row g-3" data-bms-card-pager="25">
                 <?php foreach ($all_nip_services as $i => $svc): ?>
                 <div class="col-12 col-md-6 col-lg-4">
                     <div class="card h-100 border-0 shadow-sm rounded-4" style="border: 1px solid #eee !important;">

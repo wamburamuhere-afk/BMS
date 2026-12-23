@@ -43,7 +43,7 @@ $specs = [
         'keep' => ["function filterWarehouses", "LIMIT :limit OFFSET :offset", "refreshAllComponentCosts"],
     ],
     'app/bms/sales/quotations/quotations.php' => [
-        'has'  => ["quotationsTable').DataTable", "paging: false", "quoteCustomerFilter').select2"],
+        'has'  => ["quotationsTable').DataTable", "paging: qtPhone", "quoteCustomerFilter').select2"],
         'keep' => ["function exportExcel", "function copyTable", "function printQuote"],
     ],
     'app/bms/sales/quotations/quotation_form.php' => [

@@ -1391,7 +1391,7 @@ global $company_name, $company_logo;
                             </tbody>
                         </table>
                     </div>
-                    <div class="d-md-none row g-2 px-2">
+                    <div class="d-md-none row g-2 px-2" data-bms-card-pager="25">
                         <?php foreach ($customer_quotations as $quo):
                             $qs = strtolower($quo['status'] ?? 'draft');
                             $qb = 'secondary';
@@ -1555,7 +1555,7 @@ global $company_name, $company_logo;
                             </tbody>
                         </table>
                     </div>
-                    <div class="d-md-none row g-2 px-2">
+                    <div class="d-md-none row g-2 px-2" data-bms-card-pager="25">
                         <?php foreach ($customer_payments as $pay):
                             $ps = strtolower($pay['status'] ?? 'pending');
                             $pb = ['completed' => 'success', 'pending' => 'warning', 'cancelled' => 'secondary', 'failed' => 'danger'][$ps] ?? 'secondary';
@@ -1636,7 +1636,7 @@ global $company_name, $company_logo;
                             </tbody>
                         </table>
                     </div>
-                    <div class="d-md-none row g-2 px-2">
+                    <div class="d-md-none row g-2 px-2" data-bms-card-pager="25">
                         <?php foreach ($customer_deliveries as $dn):
                             $ds = strtolower($dn['status'] ?? 'draft');
                             $db = ['draft' => 'secondary', 'ready' => 'info', 'in_transit' => 'primary', 'delivered' => 'success', 'cancelled' => 'danger'][$ds] ?? 'secondary';
@@ -1772,7 +1772,7 @@ global $company_name, $company_logo;
                         </table>
                     </div>
                     <!-- Mobile cards -->
-                    <div id="lposCardView" class="row g-2">
+                    <div id="lposCardView" class="row g-2" data-bms-card-pager="25">
                         <?php foreach ($customer_lpos as $lpo):
                             $lpo_badges = ['pending'=>'bg-primary','reviewed'=>'bg-info text-dark','approved'=>'bg-success','open'=>'bg-success','partially_fulfilled'=>'bg-primary','fulfilled'=>'bg-success','cancelled'=>'bg-secondary'];
                             $lpo_badge  = $lpo_badges[$lpo['status']] ?? 'bg-secondary';
@@ -1890,7 +1890,7 @@ global $company_name, $company_logo;
                             </tbody>
                         </table>
                     </div>
-                    <div class="d-md-none row g-2 px-2">
+                    <div class="d-md-none row g-2 px-2" data-bms-card-pager="25">
                         <?php foreach ($customer_credit_notes as $cn):
                             $cs = strtolower($cn['status'] ?? 'pending');
                             $cb = ['pending' => 'warning', 'reviewed' => 'info', 'approved' => 'primary', 'paid' => 'success', 'rejected' => 'danger', 'cancelled' => 'secondary'][$cs] ?? 'secondary';
@@ -1951,7 +1951,7 @@ global $company_name, $company_logo;
                             <tbody id="salesHistoryBody"></tbody>
                         </table>
                     </div>
-                    <div id="salesHistoryCards" class="px-2 d-none"></div>
+                    <div id="salesHistoryCards" class="px-2 d-none" data-bms-card-pager="25"></div>
                     <div class="text-center py-4 d-none" id="salesHistoryEmpty">
                         <i class="bi bi-receipt" style="font-size:2.5rem;color:#ccc;"></i>
                         <p class="mt-2 mb-0 text-muted"><?= wLabel('No POS sales recorded for this customer yet.', 'No sales recorded for this customer yet.') ?></p>

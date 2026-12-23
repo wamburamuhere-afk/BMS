@@ -830,7 +830,7 @@ function renderProjectLeaves(data) {
                     <th>Status</th>
                     <th class="text-end d-print-none">Actions</th>
                 </tr>
-            </thead><tbody>`;
+            </thead><tbody data-bms-card-pager="25">`;
 
     data.forEach((r, i) => {
         const name  = r.first_name + ' ' + r.last_name;
