@@ -248,3 +248,6 @@ jobs:
 
       - name: Super admin tenants PDF download
         run: php tests/test_superadmin_tenants_pdf_cli.php
+
+      - name: Smart BMS phone paging and cards
+        run: php tests/test_smart_bms_phone_paging_cli.php

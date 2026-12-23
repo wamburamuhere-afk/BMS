@@ -42,6 +42,8 @@ if ($setupPage) {
 $st = smsCompanyStatus();
 $e = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');
 $num = fn($v) => number_format((int)$v);
+// Smart BMS only (not Smart POS): the two small SMS tables become cards on a phone.
+$smsSmartBms = !(function_exists('posSimpleModeEnabled') && posSimpleModeEnabled());
 $fLog = [
     'status' => (string)($_GET['status'] ?? ''), 'q' => mb_substr(trim((string)($_GET['q'] ?? '')), 0, 60),
     'from' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)($_GET['from'] ?? '')) ? (string)$_GET['from'] : date('Y-m-d', strtotime('-30 days')),
@@ -215,7 +217,7 @@ $barTone = $st['balance'] <= 0 ? 'bg-danger' : ($st['low'] ? 'bg-warning' : 'bg-
         <div class="card sms-card">
             <div class="card-header"><i class="bi bi-inbox text-primary me-1"></i> <?= t('Your requests') ?></div>
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0" data-bms-cards="off">
+                <table class="table table-sm align-middle mb-0<?= $smsSmartBms ? ' bms-cards-mobile' : '' ?>" data-bms-cards="off">
                     <thead><tr><th><?= t('Date') ?></th><th><?= t('Request') ?></th><th><?= t('Status') ?></th><th><?= t('Answer') ?></th><th></th></tr></thead>
                     <tbody>
                     <?php foreach ($st['pending'] as $r): ?>
@@ -342,7 +344,7 @@ $barTone = $st['balance'] <= 0 ? 'bg-danger' : ($st['low'] ? 'bg-warning' : 'bg-
         <div class="card sms-card">
             <div class="card-header"><i class="bi bi-clock-history text-primary me-1"></i> <?= t('Recent bulk messages') ?></div>
             <div class="table-responsive">
-                <table class="table table-sm align-middle mb-0" id="bulkTable" data-bms-cards="off">
+                <table class="table table-sm align-middle mb-0" id="bulkTable" <?= $smsSmartBms ? 'data-bms-toggle="off"' : 'data-bms-cards="off"' ?>>
                     <thead><tr><th><?= t('Date') ?></th><th><?= t('Send time') ?></th><th class="text-end"><?= t('Customers') ?></th><th class="text-end"><?= t('SMS') ?></th><th><?= t('Status') ?></th><th><?= t('Campaign') ?></th><th><?= t('Sent by') ?></th><th></th></tr></thead>
                     <tbody>
                     <?php foreach ($bulk['batches'] as $b): ?>

@@ -270,7 +270,7 @@ function renderExpenses(expenses) {
     html += '</tbody></table></div>';
 
     // Mobile: card view
-    html += '<div class="d-lg-none row g-2">';
+    html += '<div class="d-lg-none row g-2" data-bms-card-pager="25">';
     expenses.forEach((e) => {
         html += `<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body p-3">
             <div class="d-flex justify-content-between align-items-start mb-2">
@@ -454,7 +454,7 @@ function renderBudgets(budgets, paginationInfo) {
         </div></div></div>`;
     });
     html += '</tbody></table></div>';
-    html += '<div class="d-lg-none row g-2">' + cards + '</div>';
+    html += '<div class="d-lg-none row g-2" data-bms-card-pager="25">' + cards + '</div>';
 
     $('#budgetContent').html(html);
 
