@@ -5,6 +5,7 @@
  * GET  action=list  warehouse_id      → waiting / in progress / done-today orders of one shop
  * GET  action=count                   → waiting orders across the shops this user may serve (alert badge)
  * GET  action=customer_hint order_id  → customers already using the buyer's phone under another name
+ * GET  action=history order_id        → what the buyer's number did in this shop before
  * POST action=accept  order_id [, link_customer_id] → stock re-checked, customer matched/created,
  *                                       a held order made for the till (any staff of the shop can load it)
  * POST action=reject  order_id, reason
@@ -39,6 +40,9 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 $action = (string)($method === 'POST' ? ($_POST['action'] ?? '') : ($_GET['action'] ?? 'list'));
 $uid    = (int)$_SESSION['user_id'];
 $denied = fn() => $out(403, ['success' => false, 'message' => wLabel('Access denied: this warehouse is not in your assigned scope.', 'Access denied: this shop is not in your assigned scope.')]);
+
+// Sales at the till are shown only to staff who may see them (same rule as Sales history).
+$tillSql = canView('pos') ? scopeFilterSqlNullable('project', 's') : ' AND 1 = 0';
 
 $present = function (array $o): array {
     $lines = [];
@@ -94,10 +98,12 @@ try {
         $st->execute([$wid]);
         $blocked = rsBlockedNumbers($pdo, $wid);
         $keys = array_flip(array_column($blocked, 'phone'));
-        $data = array_map(function (array $o) use ($present, $keys): array {
+        $list = $st->fetchAll(PDO::FETCH_ASSOC);
+        $sum = rsBuyerSummaries($pdo, $wid, array_map(fn($o) => rsPhoneKey((string)($o['customer_phone'] ?? '')), $list), $tillSql);
+        $data = array_map(function (array $o) use ($present, $keys, $sum): array {
             $key = rsPhoneKey((string)($o['customer_phone'] ?? ''));
-            return $present($o) + ['blocked' => $key !== '' && isset($keys[$key])];
-        }, $st->fetchAll(PDO::FETCH_ASSOC));
+            return $present($o) + ['blocked' => $key !== '' && isset($keys[$key]), 'buyer' => $sum[$key] ?? null];
+        }, $list);
         $out(200, ['success' => true, 'data' => $data, 'can_block' => rsGuardReady($pdo), 'blocked' => $blocked]);
     }
 
@@ -108,6 +114,21 @@ try {
         if (!$h) $out(404, ['success' => false, 'message' => t('Order not found.')]);
         if (!userCan('warehouse', (int)$h['warehouse_id'])) $denied();
         $out(200, ['success' => true, 'data' => ocPhoneHint($pdo, (string)$h['customer_name'], (string)$h['customer_phone'])]);
+    }
+
+    if ($method === 'GET' && $action === 'history') {
+        $hs = $pdo->prepare("SELECT order_id, warehouse_id, customer_name, customer_phone FROM restaurant_online_orders WHERE order_id = ? AND order_type IN " . RS_STAFF_TYPES);
+        $hs->execute([(int)($_GET['order_id'] ?? 0)]);
+        $h = $hs->fetch(PDO::FETCH_ASSOC);
+        if (!$h) $out(404, ['success' => false, 'message' => t('Order not found.')]);
+        if (!userCan('warehouse', (int)$h['warehouse_id'])) $denied();
+        $key = rsPhoneKey((string)$h['customer_phone']);
+        $custs = [];
+        if (canView('customers')) foreach (array_slice(ocCandidatesByPhone($pdo, $key), 0, 5) as $c) {
+            $custs[] = ['name' => (string)$c['customer_name'], 'url' => getUrl('customers/details') . '?id=' . (int)$c['customer_id']];
+        }
+        $out(200, ['success' => true, 'phone' => (string)$h['customer_phone'], 'customers' => $custs,
+                   'data' => rsBuyerHistory($pdo, (int)$h['warehouse_id'], $key, (int)$h['order_id'], $tillSql)]);
     }
 
     if ($method !== 'POST') $out(405, ['success' => false, 'message' => t('Method not allowed')]);

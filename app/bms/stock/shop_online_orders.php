@@ -149,6 +149,18 @@ $canShare = canEdit('warehouses') && $ready && $shops;
         'hintText'     => t('The order is from %1$s (%2$s). Link it to an existing customer, or create a new one?'),
         'hintNew'      => t('New customer: %s'),
         'hintGo'       => t('Accept order'),
+        'newBuyer'     => t('New buyer'),
+        'noBuy'        => t('Has not bought yet'),
+        'bought1'      => t('Bought once'),
+        'boughtN'      => t('Bought %d times'),
+        'missed1'      => t('Did not collect once'),
+        'missedN'      => t('Did not collect %d times'),
+        'histTitle'    => t('Buyer history: %s'),
+        'histNone'     => t('No earlier orders from this number in this shop.'),
+        'histTill'     => t('At the till'),
+        'histCust'     => t('Customer details: %s'),
+        'result'       => ['waiting' => t('New'), 'accepted' => t('Accepted'), 'ready' => t('Ready'), 'paid' => t('Paid'), 'rejected' => t('Rejected'),
+                           'not_collected' => t('Not collected'), 'cancelled_buyer' => t('Cancelled by the customer'), 'expired' => t('Expired — not confirmed in time')],
         'block'        => t('Block this number'),
         'blockedTag'   => t('Blocked number'),
         'blockQ'       => t('Block %s?'),
@@ -179,6 +191,16 @@ $canShare = canEdit('warehouses') && $ready && $shops;
         } catch (e) {}
     }
 
+    // What this number did here before: helps staff decide before they press Accept.
+    function buyerLine(o) {
+        const b = o.buyer;
+        if (!b || !o.phone) return '';
+        const parts = [];
+        if (b.missed) parts.push(`<span class="text-danger fw-bold"><i class="bi bi-exclamation-triangle me-1"></i>${b.missed === 1 ? OO.missed1 : OO.missedN.replace('%d', b.missed)}</span>`);
+        if (b.bought) parts.push(`<span class="text-success fw-semibold">${b.bought === 1 ? OO.bought1 : OO.boughtN.replace('%d', b.bought)}</span>`);
+        else if (!b.missed) parts.push(`<span class="text-muted fw-semibold">${b.orders > 1 ? OO.noBuy : OO.newBuyer}</span>`);
+        return `<div class="mb-1"><button type="button" class="btn btn-link btn-sm p-0 text-start text-decoration-none" onclick="sooHistory(${o.order_id})"><i class="bi bi-clock-history me-1"></i>${parts.join(' · ')}<i class="bi bi-chevron-right small ms-1"></i></button></div>`;
+    }
     function card(o) {
         const del = o.type === 'delivery';
         const age = o.minutes < 1 ? OO.justNow : OO.minAgo.replace('%d', o.minutes);
@@ -186,6 +208,7 @@ $canShare = canEdit('warehouses') && $ready && $shops;
             <div class="flex-grow-1">${esc(l.name)}</div><span class="text-nowrap">${money(l.price * l.qty)}</span></div>`).join('');
         let who = `<div class="small mb-1"><i class="bi bi-person me-1 text-primary"></i>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>`;
         if (del && o.address) who += `<div class="small mb-2"><i class="bi bi-geo-alt me-1 text-warning"></i>${esc(o.address)}</div>`;
+        who += buyerLine(o);
         if (o.blocked) who += `<div class="mb-2"><span class="oo-badge oo-rejected"><i class="bi bi-slash-circle me-1"></i>${OO.blockedTag}</span></div>`;
         else if (canBlock && o.phone) who += `<button type="button" class="btn btn-link btn-sm text-danger p-0 mb-2" onclick="sooBlock(${o.order_id})"><i class="bi bi-slash-circle me-1"></i>${OO.block}</button>`;
         let rec = '';
@@ -285,6 +308,17 @@ $canShare = canEdit('warehouses') && $ready && $shops;
                     .fail(() => Swal.fire({ icon: 'error', title: OO.error })); });
     };
 
+    window.sooHistory = function (id) {
+        $.getJSON(OO.api, { action: 'history', order_id: id }).done(r => {
+            if (!r.success) { Swal.fire({ icon: 'error', title: r.message }); return; }
+            const list = r.data.map(h => `<div class="d-flex justify-content-between gap-2 border-bottom py-2">
+                <div><div class="fw-semibold">${esc(h.code)}</div><div class="small text-muted">${esc(h.at.slice(0, 10))}${h.till ? ' · ' + OO.histTill : ''}</div></div>
+                <div class="text-end"><div>${money(h.total)}</div><div class="small ${h.result === 'not_collected' ? 'text-danger fw-bold' : h.result === 'paid' ? 'text-success' : 'text-muted'}">${esc(OO.result[h.result] || h.result)}</div></div></div>`).join('');
+            const cust = r.customers.map(c => `<div class="mt-2"><a href="${esc(c.url)}"><i class="bi bi-person me-1"></i>${OO.histCust.replace('%s', () => esc(c.name))}</a></div>`).join('');
+            Swal.fire({ title: esc(OO.histTitle.replace('%s', r.phone)), showConfirmButton: false, showCancelButton: true, cancelButtonText: OO.close,
+                        html: `<div class="text-start">${list || `<p class="text-muted text-center mb-0">${OO.histNone}</p>`}${cust}</div>` });
+        }).fail(x => Swal.fire({ icon: 'error', title: (x.responseJSON && x.responseJSON.message) || OO.error }));
+    };
     window.sooBlock = function (id) {
         const o = rows.find(r => r.order_id === id) || {};
         Swal.fire({ icon: 'warning', title: esc(OO.blockQ.replace('%s', o.phone || '')), text: OO.blockText,

@@ -779,6 +779,34 @@ $sum = rsnRunFrequentChecks($pdo);
 [$c, $st] = http('GET', "$S2/o/{$R4['public_ref']}/status");
 ok(($sum['expired'] ?? 0) >= 1 && ($st['status'] ?? '') === 'cancelled' && ($st['cancelled_by'] ?? '') === 'system', 'after 24 h a waiting order expires and the buyer is told');
 
+// Buyer history on the order
+$pdo->exec("DELETE FROM restaurant_online_orders WHERE warehouse_id = $wid");
+$hc = $ins("INSERT INTO customers (customer_code, customer_name, phone, customer_type, status, created_at) VALUES (?, ?, '0768 333 444', 'individual', 'active', NOW())", ['ZZRS-H' . random_int(1000, 9999), FX . ' History']);
+$mkSale = function (int $w, string $st, int $ret = 0) use ($ins, $hc, $shiftB, &$saleIds): int {
+    return $saleIds[] = $ins("INSERT INTO pos_sales (receipt_number, shift_id, customer_id, warehouse_id, sale_status, grand_total, sale_date, is_return_sale) VALUES (?, ?, ?, ?, ?, 1500, NOW() - INTERVAL 5 DAY, ?)",
+        ['ZZRSH' . random_int(100000, 999999), $shiftB, $hc, $w, $st, $ret]);
+};
+$hist = function (string $phone, string $status, ?string $by = null, ?int $sale = null) use ($pdo, $mkOrder, $wid, $line, $pSoap): int {
+    $id = $mkOrder($wid, 'shop_pickup', FX . ' History', $phone, [$line($pSoap, 1, 2000)], $status);
+    $pdo->prepare("UPDATE restaurant_online_orders SET phone_key = ?, cancelled_by = ?, sale_id = ?, created_at = NOW() - INTERVAL 2 DAY WHERE order_id = ?")->execute([rsPhoneKey($phone), $by, $sale, $id]);
+    return $id;
+};
+$hist('0768333444', 'completed', null, $mkSale($wid, 'completed')); $hist('+255768333444', 'cancelled', 'staff'); $hist('768333444', 'cancelled', 'customer');
+$mkSale($wid, 'completed'); $mkSale($wid, 'voided'); $mkSale($wid, 'completed', 1); $mkSale($wid2, 'completed');
+$hNow = $mkOrder($wid, 'shop_pickup', FX . ' History', '255768333444', [$line($pSoap, 1, 2000)]); $pdo->exec("UPDATE restaurant_online_orders SET phone_key = '0768333444' WHERE order_id = $hNow");
+$hNew = $mkOrder($wid, 'shop_pickup', FX . ' Fresh', '0768999888', [$line($pSoap, 1, 2000)]); $pdo->exec("UPDATE restaurant_online_orders SET phone_key = '0768999888' WHERE order_id = $hNew");
+[$c, $r] = http('GET', $OAPI, ['action' => 'list', 'warehouse_id' => $wid], $uA);
+$byO = array_column($r['data'] ?? [], 'buyer', 'order_id');
+ok(($byO[$hNow] ?? null) === ['orders' => 4, 'bought' => 2, 'missed' => 1], 'order shows: bought 2 times (online + till, a receipt once; void, return and other shop left out), not collected once' . ' ' . json_encode($byO[$hNow] ?? null));
+ok(($byO[$hNew] ?? null) === ['orders' => 1, 'bought' => 0, 'missed' => 0], 'a first order shows as a new buyer');
+[$c, $r] = http('GET', $OAPI, ['action' => 'history', 'order_id' => $hNow], $uA);
+$res = array_column($r['data'] ?? [], 'result'); sort($res);
+ok($c === 200 && $res === ['cancelled_buyer', 'not_collected', 'paid', 'paid'] && count(array_filter($r['data'], fn($x) => $x['till'])) === 1 && str_contains($r['customers'][0]['url'] ?? '', "id=$hc"),
+   'the window lists earlier orders and the till sale, with a link to the customer');
+[$c0] = http('GET', $OAPI, ['action' => 'history', 'order_id' => $hNow]);
+[$c, $r] = http('GET', $OAPI, ['action' => 'history', 'order_id' => $hNew], $uA);
+ok($c0 === 401 && $c === 200 && $r['data'] === [] && $r['customers'] === [], 'staff only; a new buyer has an empty history');
+
 // Block / unblock through the real screens
 $pdo->exec("DELETE FROM restaurant_online_orders WHERE warehouse_id = $wid");
 $placeOrder(['name' => FX . ' Prank', 'phone' => '0767 111 222']);
