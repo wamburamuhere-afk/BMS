@@ -59,6 +59,12 @@ reports. See `core/code_generator.php` and `company_code_prefix_plan.md`.
 
 ## §19. File Upload Security — CRITICAL
 
+**The gate (2026-12-26):** `roots.php` runs `bmsGuardUploads()` (`core/upload_guard.php`) on every
+request, so programs and mismatched files are refused before any handler. A file type a new screen
+needs must be in its lists. Photos shown to the public go through `core/photo_upload.php`
+(redrawn, resized). Handlers still do the checks below, and never build a stored name from
+`$_FILES[...]['name']` beyond its ending.
+
 Extension-only checks are **NOT sufficient**. Every upload handler must do all five:
 
 ```php

@@ -77,21 +77,10 @@ if (!defined('BMS_MOBILE_PRODUCT_FIELDS')) {
     {
         if (empty($_FILES['product_image']) || ($_FILES['product_image']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_NO_FILE) return null;
         $f = $_FILES['product_image'];
-        if ($f['error'] !== UPLOAD_ERR_OK) throw new InvalidArgumentException(t('Image upload failed'));
-        $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true)) throw new InvalidArgumentException(t('Image must be JPG, PNG, GIF or WebP'));
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']);
-        if (!in_array($mime, ['image/jpeg', 'image/png', 'image/gif', 'image/webp'], true)) throw new InvalidArgumentException(t('File content is not an allowed image type'));
-        if ($f['size'] > 2 * 1024 * 1024) throw new InvalidArgumentException(t('Image exceeds 2MB'));
-        if (function_exists('assertUploadWithinQuota')) assertUploadWithinQuota($pdo, (int)$f['size']);
-
-        $dir = __DIR__ . '/../../../uploads/products/';
-        if (!is_dir($dir)) mkdir($dir, 0755, true);
-        $name = bin2hex(random_bytes(16)) . '.' . $ext;
-        if (!move_uploaded_file($f['tmp_name'], $dir . $name)) throw new RuntimeException(t('Could not store image'));
-        $rel = 'uploads/products/' . $name;
+        require_once __DIR__ . '/../../../core/photo_upload.php';
+        $rel = bmsStoreProductPhoto($pdo, $f);
         if (function_exists('registerFileInLibrary')) {
-            try { registerFileInLibrary($pdo, $rel, $f['name'], $f['size'], 'Product image', 'product,image', $_SESSION['user_id'] ?? null); } catch (Throwable $e) {}
+            try { registerFileInLibrary($pdo, $rel, $f['name'], (int)filesize(dirname(__DIR__, 3) . '/' . $rel), 'Product image', 'product,image', $_SESSION['user_id'] ?? null); } catch (Throwable $e) {}
         }
         return $rel;
     }

@@ -9,6 +9,11 @@ RewriteBase /
 RewriteRule ^migrations/status\.php$ - [L]
 RewriteRule ^(scripts|tests|cron|migrations)(/|$) - [F,L]
 
+# ── Security: uploads/ holds files, never programs ───────────────────────────
+# Whatever was saved there, a program ending is refused for every request type
+# (GET and POST), also inside a longer name (photo.php.jpg, photo.php/x).
+RewriteRule ^uploads/.*\.((php[0-9]*|phtml?|phar|pht|phps|shtml?|cgi)([./\s]|$)|(pl|py|jsp|aspx?|sh|htaccess|user\.ini)(/|$)) - [F,L,NC]
+
 # ── Clean URLs: keep .php out of the address bar ────────────────────────────
 # A GET for a real .php page is handed to the router, which 301-redirects it to
 # the extension-less URL (see handleRoute() in roots.php). Without this, Apache
@@ -32,6 +37,13 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 <FilesMatch "^\.(htaccess|htpasswd|user\.ini|env|git)">
     Require all denied
 </FilesMatch>
+
+# ── Security: an uploaded SVG may be shown but may never run a script ────────
+<IfModule mod_headers.c>
+    <FilesMatch "\.(svg|xml|html?)$">
+        Header set Content-Security-Policy "script-src 'none'; object-src 'none'" "expr=%{REQUEST_URI} =~ m#^/uploads/#"
+    </FilesMatch>
+</IfModule>
 
 # ── PHP runtime limits — required by Backup & Restore (multi-MB .sql dumps)
 # and other large-document uploads (signed contracts, GRN scans).

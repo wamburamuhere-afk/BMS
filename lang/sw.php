@@ -18833,4 +18833,9 @@ return [
     'The mail server did not accept the message. Check the email settings.' => 'Seva ya barua pepe haikukubali ujumbe. Angalia mipangilio ya barua pepe.',
     'The mail server did not accept the message.' => 'Seva ya barua pepe haikukubali ujumbe.',
     'That request does not exist or is not with BJP.' => 'Ombi hilo halipo au halijafika BJP.',
+    'File not accepted' => 'Faili halijakubaliwa',
+    'Nothing was saved.' => 'Hakuna kilichohifadhiwa.',
+    '"%s" cannot be uploaded. Use a PDF, Word, Excel or image file.' => '"%s" haliwezi kupakiwa. Tumia faili la PDF, Word, Excel au picha.',
+    '"%s" is not a real %s file. Please choose another file.' => '"%s" si faili halisi la %s. Tafadhali chagua faili lingine.',
+    'This photo could not be read. Please choose another one.' => 'Picha hii haikuweza kusomeka. Tafadhali chagua nyingine.',
 ];

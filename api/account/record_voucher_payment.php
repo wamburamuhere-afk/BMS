@@ -73,8 +73,8 @@ try {
         $proj_folder = $voucher['project_id'] ?: 'general';
         $upload_sub  = "projects/$proj_folder/vouchers";
         $upload_dir  = bmsUploadsDir($upload_sub);   // creates dir + .htaccess guard
-        $file_ext  = pathinfo($_FILES['attachment_file']['name'], PATHINFO_EXTENSION);
-        $file_name = 'vpay_' . time() . '_' . uniqid() . '.' . $file_ext;
+        $file_ext  = strtolower(pathinfo($_FILES['attachment_file']['name'], PATHINFO_EXTENSION));
+        $file_name = 'vpay_' . bin2hex(random_bytes(12)) . '.' . $file_ext;
         assertUploadWithinQuota($pdo, (int)$_FILES['attachment_file']['size']);
         if (move_uploaded_file($_FILES['attachment_file']['tmp_name'], $upload_dir . $file_name)) {
             $attachment_path = bmsUploadsRel($upload_sub) . $file_name;

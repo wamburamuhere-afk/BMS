@@ -56,48 +56,16 @@ try {
     // Start transaction
     $pdo->beginTransaction();
 
-    // Handle file upload
+    // Photo: checked, redrawn and stored in this company's own folder (core/photo_upload.php).
+    // The old one is removed only after the save succeeds.
     $image_url = null;
-    if (isset($_FILES['product_image']) && $_FILES['product_image']['error'] === UPLOAD_ERR_OK) {
-        // Absolute, __DIR__-based save path (DB stores web-relative 'uploads/products/...').
-        $upload_dir = __DIR__ . '/../uploads/products/';
-        
-        // Create directory if it doesn't exist
-        if (!file_exists($upload_dir)) {
-            mkdir($upload_dir, 0777, true);
-        }
-        
-        // Generate unique filename
-        $file_extension = pathinfo($_FILES['product_image']['name'], PATHINFO_EXTENSION);
-        $unique_filename = uniqid() . '_' . time() . '.' . $file_extension;
-        $upload_path = $upload_dir . $unique_filename;
-        
-        // Validate file type
-        $allowed_types = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-        $file_type = mime_content_type($_FILES['product_image']['tmp_name']);
-        
-        if (!in_array($file_type, $allowed_types)) {
-            throw new Exception(t('Invalid file type. Only JPG, PNG, GIF, and WebP images are allowed.'));
-        }
-        
-        // Validate file size (max 2MB)
-        if ($_FILES['product_image']['size'] > 2 * 1024 * 1024) {
-            throw new Exception(sprintf(t('The photo is too large (%s MB). The maximum is 2 MB.'), round($_FILES['product_image']['size'] / 1048576, 1)));
-        }
-        
-        // Move uploaded file
-        assertUploadWithinQuota($pdo, (int)$_FILES['product_image']['size']);
-        if (move_uploaded_file($_FILES['product_image']['tmp_name'], $upload_path)) {
-            $image_url = 'uploads/products/' . $unique_filename;
-            
-            // Delete old image if exists
-            $old_image_stmt = $pdo->prepare("SELECT image_url FROM products WHERE product_id = ?");
-            $old_image_stmt->execute([$product_id]);
-            $old_image = $old_image_stmt->fetchColumn();
-            if ($old_image && file_exists(__DIR__ . '/../' . $old_image)) {
-                unlink(__DIR__ . '/../' . $old_image);
-            }
-        }
+    $old_image = null;
+    require_once __DIR__ . '/../core/photo_upload.php';
+    $image_url = bmsStoreProductPhoto($pdo, $_FILES['product_image'] ?? null);
+    if ($image_url !== null) {
+        $old_image_stmt = $pdo->prepare("SELECT image_url FROM products WHERE product_id = ?");
+        $old_image_stmt->execute([$product_id]);
+        $old_image = $old_image_stmt->fetchColumn() ?: null;
     }
     
     // Get selling price and discount rate first
@@ -312,6 +280,7 @@ try {
 
     // Commit transaction
     $pdo->commit();
+    if ($old_image) bmsDeleteProductPhoto($pdo, $old_image);
 
     // Log activity
     require_once __DIR__ . '/../helpers.php';
@@ -330,9 +299,7 @@ try {
     }
     
     // Delete uploaded file if transaction failed
-    if (!empty($image_url) && file_exists('../' . $image_url)) {
-        unlink('../' . $image_url);
-    }
+    if (!empty($image_url)) bmsDeleteProductPhoto($pdo, $image_url);
     
     echo json_encode([
         'success' => false,

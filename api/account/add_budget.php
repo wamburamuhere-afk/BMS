@@ -100,8 +100,8 @@ if (isset($_FILES['attachment_file']) && $_FILES['attachment_file']['error'] == 
     require_once __DIR__ . '/../../core/tenant_bootstrap.php';
     $upload_sub = 'projects/' . ($project_id ?: 'general') . '/budgets';
     $upload_dir = bmsUploadsDir($upload_sub);   // creates the dir + its .htaccess guard
-    $file_ext = pathinfo($_FILES['attachment_file']['name'], PATHINFO_EXTENSION);
-    $file_name = 'budget_' . time() . '_' . uniqid() . '.' . $file_ext;
+    $file_ext = strtolower(pathinfo($_FILES['attachment_file']['name'], PATHINFO_EXTENSION));
+    $file_name = 'budget_' . bin2hex(random_bytes(12)) . '.' . $file_ext;
     $target_file = $upload_dir . $file_name;
     assertUploadWithinQuota($pdo, (int)$_FILES['attachment_file']['size']);
     if (move_uploaded_file($_FILES['attachment_file']['tmp_name'], $target_file)) {

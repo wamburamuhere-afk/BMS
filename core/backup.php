@@ -464,6 +464,10 @@ if (!function_exists('bms_write_dump')) {
             if (!bms_upload_in_scope($rel, $prefix)) continue;
 
             $dest    = $uploadsRoot . '/' . $rel;
+            if (!bmsRestorableUpload($file->getPathname(), $dest)) {
+                error_log('Backup restore: skipped ' . json_encode($rel) . ' (programs are never restored into uploads)');
+                continue;
+            }
             $destDir = dirname($dest);
             if (!is_dir($destDir)) @mkdir($destDir, 0755, true);
             if (@copy($file->getPathname(), $dest)) $count++;
@@ -678,6 +682,24 @@ if (!function_exists('bms_write_dump')) {
             'uploads_path' => is_dir($uploadsPath) ? $uploadsPath : null,
             'manifest'     => $manifest,
         ];
+    }
+
+    /**
+     * May this file from a backup be copied into uploads/? A program never may. A folder's own
+     * .htaccess only when none is there yet and every line in it only forbids things — a line such
+     * as SetHandler could make the server run a photo as a program.
+     */
+    function bmsRestorableUpload(string $src, string $dest): bool
+    {
+        $name = basename($dest);
+        if (strcasecmp($name, '.htaccess') === 0) {
+            if (is_file($dest)) return false;
+            foreach (preg_split('/\R/', (string)@file_get_contents($src)) as $line) {
+                if (!preg_match('/^\s*(#.*|<\/?(FilesMatch|IfModule|Files)\b[^>]*>|Require all denied|Deny from all|Order\s+\S+|Options(\s+-\w+)+|Remove(Handler|Type)\s.*|php_flag\s+engine\s+off)?\s*$/i', $line)) return false;
+            }
+            return true;
+        }
+        return !preg_match('/\.((php\d*|phtml?|phar|pht|phps|shtml?|cgi)(\.|\s|$)|(pl|py|jsp|aspx?|sh|user\.ini)$)/i', $name);
     }
 
     /**

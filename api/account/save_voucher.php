@@ -63,8 +63,8 @@ try {
         // core/tenant_bootstrap.php. Unprefixed on the legacy install.
         require_once __DIR__ . '/../../core/tenant_bootstrap.php';
         $upload_dir = bmsUploadsDir('finance/vouchers');   // creates dir + .htaccess guard
-        $file_ext = pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION);
-        $file_name = 'pv_' . time() . '_' . uniqid() . '.' . $file_ext;
+        $file_ext = strtolower(pathinfo($_FILES['attachment']['name'], PATHINFO_EXTENSION));
+        $file_name = 'pv_' . bin2hex(random_bytes(12)) . '.' . $file_ext;
         assertUploadWithinQuota($pdo, (int)$_FILES['attachment']['size']);
         if (move_uploaded_file($_FILES['attachment']['tmp_name'], $upload_dir . $file_name)) {
             $attachment_path = bmsUploadsRel('finance/vouchers') . $file_name;
