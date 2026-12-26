@@ -74,6 +74,7 @@ $canShare = canEdit('warehouses') && $ready && $shops;
     <div class="d-flex justify-content-between align-items-center mb-3 gap-2 oo-head">
         <h4 class="mb-0 text-truncate"><i class="bi bi-bag-check text-primary me-2"></i><?= t('Online orders') ?></h4>
         <div class="d-flex gap-2 flex-shrink-0">
+            <?php if ($ready && $listShops): ?><button type="button" class="btn btn-outline-secondary btn-sm d-none" id="ooBlocked" title="<?= htmlspecialchars(t('Blocked numbers')) ?>" aria-label="<?= htmlspecialchars(t('Blocked numbers')) ?>"><i class="bi bi-slash-circle"></i><span class="d-none d-md-inline ms-1"><?= t('Blocked numbers') ?></span> <span class="badge bg-secondary" id="cBlocked">0</span></button><?php endif; ?>
             <button type="button" class="btn btn-outline-secondary btn-sm" id="ooSound" title="<?= htmlspecialchars(t('Sound on new orders')) ?>" aria-label="<?= htmlspecialchars(t('Sound on new orders')) ?>"><i class="bi bi-volume-up"></i></button>
             <?php if ($canShare): ?><button type="button" class="btn btn-outline-primary btn-sm" onclick="openShareShop(parseInt(document.getElementById('whSelect') ? document.getElementById('whSelect').value : 0, 10))"><i class="bi bi-share"></i><span class="d-none d-md-inline ms-1"><?= t('Share shop') ?></span></button><?php endif; ?>
         </div>
@@ -148,9 +149,18 @@ $canShare = canEdit('warehouses') && $ready && $shops;
         'hintText'     => t('The order is from %1$s (%2$s). Link it to an existing customer, or create a new one?'),
         'hintNew'      => t('New customer: %s'),
         'hintGo'       => t('Accept order'),
+        'block'        => t('Block this number'),
+        'blockedTag'   => t('Blocked number'),
+        'blockQ'       => t('Block %s?'),
+        'blockText'    => t('This number can no longer order online from this shop, and its waiting orders are rejected. Someone else may have typed this number, so call it first if you are not sure. You can unblock it at any time.'),
+        'blockYes'     => t('Block number'),
+        'unblock'      => t('Unblock'),
+        'blockedList'  => t('Blocked numbers'),
+        'noBlocked'    => t('No blocked numbers.'),
+        'close'        => t('Close'),
         'cur'          => bmsCurrencySymbol(),
     ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?>;
-    let tab = 'new', rows = [], seen = null, sound = true;
+    let tab = 'new', rows = [], blocked = [], canBlock = false, seen = null, sound = true;
     const focus = <?= (int)$focusOrder ?>; let focused = false;
     try { sound = localStorage.getItem('bms_soo_sound') !== '0'; } catch (e) {}
     const esc = s => safeOutput(String(s ?? ''));
@@ -176,6 +186,8 @@ $canShare = canEdit('warehouses') && $ready && $shops;
             <div class="flex-grow-1">${esc(l.name)}</div><span class="text-nowrap">${money(l.price * l.qty)}</span></div>`).join('');
         let who = `<div class="small mb-1"><i class="bi bi-person me-1 text-primary"></i>${esc(o.name)} · <a href="tel:${esc(o.phone)}">${esc(o.phone)}</a></div>`;
         if (del && o.address) who += `<div class="small mb-2"><i class="bi bi-geo-alt me-1 text-warning"></i>${esc(o.address)}</div>`;
+        if (o.blocked) who += `<div class="mb-2"><span class="oo-badge oo-rejected"><i class="bi bi-slash-circle me-1"></i>${OO.blockedTag}</span></div>`;
+        else if (canBlock && o.phone) who += `<button type="button" class="btn btn-link btn-sm text-danger p-0 mb-2" onclick="sooBlock(${o.order_id})"><i class="bi bi-slash-circle me-1"></i>${OO.block}</button>`;
         let rec = '';
         if (o.customer) rec += `<div class="small text-muted"><i class="bi bi-person-check me-1"></i>${OO.customer.replace('%s', esc(o.customer))}</div>`;
         if (o.receipt)  rec += `<div class="small text-success fw-semibold"><i class="bi bi-receipt me-1"></i>${OO.paidOn.replace('%s', esc(o.receipt))}</div>`;
@@ -214,7 +226,8 @@ $canShare = canEdit('warehouses') && $ready && $shops;
         if (!whId()) return;
         $.getJSON(OO.api, { action: 'list', warehouse_id: whId() }).done(r => {
             if (!r.success) { $('#ooList').html(`<div class="col-12"><div class="alert alert-warning">${esc(r.message)}</div></div>`); return; }
-            rows = r.data;
+            rows = r.data; blocked = r.blocked || []; canBlock = !!r.can_block;
+            $('#cBlocked').text(blocked.length); $('#ooBlocked').toggleClass('d-none', !blocked.length);
             if (focus && !focused) {
                 const f = rows.find(o => o.order_id === focus);
                 if (f) tab = f.status === 'pending' ? 'new' : (f.status === 'accepted' || f.status === 'ready' ? 'progress' : 'done');
@@ -271,6 +284,24 @@ $canShare = canEdit('warehouses') && $ready && $shops;
                 post({ action: 'reject', order_id: id, reason: res.value || '' }).done(r => { load(); Swal.fire({ icon: r.success ? 'success' : 'error', title: r.message, timer: 2000, showConfirmButton: !r.success }); })
                     .fail(() => Swal.fire({ icon: 'error', title: OO.error })); });
     };
+
+    window.sooBlock = function (id) {
+        const o = rows.find(r => r.order_id === id) || {};
+        Swal.fire({ icon: 'warning', title: esc(OO.blockQ.replace('%s', o.phone || '')), text: OO.blockText,
+                    showCancelButton: true, confirmButtonText: OO.blockYes, cancelButtonText: OO.cancel, confirmButtonColor: '#dc3545' })
+            .then(res => { if (!res.isConfirmed) return;
+                post({ action: 'block', order_id: id }).done(r => { load(); if (r.success) toast(r); else Swal.fire({ icon: 'error', title: r.message }); })
+                    .fail(x => Swal.fire({ icon: 'error', title: (x.responseJSON && x.responseJSON.message) || OO.error })); });
+    };
+    window.sooUnblock = function (id, btn) {
+        $(btn).prop('disabled', true);
+        post({ action: 'unblock', warehouse_id: whId(), block_id: id }).done(r => { load(); if (r.success) toast(r); else Swal.fire({ icon: 'error', title: r.message }); })
+            .fail(x => Swal.fire({ icon: 'error', title: (x.responseJSON && x.responseJSON.message) || OO.error }));
+    };
+    $('#ooBlocked').on('click', () => Swal.fire({ title: OO.blockedList, showConfirmButton: false, showCancelButton: true, cancelButtonText: OO.close,
+        html: blocked.length ? '<div class="text-start">' + blocked.map(b => `<div class="d-flex justify-content-between align-items-center gap-2 border-bottom py-2">
+            <div><div class="fw-semibold">${esc(b.phone)}</div><div class="small text-muted">${esc([b.name, b.code, b.at.slice(0, 10)].filter(Boolean).join(' · '))}${b.by ? ' · ' + OO.by.replace('%s', esc(b.by)) : ''}</div></div>
+            <button type="button" class="btn btn-sm btn-outline-primary flex-shrink-0" onclick="sooUnblock(${b.id},this)">${OO.unblock}</button></div>`).join('') + '</div>' : esc(OO.noBlocked) }));
 
     $('.oo-tabs .nav-link').on('click', function () { $('.oo-tabs .nav-link').removeClass('active'); $(this).addClass('active'); tab = $(this).data('tab'); render(); });
     $('#whSelect').on('change', () => { seen = null; load(); });

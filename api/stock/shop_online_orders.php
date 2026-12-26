@@ -11,6 +11,9 @@
  * POST action=ready   order_id        → ready for collection / on the way (the buyer sees it)
  * POST action=cancel  order_id, reason → accepted but never paid / collected
  *
+ * POST action=block   order_id        → block the buyer's number in this shop; its waiting orders are rejected
+ * POST action=unblock warehouse_id, block_id
+ *
  * There is no "done" button: the order closes itself when the cashier completes its sale at the
  * till (core/online_order_record.php). Gate: Smart POS on, canCreate('pos'), warehouse scope.
  * POST needs CSRF. A status only moves forward, checked under a row lock.
@@ -89,7 +92,13 @@ try {
                            ORDER BY FIELD(o.status, 'pending','accepted','ready','completed','rejected','cancelled'), o.order_id DESC
                               LIMIT 200");
         $st->execute([$wid]);
-        $out(200, ['success' => true, 'data' => array_map($present, $st->fetchAll(PDO::FETCH_ASSOC))]);
+        $blocked = rsBlockedNumbers($pdo, $wid);
+        $keys = array_flip(array_column($blocked, 'phone'));
+        $data = array_map(function (array $o) use ($present, $keys): array {
+            $key = rsPhoneKey((string)($o['customer_phone'] ?? ''));
+            return $present($o) + ['blocked' => $key !== '' && isset($keys[$key])];
+        }, $st->fetchAll(PDO::FETCH_ASSOC));
+        $out(200, ['success' => true, 'data' => $data, 'can_block' => rsGuardReady($pdo), 'blocked' => $blocked]);
     }
 
     if ($method === 'GET' && $action === 'customer_hint') {
@@ -103,8 +112,24 @@ try {
 
     if ($method !== 'POST') $out(405, ['success' => false, 'message' => t('Method not allowed')]);
     csrf_check();
+    if (in_array($action, ['block', 'unblock'], true) && !rsGuardReady($pdo)) $out(200, ['success' => false, 'message' => t('The online shop is being set up for your account — please check back shortly.')]);
+
+    if ($action === 'unblock') {
+        $wid = (int)($_POST['warehouse_id'] ?? 0);
+        if ($wid <= 0 || !userCan('warehouse', $wid)) $denied();
+        $st = $pdo->prepare("SELECT phone_key FROM online_blocked_numbers WHERE block_id = ? AND warehouse_id = ?");
+        $st->execute([(int)($_POST['block_id'] ?? 0), $wid]);
+        $phone = (string)$st->fetchColumn();
+        if ($phone !== '') {
+            $pdo->prepare("DELETE FROM online_blocked_numbers WHERE block_id = ? AND warehouse_id = ?")->execute([(int)$_POST['block_id'], $wid]);
+            logActivity($pdo, $uid, "Unblocked $phone in the online shop");
+            logAudit($pdo, $uid, 'online_number_unblock', ['entity_type' => 'warehouse', 'entity_id' => $wid, 'old_values' => ['phone' => $phone]]);
+        }
+        $out(200, ['success' => true, 'message' => t('Number unblocked. It can order online again.')]);
+    }
+
     $orderId = (int)($_POST['order_id'] ?? 0);
-    if ($orderId <= 0 || !in_array($action, ['accept', 'reject', 'ready', 'cancel'], true)) $out(400, ['success' => false, 'message' => t('Unknown action.')]);
+    if ($orderId <= 0 || !in_array($action, ['accept', 'reject', 'ready', 'cancel', 'block'], true)) $out(400, ['success' => false, 'message' => t('Unknown action.')]);
 
     $pdo->beginTransaction();
     $st = $pdo->prepare("SELECT * FROM restaurant_online_orders WHERE order_id = ? AND order_type IN " . RS_STAFF_TYPES . " FOR UPDATE");
@@ -113,6 +138,20 @@ try {
     if (!$o) { $pdo->rollBack(); $out(404, ['success' => false, 'message' => t('Order not found.')]); }
     $wid = (int)$o['warehouse_id'];
     if (!userCan('warehouse', $wid)) { $pdo->rollBack(); $denied(); }
+    if ($action === 'block') {
+        try { $b = rsBlockNumber($pdo, $o, $uid); }
+        catch (RuntimeException $e) { $pdo->rollBack(); $out(422, ['success' => false, 'message' => $e->getMessage()]); }
+        $pdo->commit();
+        if ($b['new']) {
+            logActivity($pdo, $uid, "Blocked {$b['phone']} in the online shop (order {$o['order_code']})");
+            logAudit($pdo, $uid, 'online_number_block', ['entity_type' => 'warehouse', 'entity_id' => $wid, 'new_values' => ['phone' => $b['phone'], 'order_code' => $o['order_code']]]);
+        }
+        foreach ($b['rejected'] as $rid) {
+            logAudit($pdo, $uid, 'online_order_reject', ['entity_type' => 'online_order', 'entity_id' => $rid,
+                'old_values' => ['status' => 'pending'], 'new_values' => ['status' => 'rejected', 'reason' => 'number blocked']]);
+        }
+        $out(200, ['success' => true, 'message' => t('Number blocked. It can no longer order online from this shop.')]);
+    }
     $from = ['accept' => ['pending'], 'reject' => ['pending'], 'ready' => ['accepted'], 'cancel' => ['accepted', 'ready']][$action];
     if (!in_array($o['status'], $from, true)) {
         $pdo->rollBack();
