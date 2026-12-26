@@ -170,11 +170,11 @@ if (!function_exists('aiInsightRegistryMore')) {
                         _aiRows($pdo, "SELECT COALESCE(p.product_name, si.product_name) AS name, SUM(si.quantity) AS q, SUM(si.line_total) AS amt
                               FROM pos_sale_items si JOIN pos_sales ps ON ps.sale_id = si.sale_id LEFT JOIN products p ON p.product_id = si.product_id
                              WHERE DATE(ps.sale_date) BETWEEN ? AND ? AND ps.sale_status = 'completed'" . _aiScope('ps') . _aiWhScope('ps') . "
-                          GROUP BY si.product_id, COALESCE(p.product_name, si.product_name)", [$f, $t]),
+                          GROUP BY si.product_id, p.product_name, si.product_name", [$f, $t]),
                         _aiRows($pdo, "SELECT COALESCE(p.product_name, NULLIF(ii.product_name, ''), ii.description) AS name, SUM(ii.quantity) AS q, SUM(ii.line_total) AS amt
                               FROM invoice_items ii JOIN invoices i ON i.invoice_id = ii.invoice_id LEFT JOIN products p ON p.product_id = ii.product_id
                              WHERE i.invoice_date BETWEEN ? AND ? AND i.status NOT IN ('cancelled','deleted')" . _aiScope('i') . _aiWhScope('i') . "
-                          GROUP BY ii.product_id, COALESCE(p.product_name, NULLIF(ii.product_name, ''), ii.description)", [$f, $t]));
+                          GROUP BY ii.product_id, p.product_name, ii.product_name, ii.description", [$f, $t]));
                     $by = [];
                     foreach ($sold as $r) {
                         $k = mb_strtolower(trim((string)$r['name']));

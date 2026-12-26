@@ -27,6 +27,7 @@ if (($argv[1] ?? '') === 'worker') {
     if ($cfg['off'] !== null) { $GLOBALS['__bms_features'] = array_fill_keys(allFeatureKeys(), true); foreach ($cfg['off'] as $k) $GLOBALS['__bms_features'][$k] = false; }
     $_POST = $cfg['post'];
     if ($cfg['file'] === '--state') {
+        $pdo->exec("SET SESSION sql_mode = CONCAT(@@sql_mode, ',ONLY_FULL_GROUP_BY')");   // as strict as live MySQL
         require_once "$root/core/ai_quick.php";
         require_once "$root/core/help_nav.php";
         $st = []; foreach (array_keys(aiInsightRules()) as $n) $st[$n] = aiInsightStatus($n);
