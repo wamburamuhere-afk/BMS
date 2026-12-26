@@ -1,5 +1,13 @@
 # BMS Changelog
 
+## 2026-12-26 — Find who uploaded the test file (temporary)
+
+One of the 5 flagged product photos on the main site holds a small piece of code, uploaded on 21 December at 20:41 to see whether the server runs hidden code. The other 4 were false alarms.
+
+- `scripts/trace_probe_upload.php` (new, temporary): finds the company and user from that day's product and activity records, and looks in the web server's logs for program files opened under `uploads/`. It only reads. Run by hand on the server, not by the deploy. To be removed once the answer is known.
+
+---
+
 ## 2026-12-26 — Uploads check: the deploy log shows what was found
 
 The first check on the main site listed 5 product photos with "program code inside the file", without saying what it saw. A photo can contain those characters by chance.
