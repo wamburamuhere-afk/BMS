@@ -3,8 +3,10 @@
  * includes/ask_widget.php — the floating "Ask BMS" chat (platform_ai_plan.md, Phase 5b).
  *
  * A round button at the bottom-right that opens a small chat, modelled on the
- * Ajira Portal helpdesk. It adds NO new data endpoint — it reuses:
- *   - api/support_help.php   popular questions (published articles) + article search
+ * Ajira Portal helpdesk. It uses:
+ *   - api/ai/ask_quick.php   quick questions: only those in modules that are on and that this
+ *                            person may see, answered from the company's own data without AI
+ *   - api/support_help.php   guides (published articles) + article search
  *   - api/ai/ask.php         AI answers, limited to what this user may open (ai_insights)
  *   - the Help panel's Contact support form (window.bmsHelp.contact), pre-filled
  *
@@ -52,7 +54,8 @@ if (!function_exists('askWidgetRender')) {
 
         $s = [
             'title' => $product === 'Smart POS' ? t('Ask Smart POS') : t('Ask Smart BMS'), 'hello' => $greet . ($first !== '' ? ', ' . $first : '') . '!',
-            'how' => t('How can we help you today?'), 'popular' => t('Popular questions'),
+            'how' => t('How can we help you today?'), 'popular' => t('Quick questions'), 'guides' => t('Guides'), 'more' => t('More questions'), 'less' => t('Show fewer'),
+            'live' => t('From your own records, just now.'),
             'ph' => t('Type your question…'), 'send' => t('Send'), 'person' => t('Talk to a person'),
             'found' => t('These guides may help:'), 'aiOffer' => t('Get an answer from AI'),
             'none' => t('I could not find a guide for that.'), 'noneHint' => t('You can talk to a person — we will reply here and by email.'),
@@ -88,6 +91,9 @@ if (!function_exists('askWidgetRender')) {
     .bms-ask-msg .help-tip { border-left: 3px solid #0d6efd; padding: 4px 8px; margin: 6px 0; }
     .bms-ask-note { font-size: .7rem; color: #6c757d; align-self: flex-start; margin-top: -4px; }
     .bms-ask-chips { padding: 0 12px 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+    .bms-ask-chips.open { max-height: 210px; overflow-y: auto; }
+    .bms-ask-chips .lbl { flex: 0 0 100%; font-size: .7rem; color: #6c757d; padding-top: 4px; }
+    .bms-ask-chip.more { border-style: dashed; }
     .bms-ask-chip { border: 1px solid #b6ccfe; background: <?= $dark ? 'transparent' : '#fff' ?>; color: #0d6efd; border-radius: 16px; font-size: .78rem; padding: 3px 10px; text-align: left; }
     .bms-ask-chip:hover, .bms-ask-chip:focus-visible { background: #e7f0ff; }
     .bms-ask-lbl { font-size: .7rem; color: #6c757d; padding: 0 12px 4px; }
@@ -125,6 +131,9 @@ if (!function_exists('askWidgetRender')) {
     const S = <?= json_encode($s, $J) ?>;
     const HELP = <?= json_encode(buildUrl('api/support_help.php'), $J) ?>;
     const ASK = <?= json_encode(buildUrl('api/ai/ask.php'), $J) ?>;
+    const QUICK = <?= json_encode(buildUrl('api/ai/ask_quick.php'), $J) ?>;
+    // Typed "how do I…" questions look in the guides first; everything else is about the company's data.
+    const HOWTO = /^\s*(how (do|to|can|should|does)\b|where\b|steps\b|help\b|jinsi\b|namna\b|nifanyeje|ninawezaje|nawezaje|wapi\b|nisaidie)/i;
     const KEY = 'bmsAsk.v1.' + <?= json_encode((string)(int)$_SESSION['user_id'], $J) ?>;
     const btn = document.getElementById('bmsAskBtn'), box = document.getElementById('bmsAskBox');
     if (!btn || !box) return;
@@ -133,7 +142,7 @@ if (!function_exists('askWidgetRender')) {
     const chipsLbl = document.getElementById('bmsAskChipsLbl'), form = document.getElementById('bmsAskForm'), q = document.getElementById('bmsAskQ');
     const pageKey = (document.getElementById('bmsHelpPanel') || {}).dataset ? (document.getElementById('bmsHelpPanel').dataset.pageKey || '') : '';
     const csrf = function () { return typeof CSRF_TOKEN !== 'undefined' ? CSRF_TOKEN : ''; };
-    let hist = [], busy = false, started = false;
+    let hist = [], busy = false, started = false, quick = [], guides = [], openAll = false;
 
     function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
     // AI text → bold, bullet and numbered lists. Built only from createElement + text nodes,
@@ -173,11 +182,12 @@ if (!function_exists('askWidgetRender')) {
         return fetch(url, { method: 'POST', credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf(), 'Content-Type': 'application/x-www-form-urlencoded' }, body: new URLSearchParams(Object.assign({ _csrf: csrf() }, data)) })
             .then(function (r) { return r.json().catch(function () { return { success: false }; }); });
     }
-    // One chat entry. Kinds: u (user text), b (bot text), ai (AI text), list (article buttons), art (article body, not stored).
+    // One chat entry. Kinds: u (user text), b (bot text), q (figures from the records), ai (AI text), list (article buttons), art (article body, not stored).
     function render(m) {
         if (m.k === 'u') log.appendChild(el('div', 'bms-ask-msg u', m.t));
         else if (m.k === 'b') log.appendChild(el('div', 'bms-ask-msg b', m.t));
         else if (m.k === 'ai') { const w = el('div', 'bms-ask-msg b art'); w.appendChild(rich(m.t)); log.appendChild(w); log.appendChild(el('div', 'bms-ask-note', S.aiNote)); }
+        else if (m.k === 'q') { const w = el('div', 'bms-ask-msg b art'); w.appendChild(rich(m.t)); log.appendChild(w); log.appendChild(el('div', 'bms-ask-note', S.live)); }
         else if (m.k === 'list') {
             const w = el('div', 'bms-ask-msg b'); w.appendChild(el('div', 'mb-1', m.t));
             (m.a || []).forEach(function (a) {
@@ -203,17 +213,49 @@ if (!function_exists('askWidgetRender')) {
         hist = load();
         if (!hist.length) { add({ k: 'b', t: S.hello + ' ' + S.how }); }
         else hist.forEach(render);
+        post(QUICK, { action: 'list', page_key: pageKey }).then(function (r) {
+            quick = r && r.success && Array.isArray(r.items) ? r.items : []; drawChips();
+        }).catch(function () {});
         post(HELP, { action: 'home', page_key: pageKey }).then(function (r) {
-            if (!r || !r.success) return;
-            const items = (r.here || []).concat(r.popular || []).slice(0, 6);
-            chips.replaceChildren();
-            items.forEach(function (a) {
-                const c = el('button', 'bms-ask-chip', a.title); c.type = 'button';
-                c.addEventListener('click', function () { openArticle(a.id, a.title); });
-                chips.appendChild(c);
-            });
-            chipsLbl.classList.toggle('d-none', !items.length);
-        });
+            guides = r && r.success ? (r.here || []).concat(r.popular || []).slice(0, 6) : []; drawChips();
+        }).catch(function () {});
+    }
+    function chip(text, cls, fn) { const c = el('button', 'bms-ask-chip' + cls, text); c.type = 'button'; c.addEventListener('click', fn); chips.appendChild(c); return c; }
+    function drawChips() {
+        chips.replaceChildren();
+        chips.classList.toggle('open', openAll);
+        const qs = openAll ? quick : quick.slice(0, 6), gs = openAll || !quick.length ? guides : [];
+        chipsLbl.textContent = quick.length ? S.popular : S.guides;
+        chipsLbl.classList.toggle('d-none', !quick.length && !guides.length);
+        qs.forEach(function (i) { chip(i.q, '', function () { quickAnswer(i.key, i.q); }); });
+        if (gs.length && quick.length) chips.appendChild(el('div', 'lbl', S.guides));
+        gs.forEach(function (a) { chip(a.title, '', function () { openArticle(a.id, a.title); }); });
+        if (quick.length > 6 || (quick.length && guides.length)) chip(openAll ? S.less : S.more, ' more', function () { openAll = !openAll; drawChips(); }).setAttribute('aria-expanded', openAll ? 'true' : 'false');
+        scroll();
+    }
+    function quickAnswer(key, title) {
+        if (busy) return;
+        add({ k: 'u', t: title });
+        if (openAll) { openAll = false; drawChips(); }
+        setBusy(true); const t = typing();
+        post(QUICK, { action: 'answer', key: key }).then(function (r) {
+            t.remove();
+            if (r && r.success && r.answer) add({ k: 'q', t: String(r.answer) });
+            else add({ k: 'b', t: (r && r.message) || S.error });
+        }).catch(function () { t.remove(); add({ k: 'b', t: S.error }); }).finally(function () { setBusy(false); });
+    }
+    // A typed question when AI is off or could not answer: the matching figure, or the plain reason why not.
+    function matched(text) {
+        return post(QUICK, { action: 'match', q: text }).then(function (r) {
+            if (r && r.success && r.answer) { add({ k: 'q', t: String(r.answer) }); return true; }
+            if (r && r.reason) { add({ k: 'b', t: String(r.message) }); return true; }
+            return false;
+        }).catch(function () { return false; });
+    }
+    // The last turns of this chat, so a follow-up such as "and last month?" is understood.
+    function recent() {
+        return JSON.stringify(hist.slice(0, -1).filter(function (m) { return m.k === 'u' || m.k === 'ai' || m.k === 'q'; }).slice(-6)
+            .map(function (m) { return { r: m.k === 'u' ? 'u' : 'a', t: String(m.t).slice(0, 600) }; }));
     }
     function openArticle(id, title) {
         if (busy) return;
@@ -232,15 +274,25 @@ if (!function_exists('askWidgetRender')) {
     }
     function aiAnswer(text) {
         setBusy(true); const t = typing();
-        post(ASK, { question: text }).then(function (r) {
-            t.remove();
-            if (r && r.success && r.answer) add({ k: 'ai', t: String(r.answer) });
-            else { add({ k: 'b', t: (r && r.message) || S.error }); add({ k: 'b', t: S.noneHint }); }
+        post(ASK, { question: text, history: recent() }).then(function (r) {
+            if (r && r.success && r.answer) { t.remove(); add({ k: 'ai', t: String(r.answer) }); return; }
+            return matched(text).then(function (ok) {
+                t.remove();
+                if (!ok) { add({ k: 'b', t: (r && r.message) || S.error }); add({ k: 'b', t: S.noneHint }); }
+            });
         }).catch(function () { t.remove(); add({ k: 'b', t: S.error }); }).finally(function () { setBusy(false); });
     }
     function ask(text) {
         add({ k: 'u', t: text });
+        if (AI && !HOWTO.test(text)) { aiAnswer(text); return; }
         setBusy(true); const t = typing();
+        if (!HOWTO.test(text)) {
+            matched(text).then(function (ok) { if (ok) { t.remove(); setBusy(false); } else findGuides(text, t); });
+            return;
+        }
+        findGuides(text, t);
+    }
+    function findGuides(text, t) {
         post(HELP, { action: 'search', q: text.slice(0, 100), log: '1' }).then(function (r) {
             t.remove();
             const hits = (r && r.success && Array.isArray(r.results)) ? r.results.slice(0, 3) : [];
@@ -254,7 +306,7 @@ if (!function_exists('askWidgetRender')) {
         hist.forEach(function (m) {
             if (m.k === 'u') lines.push(S.you + ': ' + m.t);
             else if (m.k === 'b') lines.push(S.bms + ': ' + m.t);
-            else if (m.k === 'ai') lines.push(S.bms + ': ' + String(m.t).replace(/\*\*/g, ''));
+            else if (m.k === 'ai' || m.k === 'q') lines.push(S.bms + ': ' + String(m.t).replace(/\*\*/g, ''));
             else if (m.k === 'list') lines.push(S.bms + ': ' + m.t + ' ' + (m.a || []).map(function (a) { return a.title; }).join('; '));
         });
         return lines.join('\n');

@@ -7,12 +7,14 @@ ob_start();
 require_once __DIR__ . '/../../../roots.php';
 require_once __DIR__ . '/../../../core/permissions.php';
 require_once __DIR__ . '/../../../core/ai_service.php';
+require_once __DIR__ . '/../../../core/ai_quick.php';
 
 autoEnforcePermission('ai_assistant');
 logActivity($pdo, $_SESSION['user_id'] ?? 0, 'Viewed AI Assistant (Ask BMS)');
 require_once __DIR__ . '/../../../header.php';
 
 $ready = aiConfigured();
+$quick = $ready ? array_slice(aiQuickList(), 0, 12) : [];   // only modules that are on and this person may see
 ?>
 <div class="container-fluid py-4">
     <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
@@ -37,17 +39,8 @@ $ready = aiConfigured();
             <div id="aiChat" class="mb-3" style="min-height:280px; max-height:55vh; overflow-y:auto;">
                 <div class="text-muted small mb-3"><?= t('Try one of these:') ?></div>
                 <div class="d-flex flex-wrap gap-2 mb-2" id="aiSuggestions">
-                    <?php foreach ([
-                        'What was my revenue this month?',
-                        'Who are my top 5 debtors?',
-                        'What is my current cash position?',
-                        'How many active projects and their total value?',
-                        'How many staff do I employ?',
-                        'Anything waiting for approval?',
-                        'Which products are low on stock?',
-                        'How much profit did I make last month?',
-                    ] as $sug): ?>
-                    <button type="button" class="btn btn-sm btn-outline-primary ai-suggest"><?= htmlspecialchars(t($sug)) ?></button>
+                    <?php foreach ($quick as $sug): ?>
+                    <button type="button" class="btn btn-sm btn-outline-primary ai-suggest" data-key="<?= htmlspecialchars($sug['key']) ?>"><?= htmlspecialchars($sug['q']) ?></button>
                     <?php endforeach; ?>
                 </div>
             </div>
@@ -68,15 +61,27 @@ $ready = aiConfigured();
             wrap.innerHTML = '<div class="p-2 px-3 rounded-3 '+(role==='user'?'bg-primary text-white':'bg-light border')+'" style="max-width:80%;">'+html+'</div>';
             chat.appendChild(wrap); chat.scrollTop = chat.scrollHeight; return wrap;
         }
+        let turns = [];   // the last questions and answers, so a follow-up is understood
+        function remember(q, a){ turns.push({r:'u', t:q.slice(0,600)}, {r:'a', t:String(a).slice(0,600)}); turns = turns.slice(-6); }
+        // Quick questions: answered from the records without AI; access is checked again on the server.
+        function quick(key, q){
+            bubble('user', $('<div>').text(q).html());
+            const box = bubble('ai', '<span class="spinner-border spinner-border-sm me-1"></span>'+<?= tj('Thinking…') ?>+'').querySelector('div');
+            const show = (text, bad) => { box.classList.toggle('text-danger', !!bad); box.innerHTML = $('<div>').text(text).html().replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>'); chat.scrollTop = chat.scrollHeight; };
+            $.ajax({ url:'<?= buildUrl('api/ai/ask_quick.php') ?>', type:'POST', dataType:'json', data:{ _csrf: CSRF_TOKEN, action:'answer', key: key } })
+                .done(r => { if (r.success && r.answer) { show(r.answer); remember(q, r.answer); } else show(r.message || <?= tj('Could not answer.') ?>, true); })
+                .fail(x => show((x.responseJSON && x.responseJSON.message) || <?= tj('Server error.') ?>, true));
+        }
         function ask(q){
             if(!q.trim()) return;
             bubble('user', $('<div>').text(q).html());
             const thinking = bubble('ai', '<span class="spinner-border spinner-border-sm me-1"></span>'+<?= tj('Thinking…') ?>+'');
             $('#aiQuestion').val('');
             $.ajax({ url:'<?= buildUrl('api/ai/ask.php') ?>', type:'POST', dataType:'json',
-                data:{ _csrf: CSRF_TOKEN, question: q },
+                data:{ _csrf: CSRF_TOKEN, question: q, history: JSON.stringify(turns) },
                 success:r=>{
                     if(r.success){
+                        remember(q, r.answer);
                         let prov = (r.used && r.used.length) ? '<div class="mt-1"><span class="badge bg-secondary-subtle text-secondary border" style="font-size:.65rem;"><i class="bi bi-database"></i> '+r.used.join(', ')+'</span></div>' : '';
                         thinking.querySelector('div').innerHTML = $('<div>').text(r.answer).html().replace(/\n/g,'<br>') + prov;
                     } else {
@@ -89,7 +94,7 @@ $ready = aiConfigured();
             });
         }
         $('#aiAskForm').on('submit', e=>{ e.preventDefault(); ask($('#aiQuestion').val()); });
-        $(document).on('click', '.ai-suggest', function(){ ask($(this).text()); });
+        $(document).on('click', '.ai-suggest', function(){ quick($(this).data('key'), $(this).text()); });
     });
     </script>
     <?php endif; ?>

@@ -17,7 +17,7 @@ require_once __DIR__ . '/support.php';
 require_once __DIR__ . '/help_nav.php';
 
 const SUPPORT_VIDEO_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'vimeo.com', 'www.vimeo.com', 'player.vimeo.com', 'loom.com', 'www.loom.com'];
-const SUPPORT_CATEGORY_ICONS = ['book', 'rocket-takeoff', 'cart-check', 'box', 'shop', 'people', 'receipt', 'graph-up', 'gear', 'file-text', 'person-badge', 'cash-stack', 'truck', 'question-circle', 'play-circle', 'shield-check'];
+const SUPPORT_CATEGORY_ICONS = ['book', 'rocket-takeoff', 'cart-check', 'box', 'shop', 'people', 'receipt', 'graph-up', 'gear', 'file-text', 'person-badge', 'cash-stack', 'truck', 'question-circle', 'play-circle', 'shield-check', 'cup-hot', 'briefcase'];
 
 // ── Rendering ────────────────────────────────────────────────────────────────
 
@@ -346,7 +346,15 @@ const SUPPORT_SYNONYMS = [
     ['password', 'nenosiri', 'login'],
     ['product', 'products', 'item', 'items', 'bidhaa'],
     ['customer', 'customers', 'client', 'mteja', 'wateja'],
-    ['supplier', 'suppliers', 'vendor', 'msambazaji'],
+    ['supplier', 'suppliers', 'vendor', 'msambazaji', 'wasambazaji'],
+    ['project', 'projects', 'mradi', 'miradi'],
+    ['table', 'tables', 'meza'],
+    ['kitchen', 'jikoni', 'jiko'],
+    ['order', 'orders', 'oda', 'agizo'],
+    ['menu', 'dish', 'dishes', 'food', 'chakula', 'vyakula', 'menyu'],
+    ['reservation', 'reservations', 'reserve', 'booking', 'nafasi'],
+    ['employee', 'employees', 'mfanyakazi', 'wafanyakazi'],
+    ['leave', 'leaves', 'likizo'],
 ];
 
 if (!function_exists('supportPublishedArticles')) {
@@ -613,5 +621,82 @@ if (!function_exists('supportSeedDefaults')) {
             $artAdded++;
         }
         return [$catAdded, $artAdded];
+    }
+}
+
+if (!function_exists('supportSeedMore')) {
+    /**
+     * Guides added after the first release: restaurant and Smart BMS, in English and Swahili.
+     * Each is inserted once, as a DRAFT for BJP to review; one whose English title is already there
+     * (in any status) is left exactly as it is. Returns how many were added.
+     */
+    function supportSeedMore(PDO $pdo, string $db): int
+    {
+        $cat = function (string $en, string $sw, string $icon, int $sort) use ($pdo, $db): int {
+            $st = $pdo->prepare("SELECT id FROM `{$db}`.`support_categories` WHERE name_en = ? LIMIT 1");
+            $st->execute([$en]);
+            if ($id = $st->fetchColumn()) return (int)$id;
+            $pdo->prepare("INSERT INTO `{$db}`.`support_categories` (name_en, name_sw, icon, sort_order) VALUES (?,?,?,?)")->execute([$en, $sw, $icon, $sort]);
+            return (int)$pdo->lastInsertId();
+        };
+        $arts = [
+            // [category, page keys, title en, title sw, body en, body sw]
+            ['rest', ['rest_tables'], 'Take an order at a table', 'Chukua oda ya mezani',
+             "1. Open {nav:rest_tables} and tap the table.\n2. Tap the dishes and drinks to add them to the order.\n3. Choose **Send to Kitchen**. The order stays on the table until it is paid.\n\nTip: Open the same table again to add more items.",
+             "1. Fungua {nav:rest_tables} kisha gusa meza.\n2. Gusa vyakula na vinywaji kuviongeza kwenye oda.\n3. Chagua kitufe cha kutuma jikoni. Oda inabaki kwenye meza hadi ilipwe.\n\nTip: Fungua meza hiyo tena kuongeza vitu vingine."],
+            ['rest', ['rest_tables'], 'Take payment for a table or split the bill', 'Pokea malipo ya meza au gawanya bili',
+             "1. Open {nav:rest_tables} and tap the table with the open bill.\n2. To let guests pay separately, choose **Split bill** and pick the items being paid now.\n3. Choose the payment method, complete the sale and give the receipt.\n\nTip: What is not paid stays on the table.",
+             "1. Fungua {nav:rest_tables} kisha gusa meza yenye bili.\n2. Wateja wakitaka kulipa kila mtu kivyake, chagua kugawanya bili na uchague vitu vinavyolipwa sasa.\n3. Chagua njia ya malipo, kamilisha mauzo na toa risiti.\n\nTip: Ambacho hakijalipwa kinabaki kwenye meza."],
+            ['rest', ['rest_tables'], 'Move or join tables', 'Hamisha au unganisha meza',
+             "1. Open {nav:rest_tables}.\n2. Choose **Move or join**.\n3. Choose the table the order is on, then the table it goes to, and confirm.",
+             "1. Fungua {nav:rest_tables}.\n2. Chagua kuhamisha au kuunganisha meza.\n3. Chagua meza yenye oda, kisha meza inakokwenda, na uthibitishe."],
+            ['rest', ['rest_kitchen'], 'See and finish orders in the kitchen', 'Ona na kamilisha oda jikoni',
+             "1. Open {nav:rest_kitchen}. New orders appear by themselves.\n2. Choose **Advance** on an order when you start cooking it.\n3. Choose **Advance** again when the food is ready, so the waiter can serve it.",
+             "1. Fungua {nav:rest_kitchen}. Oda mpya zinaonekana zenyewe.\n2. Gusa kitufe cha kusogeza mbele kwenye oda unapoanza kuipika.\n3. Kiguse tena chakula kikiwa tayari, ili mhudumu aipeleke."],
+            ['rest', ['rest_menu'], 'Add a dish or drink to the menu', 'Ongeza chakula au kinywaji kwenye menyu',
+             "1. Open {nav:rest_menu} and choose **Add Item**.\n2. Enter the name, the group and the selling price.\n3. Choose **Save**. It can be ordered straight away.\n\nTip: Add the recipe too, so you see the profit on each plate.",
+             "1. Fungua {nav:rest_menu} kisha chagua kuongeza kitu.\n2. Andika jina, kundi na bei ya kuuza.\n3. Hifadhi. Kinaweza kuagizwa mara moja.\n\nTip: Ongeza na mapishi, ili uone faida ya kila sahani."],
+            ['rest', ['rest_cooking'], 'Plan what to cook today', 'Panga cha kupika leo',
+             "1. Open {nav:rest_cooking}.\n2. Choose **Cook a dish**, then the dish and how many pots.\n3. Choose **Start cooking**. The ingredients used are taken from your stock.",
+             "1. Fungua {nav:rest_cooking}.\n2. Chagua kupika chakula, kisha chakula chenyewe na idadi ya sufuria.\n3. Anza kupika. Viungo vilivyotumika vinapunguzwa kwenye stoo."],
+            ['rest', ['rest_reservations'], 'Book a table for a guest', 'Weka nafasi ya meza kwa mgeni',
+             "1. Open {nav:rest_reservations} and choose **New Reservation**.\n2. Enter the guest's name, the time, the number of people and the table.\n3. Choose **Save**.",
+             "1. Fungua {nav:rest_reservations} kisha chagua kuongeza nafasi mpya.\n2. Andika jina la mgeni, muda, idadi ya watu na meza.\n3. Hifadhi."],
+            ['rest', ['rest_purchases'], 'Buy ingredients and drinks', 'Nunua viungo na vinywaji',
+             "1. Open {nav:rest_purchases}.\n2. Choose the supplier and add what you bought, with the quantity and price.\n3. Save. Your stock goes up immediately.",
+             "1. Fungua {nav:rest_purchases}.\n2. Chagua msambazaji na ongeza ulivyonunua, pamoja na kiasi na bei.\n3. Hifadhi. Stoo yako inaongezeka mara moja."],
+            ['ops', ['projects'], 'Create a project', 'Anzisha mradi',
+             "1. Open {nav:projects} and choose **New Project**.\n2. Enter the project name, client, contract value and dates.\n3. Save. You can now link expenses, orders and invoices to it.",
+             "1. Fungua {nav:projects} kisha chagua kuanzisha mradi mpya.\n2. Andika jina la mradi, mteja, thamani ya mkataba na tarehe.\n3. Hifadhi. Sasa unaweza kuunganisha matumizi, oda na ankara na mradi huo."],
+            ['ops', ['projects'], 'See how much a project has spent', 'Ona mradi umetumia kiasi gani',
+             "1. When you record an expense in {nav:expenses}, choose the project in the **Project** field.\n2. Open {nav:projects} and open the project.\n3. Its overview shows what has come in and what has been spent.\n\nTip: Only approved expenses are counted.",
+             "1. Unaporekodi matumizi kwenye {nav:expenses}, chagua mradi kwenye sehemu ya mradi.\n2. Fungua {nav:projects} kisha fungua mradi husika.\n3. Muhtasari wake unaonyesha kilichoingia na kilichotumika.\n\nTip: Matumizi yaliyoidhinishwa tu ndiyo yanahesabiwa."],
+            ['ops', ['invoices'], 'Send an invoice to a customer', 'Tuma ankara kwa mteja',
+             "1. Open {nav:invoices} and choose **New Invoice**.\n2. Choose the customer and add the items.\n3. Save, then approve it. You can print it or send it.",
+             "1. Fungua {nav:invoices} kisha chagua kuanzisha ankara mpya.\n2. Chagua mteja na ongeza bidhaa au huduma.\n3. Hifadhi, kisha idhinisha. Unaweza kuichapisha au kuituma."],
+            ['ops', ['purchase_orders'], 'Make a purchase order', 'Tengeneza oda ya manunuzi',
+             "1. Open {nav:purchase_orders} and choose **New Order**.\n2. Choose the supplier and add the items, quantities and prices.\n3. Save. It waits for review and approval before it goes to the supplier.",
+             "1. Fungua {nav:purchase_orders} kisha chagua oda mpya.\n2. Chagua msambazaji na ongeza bidhaa, kiasi na bei.\n3. Hifadhi. Inasubiri kukaguliwa na kuidhinishwa kabla ya kwenda kwa msambazaji."],
+            ['ops', ['employees'], 'Add an employee', 'Ongeza mfanyakazi',
+             "1. Open {nav:employees} and choose **Add New Employee**.\n2. Fill in the steps: personal details, job and pay.\n3. Choose **Save Employee**.",
+             "1. Fungua {nav:employees} kisha chagua kuongeza mfanyakazi mpya.\n2. Jaza hatua zote: taarifa binafsi, kazi na malipo.\n3. Hifadhi mfanyakazi."],
+            ['ops', ['leaves'], 'Apply for leave or approve it', 'Omba likizo au iidhinishe',
+             "1. Open {nav:leaves} and choose **Apply for Leave**.\n2. Choose the type of leave and the dates, then submit.\n3. A manager opens the same page and approves or rejects the request.",
+             "1. Fungua {nav:leaves} kisha chagua kuomba likizo.\n2. Chagua aina ya likizo na tarehe, kisha tuma.\n3. Meneja anafungua ukurasa huohuo na kuidhinisha au kukataa ombi."],
+            ['ops', ['payroll'], 'Process payroll for the month', 'Andaa mishahara ya mwezi',
+             "1. Open {nav:payroll} and choose **Process Payroll**.\n2. Choose the month and the staff to pay.\n3. Check the figures, then approve them before paying.",
+             "1. Fungua {nav:payroll} kisha chagua kuandaa mishahara.\n2. Chagua mwezi na wafanyakazi wa kulipwa.\n3. Kagua takwimu, kisha ziidhinishe kabla ya kulipa."],
+        ];
+        $has = $pdo->prepare("SELECT 1 FROM `{$db}`.`support_articles` WHERE title_en = ? LIMIT 1");
+        $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_articles` (category_id, title_en, title_sw, body_en, body_sw, page_keys, status) VALUES (?,?,?,?,?,?, 'draft')");
+        $ids = []; $n = 0;
+        foreach ($arts as [$c, $keys, $ten, $tsw, $ben, $bsw]) {
+            $has->execute([$ten]);
+            if ($has->fetchColumn()) continue;
+            $ids[$c] ??= $c === 'rest' ? $cat('Restaurant', 'Mgahawa', 'cup-hot', 25) : $cat('Projects, buying & staff', 'Miradi, manunuzi na wafanyakazi', 'briefcase', 65);
+            $ins->execute([$ids[$c], $ten, $tsw, $ben, $bsw, json_encode($keys)]);
+            $n++;
+        }
+        return $n;
     }
 }
