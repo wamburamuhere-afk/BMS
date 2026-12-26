@@ -102,7 +102,7 @@ $P2 = put('projects', 'project_id', ['project_name' => 'Askq Road', 'start_date'
 $exp = (int)$pdo->query("SELECT a.account_id FROM accounts a JOIN account_types t ON t.type_id = a.account_type_id WHERE t.category = 'expense' AND a.status = 'active' ORDER BY 1 LIMIT 1")->fetchColumn();
 $ast = (int)$pdo->query("SELECT a.account_id FROM accounts a JOIN account_types t ON t.type_id = a.account_type_id WHERE t.category = 'asset' AND a.status = 'active' ORDER BY 1 LIMIT 1")->fetchColumn();
 foreach ([[$P1, 'posted', 125000], [$P2, 'posted', 40000], [$P1, 'draft', 999999], [$P1, 'void', 888888]] as [$p, $s, $amt]) {
-    $je = put('journal_entries', 'entry_id', ['entry_date' => date('Y-m-d'), 'description' => 'askq', 'status' => $s, 'project_id' => $p, 'amount' => $amt]);
+    $je = put('journal_entries', 'entry_id', ['entry_date' => date('Y-m-d'), 'description' => 'askq', 'status' => $s, 'project_id' => $p, 'amount' => $amt, 'created_by' => $admin]);
     put('journal_entry_items', 'item_id', ['entry_id' => $je, 'account_id' => $exp, 'type' => 'debit', 'amount' => $amt]);
     put('journal_entry_items', 'item_id', ['entry_id' => $je, 'account_id' => $ast, 'type' => 'credit', 'amount' => $amt]);
 }
