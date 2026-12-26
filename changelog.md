@@ -1,5 +1,16 @@
 # BMS Changelog
 
+## 2026-12-26 — Online shop: limits against fake orders, and "Block this number"
+
+The limit followed the device only, so changing browser was enough to keep ordering; a shop could not stop a number; and 40 waiting orders shut every buyer out. Retail shop link only; the restaurant menu is unchanged. No SMS codes (owner's decision, cost).
+
+- `core/online_order_guard.php` (new), `core/retail_online.php`, `public_shop.php`: per shop, at most 3 open orders and 6 an hour for each phone number, however it is typed (0759…, 255759…, +255…); at most 10 waiting and 30 an hour for each internet connection (kept as a hash, never the address). A number that has bought in the shop before, online or at the till, still gets in when 40 orders are waiting or its connection is full. Orders sent at the same moment are checked one after the other, so a burst cannot slip past the limits.
+- `api/stock/shop_online_orders.php`, `app/bms/stock/shop_online_orders.php`: "Block this number" on each order, and a "Blocked numbers" list with Unblock. Blocking also rejects the number's waiting orders in that shop; accepted orders stay. The buyer is asked to call the shop. Who blocked and unblocked is in the audit log.
+- `core/online_order_guard_schema.php`, `migrations/tenant/2026_12_26_online_order_guard.php`, `migrations/2026_12_26_online_order_guard_legacy_db.php` (new): `restaurant_online_orders.phone_key` and `net_hash`, table `online_blocked_numbers`. Until a company's migration has run, its shop keeps working with the device limit alone.
+- `lang/sw.php`, `tests/test_retail_online_shop_cli.php`.
+
+---
+
 ## 2026-12-26 — Find who uploaded the test file (temporary)
 
 One of the 5 flagged product photos on the main site holds a small piece of code, uploaded on 21 December at 20:41 to see whether the server runs hidden code. The other 4 were false alarms.
