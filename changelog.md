@@ -1,5 +1,23 @@
 # BMS Changelog
 
+## 2026-12-26 — Ask Smart POS / Ask Smart BMS: quick questions, and real answers by permission
+
+Quick questions now answer from the company's own records in one click, in Smart POS (shop and restaurant) and Smart BMS. An administrator asking about project expenses was told it was not allowed; it is now answered.
+
+- `core/ai_access.php` (new): one rule per question, checked in order: module on (Superadmin), the company's own switch (Enable Projects, restaurant shops), then the person's role. When an area is off nobody sees it, administrator included.
+- `core/ai_quick.php`, `api/ai/ask_quick.php` (new): the quick questions, ranked per product, and their answers. No AI call, so they work without AI. Access is checked again on every answer.
+- `core/ai_insights_more.php` (new): project expenses and details, best products, sales by shop and staff, one customer / product / supplier / employee by name, stock value, supplier bills, vouchers, attendance, leave today, contracts, meetings, assets, tenders, CRM leads, compliance, customer visits, and restaurant tables, reservations, kitchen, dishes and waste. Project costs come from the posted ledger.
+- `core/ai_insights.php`: purchase orders, sales orders, quotations, suppliers, employees, payroll, leave and approvals now keep to the person's projects and shops. Payroll leaves out cancelled, rejected and voided runs; sales orders leave out quotations; approvals count only what the person may review or approve. Leave type is no longer given.
+- `api/ai/ask.php`: the AI is told what is switched off, what the role lacks, and that "cannot look up yet" is not a permission problem. Follow-up questions such as "and last month?" are understood.
+- `includes/ask_widget.php`: quick questions with "More questions"; typed data questions go straight to the answer, "how do I" questions to the guides. If AI is off or fails, the matching figure or the plain reason is shown.
+- `app/constant/communication/ai_assistant.php`: the fixed suggestions are replaced by the same filtered list.
+- `core/help_nav.php`, `core/ai_service.php`: the help and AI endpoints recognise Smart POS, and the guides know the restaurant pages.
+- `core/support_articles.php`, `scripts/setup_control_db.php`: 15 more guides (8 restaurant, 7 Smart BMS) in English and Swahili, added once as drafts for BJP to publish.
+- `lang/sw.php`: Swahili for all of the above.
+- `tests/test_ask_quick_questions_cli.php` (new); `tests/test_support_center_phase7_cli.php`: administrators get every question except areas that are off.
+
+---
+
 ## 2026-12-26 — Subscription: each plan shown once, then a payment page (Smart POS and Smart BMS)
 
 On a free trial the Plans tab drew the same plans twice: once to switch plan free, once to send a paid request. Now there is one list, and the period is chosen after a plan is picked.

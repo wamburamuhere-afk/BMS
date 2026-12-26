@@ -20,13 +20,15 @@
 if (file_exists(__DIR__ . '/project_scope.php')) require_once __DIR__ . '/project_scope.php';
 if (file_exists(__DIR__ . '/ai_help.php')) require_once __DIR__ . '/ai_help.php';
 require_once __DIR__ . '/financial_reports.php';
+require_once __DIR__ . '/ai_access.php';          // who may ask what: aiInsightRules(), aiInsightAllowed()
+require_once __DIR__ . '/ai_insights_more.php';   // the rest of the registry
 
 if (!function_exists('_aiScope')) {
     /** Project-scope clause for an aliased table, or '' (admin/CLI/no-scope). */
     function _aiScope(string $alias): string
     {
         if (function_exists('scopeFilterSqlNullable') && !empty($_SESSION['user_id'])) {
-            try { return (string)scopeFilterSqlNullable('project', $alias); } catch (Throwable $e) { return ''; }
+            try { return (string)scopeFilterSqlNullable('project', $alias); } catch (Throwable $e) { return ' AND 0 '; }
         }
         return '';
     }
@@ -67,15 +69,15 @@ if (!function_exists('_aiPosPaidExpr')) {
 
 if (!function_exists('_aiSalesRows')) {
     /**
-     * Invoices + completed POS sales in [$f,$t] as one row set (d, cid, amt, src),
+     * Invoices + completed POS sales in [$f,$t] as one row set (d, cid, amt, src, wid),
      * scoped like the Sales report. Returns [sql, params].
      */
     function _aiSalesRows(string $f, string $t): array
     {
-        $inv = "SELECT i.invoice_date AS d, i.customer_id AS cid, i.grand_total AS amt, 'invoice' AS src
+        $inv = "SELECT i.invoice_date AS d, i.customer_id AS cid, i.grand_total AS amt, 'invoice' AS src, i.warehouse_id AS wid
                   FROM invoices i
                  WHERE i.invoice_date BETWEEN ? AND ? AND i.status NOT IN ('cancelled', 'deleted')" . _aiScope('i') . _aiWhScope('i');
-        $pos = "SELECT DATE(ps.sale_date) AS d, ps.customer_id AS cid, ps.grand_total AS amt, 'pos' AS src
+        $pos = "SELECT DATE(ps.sale_date) AS d, ps.customer_id AS cid, ps.grand_total AS amt, 'pos' AS src, ps.warehouse_id AS wid
                   FROM pos_sales ps
                  WHERE DATE(ps.sale_date) BETWEEN ? AND ? AND ps.sale_status = 'completed'" . _aiScope('ps') . _aiWhScope('ps');
         return ["$inv UNION ALL $pos", [$f, $t, $f, $t]];
@@ -87,9 +89,11 @@ if (!function_exists('_aiBalances')) {
     function _aiBalances(PDO $pdo): string
     {
         $paid = _aiPosPaidExpr($pdo);
+        // Someone who only sees "Who Owes Me" (shop credit) is not shown invoice figures.
+        $inv = _aiNoUser() || canView('invoices') || canView('financial_reports') ? '' : ' AND 0';
         return "SELECT i.customer_id AS cid, i.balance_due AS owed, 'invoice' AS src
                   FROM invoices i
-                 WHERE i.status NOT IN ('cancelled', 'deleted') AND i.balance_due > 0" . _aiScope('i') . _aiWhScope('i') . "
+                 WHERE i.status NOT IN ('cancelled', 'deleted') AND i.balance_due > 0$inv" . _aiScope('i') . _aiWhScope('i') . "
                 UNION ALL
                 SELECT x.cid, x.owed, 'pos' FROM (
                     SELECT ps.customer_id AS cid, ps.grand_total - ($paid) AS owed
@@ -264,21 +268,21 @@ if (!function_exists('aiInsightRegistry')) {
 
             // ── Operational modules (projects, procurement, sales, HR) ──────────
             'projects_summary' => [
-                'description' => 'Projects: how many active, their total contract value, and the list.',
+                'description' => 'Projects: how many in all, how many active, their total contract value, and the list.',
                 'params' => [],
                 'run' => function (array $a, PDO $pdo) {
                     $sc = _aiScope('p');
                     $rows = $pdo->query("SELECT project_name, client_name, contract_sum, status FROM projects p WHERE 1=1 $sc ORDER BY contract_sum DESC")->fetchAll(PDO::FETCH_ASSOC);
                     $total = 0; foreach ($rows as $r) $total += (float)$r['contract_sum'];
-                    return ['project_count' => count($rows), 'total_contract_value' => round($total, 2),
-                            'projects' => array_map(fn($r) => ['name' => $r['project_name'], 'client' => $r['client_name'], 'contract_value' => (float)$r['contract_sum'], 'status' => $r['status']], $rows)];
+                    return ['project_count' => count($rows), 'active_projects' => count(array_filter($rows, fn($r) => $r['status'] === 'active')), 'total_contract_value' => round($total, 2),
+                            'projects' => array_map(fn($r) => ['name' => $r['project_name'], 'client' => $r['client_name'], 'contract_value' => (float)$r['contract_sum'], 'status' => $r['status']], array_slice($rows, 0, 40))];
                 },
             ],
             'purchase_orders_summary' => [
                 'description' => 'Purchase orders: counts and value by status, and how many await review/approval.',
                 'params' => ['period' => 'optional', 'from' => 'optional', 'to' => 'optional'],
                 'run' => function (array $a, PDO $pdo) {
-                    $where = "status <> 'deleted'"; $params = [];
+                    $where = "status <> 'deleted'" . _aiScope('purchase_orders') . _aiWhScope('purchase_orders'); $params = [];
                     if (!empty($a['period']) || (!empty($a['from']) && !empty($a['to']))) { [$f, $t] = _aiPeriod($a); $where .= " AND order_date BETWEEN ? AND ?"; $params = [$f, $t]; }
                     $s = $pdo->prepare("SELECT status, COUNT(*) n, COALESCE(SUM(grand_total),0) value FROM purchase_orders WHERE $where GROUP BY status");
                     $s->execute($params);
@@ -291,7 +295,7 @@ if (!function_exists('aiInsightRegistry')) {
                 'description' => 'Sales orders: counts and total value by status for a period.',
                 'params' => ['period' => 'optional', 'from' => 'optional', 'to' => 'optional'],
                 'run' => function (array $a, PDO $pdo) {
-                    $where = "status <> 'deleted'"; $params = []; $sc = _aiScope('so');
+                    $where = "so.status <> 'deleted' AND COALESCE(so.is_quote, 0) = 0"; $params = []; $sc = _aiScope('so') . _aiWhScope('so');
                     if (!empty($a['period']) || (!empty($a['from']) && !empty($a['to']))) { [$f, $t] = _aiPeriod($a); $where .= " AND so.order_date BETWEEN ? AND ?"; $params = [$f, $t]; }
                     $s = $pdo->prepare("SELECT so.status, COUNT(*) n, COALESCE(SUM(so.total_amount),0) value FROM sales_orders so WHERE $where $sc GROUP BY so.status");
                     $s->execute($params);
@@ -302,22 +306,22 @@ if (!function_exists('aiInsightRegistry')) {
                 'description' => 'Quotations: counts and value by status.',
                 'params' => [],
                 'run' => function (array $a, PDO $pdo) {
-                    return ['by_status' => $pdo->query("SELECT status, COUNT(*) n, COALESCE(SUM(total_amount),0) value FROM quotations WHERE status<>'deleted' GROUP BY status")->fetchAll(PDO::FETCH_ASSOC)];
+                    return ['by_status' => $pdo->query("SELECT q.status, COUNT(*) n, COALESCE(SUM(q.grand_total),0) value FROM quotations q WHERE 1=1" . _aiScope('q') . _aiWhScope('q') . " GROUP BY q.status")->fetchAll(PDO::FETCH_ASSOC)];
                 },
             ],
             'suppliers_count' => [
                 'description' => 'How many suppliers/vendors are registered (active).',
                 'params' => [],
                 'run' => function (array $a, PDO $pdo) {
-                    return ['active_suppliers' => (int)$pdo->query("SELECT COUNT(*) FROM suppliers WHERE status='active'")->fetchColumn()];
+                    return ['active_suppliers' => (int)$pdo->query("SELECT COUNT(*) FROM suppliers s WHERE s.status='active'" . _aiSupplierScope())->fetchColumn()];
                 },
             ],
             'employees_summary' => [
                 'description' => 'Staff headcount by employment status (active, probation, contract, terminated).',
                 'params' => [],
                 'run' => function (array $a, PDO $pdo) {
-                    $by = $pdo->query("SELECT employment_status, COUNT(*) n FROM employees GROUP BY employment_status")->fetchAll(PDO::FETCH_ASSOC);
-                    $active = (int)$pdo->query("SELECT COUNT(*) FROM employees WHERE employment_status='active'")->fetchColumn();
+                    $by = $pdo->query("SELECT e.employment_status, COUNT(*) n FROM employees e WHERE 1=1" . _aiScope('e') . " GROUP BY e.employment_status")->fetchAll(PDO::FETCH_ASSOC);
+                    $active = (int)$pdo->query("SELECT COUNT(*) FROM employees e WHERE e.employment_status='active'" . _aiScope('e'))->fetchColumn();
                     return ['active_employees' => $active, 'by_status' => $by];
                 },
             ],
@@ -326,7 +330,9 @@ if (!function_exists('aiInsightRegistry')) {
                 'params' => ['period' => 'optional', 'from' => 'optional', 'to' => 'optional'],
                 'run' => function (array $a, PDO $pdo) {
                     [$f, $t] = _aiPeriod($a);
-                    $s = $pdo->prepare("SELECT COUNT(*) runs, COALESCE(SUM(gross_salary),0) gross, COALESCE(SUM(net_salary),0) net FROM payroll WHERE payroll_date BETWEEN ? AND ?");
+                    $s = $pdo->prepare("SELECT COUNT(*) runs, COALESCE(SUM(p.gross_salary),0) gross, COALESCE(SUM(p.net_salary),0) net
+                                          FROM payroll p JOIN employees e ON e.employee_id = p.employee_id
+                                         WHERE p.payroll_date BETWEEN ? AND ? AND p.status NOT IN ('cancelled','rejected','voided')" . _aiScope('e'));
                     $s->execute([$f, $t]); $r = $s->fetch(PDO::FETCH_ASSOC);
                     return ['period' => "$f to $t", 'payslips' => (int)$r['runs'], 'gross_total' => (float)$r['gross'], 'net_total' => (float)$r['net']];
                 },
@@ -336,21 +342,31 @@ if (!function_exists('aiInsightRegistry')) {
                 'params' => ['limit' => 'default 10'],
                 'run' => function (array $a, PDO $pdo) {
                     $n = max(1, min(50, (int)($a['limit'] ?? 10)));
-                    $cnt = (int)$pdo->query("SELECT COUNT(*) FROM leaves WHERE status='pending'")->fetchColumn();
-                    $s = $pdo->query("SELECT e.first_name, e.last_name, l.leave_type, l.start_date, l.end_date, l.total_days
+                    $cnt = (int)$pdo->query("SELECT COUNT(*) FROM leaves l JOIN employees e ON e.employee_id=l.employee_id WHERE l.status='pending'" . _aiScope('e'))->fetchColumn();
+                    $s = $pdo->query("SELECT e.first_name, e.last_name, l.start_date, l.end_date, l.total_days
                                         FROM leaves l JOIN employees e ON e.employee_id=l.employee_id
-                                       WHERE l.status='pending' ORDER BY l.start_date LIMIT $n");
-                    return ['pending_count' => $cnt, 'requests' => array_map(fn($r) => ['employee' => trim($r['first_name'] . ' ' . $r['last_name']), 'type' => $r['leave_type'], 'from' => $r['start_date'], 'to' => $r['end_date'], 'days' => (float)$r['total_days']], $s->fetchAll(PDO::FETCH_ASSOC))];
+                                       WHERE l.status='pending'" . _aiScope('e') . " ORDER BY l.start_date LIMIT $n");
+                    return ['pending_count' => $cnt, 'requests' => array_map(fn($r) => ['employee' => trim($r['first_name'] . ' ' . $r['last_name']), 'from' => $r['start_date'], 'to' => $r['end_date'], 'days' => (float)$r['total_days']], $s->fetchAll(PDO::FETCH_ASSOC))];
                 },
             ],
             'pending_approvals' => [
-                'description' => 'Things waiting on someone: purchase orders and sales orders not yet approved.',
+                'description' => 'Documents waiting for review or approval, only of the kinds this person may review or approve.',
                 'params' => [],
                 'run' => function (array $a, PDO $pdo) {
-                    $po = (int)$pdo->query("SELECT COUNT(*) FROM purchase_orders WHERE status IN ('pending','reviewed')")->fetchColumn();
-                    $so = (int)$pdo->query("SELECT COUNT(*) FROM sales_orders WHERE status IN ('pending','reviewed')")->fetchColumn();
-                    $lv = (int)$pdo->query("SELECT COUNT(*) FROM leaves WHERE status='pending'")->fetchColumn();
-                    return ['purchase_orders_awaiting' => $po, 'sales_orders_awaiting' => $so, 'leave_requests_awaiting' => $lv];
+                    $both = fn($x) => _aiScope($x) . _aiWhScope($x);
+                    $wait = "status IN ('pending','reviewed')";
+                    $sql = [
+                        'purchase_orders'   => ['purchase_orders_awaiting', "SELECT COUNT(*) FROM purchase_orders d WHERE d.$wait" . $both('d')],
+                        'sales_orders'      => ['sales_orders_awaiting', "SELECT COUNT(*) FROM sales_orders d WHERE d.$wait AND COALESCE(d.is_quote, 0) = 0" . $both('d')],
+                        'quotations'        => ['quotations_awaiting', "SELECT COUNT(*) FROM quotations d WHERE d.$wait" . $both('d')],
+                        'expenses'          => ['expenses_awaiting', "SELECT COUNT(*) FROM expenses d WHERE d.$wait" . $both('d')],
+                        'payment_vouchers'  => ['payment_vouchers_awaiting', "SELECT COUNT(*) FROM payment_vouchers d WHERE d.$wait" . (_aiNoUser() ? '' : scopeFilterSql('project', 'd'))],
+                        'received_invoices' => ['supplier_bills_awaiting', "SELECT COUNT(*) FROM supplier_invoices d WHERE d.$wait" . $both('d')],
+                        'leaves'            => ['leave_requests_awaiting', "SELECT COUNT(*) FROM leaves l JOIN employees e ON e.employee_id = l.employee_id WHERE l.status = 'pending'" . _aiScope('e')],
+                    ];
+                    $out = [];
+                    foreach (aiApprovalAreas() as $k) $out[$sql[$k][0]] = (int)$pdo->query($sql[$k][1])->fetchColumn();
+                    return $out;
                 },
             ],
 
@@ -382,58 +398,7 @@ if (!function_exists('aiInsightRegistry')) {
                     return ['help_sections' => array_map(fn($h) => ['topic' => $h['title'], 'content' => $h['text']], $hits)];
                 },
             ],
-        ];
-    }
-}
-
-if (!function_exists('aiInsightPages')) {
-    /**
-     * The pages a user must be able to open (any one of them) before the AI may use a data
-     * function for them — so the assistant never tells someone a figure their own menus hide
-     * (support_center_plan.md D8d). null = available to everyone signed in.
-     */
-    function aiInsightPages(): array
-    {
-        return [
-            'revenue' => ['invoices', 'sales_report', 'income_statement'],
-            'expenses_total' => ['expenses', 'expense_report'],
-            'profit' => ['income_statement', 'pos_profit_report'],
-            'outstanding_receivables' => ['invoices', 'financial_reports'],
-            'top_debtors' => ['invoices', 'financial_reports'],
-            'top_customers' => ['customers', 'sales_report'],
-            'cash_position' => ['bank_accounts', 'cash_register'],
-            'ar_aging_summary' => ['financial_reports'],
-            'low_stock' => ['products', 'inventory_report'],
-            'invoice_status_counts' => ['invoices'],
-            'sales_trend' => ['sales_report'],
-            'projects_summary' => ['projects'],
-            'purchase_orders_summary' => ['purchase_orders'],
-            'sales_orders_summary' => ['sales_orders'],
-            'quotations_summary' => ['quotations'],
-            'suppliers_count' => ['suppliers'],
-            'employees_summary' => ['employees'],
-            'payroll_summary' => ['payroll'],
-            'pending_leaves' => ['leaves'],
-            'pending_approvals' => ['__admin__'],
-            'search_help' => null,
-        ];
-    }
-}
-
-if (!function_exists('aiInsightAllowed')) {
-    /** May the signed-in user use this data function? Unknown names are never allowed. */
-    function aiInsightAllowed(string $name): bool
-    {
-        $map = aiInsightPages();
-        if (!array_key_exists($name, $map)) return false;
-        $pages = $map[$name];
-        if ($pages === null) return true;
-        if (PHP_SAPI === 'cli' && empty($_SESSION['user_id'])) return true;   // CLI tools / tests without a user
-        foreach ($pages as $p) {
-            if ($p === '__admin__') { if (function_exists('isAdmin') && isAdmin()) return true; continue; }
-            if (function_exists('canView') && canView($p)) return true;
-        }
-        return false;
+        ] + aiInsightRegistryMore();
     }
 }
 
@@ -456,7 +421,8 @@ if (!function_exists('aiRunInsight')) {
         global $pdo;
         $reg = aiInsightRegistry();
         if (!isset($reg[$name])) return ['ok' => false, 'error' => strtr(t('Unknown insight: {0}'), ['{0}' => $name])];
-        if (!aiInsightAllowed($name)) return ['ok' => false, 'error' => t('That information is not available to your role.')];
+        $st = aiInsightStatus($name);
+        if ($st !== 'ok') return ['ok' => false, 'reason' => $st, 'error' => aiAccessMessage($st, aiInsightRules()[$name]['area'] ?? '')];
         try {
             $data = $reg[$name]['run']($args, $pdo);
             return ['ok' => true, 'data' => $data];
