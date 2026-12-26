@@ -253,7 +253,8 @@ ok('desktop ? button rendered', str_contains($h, 'bms-help-btn d-inline-flex') &
 ok('a phone ? button rendered too (round)', str_contains($h, 'bms-help-btn-round'));
 ok('panel knows the current page (help)', str_contains($h, 'data-page-key="help"'));
 ok('topics shown when articles are published', str_contains($h, 'help-topic'));
-ok('XSS title escaped in the page list', !str_contains($h, '<img src=x onerror=alert(7)>') && str_contains($h, '&lt;img src=x onerror=alert(7)&gt;'));
+$hx = page($ADMIN, (string)getUrl('help') . '?q=onerror', ['q' => 'onerror']);   // the first page lists only this product's main guides
+ok('XSS title escaped in the page list', !str_contains($h . $hx, '<img src=x onerror=alert(7)>') && str_contains($hx, '&lt;img src=x onerror=alert(7)&gt;'));
 preg_match_all('~<script>(.*?)</script>~s', $h, $sm);
 $panelJs = '';
 foreach ($sm[1] as $js) if (str_contains($js, 'bmsHelpPanel')) $panelJs = $js;

@@ -54,7 +54,7 @@ if (!function_exists('askWidgetRender')) {
 
         $s = [
             'title' => $product === 'Smart POS' ? t('Ask Smart POS') : t('Ask Smart BMS'), 'hello' => $greet . ($first !== '' ? ', ' . $first : '') . '!',
-            'how' => t('How can we help you today?'), 'popular' => t('Quick questions'), 'guides' => t('Guides'), 'more' => t('More questions'), 'less' => t('Show fewer'),
+            'how' => t('How can we help you today?'), 'popular' => t('Quick questions'), 'guides' => t('Guides'), 'more' => t('More questions'), 'less' => t('Show fewer'), 'all' => t('All guides'),
             'live' => t('From your own records, just now.'),
             'ph' => t('Type your question…'), 'send' => t('Send'), 'person' => t('Talk to a person'),
             'found' => t('These guides may help:'), 'again' => t('Open this guide again:'), 'aiOffer' => t('Get an answer from AI'),
@@ -129,6 +129,7 @@ if (!function_exists('askWidgetRender')) {
 <script>
 (function () {
     const S = <?= json_encode($s, $J) ?>;
+    const HELP_PAGE = <?= json_encode(getUrl('help'), $J) ?>;
     const HELP = <?= json_encode(buildUrl('api/support_help.php'), $J) ?>;
     const ASK = <?= json_encode(buildUrl('api/ai/ask.php'), $J) ?>;
     const QUICK = <?= json_encode(buildUrl('api/ai/ask_quick.php'), $J) ?>;
@@ -231,6 +232,7 @@ if (!function_exists('askWidgetRender')) {
         qs.forEach(function (i) { chip(i.q, '', function () { quickAnswer(i.key, i.q); }); });
         if (gs.length && quick.length) chips.appendChild(el('div', 'lbl', S.guides));
         gs.forEach(function (a) { chip(a.title, '', function () { openArticle(a.id, a.title); }); });
+        if (gs.length) chip(S.all, ' more', function () { location.href = HELP_PAGE; });
         if (quick.length > 6 || (quick.length && guides.length)) chip(openAll ? S.less : S.more, ' more', function () { openAll = !openAll; drawChips(); }).setAttribute('aria-expanded', openAll ? 'true' : 'false');
         scroll();
     }

@@ -1,5 +1,19 @@
 # BMS Changelog
 
+## 2026-12-26 — Help guides for Smart BMS and restaurants, matching the real screens
+
+In Smart BMS the help mostly explained Smart POS, several steps named buttons or menus that are not there, and the Swahili button names did not match the screen. Every Smart BMS menu and the restaurant screens were checked, and the guides rewritten from them.
+
+- `core/support_guides.php` (new): 99 guides in English and Swahili: quotations, orders and invoices, buying, stock, money, projects, staff, documents, reports, settings, shop and restaurant. Smart POS has its own steps where a screen differs. `{ui:New Invoice}` shows a button by the name on the reader's screen, in their language.
+- `core/support_articles.php`: replaces the old starter texts. Each product lists its own work first (views no longer push shop guides up in Smart BMS). Search understands "create", "add", "ongeza" and more words in both languages. `supportSyncGuides()` runs on every deploy: new guides are added and published, our own text is kept up to date, untouched drafts are published; a guide edited, translated, archived or set back to draft in the superadmin is left alone.
+- `core/support.php`: two new columns on `support_articles`, `guide_key` and `guide_hash`, to tell our text from edited text. `scripts/setup_control_db.php` calls the update.
+- `core/help_nav.php`: menu paths corrected to the real menu: Invoices is in Sales, Receive Payment is a button on Invoices, Smart POS Dashboard is its own item, and a restaurant has its own menus (Suppliers in Purchases, Shops in Settings, Who Owes Me, restaurant reports). SMS added.
+- `includes/ask_widget.php`: "All guides" link in the chat. `app/superadmin/support_article.php`, `actions/superadmin_support_articles.php`: `{ui:…}` explained in the editor; the Swahili preview shows Swahili menus and buttons.
+- `lang/sw.php`: new words; "Suppliers you owe" said the opposite in Swahili.
+- `tests/test_support_guides_cli.php` (new): fails when a guide names a button that is not on its screens, has no Swahili, or gives a menu path that is not in `header.php`. Updated: `tests/test_ask_quick_questions_cli.php`, `tests/test_support_center_phase2_cli.php`, `tests/test_support_center_phase3_cli.php`.
+
+---
+
 ## 2026-12-26 — Ask chat and Help guides follow the chosen language
 
 With Swahili chosen, the guide questions and their answers still came in English: the first 16 guides had no Swahili text.

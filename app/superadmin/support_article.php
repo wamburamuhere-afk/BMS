@@ -144,6 +144,7 @@ $isNew = (int)$a['id'] === 0;
                         <div class="small text-muted mt-2">
                             <b><?= t('Format:') ?></b> <code><?= t('1. step') ?></code> <?= t('numbered steps') ?> · <code>- item</code> bullets · <code><?= t('Tip: …') ?></code> <?= t('tip box') ?> · <code>**bold**</code> · <?= t('blank line = new paragraph.') ?>
                             <b><?= t('Page links:') ?></b> <code><?= t('{nav:pos}') ?></code> <?= t('becomes the menu path the reader really sees, e.g. "Sell" or "Sales › POS". No HTML is allowed.') ?>
+                            <br><b><?= t('Buttons:') ?></b> <code>{ui:New Invoice}</code> <?= t("a button, in the reader's language. {ui:A|B} = Smart BMS | shop wording.") ?>
                         </div>
                     </div>
                 </div>

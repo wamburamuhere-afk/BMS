@@ -6,6 +6,7 @@
  * in that tenant's own words: article text uses placeholders that are resolved per user
  * at render time —
  *   {nav:page_key}            → the real menu path ("Shop › Shops" / "Inventory › Warehouses")
+ *   {ui:Label}                → a button or field, named exactly as on the reader's screen; {ui:A|B} = Smart BMS | shop wording
  *   {shop} {shops} {Shop} {Shops} → shop / warehouse wording (core/terminology.php rule)
  *
  * Body format (no HTML is ever stored or trusted — everything is escaped first):
@@ -15,6 +16,7 @@
 
 require_once __DIR__ . '/support.php';
 require_once __DIR__ . '/help_nav.php';
+require_once __DIR__ . '/support_guides.php';
 
 const SUPPORT_VIDEO_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'youtu.be', 'vimeo.com', 'www.vimeo.com', 'player.vimeo.com', 'loom.com', 'www.loom.com'];
 const SUPPORT_CATEGORY_ICONS = ['book', 'rocket-takeoff', 'cart-check', 'box', 'shop', 'people', 'receipt', 'graph-up', 'gear', 'file-text', 'person-badge', 'cash-stack', 'truck', 'question-circle', 'play-circle', 'shield-check', 'cup-hot', 'briefcase'];
@@ -36,6 +38,17 @@ if (!function_exists('supportResolveTerms')) {
     }
 }
 
+if (!function_exists('supportUiLabel')) {
+    /** "New Invoice" or "Warehouse wording|Shop wording" → the words on the reader's screen. */
+    function supportUiLabel(string $label, array $ctx): string
+    {
+        $p = explode('|', $label, 2);
+        $raw = isset($p[1]) && !empty($ctx['shop']) ? $p[1] : $p[0];
+        $t = $ctx['t'] ?? null;
+        return is_callable($t) ? (string)$t($raw) : $raw;
+    }
+}
+
 if (!function_exists('supportInline')) {
     /** One line of body text → safe HTML (escape, then placeholders, then **bold**). */
     function supportInline(string $text, array $ctx): string
@@ -50,6 +63,8 @@ if (!function_exists('supportInline')) {
             }
             return '<span class="help-path">' . htmlspecialchars($path, ENT_QUOTES, 'UTF-8') . '</span>';
         }, $html);
+        $html = preg_replace_callback('/\{ui:([^{}]{1,120})\}/u', fn($m) => '<strong>'
+            . htmlspecialchars(supportUiLabel(html_entity_decode($m[1], ENT_QUOTES, 'UTF-8'), $ctx), ENT_QUOTES, 'UTF-8') . '</strong>', $html);
         return preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', $html);
     }
 }
@@ -96,6 +111,7 @@ if (!function_exists('supportRenderTitle')) {
     function supportTitleText(string $s, array $ctx): string
     {
         $s = supportResolveTerms(str_replace('**', '', $s), $ctx);
+        $s = preg_replace_callback('/\{ui:([^{}]{1,120})\}/u', fn($m) => supportUiLabel($m[1], $ctx), $s);
         return preg_replace_callback('/\{nav:([a-z0-9_]{1,64})\}/', fn($m) => helpNavPath($m[1], $ctx) ?? $m[1], $s);
     }
 
@@ -337,25 +353,56 @@ if (!function_exists('supportArticleList')) {
 const SUPPORT_SYNONYMS = [
     ['warehouse', 'warehouses', 'shop', 'shops', 'store', 'stores', 'branch', 'ghala', 'maghala', 'duka', 'maduka'],
     ['sell', 'sale', 'sales', 'pos', 'checkout', 'uza', 'mauzo'],
-    ['invoice', 'invoices', 'bill', 'ankara'],
-    ['refund', 'return', 'returns', 'rudisha'],
-    ['salary', 'salaries', 'payroll', 'wage', 'mshahara'],
-    ['credit', 'debt', 'madeni', 'deni', 'account'],
-    ['expense', 'expenses', 'cost', 'matumizi', 'gharama'],
-    ['user', 'users', 'staff', 'mtumiaji', 'watumiaji'],
+    ['invoice', 'invoices', 'bill', 'bills', 'ankara', 'bili'],
+    ['quotation', 'quotations', 'quote', 'quotes', 'nukuu', 'proforma'],
+    ['refund', 'return', 'returns', 'rudisha', 'marejesho'],
+    ['salary', 'salaries', 'payroll', 'wage', 'wages', 'payslip', 'mshahara', 'mishahara'],
+    ['pay', 'payment', 'payments', 'paid', 'lipa', 'malipo', 'kulipa'],
+    ['credit', 'debt', 'debts', 'owe', 'owes', 'madeni', 'deni', 'mkopo', 'unamdai', 'wanakudai'],
+    ['expense', 'expenses', 'cost', 'costs', 'spent', 'spend', 'matumizi', 'gharama', 'umetumia'],
+    ['user', 'users', 'mtumiaji', 'watumiaji'],
+    ['role', 'roles', 'permission', 'permissions', 'wadhifa', 'jukumu', 'majukumu', 'ruhusa'],
     ['password', 'nenosiri', 'login'],
+    ['language', 'lugha', 'swahili', 'kiswahili'],
     ['product', 'products', 'item', 'items', 'bidhaa'],
-    ['customer', 'customers', 'client', 'mteja', 'wateja'],
-    ['supplier', 'suppliers', 'vendor', 'msambazaji', 'wasambazaji'],
+    ['stock', 'inventory', 'stoo', 'stoki'],
+    ['category', 'categories', 'kundi', 'makundi'],
+    ['customer', 'customers', 'client', 'clients', 'mteja', 'wateja'],
+    ['supplier', 'suppliers', 'vendor', 'vendors', 'msambazaji', 'wasambazaji'],
     ['project', 'projects', 'mradi', 'miradi'],
+    ['tender', 'tenders', 'zabuni'],
     ['table', 'tables', 'meza'],
     ['kitchen', 'jikoni', 'jiko'],
     ['order', 'orders', 'oda', 'agizo'],
     ['menu', 'dish', 'dishes', 'food', 'chakula', 'vyakula', 'menyu'],
+    ['split', 'gawanya', 'kugawanya'],
     ['reservation', 'reservations', 'reserve', 'booking', 'nafasi'],
-    ['employee', 'employees', 'mfanyakazi', 'wafanyakazi'],
+    ['employee', 'employees', 'staff', 'worker', 'workers', 'mfanyakazi', 'wafanyakazi'],
+    ['attendance', 'mahudhurio'],
     ['leave', 'leaves', 'likizo'],
+    ['contract', 'contracts', 'mkataba', 'mikataba'],
+    ['meeting', 'meetings', 'kikao', 'vikao', 'mkutano', 'mikutano'],
+    ['training', 'trainings', 'mafunzo'],
+    ['asset', 'assets', 'mali'],
+    ['bank', 'benki'],
+    ['account', 'accounts', 'akaunti'],
+    ['transfer', 'move', 'hamisha'],
+    ['budget', 'budgets', 'bajeti'],
+    ['voucher', 'vouchers', 'vocha'],
+    ['profit', 'loss', 'faida', 'hasara'],
+    ['tax', 'vat', 'kodi'],
+    ['report', 'reports', 'ripoti', 'taarifa'],
+    ['approve', 'approval', 'idhinisha', 'kuidhinisha'],
+    ['signature', 'sign', 'sahihi', 'saini'],
+    ['stamp', 'muhuri'],
+    ['document', 'documents', 'hati', 'nyaraka'],
+    ['shift', 'shifts', 'zamu'],
 ];
+
+/** Doing words: they help the order of the results, but a guide without them still matches. */
+const SUPPORT_ACTION_WORDS = ['create', 'make', 'add', 'new', 'record', 'enter', 'register', 'start', 'open', 'run', 'process', 'set', 'prepare', 'issue', 'raise',
+    'see', 'view', 'check', 'find', 'show', 'get', 'use', 'change', 'edit', 'ongeza', 'tengeneza', 'andaa', 'rekodi', 'sajili', 'anzisha', 'weka', 'jaza', 'fungua', 'ona', 'angalia',
+    'pata', 'tumia', 'badilisha', 'hariri', 'mpya', 'fanya', 'apply', 'omba'];
 
 if (!function_exists('supportPublishedArticles')) {
     /** Published articles whose category is shown (or none). Cached per request. */
@@ -394,50 +441,89 @@ if (!function_exists('supportTenantList')) {
                 'views' => (int)$a['views'], '_body' => supportTitleText($loc['body'], $ctx),
             ];
         }
-        return $out;
+        return supportOrderForProduct($out, $ctx);
+    }
+}
+
+if (!function_exists('supportOrderForProduct')) {
+    /**
+     * The guides people in THIS product need most come first: one per area in the order below, then the
+     * second of each area, and so on. Views only decide between guides of the same area, so a guide that
+     * is read a lot in Smart POS does not push Smart BMS guides down.
+     */
+    function supportOrderForProduct(array $list, array $ctx): array
+    {
+        $order = empty($ctx['simple'])
+            ? ['invoices', 'quotations', 'purchase_orders', 'expenses', 'projects', 'payroll', 'received_invoices', 'products', 'grn', 'leaves', 'customers', 'income_statement',
+               'payment_vouchers', 'employees', 'sales_orders', 'ar_aging', 'attendance', 'bank_accounts', 'receive_payment', 'system_settings', 'pos']
+            : (!empty($ctx['restaurant'])
+                ? ['rest_tables', 'rest_menu', 'rest_kitchen', 'rest_purchases', 'pos', 'rest_cooking', 'credit_customers', 'online_orders', 'rest_reservations', 'expenses', 'rest_sales']
+                : ['pos', 'products', 'restock', 'expenses', 'customers', 'pos_profit_report', 'sales_report', 'suppliers', 'warehouses']);
+        $rank = array_flip($order); $seen = [];
+        foreach ($list as $i => &$a) {
+            $k = (string)($a['page_keys'][0] ?? '');
+            $n = $seen[$k] = ($seen[$k] ?? -1) + 1;
+            $a['_order'] = isset($rank[$k]) ? $n * 100 + $rank[$k] : 100000 + $i;
+        }
+        unset($a);
+        usort($list, fn($x, $y) => $x['_order'] <=> $y['_order']);
+        return array_map(function ($a) { unset($a['_order']); return $a; }, $list);
     }
 }
 
 if (!function_exists('supportSearchTerms')) {
-    /** Query → list of synonym groups (each word becomes the set of words it can match). */
+    /** Query → list of [words it can match, is it needed?]. Doing words ("create", "ongeza") are not needed. */
     function supportSearchTerms(string $q): array
     {
         $q = mb_strtolower(mb_substr($q, 0, 100));
         $words = preg_split('/[^\p{L}\p{N}]+/u', $q, -1, PREG_SPLIT_NO_EMPTY);
-        $stop = ['how', 'do', 'i', 'to', 'the', 'a', 'an', 'my', 'in', 'on', 'of', 'for', 'is', 'can', 'what', 'where', 'and', 'jinsi', 'ya', 'kwa', 'na', 'la', 'wa', 'ku'];
+        $stop = ['how', 'do', 'does', 'did', 'i', 'we', 'to', 'the', 'a', 'an', 'my', 'our', 'me', 'us', 'in', 'on', 'of', 'for', 'from', 'with', 'is', 'are', 'can', 'what', 'where',
+                 'which', 'and', 'or', 'please', 'help', 'want', 'much', 'many', 'jinsi', 'ya', 'kwa', 'na', 'la', 'wa', 'ku', 'za', 'cha', 'vya', 'ni', 'je', 'kwenye', 'katika',
+                 'nataka', 'naomba', 'gani', 'vipi', 'wapi', 'namna', 'ninawezaje', 'nawezaje'];
         $groups = [];
-        foreach (array_slice($words, 0, 8) as $w) {
+        foreach (array_slice($words, 0, 10) as $w) {
             if (mb_strlen($w) < 2 || in_array($w, $stop, true)) continue;
-            $g = [$w];
-            foreach (SUPPORT_SYNONYMS as $set) if (in_array($w, $set, true)) { $g = $set; break; }
-            $groups[] = $g;
+            $root = str_starts_with($w, 'ku') && mb_strlen($w) > 5 ? mb_substr($w, 2) : $w;   // kuomba → omba
+            $g = array_unique([$w, $root]);
+            foreach (SUPPORT_SYNONYMS as $set) if (in_array($w, $set, true) || in_array($root, $set, true)) { $g = array_unique(array_merge([$w], $set)); break; }
+            $groups[] = [array_values($g), !in_array($w, SUPPORT_ACTION_WORDS, true) && !in_array($root, SUPPORT_ACTION_WORDS, true)];
         }
         return $groups;
     }
 }
 
 if (!function_exists('supportTenantSearch')) {
-    /** Visible articles matching every term group, best first (title hits weigh more). */
+    /**
+     * Visible articles that match, best first: the reader's own word in the title counts most, then a word of
+     * the same meaning in the title, then the text. All needed words must match; when no guide has them all,
+     * those with at least half of them, one in the title.
+     */
     function supportTenantSearch(string $q, array $ctx, string $lang): array
     {
         $groups = supportSearchTerms($q);
         if (!$groups) return [];
-        $hits = [];
-        foreach (supportTenantList($ctx, $lang) as $a) {
+        $need = count(array_filter($groups, fn($g) => $g[1])) ?: 0;
+        // A short word must start a word ("pos" is not in "deposit"); a longer one may be inside ("lipa" in "ulipaji").
+        $in = fn(string $w, string $t) => mb_strlen($w) > 4 ? str_contains($t, $w) : (bool)preg_match('/(?<![\p{L}\p{N}])(?:ku)?' . preg_quote($w, '/') . '/u', $t);
+        $full = []; $part = [];
+        foreach (supportTenantList($ctx, $lang) as $i => $a) {
             $title = mb_strtolower($a['title']);
-            $hay = $title . ' ' . mb_strtolower($a['category'] . ' ' . $a['_body']);
-            $score = 0;
-            foreach ($groups as $g) {
-                $in = false;
-                foreach ($g as $w) {
-                    if (str_contains($hay, $w)) { $in = true; $score += str_contains($title, $w) ? 3 : 1; break; }
+            $text = mb_strtolower($a['category'] . ' ' . $a['_body']);
+            $score = 0; $hit = 0; $inTitle = 0;
+            foreach ($groups as [$g, $needed]) {
+                $best = 0;
+                foreach ($g as $n => $w) {
+                    $best = max($best, $in($w, $title) ? ($n === 0 ? 6 : 5) : ($in($w, $text) ? 1 : 0));
                 }
-                if (!$in) continue 2;
+                $score += $needed ? $best : min($best, 2);
+                if ($best && ($needed || !$need)) { $hit++; if ($best >= 5) $inTitle++; }
             }
-            $a['_score'] = $score;
-            $hits[] = $a;
+            $a['_score'] = $score; $a['_i'] = $i;
+            if ($hit > 0 && $hit >= ($need ?: 1)) $full[] = $a;
+            elseif ($hit * 2 >= $need && $inTitle > 0) $part[] = $a;
         }
-        usort($hits, fn($x, $y) => [$y['_score'], $y['views']] <=> [$x['_score'], $x['views']]);
+        $hits = $full ?: $part;
+        usort($hits, fn($x, $y) => [$y['_score'], $x['_i']] <=> [$x['_score'], $y['_i']]);
         return array_slice($hits, 0, 20);
     }
 }
@@ -550,227 +636,121 @@ if (!function_exists('supportLogSearch')) {
     }
 }
 
-// ── Starter content (inserted once, as DRAFTS for BJP to review) ────────────
+// ── BJP's own guides (core/support_guides.php) in the database ──────────────
 
-if (!function_exists('supportStarterArticles')) {
-    /** The first guides: [category key, page keys, title, body], in English. Swahili: supportStarterSwahili(). */
-    function supportStarterArticles(): array
+/** The first 16 guides, for a new installation (supportSeedDefaults()). */
+const SUPPORT_STARTER_TITLES = ['Find your way around', 'Change your password', 'Sell items and give a receipt', 'Sell on credit (on account)', 'Return an item a customer brought back',
+    'Hold a sale and finish it later', 'Add a product', 'Receive new stock', 'Add a new {shop}', 'Move stock between {shops}', 'Add a customer', 'Add a supplier',
+    'Record a business expense', 'See your sales for a day or a month', 'See how much profit you made', 'Add a user and choose their role'];
+
+/** Fingerprints (supportGuideHash()) of the guide texts shipped before 2026-12-26, when no fingerprint was kept yet. */
+const SUPPORT_GUIDES_FIRST_TEXTS = [
+    '0452b4993f536d4a552a8d01db3a3fd9', '0f0fa1966718d6c4d4bda3ec3b9b66ab', '15b6360c7183e9ad95eb69da072cd6fc', '1a223b09c23e9885ab9a610c38e3cc9c',
+    '1a275f59c972323b67fc13a11d8836e2', '210ef6b637b3b305ba2fca8009b8eefb', '4ae18ef0f0ddd79ac7209df012ea966b', '4b7eefaa92bbe9c82e12bb003401ce8e',
+    '508b745dcb1435cde533f2ec54bad3df', '533791dfcd0872f0538949a93c13839b', '5b631ca9497e065a59d1baba5e16c424', '5c97814c6369079a71f2a832ae1dc536',
+    '67af27ff10861cccc45b721d9693f629', '69c3c8add620155d1c6a7b3f58ea19b6', '69ea8cfee7ded44d226a80447bc78fc1', '6cbaeba66cfd182d68080aec51ed7894',
+    '6cc977e0da5d245e8db12b1e97e020bd', '6ec4d8a256bdeca010be80be6351111a', '7113aaab07a1c310c7e840d58c8f19e5', '71e7234614df4de32e01fccecb57b6ee',
+    '73b53bddb342f20db9af2f6eeba1932b', '761012cf6ce7a1a0d739c6f0549fa3c5', '82ee06b1a8e0f36bd634d6bd837b1db1', '8461d1029dae037e1cc3affab416a30b',
+    '85bf2adfca6ea920b5a1053176dca848', '9077885e45ed742a1dc795160d0de71d', '9d943df1101b81329968b8d74c679b05', 'a1d2796d28f849eac10cc584992a2026',
+    'a804cf9a47d90aa3a73a3ed1d04adce7', 'ab1ac459ed8aacfa9f318471247bc8f8', 'b145988bc2be495f4f49a03c5b284c7b', 'b331030db48ea500ed70a6b72781fbfa',
+    'bd8b63fc0550ddc33d6624fc883f7b53', 'c5ddf948acc0efd5ae8b89d7b07eca5c', 'c63c19e9978668497b232f55d05fa6be', 'c7eb1531ac978724b07519ae86c77149',
+    'd0ece088a772c14d52c19a07a88f89bf', 'd1af97553b835014cb6d5a00a933efc1', 'd1c81a2131d4cbbdd82de15833153591', 'd3ba81e15b8287657c48cfe3da03b38e',
+    'd50f62896d9fca4cab927d8826f712f0', 'd680a63b6c762ae1fefa80d0e25b37e1', 'db5e0ca993c15a39480a5d254fc8e844', 'ddce1b64c3ee18c281507be07b0a4e4e',
+    'ea9f6ca43ab773631cc80ef41b593e5b', 'f90e50692632deda5dabbe797c1115c5', 'fbc1a35ed7b7d71eefdb3783ee4b1cea',
+];
+
+if (!function_exists('supportGuideRow')) {
+    /** A guide from core/support_guides.php as the text columns of support_articles. */
+    function supportGuideRow(array $g): array
     {
-        return [
-            ['start', [], 'Find your way around',
-             "The blue menu bar holds every area you can use. You only see the areas your role allows.\n\n1. Click a menu name to open it, then choose a page.\n2. Click **? Help** at any time for help with the page you are on.\n3. Your name at the top right holds My Profile & Settings, Help and Logout."],
-            ['start', ['my_settings'], 'Change your password',
-             "1. Open {nav:my_settings}.\n2. Open the password section and enter your current password, then the new one twice.\n3. Save.\n\nTip: Forgot your password? Ask your company admin to set a new one for you."],
-            ['sell', ['pos'], 'Sell items and give a receipt',
-             "1. Open {nav:pos}.\n2. Tap products to add them to the sale, or search by name or barcode.\n3. Choose the **Payment Method** and enter the amount received.\n4. Complete the sale and print or share the receipt."],
-            ['sell', ['pos'], 'Sell on credit (on account)',
-             "1. In {nav:pos}, choose the customer before completing the sale.\n2. Choose **Credit (on account)** as the payment method.\n3. Complete the sale. The amount is added to what the customer owes.\n\nTip: The customer must exist first. Add them in {nav:customers}."],
-            ['sell', ['pos'], 'Return an item a customer brought back',
-             "1. Open {nav:pos} and choose **Returns**.\n2. Find the sale and enter the quantity being returned.\n3. Confirm the refund.\n\nTip: Returned stock goes back to the {shop} it was sold from."],
-            ['sell', ['pos'], 'Hold a sale and finish it later',
-             "1. In {nav:pos}, add the items as usual.\n2. Choose **Hold Sale**. The cart is saved and cleared.\n3. Open the held sale when the customer is ready and complete it."],
-            ['stock', ['products'], 'Add a product',
-             "1. Open {nav:products} and choose **Add New Product**.\n2. Enter the name, buying price and selling price.\n3. Save. The product can now be sold in {nav:pos}."],
-            ['stock', ['restock'], 'Receive new stock',
-             "1. Open {nav:restock}.\n2. Choose the {shop} receiving the stock and add the products and quantities.\n3. Save. Stock levels update immediately."],
-            ['shops', ['warehouses'], 'Add a new {shop}',
-             "1. Open {nav:warehouses} and choose **Add New {Shop}**.\n2. Enter the name and location.\n3. Save. You can now keep stock in this {shop}."],
-            ['shops', ['warehouses'], 'Move stock between {shops}',
-             "1. Open {nav:warehouses} and choose **Transfer Stock**.\n2. Choose the {shop} sending the stock, the {shop} receiving it, and the products and quantities.\n3. Confirm the transfer."],
-            ['people', ['customers'], 'Add a customer',
-             "1. Open {nav:customers} and choose **Add New Customer**.\n2. Enter the name and phone number.\n3. Save. You can now choose this customer in {nav:pos}."],
-            ['people', ['suppliers'], 'Add a supplier',
-             "1. Open {nav:suppliers} and choose **Add New Supplier**.\n2. Enter the name and phone number.\n3. Save."],
-            ['exp', ['expenses'], 'Record a business expense',
-             "1. Open {nav:expenses} and choose **Add New Expense**.\n2. Choose the type, enter the amount and how it was paid.\n3. Save. It appears in the Expense Report."],
-            ['rep', ['sales_report'], 'See your sales for a day or a month',
-             "1. Open {nav:sales_report}.\n2. Choose the dates.\n3. Read the totals, or export the list."],
-            ['rep', ['pos_profit_report'], 'See how much profit you made',
-             "1. Open {nav:pos_profit_report}.\n2. Choose the period, e.g. this month.\n3. It shows what you sold, what those items cost you, and the profit."],
-            ['set', ['system_settings'], 'Add a user and choose their role',
-             "1. Open {nav:system_settings} and go to Users.\n2. Add the user's name, login and password.\n3. Choose a role. The role decides which menus they see.\n\nTip: Change what a role can do in Roles & Permissions on the same page."],
-        ];
+        return ['title_en' => $g[2], 'title_sw' => $g[3], 'body_en' => $g[4], 'body_sw' => $g[5], 'simple_body_en' => $g[6] ?: null, 'simple_body_sw' => $g[7] ?: null];
+    }
+
+    /** Fingerprint of the text of one article, to tell our own text from text BJP changed in the superadmin. */
+    function supportGuideHash(array $r): string
+    {
+        return md5(implode("\x1f", array_map(fn($k) => trim(str_replace("\r", '', (string)($r[$k] ?? ''))),
+            ['title_en', 'title_sw', 'body_en', 'body_sw', 'simple_body_en', 'simple_body_sw'])));
     }
 }
 
-if (!function_exists('supportStarterSwahili')) {
-    /** English title => [Swahili title, Swahili body]. Button names match lang/sw.php. */
-    function supportStarterSwahili(): array
+if (!function_exists('supportGuideCategoryId')) {
+    /** The id of one of our categories, added when missing. */
+    function supportGuideCategoryId(PDO $pdo, string $db, string $key): int
     {
-        return [
-            'Find your way around' => ['Jinsi ya kuzunguka kwenye mfumo',
-             "Menyu ya bluu ina sehemu zote unazoweza kutumia. Unaona sehemu ambazo wadhifa wako unaruhusu tu.\n\n1. Bonyeza jina la menyu kuifungua, kisha chagua ukurasa.\n2. Bonyeza **? Msaada** wakati wowote kupata msaada wa ukurasa uliopo.\n3. Jina lako juu kulia lina Wasifu na Mipangilio Yangu, Msaada na Toka."],
-            'Change your password' => ['Badilisha nenosiri lako',
-             "1. Fungua {nav:my_settings}.\n2. Fungua sehemu ya nenosiri, andika nenosiri la sasa, kisha jipya mara mbili.\n3. Hifadhi.\n\nKidokezo: Umesahau nenosiri? Mwombe msimamizi wa kampuni yako akuwekee jipya."],
-            'Sell items and give a receipt' => ['Uza bidhaa na toa risiti',
-             "1. Fungua {nav:pos}.\n2. Gusa bidhaa kuziongeza kwenye mauzo, au tafuta kwa jina au msimbopau.\n3. Chagua **Njia ya Malipo** na andika kiasi kilichopokelewa.\n4. Kamilisha mauzo, kisha chapisha au tuma risiti."],
-            'Sell on credit (on account)' => ['Uza kwa mkopo',
-             "1. Kwenye {nav:pos}, chagua mteja kabla ya kukamilisha mauzo.\n2. Chagua **Mkopo (kwenye akaunti)** kama njia ya malipo.\n3. Kamilisha mauzo. Kiasi hicho kinaongezwa kwenye deni la mteja.\n\nKidokezo: Mteja lazima awe amesajiliwa kwanza. Mwongeze kwenye {nav:customers}."],
-            'Return an item a customer brought back' => ['Pokea bidhaa iliyorudishwa na mteja',
-             "1. Fungua {nav:pos} kisha chagua **Marejesho**.\n2. Tafuta mauzo husika na andika idadi inayorudishwa.\n3. Thibitisha kurudisha fedha.\n\nKidokezo: Bidhaa iliyorudishwa inarudi kwenye {shop} ilikouzwa."],
-            'Hold a sale and finish it later' => ['Weka mauzo pembeni na uyamalize baadaye',
-             "1. Kwenye {nav:pos}, ongeza bidhaa kama kawaida.\n2. Chagua **Weka Mauzo Pembeni**. Mauzo yanahifadhiwa na ukurasa unakuwa tupu.\n3. Mteja akiwa tayari, fungua mauzo hayo na uyakamilishe."],
-            'Add a product' => ['Ongeza bidhaa',
-             "1. Fungua {nav:products} kisha chagua **Ongeza Bidhaa Mpya**.\n2. Andika jina, bei ya kununua na bei ya kuuza.\n3. Hifadhi. Sasa bidhaa inaweza kuuzwa kwenye {nav:pos}."],
-            'Receive new stock' => ['Pokea bidhaa mpya',
-             "1. Fungua {nav:restock}.\n2. Chagua {shop} linalopokea, kisha ongeza bidhaa na idadi.\n3. Hifadhi. Idadi ya bidhaa inabadilika mara moja."],
-            'Add a new {shop}' => ['Ongeza {shop} jipya',
-             "1. Fungua {nav:warehouses} kisha chagua kuongeza {shop} jipya.\n2. Andika jina na mahali lilipo.\n3. Hifadhi. Sasa unaweza kuweka bidhaa kwenye {shop} hili."],
-            'Move stock between {shops}' => ['Hamisha bidhaa kati ya {shops}',
-             "1. Fungua {nav:warehouses} kisha chagua **Hamisha Stoki**.\n2. Chagua {shop} linalotoa, {shop} linalopokea, pamoja na bidhaa na idadi.\n3. Thibitisha uhamisho."],
-            'Add a customer' => ['Ongeza mteja',
-             "1. Fungua {nav:customers} kisha chagua **Ongeza Mteja Mpya**.\n2. Andika jina na namba ya simu.\n3. Hifadhi. Sasa unaweza kumchagua mteja huyu kwenye {nav:pos}."],
-            'Add a supplier' => ['Ongeza msambazaji',
-             "1. Fungua {nav:suppliers} kisha chagua **Ongeza Msambazaji Mpya**.\n2. Andika jina na namba ya simu.\n3. Hifadhi."],
-            'Record a business expense' => ['Rekodi matumizi ya biashara',
-             "1. Fungua {nav:expenses} kisha chagua **Ongeza Tumizi Jipya**.\n2. Chagua aina, andika kiasi na jinsi kilivyolipwa.\n3. Hifadhi. Yataonekana kwenye ripoti ya matumizi."],
-            'See your sales for a day or a month' => ['Ona mauzo yako ya siku au mwezi',
-             "1. Fungua {nav:sales_report}.\n2. Chagua tarehe.\n3. Soma jumla, au pakua orodha."],
-            'See how much profit you made' => ['Ona umepata faida kiasi gani',
-             "1. Fungua {nav:pos_profit_report}.\n2. Chagua kipindi, kwa mfano mwezi huu.\n3. Inaonyesha ulichouza, gharama ya bidhaa hizo na faida."],
-            'Add a user and choose their role' => ['Ongeza mtumiaji na chagua wadhifa wake',
-             "1. Fungua {nav:system_settings} kisha nenda kwenye Watumiaji.\n2. Andika jina, jina la kuingilia na nenosiri lake.\n3. Chagua wadhifa. Wadhifa ndio unaamua menyu anazoona.\n\nKidokezo: Badilisha kinachoruhusiwa kwa kila wadhifa kwenye Majukumu na Ruhusa, ukurasa huohuo."],
-        ];
-    }
-}
-
-if (!function_exists('supportFillSwahili')) {
-    /**
-     * Give the starter guides already in the database their Swahili text, published ones included.
-     * Only where the English is still the starter's own and nobody wrote any Swahili: a guide BJP
-     * edited or translated is left exactly as it is. Safe to run on every deploy. Returns how many.
-     */
-    function supportFillSwahili(PDO $pdo, string $db): int
-    {
-        $sw = supportStarterSwahili();
-        $norm = fn($s) => trim(str_replace("\r", '', (string)$s));
-        $get = $pdo->prepare("SELECT id, title_sw, body_en, body_sw, simple_body_en, simple_body_sw FROM `{$db}`.`support_articles` WHERE title_en = ?");
-        $upd = $pdo->prepare("UPDATE `{$db}`.`support_articles` SET title_sw = ?, body_sw = ? WHERE id = ?");
-        $n = 0;
-        foreach (supportStarterArticles() as [, , $title, $body]) {
-            $get->execute([$title]);
-            foreach ($get->fetchAll(PDO::FETCH_ASSOC) as $r) {
-                if ($norm($r['body_en']) !== $norm($body) || $norm($r['title_sw'] . $r['body_sw'] . $r['simple_body_en'] . $r['simple_body_sw']) !== '') continue;
-                $upd->execute([$sw[$title][0], $sw[$title][1], (int)$r['id']]);
-                $n++;
-            }
-        }
-        return $n;
+        $c = supportGuideCategories()[$key];
+        $st = $pdo->prepare("SELECT id FROM `{$db}`.`support_categories` WHERE name_en = ? ORDER BY id LIMIT 1");
+        $st->execute([$c[0]]);
+        if ($id = $st->fetchColumn()) return (int)$id;
+        $pdo->prepare("INSERT INTO `{$db}`.`support_categories` (name_en, name_sw, icon, sort_order) VALUES (?,?,?,?)")->execute($c);
+        return (int)$pdo->lastInsertId();
     }
 }
 
 if (!function_exists('supportSeedDefaults')) {
-    /** Idempotent: only seeds an empty table. Returns [categoriesAdded, articlesAdded]. */
+    /** The first guides, as drafts. Idempotent: only seeds an empty table. Returns [categoriesAdded, articlesAdded]. */
     function supportSeedDefaults(PDO $pdo, string $db): array
     {
-        $catAdded = 0; $artAdded = 0;
-        $cats = [
-            'start' => ['Getting started', 'Kuanza', 'rocket-takeoff', 10],
-            'sell'  => ['Selling', 'Kuuza', 'cart-check', 20],
-            'stock' => ['Products & stock', 'Bidhaa na stoo', 'box', 30],
-            'shops' => ['{Shops}', '{Shops}', 'shop', 40],
-            'people'=> ['Customers & suppliers', 'Wateja na wasambazaji', 'people', 50],
-            'exp'   => ['Expenses', 'Matumizi', 'cash-stack', 60],
-            'rep'   => ['Reports', 'Ripoti', 'graph-up', 70],
-            'set'   => ['Settings & users', 'Mipangilio na watumiaji', 'gear', 80],
-        ];
-        $ids = [];
-        if ((int)$pdo->query("SELECT COUNT(*) FROM `{$db}`.`support_categories`")->fetchColumn() === 0) {
-            $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_categories` (name_en, name_sw, icon, sort_order) VALUES (?,?,?,?)");
-            foreach ($cats as $k => $c) { $ins->execute($c); $ids[$k] = (int)$pdo->lastInsertId(); $catAdded++; }
-        } else {
-            foreach ($cats as $k => $c) {
-                $st = $pdo->prepare("SELECT id FROM `{$db}`.`support_categories` WHERE name_en = ? LIMIT 1");
-                $st->execute([$c[0]]);
-                $ids[$k] = ($x = $st->fetchColumn()) ? (int)$x : null;
+        $count = fn(string $t) => (int)$pdo->query("SELECT COUNT(*) FROM `{$db}`.`{$t}`")->fetchColumn();
+        $catBefore = $count('support_categories');
+        if ($catBefore === 0) foreach (['start', 'sell', 'stock', 'shops', 'people', 'exp', 'rep', 'set'] as $k) supportGuideCategoryId($pdo, $db, $k);
+        $n = 0;
+        if ($count('support_articles') === 0) {
+            foreach (supportGuides() as $g) {
+                if (!in_array($g[2], SUPPORT_STARTER_TITLES, true)) continue;
+                supportGuideInsert($pdo, $db, $g, 'draft');
+                $n++;
             }
         }
-        if ((int)$pdo->query("SELECT COUNT(*) FROM `{$db}`.`support_articles`")->fetchColumn() > 0) {
-            return [$catAdded, 0];
-        }
-        $arts = supportStarterArticles();
-        $sw = supportStarterSwahili();
-        $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_articles` (category_id, title_en, title_sw, body_en, body_sw, page_keys, status) VALUES (?,?,?,?,?,?, 'draft')");
-        foreach ($arts as [$ck, $keys, $title, $body]) {
-            $ins->execute([$ids[$ck] ?? null, $title, $sw[$title][0], $body, $sw[$title][1], json_encode($keys)]);
-            $artAdded++;
-        }
-        return [$catAdded, $artAdded];
+        return [$count('support_categories') - $catBefore, $n];
+    }
+
+    function supportGuideInsert(PDO $pdo, string $db, array $g, string $status): void
+    {
+        $row = supportGuideRow($g);
+        $pdo->prepare("INSERT INTO `{$db}`.`support_articles` (category_id, page_keys, status, guide_key, guide_hash, " . implode(', ', array_keys($row)) . ')
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?)')
+            ->execute(array_merge([supportGuideCategoryId($pdo, $db, $g[0]), json_encode($g[1]), $status, $g[2], supportGuideHash($row)], array_values($row)));
     }
 }
 
-if (!function_exists('supportSeedMore')) {
+if (!function_exists('supportSyncGuides')) {
     /**
-     * Guides added after the first release: restaurant and Smart BMS, in English and Swahili.
-     * Each is inserted once, as a DRAFT for BJP to review; one whose English title is already there
-     * (in any status) is left exactly as it is. Returns how many were added.
+     * Bring our guides (core/support_guides.php) into the database. Runs on every deploy.
+     *  - a guide that is not there yet is added and published;
+     *  - our own text is replaced by the new text; a guide BJP edited or translated keeps its text;
+     *  - a draft nobody has touched is published; one BJP archived, or set back to draft, stays so.
+     * @return array{added:int, updated:int, published:int}
      */
-    function supportSeedMore(PDO $pdo, string $db): int
+    function supportSyncGuides(PDO $pdo, string $db): array
     {
-        $cat = function (string $en, string $sw, string $icon, int $sort) use ($pdo, $db): int {
-            $st = $pdo->prepare("SELECT id FROM `{$db}`.`support_categories` WHERE name_en = ? LIMIT 1");
-            $st->execute([$en]);
-            if ($id = $st->fetchColumn()) return (int)$id;
-            $pdo->prepare("INSERT INTO `{$db}`.`support_categories` (name_en, name_sw, icon, sort_order) VALUES (?,?,?,?)")->execute([$en, $sw, $icon, $sort]);
-            return (int)$pdo->lastInsertId();
-        };
-        $arts = [
-            // [category, page keys, title en, title sw, body en, body sw]
-            ['rest', ['rest_tables'], 'Take an order at a table', 'Chukua oda ya mezani',
-             "1. Open {nav:rest_tables} and tap the table.\n2. Tap the dishes and drinks to add them to the order.\n3. Choose **Send to Kitchen**. The order stays on the table until it is paid.\n\nTip: Open the same table again to add more items.",
-             "1. Fungua {nav:rest_tables} kisha gusa meza.\n2. Gusa vyakula na vinywaji kuviongeza kwenye oda.\n3. Chagua kitufe cha kutuma jikoni. Oda inabaki kwenye meza hadi ilipwe.\n\nTip: Fungua meza hiyo tena kuongeza vitu vingine."],
-            ['rest', ['rest_tables'], 'Take payment for a table or split the bill', 'Pokea malipo ya meza au gawanya bili',
-             "1. Open {nav:rest_tables} and tap the table with the open bill.\n2. To let guests pay separately, choose **Split bill** and pick the items being paid now.\n3. Choose the payment method, complete the sale and give the receipt.\n\nTip: What is not paid stays on the table.",
-             "1. Fungua {nav:rest_tables} kisha gusa meza yenye bili.\n2. Wateja wakitaka kulipa kila mtu kivyake, chagua kugawanya bili na uchague vitu vinavyolipwa sasa.\n3. Chagua njia ya malipo, kamilisha mauzo na toa risiti.\n\nTip: Ambacho hakijalipwa kinabaki kwenye meza."],
-            ['rest', ['rest_tables'], 'Move or join tables', 'Hamisha au unganisha meza',
-             "1. Open {nav:rest_tables}.\n2. Choose **Move or join**.\n3. Choose the table the order is on, then the table it goes to, and confirm.",
-             "1. Fungua {nav:rest_tables}.\n2. Chagua kuhamisha au kuunganisha meza.\n3. Chagua meza yenye oda, kisha meza inakokwenda, na uthibitishe."],
-            ['rest', ['rest_kitchen'], 'See and finish orders in the kitchen', 'Ona na kamilisha oda jikoni',
-             "1. Open {nav:rest_kitchen}. New orders appear by themselves.\n2. Choose **Advance** on an order when you start cooking it.\n3. Choose **Advance** again when the food is ready, so the waiter can serve it.",
-             "1. Fungua {nav:rest_kitchen}. Oda mpya zinaonekana zenyewe.\n2. Gusa kitufe cha kusogeza mbele kwenye oda unapoanza kuipika.\n3. Kiguse tena chakula kikiwa tayari, ili mhudumu aipeleke."],
-            ['rest', ['rest_menu'], 'Add a dish or drink to the menu', 'Ongeza chakula au kinywaji kwenye menyu',
-             "1. Open {nav:rest_menu} and choose **Add Item**.\n2. Enter the name, the group and the selling price.\n3. Choose **Save**. It can be ordered straight away.\n\nTip: Add the recipe too, so you see the profit on each plate.",
-             "1. Fungua {nav:rest_menu} kisha chagua kuongeza kitu.\n2. Andika jina, kundi na bei ya kuuza.\n3. Hifadhi. Kinaweza kuagizwa mara moja.\n\nTip: Ongeza na mapishi, ili uone faida ya kila sahani."],
-            ['rest', ['rest_cooking'], 'Plan what to cook today', 'Panga cha kupika leo',
-             "1. Open {nav:rest_cooking}.\n2. Choose **Cook a dish**, then the dish and how many pots.\n3. Choose **Start cooking**. The ingredients used are taken from your stock.",
-             "1. Fungua {nav:rest_cooking}.\n2. Chagua kupika chakula, kisha chakula chenyewe na idadi ya sufuria.\n3. Anza kupika. Viungo vilivyotumika vinapunguzwa kwenye stoo."],
-            ['rest', ['rest_reservations'], 'Book a table for a guest', 'Weka nafasi ya meza kwa mgeni',
-             "1. Open {nav:rest_reservations} and choose **New Reservation**.\n2. Enter the guest's name, the time, the number of people and the table.\n3. Choose **Save**.",
-             "1. Fungua {nav:rest_reservations} kisha chagua kuongeza nafasi mpya.\n2. Andika jina la mgeni, muda, idadi ya watu na meza.\n3. Hifadhi."],
-            ['rest', ['rest_purchases'], 'Buy ingredients and drinks', 'Nunua viungo na vinywaji',
-             "1. Open {nav:rest_purchases}.\n2. Choose the supplier and add what you bought, with the quantity and price.\n3. Save. Your stock goes up immediately.",
-             "1. Fungua {nav:rest_purchases}.\n2. Chagua msambazaji na ongeza ulivyonunua, pamoja na kiasi na bei.\n3. Hifadhi. Stoo yako inaongezeka mara moja."],
-            ['ops', ['projects'], 'Create a project', 'Anzisha mradi',
-             "1. Open {nav:projects} and choose **New Project**.\n2. Enter the project name, client, contract value and dates.\n3. Save. You can now link expenses, orders and invoices to it.",
-             "1. Fungua {nav:projects} kisha chagua kuanzisha mradi mpya.\n2. Andika jina la mradi, mteja, thamani ya mkataba na tarehe.\n3. Hifadhi. Sasa unaweza kuunganisha matumizi, oda na ankara na mradi huo."],
-            ['ops', ['projects'], 'See how much a project has spent', 'Ona mradi umetumia kiasi gani',
-             "1. When you record an expense in {nav:expenses}, choose the project in the **Project** field.\n2. Open {nav:projects} and open the project.\n3. Its overview shows what has come in and what has been spent.\n\nTip: Only approved expenses are counted.",
-             "1. Unaporekodi matumizi kwenye {nav:expenses}, chagua mradi kwenye sehemu ya mradi.\n2. Fungua {nav:projects} kisha fungua mradi husika.\n3. Muhtasari wake unaonyesha kilichoingia na kilichotumika.\n\nTip: Matumizi yaliyoidhinishwa tu ndiyo yanahesabiwa."],
-            ['ops', ['invoices'], 'Send an invoice to a customer', 'Tuma ankara kwa mteja',
-             "1. Open {nav:invoices} and choose **New Invoice**.\n2. Choose the customer and add the items.\n3. Save, then approve it. You can print it or send it.",
-             "1. Fungua {nav:invoices} kisha chagua kuanzisha ankara mpya.\n2. Chagua mteja na ongeza bidhaa au huduma.\n3. Hifadhi, kisha idhinisha. Unaweza kuichapisha au kuituma."],
-            ['ops', ['purchase_orders'], 'Make a purchase order', 'Tengeneza oda ya manunuzi',
-             "1. Open {nav:purchase_orders} and choose **New Order**.\n2. Choose the supplier and add the items, quantities and prices.\n3. Save. It waits for review and approval before it goes to the supplier.",
-             "1. Fungua {nav:purchase_orders} kisha chagua oda mpya.\n2. Chagua msambazaji na ongeza bidhaa, kiasi na bei.\n3. Hifadhi. Inasubiri kukaguliwa na kuidhinishwa kabla ya kwenda kwa msambazaji."],
-            ['ops', ['employees'], 'Add an employee', 'Ongeza mfanyakazi',
-             "1. Open {nav:employees} and choose **Add New Employee**.\n2. Fill in the steps: personal details, job and pay.\n3. Choose **Save Employee**.",
-             "1. Fungua {nav:employees} kisha chagua kuongeza mfanyakazi mpya.\n2. Jaza hatua zote: taarifa binafsi, kazi na malipo.\n3. Hifadhi mfanyakazi."],
-            ['ops', ['leaves'], 'Apply for leave or approve it', 'Omba likizo au iidhinishe',
-             "1. Open {nav:leaves} and choose **Apply for Leave**.\n2. Choose the type of leave and the dates, then submit.\n3. A manager opens the same page and approves or rejects the request.",
-             "1. Fungua {nav:leaves} kisha chagua kuomba likizo.\n2. Chagua aina ya likizo na tarehe, kisha tuma.\n3. Meneja anafungua ukurasa huohuo na kuidhinisha au kukataa ombi."],
-            ['ops', ['payroll'], 'Process payroll for the month', 'Andaa mishahara ya mwezi',
-             "1. Open {nav:payroll} and choose **Process Payroll**.\n2. Choose the month and the staff to pay.\n3. Check the figures, then approve them before paying.",
-             "1. Fungua {nav:payroll} kisha chagua kuandaa mishahara.\n2. Chagua mwezi na wafanyakazi wa kulipwa.\n3. Kagua takwimu, kisha ziidhinishe kabla ya kulipa."],
-        ];
-        $has = $pdo->prepare("SELECT 1 FROM `{$db}`.`support_articles` WHERE title_en = ? LIMIT 1");
-        $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_articles` (category_id, title_en, title_sw, body_en, body_sw, page_keys, status) VALUES (?,?,?,?,?,?, 'draft')");
-        $ids = []; $n = 0;
-        foreach ($arts as [$c, $keys, $ten, $tsw, $ben, $bsw]) {
-            $has->execute([$ten]);
-            if ($has->fetchColumn()) continue;
-            $ids[$c] ??= $c === 'rest' ? $cat('Restaurant', 'Mgahawa', 'cup-hot', 25) : $cat('Projects, buying & staff', 'Miradi, manunuzi na wafanyakazi', 'briefcase', 65);
-            $ins->execute([$ids[$c], $ten, $tsw, $ben, $bsw, json_encode($keys)]);
-            $n++;
+        $n = ['added' => 0, 'updated' => 0, 'published' => 0];
+        $a = "`{$db}`.`support_articles`"; $c = "`{$db}`.`support_categories`";
+        // The first name of this category held projects, buying and staff together; now each has its own.
+        [$en, $sw] = supportGuideCategories()['proj'];
+        $st = $pdo->prepare("SELECT COUNT(*) FROM {$c} WHERE name_en = ?"); $st->execute([$en]);
+        if (!$st->fetchColumn()) $pdo->prepare("UPDATE {$c} SET name_en = ?, name_sw = ? WHERE name_en = 'Projects, buying & staff'")->execute([$en, $sw]);
+        $proj = supportGuideCategoryId($pdo, $db, 'proj');
+
+        $find = $pdo->prepare("SELECT * FROM {$a} WHERE guide_key = ? OR (guide_key IS NULL AND title_en = ?) ORDER BY guide_key IS NULL, id LIMIT 1");
+        foreach (supportGuides() as $g) {
+            $row = supportGuideRow($g); $hash = supportGuideHash($row);
+            $find->execute([$g[2], $g[2]]);
+            $old = $find->fetch(PDO::FETCH_ASSOC);
+            if (!$old) { supportGuideInsert($pdo, $db, $g, 'published'); $n['added']++; continue; }
+            $now = supportGuideHash($old);
+            $ours = $now === $old['guide_hash'] || $now === $hash || in_array($now, SUPPORT_GUIDES_FIRST_TEXTS, true);
+            $set = [];
+            if ($old['guide_key'] === null) $set['guide_key'] = $g[2];
+            if ($ours) {
+                if ($now !== $hash) { $set += $row; $n['updated']++; }
+                if ($old['guide_hash'] !== $hash) $set['guide_hash'] = $hash;
+                if ((json_decode((string)$old['page_keys'], true) ?: []) !== $g[1] && $now !== $hash) $set['page_keys'] = json_encode($g[1]);
+                if ((int)$old['category_id'] === $proj && $g[0] !== 'proj' && $old['guide_key'] === null) $set['category_id'] = supportGuideCategoryId($pdo, $db, $g[0]);
+            }
+            if ($old['status'] === 'draft' && $old['updated_by'] === null) { $set['status'] = 'published'; $n['published']++; }
+            if ($set) $pdo->prepare("UPDATE {$a} SET " . implode(', ', array_map(fn($k) => "{$k} = ?", array_keys($set))) . ' WHERE id = ?')
+                          ->execute(array_merge(array_values($set), [(int)$old['id']]));
         }
         return $n;
     }

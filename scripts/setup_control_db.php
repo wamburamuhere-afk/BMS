@@ -1232,13 +1232,14 @@ try {
     foreach (supportEnsureSchema($admin, $controlDb) as $t) {
         say("  · table {$t} ready");
     }
-    // Starter categories + draft articles, only into empty tables (BJP reviews and publishes).
+    // Starter categories + draft articles, only into empty tables (a first installation).
     require_once __DIR__ . '/../core/support_articles.php';
     [$sc, $sa] = supportSeedDefaults($admin, $controlDb);
     if ($sc || $sa) say("  + support starter content: {$sc} categories, {$sa} draft articles");
-    // Restaurant and Smart BMS guides (English + Swahili), each added once as a draft.
-    if ($sm = supportSeedMore($admin, $controlDb)) say("  + support guides: {$sm} draft articles added");
-    if ($sf = supportFillSwahili($admin, $controlDb)) say("  + support guides: Swahili added to {$sf} starter articles");
+    // BJP's own guides (core/support_guides.php): new ones are added and published, our own text is kept up to date.
+    // Guides edited, archived or set back to draft in the superadmin are left as they are.
+    $sg = supportSyncGuides($admin, $controlDb);
+    if (array_sum($sg)) say("  + support guides: {$sg['added']} added, {$sg['updated']} updated, {$sg['published']} drafts published");
 
     // Platform AI (platform_ai_plan.md) — per-tenant key source/cap and platform-key metering.
     require_once __DIR__ . '/../core/ai_platform.php';

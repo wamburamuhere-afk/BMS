@@ -99,7 +99,9 @@ if (!function_exists('supportEnsureSchema')) {
             $pdo->exec($sql);
         }
         // Guarded column additions (idempotent) for tables created by an earlier version.
-        $add = ['support_tickets' => ['sla_reminded_at' => 'ADD COLUMN `sla_reminded_at` DATETIME NULL AFTER `first_response_at`']];
+        $add = ['support_tickets' => ['sla_reminded_at' => 'ADD COLUMN `sla_reminded_at` DATETIME NULL AFTER `first_response_at`'],
+                // Our own guides (supportSyncGuides()): which guide it is, and the text we last put there.
+                'support_articles' => ['guide_key' => 'ADD COLUMN `guide_key` VARCHAR(191) NULL', 'guide_hash' => 'ADD COLUMN `guide_hash` CHAR(32) NULL']];
         foreach ($add as $table => $cols) {
             $have = $pdo->query("SELECT column_name FROM information_schema.columns WHERE table_schema = " . $pdo->quote($db) . " AND table_name = " . $pdo->quote($table))->fetchAll(PDO::FETCH_COLUMN);
             foreach ($cols as $col => $clause) {
