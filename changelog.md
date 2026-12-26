@@ -1,5 +1,15 @@
 # BMS Changelog
 
+## 2026-12-26 — Ask chat and Help guides follow the chosen language
+
+With Swahili chosen, the guide questions and their answers still came in English: the first 16 guides had no Swahili text.
+
+- `core/support_articles.php`, `scripts/setup_control_db.php`: Swahili title and text for the 16 starter guides. On deploy it is added to guides already in use, published ones too, but only where the English is unchanged and no Swahili was written. The "Tip" label is translated.
+- `includes/ask_widget.php`: each language keeps its own chat, so changing language starts a chat in that language. A guide opened before the page was reloaded now shows a button to open it again, not only its title.
+- `lang/sw.php`, `tests/test_ask_quick_questions_cli.php`.
+
+---
+
 ## 2026-12-26 — Ask Smart POS / Ask Smart BMS: quick questions, and real answers by permission
 
 Quick questions now answer from the company's own records in one click, in Smart POS (shop and restaurant) and Smart BMS. An administrator asking about project expenses was told it was not allowed; it is now answered.

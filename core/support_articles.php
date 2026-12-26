@@ -80,7 +80,7 @@ if (!function_exists('supportRenderBody')) {
                 $out[] = '<li>' . supportInline($m[1], $ctx) . '</li>';
             } elseif (preg_match('/^(Tip|Kidokezo)\s*:\s*(.*)$/iu', $line, $m)) {
                 $flushPara(); $closeList();
-                $out[] = '<div class="help-tip"><strong>' . htmlspecialchars($m[1], ENT_QUOTES, 'UTF-8') . ':</strong> ' . supportInline($m[2], $ctx) . '</div>';
+                $out[] = '<div class="help-tip"><strong>' . htmlspecialchars(strcasecmp($m[1], 'Tip') === 0 ? ($ctx['t'] ?? fn($x) => $x)('Tip') : $m[1], ENT_QUOTES, 'UTF-8') . ':</strong> ' . supportInline($m[2], $ctx) . '</div>';
             } else {
                 $closeList();
                 $para[] = $line;
@@ -552,36 +552,11 @@ if (!function_exists('supportLogSearch')) {
 
 // ── Starter content (inserted once, as DRAFTS for BJP to review) ────────────
 
-if (!function_exists('supportSeedDefaults')) {
-    /** Idempotent: only seeds an empty table. Returns [categoriesAdded, articlesAdded]. */
-    function supportSeedDefaults(PDO $pdo, string $db): array
+if (!function_exists('supportStarterArticles')) {
+    /** The first guides: [category key, page keys, title, body], in English. Swahili: supportStarterSwahili(). */
+    function supportStarterArticles(): array
     {
-        $catAdded = 0; $artAdded = 0;
-        $cats = [
-            'start' => ['Getting started', 'Kuanza', 'rocket-takeoff', 10],
-            'sell'  => ['Selling', 'Kuuza', 'cart-check', 20],
-            'stock' => ['Products & stock', 'Bidhaa na stoo', 'box', 30],
-            'shops' => ['{Shops}', '{Shops}', 'shop', 40],
-            'people'=> ['Customers & suppliers', 'Wateja na wasambazaji', 'people', 50],
-            'exp'   => ['Expenses', 'Matumizi', 'cash-stack', 60],
-            'rep'   => ['Reports', 'Ripoti', 'graph-up', 70],
-            'set'   => ['Settings & users', 'Mipangilio na watumiaji', 'gear', 80],
-        ];
-        $ids = [];
-        if ((int)$pdo->query("SELECT COUNT(*) FROM `{$db}`.`support_categories`")->fetchColumn() === 0) {
-            $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_categories` (name_en, name_sw, icon, sort_order) VALUES (?,?,?,?)");
-            foreach ($cats as $k => $c) { $ins->execute($c); $ids[$k] = (int)$pdo->lastInsertId(); $catAdded++; }
-        } else {
-            foreach ($cats as $k => $c) {
-                $st = $pdo->prepare("SELECT id FROM `{$db}`.`support_categories` WHERE name_en = ? LIMIT 1");
-                $st->execute([$c[0]]);
-                $ids[$k] = ($x = $st->fetchColumn()) ? (int)$x : null;
-            }
-        }
-        if ((int)$pdo->query("SELECT COUNT(*) FROM `{$db}`.`support_articles`")->fetchColumn() > 0) {
-            return [$catAdded, 0];
-        }
-        $arts = [
+        return [
             ['start', [], 'Find your way around',
              "The blue menu bar holds every area you can use. You only see the areas your role allows.\n\n1. Click a menu name to open it, then choose a page.\n2. Click **? Help** at any time for help with the page you are on.\n3. Your name at the top right holds My Profile & Settings, Help and Logout."],
             ['start', ['my_settings'], 'Change your password',
@@ -615,9 +590,109 @@ if (!function_exists('supportSeedDefaults')) {
             ['set', ['system_settings'], 'Add a user and choose their role',
              "1. Open {nav:system_settings} and go to Users.\n2. Add the user's name, login and password.\n3. Choose a role. The role decides which menus they see.\n\nTip: Change what a role can do in Roles & Permissions on the same page."],
         ];
-        $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_articles` (category_id, title_en, body_en, page_keys, status) VALUES (?,?,?,?, 'draft')");
+    }
+}
+
+if (!function_exists('supportStarterSwahili')) {
+    /** English title => [Swahili title, Swahili body]. Button names match lang/sw.php. */
+    function supportStarterSwahili(): array
+    {
+        return [
+            'Find your way around' => ['Jinsi ya kuzunguka kwenye mfumo',
+             "Menyu ya bluu ina sehemu zote unazoweza kutumia. Unaona sehemu ambazo wadhifa wako unaruhusu tu.\n\n1. Bonyeza jina la menyu kuifungua, kisha chagua ukurasa.\n2. Bonyeza **? Msaada** wakati wowote kupata msaada wa ukurasa uliopo.\n3. Jina lako juu kulia lina Wasifu na Mipangilio Yangu, Msaada na Toka."],
+            'Change your password' => ['Badilisha nenosiri lako',
+             "1. Fungua {nav:my_settings}.\n2. Fungua sehemu ya nenosiri, andika nenosiri la sasa, kisha jipya mara mbili.\n3. Hifadhi.\n\nKidokezo: Umesahau nenosiri? Mwombe msimamizi wa kampuni yako akuwekee jipya."],
+            'Sell items and give a receipt' => ['Uza bidhaa na toa risiti',
+             "1. Fungua {nav:pos}.\n2. Gusa bidhaa kuziongeza kwenye mauzo, au tafuta kwa jina au msimbopau.\n3. Chagua **Njia ya Malipo** na andika kiasi kilichopokelewa.\n4. Kamilisha mauzo, kisha chapisha au tuma risiti."],
+            'Sell on credit (on account)' => ['Uza kwa mkopo',
+             "1. Kwenye {nav:pos}, chagua mteja kabla ya kukamilisha mauzo.\n2. Chagua **Mkopo (kwenye akaunti)** kama njia ya malipo.\n3. Kamilisha mauzo. Kiasi hicho kinaongezwa kwenye deni la mteja.\n\nKidokezo: Mteja lazima awe amesajiliwa kwanza. Mwongeze kwenye {nav:customers}."],
+            'Return an item a customer brought back' => ['Pokea bidhaa iliyorudishwa na mteja',
+             "1. Fungua {nav:pos} kisha chagua **Marejesho**.\n2. Tafuta mauzo husika na andika idadi inayorudishwa.\n3. Thibitisha kurudisha fedha.\n\nKidokezo: Bidhaa iliyorudishwa inarudi kwenye {shop} ilikouzwa."],
+            'Hold a sale and finish it later' => ['Weka mauzo pembeni na uyamalize baadaye',
+             "1. Kwenye {nav:pos}, ongeza bidhaa kama kawaida.\n2. Chagua **Weka Mauzo Pembeni**. Mauzo yanahifadhiwa na ukurasa unakuwa tupu.\n3. Mteja akiwa tayari, fungua mauzo hayo na uyakamilishe."],
+            'Add a product' => ['Ongeza bidhaa',
+             "1. Fungua {nav:products} kisha chagua **Ongeza Bidhaa Mpya**.\n2. Andika jina, bei ya kununua na bei ya kuuza.\n3. Hifadhi. Sasa bidhaa inaweza kuuzwa kwenye {nav:pos}."],
+            'Receive new stock' => ['Pokea bidhaa mpya',
+             "1. Fungua {nav:restock}.\n2. Chagua {shop} linalopokea, kisha ongeza bidhaa na idadi.\n3. Hifadhi. Idadi ya bidhaa inabadilika mara moja."],
+            'Add a new {shop}' => ['Ongeza {shop} jipya',
+             "1. Fungua {nav:warehouses} kisha chagua kuongeza {shop} jipya.\n2. Andika jina na mahali lilipo.\n3. Hifadhi. Sasa unaweza kuweka bidhaa kwenye {shop} hili."],
+            'Move stock between {shops}' => ['Hamisha bidhaa kati ya {shops}',
+             "1. Fungua {nav:warehouses} kisha chagua **Hamisha Stoki**.\n2. Chagua {shop} linalotoa, {shop} linalopokea, pamoja na bidhaa na idadi.\n3. Thibitisha uhamisho."],
+            'Add a customer' => ['Ongeza mteja',
+             "1. Fungua {nav:customers} kisha chagua **Ongeza Mteja Mpya**.\n2. Andika jina na namba ya simu.\n3. Hifadhi. Sasa unaweza kumchagua mteja huyu kwenye {nav:pos}."],
+            'Add a supplier' => ['Ongeza msambazaji',
+             "1. Fungua {nav:suppliers} kisha chagua **Ongeza Msambazaji Mpya**.\n2. Andika jina na namba ya simu.\n3. Hifadhi."],
+            'Record a business expense' => ['Rekodi matumizi ya biashara',
+             "1. Fungua {nav:expenses} kisha chagua **Ongeza Tumizi Jipya**.\n2. Chagua aina, andika kiasi na jinsi kilivyolipwa.\n3. Hifadhi. Yataonekana kwenye ripoti ya matumizi."],
+            'See your sales for a day or a month' => ['Ona mauzo yako ya siku au mwezi',
+             "1. Fungua {nav:sales_report}.\n2. Chagua tarehe.\n3. Soma jumla, au pakua orodha."],
+            'See how much profit you made' => ['Ona umepata faida kiasi gani',
+             "1. Fungua {nav:pos_profit_report}.\n2. Chagua kipindi, kwa mfano mwezi huu.\n3. Inaonyesha ulichouza, gharama ya bidhaa hizo na faida."],
+            'Add a user and choose their role' => ['Ongeza mtumiaji na chagua wadhifa wake',
+             "1. Fungua {nav:system_settings} kisha nenda kwenye Watumiaji.\n2. Andika jina, jina la kuingilia na nenosiri lake.\n3. Chagua wadhifa. Wadhifa ndio unaamua menyu anazoona.\n\nKidokezo: Badilisha kinachoruhusiwa kwa kila wadhifa kwenye Majukumu na Ruhusa, ukurasa huohuo."],
+        ];
+    }
+}
+
+if (!function_exists('supportFillSwahili')) {
+    /**
+     * Give the starter guides already in the database their Swahili text, published ones included.
+     * Only where the English is still the starter's own and nobody wrote any Swahili: a guide BJP
+     * edited or translated is left exactly as it is. Safe to run on every deploy. Returns how many.
+     */
+    function supportFillSwahili(PDO $pdo, string $db): int
+    {
+        $sw = supportStarterSwahili();
+        $norm = fn($s) => trim(str_replace("\r", '', (string)$s));
+        $get = $pdo->prepare("SELECT id, title_sw, body_en, body_sw, simple_body_en, simple_body_sw FROM `{$db}`.`support_articles` WHERE title_en = ?");
+        $upd = $pdo->prepare("UPDATE `{$db}`.`support_articles` SET title_sw = ?, body_sw = ? WHERE id = ?");
+        $n = 0;
+        foreach (supportStarterArticles() as [, , $title, $body]) {
+            $get->execute([$title]);
+            foreach ($get->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                if ($norm($r['body_en']) !== $norm($body) || $norm($r['title_sw'] . $r['body_sw'] . $r['simple_body_en'] . $r['simple_body_sw']) !== '') continue;
+                $upd->execute([$sw[$title][0], $sw[$title][1], (int)$r['id']]);
+                $n++;
+            }
+        }
+        return $n;
+    }
+}
+
+if (!function_exists('supportSeedDefaults')) {
+    /** Idempotent: only seeds an empty table. Returns [categoriesAdded, articlesAdded]. */
+    function supportSeedDefaults(PDO $pdo, string $db): array
+    {
+        $catAdded = 0; $artAdded = 0;
+        $cats = [
+            'start' => ['Getting started', 'Kuanza', 'rocket-takeoff', 10],
+            'sell'  => ['Selling', 'Kuuza', 'cart-check', 20],
+            'stock' => ['Products & stock', 'Bidhaa na stoo', 'box', 30],
+            'shops' => ['{Shops}', '{Shops}', 'shop', 40],
+            'people'=> ['Customers & suppliers', 'Wateja na wasambazaji', 'people', 50],
+            'exp'   => ['Expenses', 'Matumizi', 'cash-stack', 60],
+            'rep'   => ['Reports', 'Ripoti', 'graph-up', 70],
+            'set'   => ['Settings & users', 'Mipangilio na watumiaji', 'gear', 80],
+        ];
+        $ids = [];
+        if ((int)$pdo->query("SELECT COUNT(*) FROM `{$db}`.`support_categories`")->fetchColumn() === 0) {
+            $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_categories` (name_en, name_sw, icon, sort_order) VALUES (?,?,?,?)");
+            foreach ($cats as $k => $c) { $ins->execute($c); $ids[$k] = (int)$pdo->lastInsertId(); $catAdded++; }
+        } else {
+            foreach ($cats as $k => $c) {
+                $st = $pdo->prepare("SELECT id FROM `{$db}`.`support_categories` WHERE name_en = ? LIMIT 1");
+                $st->execute([$c[0]]);
+                $ids[$k] = ($x = $st->fetchColumn()) ? (int)$x : null;
+            }
+        }
+        if ((int)$pdo->query("SELECT COUNT(*) FROM `{$db}`.`support_articles`")->fetchColumn() > 0) {
+            return [$catAdded, 0];
+        }
+        $arts = supportStarterArticles();
+        $sw = supportStarterSwahili();
+        $ins = $pdo->prepare("INSERT INTO `{$db}`.`support_articles` (category_id, title_en, title_sw, body_en, body_sw, page_keys, status) VALUES (?,?,?,?,?,?, 'draft')");
         foreach ($arts as [$ck, $keys, $title, $body]) {
-            $ins->execute([$ids[$ck] ?? null, $title, $body, json_encode($keys)]);
+            $ins->execute([$ids[$ck] ?? null, $title, $sw[$title][0], $body, $sw[$title][1], json_encode($keys)]);
             $artAdded++;
         }
         return [$catAdded, $artAdded];
