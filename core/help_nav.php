@@ -15,6 +15,7 @@
  *   tenant  bool      a tenant subdomain (Subscription link)
  *   projects bool     get_setting('enable_projects') === '1'
  *   ai      bool      aiConfigured()
+ *   restaurant ?array  the restaurant pages this user may open (helpRestaurantContext()), null when off
  *   can     callable  fn(string $pageKey): bool   — canView()
  *   feature callable  fn(string $featureKey): bool — tenantFeatureEnabled()
  *   t       callable  fn(string $label): string    — t()
@@ -44,6 +45,31 @@ if (!function_exists('helpNavMenu')) {
                 ['products', 'products', ['Inventory Products', 'Shop Products'], false],
                 ['services', 'products', 'Service', true],
             ]];
+
+        // Restaurant pages (Smart POS). A restaurant-only company has the Orders / Menu / Purchases
+        // menus instead of one Restaurant menu; same pages, same rules (core/restaurant_access.php).
+        $rest = $ctx['restaurant'] ?? null;
+        if ($simple && $rest) {
+            $r = fn(string $k) => fn() => !empty($rest[$k]);
+            $orders = [
+                ['rest_tables', $r('tables'), 'Tables', false],
+                ['online_orders', $r('online'), 'Online orders', false],
+                ['rest_kitchen', $r('kitchen'), 'Kitchen', false],
+                ['rest_reservations', $r('reserve'), 'Reservations', false],
+            ];
+            if (!empty($rest['only'])) {
+                $m[] = ['type' => 'group', 'label' => 'Orders', 'gate' => null, 'items' => array_merge([['pos', $r('take'), 'Take order', false]], $orders)];
+                $m[] = ['type' => 'group', 'label' => 'Menu', 'gate' => null, 'items' => [
+                    ['rest_menu', $r('menu'), 'Menu items', false],
+                    ['rest_cooking', $r('cooking'), 'Cooking plan', false],
+                ]];
+                $m[] = ['type' => 'group', 'label' => 'Purchases', 'gate' => null, 'items' => [
+                    ['rest_purchases', $r('buy'), 'Buy stock & ingredients', false],
+                ]];
+            } else {
+                $m[] = ['type' => 'group', 'label' => 'Restaurant', 'gate' => null, 'items' => array_merge([['rest_menu', $r('menu'), 'Menu', false]], $orders)];
+            }
+        }
 
         if (!$simple) {
             $m[] = ['type' => 'group', 'label' => 'Finance', 'gate' => false, 'items' => [
@@ -353,6 +379,7 @@ if (!function_exists('helpNavCatalog')) {
         $out = [];
         foreach ([false, true] as $simple) {
             $ctx = ['simple' => $simple, 'shop' => false, 'admin' => true, 'tenant' => true, 'projects' => true, 'ai' => true,
+                    'restaurant' => ['only' => true] + array_fill_keys(['take', 'tables', 'online', 'kitchen', 'reserve', 'menu', 'cooking', 'buy'], true),
                     'can' => fn() => true, 'feature' => fn() => true];
             foreach (helpNavMenu($ctx) as $e) {
                 $g = is_array($e['label']) ? $e['label'][0] : $e['label'];
@@ -382,6 +409,8 @@ if (!function_exists('helpNavRoute')) {
             'crm_pipeline_stages' => ['crm/pipeline_stages', ''], 'employee_lifecycle' => ['hr_actions', ''],
             'document_library' => ['library', ''], 'document_templates' => ['templates', ''], 'field_visits' => ['field_reports', ''],
             'product_analysis' => ['product_analysis', ''],
+            'rest_tables' => ['restaurant/tables-board', ''], 'rest_kitchen' => ['restaurant/kitchen-dashboard', ''], 'rest_reservations' => ['restaurant/reservations', ''],
+            'rest_menu' => ['restaurant/menu', ''], 'rest_cooking' => ['restaurant/cooking', ''], 'rest_purchases' => ['restaurant/purchases', ''],
         ];
         return $map[$helpKey] ?? [$helpKey, ''];
     }
@@ -453,11 +482,33 @@ if (!function_exists('helpPreviewContext')) {
     }
 }
 
+if (!function_exists('helpRestaurantContext')) {
+    /** The restaurant pages the signed-in user may open, or null when the restaurant is off (header.php's own rules). */
+    function helpRestaurantContext(): ?array
+    {
+        global $pdo;
+        if (!function_exists('canView') || !canView('restaurant_pos') || !$pdo) return null;
+        require_once __DIR__ . '/restaurant_access.php';
+        if (!restaurantModuleOn($pdo)) return null;
+        $nav = raNav($pdo);
+        $online = false;
+        if (canCreate('pos')) {
+            require_once __DIR__ . '/restaurant_online.php';
+            $online = roAnyShopOnline($pdo);
+        }
+        return ['only' => restaurantOnlyCompany($pdo), 'take' => !empty($nav['take']), 'tables' => !empty($nav['tables']), 'online' => $online,
+                'kitchen' => !empty($nav['kitchen']), 'reserve' => !empty($nav['reserve']), 'menu' => true, 'cooking' => !empty($nav['cooking']),
+                'buy' => canView('pos') && canView('pos_restock')];
+    }
+}
+
 if (!function_exists('helpRuntimeContext')) {
     /** The real context for the signed-in tenant user (header.php's own functions). */
     function helpRuntimeContext(): array
     {
+        require_once __DIR__ . '/pos_nav.php';   // the help and AI endpoints do not load header.php
         return [
+            'restaurant' => helpRestaurantContext(),
             'simple'   => function_exists('posSimpleModeEnabled') && posSimpleModeEnabled(),
             'shop'     => function_exists('isShopLabel') && isShopLabel(),
             'admin'    => function_exists('isAdmin') && isAdmin(),

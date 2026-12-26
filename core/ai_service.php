@@ -51,7 +51,8 @@ if (!function_exists('aiProductName')) {
             $key = supportTenantProductKey();
         }
         if ($key !== null) return $name = ($key === 'bms_shop' ? t('Smart POS') : t('Smart BMS'));
-        $simple = function_exists('posSimpleModeEnabled') ? posSimpleModeEnabled() : (getSetting('pos_simple_mode', '0') === '1');
+        require_once __DIR__ . '/pos_nav.php';
+        $simple = posSimpleModeEnabled();
         return $name = $simple ? t('Smart POS') : t('Smart BMS');
     }
 }

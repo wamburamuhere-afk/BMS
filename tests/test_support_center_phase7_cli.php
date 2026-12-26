@@ -230,7 +230,7 @@ ok('...and running payroll figures is refused in code', $pay['ok'] === false && 
 ok('...pending approvals is admin-only', !aiInsightAllowed('pending_approvals'));
 ok('unknown function never allowed', !aiInsightAllowed('drop_everything'));
 $_SESSION = ['user_id' => $adminUid, 'role_id' => 1, 'is_admin' => true, 'role' => 'admin'];
-ok('admin: every function available', count(aiInsightCatalog()) === count(aiInsightRegistry()));
+ok('admin: every function available, except areas switched off for the company', !array_filter(array_diff(array_keys(aiInsightRegistry()), array_column(aiInsightCatalog(), 'name')), fn($n) => aiInsightStatus($n) !== 'module_off'));
 $c->exec("UPDATE support_articles SET status='published' WHERE title_en = 'Add a new {shop}'");
 unset($GLOBALS['__support_published']);
 $sh = aiRunInsight('search_help', ['query' => 'how do I add a new warehouse']);
