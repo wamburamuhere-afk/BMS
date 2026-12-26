@@ -5,7 +5,7 @@ require_once __DIR__ . '/../core/i18n_boot.php'; // t() safety net (see core/i18
  * (support_center_plan.md, Phase 5). Control database only.
  * Guard order mirrors actions/superadmin_platform_settings.php: host, session, POST, CSRF.
  *
- * Actions: reply · assign · set_status · set_priority · save_canned · set_canned_active
+ * Actions: reply · assign · take · retry_mail · set_status · set_priority · save_canned · set_canned_active
  */
 require_once __DIR__ . '/../core/tenant_admin.php';
 require_once __DIR__ . '/../core/support_inbox.php';
@@ -52,6 +52,19 @@ try {
             $r = supportInboxAssign($id, $aid);
             if ($r['ok']) logTenantAdminAction(null, null, 'support_assign', "Support request #{$id} assigned to " . ($aid ?? 'nobody'));
             $res($r, 'Assignment saved.');
+        }
+        case 'take': {
+            $r = supportInboxTake($id, $agent['id']);
+            if ($r['ok']) logTenantAdminAction(null, null, 'support_assign', "Took support request #{$id}");
+            $res($r, t('This request is now yours.'));
+        }
+        case 'retry_mail': {
+            if (!supportInboxGet($id)) si_out(422, ['success' => false, 'message' => t('That request does not exist or is not with BJP.')]);
+            if (!supportMailConfigured() && !defined('SUPPORT_MAIL_CAPTURE_FILE')) si_out(422, ['success' => false, 'message' => t('Email (SMTP) is not set up in Settings.')]);
+            $n = supportMailRetry($id);
+            logTenantAdminAction(null, null, 'support_mail_retry', "Emails of support request #{$id} sent again: {$n['sent']} sent, {$n['failed']} failed");
+            if ($n['failed'] > 0) si_out(422, ['success' => false, 'message' => t('The mail server did not accept the message. Check the email settings.')]);
+            si_out(200, ['success' => true, 'message' => t('Sent.')]);
         }
         case 'set_status': {
             $status = (string)($_POST['status'] ?? '');

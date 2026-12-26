@@ -1,5 +1,21 @@
 # BMS Changelog
 
+## 2026-12-26 — Support requests: Reply button, alerts that cannot be missed
+
+A request sent from the main system showed company "#0" and nobody assigned, and no email was sent because the platform email was not set up; nothing said so. An urgent request sent on a Saturday was only due on Monday.
+
+- `app/superadmin/support.php`: new Action column with a Reply button (solid when the company waits for BJP, outlined when it does not; View once closed) that opens the request ready to type. "Unassigned" with "Take it" instead of a dash, "Emailed" / "Email failed" on each request, a red notice with "Set up email" while SMTP is not set up, the main system in the company filter, and "Assign new requests to" in Settings.
+- `app/superadmin/support_request.php`: the emails sent for the request, the reason when one failed, and "Send again". The main system is named.
+- `core/support_mail.php` (new): every support email through the platform account is recorded and, if it fails, tried again for 3 days.
+- `core/support_notify.php`: a new, forwarded or answered request rings the superadmin bell and is emailed to the recipients list, the support email and the assigned agent. Overdue reminders repeat until the first reply (urgent every 2 hours, others daily). Answers to the main system now reach the person inside BMS, and the email link opens the main system instead of the superadmin address.
+- `core/support_requests.php`, `core/support_inbox.php`: company name saved with each request (existing ones are filled in), default agent, "Take it"; urgent counts day and night.
+- `core/support.php`: table `support_mail_log`; columns `support_tickets.company_label` and `superadmin_notifications.ref_id`; bell type `support_request`. Applied by `scripts/setup_control_db.php` on deploy.
+- `cron/support_jobs.php` (new, not scheduled by the deploy): the same reminders and retries when nobody has BMS open. `api/run_background_jobs.php` shares its 10-minute limit.
+- `actions/superadmin_support_inbox.php`, `core/superadmin_ui.php`, `core/superadmin_notifications.php`, `lang/sw.php`.
+- `tests/test_support_alerts_cli.php` (new); `tests/test_support_center_phase6_cli.php` updated.
+
+---
+
 ## 2026-12-26 — Help guides for Smart BMS and restaurants, matching the real screens
 
 In Smart BMS the help mostly explained Smart POS, several steps named buttons or menus that are not there, and the Swahili button names did not match the screen. Every Smart BMS menu and the restaurant screens were checked, and the guides rewritten from them.

@@ -29,6 +29,53 @@ if (!function_exists('supportTenantId')) {
     }
 }
 
+if (!function_exists('supportCompanyLabel')) {
+    /** Company name for BJP: the registered company, else the name saved with the request, else what tenant 0 is. */
+    function supportCompanyLabel(array $t): string
+    {
+        foreach (['company_name', 'company_label'] as $k) if (trim((string)($t[$k] ?? '')) !== '') return trim((string)$t[$k]);
+        if ((int)($t['tenant_id'] ?? 0) > 0) return 'Company #' . (int)$t['tenant_id'];
+        $base = function_exists('tenantBaseDomain') ? (string)tenantBaseDomain() : '';
+        return t('Main system') . ($base !== '' ? ' (' . $base . ')' : '');
+    }
+}
+
+if (!function_exists('supportStampMainCompany')) {
+    /** On the main system only: its company name on its own requests that do not have one yet. */
+    function supportStampMainCompany(): void
+    {
+        if (supportTenantId() !== 0 || !function_exists('get_setting')) return;
+        $name = trim((string)get_setting('company_name', ''));
+        if ($name === '') return;
+        try {
+            getControlPdo()->prepare('UPDATE support_tickets SET company_label = ? WHERE tenant_id = 0 AND company_label IS NULL')->execute([mb_substr($name, 0, 255)]);
+        } catch (Throwable $e) {
+            error_log('supportStampMainCompany: ' . $e->getMessage());
+        }
+    }
+}
+
+if (!function_exists('supportStampRequest')) {
+    /** After a request is saved or forwarded: company name, and the default agent once it is with BJP. Never throws. */
+    function supportStampRequest(int $id, int $tenantId): void
+    {
+        try {
+            $pdo = getControlPdo();
+            if ($tenantId > 0) {
+                $pdo->prepare('UPDATE support_tickets t JOIN tenants tn ON tn.id = t.tenant_id SET t.company_label = tn.company_name WHERE t.id = ?')->execute([$id]);
+            } else {
+                supportStampMainCompany();
+            }
+            $agent = (int)getPlatformSetting('support_default_agent', '');
+            if ($agent > 0) {
+                $pdo->prepare("UPDATE support_tickets SET assigned_to = (SELECT id FROM superadmins WHERE id = ?) WHERE id = ? AND audience = 'bjp' AND assigned_to IS NULL")->execute([$agent, $id]);
+            }
+        } catch (Throwable $e) {
+            error_log('supportStampRequest: ' . $e->getMessage());
+        }
+    }
+}
+
 if (!function_exists('supportCurrentUser')) {
     /** The signed-in tenant user as the request functions need it. */
     function supportCurrentUser(): array
@@ -251,6 +298,7 @@ if (!function_exists('supportRequestCreate')) {
             error_log('supportRequestCreate: ' . $e->getMessage());
             return ['ok' => false, 'error' => 'The request could not be sent. Please try again.'];
         }
+        supportStampRequest($id, (int)$u['tenant_id']);
         return ['ok' => true, 'error' => null, 'id' => $id, 'ref' => $ref, 'audience' => $audience];
     }
 }
@@ -363,6 +411,7 @@ if (!function_exists('supportRequestForward')) {
             error_log('supportRequestForward: ' . $e->getMessage());
             return ['ok' => false, 'error' => 'The request could not be forwarded. Please try again.'];
         }
+        supportStampRequest($id, (int)$t['tenant_id']);
         return ['ok' => true, 'error' => null, 'ref' => $newRef];
     }
 }

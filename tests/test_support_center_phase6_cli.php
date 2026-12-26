@@ -57,10 +57,10 @@ function call(string $file, array $post, array $session): array {
 echo "\nBMS — Help & Support Center, Phase 6\n";
 
 // ── Snapshot + fixtures ──────────────────────────────────────────────────────
-$tables = ['support_tickets', 'support_ticket_messages', 'support_attachments'];
+$tables = ['support_mail_log', 'superadmin_notifications', 'support_tickets', 'support_ticket_messages', 'support_attachments'];
 $snaps = [];
 foreach ($tables as $t) $snaps[$t] = $c->query("SELECT * FROM $t")->fetchAll(PDO::FETCH_ASSOC);
-$setKeys = ['support_recipients', 'support_autoreply', 'support_autoclose_days', 'support_jobs_last_ts'];
+$setKeys = ['support_email', 'support_default_agent', 'support_recipients', 'support_autoreply', 'support_autoclose_days', 'support_jobs_last_ts'];
 $setSnap = [];
 foreach ($setKeys as $k) { $st = $c->prepare('SELECT setting_value FROM platform_settings WHERE setting_key = ?'); $st->execute([$k]); $setSnap[$k] = $st->fetchColumn(); }
 $maxNotif = (int)$pdo->query('SELECT COALESCE(MAX(notification_id),0) FROM notifications')->fetchColumn();
@@ -77,6 +77,8 @@ register_shutdown_function(function () use ($c, $pdo, $snaps, $setSnap, $maxNoti
     @unlink($CAP);
 });
 foreach ($tables as $t) $c->exec("DELETE FROM $t");
+setPlatformSetting('support_email', '');
+setPlatformSetting('support_default_agent', '');
 setPlatformSetting('support_recipients', 'agent1@example.test, agent2@example.test');
 setPlatformSetting('support_autoreply', 'Thanks — we usually reply within one business day.');
 
@@ -175,14 +177,16 @@ clearMails();
 supportInboxReply($r['id'], $AG, 'internal only', true);
 ok('internal notes trigger no email (the action never calls the notifier for them)', mails() === [] && str_contains(file_get_contents("$root/actions/superadmin_support_inbox.php"), "if (\$internal) si_out(200"));
 
-section('7. Company replies on a BJP request → assigned agent');
+section('7. Company replies on a BJP request → recipients + assigned agent');
 clearMails();
 $c->prepare('UPDATE support_tickets SET assigned_to = ? WHERE id = ?')->execute([$AG['id'], $r['id']]);
 supportOnTenantReply($r['id'], $staffUid, 'Neema Staff', 'Here is the photo.');
 $agentEmail = (string)$c->query('SELECT email FROM superadmins WHERE id = ' . $AG['id'])->fetchColumn();
-ok('only the assigned agent is emailed', count(mails()) === 1 && mails()[0]['to'] === $agentEmail, json_encode(mails()));
+$to = array_column(mails(), 'to'); sort($to);
+$want = [$agentEmail, 'agent1@example.test', 'agent2@example.test']; sort($want);
+ok('the recipients and the assigned agent are emailed, once each', $to === $want, json_encode($to));
 
-section('8. Overdue first-reply reminders (once)');
+section('8. Overdue first-reply reminders (repeated until answered)');
 clearMails();
 $late = supportRequestCreate(['subject' => 'Urgent: cannot sell', 'priority' => 'urgent'] + $good, $U_ADMIN, []);
 $c->prepare('UPDATE support_tickets SET created_at = NOW() - INTERVAL 10 DAY WHERE id = ?')->execute([$late['id']]);
@@ -191,7 +195,7 @@ $n1 = supportRunSlaReminders();
 ok('reminder sent for the overdue request', $n1 >= 1 && (bool)array_filter(mails(), fn($x) => str_contains($x['subject'], 'First reply overdue') && str_contains($x['subject'], 'cannot sell')));
 ok('no reminder for the request still within target', !array_filter(mails(), fn($x) => str_contains($x['subject'], 'Not late yet')));
 clearMails();
-ok('second run sends nothing (reminded once)', supportRunSlaReminders() === 0 && mails() === []);
+ok('second run right after sends nothing', supportRunSlaReminders() === 0 && mails() === []);
 ok('reminder time recorded', $c->query('SELECT sla_reminded_at FROM support_tickets WHERE id = ' . (int)$late['id'])->fetchColumn() !== null);
 
 section('9. Auto-close resolved requests');
@@ -217,7 +221,7 @@ ok('response is closed before notifying (Content-Length + Connection: close + fa
 
 section('11. Background runner');
 $bg = file_get_contents("$root/api/run_background_jobs.php");
-ok('runner calls the support jobs, platform-throttled to 10 minutes, guarded', str_contains($bg, 'supportRunSlaReminders()') && str_contains($bg, 'supportRunAutoClose()') && str_contains($bg, "support_jobs_last_ts") && str_contains($bg, '>= 600'));
+ok('runner calls the support jobs, platform-throttled to 10 minutes, guarded', str_contains($bg, 'supportRunJobs()') && preg_match('/function supportRunJobs.*?support_jobs_last_ts.*?< 600.*?supportMailRetry\(\).*?supportRunSlaReminders\(\).*?supportRunAutoClose\(\)/s', $src));
 setPlatformSetting('support_jobs_last_ts', '0');
 $run = call('api/run_background_jobs.php', [], $S_STAFF);
 ok('runner reports support_jobs ran', str_contains($run['raw'], 'support_jobs'), substr($run['raw'], 0, 300));

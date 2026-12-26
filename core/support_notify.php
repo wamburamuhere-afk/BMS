@@ -10,41 +10,36 @@
  *     admin answers a staff request  → the staff member
  *     staff replies                  → company admins
  *     BJP replies / resolves         → the person who asked ("Support" for staff)
- *   BJP side (email to Support › Settings recipients, or every superadmin; the
- *   Support menu badge is the in-app signal):
- *     new request / forwarded / company reply → BJP;  first reply overdue → BJP once
+ *   BJP side (the superadmin bell, and email to Support › Settings recipients, or every
+ *   superadmin, plus the support address and the assigned agent):
+ *     new request / forwarded / company reply → BJP;  first reply overdue → BJP, repeated until answered
  *
  * Links always point at the company's OWN address (subdomain + TENANT_BASE_DOMAIN);
  * no domain is written in code.
  */
 
 require_once __DIR__ . '/support_requests.php';
+require_once __DIR__ . '/support_mail.php';
 
 if (!function_exists('supportSendMail')) {
     /**
-     * Send one support email. $platform = true → BJP's platform relay as "<platform> Support";
-     * false → the company's own mail settings. Tests define SUPPORT_MAIL_CAPTURE_FILE to record
-     * messages instead of sending them.
+     * Send one support email. $platform = true → BJP's platform relay as "<platform> Support", recorded
+     * and retried (core/support_mail.php); false → the company's own mail settings.
+     * Tests define SUPPORT_MAIL_CAPTURE_FILE to record messages instead of sending them.
      */
-    function supportSendMail(string $to, string $subject, string $html, bool $platform): bool
+    function supportSendMail(string $to, string $subject, string $html, bool $platform, int $ticketId = 0, string $kind = ''): bool
     {
         $to = trim($to);
         if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
         $subject = mb_substr(str_replace(["\r", "\n"], ' ', $subject), 0, 200);
+        if ($platform) {
+            return $ticketId > 0 ? supportMailSendLogged($ticketId, $kind, $to, $subject, $html) : supportMailDeliver($to, $subject, $html) === null;
+        }
         if (defined('SUPPORT_MAIL_CAPTURE_FILE')) {
-            return (bool)file_put_contents(SUPPORT_MAIL_CAPTURE_FILE, json_encode(['to' => $to, 'subject' => $subject, 'html' => $html, 'platform' => $platform]) . "\n", FILE_APPEND);
+            return (bool)file_put_contents(SUPPORT_MAIL_CAPTURE_FILE, json_encode(['to' => $to, 'subject' => $subject, 'html' => $html, 'platform' => false]) . "\n", FILE_APPEND);
         }
         try {
             require_once __DIR__ . '/mailer.php';
-            if ($platform) {
-                $m = platformMailerOpts();
-                if (!$m['configured']) return false;
-                $opts = $m['opts'];
-                $brand = trim(getPlatformSetting('from_name', getPlatformSetting('platform_name', 'BMS')));
-                $opts['from_name'] = $brand . ' Support';
-                if (isset($opts['smtp'])) $opts['smtp']['from_name'] = $opts['from_name'];
-                return sendEmail($to, $subject, $html, $opts);
-            }
             return sendEmail($to, $subject, $html, []);
         } catch (Throwable $e) {
             error_log('supportSendMail: ' . $e->getMessage());
@@ -84,6 +79,8 @@ if (!function_exists('supportTenantUrl')) {
                 if (preg_match('/^[a-z0-9-]{1,63}$/', $sub)) return 'https://' . $sub . '.' . tenantBaseDomain() . $path;
             } catch (Throwable $e) {}
         }
+        // Company 0 is the main system, on the base domain itself — also when BJP answers from the superadmin address.
+        if ($tenantId === 0 && function_exists('tenantBaseDomain') && tenantBaseDomain()) return 'https://' . tenantBaseDomain() . $path;
         if (!empty($_SERVER['HTTP_HOST']) && function_exists('buildUrl') && supportTenantId() === $tenantId) return buildUrl(ltrim($path, '/'));
         return null;
     }
@@ -95,7 +92,25 @@ if (!function_exists('supportAgentUrl')) {
     {
         if (!function_exists('tenantBaseDomain') || !tenantBaseDomain()) return null;
         $label = strtolower(trim((string)getenv('SUPERADMIN_SUBDOMAIN'))) ?: 'superadmin';
-        return 'https://' . $label . '.' . tenantBaseDomain() . '/support/request?id=' . $ticketId;
+        return 'https://' . $label . '.' . tenantBaseDomain() . '/support/request?id=' . $ticketId . '#reply';
+    }
+}
+
+if (!function_exists('supportMainPdo')) {
+    /** The main system's own database (company 0), for the same single in-app row as supportTenantPdo(). */
+    function supportMainPdo(): ?PDO
+    {
+        try {
+            if (!defined('DB_NAME') && is_file(__DIR__ . '/../includes/config.php')) require_once __DIR__ . '/../includes/config.php';
+            if (!defined('DB_NAME')) return null;
+            $db = new PDO('mysql:host=' . DB_SERVER . ';dbname=' . DB_NAME . ';charset=utf8mb4', DB_USERNAME, DB_PASSWORD,
+                [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_TIMEOUT => 5]);
+            $db->exec("SET time_zone = '+03:00'");
+            return $db;
+        } catch (Throwable $e) {
+            error_log('supportMainPdo: ' . $e->getMessage());
+            return null;
+        }
     }
 }
 
@@ -108,7 +123,7 @@ if (!function_exists('supportTenantPdo')) {
     function supportTenantPdo(int $tenantId): ?PDO
     {
         if (supportTenantId() === $tenantId && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) return $GLOBALS['pdo'];
-        if ($tenantId <= 0) return null;
+        if ($tenantId <= 0) return supportMainPdo();
         try {
             $st = getControlPdo()->prepare('SELECT * FROM tenants WHERE id = ? LIMIT 1');
             $st->execute([$tenantId]);
@@ -158,15 +173,26 @@ if (!function_exists('supportCompanyAdmins')) {
     }
 }
 
+if (!function_exists('supportUniqueEmails')) {
+    /** Valid addresses, once each whatever their letter case. */
+    function supportUniqueEmails(array $list): array
+    {
+        $out = [];
+        foreach ($list as $e) { $e = trim((string)$e); if (filter_var($e, FILTER_VALIDATE_EMAIL)) $out[strtolower($e)] ??= $e; }
+        return array_values($out);
+    }
+}
+
 if (!function_exists('supportBjpRecipients')) {
-    /** Support › Settings recipients, else every superadmin. */
+    /** "Who receives new requests", else every superadmin; and the support address companies are shown. */
     function supportBjpRecipients(): array
     {
         $list = array_filter(array_map('trim', explode(',', getPlatformSetting('support_recipients', ''))));
         if (!$list) {
             try { $list = getControlPdo()->query('SELECT email FROM superadmins')->fetchAll(PDO::FETCH_COLUMN); } catch (Throwable $e) { $list = []; }
         }
-        return array_values(array_unique(array_filter($list, fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
+        $list[] = getPlatformSetting('support_email', '');
+        return supportUniqueEmails($list);
     }
 }
 
@@ -179,21 +205,41 @@ if (!function_exists('supportTicketRow')) {
     }
 }
 
-if (!function_exists('supportNotifyBjp')) {
-    /** Email BJP about a request (new, forwarded, or the company replied). Assigned agent first, else recipients. */
-    function supportNotifyBjp(array $t, string $what, string $message): int
+if (!function_exists('supportBell')) {
+    /** The superadmin bell. A request that already has the same unread line is moved to the top, not repeated. */
+    function supportBell(array $t, string $what, string $company): void
     {
-        $to = [];
-        if (!empty($t['assigned_to'])) {
-            try { $st = getControlPdo()->prepare('SELECT email FROM superadmins WHERE id = ?'); $st->execute([(int)$t['assigned_to']]); $e = $st->fetchColumn(); if ($e) $to = [(string)$e]; } catch (Throwable $e) {}
+        try {
+            $pdo = getControlPdo();
+            $title = mb_substr($what . ' — ' . $company, 0, 255);
+            $body = mb_substr($t['ref_no'] . ' · ' . ucfirst((string)$t['priority']) . ' · ' . $t['subject'] . ' (' . $t['user_name'] . ')', 0, 500);
+            $up = $pdo->prepare("UPDATE superadmin_notifications SET created_at = NOW(), body = ? WHERE type = 'support_request' AND ref_id = ? AND title = ? AND is_read = 0");
+            $dup = $pdo->prepare("SELECT 1 FROM superadmin_notifications WHERE type = 'support_request' AND ref_id = ? AND title = ? AND is_read = 0 LIMIT 1");
+            $dup->execute([(int)$t['id'], $title]);
+            if ($dup->fetchColumn()) { $up->execute([$body, (int)$t['id'], $title]); return; }
+            $pdo->prepare("INSERT INTO superadmin_notifications (type, title, body, tenant_id, tenant_name, ref_id) VALUES ('support_request', ?, ?, ?, ?, ?)")
+                ->execute([$title, $body, (int)$t['tenant_id'] ?: null, $company, (int)$t['id']]);
+        } catch (Throwable $e) {
+            error_log('supportBell: ' . $e->getMessage());
         }
-        if (!$to) $to = supportBjpRecipients();
-        $company = (string)($t['company_name'] ?? ('Company #' . $t['tenant_id']));
-        $subject = '[' . $t['ref_no'] . '] ' . $what . ': ' . $company . ' — ' . $t['subject'];
+    }
+}
+
+if (!function_exists('supportNotifyBjp')) {
+    /** Tell BJP about a request: the bell, and an email to everyone who receives requests plus the assigned agent. @return int emails sent */
+    function supportNotifyBjp(array $t, string $what, string $message, string $kind): int
+    {
+        $company = supportCompanyLabel($t);
+        supportBell($t, $what, $company);
+        $to = supportBjpRecipients();
+        if (!empty($t['assigned_to'])) {
+            try { $st = getControlPdo()->prepare('SELECT email FROM superadmins WHERE id = ?'); $st->execute([(int)$t['assigned_to']]); $to[] = (string)$st->fetchColumn(); } catch (Throwable $e) {}
+        }
+        $subject = '[' . $t['ref_no'] . '] ' . ($t['priority'] === 'urgent' ? 'URGENT — ' : '') . $what . ': ' . $company . ' — ' . $t['subject'];
         $body = supportMailBody($what . ' from ' . $t['user_name'] . ' (' . $company . ', ' . strtoupper((string)$t['priority']) . ').', $message,
-            supportAgentUrl((int)$t['id']), 'Open in the support inbox');
+            supportAgentUrl((int)$t['id']), 'Open and reply');
         $n = 0;
-        foreach ($to as $email) if (supportSendMail($email, $subject, $body, true)) $n++;
+        foreach (supportUniqueEmails($to) as $email) if (supportSendMail($email, $subject, $body, true, (int)$t['id'], $kind)) $n++;
         return $n;
     }
 }
@@ -245,11 +291,11 @@ if (!function_exists('supportOnCreated')) {
                 }
                 return;
             }
-            supportNotifyBjp($t, 'New request', $body);
+            supportNotifyBjp($t, 'New request', $body, 'new');
             $auto = trim(getPlatformSetting('support_autoreply', ''));
             supportSendMail((string)$t['user_email'], '[' . $t['ref_no'] . '] We received your request: ' . $t['subject'],
                 supportMailBody(($auto !== '' ? $auto : 'Thank you. We received your request and will reply as soon as possible.'),
-                    null, $url, 'View your request', 'Reference ' . $t['ref_no'] . '. Please reply inside BMS so the whole conversation stays in one place.'), true);
+                    null, $url, 'View your request', 'Reference ' . $t['ref_no'] . '. Please reply inside BMS so the whole conversation stays in one place.'), true, $ticketId, 'auto_reply');
         } catch (Throwable $e) {
             error_log('supportOnCreated: ' . $e->getMessage());
         }
@@ -264,7 +310,7 @@ if (!function_exists('supportOnForwarded')) {
             if (!$t) return;
             $msgs = supportRequestMessages($ticketId);
             $first = $msgs[0]['body'] ?? '';
-            supportNotifyBjp($t, 'Forwarded request', $first);
+            supportNotifyBjp($t, 'Forwarded request', $first, 'forwarded');
             supportInApp(supportTenantPdo((int)$t['tenant_id']), (int)$t['tenant_user_id'], 'Your request was sent to the support team', $t['subject'], $ticketId);
         } catch (Throwable $e) {
             error_log('supportOnForwarded: ' . $e->getMessage());
@@ -297,7 +343,7 @@ if (!function_exists('supportOnTenantReply')) {
                 }
                 return;
             }
-            supportNotifyBjp($t, 'Company replied', $body);
+            supportNotifyBjp($t, 'Company replied', $body, 'company_reply');
         } catch (Throwable $e) {
             error_log('supportOnTenantReply: ' . $e->getMessage());
         }
@@ -323,7 +369,7 @@ if (!function_exists('supportOnAgentUpdate')) {
             };
             supportInApp(supportTenantPdo((int)$t['tenant_id']), (int)$t['tenant_user_id'], $title . ' (' . $t['ref_no'] . ')', $t['subject'], $ticketId);
             supportSendMail((string)$t['user_email'], '[' . $t['ref_no'] . '] ' . $subj . ': ' . $t['subject'],
-                supportMailBody($intro, $kind === 'reply' ? $body : null, $url, 'View and reply', 'Reference ' . $t['ref_no'] . '. Please reply inside BMS so the whole conversation stays in one place.'), true);
+                supportMailBody($intro, $kind === 'reply' ? $body : null, $url, 'View and reply', 'Reference ' . $t['ref_no'] . '. Please reply inside BMS so the whole conversation stays in one place.'), true, $ticketId, $kind);
         } catch (Throwable $e) {
             error_log('supportOnAgentUpdate: ' . $e->getMessage());
         }
@@ -333,20 +379,21 @@ if (!function_exists('supportOnAgentUpdate')) {
 // ── Scheduled jobs (api/run_background_jobs.php, platform-throttled) ────────
 
 if (!function_exists('supportRunSlaReminders')) {
-    /** Email BJP once for every request whose first reply is overdue. @return int reminders sent */
+    /** Remind BJP about every request whose first reply is overdue: urgent every 2 hours, others once a day, until answered. @return int requests reminded by email */
     function supportRunSlaReminders(): int
     {
         require_once __DIR__ . '/support_inbox.php';
         $sent = 0;
+        $due = "(sla_reminded_at IS NULL OR sla_reminded_at <= NOW() - INTERVAL IF(priority = 'urgent', 2, 24) HOUR)";
         try {
             $rows = getControlPdo()->query("SELECT t.*, tn.company_name FROM support_tickets t LEFT JOIN tenants tn ON tn.id = t.tenant_id
-                WHERE t.audience = 'bjp' AND t.first_response_at IS NULL AND t.sla_reminded_at IS NULL AND t.status IN ('open','in_progress')")->fetchAll(PDO::FETCH_ASSOC);
-            $mark = getControlPdo()->prepare('UPDATE support_tickets SET sla_reminded_at = NOW() WHERE id = ? AND sla_reminded_at IS NULL');
+                WHERE t.audience = 'bjp' AND t.first_response_at IS NULL AND {$due} AND t.status IN ('open','in_progress')")->fetchAll(PDO::FETCH_ASSOC);
+            $mark = getControlPdo()->prepare("UPDATE support_tickets SET sla_reminded_at = NOW() WHERE id = ? AND {$due}");
             foreach ($rows as $t) {
                 if (!supportSlaInfo($t)['overdue']) continue;
                 $mark->execute([(int)$t['id']]);
                 if ($mark->rowCount() === 0) continue;   // another run claimed it
-                if (supportNotifyBjp($t, 'First reply overdue', 'This request has not had a first reply within its target time.') > 0) $sent++;
+                if (supportNotifyBjp($t, 'First reply overdue', 'This request has not had a first reply within its target time.', 'overdue') > 0) $sent++;
             }
         } catch (Throwable $e) {
             error_log('supportRunSlaReminders: ' . $e->getMessage());
@@ -377,5 +424,19 @@ if (!function_exists('supportRunAutoClose')) {
             error_log('supportRunAutoClose: ' . $e->getMessage());
         }
         return $closed;
+    }
+}
+
+if (!function_exists('supportRunJobs')) {
+    /** All scheduled support work, at most once per 10 minutes for the whole platform. @return bool ran */
+    function supportRunJobs(): bool
+    {
+        if (time() - (int)getPlatformSetting('support_jobs_last_ts', '0') < 600) return false;
+        setPlatformSetting('support_jobs_last_ts', (string)time());
+        supportStampMainCompany();
+        supportMailRetry();
+        supportRunSlaReminders();
+        supportRunAutoClose();
+        return true;
     }
 }

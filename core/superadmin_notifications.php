@@ -89,7 +89,7 @@ if (!function_exists('getRecentSaNotifications')) {
     {
         try {
             return getControlPdo()->query("
-                SELECT id, type, title, body, tenant_id, tenant_name, subdomain, is_read, created_at
+                SELECT *
                   FROM superadmin_notifications
                  ORDER BY is_read ASC, created_at DESC
                  LIMIT {$limit}
