@@ -15,6 +15,7 @@
  *   tenant  bool      a tenant subdomain (Subscription link)
  *   projects bool     get_setting('enable_projects') === '1'
  *   ai      bool      aiConfigured()
+ *   sms     bool      smsNavDailyVisible() — Smart POS only
  *   restaurant ?array  the restaurant pages this user may open (helpRestaurantContext()), null when off
  *   can     callable  fn(string $pageKey): bool   — canView()
  *   feature callable  fn(string $featureKey): bool — tenantFeatureEnabled()
@@ -35,20 +36,26 @@ if (!function_exists('helpNavMenu')) {
         $any  = fn(string ...$k) => array_reduce($k, fn($ok, $x) => $ok || $can($x), false);
 
         $m = [];
-        $m[] = ['type' => 'group', 'label' => $simple ? t('My Business') : t('Core'),
-            'gate' => $any('dashboard', 'customers', 'suppliers', 'products'),
-            'items' => [
-                ['dashboard', 'dashboard', 'Dashboard', false],
+        // A restaurant-only Smart POS company has its own menu bar ($__rf in header.php).
+        $rest = $ctx['restaurant'] ?? null;
+        $rf = $simple && $rest && !empty($rest['only']);
+        if ($simple) $m[] = ['type' => 'direct', 'key' => 'dashboard', 'perm' => fn() => true, 'label' => 'Dashboard'];
+        if (!$rf) {
+            $core = [
                 ['customers', 'customers', 'Customers', false],
                 ['suppliers', 'suppliers', 'Suppliers', false],
                 ['sub_contractors', fn() => $can('suppliers') && $feat('projects'), 'Sub-Contractors', true],
                 ['products', 'products', ['Inventory Products', 'Shop Products'], false],
-                ['services', 'products', 'Service', true],
-            ]];
+            ];
+            if ($simple) $core[] = ['categories', 'categories', 'Categories', false];
+            else array_unshift($core, ['dashboard', 'dashboard', 'Dashboard', false]);
+            $core[] = ['services', 'products', 'Service', true];
+            $m[] = ['type' => 'group', 'label' => $simple ? 'My Business' : 'Core',
+                'gate' => $any('customers', 'suppliers', 'products') || (!$simple && $can('dashboard')), 'items' => $core];
+        }
 
         // Restaurant pages (Smart POS). A restaurant-only company has the Orders / Menu / Purchases
         // menus instead of one Restaurant menu; same pages, same rules (core/restaurant_access.php).
-        $rest = $ctx['restaurant'] ?? null;
         if ($simple && $rest) {
             $r = fn(string $k) => fn() => !empty($rest[$k]);
             $orders = [
@@ -57,17 +64,23 @@ if (!function_exists('helpNavMenu')) {
                 ['rest_kitchen', $r('kitchen'), 'Kitchen', false],
                 ['rest_reservations', $r('reserve'), 'Reservations', false],
             ];
-            if (!empty($rest['only'])) {
-                $m[] = ['type' => 'group', 'label' => 'Orders', 'gate' => null, 'items' => array_merge([['pos', $r('take'), 'Take order', false]], $orders)];
+            if ($rf) {
+                $m[] = ['type' => 'group', 'label' => 'Orders', 'gate' => null, 'items' => array_merge([['pos', $r('take'), 'Take order', false]], $orders,
+                    [['credit_customers', $r('credit'), 'Who Owes Me', false]])];
                 $m[] = ['type' => 'group', 'label' => 'Menu', 'gate' => null, 'items' => [
                     ['rest_menu', $r('menu'), 'Menu items', false],
                     ['rest_cooking', $r('cooking'), 'Cooking plan', false],
+                    ['categories', 'categories', 'Menu groups', false],
+                    ['rest_addons', $r('addons'), 'Add-on options', false],
                 ]];
                 $m[] = ['type' => 'group', 'label' => 'Purchases', 'gate' => null, 'items' => [
                     ['rest_purchases', $r('buy'), 'Buy stock & ingredients', false],
+                    ['suppliers', 'suppliers', 'Suppliers', false],
                 ]];
+                $m[] = ['type' => 'direct', 'key' => 'customers', 'perm' => 'customers', 'label' => 'Customers'];
             } else {
-                $m[] = ['type' => 'group', 'label' => 'Restaurant', 'gate' => null, 'items' => array_merge([['rest_menu', $r('menu'), 'Menu', false]], $orders)];
+                $m[] = ['type' => 'group', 'label' => 'Restaurant', 'gate' => null, 'items' => array_merge([['rest_menu', $r('menu'), 'Menu', false]], $orders,
+                    [['rest_addons', $r('addons'), 'Modifier Group', false]])];
             }
         }
 
@@ -84,9 +97,6 @@ if (!function_exists('helpNavMenu')) {
                 ['bank_reconciliation', 'bank_reconciliation', 'Reconciliation', false],
                 ['bank_statement', 'bank_reconciliation', 'Bank Statement', false],
                 ['journals', 'journals', 'Journals', false],
-                ['invoices', 'invoices', 'Invoices', false],
-                ['receive_payment', 'invoices', 'Receive Payment', true],
-                ['purchase_orders', 'purchase_orders', 'Purchase Orders', false],
                 ['payment_vouchers', 'payment_vouchers', 'Payment Vouchers', false],
             ]];
         } else {
@@ -106,14 +116,16 @@ if (!function_exists('helpNavMenu')) {
             ['lpo', 'lpo', 'LPO', false],
             ['dn', 'dn', 'DN (Outbound)', false],
             ['pos', 'pos', ['POS', 'Sell'], false],
-            ['invoices', 'invoices', 'Invoices', true],
+            ['invoices', 'invoices', 'Invoices', false],
             ['sales_returns', 'sales_returns', 'Sales Returns', false],
             ['credit_notes', 'credit_notes', 'Credit Notes', false],
         ]];
         // POS stands alone as a direct link whenever the Sales dropdown is not shown.
-        $m[] = ['type' => 'direct', 'key' => 'pos', 'perm' => 'pos', 'label' => ['POS', 'Sell'], 'unless' => 'sales'];
+        if (!$rf) $m[] = ['type' => 'direct', 'key' => 'pos', 'perm' => 'pos', 'label' => ['POS', 'Sell'], 'unless' => 'sales'];
 
-        if ($simple) {
+        if ($rf) {
+            // Shops are in Settings and stock is bought in Purchases.
+        } elseif ($simple) {
             $restock = $both('pos', 'pos_restock');
             $m[] = ['type' => 'simple_shop', 'label' => ['Inventory', 'Shop'], 'restock' => $restock, 'items' => [
                 ['warehouses', 'warehouses', ['Warehouses', 'Shops'], false],
@@ -171,11 +183,12 @@ if (!function_exists('helpNavMenu')) {
         $m[] = ['type' => 'direct', 'key' => 'projects', 'perm' => fn() => !empty($ctx['projects']) && $can('projects'), 'label' => 'Projects'];
 
         $ai = fn() => !empty($ctx['ai']) && $can('ai_assistant');
-        $m[] = ['type' => 'group', 'label' => 'Comms', 'gate' => $any('message_center', 'notification_center', 'ai_assistant'), 'items' => [
+        if (!$simple) $m[] = ['type' => 'group', 'label' => 'Comms', 'gate' => $any('message_center', 'notification_center', 'ai_assistant'), 'items' => [
             ['ai_assistant', $ai, 'Ask BMS', false],
             ['message_center', 'message_center', 'Messages', false],
             ['email_templates', 'email_templates', 'Email', false],
             ['notification_center', 'notification_center', 'Notifications', false],
+            ['sms', 'sms_alerts', 'SMS', false],
             ['campaigns', 'campaigns', 'Campaigns', false],
             ['leads', 'leads', 'Leads', false],
         ]];
@@ -201,6 +214,11 @@ if (!function_exists('helpNavMenu')) {
                 ['pos_profit_report', $both('pos', 'pos_profit_report'), 'Profit Report', false],
                 ['product_analysis', 'product_analysis', 'Most Profitable Products', false],
             ];
+            if ($rest) {
+                $reports[] = ['rest_sales', $r('sales'), 'Restaurant Sales', false];
+                $reports[] = ['rest_waste', $r('waste'), 'Waste & cancellations', false];
+                $reports[] = ['rest_cookrep', $r('cookrep'), 'Planned vs actual', false];
+            }
         } else {
             $fr = 'financial_reports';
             $reports = [
@@ -238,12 +256,14 @@ if (!function_exists('helpNavMenu')) {
 
         $m[] = ['type' => 'direct', 'key' => 'subscription', 'perm' => fn() => !empty($ctx['admin']) && !empty($ctx['tenant']), 'label' => 'Subscription'];
 
+        if ($simple) $m[] = ['type' => 'direct', 'key' => 'sms', 'perm' => fn() => !empty($ctx['sms']) && $can('sms_alerts'), 'label' => 'SMS'];
+
         $colorOk = fn() => $can('color_settings') && ($feat('sales') || $feat('procurement'));
-        $m[] = ['type' => 'settings', 'label' => 'Settings', 'items' => [
-            ['system_settings', fn() => !empty($ctx['admin']), 'Admin', false],
-            ['pos_config_settings', 'pos_config_settings', ['POS Settings', 'Selling Settings'], false],
-            ['color_settings', $colorOk, 'Color Setting', false],
-        ]];
+        $set = [['system_settings', fn() => !empty($ctx['admin']), 'Admin', false]];
+        if ($rf) $set[] = ['warehouses', 'warehouses', ['Warehouses', 'Shops'], false];
+        $set[] = ['pos_config_settings', 'pos_config_settings', ['POS Settings', 'Selling Settings'], false];
+        $set[] = ['color_settings', $colorOk, 'Color Setting', false];
+        $m[] = ['type' => 'settings', 'label' => 'Settings', 'items' => $set];
 
         $m[] = ['type' => 'account', 'label' => 'Your name (top right)', 'items' => [
             ['my_hr', fn() => false, 'My HR', false],
@@ -254,6 +274,9 @@ if (!function_exists('helpNavMenu')) {
         return $m;
     }
 }
+
+/** Pages that are not in the menu but are opened by a button on a menu page: key => [menu page, button]. */
+const HELP_NAV_VIA = ['receive_payment' => ['invoices', 'Receive Payment']];
 
 if (!function_exists('helpNavPermOk')) {
     function helpNavPermOk($perm, array $ctx): bool
@@ -279,6 +302,10 @@ if (!function_exists('helpNavLocate')) {
      */
     function helpNavLocate(string $helpKey, array $ctx): ?array
     {
+        if (isset(HELP_NAV_VIA[$helpKey])) {
+            $on = helpNavLocate(HELP_NAV_VIA[$helpKey][0], $ctx);
+            return $on === null ? null : ['parts' => array_merge($on['parts'], [helpNavLabel(HELP_NAV_VIA[$helpKey][1], $ctx)])];
+        }
         $simple = !empty($ctx['simple']);
         $shown = [];   // group id => shown as dropdown?
         $found = null;
@@ -360,6 +387,7 @@ if (!function_exists('helpKeyAllowed')) {
     /** May this user open the page behind $helpKey at all (module + role)? */
     function helpKeyAllowed(string $helpKey, array $ctx): bool
     {
+        $helpKey = HELP_NAV_VIA[$helpKey][0] ?? $helpKey;
         foreach ([false, true] as $simple) {
             foreach (helpNavMenu(['simple' => $simple] + $ctx) as $e) {
                 if ($e['type'] === 'direct' && $e['key'] === $helpKey) return helpNavPermOk($e['perm'], $ctx);
@@ -377,9 +405,9 @@ if (!function_exists('helpNavCatalog')) {
     function helpNavCatalog(): array
     {
         $out = [];
-        foreach ([false, true] as $simple) {
-            $ctx = ['simple' => $simple, 'shop' => false, 'admin' => true, 'tenant' => true, 'projects' => true, 'ai' => true,
-                    'restaurant' => ['only' => true] + array_fill_keys(['take', 'tables', 'online', 'kitchen', 'reserve', 'menu', 'cooking', 'buy'], true),
+        foreach ([[false, true], [true, false], [true, true]] as [$simple, $only]) {
+            $ctx = ['simple' => $simple, 'sms' => true, 'shop' => false, 'admin' => true, 'tenant' => true, 'projects' => true, 'ai' => true,
+                    'restaurant' => ['only' => $only] + array_fill_keys(['take', 'tables', 'online', 'kitchen', 'reserve', 'menu', 'cooking', 'buy', 'credit', 'addons', 'sales', 'waste', 'cookrep'], true),
                     'can' => fn() => true, 'feature' => fn() => true];
             foreach (helpNavMenu($ctx) as $e) {
                 $g = is_array($e['label']) ? $e['label'][0] : $e['label'];
@@ -395,6 +423,7 @@ if (!function_exists('helpNavCatalog')) {
                 }
             }
         }
+        foreach (HELP_NAV_VIA as $k => [$on, $label]) $out[$k] = ['group' => $out[$on]['label'], 'label' => $label, 'shop_label' => null];
         return $out;
     }
 }
@@ -411,6 +440,8 @@ if (!function_exists('helpNavRoute')) {
             'product_analysis' => ['product_analysis', ''],
             'rest_tables' => ['restaurant/tables-board', ''], 'rest_kitchen' => ['restaurant/kitchen-dashboard', ''], 'rest_reservations' => ['restaurant/reservations', ''],
             'rest_menu' => ['restaurant/menu', ''], 'rest_cooking' => ['restaurant/cooking', ''], 'rest_purchases' => ['restaurant/purchases', ''],
+            'credit_customers' => ['pos/credit-customers', ''], 'rest_addons' => ['restaurant/modifier-group', ''], 'rest_sales' => ['restaurant/sales-report', ''],
+            'rest_waste' => ['restaurant/waste-report', ''], 'rest_cookrep' => ['restaurant/cooking-report', ''],
         ];
         return $map[$helpKey] ?? [$helpKey, ''];
     }
@@ -498,7 +529,8 @@ if (!function_exists('helpRestaurantContext')) {
         }
         return ['only' => restaurantOnlyCompany($pdo), 'take' => !empty($nav['take']), 'tables' => !empty($nav['tables']), 'online' => $online,
                 'kitchen' => !empty($nav['kitchen']), 'reserve' => !empty($nav['reserve']), 'menu' => true, 'cooking' => !empty($nav['cooking']),
-                'buy' => canView('pos') && canView('pos_restock')];
+                'buy' => canView('pos') && canView('pos_restock'), 'credit' => !empty($nav['credit']), 'addons' => !empty($nav['addons']),
+                'sales' => !empty($nav['sales']), 'waste' => !empty($nav['waste']), 'cookrep' => !empty($nav['cookrep'])];
     }
 }
 
@@ -507,6 +539,7 @@ if (!function_exists('helpRuntimeContext')) {
     function helpRuntimeContext(): array
     {
         require_once __DIR__ . '/pos_nav.php';   // the help and AI endpoints do not load header.php
+        require_once __DIR__ . '/sms_nav.php';
         return [
             'restaurant' => helpRestaurantContext(),
             'simple'   => function_exists('posSimpleModeEnabled') && posSimpleModeEnabled(),
@@ -515,6 +548,7 @@ if (!function_exists('helpRuntimeContext')) {
             'tenant'   => function_exists('bmsCurrentTenantId') && bmsCurrentTenantId() !== null,
             'projects' => function_exists('get_setting') && get_setting('enable_projects') == '1',
             'ai'       => function_exists('aiConfigured') && aiConfigured(),
+            'sms'      => smsNavDailyVisible(),
             'can'      => fn(string $k) => function_exists('canView') && canView($k),
             'feature'  => fn(string $f) => function_exists('tenantFeatureEnabled') && tenantFeatureEnabled($f),
             't'        => fn(string $s) => function_exists('t') ? t($s) : $s,

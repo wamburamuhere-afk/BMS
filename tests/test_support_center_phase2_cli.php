@@ -113,7 +113,7 @@ section('2. Menu mirror matches the live Smart POS demo shop (verified 2026-10-2
 $pa = helpPreviewContext('pos', 'admin');
 $expect = [
     'pos' => 'Sell', 'warehouses' => 'Shop › Shops', 'restock' => 'Shop › Receive Stock', 'expenses' => 'Expenses',
-    'dashboard' => 'My Business › Dashboard', 'customers' => 'My Business › Customers', 'suppliers' => 'My Business › Suppliers',
+    'dashboard' => 'Dashboard', 'customers' => 'My Business › Customers', 'suppliers' => 'My Business › Suppliers',
     'products' => 'My Business › Shop Products', 'services' => 'My Business › Service',
     'sales_report' => 'Reports › Sales Report', 'inventory_report' => 'Reports › Inventory Report', 'expense_report' => 'Reports › Expense Report',
     'pos_user_sales_report' => 'Reports › Sales by User Report', 'pos_profit_report' => 'Reports › Profit Report',
@@ -127,7 +127,7 @@ foreach (['invoices', 'quotations', 'payroll', 'purchase_report', 'product_analy
 
 section('3. Smart BMS and staff paths follow the header rules');
 $ba = helpPreviewContext('bms', 'admin');
-foreach (['pos' => 'Sales › POS', 'warehouses' => 'Inventory › Warehouses', 'invoices' => 'Finance › Invoices', 'expenses' => 'Finance › Expenses',
+foreach (['pos' => 'Sales › POS', 'warehouses' => 'Inventory › Warehouses', 'invoices' => 'Sales › Invoices', 'expenses' => 'Finance › Expenses',
           'payroll' => 'Operations › Payroll', 'quotations' => 'Sales › Quotations', 'products' => 'Core › Inventory Products',
           'pos_config_settings' => 'Settings › POS Settings', 'income_statement' => 'Reports › Income Statement'] as $k => $p) {
     ok("Smart BMS admin: $k → \"$p\"", helpNavPath($k, $ba) === $p, var_export(helpNavPath($k, $ba), true));
@@ -141,9 +141,10 @@ ok('POS staff: Expenses hidden (role)', helpNavPath('expenses', $ps) === null);
 // POS alone in a non-simple company → direct link; companions never count.
 $only = ['simple' => false, 'shop' => false, 'admin' => false, 'tenant' => true, 'projects' => false, 'ai' => false,
          'can' => fn($k) => in_array($k, ['pos', 'invoices', 'warehouses', 'products'], true), 'feature' => fn() => false, 't' => fn($s) => $s];
-ok('non-simple: Sales with only POS counted collapses to "POS" (Invoices there is a companion)', helpNavPath('pos', $only) === 'POS', var_export(helpNavPath('pos', $only), true));
+ok('non-simple: Sales with POS and Invoices is a dropdown', helpNavPath('pos', $only) === 'Sales › POS', var_export(helpNavPath('pos', $only), true));
 ok('non-simple: Inventory with products + warehouses stays a dropdown', helpNavPath('warehouses', $only) === 'Inventory › Warehouses');
-ok('non-simple: Finance with only Invoices collapses to "Invoices"', helpNavPath('invoices', $only) === 'Invoices');
+ok('non-simple: Invoices is in Sales', helpNavPath('invoices', $only) === 'Sales › Invoices');
+ok('non-simple: Sales with only POS collapses to "POS"', helpNavPath('pos', ['can' => fn($k) => $k === 'pos'] + $only) === 'POS');
 $t = $only; $t['t'] = fn($s) => ['Inventory' => 'Bidhaa', 'Warehouses' => 'Maghala'][$s] ?? $s;
 ok('labels go through t() (Swahili menu)', helpNavPath('warehouses', $t) === 'Bidhaa › Maghala');
 ok('a page key that equals a PHP function name is not called as a function', helpNavPath('pos', $pa) === 'Sell');
