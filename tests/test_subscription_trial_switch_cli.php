@@ -145,8 +145,9 @@ $html = runPhp("\$_SERVER['REQUEST_METHOD'] = 'GET'; \$_SERVER['HTTP_HOST'] = 'l
     \$GLOBALS['__bms_tenant'] = ['id' => $t];
     \$_SESSION['user_id'] = $uid; \$_SESSION['role_id'] = 1; \$_SESSION['is_admin'] = true; \$_SESSION['first_name'] = 'T'; \$_SESSION['last_name'] = 'A'; \$_SESSION['user_lang'] = 'sw';
     ob_start(); include '$root/app/constant/settings/billing.php'; echo ob_get_clean();");
-ok(strpos($html, 'id="trialSwitch"') !== false && strpos($html, 'trial_switch') !== false && strpos($html, 'Fatal error') === false, 'Subscription page renders with the trial switch block');
-ok(strpos($html, 'Badilisha mpango wakati wa majaribio ya bure') !== false && strpos($html, 'Hamia mpango huu') !== false, 'page words in Swahili');
+ok(strpos($html, 'id="planList"') !== false && strpos($html, 'id="planPay"') !== false && strpos($html, 'trial_switch') !== false && strpos($html, 'Fatal error') === false, 'Subscription page renders one plan list + the payment page, with the free trial switch');
+ok(strpos($html, 'id="trialSwitch"') === false && substr_count($html, 'class="pl-grid"') === 1, 'the plans are drawn once, not a second list for the trial');
+ok(strpos($html, 'Chagua kipindi cha malipo') !== false && strpos($html, 'Tumia bure hadi %e') !== false, 'page words in Swahili');
 $sw = include "$root/lang/sw.php";
 $src = file_get_contents("$root/api/my_subscription.php") . file_get_contents("$root/app/constant/settings/billing.php");
 preg_match_all("/t\\('((?:[^'\\\\]|\\\\.)*)'\\)/", $src, $m);

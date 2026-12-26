@@ -16,6 +16,7 @@ if (!isAdmin()) {
 $tenantId = function_exists('bmsCurrentTenantId') ? bmsCurrentTenantId() : null;
 
 require_once __DIR__ . '/../../../core/support.php';
+require_once __DIR__ . '/../../../core/feature_registry.php';
 $__sup = supportSettings();
 $__sup_tel = static fn(string $n): string => preg_replace('/[^0-9+]/', '', $n);
 
@@ -45,15 +46,45 @@ require_once __DIR__ . '/../../../header.php';
     .sb-banner.soon { background: #cfe2ff; color: #084298; }
     .sb-banner.over { background: #f8d7da; color: #842029; }
     .sb-badge { font-size: .72rem; font-weight: 800; padding: 4px 11px; border-radius: 20px; }
-    .bl-plan { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
-    .bl-plan.sel { border-color: #0d6efd !important; box-shadow: 0 0 0 .2rem rgba(13,110,253,.15); }
-    .bl-term.sel { background: #0d6efd; color: #fff; border-color: #0d6efd; }
+    /* Plans tab: step 1 = plan cards, step 2 = payment period + summary */
+    .pl-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 16px; }
+    .pl-card { display: flex; flex-direction: column; gap: 14px; max-width: 460px; width: 100%; padding: 22px; background: #fff; border: 1px solid #dee2e6; border-radius: 16px; box-shadow: 0 1px 4px rgba(15,23,42,.07); }
+    .pl-card.cur { border: 2px solid #0d6efd; padding: 21px; }
+    .pl-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; min-height: 26px; }
+    .pl-name { font-size: 1.25rem; font-weight: 700; margin: 0; overflow-wrap: anywhere; }
+    .pl-chip { font-size: .75rem; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; background: #e7f0ff; color: #0a58ca; }
+    .pl-chip.cur { background: #052c65; color: #fff; }
+    .pl-price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; }
+    .pl-price b { font-size: 1.85rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .pl-price span { font-size: .875rem; color: #566070; }
+    .pl-btn { min-height: 46px; border-radius: 10px; font-weight: 600; }
+    .pl-list { list-style: none; margin: 0; padding: 16px 0 0; border-top: 1px solid #e9ecef; display: grid; gap: 8px; font-size: .95rem; }
+    .pl-list li { display: flex; gap: 8px; align-items: flex-start; }
+    .pl-list i { color: #0d6efd; }
+    .pl-more summary { cursor: pointer; color: #0a58ca; font-size: .9rem; font-weight: 600; padding: 4px 0; }
+    .pl-more .pl-list { border-top: 0; padding-top: 8px; }
+    .pl-pay { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px 48px; align-items: start; max-width: 1240px; }
+    .pl-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .pl-term { display: flex; gap: 11px; align-items: flex-start; text-align: left; padding: 13px 14px; background: #fff; color: #212529; border: 1px solid #ced4da; border-radius: 12px; }
+    .pl-term .ring { flex: none; width: 20px; height: 20px; margin-top: 2px; border-radius: 50%; border: 2px solid #868e96; background: #fff; }
+    .pl-term.sel { background: #eaf2ff; border-color: #0d6efd; } .pl-term.sel .ring { border: 6px solid #0d6efd; }
+    .pl-term:focus-visible { outline: 3px solid #052c65; outline-offset: 2px; }
+    .pl-save { display: inline-block; font-size: .75rem; font-weight: 600; padding: 1px 8px; border-radius: 20px; background: #cfe2ff; color: #084298; white-space: nowrap; }
+    .pl-sum { padding: 28px; border: 1px solid #dee2e6; border-radius: 18px; background: #fff; box-shadow: 0 6px 24px rgba(15,23,42,.09); display: grid; gap: 14px; }
+    .pl-sum .kv { display: flex; justify-content: space-between; gap: 16px; } .pl-sum .kv span { color: #566070; } .pl-sum .kv b { text-align: right; }
+    .pl-sum .tot { border-top: 1px solid #dee2e6; padding-top: 14px; align-items: baseline; } .pl-sum .tot b { font-size: 1.5rem; }
+    .pl-hint { font-size: .82rem; line-height: 1.45; color: #566070; text-align: center; }
     .bl-new { background: #0d6efd; color: #fff; font-size: .65rem; }
     .bl-lines { font-size: .78rem; color: #6c757d; }
     .sb-tabs { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; }
     .sb-tabs .nav-link { white-space: nowrap; }
     .sb-hide { display: none !important; }
     .sb-empty { text-align: center; color: #6c757d; padding: 28px 12px; border: 1px dashed #b6ccfe; border-radius: 12px; }
+    @media (max-width: 991.98px) { .pl-pay { grid-template-columns: minmax(0, 1fr); } }
+    @media (max-width: 767.98px) {
+        .pl-card { padding: 18px; max-width: none; } .pl-card.cur { padding: 17px; }
+        .pl-terms { grid-template-columns: minmax(0, 1fr); } .pl-sum { padding: 20px; }
+    }
     @media (max-width: 991.98px) {
         .sb-hero .sb-left, .sb-hero .sb-right { padding: 20px; }
         .sb-name { font-size: 1.7rem; } .sb-days { font-size: 3.1rem; }
@@ -124,10 +155,12 @@ require_once __DIR__ . '/../../../header.php';
         </ul>
         <div class="tab-content">
             <div class="tab-pane fade" id="tabPlans">
-                <div id="plansTabDesc" class="small text-muted mb-3"></div>
-                <div id="planCurrentCard" class="d-none mb-3"></div>
-                <div id="trialSwitch" class="d-none mb-4"></div>
-                <div id="catalog"><div class="text-muted small"><?= t('Loading...') ?></div></div>
+                <div id="planList">
+                    <h5 class="fw-bold mb-1"><?= t('Choose a plan') ?></h5>
+                    <div id="plansTabDesc" class="text-muted mb-3"></div>
+                    <div id="catalog"><div class="text-muted small"><?= t('Loading...') ?></div></div>
+                </div>
+                <div id="planPay" class="d-none"></div>
             </div>
             <div class="tab-pane fade show active" id="tabInvoices">
                 <div class="alert alert-light border small mb-3"><i class="bi bi-info-circle text-primary me-1"></i><?= t('Invoices come from BJP. Pay by bank or M-Pesa using the details on the invoice; BJP records the payment and your access extends automatically.') ?></div>
@@ -264,22 +297,35 @@ $(function () {
         'noReq' => t('No open requests'), 'sinceX' => t('%n · waiting since %d'),
         'eInv' => t('No invoices yet.'), 'eQt' => t('No quotations yet.'), 'ePay' => t('No payments recorded yet.'), 'eRc' => t('No receipts yet.'), 'invoiceLbl' => t('Invoice'), 'eCon' => t('No contracts yet.'), 'eReq' => t('No requests yet. Choose a plan under Plans to send one.'),
         'subscription' => t('Subscription'), 'billing' => t('Billing details'), 'balance' => t('Balance'),
-        'plansTrialDesc' => t('During your free trial you can change plan yourself, below. When you are ready to pay, choose a period and send the request to BJP — the quotation appears here once approved.'),
+        'plansTrialDesc' => t('Your free trial ends on %e.'),
+        'plansPickDesc' => t('Choose a plan first, then choose the period to pay for.'),
         'plansPaidDesc'  => t('Your current plan is shown below. To upgrade or change your plan, contact BJP Technologies (T) Ltd — they will prepare a quotation and your new plan applies when you pay.'),
         'yourCurrentPlan' => t('Your current plan'), 'requestUpgrade' => t('Request plan change'),
         'contactBJP' => t('Contact BJP Technologies (T) Ltd to change your plan.'),
         'requestedPlan' => t('Requested plan'), 'or' => t('or'),
         'upgradeNote' => t('You are on a paid plan. To upgrade or switch plans, contact BJP — they will prepare a quotation. An upgrade applies immediately when you pay; a smaller plan applies when your current period ends.'),
         'sendRequest' => t('Send request'),
-        'tsTitle' => t('Change plan during your free trial'),
-        'tsNote' => t('Switch to any plan now — free until %e. Your trial end date stays the same. After the trial you pay for the plan you are on.'),
         'tsUsage' => t('You use %u users and %s shops now.'),
-        'tsSwitch' => t('Switch to this plan'), 'tsCurrent' => t('Your plan'),
+        'tsCurrent' => t('Your plan'),
         'tsConfirmQ' => t('Switch to %n?'),
         'tsConfirmTxt' => t('Your limits become: %l. The change applies right away. Your free trial still ends on %e.'),
         'tsYes' => t('Yes, switch'), 'tsDone' => t('Plan changed'),
-        'tsPayLater' => t('Ready to pay? Choose a period below and send the request to BJP.'),
+        'pickPlan' => t('Choose this plan'), 'payPlan' => t('Pay for this plan'), 'backPlans' => t('Back to plans'),
+        'payPeriod' => t('Choose a payment period'), 'plan' => t('Plan'), 'perMonth' => t('per month'), 'savePct' => t('Save %s%'),
+        'users1' => t('%d user'), 'usersN' => t('%d users'), 'usersAll' => t('Unlimited users'),
+        'shops1' => t('%d shop'), 'shopsN' => t('%d shops'), 'shopsAll' => t('Unlimited shops'),
+        'month1' => t('%d month'), 'monthN' => t('%d months'), 'year1' => t('%d year'), 'yearN' => t('%d years'),
+        'moreItems' => t('Show %d more'),
+        'sendNote' => t('BJP reviews your request and sends a quotation. You pay nothing now.'),
+        'useFree' => t('Use free until %e'),
+        'useFreeNote' => t('The plan changes right away. Your trial end date stays the same.'),
     ]) ?>;
+    // Module names in the reader's language (the plan lists carry the registry's English labels).
+    const MODS = <?= json_encode((function () {
+        $m = [];
+        foreach (bmsFeatureRegistry() as $f) $m[(string)$f['label']] = t((string)$f['label']);
+        return (object)$m;
+    })()) ?>;
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const money = n => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     const dmy = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '—';
@@ -311,7 +357,7 @@ $(function () {
     const cardBtn = url => url ? `<div class="card-footer bg-white border-top p-0"><div style="display:flex;gap:4px;padding:6px;"><a class="btn btn-sm btn-outline-primary" style="flex:1;padding:3px 4px" href="${esc(url)}" target="_blank" rel="noopener"><i class="bi bi-eye"></i></a></div></div>` : '';
     const items = list => (list || []).map(i => `<div class="d-flex justify-content-between py-1"><span><i class="bi bi-check2 text-primary me-1"></i>${esc(i.label)}</span>${i.value ? `<span class="text-muted">${esc(i.value)}</span>` : ''}</div>`).join('');
     const storage = mb => mb === null || mb === undefined ? L.unlimited : (mb >= 1024 ? (Math.round(mb / 102.4) / 10) + ' GB' : mb + ' MB');
-    let curPlanKey = null, curPlanName = '', tenantStatus = null, periodKind = null, curMaxUsers = null, curMaxShops = null;
+    let curPlanKey = null, curPlanName = '', periodKind = null;
 
     // ── Views ──────────────────────────────────────────────────────────
     function showView(details, tab) {
@@ -340,31 +386,9 @@ $(function () {
         const st = r.tenant.status, per = r.period || { kind: 'no_end' }, d = r.days_left, p = r.plan;
         curPlanKey = p ? p.plan_key : null;
         curPlanName = p && p.name ? p.name : '';
-        tenantStatus = st;
         periodKind = per.kind;
-        curMaxUsers = p ? (p.max_users === null ? null : Number(p.max_users)) : null;
-        curMaxShops = p ? (p.max_shops === null ? null : Number(p.max_shops)) : null;
-        // Plans tab description + current plan card (shown for paid; hidden for trial)
-        const isPaid = per.kind === 'paid';
-        $('#plansTabDesc').text(isPaid ? L.plansPaidDesc : L.plansTrialDesc);
-        if (isPaid && p) {
-            const uLbl = curMaxUsers === null ? L.unlimited : String(curMaxUsers) + ' ' + L.users;
-            const sLbl = curMaxShops === null ? L.unlimited : String(curMaxShops) + ' ' + L.shops;
-            $('#planCurrentCard').html(
-                `<div class="card border-primary" style="border-width:2px">
-                    <div class="card-body p-3">
-                        <div class="small fw-bold text-muted mb-1" style="letter-spacing:.8px;text-transform:uppercase">${esc(L.yourCurrentPlan)}</div>
-                        <div class="d-flex align-items-center gap-3 flex-wrap">
-                            <span class="fw-bold fs-5">${esc(p.name)}</span>
-                            <span class="text-muted small">${esc(uLbl)} · ${esc(sLbl)}</span>
-                            ${p.tagline ? `<span class="text-primary small">${esc(p.tagline)}</span>` : ''}
-                        </div>
-                    </div>
-                </div>`
-            ).removeClass('d-none');
-        } else {
-            $('#planCurrentCard').addClass('d-none').html('');
-        }
+        // Line under "Choose a plan" (on a trial, loadPlans adds the users and shops in use).
+        $('#plansTabDesc').text(per.kind === 'paid' ? L.plansPaidDesc : per.kind === 'trial' && r.ends_at ? L.plansTrialDesc.replace('%e', longDate(r.ends_at)) : L.plansPickDesc);
         $('#sbProduct').text(p && p.product ? p.product : ' ');
         $('#sbName').text(curPlanName || L.noPlan);
         $('#sbDesc').text(p ? (p.tagline || p.description || '') : '').toggleClass('d-none', !(p && (p.tagline || p.description)));
@@ -416,7 +440,6 @@ $(function () {
         $('#sbBanner').toggleClass('d-none', !banner).toggleClass('over', over).toggleClass('soon', !over);
         $('#sbBannerText').text(banner);
         $('#sbBannerBtn').text(st === 'trial' ? L.choosePlan : L.renewNow);
-        markCurrent();
     }
     function tile(id, n, sub, hot) {
         $(id).toggleClass('hot', hot).find('.n').text(n);
@@ -430,109 +453,163 @@ $(function () {
         });
     }
 
-    // ── Plans: renew / change ──────────────────────────────────────────
-    let services = [];
-    const sel = {};
-    function markCurrent() {
-        $('.bl-plan').each(function () { $(this).find('.bl-cur').toggleClass('d-none', $(this).data('plan') !== curPlanKey); });
-    }
-    function renderService(s) {
-        const box = $(`#svc${s.product_id}`);
-        if (!s.plans || !s.plans.length) {
-            box.html(`<div class="row g-2">${s.terms.map(t => `<div class="col-6 col-md-4"><button type="button" class="btn btn-outline-primary w-100 bl-term ${sel[s.product_id].term === String(t.term_id) ? 'sel' : ''}"
-                data-svc="${s.product_id}" data-term="${esc(String(t.term_id))}"><div class="fw-bold">${esc(t.term_label)}</div><div class="small">${money(t.price)} TZS</div></button></div>`).join('')}</div>${footer(s)}`);
-            recalc(s.product_id);
-            return;
-        }
-        const pk = sel[s.product_id].plan;
-        const terms = s.terms.filter(t => t.plan_key === pk);
-        const term = terms.find(t => String(t.term_id) === sel[s.product_id].term);
-        const extras = term ? (s.extras || []).filter(e => e.plan_price_id === term.plan_price_id) : [];
-        box.html(`
-            <div class="row g-2 mb-3">${s.plans.map(p => `<div class="col-12 col-sm-6 col-lg-4"><div class="card h-100 border p-3 bl-plan ${p.plan_key === pk ? 'sel' : ''}" data-svc="${s.product_id}" data-plan="${esc(p.plan_key)}">
-                <div class="d-flex justify-content-between align-items-start"><span class="fw-bold fs-5">${esc(p.name)}</span>
-                    <span>${p.is_popular ? `<span class="badge" style="background:#0d6efd;color:#fff;font-size:.6rem">${L.popular}</span>` : ''}
-                    <span class="badge bl-cur d-none" style="background:#052c65;color:#fff;font-size:.6rem">${L.current}</span></span></div>
-                ${p.tagline ? `<div class="small fw-semibold text-primary">${esc(p.tagline)}</div>` : ''}
-                <div class="small text-muted mt-1">${L.users}: ${p.max_users === null ? L.unlimited : p.max_users} · ${L.shops}: ${p.max_shops === null ? L.unlimited : p.max_shops}</div>
-                ${(p.modules || []).length ? `<div class="small text-muted" title="${esc(p.modules.join(', '))}"><i class="bi bi-grid me-1 text-primary"></i>${esc(L.modules.replace('%d', p.modules.length))}</div>` : ''}
-                <div class="small mt-1">${items((p.items || []).slice(0, 4))}</div></div></div>`).join('')}</div>
-            ${pk ? `<div class="small fw-bold text-muted mb-1">${L.period}</div><div class="row g-2 mb-3">${terms.map(t => `<div class="col-6 col-md-3"><button type="button" class="btn btn-outline-primary w-100 bl-term ${String(t.term_id) === sel[s.product_id].term ? 'sel' : ''}"
-                data-svc="${s.product_id}" data-term="${esc(String(t.term_id))}"><div class="fw-bold small">${esc(t.term_label.replace(/^.*?—\s*/, ''))}</div><div class="small">${money(t.price)} TZS</div></button></div>`).join('')}</div>` : ''}
-            ${extras.length ? `<div class="small fw-bold text-muted mb-1">${L.extras}</div>${extras.map(e => `<div class="d-flex align-items-center gap-2 mb-2">
-                <input type="number" min="0" max="99" step="1" value="0" class="form-control form-control-sm bl-extra" style="width:80px" data-svc="${s.product_id}" data-tok="${esc(e.term_id)}" data-price="${e.price}">
-                <span class="small">${esc(e.name)} <span class="text-muted">— ${money(e.price)} TZS ${L.perUnit}</span></span></div>`).join('')}` : ''}
-            ${footer(s)}`);
-        markCurrent();
-        recalc(s.product_id);
-    }
-    const footer = s => {
-        const pk = sel[s.product_id] && sel[s.product_id].plan;
-        const isSame = pk && pk === curPlanKey;
-        const isPaid = periodKind === 'paid';
-        let btnLabel, btnClass;
-        if (isPaid) {
-            if (isSame) { btnLabel = `<i class="bi bi-arrow-repeat me-1"></i>${esc(L.renew)}`; btnClass = 'btn-primary'; }
-            else        { btnLabel = `<i class="bi bi-arrow-up-circle me-1"></i>${esc(L.requestUpgrade)}`; btnClass = 'btn-outline-primary'; }
-        } else {
-            btnLabel = `<i class="bi bi-send me-1"></i>${esc(L.sendRequest || L.send)}`;
-            btnClass = 'btn-primary';
-        }
-        return `<div class="d-flex justify-content-between align-items-center mt-2 pt-2 border-top"><span class="small">${L.total}: <span class="fw-bold text-primary" id="tot${s.product_id}">—</span></span>
-        <button type="button" class="btn ${btnClass} bl-send" data-svc="${s.product_id}">${btnLabel}</button></div>`;
-    };
-    function recalc(pid) {
-        const s = services.find(x => x.product_id === pid), t = s && s.terms.find(x => String(x.term_id) === sel[pid].term);
-        let tot = t ? Number(t.price) : 0;
-        $(`.bl-extra[data-svc="${pid}"]`).each(function () { tot += Math.max(0, parseInt(this.value, 10) || 0) * Number($(this).data('price')); });
-        $(`#tot${pid}`).text(t ? money(tot) + ' TZS' : '—');
-    }
-    function loadCatalog() {
-        $.getJSON(API, { action: 'catalog' }).done(r => {
-            if (!r.success) { $('#catalog').html(`<div class="small text-muted">${esc(r.message || L.unreachable)}</div>`); return; }
-            services = r.services || [];
-            // On trial the switch block above is the way to change plan; an empty BJP list adds nothing.
-            if (!services.length) { $('#catalog').html(periodKind === 'trial' ? '' : `<div class="sb-empty">${L.noServices}</div>`); return; }
-            $('#catalog').html((periodKind === 'trial' ? `<div class="small fw-semibold text-muted mb-2">${esc(L.tsPayLater)}</div>` : '') + services.map(s => `<div class="mb-3">${services.length > 1 ? `<div class="fw-bold mb-2">${esc(s.name)}</div>` : ''}<div id="svc${s.product_id}"></div></div>`).join(''));
-            services.forEach(s => {
-                const def = s.terms.find(t => t.is_default) || s.terms[0];
-                const onCur = (s.plans || []).some(p => p.plan_key === curPlanKey);
-                const start = onCur ? curPlanKey : (def ? def.plan_key || null : null);
-                // Renewing: the plan's default period is picked so the total shows at once.
-                const t0 = s.terms.find(t => t.plan_key === start && t.is_default) || s.terms.find(t => t.plan_key === start) || (!(s.plans || []).length ? def : null);
-                sel[s.product_id] = { plan: start, term: t0 ? String(t0.term_id) : null };
-                renderService(s);
+    // ── Plans: step 1 choose a plan, step 2 choose the period and send ──
+    // One entry per plan. `terms` (BJP's catalogue) are the periods to pay for; `free` = the
+    // company may move to it itself during the free trial (Superadmin's list). A plan can have both.
+    let services = [], trialPlans = [], trialEnds = null, catalogMsg = '', entries = [], sel = null;   // sel = the open plan: { id, term }
+    function buildEntries() {
+        entries = [];
+        const free = new Map(trialPlans.map(p => [String(p.plan_key), p]));
+        const add = e => { e.cur = e.key !== null && e.key === curPlanKey; e.free = e.key !== null && !e.cur && free.has(e.key); e.id = entries.length; entries.push(e); };
+        services.forEach(s => {
+            if (!(s.plans || []).length) {
+                add({ svc: s, group: s.name, key: null, name: s.name, users: undefined, shops: undefined, modules: [], items: [], terms: s.terms });
+                return;
+            }
+            s.plans.forEach(p => {
+                const terms = s.terms.filter(t => t.plan_key === p.plan_key);
+                if (!terms.length && !free.has(String(p.plan_key)) && p.plan_key !== curPlanKey) return;
+                add({ svc: s, group: s.name, key: String(p.plan_key), name: p.name, popular: p.is_popular, users: p.max_users, shops: p.max_shops,
+                      modules: p.modules || [], items: p.items || [], terms });
             });
-        }).fail(x => $('#catalog').html(`<div class="small text-muted">${esc((x.responseJSON || {}).message || L.unreachable)}</div>`));
+        });
+        const have = new Set(entries.map(e => e.key));
+        trialPlans.filter(p => !have.has(String(p.plan_key))).forEach(p => add({ svc: null, group: p.product_name || '', key: String(p.plan_key), name: p.name,
+            popular: p.is_popular, users: p.max_users, shops: p.max_shops, modules: p.modules || [], items: [], terms: [], price: p.price }));
     }
-    $(document).on('click', '.bl-plan', function () {
-        const pid = Number($(this).data('svc'));
-        sel[pid] = { plan: String($(this).data('plan')), term: null };
-        renderService(services.find(s => s.product_id === pid));
-    });
-    $(document).on('click', '.bl-term', function () {
-        const pid = Number($(this).data('svc'));
-        sel[pid].term = String($(this).data('term'));
-        renderService(services.find(s => s.product_id === pid));
+    const count = (n, one, many, all) => n === null ? all : (Number(n) === 1 ? one : many).replace('%d', n);
+    const usersTxt = n => count(n, L.users1, L.usersN, L.usersAll), shopsTxt = n => count(n, L.shops1, L.shopsN, L.shopsAll);
+    // "Basic — 3 months" → "3 months", in the reader's language; any other label is shown as BJP wrote it.
+    const periodTxt = label => {
+        const txt = String(label || '').replace(/^.*?—\s*/, ''), m = txt.match(/^(\d+)\s*(month|year)s?$/i);
+        return m ? count(m[1], L[m[2].toLowerCase() + '1'], L[m[2].toLowerCase() + 'N'], '') : txt;
+    };
+    const monthTerm = e => e.terms.find(t => Number(t.months) === 1);
+    function cardPrice(e) {
+        const t = monthTerm(e) || e.terms.find(x => x.is_default) || e.terms[0];
+        const p = t ? { price: t.price, label: t.term_label, months: t.months } : e.price ? { price: e.price.price_tzs, label: e.price.term_label, months: e.price.months } : null;
+        return p ? `<div class="pl-price"><b>${money(p.price)}</b><span>TZS ${Number(p.months) === 1 ? esc(L.perMonth) : '/ ' + esc(periodTxt(p.label))}</span></div>` : '';
+    }
+    // Paying is offered only when BJP sells a period; the free move only during the trial.
+    const canOpen = e => e.terms.length > 0 || e.free;
+    function planCard(e) {
+        const li = x => `<li><i class="bi bi-check2"></i><span>${x}</span></li>`;
+        const rows = [];
+        if (e.users !== undefined) rows.push(li(esc(usersTxt(e.users))));
+        if (e.shops !== undefined) rows.push(li(esc(shopsTxt(e.shops))));
+        e.items.forEach(i => rows.push(li(esc(i.label) + (i.value ? ` <span class="text-muted">${esc(i.value)}</span>` : ''))));
+        e.modules.forEach(m => rows.push(li(esc(MODS[m] || m))));
+        const top = rows.length > 7 ? 6 : rows.length, rest = rows.slice(top);
+        const label = e.cur ? (periodKind === 'trial' ? L.payPlan : L.renew) : L.pickPlan;
+        return `<div class="pl-card ${e.cur ? 'cur' : ''}">
+            <div class="pl-head"><h6 class="pl-name">${esc(e.name)}</h6>${e.cur ? `<span class="pl-chip cur">${esc(L.tsCurrent)}</span>` : e.popular ? `<span class="pl-chip">${esc(L.popular)}</span>` : ''}</div>
+            ${cardPrice(e)}
+            <button type="button" class="btn btn-primary w-100 pl-btn pl-pick" data-id="${e.id}" ${canOpen(e) ? '' : 'disabled'}>${esc(canOpen(e) ? label : L.tsCurrent)}</button>
+            ${rows.length ? `<ul class="pl-list">${rows.slice(0, top).join('')}</ul>` : ''}
+            ${rest.length ? `<details class="pl-more"><summary>${esc(L.moreItems.replace('%d', rest.length))}</summary><ul class="pl-list">${rest.join('')}</ul></details>` : ''}</div>`;
+    }
+    function renderPlans() {
+        const groups = [...new Set(entries.map(e => e.group))];
+        $('#catalog').html(!entries.length ? `<div class="sb-empty">${esc(catalogMsg || L.noServices)}</div>` : groups.map(g => `<div class="mb-4">
+            ${groups.length > 1 && g ? `<div class="fw-bold mb-2">${esc(g)}</div>` : ''}<div class="pl-grid">${entries.filter(e => e.group === g).map(planCard).join('')}</div></div>`).join(''));
+    }
+    function openPlan(id) {
+        const e = entries[id];
+        if (!e || !canOpen(e)) return;
+        sel = { id, term: e.terms.length ? String((e.terms.find(t => t.is_default) || e.terms[0]).term_id) : null };
+        renderPay();
+        $('#planList').addClass('d-none'); $('#planPay').removeClass('d-none');
+        window.scrollTo(0, 0);
+        $('#payTitle').trigger('focus');
+    }
+    function closePlan() {
+        sel = null;
+        $('#planPay').addClass('d-none').html(''); $('#planList').removeClass('d-none');
+        window.scrollTo(0, 0);
+    }
+    const curTerm = e => e.terms.find(t => String(t.term_id) === sel.term);
+    function renderPay() {
+        const e = entries[sel.id], term = curTerm(e), m1 = monthTerm(e);
+        const extras = term ? ((e.svc && e.svc.extras) || []).filter(x => x.plan_price_id === term.plan_price_id && term.plan_price_id !== undefined) : [];
+        // What a longer period saves against paying month by month.
+        const saving = t => m1 && Number(m1.price) > 0 && Number(t.months) > 1 ? Math.round(100 - Number(t.price) * 100 / (Number(m1.price) * Number(t.months))) : 0;
+        // A paid company moving to another plan contacts BJP; everyone else sends the request.
+        const change = periodKind === 'paid' && e.key && e.key !== curPlanKey;
+        const [icon, label] = change ? ['arrow-up-circle', L.requestUpgrade] : periodKind === 'paid' && e.cur ? ['arrow-repeat', L.renew] : ['send', L.sendRequest];
+        $('#planPay').html(`
+            <button type="button" class="btn btn-link p-0 mb-3 text-decoration-none fw-semibold" id="payBack" style="min-height:44px"><i class="bi bi-arrow-left me-1"></i>${esc(L.backPlans)}</button>
+            <div class="pl-pay"><div>
+                <h5 class="fw-bold mb-3" id="payTitle" tabindex="-1" style="outline:0">${esc(L.payPeriod)}</h5>
+                ${e.terms.length ? `<div class="pl-terms">${e.terms.map(t => `<button type="button" class="pl-term ${String(t.term_id) === sel.term ? 'sel' : ''}" data-term="${esc(String(t.term_id))}" aria-pressed="${String(t.term_id) === sel.term}">
+                    <span class="ring"></span><span><span class="fw-semibold">${esc(periodTxt(t.term_label))}</span>${saving(t) > 0 ? ` <span class="pl-save">${esc(L.savePct.replace('%s', saving(t)))}</span>` : ''}<br>${money(t.price)} TZS</span></button>`).join('')}</div>`
+                    : `<div class="sb-empty">${esc(catalogMsg || L.noServices)}</div>`}
+                ${extras.length ? `<div class="fw-bold mt-4 mb-2">${esc(L.extras)}</div>${extras.map(x => `<div class="d-flex align-items-center gap-2 mb-2">
+                    <input type="number" min="0" max="99" step="1" value="0" class="form-control bl-extra" style="width:84px" aria-label="${esc(x.name)}" data-tok="${esc(x.term_id)}" data-price="${esc(x.price)}">
+                    <span>${esc(x.name)} <span class="text-muted">— ${money(x.price)} TZS ${esc(L.perUnit)}</span></span></div>`).join('')}` : ''}
+            </div><div class="pl-sum">
+                <h5 class="fw-bold mb-0">${esc(e.name)}</h5>
+                ${e.users !== undefined ? `<div class="kv"><span>${esc(L.plan)}</span><b>${esc(usersTxt(e.users))} · ${esc(shopsTxt(e.shops))}</b></div>` : ''}
+                ${term ? `<div class="kv"><span>${esc(L.period)}</span><b>${esc(periodTxt(term.term_label))}</b></div>
+                <div class="kv" id="payExtras" style="display:none"><span>${esc(L.extras)}</span><b></b></div>
+                <div class="kv tot"><span>${esc(L.total)}</span><b id="payTotal"></b></div>
+                <button type="button" class="btn btn-primary w-100 pl-btn" id="paySend"><i class="bi bi-${icon} me-1"></i>${esc(label)}</button>
+                ${change ? '' : `<div class="pl-hint">${esc(L.sendNote)}</div>`}` : ''}
+                ${e.free ? `<button type="button" class="btn ${term ? 'btn-outline-primary' : 'btn-primary'} w-100 pl-btn" id="payFree">${esc(L.useFree.replace('%e', longDate(trialEnds)))}</button>
+                <div class="pl-hint">${esc(L.useFreeNote)}</div>` : ''}
+            </div></div>`);
+        recalc();
+    }
+    function recalc() {
+        const t = curTerm(entries[sel.id]);
+        if (!t) return;
+        let ex = 0;
+        $('.bl-extra').each(function () { ex += Math.max(0, parseInt(this.value, 10) || 0) * Number($(this).data('price')); });
+        $('#payExtras').toggle(ex > 0).find('b').text(money(ex) + ' TZS');
+        $('#payTotal').text(money(Number(t.price) + ex) + ' TZS');
+    }
+    /** Both lists, then one set of cards: either may be missing (no BJP link yet, or not on a trial). */
+    function loadPlans() {
+        const load = action => $.getJSON(API, { action }).then(r => r, x => $.Deferred().resolve({ success: false, message: (x.responseJSON || {}).message || L.unreachable }));
+        return $.when(load('catalog'), periodKind === 'trial' ? load('trial_plans') : { success: false }).done((c, tr) => {
+            services = c.success ? (c.services || []) : [];
+            catalogMsg = c.success ? '' : (c.message || L.unreachable);
+            const trial = !!(tr.success && tr.available);
+            trialPlans = trial ? (tr.plans || []) : [];
+            trialEnds = trial ? tr.trial_ends_at : null;
+            if (trial) {
+                const u = tr.usage || {};
+                $('#plansTabDesc').text(L.plansTrialDesc.replace('%e', longDate(trialEnds)) + ' ' + L.tsUsage.replace('%u', u.users ?? 0).replace('%s', u.shops ?? 0));
+            }
+            buildEntries();
+            renderPlans();
+        });
+    }
+    $(document).on('click', '.pl-pick', function () { openPlan(Number($(this).data('id'))); });
+    $(document).on('click', '#payBack', closePlan);
+    $(document).on('click', '.pl-term', function () {
+        sel.term = String($(this).data('term'));
+        renderPay();
+        $('.pl-term.sel').trigger('focus');
     });
     $(document).on('input change', '.bl-extra', function () {
         const v = parseInt(this.value, 10);
         if (isNaN(v) || v < 0) this.value = 0; else if (v > 99) this.value = 99; else if (String(v) !== this.value) this.value = v;
-        recalc(Number($(this).data('svc')));
+        recalc();
     });
-    function sendRequest(b, pid, s, t) {
+    function sendRequest(b, e, t) {
         const extras = {};
-        $(`.bl-extra[data-svc="${pid}"]`).each(function () { const q = parseInt(this.value, 10) || 0; if (q > 0) extras[$(this).data('tok')] = q; });
-        Swal.fire({ title: L.confirmQ, text: L.confirmTxt.replace('%s', $(`#tot${pid}`).text()).replace('%p', t.term_label),
+        $('.bl-extra').each(function () { const q = parseInt(this.value, 10) || 0; if (q > 0) extras[$(this).data('tok')] = q; });
+        Swal.fire({ title: L.confirmQ, text: L.confirmTxt.replace('%s', $('#payTotal').text()).replace('%p', e.name + ' — ' + periodTxt(t.term_label)),
             icon: 'question', showCancelButton: true, confirmButtonText: L.yes, cancelButtonText: L.cancel, confirmButtonColor: '#0d6efd' })
         .then(x => {
             if (!x.isConfirmed) return;
             const orig = b.html();
             b.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
-            $.ajax({ url: API, type: 'POST', dataType: 'json', data: { action: 'request', _csrf: CSRF, product_id: pid, term_id: t.term_id, extras: JSON.stringify(extras) } })
+            $.ajax({ url: API, type: 'POST', dataType: 'json', data: { action: 'request', _csrf: CSRF, product_id: e.svc.product_id, term_id: t.term_id, extras: JSON.stringify(extras) } })
                 .done(r => {
                     if (r.success) {
                         loadDocs();
+                        closePlan();
                         Swal.fire({ icon: 'success', title: r.request_number || r.quotation_number, text: r.message, confirmButtonColor: '#0d6efd' });
                     } else Swal.fire({ icon: 'error', title: L.error, text: r.message });
                 })
@@ -555,60 +632,24 @@ $(function () {
         $('#upgradeMsg').text(L.upgradeNote);
         new bootstrap.Modal(document.getElementById('upgradeModal')).show();
     }
-    $(document).on('click', '.bl-send', function () {
-        const b = $(this), pid = Number(b.data('svc')), s = services.find(x => x.product_id === pid);
-        const t = s.terms.find(x => String(x.term_id) === sel[pid].term);
+    $(document).on('click', '#paySend', function () {
+        const e = entries[sel.id], t = curTerm(e);
         if (!t) { Swal.fire({ icon: 'info', title: L.pickPeriod, confirmButtonColor: '#0d6efd' }); return; }
-        // Paid tenant switching to a DIFFERENT plan → show contact modal instead of sending immediately
-        const targetPlanKey = sel[pid].plan;
-        if (periodKind === 'paid' && targetPlanKey && targetPlanKey !== curPlanKey) {
-            showUpgradeModal(s, targetPlanKey);
-            return;
-        }
-        sendRequest(b, pid, s, t);
+        // Paid company choosing a DIFFERENT plan → show contact modal instead of sending
+        if (periodKind === 'paid' && e.key && e.key !== curPlanKey) { showUpgradeModal(e.svc, e.key); return; }
+        sendRequest($(this), e, t);
     });
 
     // ── Free trial: switch plan yourself ───────────────────────────────
-    let trialPlans = [];
-    const limTxt = p => `${p.max_users === null ? L.unlimited : p.max_users} ${L.users} · ${p.max_shops === null ? L.unlimited : p.max_shops} ${L.shops}`;
-    function loadTrialPlans() {
-        if (periodKind !== 'trial') { $('#trialSwitch').addClass('d-none').html(''); return; }
-        $.getJSON(API, { action: 'trial_plans' }).done(r => {
-            if (!r.success || !r.available || !(r.plans || []).length) { $('#trialSwitch').addClass('d-none').html(''); return; }
-            trialPlans = r.plans;
-            const u = r.usage || {};
-            $('#trialSwitch').html(`
-                <div class="fw-bold mb-1"><i class="bi bi-arrow-left-right text-primary me-1"></i>${esc(L.tsTitle)}</div>
-                <div class="small text-muted mb-1">${esc(L.tsNote.replace('%e', longDate(r.trial_ends_at)))}</div>
-                <div class="small text-muted mb-3">${esc(L.tsUsage.replace('%u', u.users ?? 0).replace('%s', u.shops ?? 0))}</div>
-                <div class="row g-2">${r.plans.map(p => {
-                    const cur = p.plan_key === r.current;
-                    return `<div class="col-12 col-sm-6 col-lg-3"><div class="card h-100 border p-3 d-flex flex-column ${cur ? 'border-primary' : ''}" style="${cur ? 'border-width:2px!important' : ''}">
-                        <div class="d-flex justify-content-between align-items-start gap-1"><span class="fw-bold fs-6">${esc(p.name)}</span>
-                            ${cur ? `<span class="badge" style="background:#052c65;color:#fff;font-size:.6rem">${esc(L.tsCurrent)}</span>`
-                                  : (p.is_popular ? `<span class="badge" style="background:#0d6efd;color:#fff;font-size:.6rem">${esc(L.popular)}</span>` : '')}</div>
-                        ${p.tagline ? `<div class="small text-primary">${esc(p.tagline)}</div>` : ''}
-                        <div class="small text-muted mt-1">${esc(limTxt(p))}</div>
-                        ${p.price ? `<div class="small mt-1"><b>${money(p.price.price_tzs)} TZS</b> <span class="text-muted">/ ${esc(p.price.term_label)}</span></div>` : ''}
-                        <div class="mt-auto pt-2">${cur
-                            ? `<button type="button" class="btn btn-sm btn-outline-secondary w-100" disabled><i class="bi bi-check2 me-1"></i>${esc(L.tsCurrent)}</button>`
-                            : `<button type="button" class="btn btn-sm btn-primary w-100 ts-switch" data-plan="${esc(p.plan_key)}"><i class="bi bi-arrow-left-right me-1"></i>${esc(L.tsSwitch)}</button>`}</div>
-                    </div></div>`;
-                }).join('')}</div>`).removeClass('d-none');
-            $('#trialSwitch').data('ends', r.trial_ends_at);
-        });
-    }
-    $(document).on('click', '.ts-switch', function () {
-        const b = $(this), p = trialPlans.find(x => x.plan_key === String(b.data('plan')));
-        if (!p) return;
-        const ends = longDate($('#trialSwitch').data('ends'));
-        Swal.fire({ title: L.tsConfirmQ.replace('%n', p.name), text: L.tsConfirmTxt.replace('%l', limTxt(p)).replace('%e', ends),
+    $(document).on('click', '#payFree', function () {
+        const b = $(this), p = entries[sel.id], ends = longDate(trialEnds);
+        Swal.fire({ title: L.tsConfirmQ.replace('%n', p.name), text: L.tsConfirmTxt.replace('%l', usersTxt(p.users) + ' · ' + shopsTxt(p.shops)).replace('%e', ends),
             icon: 'question', showCancelButton: true, confirmButtonText: L.tsYes, cancelButtonText: L.cancel, confirmButtonColor: '#0d6efd' })
         .then(x => {
             if (!x.isConfirmed) return;
             const orig = b.html();
             b.prop('disabled', true).html('<span class="spinner-border spinner-border-sm"></span>');
-            $.ajax({ url: API, type: 'POST', dataType: 'json', data: { action: 'trial_switch', _csrf: CSRF, plan_key: p.plan_key } })
+            $.ajax({ url: API, type: 'POST', dataType: 'json', data: { action: 'trial_switch', _csrf: CSRF, plan_key: p.key } })
                 .done(r => {
                     if (r.success) {
                         // Menus and limits follow the new plan on the next page load.
@@ -710,7 +751,7 @@ $(function () {
     });
 
     // The catalog opens on the plan the company is on, so it waits for status.
-    loadStatus().always(() => { loadTrialPlans(); loadCatalog(); }); loadDocs(); loadContracts();
+    loadStatus().always(loadPlans); loadDocs(); loadContracts();
 });
 </script>
 <?php endif; ?>

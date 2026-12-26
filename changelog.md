@@ -1,5 +1,20 @@
 # BMS Changelog
 
+## 2026-12-26 — Subscription: each plan shown once, then a payment page (Smart POS and Smart BMS)
+
+On a free trial the Plans tab drew the same plans twice: once to switch plan free, once to send a paid request. Now there is one list, and the period is chosen after a plan is picked.
+
+- `app/constant/settings/billing.php`:
+  - Step 1, plans: one card per plan with the price, users, shops and what is included (more than 7 lines fold under "Show more"), "Your plan" and "Popular" labels, one button. The free trial list (Superadmin) and BJP's catalogue are merged by plan.
+  - Step 2, payment page: periods with the saving against paying monthly, extras, a summary with the total, and Send request. During a trial a second button, "Use free until …", switches plan as before.
+  - Plan taglines are not shown on these cards; the tagline on My plan is unchanged. The separate "Your current plan" box on a paid plan is gone, its card carries the label.
+  - If BJP cannot be reached, a trial company still sees the plans and can switch free.
+  - Unchanged: the API, prices, limits, the request sent to BJP, and paid companies still contact BJP to move to another plan.
+- `lang/sw.php`: the new words; periods such as "3 months" now show in Swahili. Words no longer used were removed.
+- `tests/test_subscription_trial_switch_cli.php`: expects one plan list and the payment page.
+
+---
+
 ## 2026-12-23 — Smart BMS on phones: next / previous on every list in batch one, cards for sliding tables
 
 Phones only (below 768px) and Smart BMS only: in Smart POS (Simple Mode) and on desktop nothing changes. No logic, saving or totals changed.
