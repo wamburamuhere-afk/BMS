@@ -167,6 +167,39 @@ if (!function_exists('supportSettings')) {
     }
 }
 
+if (!function_exists('supportOnPhone')) {
+    /** Is this page open on a phone or tablet (where WhatsApp and the mail app open by themselves)? */
+    function supportOnPhone(): bool
+    {
+        return (bool)preg_match('/Android|iPhone|iPad|iPod|Mobile/i', (string)($_SERVER['HTTP_USER_AGENT'] ?? ''));
+    }
+}
+
+if (!function_exists('supportWhatsAppUrl')) {
+    /**
+     * Link that opens the chat itself: the WhatsApp app on a phone, WhatsApp Web on a computer
+     * (wa.me would first show its "Open app / Continue to WhatsApp Web" page there).
+     * WhatsApp needs the number with its country code, so 07… / 06… becomes 2557… / 2556….
+     */
+    function supportWhatsAppUrl(string $number, ?bool $onPhone = null): string
+    {
+        $d = preg_replace('/\D/', '', $number);
+        if (str_starts_with($d, '00')) $d = substr($d, 2);
+        elseif (strlen($d) === 10 && $d[0] === '0') $d = '255' . substr($d, 1);
+        elseif (strlen($d) === 9 && in_array($d[0], ['6', '7'], true)) $d = '255' . $d;
+        return ($onPhone ?? supportOnPhone()) ? 'https://wa.me/' . $d : 'https://web.whatsapp.com/send?phone=' . $d;
+    }
+}
+
+if (!function_exists('supportMailUrl')) {
+    /** Link that opens a new message with "To" filled in: the mail app on a phone, Gmail on a computer. */
+    function supportMailUrl(string $email, ?bool $onPhone = null): string
+    {
+        $to = rawurlencode(trim($email));
+        return ($onPhone ?? supportOnPhone()) ? 'mailto:' . str_replace('%40', '@', $to) : 'https://mail.google.com/mail/?view=cm&fs=1&to=' . $to;
+    }
+}
+
 if (!function_exists('supportValidateSettings')) {
     /** Pure validation of a settings form. @return array{ok:bool, errors:array, values:array} */
     function supportValidateSettings(array $in): array
