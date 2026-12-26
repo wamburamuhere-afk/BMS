@@ -64,6 +64,12 @@ if (isset($_FILES['company_logo']) && $_FILES['company_logo']['error'] !== UPLOA
         echo json_encode(['success' => false, 'message' => 'Invalid logo file type. Only JPG, PNG and GIF are allowed.']);
         exit;
     }
+    require_once __DIR__ . '/../core/upload_guard.php';
+    if (bmsUploadProblem((string)$_FILES['company_logo']['name'], (string)$_FILES['company_logo']['tmp_name']) !== null) {
+        http_response_code(422);
+        echo json_encode(['success' => false, 'message' => 'Invalid logo file type. Only JPG, PNG and GIF are allowed.']);
+        exit;
+    }
     $logoTmpPath   = $_FILES['company_logo']['tmp_name'];
     $logoExtension = $ext;
 }

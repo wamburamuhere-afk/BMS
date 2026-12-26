@@ -1,5 +1,20 @@
 # BMS Changelog
 
+## 2026-12-26 — Uploads: a file can never run as a program on the server
+
+The product photo screens (and many others) kept the ending of the uploaded file's own name. A picture with program code inside, named `photo.php`, was stored under `uploads/` and ran when its address was opened with a POST request.
+
+- `core/upload_guard.php` (new), `roots.php`, `actions/register_tenant.php`: every uploaded file on every screen is checked before the page's own code runs. Program endings, unknown types, and files whose content does not match their ending are refused with a clear message; nothing is saved. PDF, Word, Excel, PowerPoint, images, text/CSV, ZIP and drawing files still pass; `.sql` only on backup restore.
+- `core/photo_upload.php` (new), `api/create_product.php`, `api/update_product.php`, `api/mobile/products/_fields.php`, `api/mobile/products/update.php`, `core/restaurant_menu_photo.php`: product photos are redrawn (hidden code and location removed, turned upright, at most 1600 pixels), named by the server and kept in each company's own folder. The old photo is deleted only after the save succeeds. Old photos keep working. The 2 MB limit is unchanged.
+- Customer, supplier and sub-contractor logos and the customer photo are redrawn too: `api/add_customer.php`, `api/process_edit_customer.php`, `api/add_supplier.php`, `api/update_supplier.php`, `api/add_sub_contractor.php`, `api/update_sub_contractor.php`.
+- File names are made by the server, no longer from the clock or the user's file name: the files above and `api/apply_leave.php`, `api/operations/save_project_leave.php`, `api/operations/save_project.php`, `api/operations/save_scope_document.php` (also: a value typed in the request could reach the file path), `api/save_document_template.php`, `api/tender_workflow.php`, `api/create_grn.php`, `api/update_grn.php`, `api/add_employee.php`, `api/update_employee.php`, `api/account/add_budget.php`, `api/account/update_budget.php`, `api/account/record_voucher_payment.php`, `api/account/save_voucher.php`, `api/account/save_purchase_order.php`, `actions/upload_attachments.php`.
+- `.htaccess`, `core/tenant_bootstrap.php`: the server refuses any program under `uploads/`, for every request type, also files already there; an uploaded SVG cannot run scripts.
+- `core/backup.php`: restoring a backup ZIP skips programs and any folder rule that could switch the lock off.
+- `scripts/secure_uploads.php` (new), `.github/workflows/deploy.yml`: each deploy writes the lock `uploads/.htaccess` and lists suspicious files already on the server. It deletes nothing and cannot stop the deploy.
+- `lang/sw.php`, `.claude/security.md`, `tests/test_upload_security_cli.php` (new), `tests/test_restaurant_menu_photos_cli.php`.
+
+---
+
 ## 2026-12-26 — Subscription invoices: payment note no longer names bank or M-Pesa
 
 - `app/constant/settings/billing.php`, `lang/sw.php`: the note above the invoices now says the payment methods are shown on each invoice, in English and Swahili.

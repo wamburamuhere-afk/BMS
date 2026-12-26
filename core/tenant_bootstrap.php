@@ -621,12 +621,12 @@ if (!function_exists('bmsEnsureUploadGuard')) {
         $ht = rtrim($dir, '/\\') . '/.htaccess';
         if (is_file($ht)) return;
         @file_put_contents($ht,
-            "<FilesMatch \"\\.(php|php5|phtml|pl|py|jsp|asp|sh|cgi)$\">\n"
+            "<FilesMatch \"\\.((php[0-9]*|phtml?|phar|pht|phps|shtml?|cgi)(\\.|$)|(pl|py|jsp|aspx?|sh)$)\">\n"
           . "    Require all denied\n"
           . "</FilesMatch>\n"
           . "Options -ExecCGI\n"
-          . "RemoveHandler .php .phtml .php5\n"
-          . "RemoveType .php .phtml .php5\n");
+          . "RemoveHandler .php .phtml .php5 .phar\n"
+          . "RemoveType .php .phtml .php5 .phar\n");
     }
 }
 

@@ -56,7 +56,7 @@ if (isset($_FILES['contract_file']) && $_FILES['contract_file']['error'] === UPL
         mkdir($upload_dir, 0777, true);
     }
 
-    $file_name = time() . '_' . basename($_FILES['contract_file']['name']);
+    $file_name = 'contract_' . bin2hex(random_bytes(12)) . '.' . strtolower(pathinfo($_FILES['contract_file']['name'], PATHINFO_EXTENSION));
     $target_file = $upload_dir . $file_name;
 
     // Check file size (5MB limit)

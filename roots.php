@@ -123,6 +123,10 @@ require_once ROOT_DIR . '/actions/check_auth.php';
 require_once ROOT_DIR . '/core/session_guard.php';
 bmsSessionRelease();
 
+// Every uploaded file, on every screen, is checked here before any handler runs.
+require_once ROOT_DIR . '/core/upload_guard.php';
+bmsGuardUploads();
+
 // ── Session lifecycle (Login History) ────────────────────────────────────────
 // Runs on every request, staff or API. All three helpers are self-contained and
 // fail silently — they must never break a page load. See core/session_tracker.php.

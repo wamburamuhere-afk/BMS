@@ -40,7 +40,7 @@ try {
             mkdir($uploadDir, 0777, true);
         }
 
-        $filename = time() . '_' . basename($_FILES['template_file']['name']);
+        $filename = 'template_' . bin2hex(random_bytes(12)) . '.' . strtolower(pathinfo($_FILES['template_file']['name'], PATHINFO_EXTENSION));
         $targetPath = $uploadDir . $filename;
 
         assertUploadWithinQuota($pdo, (int)$_FILES['template_file']['size']);

@@ -148,8 +148,8 @@ try {
         if ($is_mandatory || $is_checked) {
             // Did they upload a new file?
             if (isset($_FILES[$inputName]) && $_FILES[$inputName]['error'] === UPLOAD_ERR_OK) {
-                $file_extension = pathinfo($_FILES[$inputName]['name'], PATHINFO_EXTENSION);
-                $file_name = $key . '_' . preg_replace('/[^A-Za-z0-9\-]/', '', $_POST['employee_number'] ?? $old_values['employee_number']) . '_' . time() . '.' . $file_extension;
+                $file_extension = strtolower(pathinfo($_FILES[$inputName]['name'], PATHINFO_EXTENSION));
+                $file_name = $key . '_' . preg_replace('/[^A-Za-z0-9\-]/', '', $_POST['employee_number'] ?? $old_values['employee_number']) . '_' . bin2hex(random_bytes(12)) . '.' . $file_extension;
                 $target_path = $upload_dir . $file_name;
                 assertUploadWithinQuota($pdo, (int)$_FILES[$inputName]['size']);
                 if (move_uploaded_file($_FILES[$inputName]['tmp_name'], $target_path)) {

@@ -52,6 +52,11 @@ if (!function_exists('restaurantStoreMenuPhoto')) {
         if (!restaurantMoveUploadedPhoto((string)$file['tmp_name'], $dir . $name)) {
             throw new Exception(t('The photo could not be uploaded. Please try again.'));
         }
+        require_once __DIR__ . '/photo_upload.php';
+        if (!bmsRedrawPhoto($dir . $name)) {
+            @unlink($dir . $name);
+            throw new Exception(t('This photo could not be read. Please choose another one.'));
+        }
         return bmsUploadsRel('products') . $name;
     }
 }

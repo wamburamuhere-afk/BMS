@@ -29,8 +29,8 @@ try {
     }
 
     $file = $_FILES['scope_file'];
-    $ext = pathinfo($file['name'], PATHINFO_EXTENSION);
-    $new_name = "scope_" . $project_id . "_" . $scope_type . ($addendum_no ? "_" . $addendum_no : "") . "_" . time() . "." . $ext;
+    $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    $new_name = 'scope_' . (int)$project_id . '_' . bin2hex(random_bytes(12)) . '.' . $ext;   // nothing the user typed goes into the path
     
     $upload_dir = __DIR__ . '/../../uploads/projects/scopes/';
     if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);

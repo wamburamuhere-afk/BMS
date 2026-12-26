@@ -274,11 +274,11 @@ try {
             if ($_FILES['attachments']['error'][$i] === UPLOAD_ERR_OK) {
                 $tmp_name = $_FILES['attachments']['tmp_name'][$i];
                 $original_name = $_FILES['attachments']['name'][$i];
-                $extension = pathinfo($original_name, PATHINFO_EXTENSION);
+                $extension = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
 
                 // Sanitize filename
                 $clean_name = preg_replace("/[^a-zA-Z0-9]/", "_", pathinfo($original_name, PATHINFO_FILENAME));
-                $file_name = 'GRN_' . $receipt_id . '_' . time() . '_' . $i . '.' . $extension;
+                $file_name = 'GRN_' . $receipt_id . '_' . bin2hex(random_bytes(12)) . '_' . $i . '.' . $extension;
                 $file_path = 'uploads/finance/grn/' . $file_name;
                 $dest_path = $upload_dir . $file_name;
 
