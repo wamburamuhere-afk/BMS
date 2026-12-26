@@ -304,7 +304,7 @@ $__sup_has = !empty($__sup) && ($__sup['support_email'] !== '' || $__sup['suppor
                     <p class="text-muted small mb-3"><?= t('Contact our support team for assistance with technical issues or questions.') ?></p>
                     <div class="d-grid gap-2">
                         <?php if ($__sup['support_email'] !== ''): ?>
-                        <a href="mailto:<?= safe_output($__sup['support_email'], '') ?>" class="btn btn-outline-primary btn-sm">
+                        <a href="<?= $h(supportMailUrl($__sup['support_email'])) ?>"<?= supportOnPhone() ? '' : ' target="_blank" rel="noopener"' ?> class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-envelope me-1"></i> <?= safe_output($__sup['support_email'], '') ?>
                         </a>
                         <?php endif; ?>
@@ -314,7 +314,7 @@ $__sup_has = !empty($__sup) && ($__sup['support_email'] !== '' || $__sup['suppor
                         </a>
                         <?php endif; ?>
                         <?php if ($__sup['support_whatsapp'] !== ''): ?>
-                        <a href="https://wa.me/<?= safe_output(ltrim($__sup_tel($__sup['support_whatsapp']), '+'), '') ?>" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
+                        <a href="<?= $h(supportWhatsAppUrl($__sup['support_whatsapp'])) ?>" target="_blank" rel="noopener" class="btn btn-outline-primary btn-sm">
                             <i class="bi bi-whatsapp me-1"></i> <?= t('WhatsApp') ?>
                         </a>
                         <?php endif; ?>

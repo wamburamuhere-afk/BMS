@@ -1,5 +1,16 @@
 # BMS Changelog
 
+## 2026-12-26 — Help contacts open directly; Payments tab removed from Subscription
+
+The WhatsApp button on the Help page stopped at WhatsApp's own "Open app / Continue to WhatsApp Web" page, with the number missing its country code (0759… instead of 255759…). The email button did nothing on a computer with no mail program.
+
+- `core/support.php`: `supportWhatsAppUrl()` opens the chat itself (WhatsApp Web on a computer, the app on a phone) and adds 255 to local numbers. `supportMailUrl()` opens a new message with "To" filled in (Gmail on a computer, the mail app on a phone).
+- `app/constant/settings/help.php`, `app/constant/settings/billing.php` (contact box): use them.
+- `app/constant/settings/billing.php`: the Payments tab is gone from Subscription → Billing details; the invoice's balance and status cover it. Old `#billing-payments` links open Invoices. Payment records and proof files are not touched.
+- `tests/test_support_center_phase1_cli.php`, `tests/test_billing_customer_documents_cli.php`.
+
+---
+
 ## 2026-12-26 — Support requests: Reply button, alerts that cannot be missed
 
 A request sent from the main system showed company "#0" and nobody assigned, and no email was sent because the platform email was not set up; nothing said so. An urgent request sent on a Saturday was only due on Monday.

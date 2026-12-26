@@ -5,8 +5,8 @@
  *   My plan (front): the plan, what it includes, the running period (trial / paid / grace) with
  *   days left, and what needs the company's attention.
  *   Billing details: Plans (renew / change → a request BJP reviews), Invoices, Quotations,
- *   Payments, Contracts (sign), Requests. Invoices, quotations and payments are read-only;
- *   payments are recorded by BJP.
+ *   Receipts, Contracts (sign), Requests. Invoices and quotations are read-only; payments are
+ *   recorded by BJP and show in the invoice's balance and status (no separate Payments tab).
  */
 require_once __DIR__ . '/../../../roots.php';
 if (!isAdmin()) {
@@ -148,7 +148,6 @@ require_once __DIR__ . '/../../../header.php';
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPlans" type="button" data-tab="plans"><?= t('Plans') ?></button></li>
             <li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#tabInvoices" type="button" data-tab="invoices"><?= t('Invoices') ?> <span class="badge rounded-pill bl-new d-none" id="newInv">0</span></button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabQuotes" type="button" data-tab="quotations"><?= t('Quotations') ?> <span class="badge rounded-pill bl-new d-none" id="newQt">0</span></button></li>
-            <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabPayments" type="button" data-tab="payments"><?= t('Payments') ?></button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabReceipts" type="button" data-tab="receipts"><?= t('Receipts') ?> <span class="badge rounded-pill bl-new d-none" id="newRc">0</span></button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabContracts" type="button" data-tab="contracts"><?= t('Contracts') ?> <span class="badge rounded-pill bl-new d-none" id="contractsToSign">0</span></button></li>
             <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#tabRequests" type="button" data-tab="requests"><?= t('Requests') ?> <span class="badge rounded-pill bl-new d-none" id="reqWaiting">0</span></button></li>
@@ -177,14 +176,6 @@ require_once __DIR__ . '/../../../header.php';
                         <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Quotation') ?></th><th><?= t('For') ?></th><th><?= t('Date') ?></th><th><?= t('Valid until') ?></th><th class="text-end"><?= t('Total') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>
                         <tbody></tbody></table></div>
                     <div class="d-md-none row g-2" id="cardsQuotes"></div>
-                </div>
-            </div>
-            <div class="tab-pane fade" id="tabPayments">
-                <div class="sb-wrap" data-for="pay">
-                    <div class="d-none d-md-block table-responsive"><table id="tblPayments" class="table table-hover align-middle w-100" data-bms-cards="off">
-                        <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Date') ?></th><th><?= t('Payment') ?></th><th><?= t('Invoice') ?></th><th><?= t('Method') ?></th><th><?= t('Reference') ?></th><th class="text-end"><?= t('Amount (TZS)') ?></th><th class="text-end"><?= t('Proof of payment') ?></th></tr></thead>
-                        <tbody></tbody></table></div>
-                    <div class="d-md-none row g-2" id="cardsPayments"></div>
                 </div>
             </div>
             <div class="tab-pane fade" id="tabReceipts">
@@ -236,7 +227,7 @@ require_once __DIR__ . '/../../../header.php';
                 <p class="small fw-semibold mb-2"><?= t('Contact BJP Technologies (T) Ltd') ?></p>
                 <div class="d-flex flex-column gap-2">
                     <?php if ($__e !== ''): ?>
-                    <a href="mailto:<?= htmlspecialchars($__e, ENT_QUOTES) ?>" class="btn btn-outline-primary btn-sm text-start">
+                    <a href="<?= htmlspecialchars(supportMailUrl($__e), ENT_QUOTES) ?>"<?= supportOnPhone() ? '' : ' target="_blank" rel="noopener"' ?> class="btn btn-outline-primary btn-sm text-start">
                         <i class="bi bi-envelope me-2"></i><?= htmlspecialchars($__e, ENT_QUOTES) ?>
                     </a>
                     <?php endif; ?>
@@ -246,7 +237,7 @@ require_once __DIR__ . '/../../../header.php';
                     </a>
                     <?php endif; ?>
                     <?php if ($__wa !== ''): ?>
-                    <a href="https://wa.me/<?= htmlspecialchars($__sup_tel($__wa), ENT_QUOTES) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm text-start">
+                    <a href="<?= htmlspecialchars(supportWhatsAppUrl($__wa), ENT_QUOTES) ?>" target="_blank" rel="noopener" class="btn btn-outline-success btn-sm text-start">
                         <i class="bi bi-whatsapp me-2"></i><?= htmlspecialchars($__wa, ENT_QUOTES) ?> <span class="text-muted"><?= t('(WhatsApp)') ?></span>
                     </a>
                     <?php endif; ?>
@@ -295,7 +286,7 @@ $(function () {
         'choosePlan' => t('Choose a plan'), 'renewNow' => t('Renew now'), 'renewX' => t('Renew %n'), 'renew' => t('Renew'),
         'allPaid' => t('All paid'), 'toPay' => t('%s TZS to pay'), 'nothingSign' => t('Nothing to sign'), 'signNow' => t('Open to sign'),
         'noReq' => t('No open requests'), 'sinceX' => t('%n · waiting since %d'),
-        'eInv' => t('No invoices yet.'), 'eQt' => t('No quotations yet.'), 'ePay' => t('No payments recorded yet.'), 'eRc' => t('No receipts yet.'), 'invoiceLbl' => t('Invoice'), 'eCon' => t('No contracts yet.'), 'eReq' => t('No requests yet. Choose a plan under Plans to send one.'),
+        'eInv' => t('No invoices yet.'), 'eQt' => t('No quotations yet.'), 'eRc' => t('No receipts yet.'), 'invoiceLbl' => t('Invoice'), 'eCon' => t('No contracts yet.'), 'eReq' => t('No requests yet. Choose a plan under Plans to send one.'),
         'subscription' => t('Subscription'), 'billing' => t('Billing details'), 'balance' => t('Balance'),
         'plansTrialDesc' => t('Your free trial ends on %e.'),
         'plansPickDesc' => t('Choose a plan first, then choose the period to pay for.'),
@@ -344,7 +335,7 @@ $(function () {
     // An empty list shows one short line instead of an empty table with paging.
     const dt = (id, cols, right) => $(id).DataTable({ responsive: false, scrollX: false, autoWidth: false, pageLength: 25, order: [], dom: 'rtip',
         columnDefs: [$.extend({ targets: 0 }, BMSSerial.column()), { targets: cols, orderable: false }, { targets: right, className: 'text-end' }] });
-    const tInv = dt('#tblInvoices', [8], [5, 6, 8]), tQt = dt('#tblQuotes', [7], [5, 7]), tPay = dt('#tblPayments', [7], [6, 7]), tRc = dt('#tblReceipts', [5], [5]), tCon = dt('#tblContracts', [7], [7]);
+    const tInv = dt('#tblInvoices', [8], [5, 6, 8]), tQt = dt('#tblQuotes', [7], [5, 7]), tRc = dt('#tblReceipts', [5], [5]), tCon = dt('#tblContracts', [7], [7]);
     const fill = (key, table, rows, emptyTxt) => {
         const wrap = $(`.sb-wrap[data-for="${key}"]`);
         wrap.find('.sb-empty').remove();
@@ -367,7 +358,7 @@ $(function () {
         $('#toPlan').toggleClass('d-none', !details);
         $('#pageTitle').text(details ? L.billing : L.subscription);
         if (details && tab) bootstrap.Tab.getOrCreateInstance($(`.sb-tabs [data-tab="${tab}"]`)[0]).show();
-        if (details) setTimeout(() => [tInv, tQt, tPay, tRc, tCon].forEach(t => t.columns.adjust()), 200);
+        if (details) setTimeout(() => [tInv, tQt, tRc, tCon].forEach(t => t.columns.adjust()), 200);
         history.replaceState(null, '', details ? '#billing' + (tab ? '-' + tab : '') : location.pathname + location.search);
         window.scrollTo(0, 0);
     }
@@ -376,10 +367,11 @@ $(function () {
     $(document).on('click', '[data-go]', function () { showView(true, $(this).data('go')); });
     $('.sb-tabs [data-tab]').on('shown.bs.tab', function () {
         history.replaceState(null, '', '#billing-' + $(this).data('tab'));
-        [tInv, tQt, tPay, tRc, tCon].forEach(t => t.columns.adjust());
+        [tInv, tQt, tRc, tCon].forEach(t => t.columns.adjust());
     });
     const hm = location.hash.match(/^#billing(?:-(\w+))?$/);
-    if (hm) showView(true, hm[1] || null);
+    // A saved link to a tab that no longer exists (#billing-payments) opens Invoices.
+    if (hm) showView(true, hm[1] ? ($(`.sb-tabs [data-tab="${hm[1]}"]`).length ? hm[1] : 'invoices') : null);
 
     // ── My plan ────────────────────────────────────────────────────────
     function renderPlan(r) {
@@ -693,17 +685,8 @@ $(function () {
                 <div class="bl-lines">${lines(d)}</div>
                 <div class="small">${dmy(d.date)} · ${money(d.total)} TZS</div></div>${cardBtn(d.view_url)}</div></div>`);
 
-            // Payments BJP recorded on your invoices, with the proof of payment it attached.
-            const pays = r.payments || [], rcs = r.receipts || [];
-            const method = m => m ? String(m).replace(/_/g, ' ').replace(/^./, c => c.toUpperCase()) : '—';
+            const rcs = r.receipts || [];
             const invLink = (num, url) => url ? `<a href="${esc(url)}" target="_blank" rel="noopener">${esc(num)}</a>` : esc(num);
-            const proofs = p => (p.proofs || []).length ? (p.proofs || []).map(f => `<a class="btn btn-sm btn-outline-primary ms-1" href="${esc(f.url)}" target="_blank" rel="noopener" title="${esc(f.name)}"><i class="bi bi-paperclip"></i></a>`).join('') : `<span class="text-muted small">—</span>`;
-            fill('pay', tPay, pays.map((p, i) => [i + 1, dmy(p.date), esc(p.number || '—'), invLink(p.invoice_number, p.invoice_url), esc(method(p.method)), esc(p.reference || '—'), money(p.amount), proofs(p)]), L.ePay);
-            cards('#cardsPayments', pays, p => `<div class="col-12"><div class="card border-0 shadow-sm"><div class="card-body p-3">
-                <div class="d-flex justify-content-between"><span class="fw-bold">${money(p.amount)} TZS</span><small class="text-muted">${dmy(p.date)}</small></div>
-                <div class="small">${esc(p.number || '')} · ${invLink(p.invoice_number, p.invoice_url)}</div>
-                <div class="small text-muted">${esc(method(p.method))}${p.reference ? ' · ' + esc(p.reference) : ''}</div>
-                ${(p.proofs || []).length ? `<div class="mt-2">${proofs(p)}</div>` : ''}</div></div></div>`);
 
             // EFD / VFD receipts.
             const nRc = rcs.filter(d => d.is_new).length;

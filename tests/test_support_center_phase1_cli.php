@@ -186,9 +186,15 @@ $help = file_get_contents("$root/app/constant/settings/help.php");
 ok('no email built from the tenant company name', !str_contains($help, "mailto:support@<?= strtolower"));
 ok('no placeholder phone number', !str_contains($help, '+255000000000'));
 ok('reads BJP contacts from supportSettings()', str_contains($help, 'supportSettings()'));
+ok('WhatsApp and email go through the shared link helpers', str_contains($help, 'supportWhatsAppUrl(') && str_contains($help, 'supportMailUrl(') && !str_contains($help, 'https://wa.me/'));
+foreach (['0759086682', '+255 759 086 682', '759086682', '00255759086682'] as $n) {
+    ok("WhatsApp number $n gets its country code", supportWhatsAppUrl($n, false) === 'https://web.whatsapp.com/send?phone=255759086682' && supportWhatsAppUrl($n, true) === 'https://wa.me/255759086682');
+}
+ok('a foreign number is kept as typed', supportWhatsAppUrl('+254 700 000 000', true) === 'https://wa.me/254700000000');
+ok('email opens a new message with To filled in', supportMailUrl('care+1@example.test', false) === 'https://mail.google.com/mail/?view=cm&fs=1&to=care%2B1%40example.test' && supportMailUrl('care@example.test', true) === 'mailto:care@example.test');
 ok('contacts gated to company admins', str_contains($help, 'isAdmin() ? supportSettings() : []'));
 ok('card hidden when nothing is configured', str_contains($help, '<?php if ($__sup_has): ?>'));
-ok('every printed contact value is escaped', substr_count($help, "safe_output(\$__sup") >= 5);
+ok('every printed contact value is escaped', substr_count($help, "safe_output(\$__sup") + preg_match_all('/\$h\(support(Mail|WhatsApp)Url\(\$__sup/', $help) >= 6);
 
 echo "\n--- $pass passed, $fail failed\n";
 exit($fail === 0 ? 0 : 1);
