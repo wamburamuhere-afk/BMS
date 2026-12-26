@@ -294,7 +294,8 @@ section('H. Billing page + words');
 $html = companyRun($tid, "\$_SESSION['first_name'] = 'T'; \$_SESSION['last_name'] = 'A'; \$_SESSION['user_lang'] = 'sw';
     ob_start(); include '$root/app/constant/settings/billing.php'; echo ob_get_clean();");
 ok(strpos($html, 'id="tabReceipts"') !== false && strpos($html, 'id="tblReceipts"') !== false && strpos($html, 'Fatal error') === false, 'Billing page has the Receipts tab');
-ok(strpos($html, 'Risiti') !== false && strpos($html, 'Uthibitisho wa malipo') !== false, 'new tab words in Swahili');
+ok(strpos($html, 'Risiti') !== false, 'tab words in Swahili');
+ok(strpos($html, 'id="tabInvoices"') !== false && strpos($html, 'tabPayments') === false && strpos($html, 'data-tab="payments"') === false && strpos($html, 'tblPayments') === false, 'no Payments tab: the invoice covers it');
 $sw = include "$root/lang/sw.php";
 $srcs = '';
 foreach (['core/customer_documents.php', 'app/constant/settings/billing_document.php', 'api/account/upload_efd_receipt.php', 'api/account/delete_efd_receipt.php',
