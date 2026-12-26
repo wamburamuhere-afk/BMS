@@ -210,6 +210,8 @@ if (!function_exists('renderSuperadminHeader')) {
                                         // Platform SMS (core/sms_platform.php alerts, core/sms_admin.php requests).
                                         if ($nType === 'sms_alert')   { $tenantUrl = saUrl('sms'); $iconBi = 'bi-chat-dots'; }
                                         if ($nType === 'sms_request') { $tenantUrl = saUrl('sms?tab=requests'); $iconBi = 'bi-chat-dots'; }
+                                        // Help & Support (core/support_notify.php): straight to the reply box.
+                                        if ($nType === 'support_request') { $tenantUrl = saUrl('support/request?id=' . (int)($n['ref_id'] ?? 0)) . '#reply'; $iconBi = 'bi-headset'; }
                                     ?>
                                     <a href="<?= htmlspecialchars($tenantUrl, ENT_QUOTES) ?>"
                                        class="d-flex align-items-start gap-2 text-decoration-none text-dark sa-notif-item<?= $isUnread ? ' unread' : '' ?>">

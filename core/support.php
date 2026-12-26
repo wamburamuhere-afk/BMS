@@ -70,6 +70,16 @@ if (!function_exists('supportEnsureSchema')) {
                 mime VARCHAR(100) NOT NULL, size_bytes INT NOT NULL,
                 created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
                 KEY idx_message (message_id), KEY idx_ticket (ticket_id)) {$opt}",
+            // One row per support email sent through the platform mail account (core/support_mail.php).
+            'support_mail_log' => "CREATE TABLE IF NOT EXISTS {$q('support_mail_log')} (
+                id INT AUTO_INCREMENT PRIMARY KEY,
+                ticket_id INT NOT NULL, kind VARCHAR(20) NOT NULL,
+                to_email VARCHAR(191) NOT NULL, subject VARCHAR(255) NOT NULL, html MEDIUMTEXT NULL,
+                status ENUM('pending','sent','failed') NOT NULL DEFAULT 'pending',
+                attempts INT NOT NULL DEFAULT 0, error VARCHAR(500) NULL,
+                next_try_at DATETIME NULL, sent_at DATETIME NULL,
+                created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                KEY idx_ticket (ticket_id), KEY idx_due (status, next_try_at)) {$opt}",
             'support_canned_replies' => "CREATE TABLE IF NOT EXISTS {$q('support_canned_replies')} (
                 id INT AUTO_INCREMENT PRIMARY KEY,
                 title VARCHAR(191) NOT NULL, body TEXT NOT NULL, created_by INT NULL,
@@ -99,7 +109,9 @@ if (!function_exists('supportEnsureSchema')) {
             $pdo->exec($sql);
         }
         // Guarded column additions (idempotent) for tables created by an earlier version.
-        $add = ['support_tickets' => ['sla_reminded_at' => 'ADD COLUMN `sla_reminded_at` DATETIME NULL AFTER `first_response_at`'],
+        $add = ['support_tickets' => ['sla_reminded_at' => 'ADD COLUMN `sla_reminded_at` DATETIME NULL AFTER `first_response_at`',
+                                     // Who asked, as it was then: the main system (tenant_id 0) has no row in `tenants`.
+                                     'company_label' => 'ADD COLUMN `company_label` VARCHAR(255) NULL AFTER `tenant_id`'],
                 // Our own guides (supportSyncGuides()): which guide it is, and the text we last put there.
                 'support_articles' => ['guide_key' => 'ADD COLUMN `guide_key` VARCHAR(191) NULL', 'guide_hash' => 'ADD COLUMN `guide_hash` CHAR(32) NULL']];
         foreach ($add as $table => $cols) {
@@ -107,6 +119,14 @@ if (!function_exists('supportEnsureSchema')) {
             foreach ($cols as $col => $clause) {
                 if (!in_array($col, $have, true)) $pdo->exec("ALTER TABLE {$q($table)} {$clause}");
             }
+        }
+        // The superadmin bell: one more type, and which request it opens. Added to whatever the list holds now.
+        $col = $pdo->query("SELECT column_type FROM information_schema.columns WHERE table_schema = " . $pdo->quote($db) . " AND table_name = 'superadmin_notifications' AND column_name = 'type'")->fetchColumn();
+        if ($col && !str_contains((string)$col, "'support_request'") && preg_match('/^enum\((.*)\)$/i', (string)$col, $m)) {
+            $pdo->exec("ALTER TABLE {$q('superadmin_notifications')} MODIFY COLUMN `type` ENUM({$m[1]},'support_request') NOT NULL");
+        }
+        if ($col && !$pdo->query("SELECT 1 FROM information_schema.columns WHERE table_schema = " . $pdo->quote($db) . " AND table_name = 'superadmin_notifications' AND column_name = 'ref_id'")->fetchColumn()) {
+            $pdo->exec("ALTER TABLE {$q('superadmin_notifications')} ADD COLUMN `ref_id` INT NULL");
         }
         return array_keys($ddl);
     }
@@ -122,6 +142,7 @@ if (!function_exists('supportSettingDefaults')) {
             'support_whatsapp'       => '',
             'support_hours'          => '',
             'support_recipients'     => '',
+            'support_default_agent'  => '',
             'support_autoreply'      => '',
             'support_login_help'     => '',
             'support_sla_urgent'     => '2',
@@ -174,6 +195,8 @@ if (!function_exists('supportValidateSettings')) {
             }
         }
         $v['support_recipients'] = implode(',', array_unique($recips));
+        $v['support_default_agent'] = $txt('support_default_agent', 10);
+        if ($v['support_default_agent'] !== '' && !ctype_digit($v['support_default_agent'])) $errors['support_default_agent'] = 'Choose a valid agent.';
         $v['support_autoreply'] = $txt('support_autoreply', 1000);
         $v['support_login_help'] = $txt('support_login_help', 500);
 
