@@ -122,6 +122,10 @@ $run = function (string $arg = '') use ($u, $root): array { exec('BMS_UPLOADS_DI
 [$c, $o] = $run(); $ht = file_get_contents("$u/.htaccess");
 ok(str_contains($ht, '# own rule') && str_contains($ht, 'Require all denied'), 'lock written, own rule kept');
 ok(str_contains($o, 'old.php') && str_contains($o, 'hidden.png') && !str_contains($o, 'ok.png') && is_file("$u/products/old.php"), 'the two bad files are listed, the good one is not, nothing deleted');
+ok(str_contains($o, 'HARMLESS-PROOF'), 'the log shows the code found inside the picture');
+$mix = "$u/products/mixed.jpg"; file_put_contents($mix, "\xFF\xD8" . str_repeat("<?=Q\x91\x02\n::\xFF" . str_repeat("\0", 120), 7) . str_repeat("\0", 300000) . $code);
+[$c, $o] = $run('--check'); unlink($mix);
+ok(preg_match('/mixed\.jpg[^\n]*\n +at byte \d+ of \d+: <\?php echo "HARMLESS-PROOF/', $o) === 1 && !preg_match('/[\x00-\x09\x0B-\x1F\x91]/', $o), 'real code is shown first, even deep in a file with chance matches; the log stays plain text');
 $run(); ok(file_get_contents("$u/.htaccess") === $ht, 'running again changes nothing');
 
 require_once "$root/core/backup.php";
