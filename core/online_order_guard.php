@@ -4,7 +4,8 @@
  *
  *   - limits per phone number and per internet connection (the device limit is in rsCheckLimits),
  *   - the numbers a shop has blocked,
- *   - "known buyers": when many orders wait, a number that has bought here before still gets in.
+ *   - "known buyers": when many orders wait, a number that has bought here before still gets in,
+ *   - buyer history for staff: what a number did in this shop before, shown on each order.
  *
  * Retail shop orders only. Everything is per shop. When the tables are not there yet (a company
  * whose migration has not run) the shop keeps working with the device limit alone.
@@ -134,5 +135,100 @@ if (!function_exists('rsBlockNumber')) {
                 ->execute([t('We cannot take this order online. Please call the shop.'), $userId]);
         }
         return ['phone' => $key, 'new' => $new, 'rejected' => $ids];
+    }
+}
+
+if (!function_exists('rsCustomersByPhoneKeys')) {
+    /** Customers behind several numbers, in one read. @return array<string, int[]> tidy number => customer ids */
+    function rsCustomersByPhoneKeys(PDO $pdo, array $keys): array
+    {
+        $keys = array_values(array_filter(array_unique(array_map('strval', $keys)), fn($k) => strlen($k) >= 7));
+        if (!$keys) return [];
+        $tails = array_values(array_unique(array_map(fn($k) => substr($k, -7), $keys)));
+        $st = $pdo->prepare("SELECT customer_id, phone FROM customers WHERE status <> 'deleted' AND phone IS NOT NULL
+                                AND RIGHT(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(phone, ' ', ''), '-', ''), '+', ''), '.', ''), '(', ''), ')', ''), 7)
+                                    IN (" . implode(',', array_fill(0, count($tails), '?')) . ")");
+        $st->execute($tails);
+        $want = array_flip($keys); $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $k = rsPhoneKey((string)$r['phone']);
+            if (isset($want[$k])) $out[$k][] = (int)$r['customer_id'];
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('rsBuyerSummaries')) {
+    /**
+     * For staff, before they accept: what each number did in this shop before.
+     *   orders  every online order, whatever became of it (the ones on the screen too)
+     *   bought  paid online orders + sales at the till to a customer with this number (a receipt counts once)
+     *   missed  accepted orders staff cancelled as not collected
+     * @param string $tillSql extra SQL on pos_sales `s` for what this user may see
+     * @return array<string, array{orders:int, bought:int, missed:int}>
+     */
+    function rsBuyerSummaries(PDO $pdo, int $warehouseId, array $keys, string $tillSql = ''): array
+    {
+        $keys = array_values(array_filter(array_unique(array_map('strval', $keys)), fn($k) => $k !== ''));
+        if (!$keys || !rsGuardReady($pdo)) return [];
+        $out = array_fill_keys($keys, ['orders' => 0, 'bought' => 0, 'missed' => 0]);
+        $st = $pdo->prepare("SELECT phone_key, COUNT(*) AS orders, SUM(status = 'completed') AS bought,
+                                    SUM(status = 'cancelled' AND cancelled_by = 'staff') AS missed
+                               FROM restaurant_online_orders
+                              WHERE warehouse_id = ? AND order_type IN ('shop_pickup','shop_delivery') AND phone_key IN (" . implode(',', array_fill(0, count($keys), '?')) . ")
+                           GROUP BY phone_key");
+        $st->execute(array_merge([$warehouseId], $keys));
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $out[(string)$r['phone_key']] = ['orders' => (int)$r['orders'], 'bought' => (int)$r['bought'], 'missed' => (int)$r['missed']];
+        }
+        $byKey = rsCustomersByPhoneKeys($pdo, $keys);
+        $ids = array_merge([], ...array_values($byKey));
+        if ($ids) {
+            $st = $pdo->prepare("SELECT s.customer_id, COUNT(*) FROM pos_sales s
+                                  WHERE s.warehouse_id = ? AND s.sale_status = 'completed' AND COALESCE(s.is_return_sale, 0) = 0
+                                    AND s.customer_id IN (" . implode(',', $ids) . ") $tillSql
+                                    AND NOT EXISTS (SELECT 1 FROM restaurant_online_orders o WHERE o.sale_id = s.sale_id)
+                               GROUP BY s.customer_id");
+            $st->execute([$warehouseId]);
+            $n = $st->fetchAll(PDO::FETCH_KEY_PAIR);
+            foreach ($byKey as $k => $cids) foreach ($cids as $c) $out[$k]['bought'] += (int)($n[$c] ?? 0);
+        }
+        return $out;
+    }
+}
+
+if (!function_exists('rsBuyerHistory')) {
+    /**
+     * The number's latest online orders and till sales in this shop, newest first (at most $limit).
+     * result: waiting | accepted | ready | paid | rejected | not_collected | cancelled_buyer | expired
+     * @return array<int, array{code:string, at:string, total:float, result:string, till:bool}>
+     */
+    function rsBuyerHistory(PDO $pdo, int $warehouseId, string $phoneKey, int $exceptOrderId, string $tillSql = '', int $limit = 20): array
+    {
+        if ($phoneKey === '' || !rsGuardReady($pdo)) return [];
+        $st = $pdo->prepare("SELECT order_code, created_at, subtotal, status, cancelled_by FROM restaurant_online_orders
+                              WHERE warehouse_id = ? AND phone_key = ? AND order_id <> ? AND order_type IN ('shop_pickup','shop_delivery')
+                           ORDER BY order_id DESC LIMIT $limit");
+        $st->execute([$warehouseId, $phoneKey, $exceptOrderId]);
+        $rows = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $res = ['pending' => 'waiting', 'completed' => 'paid'][$r['status']] ?? $r['status'];
+            if ($r['status'] === 'cancelled') $res = ['staff' => 'not_collected', 'system' => 'expired'][$r['cancelled_by']] ?? 'cancelled_buyer';
+            $rows[] = ['code' => (string)$r['order_code'], 'at' => (string)$r['created_at'], 'total' => (float)$r['subtotal'], 'result' => $res, 'till' => false];
+        }
+        $ids = rsCustomersByPhoneKeys($pdo, [$phoneKey])[$phoneKey] ?? [];
+        if ($ids) {
+            $st = $pdo->prepare("SELECT s.receipt_number, s.sale_date, s.grand_total FROM pos_sales s
+                                  WHERE s.warehouse_id = ? AND s.sale_status = 'completed' AND COALESCE(s.is_return_sale, 0) = 0
+                                    AND s.customer_id IN (" . implode(',', $ids) . ") $tillSql
+                                    AND NOT EXISTS (SELECT 1 FROM restaurant_online_orders o WHERE o.sale_id = s.sale_id)
+                               ORDER BY s.sale_date DESC, s.sale_id DESC LIMIT $limit");
+            $st->execute([$warehouseId]);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $rows[] = ['code' => (string)$r['receipt_number'], 'at' => (string)$r['sale_date'], 'total' => (float)$r['grand_total'], 'result' => 'paid', 'till' => true];
+            }
+        }
+        usort($rows, fn($a, $b) => strcmp($b['at'], $a['at']));
+        return array_slice($rows, 0, $limit);
     }
 }
