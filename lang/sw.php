@@ -18802,4 +18802,6 @@ return [
     'Under maintenance' => 'Kwenye matengenezo',
     'Contacted' => 'Amewasiliana',
     'Qualified' => 'Amefaa',
+    'Open this guide again:' => 'Fungua mwongozo huu tena:',
+    'Tip' => 'Kidokezo',
 ];
