@@ -162,7 +162,7 @@ require_once __DIR__ . '/../../../header.php';
                 <div id="planPay" class="d-none"></div>
             </div>
             <div class="tab-pane fade show active" id="tabInvoices">
-                <div class="alert alert-light border small mb-3"><i class="bi bi-info-circle text-primary me-1"></i><?= t('Invoices come from BJP. Pay by bank or M-Pesa using the details on the invoice; BJP records the payment and your access extends automatically.') ?></div>
+                <div class="alert alert-light border small mb-3"><i class="bi bi-info-circle text-primary me-1"></i><?= t('Payment methods are shown on each invoice. Once your payment is recorded, your access is extended automatically.') ?></div>
                 <div class="sb-wrap" data-for="inv">
                     <div class="d-none d-md-block table-responsive"><table id="tblInvoices" class="table table-hover align-middle w-100" data-bms-cards="off">
                         <thead class="table-light"><tr><th><?= t('S/NO') ?></th><th><?= t('Invoice') ?></th><th><?= t('For') ?></th><th><?= t('Date') ?></th><th><?= t('Due') ?></th><th class="text-end"><?= t('Total') ?></th><th class="text-end"><?= t('Balance') ?></th><th><?= t('Status') ?></th><th class="text-end"><?= t('Actions') ?></th></tr></thead>

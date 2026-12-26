@@ -1,5 +1,11 @@
 # BMS Changelog
 
+## 2026-12-26 — Subscription invoices: payment note no longer names bank or M-Pesa
+
+- `app/constant/settings/billing.php`, `lang/sw.php`: the note above the invoices now says the payment methods are shown on each invoice, in English and Swahili.
+
+---
+
 ## 2026-12-26 — Help contacts open directly; Payments tab removed from Subscription
 
 The WhatsApp button on the Help page stopped at WhatsApp's own "Open app / Continue to WhatsApp Web" page, with the number missing its country code (0759… instead of 255759…). The email button did nothing on a computer with no mail program.
