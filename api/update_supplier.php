@@ -182,11 +182,13 @@ if (isset($_FILES['logo']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
     $upload_dir = __DIR__ . '/../uploads/parties/suppliers/';
     if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
     
-    $ext = pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION);
-    $filename = 'logo_' . $supplier_id . '_' . time() . '.' . $ext;
+    $ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
+    $filename = 'logo_' . $supplier_id . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
     $target_path = $upload_dir . $filename;
     assertUploadWithinQuota($pdo, (int)$_FILES['logo']['size']);
     if (move_uploaded_file($_FILES['logo']['tmp_name'], $target_path)) {
+        require_once __DIR__ . '/../core/photo_upload.php';
+        bmsRedrawPhoto($target_path);   // hidden code and location out; an unreadable type stays as it came
         $logo_path = 'uploads/parties/suppliers/' . $filename;
         $logo_updated = true;
         registerFileInLibrary($pdo, $logo_path, $_FILES['logo']['name'], $_FILES['logo']['size'], 'Supplier Logo: ' . $supplier_name, 'supplier,logo', $_SESSION['user_id']);

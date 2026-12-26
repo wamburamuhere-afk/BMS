@@ -92,7 +92,7 @@ try {
         if (!is_dir($upload_dir)) {
             mkdir($upload_dir, 0777, true);
         }
-        $file_ext = pathinfo($_FILES['document']['name'], PATHINFO_EXTENSION);
+        $file_ext = strtolower(pathinfo($_FILES['document']['name'], PATHINFO_EXTENSION));
         $file_name = $reference_number . '.' . $file_ext;
         assertUploadWithinQuota($pdo, (int)$_FILES['document']['size']);
         if (move_uploaded_file($_FILES['document']['tmp_name'], $upload_dir . $file_name)) {

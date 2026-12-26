@@ -142,11 +142,13 @@ try {
         $upload_dir = __DIR__ . '/../uploads/parties/customers/';
         if (!is_dir($upload_dir)) mkdir($upload_dir, 0755, true);
         
-        $ext = pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION);
-        $filename = 'logo_' . $customerId . '_' . time() . '.' . $ext;
+        $ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
+        $filename = 'logo_' . $customerId . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
         $target_path = $upload_dir . $filename;
         assertUploadWithinQuota($pdo, (int)$_FILES['logo']['size']);
         if (move_uploaded_file($_FILES['logo']['tmp_name'], $target_path)) {
+            require_once __DIR__ . '/../core/photo_upload.php';
+            bmsRedrawPhoto($target_path);   // hidden code and location out; an unreadable type stays as it came
             $logo_path = 'uploads/parties/customers/' . $filename;
             $pdo->prepare("UPDATE customers SET logo_path = ? WHERE customer_id = ?")->execute([$logo_path, $customerId]);
             registerFileInLibrary($pdo, $logo_path, $_FILES['logo']['name'], $_FILES['logo']['size'], 'Customer Logo: ' . $data['customer_name'], 'customer,logo', $_SESSION['user_id']);

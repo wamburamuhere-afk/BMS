@@ -175,9 +175,7 @@ try {
 
     $pdo->commit();
 
-    if ($image_url !== null && !empty($existing['image_url']) && str_starts_with($existing['image_url'], 'uploads/products/')) {
-        @unlink(__DIR__ . '/../../../' . $existing['image_url']);
-    }
+    if ($image_url !== null && !empty($existing['image_url'])) bmsDeleteProductPhoto($pdo, $existing['image_url']);
     logActivity($pdo, $user_id, "Mobile: updated product #$product_id ($product_name)");
     echo json_encode([
         'success'           => true,

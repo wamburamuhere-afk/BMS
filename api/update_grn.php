@@ -176,8 +176,8 @@ try {
                 // UPDATE Existing
                 if ($has_new_file) {
                     // Replace File
-                    $extension = pathinfo($_FILES['attachments']['name'][$i], PATHINFO_EXTENSION);
-                    $file_name = 'GRN_UP_' . $receipt_id . '_' . $att_id . '_' . time() . '.' . $extension;
+                    $extension = strtolower(pathinfo($_FILES['attachments']['name'][$i], PATHINFO_EXTENSION));
+                    $file_name = 'GRN_UP_' . $receipt_id . '_' . $att_id . '_' . bin2hex(random_bytes(12)) . '.' . $extension;
                     $file_path = 'uploads/finance/grn/' . $file_name;
                     assertUploadWithinQuota($pdo, (int)$_FILES['attachments']['size'][$i]);
                     if (move_uploaded_file($_FILES['attachments']['tmp_name'][$i], $upload_dir . $file_name)) {
@@ -204,8 +204,8 @@ try {
             } else {
                 // INSERT New
                 if ($has_new_file) {
-                    $extension = pathinfo($_FILES['attachments']['name'][$i], PATHINFO_EXTENSION);
-                    $file_name = 'GRN_NEW_' . $receipt_id . '_' . time() . '_' . $i . '.' . $extension;
+                    $extension = strtolower(pathinfo($_FILES['attachments']['name'][$i], PATHINFO_EXTENSION));
+                    $file_name = 'GRN_NEW_' . $receipt_id . '_' . bin2hex(random_bytes(12)) . '_' . $i . '.' . $extension;
                     $file_path = 'uploads/finance/grn/' . $file_name;
                     assertUploadWithinQuota($pdo, (int)$_FILES['attachments']['size'][$i]);
                     if (move_uploaded_file($_FILES['attachments']['tmp_name'][$i], $upload_dir . $file_name)) {

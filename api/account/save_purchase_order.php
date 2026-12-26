@@ -268,8 +268,8 @@ try {
             if ($_FILES['attachments']['error'][$i] === UPLOAD_ERR_OK) {
                 $tmp_name = $_FILES['attachments']['tmp_name'][$i];
                 $original_name = $_FILES['attachments']['name'][$i];
-                $extension = pathinfo($original_name, PATHINFO_EXTENSION);
-                $file_name = 'PO_' . $purchase_order_id . '_' . time() . '_' . $i . '.' . $extension;
+                $extension = strtolower(pathinfo($original_name, PATHINFO_EXTENSION));
+                $file_name = 'PO_' . $purchase_order_id . '_' . bin2hex(random_bytes(12)) . '_' . $i . '.' . $extension;
                 $file_path = bmsUploadsRel('finance/purchase_orders') . $file_name;
                 $dest_path = $upload_dir . $file_name;
 

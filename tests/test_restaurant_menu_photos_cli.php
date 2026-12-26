@@ -57,7 +57,7 @@ try {
     $DISH = (int)($r['product_id'] ?? 0);
     $u1 = $urlOf($DISH); $made[] = $u1;
     ok((bool)preg_match('#^uploads/(?:t\d+/)?products/menu_[0-9a-f]{16}\.png$#', (string)$u1), "stored as this company's uploads/…/products/menu_<random>.png ($u1) — not the uploaded name");
-    ok($u1 && is_file($abs($u1)) && filesize($abs($u1)) === filesize($png), 'the file is really there');
+    ok($u1 && is_file($abs($u1)) && (getimagesize($abs($u1))[0] ?? 0) === 40, 'the file is really there (redrawn, same size in pixels)');
     $list = call('api/restaurant/get_menu_items.php', 'GET', ['warehouse_id' => $W]);
     $hit = null; foreach (($list['data'] ?? []) as $it) if ((int)$it['product_id'] === $DISH) $hit = $it;
     ok($hit && $hit['image'] !== '' && str_ends_with($hit['image'], basename((string)$u1)), 'the menu list returns the photo address');

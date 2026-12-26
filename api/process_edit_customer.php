@@ -152,11 +152,13 @@ try {
 
     // Handle Photo
     if (isset($_FILES['customer_photo']) && $_FILES['customer_photo']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['customer_photo']['name'], PATHINFO_EXTENSION);
-        $filename = 'photo_' . $customerId . '_' . time() . '.' . $ext;
+        $ext = strtolower(pathinfo($_FILES['customer_photo']['name'], PATHINFO_EXTENSION));
+        $filename = 'photo_' . $customerId . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
         $target_path = $upload_dir . $filename;
         assertUploadWithinQuota($pdo, (int)$_FILES['customer_photo']['size']);
         if (move_uploaded_file($_FILES['customer_photo']['tmp_name'], $target_path)) {
+            require_once __DIR__ . '/../core/photo_upload.php';
+            bmsRedrawPhoto($target_path);   // hidden code and location out; an unreadable type stays as it came
             $data['photo_path'] = 'uploads/parties/customers/' . $filename;
             registerFileInLibrary($pdo, $data['photo_path'], $_FILES['customer_photo']['name'], $_FILES['customer_photo']['size'], 'Customer Photo: ' . $data['customer_name'], 'customer,photo', $_SESSION['user_id']);
         }
@@ -166,11 +168,13 @@ try {
 
     // Handle Logo
     if (isset($_FILES['logo']) && $_FILES['logo']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION);
-        $filename = 'logo_' . $customerId . '_' . time() . '.' . $ext;
+        $ext = strtolower(pathinfo($_FILES['logo']['name'], PATHINFO_EXTENSION));
+        $filename = 'logo_' . $customerId . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
         $target_path = $upload_dir . $filename;
         assertUploadWithinQuota($pdo, (int)$_FILES['logo']['size']);
         if (move_uploaded_file($_FILES['logo']['tmp_name'], $target_path)) {
+            require_once __DIR__ . '/../core/photo_upload.php';
+            bmsRedrawPhoto($target_path);   // hidden code and location out; an unreadable type stays as it came
             $data['logo_path'] = 'uploads/parties/customers/' . $filename;
             registerFileInLibrary($pdo, $data['logo_path'], $_FILES['logo']['name'], $_FILES['logo']['size'], 'Customer Logo: ' . $data['customer_name'], 'customer,logo', $_SESSION['user_id']);
         }
@@ -180,8 +184,8 @@ try {
 
     // Handle ID Attachment
     if (isset($_FILES['id_attachment']) && $_FILES['id_attachment']['error'] === UPLOAD_ERR_OK) {
-        $ext = pathinfo($_FILES['id_attachment']['name'], PATHINFO_EXTENSION);
-        $filename = 'id_' . $customerId . '_' . time() . '.' . $ext;
+        $ext = strtolower(pathinfo($_FILES['id_attachment']['name'], PATHINFO_EXTENSION));
+        $filename = 'id_' . $customerId . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
         $target_path = $upload_dir . $filename;
         assertUploadWithinQuota($pdo, (int)$_FILES['id_attachment']['size']);
         if (move_uploaded_file($_FILES['id_attachment']['tmp_name'], $target_path)) {
@@ -203,8 +207,8 @@ try {
 
     foreach ($attachmentSlots as $slot) {
         if (isset($_FILES[$slot]) && $_FILES[$slot]['error'] === UPLOAD_ERR_OK) {
-            $ext = pathinfo($_FILES[$slot]['name'], PATHINFO_EXTENSION);
-            $filename = $slot . '_' . $customerId . '_' . time() . '.' . $ext;
+            $ext = strtolower(pathinfo($_FILES[$slot]['name'], PATHINFO_EXTENSION));
+            $filename = $slot . '_' . $customerId . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
             $target_path = $upload_dir . $filename;
             assertUploadWithinQuota($pdo, (int)$_FILES[$slot]['size']);
             if (move_uploaded_file($_FILES[$slot]['tmp_name'], $target_path)) {
@@ -229,8 +233,8 @@ try {
 
         // Handle file
         if (isset($_FILES[$fileKey]) && $_FILES[$fileKey]['error'] === UPLOAD_ERR_OK) {
-            $ext = pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION);
-            $filename = "other_{$i}_" . $customerId . '_' . time() . '.' . $ext;
+            $ext = strtolower(pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION));
+            $filename = "other_{$i}_" . $customerId . '_' . bin2hex(random_bytes(12)) . '.' . $ext;
             $target_path = $upload_dir . $filename;
             assertUploadWithinQuota($pdo, (int)$_FILES[$fileKey]['size']);
             if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $target_path)) {

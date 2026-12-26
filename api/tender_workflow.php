@@ -77,7 +77,7 @@ try {
             if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
 
             if (isset($_FILES['sub_doc_tzs']) && $_FILES['sub_doc_tzs']['error'] === UPLOAD_ERR_OK) {
-                $fname = time() . '_tzs_' . $_FILES['sub_doc_tzs']['name'];
+                $fname = 'tzs_' . bin2hex(random_bytes(8)) . '_' . bmsUploadReadableName($_FILES['sub_doc_tzs']['name']);
                 assertUploadWithinQuota($pdo, (int)$_FILES['sub_doc_tzs']['size']);
                 move_uploaded_file($_FILES['sub_doc_tzs']['tmp_name'], $upload_dir . $fname);
                 $doc_tzs = 'uploads/tenders/submissions/' . $fname;
@@ -85,7 +85,7 @@ try {
             }
 
             if (isset($_FILES['sub_doc_usd']) && $_FILES['sub_doc_usd']['error'] === UPLOAD_ERR_OK) {
-                $fname = time() . '_usd_' . $_FILES['sub_doc_usd']['name'];
+                $fname = 'usd_' . bin2hex(random_bytes(8)) . '_' . bmsUploadReadableName($_FILES['sub_doc_usd']['name']);
                 assertUploadWithinQuota($pdo, (int)$_FILES['sub_doc_usd']['size']);
                 move_uploaded_file($_FILES['sub_doc_usd']['tmp_name'], $upload_dir . $fname);
                 $doc_usd = 'uploads/tenders/submissions/' . $fname;
@@ -153,7 +153,7 @@ try {
             if (isset($_FILES['post_qual_document']) && $_FILES['post_qual_document']['error'] === UPLOAD_ERR_OK) {
                 $upload_dir = ROOT_DIR . '/uploads/tenders/evaluation/';
                 if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
-                $file_name = time() . '_' . $_FILES['post_qual_document']['name'];
+                $file_name = 'postqual_' . bin2hex(random_bytes(8)) . '_' . bmsUploadReadableName($_FILES['post_qual_document']['name']);
                 assertUploadWithinQuota($pdo, (int)$_FILES['post_qual_document']['size']);
                 move_uploaded_file($_FILES['post_qual_document']['tmp_name'], $upload_dir . $file_name);
                 $file_path = 'uploads/tenders/evaluation/' . $file_name;
@@ -212,8 +212,8 @@ try {
                 $upload_dir = __DIR__ . '/../uploads/tenders/awards/';
                 if (!is_dir($upload_dir)) mkdir($upload_dir, 0777, true);
 
-                $file_ext = pathinfo($_FILES['award_letter_document']['name'], PATHINFO_EXTENSION);
-                $file_name = 'award_' . $tender_id . '_' . time() . '.' . $file_ext;
+                $file_ext = strtolower(pathinfo($_FILES['award_letter_document']['name'], PATHINFO_EXTENSION));
+                $file_name = 'award_' . $tender_id . '_' . bin2hex(random_bytes(12)) . '.' . $file_ext;
                 $award_letter = 'uploads/tenders/awards/' . $file_name;
                 assertUploadWithinQuota($pdo, (int)$_FILES['award_letter_document']['size']);
                 move_uploaded_file($_FILES['award_letter_document']['tmp_name'], $upload_dir . $file_name);

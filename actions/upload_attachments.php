@@ -63,8 +63,8 @@ foreach ($files as $fileInput => $fileType) {
             exit;
         }
 
-        $ext = pathinfo($_FILES[$fileInput]['name'], PATHINFO_EXTENSION);
-        $fileName = uniqid() . '_' . time() . '.' . $ext;
+        $ext = strtolower(pathinfo($_FILES[$fileInput]['name'], PATHINFO_EXTENSION));
+        $fileName = bin2hex(random_bytes(12)) . '.' . $ext;
         $filePath = $uploadDir . $fileName;
 
         if (move_uploaded_file($_FILES[$fileInput]['tmp_name'], $filePath)) {
