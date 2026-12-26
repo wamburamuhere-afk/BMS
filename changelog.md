@@ -1,5 +1,14 @@
 # BMS Changelog
 
+## 2026-12-26 — Uploads check: the deploy log shows what was found
+
+The first check on the main site listed 5 product photos with "program code inside the file", without saying what it saw. A photo can contain those characters by chance.
+
+- `scripts/secure_uploads.php`: under each such file the log now shows the piece of text found and where it is, real `<?php` code first. It still only reads; nothing is changed or deleted.
+- `tests/test_upload_security_cli.php`: two new checks.
+
+---
+
 ## 2026-12-26 — Uploads: a file can never run as a program on the server
 
 The product photo screens (and many others) kept the ending of the uploaded file's own name. A picture with program code inside, named `photo.php`, was stored under `uploads/` and ran when its address was opened with a POST request.
