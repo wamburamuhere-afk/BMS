@@ -8,6 +8,7 @@
  */
 
 require_once __DIR__ . '/support_requests.php';
+require_once __DIR__ . '/support_mail.php';
 
 const SUPPORT_TZ = 'Africa/Dar_es_Salaam';
 const SUPPORT_DAY_START = 8;   // business hours 08:00–17:00, Monday–Friday
@@ -50,7 +51,9 @@ if (!function_exists('supportSlaInfo')) {
     {
         $now = $now ?? new DateTimeImmutable('now', new DateTimeZone(SUPPORT_TZ));
         $created = new DateTimeImmutable((string)$t['created_at'], new DateTimeZone(SUPPORT_TZ));
-        $due = supportBusinessDue($created, supportSlaHours((string)$t['priority']));
+        $hours = supportSlaHours((string)$t['priority']);
+        // "Business stopped" cannot wait for Monday: urgent counts every hour, day and night.
+        $due = $t['priority'] === 'urgent' ? $created->modify('+' . (int)round($hours * 3600) . ' seconds') : supportBusinessDue($created, $hours);
         if (!empty($t['first_response_at'])) {
             $first = new DateTimeImmutable((string)$t['first_response_at'], new DateTimeZone(SUPPORT_TZ));
             return ['due' => $due, 'overdue' => false, 'met' => $first <= $due, 'answered' => true];
@@ -111,7 +114,7 @@ if (!function_exists('supportInboxList')) {
             case 'all': break;
             default: $where[] = supportInboxNeedsReplySql();
         }
-        if (!empty($f['tenant_id']) && ctype_digit((string)$f['tenant_id'])) { $where[] = 't.tenant_id = ?'; $args[] = (int)$f['tenant_id']; }
+        if (ctype_digit((string)($f['tenant_id'] ?? ''))) { $where[] = 't.tenant_id = ?'; $args[] = (int)$f['tenant_id']; }
         if (isset(SUPPORT_PRIORITIES[(string)($f['priority'] ?? '')])) { $where[] = 't.priority = ?'; $args[] = (string)$f['priority']; }
         if (($f['assigned'] ?? '') === 'me') { $where[] = 't.assigned_to = ?'; $args[] = $meId; }
         elseif (($f['assigned'] ?? '') === 'none') { $where[] = 't.assigned_to IS NULL'; }
@@ -119,10 +122,10 @@ if (!function_exists('supportInboxList')) {
         $q = trim((string)($f['q'] ?? ''));
         if ($q !== '') {
             $like = '%' . addcslashes(mb_substr($q, 0, 100), '%_\\') . '%';
-            $where[] = '(t.ref_no LIKE ? OR t.subject LIKE ? OR t.forwarded_from LIKE ? OR tn.company_name LIKE ?)';
-            array_push($args, $like, $like, $like, $like);
+            $where[] = '(t.ref_no LIKE ? OR t.subject LIKE ? OR t.forwarded_from LIKE ? OR tn.company_name LIKE ? OR t.company_label LIKE ?)';
+            array_push($args, $like, $like, $like, $like, $like);
         }
-        $sql = 'SELECT t.*, tn.company_name, tn.subdomain, sa.name AS assignee_name
+        $sql = 'SELECT t.*, tn.company_name, tn.subdomain, sa.name AS assignee_name, ' . supportInboxNeedsReplySql() . ' AS needs_reply
                 FROM support_tickets t
                 LEFT JOIN tenants tn ON tn.id = t.tenant_id
                 LEFT JOIN superadmins sa ON sa.id = t.assigned_to
@@ -184,17 +187,16 @@ if (!function_exists('supportTenantContext')) {
     function supportTenantContext(int $tenantId): array
     {
         $ctx = ['tenant' => null, 'product' => null, 'simple' => null, 'shop' => null, 'recent' => []];
-        if ($tenantId <= 0) return $ctx;
         $pdo = getControlPdo();
         $st = $pdo->prepare('SELECT t.id, t.company_name, t.subdomain, t.status, t.plan, t.owner_email, t.owner_phone, t.trial_ends_at, t.subscription_ends_at,
                              t.max_users, t.max_shops, p.name AS plan_name, pp.name AS product_name, p.product_key
                              FROM tenants t LEFT JOIN plans p ON p.plan_key = t.plan LEFT JOIN platform_products pp ON pp.product_key = p.product_key
                              WHERE t.id = ?');
-        try { $st->execute([$tenantId]); $ctx['tenant'] = $st->fetch(PDO::FETCH_ASSOC) ?: null; } catch (Throwable $e) { $ctx['tenant'] = null; }
-        if (function_exists('tenantPosSimpleModeStatus')) {
+        if ($tenantId > 0) try { $st->execute([$tenantId]); $ctx['tenant'] = $st->fetch(PDO::FETCH_ASSOC) ?: null; } catch (Throwable $e) { $ctx['tenant'] = null; }
+        if ($tenantId > 0 && function_exists('tenantPosSimpleModeStatus')) {
             try { $sm = tenantPosSimpleModeStatus($tenantId); $ctx['simple'] = is_array($sm) ? (bool)($sm['enabled'] ?? false) : null; } catch (Throwable $e) {}
         }
-        if (function_exists('tenantShopModeStatus')) {
+        if ($tenantId > 0 && function_exists('tenantShopModeStatus')) {
             try { $ctx['shop'] = tenantShopModeStatus($tenantId); } catch (Throwable $e) {}
         }
         $r = $pdo->prepare("SELECT id, ref_no, subject, status, created_at FROM support_tickets WHERE tenant_id = ? AND audience = 'bjp' ORDER BY id DESC LIMIT 6");
@@ -260,6 +262,20 @@ if (!function_exists('supportInboxAssign')) {
         }
         getControlPdo()->prepare('UPDATE support_tickets SET assigned_to = ? WHERE id = ?')->execute([$agentId, $id]);
         return ['ok' => true, 'error' => null];
+    }
+}
+
+if (!function_exists('supportInboxTake')) {
+    /** "Take it": only while nobody has it, so two agents cannot take the same request from each other. */
+    function supportInboxTake(int $id, int $agentId): array
+    {
+        $st = getControlPdo()->prepare("UPDATE support_tickets SET assigned_to = ? WHERE id = ? AND audience = 'bjp' AND assigned_to IS NULL");
+        $st->execute([$agentId, $id]);
+        if ($st->rowCount() === 1) return ['ok' => true, 'error' => null];
+        $t = supportInboxGet($id);
+        if (!$t) return ['ok' => false, 'error' => 'That request does not exist or is not with BJP.'];
+        if ((int)$t['assigned_to'] === $agentId) return ['ok' => true, 'error' => null];
+        return ['ok' => false, 'error' => 'Someone else has already taken this request.'];
     }
 }
 

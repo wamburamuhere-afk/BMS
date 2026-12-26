@@ -119,17 +119,13 @@ if (function_exists('get_setting') && get_setting('notif_digest_enabled', '0') =
 // per day, e-mailing superadmins duplicate reminders for the exact same
 // stale requests.
 // Help & Support (support_center_plan.md, Phase 6) — PLATFORM-wide like the module-request
-// reminder below: overdue first-reply reminders to BJP and auto-closing resolved requests.
-// Throttled to once per 10 minutes through the control DB, so many active companies do not
+// reminder below: overdue first-reply reminders to BJP, retrying failed support emails and auto-closing
+// resolved requests. supportRunJobs() keeps it to once per 10 minutes through the control DB, so many active companies do not
 // each run it.
-if (function_exists('getPlatformSetting') && is_file(__DIR__ . '/../core/support_notify.php')
-    && (time() - (int)getPlatformSetting('support_jobs_last_ts', '0')) >= 600) {
+if (function_exists('getPlatformSetting') && is_file(__DIR__ . '/../core/support_notify.php')) {
     try {
-        setPlatformSetting('support_jobs_last_ts', (string)time());
         require_once __DIR__ . '/../core/support_notify.php';
-        supportRunSlaReminders();
-        supportRunAutoClose();
-        $ran[] = 'support_jobs';
+        if (supportRunJobs()) $ran[] = 'support_jobs';
     } catch (Throwable $e) {
         error_log('run_background_jobs support_jobs: ' . $e->getMessage());
     }

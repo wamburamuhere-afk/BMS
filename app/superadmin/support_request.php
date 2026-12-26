@@ -18,6 +18,8 @@ $t  = $id ? supportInboxGet($id) : null;
 if (!$t) http_response_code(404);
 $msgs = $t ? supportRequestMessages($id, true) : [];
 $co = $t ? supportTenantContext((int)$t['tenant_id']) : [];
+$company = $t ? supportCompanyLabel($t) : '';
+$mails = $t ? supportMailForTicket($id) : [];
 $agents = supportAgents();
 $canned = supportCannedList(true);
 $statuses = ['open' => 'Open', 'in_progress' => 'In progress', 'waiting_on_customer' => t('Waiting on company'), 'resolved' => 'Resolved', 'closed' => 'Closed'];
@@ -71,7 +73,7 @@ if ($t && $t['page_key']) {
                 <div class="<?= $cls ?>">
                     <div class="small text-muted mb-1">
                         <strong class="text-body"><?= $h($m['author_name'] ?? '') ?></strong>
-                        <?= $m['author_type'] === 'bjp' ? '· BJP' : '· ' . $h($t['company_name'] ?? t('Company')) ?>
+                        <?= $m['author_type'] === 'bjp' ? '· BJP' : '· ' . $h($company) ?>
                         · <?= $h(date('d M Y H:i', strtotime((string)$m['created_at']))) ?>
                         <?php if ($m['is_internal']): ?><span class="badge text-bg-secondary ms-1"><?= t('Internal note — BJP only') ?></span><?php endif; ?>
                     </div>
@@ -84,7 +86,7 @@ if ($t && $t['page_key']) {
             <?php endforeach; ?>
             </div>
 
-            <form id="agentReply" class="border rounded p-2" enctype="multipart/form-data" autocomplete="off">
+            <form id="agentReply" style="scroll-margin-top:130px" class="border rounded p-2" enctype="multipart/form-data" autocomplete="off">
                 <input type="hidden" name="action" value="reply"><input type="hidden" name="id" value="<?= (int)$id ?>">
                 <div class="d-flex flex-wrap gap-2 align-items-center mb-2">
                     <div class="btn-group btn-group-sm" role="group" aria-label="<?= htmlspecialchars(t('Reply type')) ?>">
@@ -159,7 +161,9 @@ if ($t && $t['page_key']) {
                     <div class="kv"><span><?= t('Simple Mode') ?></span><span><?= $co['simple'] === null ? '—' : ($co['simple'] ? t('Enabled') : t('Disabled')) ?></span></div>
                     <div class="kv"><span><?= t('Wording') ?></span><span><?= $co['shop'] === null ? '—' : ($co['shop'] ? t('Shop / Sell') : t('Warehouse / POS')) ?></span></div>
                     <?php if ($co['shop']): ?><div class="small text-primary mt-1"><?= t('They see "Sell" and "Shop › Shops" — answer in those words.') ?></div><?php endif; ?>
-                    <?php else: ?><div class="small text-muted"><?= t('Company details not available.') ?></div><?php endif; ?>
+                    <?php else: ?><div class="fw-semibold"><?= $h($company) ?></div>
+                    <?php if ((int)$t['tenant_id'] === 0): ?><div class="small text-muted"><?= t('Sent from the main system, not from a registered company.') ?></div>
+                    <?php else: ?><div class="small text-muted"><?= t('Company details not available.') ?></div><?php endif; ?><?php endif; ?>
                     <?php if (count($co['recent'] ?? []) > 1): ?>
                     <div class="small fw-semibold mt-3 mb-1"><?= t('Their recent requests') ?></div>
                     <?php foreach ($co['recent'] as $rr): if ((int)$rr['id'] === $id) continue; ?>
@@ -167,6 +171,22 @@ if ($t && $t['page_key']) {
                     <?php endforeach; endif; ?>
                 </div>
             </div>
+            <?php if ($mails): $unsent = array_filter($mails, fn($m) => $m['status'] === 'failed'); ?>
+            <div class="side">
+                <div class="hd d-flex justify-content-between align-items-center"><?= t('Emails') ?>
+                    <?php if ($unsent): ?><button type="button" class="btn btn-sm btn-outline-primary" id="btnRetryMail"><i class="bi bi-arrow-repeat me-1"></i><?= t('Send again') ?></button><?php endif; ?></div>
+                <div class="p-3 d-flex flex-column gap-2">
+                    <?php foreach ($mails as $m): ?>
+                    <div class="small">
+                        <i class="bi <?= $m['status'] === 'sent' ? 'bi-envelope-check text-primary' : ($m['status'] === 'failed' ? 'bi-envelope-x text-danger' : 'bi-hourglass-split text-muted') ?> me-1"></i><?= $h(t(SUPPORT_MAIL_KINDS[$m['kind']] ?? $m['kind'])) ?>
+                        <span class="text-muted">· <?= $h(date('d M H:i', strtotime((string)($m['sent_at'] ?? $m['created_at'])))) ?></span>
+                        <div class="text-muted text-break"><?= $h($m['to_email']) ?></div>
+                        <?php if ($m['status'] === 'failed'): ?><div class="text-danger text-break"><?= $h(t((string)$m['error'])) ?></div><?php endif; ?>
+                    </div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+            <?php endif; ?>
         </div>
     </div>
 <?php endif; ?>
@@ -202,6 +222,14 @@ $('#agentReply').on('submit', function (e) {
     const btn = $(this).find('[type="submit"]'), orig = btn.html();
     btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Sending...') ?>+'');
     postFd(new FormData(this)).finally(function () { btn.prop('disabled', false).html(orig); });
+});
+// "Reply" in the inbox, the bell and the emails open here, ready to type.
+if (location.hash === '#reply') { document.getElementById('agentReply').scrollIntoView({ block: 'center' }); document.getElementById('agentBody').focus({ preventScroll: true }); }
+$('#btnRetryMail').on('click', function () {
+    const btn = $(this), orig = btn.html(), fd = new FormData();
+    btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span> '+<?= tj('Sending...') ?>+'');
+    fd.append('action', 'retry_mail'); fd.append('id', ID);
+    postFd(fd).finally(function () { btn.prop('disabled', false).html(orig); });
 });
 $('.js-field').on('change', function () {
     const fd = new FormData(); fd.append('action', $(this).data('action')); fd.append('id', ID); fd.append($(this).data('name'), this.value);

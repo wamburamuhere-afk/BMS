@@ -2,7 +2,7 @@
 require_once __DIR__ . '/../../core/i18n_boot.php'; // t() safety net (see core/i18n_boot.php)
 /**
  * app/superadmin/support.php — BJP's Help & Support area (support_center_plan.md).
- * Tabs: Articles · Categories · Settings. Control database only; tenants never read
+ * Tabs: Inbox · Articles · Categories · Settings. Control database only; tenants never read
  * or edit anything here directly — they only see published articles, in their own words.
  */
 require_once __DIR__ . '/../../core/tenant_admin.php';
@@ -45,6 +45,9 @@ $iQ = mb_substr(trim((string)($_GET['iq'] ?? '')), 0, 100);
 $inbox = $tab === 'inbox' ? supportInboxList(['view' => $iView, 'tenant_id' => $iTenant, 'priority' => $iPrio, 'assigned' => $iAssigned, 'product' => $iProduct, 'q' => $iQ], (int)$me['id']) : [];
 $stats = $tab === 'inbox' ? supportInboxStats() : [];
 $tenantsForFilter = $tab === 'inbox' ? getControlPdo()->query("SELECT DISTINCT tn.id, tn.company_name FROM support_tickets t JOIN tenants tn ON tn.id = t.tenant_id WHERE t.audience = 'bjp' ORDER BY tn.company_name")->fetchAll(PDO::FETCH_ASSOC) : [];
+$hasMain = $tab === 'inbox' && (bool)getControlPdo()->query("SELECT 1 FROM support_tickets WHERE audience = 'bjp' AND tenant_id = 0 LIMIT 1")->fetchColumn();
+$mailState = $inbox ? supportMailStates(array_column($inbox, 'id')) : [];
+$agents = $tab === 'settings' ? supportAgents() : [];
 $products = $tab === 'inbox' ? getControlPdo()->query('SELECT product_key, name FROM platform_products ORDER BY sort_order')->fetchAll(PDO::FETCH_KEY_PAIR) : [];
 $canned = $tab === 'replies' ? supportCannedList(false) : [];
 $reqStatus = function (string $st) use ($h): string {
@@ -111,6 +114,13 @@ $statusBadge = function (string $st) use ($h): string {
         <?php endforeach; ?>
     </ul>
 
+<?php if (in_array($tab, ['inbox', 'settings'], true) && !supportMailConfigured()): ?>
+    <div class="alert alert-danger d-flex flex-wrap align-items-center gap-2" role="alert">
+        <i class="bi bi-envelope-exclamation"></i>
+        <span class="flex-grow-1"><?= t('Email is not set up, so nobody is emailed about new requests and companies do not get your replies by email.') ?></span>
+        <a class="btn btn-sm btn-danger" href="<?= $h(saUrl('settings')) ?>"><i class="bi bi-gear me-1"></i><?= t('Set up email') ?></a>
+    </div>
+<?php endif; ?>
 <?php if ($tab === 'inbox'): ?>
     <div class="row g-2 mb-3">
         <div class="col-6 col-md-3"><div class="stat"><b><?= (int)$stats['needs_reply'] ?></b><span class="small text-muted"><?= t('Need a reply') ?></span></div></div>
@@ -126,6 +136,7 @@ $statusBadge = function (string $st) use ($h): string {
             <?php foreach (['needs_reply' => 'Needs a reply', 'open' => 'Open / in progress', 'waiting' => t('Waiting on company'), 'resolved' => 'Resolved', 'closed' => 'Closed', 'all' => 'All'] as $k => $l): ?>
             <option value="<?= $k ?>"<?= $iView === $k ? ' selected' : '' ?>><?= $l ?></option><?php endforeach; ?></select></div>
         <div class="col-6 col-md-2"><select class="form-select select2-static" name="tenant" aria-label="<?= htmlspecialchars(t('Company')) ?>"><option value=""><?= t('All companies') ?></option>
+            <?php if ($hasMain): ?><option value="0"<?= $iTenant === '0' ? ' selected' : '' ?>><?= $h(supportCompanyLabel(['tenant_id' => 0])) ?></option><?php endif; ?>
             <?php foreach ($tenantsForFilter as $tn): ?><option value="<?= (int)$tn['id'] ?>"<?= $iTenant === (string)$tn['id'] ? ' selected' : '' ?>><?= $h($tn['company_name']) ?></option><?php endforeach; ?></select></div>
         <div class="col-4 col-md-1"><select class="form-select" name="product" aria-label="<?= htmlspecialchars(t('Product')) ?>"><option value=""><?= t('Product') ?></option>
             <?php foreach ($products as $pk => $pn): ?><option value="<?= $h($pk) ?>"<?= $iProduct === $pk ? ' selected' : '' ?>><?= $h($pn) ?></option><?php endforeach; ?></select></div>
@@ -138,27 +149,32 @@ $statusBadge = function (string $st) use ($h): string {
 
     <div class="table-responsive">
     <table class="table table-hover align-middle bms-cards-mobile">
-        <thead class="table-dark"><tr><th><?= t('Ref') ?></th><th><?= t('Company') ?></th><th><?= t('Subject') ?></th><th><?= t('From') ?></th><th><?= t('Priority') ?></th><th><?= t('Status') ?></th><th><?= t('First reply') ?></th><th><?= t('Assigned') ?></th><th><?= t('Last activity') ?></th></tr></thead>
+        <thead class="table-dark"><tr><th><?= t('Ref') ?></th><th><?= t('Company') ?></th><th><?= t('Subject') ?></th><th><?= t('From') ?></th><th><?= t('Priority') ?></th><th><?= t('Status') ?></th><th><?= t('First reply') ?></th><th><?= t('Assigned') ?></th><th><?= t('Last activity') ?></th><th class="text-end"><?= t('Action') ?></th></tr></thead>
         <tbody>
-        <?php if (!$inbox): ?><tr><td colspan="9" class="text-center text-muted py-4"><?= t('Nothing here.') ?></td></tr><?php endif; ?>
-        <?php foreach ($inbox as $r): $sla = $r['sla']; ?>
+        <?php if (!$inbox): ?><tr><td colspan="10" class="text-center text-muted py-4"><?= t('Nothing here.') ?></td></tr><?php endif; ?>
+        <?php foreach ($inbox as $r): $sla = $r['sla']; $url = saUrl('support/request?id=' . (int)$r['id']); $ms = $mailState[(int)$r['id']] ?? null; ?>
             <tr>
                 <td class="font-monospace small"><a class="text-decoration-none" href="<?= $h(saUrl('support/request?id=' . (int)$r['id'])) ?>"><?= $h($r['ref_no']) ?></a>
                     <?php if ($r['forwarded_from']): ?><div class="text-muted" style="font-size:.7rem">from <?= $h($r['forwarded_from']) ?></div><?php endif; ?></td>
-                <td><?= $h($r['company_name'] ?? ('#' . $r['tenant_id'])) ?><div class="small text-muted"><?= $h($products[$r['product_key']] ?? '') ?></div></td>
+                <td><?= $h(supportCompanyLabel($r)) ?><div class="small text-muted"><?= $h($products[$r['product_key']] ?? '') ?></div></td>
                 <td><a class="text-decoration-none fw-semibold" href="<?= $h(saUrl('support/request?id=' . (int)$r['id'])) ?>"><?= $h($r['subject']) ?></a></td>
                 <td class="small"><?= $h($r['user_name']) ?><div class="text-muted"><?= $h($r['user_role'] ?? '') ?></div></td>
                 <td><?= $prioBadge($r['priority']) ?></td>
-                <td><?= $reqStatus($r['status']) ?></td>
+                <td><?= $reqStatus($r['status']) ?>
+                    <?php if ($ms && $ms['status'] === 'failed'): ?><div class="small text-danger" title="<?= $h($ms['error']) ?>"><i class="bi bi-envelope-x me-1"></i><?= t('Email failed') ?></div>
+                    <?php elseif ($ms): ?><div class="small text-muted"><i class="bi bi-envelope-check me-1"></i><?= t('Emailed') ?></div><?php endif; ?></td>
                 <td class="small <?= $sla['overdue'] ? 'text-danger fw-semibold' : ($sla['answered'] && !$sla['met'] ? 'text-warning' : 'text-muted') ?>"><?= $h($r['sla_label']) ?></td>
-                <td class="small"><?= $h($r['assignee_name'] ?? '—') ?></td>
+                <td class="small"><?php if ($r['assignee_name'] !== null): ?><?= $h($r['assignee_name']) ?><?php else: ?><span class="text-muted"><?= t('Unassigned') ?></span><?php if ($r['status'] !== 'closed'): ?>
+                    <div><button type="button" class="btn btn-link btn-sm p-0 js-take" data-id="<?= (int)$r['id'] ?>"><?= t('Take it') ?></button></div><?php endif; ?><?php endif; ?></td>
                 <td class="small text-muted"><?= $h(date('d M H:i', strtotime((string)$r['last_activity_at']))) ?></td>
+                <td class="text-end text-nowrap"><?php if ($r['status'] === 'closed'): ?><a class="btn btn-sm btn-outline-secondary" href="<?= $h($url) ?>"><i class="bi bi-eye me-1"></i><?= t('View') ?></a>
+                    <?php else: ?><a class="btn btn-sm <?= $r['needs_reply'] ? 'btn-primary' : 'btn-outline-primary' ?>" href="<?= $h($url . '#reply') ?>"><i class="bi bi-reply-fill me-1"></i><?= t('Reply') ?></a><?php endif; ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>
     </table>
     </div>
-    <p class="small text-muted"><?= t('Only requests sent by company admins, or forwarded to BJP by them, appear here. Reply targets count business hours (Mon–Fri 08:00–17:00 EAT).') ?></p>
+    <p class="small text-muted"><?= t('Only requests sent by company admins, or forwarded to BJP by them, appear here. Reply targets count business hours (Mon–Fri 08:00–17:00 EAT); urgent requests count day and night.') ?></p>
 
 <?php elseif ($tab === 'replies'): ?>
     <div class="table-responsive">
@@ -444,13 +460,21 @@ $statusBadge = function (string $st) use ($h): string {
                         <div class="mb-3">
                             <label class="form-label" for="support_recipients"><?= t('Who receives new requests') ?></label>
                             <input type="text" class="form-control" id="support_recipients" name="support_recipients" placeholder="<?= htmlspecialchars(t('agent1@…, agent2@…')) ?>" value="<?= $e('support_recipients') ?>">
-                            <div class="form-text"><?= t('Email addresses, separated by commas. Empty = every superadmin.') ?></div>
+                            <div class="form-text"><?= t('Email addresses, separated by commas. Empty = every superadmin. The support email and the assigned agent are always included.') ?></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="support_default_agent"><?= t('Assign new requests to') ?></label>
+                            <select class="form-select select2-static" id="support_default_agent" name="support_default_agent">
+                                <option value=""><?= t('Nobody (someone takes it)') ?></option>
+                                <?php foreach ($agents as $ag): ?><option value="<?= (int)$ag['id'] ?>"<?= $e('support_default_agent') === (string)$ag['id'] ? ' selected' : '' ?>><?= $h($ag['name']) ?></option><?php endforeach; ?>
+                            </select>
                         </div>
                         <div class="mb-3">
                             <label class="form-label" for="support_autoreply"><?= t('Auto-reply text') ?></label>
                             <textarea class="form-control" id="support_autoreply" name="support_autoreply" rows="2" maxlength="1000"><?= $e('support_autoreply') ?></textarea>
                         </div>
-                        <label class="form-label"><?= t('First-reply targets (business hours)') ?></label>
+                        <label class="form-label mb-0"><?= t('First-reply targets (business hours)') ?></label>
+                        <div class="form-text mt-0 mb-1"><?= t('Urgent counts day and night, weekends too.') ?></div>
                         <div class="row g-2 mb-3">
                             <?php foreach (['urgent' => 'Urgent', 'high' => 'High', 'normal' => 'Normal', 'low' => 'Low'] as $k => $lbl): ?>
                             <div class="col-6 col-md-3">
@@ -546,6 +570,9 @@ $('#catForm').on('submit', function (e) {
     });
 });
 const INBOX_URL = '/actions/superadmin_support_inbox.php';
+$('.js-take').on('click', function () {
+    saPost(INBOX_URL, [{ name: 'action', value: 'take' }, { name: 'id', value: $(this).data('id') }], $(this)).done(function (res) { done(res, true); });
+});
 const cannedModal = document.getElementById('cannedModal') ? new bootstrap.Modal(document.getElementById('cannedModal')) : null;
 $('#btnAddCanned').on('click', function () { $('#cannedForm')[0].reset(); $('#canned_id').val(''); cannedModal.show(); });
 $('.js-edit-canned').on('click', function () {
